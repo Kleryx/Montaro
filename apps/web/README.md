@@ -21,3 +21,4 @@ pnpm --filter @montaro/web test:e2e  # Playwright (build + start)
 - Orice răspuns API e validat cu Zod. Erorile devin `ApiError` (`code`, `status`, `message`, `details`).
 - „Sloturile” (de exemplu `src/features/auth/UserMenu.tsx`) sunt componente create aici și implementate de alte issues: nu le muta și nu le redenumi.
 - Testele E2E simulează API-ul cu `page.route` și fixture-uri JSON din `e2e/fixtures/<feature>/`.
+
