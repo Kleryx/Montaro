@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import '@montaro/tokens/tokens.css';
+
+@source '../src';
+
+body {
+  background: var(--mt-bg);
+  color: var(--mt-text);
+}

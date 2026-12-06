@@ -13,7 +13,7 @@ export function BottomNav() {
     <nav
       aria-label={t('nav.main')}
       data-testid="bottom-nav"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)] md:hidden dark:bg-[#101915]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface text-text pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid grid-cols-5">
         {NAV_ITEMS.map((item) => (
@@ -21,7 +21,7 @@ export function BottomNav() {
             <Link
               href={item.href}
               aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-              className="flex min-h-14 min-w-11 flex-col items-center justify-center gap-0.5 text-xs aria-[current=page]:font-semibold aria-[current=page]:text-[#39765B]"
+              className="flex min-h-14 min-w-11 flex-col items-center justify-center gap-0.5 text-xs aria-[current=page]:font-semibold aria-[current=page]:text-brand-secondary"
             >
               {item.icon}
               <span>{t(`nav.${item.key}`)}</span>

@@ -1,6 +1,18 @@
 {
   "extends": "../config/tsconfig.base.json",
   "include": [
-    "src"
-  ]
+    "src",
+    ".storybook"
+  ],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
+  }
 }

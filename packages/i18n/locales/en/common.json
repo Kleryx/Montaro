@@ -39,5 +39,12 @@
     "comingSoon": "Coming soon",
     "notFound": "This page does not exist.",
     "offline": "You are offline. Some information may be out of date."
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "sun": "Sun",
+    "system": "System"
   }
 }

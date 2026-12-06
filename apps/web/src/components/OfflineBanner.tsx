@@ -11,7 +11,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="bg-[#E8A23D] px-4 py-2 text-center text-sm font-medium text-[#14201B]"
+      className="bg-warning px-4 py-2 text-center text-sm font-medium text-on-warning"
     >
       {t('states.offline')}
     </div>

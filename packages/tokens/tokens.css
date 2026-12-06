@@ -1,0 +1,145 @@
+/* Generated from src/tokens.ts by `pnpm --filter @montaro/tokens build:css`. Do not edit. */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --mt-bg: #F7F8F3;
+  --mt-surface: #FFFFFF;
+  --mt-surface-muted: #EEF1E8;
+  --mt-text: #101915;
+  --mt-text-muted: #4A5A50;
+  --mt-border: #D5DACD;
+  --mt-border-strong: #6B7A70;
+  --mt-brand: #173F35;
+  --mt-brand-secondary: #39765B;
+  --mt-accent: #B5E36D;
+  --mt-on-accent: #173F35;
+  --mt-on-brand: #FFFFFF;
+  --mt-warning: #E8A23D;
+  --mt-on-warning: #101915;
+  --mt-warning-text: #8A5A00;
+  --mt-critical: #D64545;
+  --mt-critical-strong: #A83232;
+  --mt-on-critical-strong: #FFFFFF;
+  --mt-critical-text: #A83232;
+  --mt-focus: #173F35;
+  --mt-z-map: 0;
+  --mt-z-overlay: 10;
+  --mt-z-sheet: 20;
+  --mt-z-header: 30;
+  --mt-z-toast: 40;
+  --mt-z-modal: 50;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --mt-bg: #101915;
+  --mt-surface: #18241F;
+  --mt-surface-muted: #22302A;
+  --mt-text: #F7F8F3;
+  --mt-text-muted: #A9B8AE;
+  --mt-border: #2E3D36;
+  --mt-border-strong: #7F9087;
+  --mt-brand: #B5E36D;
+  --mt-brand-secondary: #7FB894;
+  --mt-accent: #B5E36D;
+  --mt-on-accent: #173F35;
+  --mt-on-brand: #101915;
+  --mt-warning: #E8A23D;
+  --mt-on-warning: #101915;
+  --mt-warning-text: #E8A23D;
+  --mt-critical: #D64545;
+  --mt-critical-strong: #A83232;
+  --mt-on-critical-strong: #FFFFFF;
+  --mt-critical-text: #F08080;
+  --mt-focus: #B5E36D;
+}
+
+[data-theme='sun'] {
+  color-scheme: light;
+  --mt-bg: #FFFFFF;
+  --mt-surface: #FFFFFF;
+  --mt-surface-muted: #EEF1E8;
+  --mt-text: #000000;
+  --mt-text-muted: #1F2A24;
+  --mt-border: #D5DACD;
+  --mt-border-strong: #000000;
+  --mt-brand: #173F35;
+  --mt-brand-secondary: #39765B;
+  --mt-accent: #B5E36D;
+  --mt-on-accent: #173F35;
+  --mt-on-brand: #FFFFFF;
+  --mt-warning: #E8A23D;
+  --mt-on-warning: #101915;
+  --mt-warning-text: #8A5A00;
+  --mt-critical: #D64545;
+  --mt-critical-strong: #A83232;
+  --mt-on-critical-strong: #FFFFFF;
+  --mt-critical-text: #A83232;
+  --mt-focus: #173F35;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    color-scheme: dark;
+    --mt-bg: #101915;
+    --mt-surface: #18241F;
+    --mt-surface-muted: #22302A;
+    --mt-text: #F7F8F3;
+    --mt-text-muted: #A9B8AE;
+    --mt-border: #2E3D36;
+    --mt-border-strong: #7F9087;
+    --mt-brand: #B5E36D;
+    --mt-brand-secondary: #7FB894;
+    --mt-accent: #B5E36D;
+    --mt-on-accent: #173F35;
+    --mt-on-brand: #101915;
+    --mt-warning: #E8A23D;
+    --mt-on-warning: #101915;
+    --mt-warning-text: #E8A23D;
+    --mt-critical: #D64545;
+    --mt-critical-strong: #A83232;
+    --mt-on-critical-strong: #FFFFFF;
+    --mt-critical-text: #F08080;
+    --mt-focus: #B5E36D;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--mt-bg);
+  --color-surface: var(--mt-surface);
+  --color-surface-muted: var(--mt-surface-muted);
+  --color-text: var(--mt-text);
+  --color-text-muted: var(--mt-text-muted);
+  --color-border: var(--mt-border);
+  --color-border-strong: var(--mt-border-strong);
+  --color-brand: var(--mt-brand);
+  --color-brand-secondary: var(--mt-brand-secondary);
+  --color-accent: var(--mt-accent);
+  --color-on-accent: var(--mt-on-accent);
+  --color-on-brand: var(--mt-on-brand);
+  --color-warning: var(--mt-warning);
+  --color-on-warning: var(--mt-on-warning);
+  --color-warning-text: var(--mt-warning-text);
+  --color-critical: var(--mt-critical);
+  --color-critical-strong: var(--mt-critical-strong);
+  --color-on-critical-strong: var(--mt-on-critical-strong);
+  --color-critical-text: var(--mt-critical-text);
+  --color-focus: var(--mt-focus);
+  --font-sans: var(--font-inter, Inter, 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --spacing: 0.25rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
