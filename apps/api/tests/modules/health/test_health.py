@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient
+from montaro_api.core.db import Database
 from redis.exceptions import ConnectionError as RedisConnectionError
-from sqlalchemy.ext.asyncio import AsyncSession
 
 
 async def test_health(client: AsyncClient) -> None:
@@ -14,14 +14,14 @@ async def test_health(client: AsyncClient) -> None:
     assert response.json() == {"status": "ok", "version": "dev"}
 
 
-async def test_ready_ok(client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_ready_ok(client: AsyncClient, db: Database) -> None:
     response = await client.get("/api/v1/health/ready")
     assert response.status_code == 200
     assert response.json() == {"database": "ok", "redis": "ok"}
 
 
 async def test_ready_redis_down(
-    client: AsyncClient, db_session: AsyncSession, fake_redis: Any, monkeypatch: pytest.MonkeyPatch
+    client: AsyncClient, db: Database, fake_redis: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def down() -> None:
         raise RedisConnectionError("redis is down")
@@ -32,7 +32,7 @@ async def test_ready_redis_down(
     assert response.json() == {"database": "ok", "redis": "error"}
 
 
-async def test_warm_ok(client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_warm_ok(client: AsyncClient, db: Database) -> None:
     response = await client.get("/api/v1/health/warm")
     assert response.status_code == 200
     body = response.json()
@@ -45,7 +45,7 @@ async def test_warm_ok(client: AsyncClient, db_session: AsyncSession) -> None:
 
 
 async def test_warm_redis_down(
-    client: AsyncClient, db_session: AsyncSession, fake_redis: Any, monkeypatch: pytest.MonkeyPatch
+    client: AsyncClient, db: Database, fake_redis: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def down() -> None:
         raise RedisConnectionError("redis is down")

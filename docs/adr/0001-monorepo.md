@@ -12,7 +12,7 @@ Montaro se construiește de la zero de mai mulți agenți AI care lucrează în 
 - **Un singur monorepo, fără microservicii.** Un API, o aplicație web, o aplicație mobilă și pipeline-uri de date, în același repo.
 - **pnpm 10 (workspaces) pentru TypeScript și uv (workspace) pentru Python.** Scripturile comune rulează cu `pnpm -r` și `uv run`; nu folosim Turborepo, Nx sau alt orchestrator.
 - **Node 24 și Python 3.13.**
-- **Baza de date: PostgreSQL 17 cu PostGIS 3.5.** Cache și cozi: **Redis 7**.
+- ~~Baza de date: PostgreSQL 17 cu PostGIS 3.5.~~ Înlocuită de **MongoDB 8** prin [ADR 0002](0002-mongodb.md). Cache și cozi: **Redis 7**.
 - **API: FastAPI** (Python), REST cu OpenAPI.
 - **Web: Next.js 16** cu React, TypeScript strict și MapLibre GL JS.
 - **Mobil: React Native cu Expo**, cu SQLite local.
@@ -28,7 +28,7 @@ Toate issues-urile folosesc aceste căi.
 | --- | --- |
 | Modul backend | `apps/api/montaro_api/modules/<modul>/` cu `router.py`, `models.py`, `schemas.py`, `service.py`, `settings.py`, `jobs.py`, `export.py`, `delete.py`, `moderation.py`, `cli.py` (doar cele necesare) |
 | Teste backend | `apps/api/tests/modules/<modul>/` |
-| Migrații | `apps/api/migrations/versions/<modul>_NNNN_<descriere>.py` |
+| Schema bazei de date | `apps/api/montaro_api/modules/<modul>/schema.py` (ADR 0002; înlocuiește migrațiile Alembic) |
 | Feature web | `apps/web/src/features/<feature>/` |
 | Rută web | `apps/web/src/app/[locale]/<ruta>/` |
 | Teste E2E web | `apps/web/e2e/<feature>.spec.ts`, cu fixture-uri în `apps/web/e2e/fixtures/<feature>/` |

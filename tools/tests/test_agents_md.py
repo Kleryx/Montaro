@@ -55,15 +55,16 @@ def test_make_targets_exist_or_are_planned() -> None:
     assert mentioned >= 11
 
 
-def test_migration_example_compiles() -> None:
+def test_schema_example_compiles() -> None:
     body = section(AGENTS, "Baza de date și migrații")
+    assert "MongoDB" in body
     match = re.search(r"```python\n(.*?)```", body, re.S)
-    assert match, "lipsește exemplul de migrație"
+    assert match, "lipsește exemplul de schema.py"
     code = match.group(1)
-    compile(code, "migration_example.py", "exec")
-    for needle in ('revision: str = "', 'down_revision: str | None = "0001_base"', "branch_labels"):
-        assert needle in code
-    assert "def upgrade()" in code and "def downgrade()" in code
+    namespace: dict[str, object] = {}
+    exec(compile(code, "schema_example.py", "exec"), namespace)  # noqa: S102
+    assert isinstance(namespace["VALIDATORS"], dict) and isinstance(namespace["INDEXES"], dict)
+    assert set(namespace["INDEXES"]) <= set(namespace["VALIDATORS"])
 
 
 def test_product_rules_doc() -> None:

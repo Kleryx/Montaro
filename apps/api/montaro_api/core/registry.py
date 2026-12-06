@@ -1,5 +1,5 @@
 """Discovery of module extension files: router.py, jobs.py, cli.py, export.py, delete.py,
-moderation.py. Modules are the packages under `montaro_api.modules`, in alphabetical order."""
+moderation.py, schema.py. Modules are the packages under `montaro_api.modules`, alphabetically."""
 
 import importlib
 import pkgutil
@@ -10,13 +10,14 @@ from typing import Any, Protocol, cast
 
 import typer
 from fastapi import APIRouter
-from sqlalchemy.ext.asyncio import AsyncSession
+
+from montaro_api.core.db import Database
 
 MODULES_PACKAGE = "montaro_api.modules"
 
 JobFunction = Callable[..., Awaitable[Any]]
-ExportFunction = Callable[[AsyncSession, uuid.UUID], Awaitable[dict[str, Any]]]
-DeleteFunction = Callable[[AsyncSession, uuid.UUID], Awaitable[None]]
+ExportFunction = Callable[[Database, uuid.UUID], Awaitable[dict[str, Any]]]
+DeleteFunction = Callable[[Database, uuid.UUID], Awaitable[None]]
 ModerationHandler = Callable[..., Awaitable[Any]]
 
 
@@ -117,3 +118,8 @@ def collect_moderation_handlers(package: str = MODULES_PACKAGE) -> dict[str, Mod
                 raise ValueError(f"moderation target {target!r} declared twice (in {module})")
             handlers[target] = handler
     return handlers
+
+
+def collect_schemas(package: str = MODULES_PACKAGE) -> list[tuple[str, ModuleType]]:
+    """Modules' `schema.py`: `VALIDATORS` and `INDEXES` for their own collections."""
+    return _extensions("schema", package)

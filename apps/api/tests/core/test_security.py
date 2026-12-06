@@ -8,6 +8,7 @@ import pytest
 from factories import area_factory, user_factory
 from fastapi import APIRouter, Depends, FastAPI
 from httpx import AsyncClient
+from montaro_api.core.db import Database
 from montaro_api.core.security import (
     CurrentUser,
     NullSessionBackend,
@@ -16,7 +17,6 @@ from montaro_api.core.security import (
     require_roles,
 )
 from montaro_api.main import include_api_router
-from sqlalchemy.ext.asyncio import AsyncSession
 
 SCOPED_AREA = uuid.UUID("11111111-1111-1111-1111-111111111111")
 
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/test-security")
 
 @router.get("/me")
 async def me(user: Annotated[CurrentUser, Depends(get_current_user)]) -> dict[str, str]:
-    return {"id": str(user.id)}
+    return {"id": str(user["_id"])}
 
 
 @router.get("/admin")
@@ -63,27 +63,21 @@ async def test_anonymous_gets_401(client: AsyncClient) -> None:
     assert response.json()["error"]["code"] == "unauthorized"
 
 
-async def test_logged_in_user(
-    client: AsyncClient, db_session: AsyncSession, login_as: LoginAs
-) -> None:
-    user = await user_factory(db_session)
+async def test_logged_in_user(client: AsyncClient, db: Database, login_as: LoginAs) -> None:
+    user = await user_factory(db)
     await login_as(user)
-    assert (await client.get("/api/v1/test-security/me")).json() == {"id": str(user.id)}
+    assert (await client.get("/api/v1/test-security/me")).json() == {"id": str(user["_id"])}
 
 
-async def test_missing_role_gets_403(
-    client: AsyncClient, db_session: AsyncSession, login_as: LoginAs
-) -> None:
-    await login_as(await user_factory(db_session), roles=["moderator"])
+async def test_missing_role_gets_403(client: AsyncClient, db: Database, login_as: LoginAs) -> None:
+    await login_as(await user_factory(db), roles=["moderator"])
     response = await client.get("/api/v1/test-security/admin")
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "forbidden"
 
 
-async def test_global_role_allowed(
-    client: AsyncClient, db_session: AsyncSession, login_as: LoginAs
-) -> None:
-    await login_as(await user_factory(db_session), roles=["admin"])
+async def test_global_role_allowed(client: AsyncClient, db: Database, login_as: LoginAs) -> None:
+    await login_as(await user_factory(db), roles=["admin"])
     assert (await client.get("/api/v1/test-security/admin")).status_code == 200
 
 
@@ -96,10 +90,10 @@ async def test_global_role_allowed(
     ],
 )
 async def test_scoped_roles(
-    client: AsyncClient, db_session: AsyncSession, login_as: LoginAs, role: Any, status: int
+    client: AsyncClient, db: Database, login_as: LoginAs, role: Any, status: int
 ) -> None:
-    await area_factory(db_session)
-    await login_as(await user_factory(db_session), roles=[role])
+    await area_factory(db)
+    await login_as(await user_factory(db), roles=[role])
     assert (await client.get("/api/v1/test-security/park")).status_code == status
 
 

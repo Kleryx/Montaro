@@ -40,11 +40,10 @@ logs:
 	docker compose --profile app --profile geo logs -f --tail=100
 
 db-migrate:
-	uv run --package montaro-api alembic -c apps/api/alembic.ini upgrade heads
+	uv run --package montaro-api python -m montaro_api.cli db init
 
 db-reset:
-	uv run --package montaro-api alembic -c apps/api/alembic.ini downgrade base
-	uv run --package montaro-api alembic -c apps/api/alembic.ini upgrade heads
+	uv run --package montaro-api python -m montaro_api.cli db reset
 
 # The same checks as the `js` and `python` CI jobs (needs `make dev` for the database tests).
 ci:
@@ -57,6 +56,5 @@ ci:
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run mypy apps/api pipelines packages/geo-py
-	uv run python tools/check_migrations.py
 	uv run pytest --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo --cov-fail-under=75 --junitxml=.pytest_cache/ci-report.xml
 	uv run python tools/ci/check_no_db_skips.py .pytest_cache/ci-report.xml
