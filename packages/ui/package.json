@@ -43,6 +43,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@montaro/geo": "workspace:*",
     "@montaro/tokens": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
