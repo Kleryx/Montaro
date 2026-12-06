@@ -1,0 +1,43 @@
+{
+  "app": {
+    "name": "Montaro",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "explore": "Explore",
+    "plan": "Plan",
+    "activities": "Activities",
+    "saved": "Saved",
+    "safety": "Safety",
+    "account": "Account",
+    "admin": "Admin",
+    "login": "Log in"
+  },
+  "pages": {
+    "explore": "Explore",
+    "trail": "Trail",
+    "plan": "Plan",
+    "activities": "Activities",
+    "saved": "Saved",
+    "safety": "Safety",
+    "account": "My account",
+    "admin": "Admin",
+    "login": "Log in"
+  },
+  "actions": {
+    "retry": "Try again",
+    "backHome": "Back to the home page",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "states": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "unknown": "unknown",
+    "comingSoon": "Coming soon",
+    "notFound": "This page does not exist.",
+    "offline": "You are offline. Some information may be out of date."
+  }
+}

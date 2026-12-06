@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  background: #f7f8f3;
+  color: #14201b;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #101915;
+    color: #eef2ea;
+  }
+}
