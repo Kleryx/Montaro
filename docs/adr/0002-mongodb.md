@@ -10,6 +10,15 @@ Echipa a decis ca baza de date a Montaro să fie **MongoDB 8**, în locul Postgr
 
 Decizia a fost luată în cunoștință de cauză. Consecințele de mai jos au fost prezentate înainte și acceptate.
 
+## De ce
+
+Decizia aparține lui Teo, ca owner al proiectului. Motivele sunt:
+
+- preferă MongoDB pentru acest proiect;
+- are mai multă experiență cu MongoDB decât cu PostgreSQL/PostGIS, deci poate întreține, depana și opera baza de date singur.
+
+Decizia e finală. Agenții nu propun revenirea la PostgreSQL și nu reintroduc SQLAlchemy, Alembic sau PostGIS. O schimbare ar cere un ADR nou, cerut explicit de owner.
+
 ## Ce se schimbă
 
 - **Schema** e declarată în cod. Pentru fiecare colecție există un validator `$jsonSchema` și indexurile ei. Totul e în `apps/api/montaro_api/core/schema.py` (colecțiile de bază) și în `modules/<m>/schema.py` (colecțiile modulelor). Se aplică cu `make db-migrate` (`python -m montaro_api.cli db init`), care e idempotent.

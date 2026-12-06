@@ -6,6 +6,17 @@ Montaro e doar pentru România. Extinderea în Europa a fost scoasă din plan: i
 
 După ce există `AGENTS.md` (creat în #20), citește-l pentru comenzi și convenții de cod. Pentru felul în care preiei, marchezi și predai taskurile, acest fișier are prioritate.
 
+## Baza de date: MongoDB
+
+Montaro folosește **MongoDB**, nu PostgreSQL/PostGIS. Decizia e a owner-ului și e finală; motivele sunt în [ADR 0002](docs/adr/0002-mongodb.md). Detaliile tehnice sunt în `AGENTS.md`, la „Baza de date și migrații”.
+
+Multe issues au fost scrise înainte de migrare și pomenesc tabele SQL, migrații Alembic, SQLAlchemy, funcții PostGIS (`ST_*`), indexuri GiST, `pg_trgm` sau surse Martin din PostGIS. Când întâlnești așa ceva:
+
+- implementezi echivalentul în MongoDB: colecții cu validator `$jsonSchema` și indexuri în `schema.py`, GeoJSON cu index `2dsphere`, operații geografice complexe în Python (Shapely);
+- nu adaugi PostgreSQL, PostGIS, SQLAlchemy sau Alembic înapoi;
+- în descrierea PR-ului scrii ce ai tradus din SQL în MongoDB;
+- dacă cerința nu are un echivalent rezonabil în MongoDB, marchezi issue-ul `blocat` și explici de ce.
+
 ## Cine lucrează
 
 Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
