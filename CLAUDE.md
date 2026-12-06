@@ -12,14 +12,14 @@ Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
 
 ## Ce task iei
 
-1. **Fundația (#19–#27)** se face strict în ordine, câte una. Teo o lucrează, Paul face review la fiecare PR. Nu începi issue-ul următor până nu e făcut merge la cel dinainte.
+1. **Fundația (#19–#27)** se face strict în ordine, câte una. Nu începi issue-ul următor până nu e făcut merge la cel dinainte.
 2. **După #27** urmezi valurile din #261, în ordine: valul 1, apoi 2 și așa mai departe. Treci la valul următor doar când în valul curent nu mai e nimic liber.
 3. În valul curent iei issue-ul cu **numărul cel mai mic** care:
    - e deschis;
    - are toate issues-urile din „Depinde de” (secțiunea „Legături”) închise;
    - nu are eticheta `in-lucru`, `teo`, `paul` sau `om-necesar`.
 4. Taskurile `om-necesar` sunt pentru oameni. Nu le lua.
-5. Dacă nu e nimic liber, fă review la PR-ul deschis al celuilalt agent sau așteaptă.
+5. Dacă nu e nimic liber, așteaptă până se închide un issue de care depind altele.
 
 ## Cum marchezi starea
 
@@ -33,21 +33,31 @@ Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
 - Fă mereu branch din `main` actualizat: `git fetch origin && git switch -c teo/123-descriere-scurta origin/main` (sau `paul/...`).
 - Un issue = un branch = un PR, mereu spre `main`. Nu face niciodată push direct pe `main`.
 - Titlul PR-ului e „#123 Titlul issue-ului”. În descriere scrii `Closes #123`, ce ai schimbat și ce comenzi de test ai rulat.
-- Înainte să ceri review, actualizează branch-ul cu `main` (rebase) și rulează din nou testele.
-- Nu faci merge la propriul PR. Merge-ul îl face celălalt agent, cu squash, după ce trece regulile de mai jos.
+- Nu există review între agenți. Fiecare agent își verifică singur munca după regulile de mai jos și își face singur merge-ul.
 
-## Reguli de verificat la PR
+## Reguli la implementare
 
-Cel care face review bifează:
+- Citește tot issue-ul înainte să începi. Faci doar ce scrie la „Ce construiești”, nimic în plus.
+- Modifici doar fișierele din „Unde lucrezi”. Respecți „Nu face”.
+- Scrii testele cerute în „Gata când”, odată cu codul.
+- Nu pui chei, parole sau date reale în cod. Serviciile externe le simulezi în teste.
+- Când ceva eșuează, aplicația arată eroarea. Nu afișa niciodată un succes fals.
+- Orice text din interfață îl pui în română și în engleză.
+- Commit-uri mici, cu mesaje clare în română.
 
+## Înainte de merge
+
+Bifezi lista în descrierea PR-ului. Faci merge (squash) doar dacă toate punctele sunt bifate:
+
+- [ ] Branch-ul e actualizat cu `main` (rebase), iar testele au fost rulate din nou după rebase.
+- [ ] Toate testele trec local. După #27, CI e verde.
+- [ ] Toate criteriile din „Gata când” sunt îndeplinite.
 - [ ] PR-ul rezolvă exact un issue și conține `Closes #N`.
-- [ ] Sunt modificate doar fișierele din „Unde lucrezi” ale issue-ului.
-- [ ] Toate criteriile din „Gata când” sunt îndeplinite, iar testele cerute există și trec. După #27, CI trebuie să fie verde.
-- [ ] Nu există chei sau parole în cod. Serviciile externe sunt simulate în teste, iar aplicația nu arată succes când ceva nu a mers.
-- [ ] Textele din interfață există în română și engleză.
+- [ ] Sunt modificate doar fișierele din „Unde lucrezi”.
+- [ ] Nu există chei, parole sau fișiere `.env` în PR.
 - [ ] Sunt respectate regulile de produs de mai jos.
 
-Dacă ceva nu trece, scrie comentarii concrete. Autorul corectează în același branch.
+Dacă un punct nu trece, repari în același branch. Dacă nu poți repara, nu faci merge: marchezi issue-ul `blocat` și explici de ce.
 
 ## Reguli de produs
 
