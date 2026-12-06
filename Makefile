@@ -46,6 +46,17 @@ db-reset:
 	uv run --package montaro-api alembic -c apps/api/alembic.ini downgrade base
 	uv run --package montaro-api alembic -c apps/api/alembic.ini upgrade heads
 
+# The same checks as the `js` and `python` CI jobs (needs `make dev` for the database tests).
 ci:
-	@echo "Neimplementat: vezi issue-ul de fundație corespunzător"
-	@exit 1
+	pnpm install --frozen-lockfile
+	pnpm lint
+	pnpm typecheck
+	pnpm test
+	pnpm --filter @montaro/i18n check
+	uv sync --frozen
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run mypy apps/api pipelines packages/geo-py
+	uv run python tools/check_migrations.py
+	uv run pytest --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo --cov-fail-under=75 --junitxml=.pytest_cache/ci-report.xml
+	uv run python tools/ci/check_no_db_skips.py .pytest_cache/ci-report.xml
