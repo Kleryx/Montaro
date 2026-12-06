@@ -1,0 +1,176 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      mobile: ${{ steps.filter.outputs.mobile }}
+      api: ${{ steps.filter.outputs.api }}
+      pipelines: ${{ steps.filter.outputs.pipelines }}
+      infra: ${{ steps.filter.outputs.infra }}
+      i18n: ${{ steps.filter.outputs.i18n }}
+      tooling: ${{ steps.filter.outputs.tooling }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            web:
+              - 'apps/web/**'
+              - 'packages/!(geo-py)/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+            mobile:
+              - 'apps/mobile/**'
+            api:
+              - 'apps/api/**'
+              - 'packages/geo-py/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+            pipelines:
+              - 'pipelines/**'
+              - 'packages/geo-py/**'
+            infra:
+              - 'infra/**'
+              - 'docker-compose.yml'
+            i18n:
+              - 'packages/i18n/**'
+            tooling:
+              - '.github/workflows/**'
+              - 'tools/**'
+              - 'Makefile'
+
+  js:
+    needs: changes
+    if: >-
+      needs.changes.outputs.web == 'true' || needs.changes.outputs.mobile == 'true' ||
+      needs.changes.outputs.i18n == 'true' || needs.changes.outputs.tooling == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @montaro/i18n check
+
+  python:
+    needs: changes
+    if: >-
+      needs.changes.outputs.api == 'true' || needs.changes.outputs.pipelines == 'true' ||
+      needs.changes.outputs.infra == 'true' || needs.changes.outputs.tooling == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: montaro
+          POSTGRES_PASSWORD: montaro
+          POSTGRES_DB: montaro
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U montaro" --health-interval 5s --health-timeout 5s
+          --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql+asyncpg://montaro:montaro@localhost:5432/montaro
+      DATABASE_URL_TEST: postgresql+asyncpg://montaro:montaro@localhost:5432/montaro_test
+      REDIS_URL: redis://localhost:6379/0
+      PGPASSWORD: montaro
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Create the test database
+        run: psql -h localhost -U montaro -d montaro -v ON_ERROR_STOP=1 -f infra/postgres/init/01-test-db.sql
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy apps/api pipelines packages/geo-py
+      - run: uv run python tools/check_migrations.py
+      - run: >-
+          uv run pytest --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo
+          --cov-fail-under=75 --junitxml=.pytest_cache/ci-report.xml
+      - name: Fail if database tests were skipped
+        run: uv run python tools/ci/check_no_db_skips.py .pytest_cache/ci-report.xml
+
+  e2e:
+    needs: [changes, js]
+    if: needs.js.result == 'success' && (needs.changes.outputs.web == 'true' || needs.changes.outputs.tooling == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @montaro/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @montaro/web test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
+
+  compose:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || needs.changes.outputs.tooling == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose config -q
+      - run: docker compose --profile app --profile geo config -q
+      - name: Start the development services and wait until healthy
+        run: make dev
+      - run: docker compose ps
+      - if: always()
+        run: make down-clean
+
+  ci-ok:
+    needs: [changes, js, python, e2e, compose]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Every job passed or was skipped on purpose
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 tools/ci/ci_ok.py

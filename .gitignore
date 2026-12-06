@@ -20,3 +20,4 @@ data/*
 *.mbtiles
 *.hgt
 *.hgt.gz
+.coverage
