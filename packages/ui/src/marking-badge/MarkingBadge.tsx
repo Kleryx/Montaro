@@ -1,0 +1,88 @@
+import type { Marking, MarkingColor } from '@montaro/geo';
+
+import { cn } from '../lib/cn';
+
+export const MARKING_FILL: Record<MarkingColor, string> = {
+  red: '#D7263D',
+  blue: '#1E5BB8',
+  yellow: '#E8B400',
+  other: '#6B7A70',
+  unknown: '#6B7A70',
+};
+
+const SIZES = { sm: 20, md: 24 } as const;
+
+function Symbol({ marking }: { marking: Marking | null }) {
+  const fill = MARKING_FILL[marking?.color ?? 'unknown'];
+  switch (marking?.shape) {
+    case 'stripe':
+      return <rect data-symbol="stripe" x="0" y="8" width="24" height="8" fill={fill} />;
+    case 'cross':
+      return <path data-symbol="cross" d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" fill={fill} />;
+    case 'triangle':
+      return <path data-symbol="triangle" d="M12 4 20 19H4z" fill={fill} />;
+    case 'dot':
+      return <circle data-symbol="dot" cx="12" cy="12" r="6" fill={fill} />;
+    default:
+      return (
+        <text
+          data-symbol="unknown"
+          x="12"
+          y="17"
+          textAnchor="middle"
+          fontSize="14"
+          fontWeight="700"
+          fill={fill}
+        >
+          ?
+        </text>
+      );
+  }
+}
+
+export interface MarkingBadgeProps {
+  marking: Marking | null;
+  /** The text for this marking, e.g. from `markingLabel` (translated by the caller). */
+  label: string;
+  size?: keyof typeof SIZES;
+  /** With false, only the symbol is shown and the label becomes its accessible name. */
+  showLabel?: boolean;
+  className?: string;
+}
+
+/** A trail marking as painted in the mountains: a white square with the coloured symbol. */
+export function MarkingBadge({
+  marking,
+  label,
+  size = 'md',
+  showLabel = true,
+  className,
+}: MarkingBadgeProps) {
+  const px = SIZES[size];
+  const symbol = (
+    <svg
+      width={px}
+      height={px}
+      viewBox="0 0 24 24"
+      data-shape={marking?.shape ?? 'none'}
+      data-color={marking?.color ?? 'none'}
+      {...(showLabel ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
+      className="shrink-0"
+    >
+      <rect x="0.5" y="0.5" width="23" height="23" rx="2" fill="#FFFFFF" stroke="#101915" />
+      <Symbol marking={marking} />
+    </svg>
+  );
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-2 text-text',
+        size === 'sm' ? 'text-sm' : 'text-base',
+        className,
+      )}
+    >
+      {symbol}
+      {showLabel ? <span>{label}</span> : null}
+    </span>
+  );
+}
