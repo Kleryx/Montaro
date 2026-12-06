@@ -1,0 +1,43 @@
+{
+  "app": {
+    "name": "Montaro",
+    "skipToContent": "Sari la conținut"
+  },
+  "nav": {
+    "main": "Navigare principală",
+    "explore": "Explorează",
+    "plan": "Planifică",
+    "activities": "Activități",
+    "saved": "Salvate",
+    "safety": "Siguranță",
+    "account": "Cont",
+    "admin": "Administrare",
+    "login": "Intră în cont"
+  },
+  "pages": {
+    "explore": "Explorează",
+    "trail": "Traseu",
+    "plan": "Planifică",
+    "activities": "Activități",
+    "saved": "Salvate",
+    "safety": "Siguranță",
+    "account": "Contul meu",
+    "admin": "Administrare",
+    "login": "Intră în cont"
+  },
+  "actions": {
+    "retry": "Reîncearcă",
+    "backHome": "Înapoi la pagina principală",
+    "save": "Salvează",
+    "cancel": "Renunță",
+    "close": "Închide"
+  },
+  "states": {
+    "loading": "Se încarcă…",
+    "error": "A apărut o eroare",
+    "unknown": "necunoscut",
+    "comingSoon": "În curând",
+    "notFound": "Pagina nu există.",
+    "offline": "Nu ai conexiune la internet. Unele informații pot fi neactualizate."
+  }
+}
