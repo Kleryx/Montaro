@@ -25,7 +25,7 @@ router = APIRouter(prefix="/test-security")
 
 @router.get("/me")
 async def me(user: Annotated[CurrentUser, Depends(get_current_user)]) -> dict[str, str]:
-    return {"id": str(user["_id"])}
+    return {"id": str(user.id)}
 
 
 @router.get("/admin")
