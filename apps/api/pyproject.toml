@@ -3,7 +3,13 @@ name = "montaro-api"
 version = "0.1.0"
 description = "API-ul Montaro (FastAPI)"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "alembic>=1.15",
+    "asyncpg>=0.30",
+    "geoalchemy2>=0.17",
+    "pydantic-settings>=2.8",
+    "sqlalchemy[asyncio]>=2.0.40",
+]
 
 [build-system]
 requires = ["hatchling"]
