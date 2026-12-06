@@ -1,6 +1,9 @@
 import '../globals.css';
 
+import { THEME_COOKIE } from '@montaro/tokens';
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -11,6 +14,9 @@ import { BottomNav } from '@/components/BottomNav';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Providers } from '@/components/Providers';
 import { routing } from '@/i18n/routing';
+import { parseTheme } from '@/components/theme';
+
+const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = { title: 'Montaro' };
 
@@ -29,12 +35,14 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const messages = await getMessages();
+  // The theme is applied on the server from the cookie, so the first paint already has it.
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale}>
+    <html lang={locale} data-theme={theme} className={inter.variable}>
       <body className="min-h-dvh">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
-            <AppHeader />
+            <AppHeader theme={theme} />
             <OfflineBanner />
             <main id="continut" tabIndex={-1} className="mx-auto max-w-5xl px-4 pt-6 pb-24 md:pb-8">
               {children}

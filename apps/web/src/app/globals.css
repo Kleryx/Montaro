@@ -1,17 +1,20 @@
 @import 'tailwindcss';
+@import '@montaro/tokens/tokens.css';
 
-:root {
-  color-scheme: light dark;
-}
+@source '../../../../packages/ui/src';
 
-body {
-  background: #f7f8f3;
-  color: #14201b;
-}
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
 
-@media (prefers-color-scheme: dark) {
   body {
-    background: #101915;
-    color: #eef2ea;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 }

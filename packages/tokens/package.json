@@ -4,20 +4,27 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css"
   },
   "prettier": "@montaro/config/prettier.config.js",
   "scripts": {
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "format": "prettier --write src"
+    "format": "prettier --write src",
+    "build:css": "node --import ./scripts/register.mjs scripts/build-css.ts"
   },
   "devDependencies": {
     "@montaro/config": "workspace:*",
+    "@types/node": "^24.19.4",
     "eslint": "^9.39.5",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "files": [
+    "src",
+    "tokens.css"
+  ]
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ThemePreference } from '@montaro/tokens';
 import { useTranslations } from 'next-intl';
 
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
@@ -7,12 +8,13 @@ import { UserMenu } from '@/features/auth/UserMenu';
 import { Link, usePathname } from '@/i18n/navigation';
 
 import { isActive, NAV_ITEMS } from './nav-items';
+import { ThemeMenu } from './ThemeMenu';
 
-export function AppHeader() {
+export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
   return (
-    <header className="bg-[#173F35] text-white">
+    <header className="sticky top-0 z-30 bg-[#173F35] text-white">
       <a
         href="#continut"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-[#173F35]"
@@ -40,6 +42,7 @@ export function AppHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <NotificationsBell />
+          <ThemeMenu initialTheme={theme} />
           <UserMenu />
         </div>
       </div>

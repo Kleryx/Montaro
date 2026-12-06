@@ -39,5 +39,12 @@
     "comingSoon": "În curând",
     "notFound": "Pagina nu există.",
     "offline": "Nu ai conexiune la internet. Unele informații pot fi neactualizate."
+  },
+  "theme": {
+    "label": "Temă",
+    "light": "Luminoasă",
+    "dark": "Întunecată",
+    "sun": "Soare",
+    "system": "Sistem"
   }
 }
