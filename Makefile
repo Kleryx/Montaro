@@ -39,6 +39,13 @@ down-clean:
 logs:
 	docker compose --profile app --profile geo logs -f --tail=100
 
-db-migrate db-reset ci:
+db-migrate:
+	uv run --package montaro-api alembic -c apps/api/alembic.ini upgrade heads
+
+db-reset:
+	uv run --package montaro-api alembic -c apps/api/alembic.ini downgrade base
+	uv run --package montaro-api alembic -c apps/api/alembic.ini upgrade heads
+
+ci:
 	@echo "Neimplementat: vezi issue-ul de fundație corespunzător"
 	@exit 1
