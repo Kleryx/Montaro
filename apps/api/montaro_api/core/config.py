@@ -11,8 +11,9 @@ class Settings(BaseSettings):
 
     montaro_env: Literal["development", "test", "production"] = "development"
     montaro_git_sha: str | None = None
-    database_url: str = "postgresql+asyncpg://montaro:montaro@localhost:5432/montaro"
-    database_url_test: str = "postgresql+asyncpg://montaro:montaro@localhost:5432/montaro_test"
+    # The database name is the path of the URL (ADR 0002).
+    mongodb_url: str = "mongodb://localhost:27017/montaro"
+    mongodb_url_test: str = "mongodb://localhost:27017/montaro_test"
     redis_url: str = "redis://localhost:6379/0"
 
     s3_endpoint: str | None = None

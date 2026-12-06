@@ -4,18 +4,13 @@ name: montaro
 
 services:
   db:
-    image: postgis/postgis:17-3.5
-    environment:
-      POSTGRES_USER: montaro
-      POSTGRES_PASSWORD: montaro
-      POSTGRES_DB: montaro
+    image: mongo:8.0
     ports:
-      - "5432:5432"
+      - "27017:27017"
     volumes:
-      - db-data:/var/lib/postgresql/data
-      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+      - db-data:/data/db
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U montaro"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping: 1}).ok"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -89,8 +84,8 @@ services:
       - path: .env
         required: false
     environment: &app-env
-      DATABASE_URL: postgresql+asyncpg://montaro:montaro@db:5432/montaro
-      DATABASE_URL_TEST: postgresql+asyncpg://montaro:montaro@db:5432/montaro_test
+      MONGODB_URL: mongodb://db:27017/montaro
+      MONGODB_URL_TEST: mongodb://db:27017/montaro_test
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT: http://s3:9000
       SMTP_HOST: mailpit
@@ -144,9 +139,6 @@ services:
       - ./data/tiles:/data/tiles:ro
       - ./packages/map-style/sprites:/sprites:ro
       - ./packages/map-style/fonts:/fonts:ro
-    depends_on:
-      db:
-        condition: service_healthy
 
   graphhopper:
     profiles: ["geo"]

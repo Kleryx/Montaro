@@ -86,25 +86,20 @@ jobs:
     timeout-minutes: 20
     services:
       db:
-        image: postgis/postgis:17-3.5
-        env:
-          POSTGRES_USER: montaro
-          POSTGRES_PASSWORD: montaro
-          POSTGRES_DB: montaro
-        ports: ['5432:5432']
+        image: mongo:8.0
+        ports: ['27017:27017']
         options: >-
-          --health-cmd "pg_isready -U montaro" --health-interval 5s --health-timeout 5s
-          --health-retries 12
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping: 1}).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 12
       redis:
         image: redis:7-alpine
         ports: ['6379:6379']
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 12
     env:
-      DATABASE_URL: postgresql+asyncpg://montaro:montaro@localhost:5432/montaro
-      DATABASE_URL_TEST: postgresql+asyncpg://montaro:montaro@localhost:5432/montaro_test
+      MONGODB_URL: mongodb://localhost:27017/montaro
+      MONGODB_URL_TEST: mongodb://localhost:27017/montaro_test
       REDIS_URL: redis://localhost:6379/0
-      PGPASSWORD: montaro
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v6
@@ -112,12 +107,9 @@ jobs:
           python-version: '3.13'
           enable-cache: true
       - run: uv sync --frozen
-      - name: Create the test database
-        run: psql -h localhost -U montaro -d montaro -v ON_ERROR_STOP=1 -f infra/postgres/init/01-test-db.sql
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy apps/api pipelines packages/geo-py
-      - run: uv run python tools/check_migrations.py
       - run: >-
           uv run pytest --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo
           --cov-fail-under=75 --junitxml=.pytest_cache/ci-report.xml

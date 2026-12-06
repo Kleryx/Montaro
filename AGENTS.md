@@ -26,12 +26,11 @@ Montaro este o aplicație web și mobilă de drumeții pentru munții din Român
 | `make lint` | ESLint pe pachetele TS și ruff pe Python. |
 | `make typecheck` | `tsc` pe pachetele TS și mypy strict pe Python. |
 | `make format` | Prettier și `ruff format`. |
-| `make db-migrate` | Aplică migrațiile; vine în issue-ul #22. |
-| `make db-reset` | Recreează baza de date de dezvoltare; vine în issue-ul #22. |
+| `make db-migrate` | Creează sau actualizează colecțiile, validatoarele și indexurile MongoDB. |
+| `make db-reset` | Șterge și recreează baza de date de dezvoltare (refuzat în producție). |
 | `pnpm --filter @montaro/web dev\|test\|test:e2e` | Aplicația web: server de dezvoltare, teste, teste E2E; vine în issue-ul #24. |
 | `uv run --package montaro-api pytest` | Testele API-ului. |
 | `uv run --package montaro-pipelines pytest` | Testele pipeline-urilor. |
-| `uv run --package montaro-api alembic upgrade heads` | Aplică toate ramurile de migrații; vine în issue-ul #22. |
 
 ## Structura
 
@@ -40,7 +39,7 @@ montaro/
 ├── apps/        api (FastAPI), web (Next.js), mobile (Expo)
 ├── packages/    config, tokens, ui, i18n, geo, map-style, safety-data, geo-py
 ├── pipelines/   pipeline-urile de date (OSM, relief, importuri)
-├── infra/       docker, postgres, martin, graphhopper, caddy, scripts
+├── infra/       docker, martin, graphhopper, caddy, scripts
 ├── tools/       teste și unelte pentru tot repo-ul
 ├── content/     conținut editorial în Markdown
 ├── data/        date descărcate local, ignorate de git
@@ -49,7 +48,7 @@ montaro/
 
 Convențiile de foldere (din `docs/adr/0001-monorepo.md`):
 
-- modul backend: `apps/api/montaro_api/modules/<modul>/` cu `router.py`, `models.py`, `schemas.py`, `service.py`, `settings.py`, `jobs.py`, `export.py`, `delete.py`, `moderation.py`, `cli.py` (doar cele necesare); teste în `apps/api/tests/modules/<modul>/`; migrații `apps/api/migrations/versions/<modul>_NNNN_<descriere>.py`;
+- modul backend: `apps/api/montaro_api/modules/<modul>/` cu `router.py`, `models.py`, `schemas.py`, `service.py`, `settings.py`, `jobs.py`, `export.py`, `delete.py`, `moderation.py`, `cli.py`, `schema.py` (doar cele necesare); teste în `apps/api/tests/modules/<modul>/`;
 - feature web: `apps/web/src/features/<feature>/`; rută `apps/web/src/app/[locale]/<ruta>/`; E2E `apps/web/e2e/<feature>.spec.ts`; fixture-uri `apps/web/e2e/fixtures/<feature>/`;
 - feature mobil: `apps/mobile/src/features/<feature>/`; ecrane în `apps/mobile/app/`;
 - traduceri: `packages/i18n/locales/{ro,en}/<namespace>.json`, câte un namespace pe feature;
@@ -88,44 +87,41 @@ Rezumat din `docs/api/conventii.md` (fișierul vine în issue-ul #23):
 
 ## Baza de date și migrații
 
-- Fiecare modul are propria ramură Alembic. Prima migrație a modulului `x` are `revision = "x_0001"`, `down_revision = "0001_base"` și `branch_labels = ("x",)`.
-- Următoarele continuă ramura: `x_0002` cu `down_revision = "x_0001"`.
-- Dependențele între module se declară cu `depends_on`.
-- Se rulează mereu `alembic upgrade heads` (toate ramurile).
+Baza de date este **MongoDB** (ADR 0002). Nu există migrații SQL: schema e declarată în cod și aplicată cu `make db-migrate` (`python -m montaro_api.cli db init`), care e idempotent.
 
-Exemplu complet, `apps/api/migrations/versions/trails_0001_create_trails.py`:
+- Colecțiile de bază, validatoarele `$jsonSchema` și indexurile sunt în `apps/api/montaro_api/core/schema.py`; numele colecțiilor și valorile permise sunt în `core/models`.
+- Un modul își declară colecțiile în `modules/<m>/schema.py`, cu `VALIDATORS` și `INDEXES`. Sunt descoperite automat. Un nume de colecție declarat de două ori e o eroare.
+- Documentele noi se creează cu `models.new_document(colectie, ...)`, care pune `_id` (UUID), valorile implicite, `created_at`/`updated_at` și `name_normalized`. La actualizare, folosește `models.touch({...})` în `$set`.
+- Geometriile sunt GeoJSON `[lon, lat]`, cu index `2dsphere`.
+- O schimbare de structură care cere transformarea datelor existente se face într-o comandă `cli.py` a modulului, idempotentă, rulată o singură dată la deploy.
+
+Exemplu complet, `apps/api/montaro_api/modules/trails/schema.py`:
 
 ```python
-"""Create the trails table.
+"""Collections of the trails module."""
 
-Revision ID: trails_0001
-Revises: 0001_base
-"""
+from pymongo import ASCENDING, GEOSPHERE, IndexModel
 
-from collections.abc import Sequence
+VALIDATORS = {
+    "trail_reports": {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "trail_id", "kind", "created_at"],
+            "properties": {
+                "trail_id": {"bsonType": "binData"},
+                "kind": {"enum": ["blocked", "marking", "other"]},
+                "location": {"bsonType": ["object", "null"]},
+            },
+        }
+    }
+}
 
-import sqlalchemy as sa
-from alembic import op
-
-revision: str = "trails_0001"
-down_revision: str | None = "0001_base"
-branch_labels: Sequence[str] | None = ("trails",)
-depends_on: Sequence[str] | None = None
-
-
-def upgrade() -> None:
-    op.create_table(
-        "trails",
-        sa.Column("id", sa.Uuid(), primary_key=True),
-        sa.Column("name", sa.Text(), nullable=False),
-        sa.Column("length_m", sa.Float(), nullable=True),
-    )
-    op.create_index("ix_trails_name", "trails", ["name"])
-
-
-def downgrade() -> None:
-    op.drop_index("ix_trails_name", table_name="trails")
-    op.drop_table("trails")
+INDEXES = {
+    "trail_reports": [
+        IndexModel([("trail_id", ASCENDING)], name="ix_trail_reports_trail_id"),
+        IndexModel([("location", GEOSPHERE)], name="ix_trail_reports_location", sparse=True),
+    ]
+}
 ```
 
 ## Puncte de extensie descoperite automat
@@ -135,8 +131,9 @@ Nu înregistrezi nimic manual: aplicația găsește singură aceste fișiere.
 - `modules/<m>/router.py`: variabila `router`.
 - `modules/<m>/jobs.py`: `JOBS` și `CRON_JOBS`.
 - `modules/<m>/cli.py`: `app` (Typer).
-- `modules/<m>/export.py`: `async def export_user_data(session, user_id) -> dict`.
-- `modules/<m>/delete.py`: `async def delete_user_data(session, user_id) -> None`.
+- `modules/<m>/export.py`: `async def export_user_data(db, user_id) -> dict`.
+- `modules/<m>/delete.py`: `async def delete_user_data(db, user_id) -> None`.
+- `modules/<m>/schema.py`: `VALIDATORS` și `INDEXES` pentru colecțiile modulului.
 - `modules/<m>/moderation.py`: `HANDLERS`.
 - Pașii de import OSM: `pipelines/montaro_pipelines/osm/steps/step_NN_*.py`.
 - Comenzile pipeline: fișiere `cmd_*.py`.
@@ -159,7 +156,7 @@ Nu înregistrezi nimic manual: aplicația găsește singură aceste fișiere.
 
 ## Teste
 
-- Backend: pytest pe o bază PostGIS reală (`montaro_test`).
+- Backend: pytest pe un MongoDB real; fiecare test primește o bază nouă (`montaro_test_<id>`) cu schema aplicată, ștearsă la final (fixture-ul `db`).
 - Web: Vitest, Testing Library și MSW; Playwright cu API-ul simulat prin `page.route` și fixture-uri JSON.
 - Mobil: Jest și Testing Library.
 - Pipeline: fixture-uri OSM XML mici.

@@ -9,15 +9,13 @@ import secrets
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Annotated, Protocol
+from typing import Annotated, Any, Protocol
 
 from fastapi import Depends, Request
-from sqlalchemy import and_, or_, select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from montaro_api.core.db import get_session
+from montaro_api.core import models as m
+from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
-from montaro_api.core.models import UserRole
 
 SESSION_COOKIE = "montaro_session"
 CSRF_COOKIE = "montaro_csrf"
@@ -75,19 +73,15 @@ def require_roles(
 
     async def dependency(
         user: Annotated[CurrentUser, Depends(get_current_user)],
-        session: Annotated[AsyncSession, Depends(get_session)],
+        db: Annotated[Database, Depends(get_db)],
     ) -> CurrentUser:
-        query = select(UserRole.id).where(UserRole.user_id == user.id, UserRole.role.in_(roles))
+        global_role: dict[str, Any] = {"scope_type": None}
+        query: dict[str, Any] = {"user_id": user.id, "role": {"$in": list(roles)}}
         if scope is None:
-            query = query.where(UserRole.scope_type.is_(None))
+            query.update(global_role)
         else:
-            query = query.where(
-                or_(
-                    UserRole.scope_type.is_(None),
-                    and_(UserRole.scope_type == scope[0], UserRole.scope_id == scope[1]),
-                )
-            )
-        if (await session.execute(query.limit(1))).first() is None:
+            query["$or"] = [global_role, {"scope_type": scope[0], "scope_id": scope[1]}]
+        if await db[m.USER_ROLES].find_one(query, projection={"_id": 1}) is None:
             raise AppError("forbidden", 403, "You do not have permission for this action.")
         return user
 

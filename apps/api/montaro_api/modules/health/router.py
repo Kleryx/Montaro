@@ -10,11 +10,9 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from redis.asyncio import Redis
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from montaro_api.core.config import get_settings
-from montaro_api.core.db import get_session
+from montaro_api.core.db import Database, get_db
 from montaro_api.core.redis import redis_client
 
 CHECK_TIMEOUT_S = 3.0
@@ -73,9 +71,9 @@ def _cpu_work() -> tuple[str, int, int]:
     return digest.hex(), primes, checksum
 
 
-async def _check_components(session: AsyncSession, redis: Redis) -> dict[str, str]:
+async def _check_components(db: Database, redis: Redis) -> dict[str, str]:
     async def check_db() -> None:
-        await session.execute(text("SELECT 1"))
+        await db.command("ping")
 
     async def check_redis() -> None:
         await redis.ping()
@@ -92,13 +90,13 @@ async def _check_components(session: AsyncSession, redis: Redis) -> dict[str, st
 
 @router.get("/warm", response_model=Warm, responses={503: {"model": Warm}})
 async def warm(
-    session: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[Database, Depends(get_db)],
     redis: Annotated[Redis, Depends(redis_client)],
 ) -> JSONResponse:
     """Keep-alive target for an external pinger: bounded CPU work plus a DB and Redis check."""
     started = time.perf_counter()
     digest, primes, checksum = await asyncio.to_thread(_cpu_work)
-    components = await _check_components(session, redis)
+    components = await _check_components(db, redis)
     ok = all(v == "ok" for v in components.values())
     body = Warm(
         status="ok" if ok else "degraded",
@@ -114,9 +112,9 @@ async def warm(
 
 @router.get("/ready", response_model=Readiness, responses={503: {"model": Readiness}})
 async def ready(
-    session: Annotated[AsyncSession, Depends(get_session)],
+    db: Annotated[Database, Depends(get_db)],
     redis: Annotated[Redis, Depends(redis_client)],
 ) -> JSONResponse:
-    result = await _check_components(session, redis)
+    result = await _check_components(db, redis)
     status = 200 if all(v == "ok" for v in result.values()) else 503
     return JSONResponse(result, status_code=status)

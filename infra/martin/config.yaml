@@ -1,5 +1,6 @@
-# Configurare minimă Martin. Sursele de tile-uri se adaugă în #35.
+# Configurare minimă Martin. Datele sunt în MongoDB (ADR 0002), pe care Martin nu îl citește:
+# tile-urile vectoriale se servesc din fișiere PMTiles generate de pipeline-uri. Sursele se adaugă în #35.
 listen_addresses: "0.0.0.0:3000"
-postgres:
-  connection_string: "postgresql://montaro:montaro@db:5432/montaro"
-  auto_publish: false
+pmtiles:
+  paths:
+    - /data/tiles

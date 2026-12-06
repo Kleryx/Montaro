@@ -81,11 +81,11 @@ def test_js_steps() -> None:
 
 def test_python_steps_and_services() -> None:
     job = JOBS["python"]
-    assert job["services"]["db"]["image"] == "postgis/postgis:17-3.5"
+    assert job["services"]["db"]["image"] == "mongo:8.0"
     assert job["services"]["redis"]["image"] == "redis:7-alpine"
     commands = runs("python")
     assert "uv sync --frozen" in commands
-    assert "uv run python tools/check_migrations.py" in commands
+    assert job["env"]["MONGODB_URL_TEST"].startswith("mongodb://localhost:27017/")
     pytest_cmd = next(c for c in commands if c.startswith("uv run pytest"))
     assert "--cov-fail-under=75" in pytest_cmd
     for package in ("montaro_api", "montaro_pipelines", "montaro_geo"):

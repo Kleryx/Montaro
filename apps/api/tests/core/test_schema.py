@@ -1,89 +1,31 @@
-"""Base schema (issue #22): migration round trip, normalization, constraints, audit trigger,
-models matching the migration, and tools/check_migrations.py.
+"""Base MongoDB schema (ADR 0002): normalization, validators, unique and geo indexes, the
+idempotent `ensure_schema` and the append-only audit log helpers.
 
-Needs the PostGIS test database from `make dev` (DATABASE_URL_TEST); skipped when unreachable.
+The database tests need MongoDB from `make dev` (MONGODB_URL_TEST); skipped when unreachable.
 """
 
-import asyncio
-import importlib.util
 import uuid
-from collections.abc import Iterator
-from pathlib import Path
+from datetime import timedelta
 from typing import Any
 
 import pytest
-from alembic import command
-from alembic.autogenerate import compare_metadata
-from alembic.config import Config
-from alembic.migration import MigrationContext
-from montaro_api.core.config import get_settings
-from montaro_api.core.models import Base, include_object
-from sqlalchemy import Connection, text
-from sqlalchemy.exc import DBAPIError, IntegrityError
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-
-API_DIR = Path(__file__).resolve().parents[2]
-REPO = API_DIR.parents[1]
-URL = get_settings().database_url_test
-
-
-def _reachable() -> bool:
-    async def ping() -> None:
-        engine = create_async_engine(URL)
-        try:
-            async with engine.connect() as conn:
-                await conn.execute(text("SELECT 1"))
-        finally:
-            await engine.dispose()
-
-    try:
-        asyncio.run(asyncio.wait_for(ping(), timeout=5))
-    except Exception:  # noqa: BLE001 - any failure means "no test database"
-        return False
-    return True
+from factories import (
+    AREA_GEOM,
+    POI_GEOM,
+    TRAIL_GEOM,
+    area_factory,
+    poi_factory,
+    trail_factory,
+    user_factory,
+)
+from montaro_api.core import models as m
+from montaro_api.core.audit import forget_actor, ip_prefix, purge_expired, record_audit
+from montaro_api.core.db import Database
+from montaro_api.core.schema import COLLECTIONS, INDEXES, ensure_schema
+from montaro_api.core.text import normalize
+from pymongo.errors import DuplicateKeyError, WriteError
 
 
-db = pytest.mark.skipif(not _reachable(), reason="baza de test indisponibilă: rulează `make dev`")
-
-
-def alembic_config() -> Config:
-    cfg = Config(str(API_DIR / "alembic.ini"))
-    cfg.set_main_option("sqlalchemy.url", URL)
-    cfg.attributes["configure_logger"] = False
-    return cfg
-
-
-@pytest.fixture(scope="module")
-def migrated() -> Iterator[None]:
-    cfg = alembic_config()
-    command.downgrade(cfg, "base")
-    command.upgrade(cfg, "heads")
-    yield
-
-
-def run(sql: str, params: dict[str, Any] | None = None) -> list[Any]:
-    async def go() -> list[Any]:
-        engine: AsyncEngine = create_async_engine(URL)
-        try:
-            async with engine.begin() as conn:
-                result = await conn.execute(text(sql), params or {})
-                return list(result.all()) if result.returns_rows else []
-        finally:
-            await engine.dispose()
-
-    return asyncio.run(go())
-
-
-@db
-def test_migration_round_trip() -> None:
-    cfg = alembic_config()
-    command.upgrade(cfg, "heads")
-    command.downgrade(cfg, "base")
-    command.upgrade(cfg, "heads")
-    assert run("SELECT version_num FROM alembic_version") == [("0001_base",)]
-
-
-@db
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
@@ -92,155 +34,106 @@ def test_migration_round_trip() -> None:
         ("Piatra-Craiului", "piatra craiului"),
         ("Hargita-hegység", "hargita hegyseg"),
         ("  Șaua   Strunga!! ", "saua strunga"),
+        (None, None),
     ],
 )
-def test_normalize(migrated: None, raw: str, expected: str) -> None:
-    assert run("SELECT montaro_normalize(:raw)", {"raw": raw}) == [(expected,)]
+def test_normalize(raw: str | None, expected: str | None) -> None:
+    assert normalize(raw) == expected
 
 
-@db
-@pytest.mark.parametrize(
-    "sql",
-    [
-        "INSERT INTO users (email, display_name, locale) VALUES ('a@b.ro', 'Ana', 'de')",
-        "INSERT INTO users (email, display_name) VALUES ('c@b.ro', 'A')",
-        "INSERT INTO trails (slug, osm_id, geom, length_m, activity) VALUES "
-        "('x', 1, ST_GeomFromText('MULTILINESTRING((25 45, 25.1 45.1))', 4326), 10, 'flying')",
-        "INSERT INTO trails (slug, osm_id, geom, length_m, effort) VALUES "
-        "('y', 2, ST_GeomFromText('MULTILINESTRING((25 45, 25.1 45.1))', 4326), 10, 5)",
-        "INSERT INTO trails (slug, osm_id, geom, length_m) VALUES "
-        "('z', 3, ST_GeomFromText('MULTILINESTRING((25 45, 25.1 45.1))', 4326), -1)",
-        "INSERT INTO pois (category, geom) VALUES "
-        "('restaurant', ST_GeomFromText('POINT(25 45)', 4326))",
-    ],
-)
-def test_constraints_reject_invalid(migrated: None, sql: str) -> None:
-    with pytest.raises(IntegrityError):
-        run(sql)
-
-
-@db
-def test_valid_rows_and_generated_columns(migrated: None) -> None:
-    slug = f"t-{uuid.uuid4().hex[:8]}"
-    rows = run(
-        "INSERT INTO trails (slug, osm_id, name, geom, length_m, effort) VALUES (:slug, :osm_id, "
-        "'Creasta Pietrei Craiului', "
-        "ST_GeomFromText('MULTILINESTRING((25 45, 25.1 45.1))', 4326), 1200, 3) "
-        "RETURNING name_normalized, activity, direction_confidence, status",
-        {"slug": slug, "osm_id": abs(hash(slug)) % 10**9},
+def test_new_document_defaults() -> None:
+    doc = m.new_document(m.TRAILS, slug="x", osm_id=1, name="Creasta Pietrei Craiului")
+    assert isinstance(doc["_id"], uuid.UUID)
+    assert doc["name_normalized"] == "creasta pietrei craiului"
+    assert (doc["activity"], doc["direction_confidence"], doc["status"]) == (
+        "hiking",
+        "unknown",
+        "active",
     )
-    assert rows == [("creasta pietrei craiului", "hiking", "unknown", "active")]
+    assert doc["created_at"] == doc["updated_at"]
 
 
-@db
-def test_updated_at_trigger(migrated: None) -> None:
-    email = f"{uuid.uuid4().hex[:8]}@exemplu.ro"
-    run(
-        "INSERT INTO users (email, display_name, updated_at) VALUES (:e, 'Ana', now() - interval "
-        "'1 day')",
-        {"e": email},
+def test_touch_sets_updated_at_and_normalized_name() -> None:
+    changes = m.touch({"name": "Vârful Omu"})
+    assert changes["name_normalized"] == "varful omu"
+    assert "updated_at" in changes
+
+
+def test_every_collection_has_a_validator_and_known_indexes() -> None:
+    assert set(INDEXES) <= set(COLLECTIONS)
+    assert len(COLLECTIONS) == 14
+
+
+async def test_ensure_schema_is_idempotent(db: Database) -> None:
+    assert await ensure_schema(db) == []
+    names = set(await db.list_collection_names())
+    assert set(COLLECTIONS) <= names
+    indexes = await db[m.TRAILS].index_information()
+    assert indexes["ix_trails_geom"]["key"] == [("geom", "2dsphere")]
+    assert indexes["uq_trails_slug"]["unique"] is True
+
+
+INVALID: list[tuple[str, dict[str, Any]]] = [
+    (m.USERS, {"email": "a@b.ro", "display_name": "Ana", "locale": "de"}),
+    (m.USERS, {"email": "c@b.ro", "display_name": "A"}),
+    (
+        m.TRAILS,
+        {"slug": "x", "osm_id": 1, "geom": TRAIL_GEOM, "length_m": 10, "activity": "flying"},
+    ),
+    (m.TRAILS, {"slug": "y", "osm_id": 2, "geom": TRAIL_GEOM, "length_m": 10, "effort": 5}),
+    (m.TRAILS, {"slug": "z", "osm_id": 3, "geom": TRAIL_GEOM, "length_m": -1}),
+    (m.TRAILS, {"slug": "w", "osm_id": 4, "geom": POI_GEOM, "length_m": 10}),
+    (m.POIS, {"category": "restaurant", "geom": POI_GEOM}),
+    (m.AREAS, {"kind": "planet", "name": "X", "geom": AREA_GEOM}),
+]
+
+
+@pytest.mark.parametrize(("collection", "values"), INVALID)
+async def test_validators_reject_invalid(
+    db: Database, collection: str, values: dict[str, Any]
+) -> None:
+    with pytest.raises(WriteError):
+        await db[collection].insert_one(m.new_document(collection, **values))
+
+
+async def test_unique_indexes(db: Database) -> None:
+    await user_factory(db, email="ana@exemplu.ro")
+    with pytest.raises(DuplicateKeyError):
+        await user_factory(db, email="ANA@exemplu.ro")
+    trail = await trail_factory(db)
+    with pytest.raises(DuplicateKeyError):
+        await trail_factory(db, slug=trail["slug"])
+    # POIs and areas without an OSM id do not collide with each other.
+    await poi_factory(db, osm_type=None, osm_id=None)
+    await poi_factory(db, osm_type=None, osm_id=None)
+    await area_factory(db, osm_type=None, osm_id=None)
+    await area_factory(db, osm_type=None, osm_id=None)
+
+
+async def test_geo_query(db: Database) -> None:
+    trail = await trail_factory(db)
+    area = await area_factory(db)
+    inside = await db[m.TRAILS].find_one(
+        {"geom": {"$geoIntersects": {"$geometry": area["geom"]}}}, projection={"_id": 1}
     )
-    run("UPDATE users SET display_name = 'Ana Maria' WHERE email = :e", {"e": email})
-    rows = run(
-        "SELECT updated_at > now() - interval '1 minute' FROM users WHERE email = :e", {"e": email}
+    assert inside == {"_id": trail["_id"]}
+
+
+async def test_audit_log(db: Database) -> None:
+    assert ip_prefix("192.168.10.77") == "192.168.10.0/24"
+    user = await user_factory(db)
+    entry = await record_audit(
+        db, user["_id"], "trail.hide", "trail", "t1", None, {"hidden": True}, "10.1.2.3"
     )
-    assert rows == [(True,)]
+    stored = await db[m.AUDIT_LOG].find_one({"_id": entry["_id"]})
+    assert stored is not None
+    assert (stored["actor_id"], stored["ip_prefix"]) == (user["_id"], "10.1.2.0/24")
 
+    await forget_actor(db, user["_id"])
+    stored = await db[m.AUDIT_LOG].find_one({"_id": entry["_id"]})
+    assert stored is not None and stored["actor_id"] is None
 
-@db
-def test_audit_log_trigger(migrated: None) -> None:
-    email = f"{uuid.uuid4().hex[:8]}@exemplu.ro"
-    user_id = run(
-        "INSERT INTO users (email, display_name) VALUES (:e, 'Admin') RETURNING id", {"e": email}
-    )[0][0]
-    recent = run(
-        "INSERT INTO audit_log (actor_id, action) VALUES (:u, 'trail.hide') RETURNING id",
-        {"u": user_id},
-    )[0][0]
-    old = run(
-        "INSERT INTO audit_log (action, created_at) VALUES ('old', now() - interval '800 days') "
-        "RETURNING id"
-    )[0][0]
-
-    with pytest.raises(DBAPIError, match="cannot be modified"):
-        run("UPDATE audit_log SET action = 'changed' WHERE id = :id", {"id": recent})
-    with pytest.raises(DBAPIError, match="cannot be deleted"):
-        run("DELETE FROM audit_log WHERE id = :id", {"id": recent})
-
-    # Clearing the actor is allowed, both directly and through ON DELETE SET NULL.
-    run("DELETE FROM users WHERE id = :u", {"u": user_id})
-    assert run("SELECT actor_id, action FROM audit_log WHERE id = :id", {"id": recent}) == [
-        (None, "trail.hide")
-    ]
-    run("DELETE FROM audit_log WHERE id = :id", {"id": old})
-    assert run("SELECT count(*) FROM audit_log WHERE id = :id", {"id": old}) == [(0,)]
-
-
-@db
-def test_models_match_migration(migrated: None) -> None:
-    def diff(conn: Connection) -> list[Any]:
-        ctx = MigrationContext.configure(
-            conn, opts={"include_object": include_object, "compare_type": True}
-        )
-        return list(compare_metadata(ctx, Base.metadata))
-
-    async def go() -> list[Any]:
-        engine = create_async_engine(URL)
-        try:
-            async with engine.connect() as conn:
-                return await conn.run_sync(diff)
-        finally:
-            await engine.dispose()
-
-    assert asyncio.run(go()) == []
-
-
-# tools/check_migrations.py ------------------------------------------------------------------
-
-
-def _load_checker() -> Any:
-    spec = importlib.util.spec_from_file_location(
-        "check_migrations", REPO / "tools/check_migrations.py"
-    )
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-MIGRATION = """
-revision = "{rev}"
-down_revision = {down!r}
-branch_labels = {labels!r}
-"""
-
-
-def test_check_migrations_passes_on_repo() -> None:
-    checker = _load_checker()
-    assert checker.check(API_DIR / "migrations/versions") == []
-
-
-def test_check_migrations_detects_two_heads(tmp_path: Path) -> None:
-    checker = _load_checker()
-    files = {
-        "0001_base.py": ("0001_base", None, ("base",)),
-        "trails_0001_create.py": ("trails_0001", "0001_base", ("trails",)),
-        "trails_0002_first.py": ("trails_0002", "trails_0001", None),
-        "trails_0003_second.py": ("trails_0003", "trails_0001", None),
-    }
-    for name, (rev, down, labels) in files.items():
-        (tmp_path / name).write_text(MIGRATION.format(rev=rev, down=down, labels=labels))
-    problems = checker.check(tmp_path)
-    assert any("ramura trails are 2 head-uri" in p for p in problems)
-    assert checker.main(["check_migrations.py", str(tmp_path)]) == 1
-
-
-def test_check_migrations_rejects_bad_file_name(tmp_path: Path) -> None:
-    checker = _load_checker()
-    (tmp_path / "0001_base.py").write_text(
-        MIGRATION.format(rev="0001_base", down=None, labels=("base",))
-    )
-    (tmp_path / "Trails-1.py").write_text(
-        MIGRATION.format(rev="t1", down="0001_base", labels=("t",))
-    )
-    assert any("numele nu respectă" in p for p in checker.check(tmp_path))
+    old = m.new_document(m.AUDIT_LOG, action="old", created_at=m.now() - timedelta(days=800))
+    await db[m.AUDIT_LOG].insert_one(old)
+    assert await purge_expired(db) == 1
+    assert await db[m.AUDIT_LOG].count_documents({}) == 1

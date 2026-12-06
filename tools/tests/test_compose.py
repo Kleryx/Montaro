@@ -50,7 +50,7 @@ def test_services(compose: dict[str, Any]) -> None:
 @pytest.mark.parametrize(
     ("name", "expected"),
     [
-        ("db", {"5432:5432"}),
+        ("db", {"27017:27017"}),
         ("redis", {"6379:6379"}),
         ("s3", {"9000:9000", "9001:9001"}),
         ("mailpit", {"1025:1025", "8025:8025"}),
@@ -93,9 +93,10 @@ def test_fixed_image_tags(compose: dict[str, Any]) -> None:
                 assert ":" in image and not image.endswith(":latest"), f"{path}: {image}"
 
 
-def test_test_database_init() -> None:
-    sql = (ROOT / "infra/postgres/init/01-test-db.sql").read_text(encoding="utf-8")
-    assert "CREATE DATABASE montaro_test" in sql
+def test_database_is_mongodb(compose: dict[str, Any]) -> None:
+    # ADR 0002: MongoDB; test databases are created by the test fixtures, no init script.
+    assert compose["services"]["db"]["image"].startswith("mongo:")
+    assert compose["services"]["api"]["environment"]["MONGODB_URL"].startswith("mongodb://db:")
 
 
 def test_buckets(compose: dict[str, Any]) -> None:

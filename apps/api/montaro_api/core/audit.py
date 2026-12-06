@@ -1,12 +1,19 @@
-"""Audit log entries. Only an IP prefix is stored (/24 for IPv4, /48 for IPv6)."""
+"""Audit log entries. Only an IP prefix is stored (/24 for IPv4, /48 for IPv6).
+
+The log is append-only: this module only inserts. The former SQL trigger that blocked updates
+and recent deletes has no MongoDB equivalent, so no code may update or delete entries, except
+clearing `actor_id` (`forget_actor`) and removing entries older than `RETENTION_DAYS`.
+"""
 
 import ipaddress
 import uuid
+from datetime import timedelta
 from typing import Any
 
-from sqlalchemy.ext.asyncio import AsyncSession
+from montaro_api.core import models as m
+from montaro_api.core.db import Database, Document
 
-from montaro_api.core.models import AuditLog
+RETENTION_DAYS = 730
 
 
 def ip_prefix(ip: str | None) -> str | None:
@@ -21,7 +28,7 @@ def ip_prefix(ip: str | None) -> str | None:
 
 
 async def record_audit(
-    session: AsyncSession,
+    db: Database,
     actor_id: uuid.UUID | None,
     action: str,
     target_type: str | None,
@@ -29,8 +36,9 @@ async def record_audit(
     before: dict[str, Any] | None,
     after: dict[str, Any] | None,
     ip: str | None,
-) -> AuditLog:
-    entry = AuditLog(
+) -> Document:
+    entry = m.new_document(
+        m.AUDIT_LOG,
         actor_id=actor_id,
         action=action,
         target_type=target_type,
@@ -39,6 +47,18 @@ async def record_audit(
         after=after,
         ip_prefix=ip_prefix(ip),
     )
-    session.add(entry)
-    await session.flush()
+    result = await db[m.AUDIT_LOG].insert_one(entry)
+    entry["_id"] = result.inserted_id
     return entry
+
+
+async def forget_actor(db: Database, actor_id: uuid.UUID) -> None:
+    """Account deletion: entries stay, without the link to the user."""
+    await db[m.AUDIT_LOG].update_many({"actor_id": actor_id}, {"$set": {"actor_id": None}})
+
+
+async def purge_expired(db: Database) -> int:
+    """Removes entries older than the retention period; newer entries are never deleted."""
+    cutoff = m.now() - timedelta(days=RETENTION_DAYS)
+    result = await db[m.AUDIT_LOG].delete_many({"created_at": {"$lt": cutoff}})
+    return result.deleted_count
