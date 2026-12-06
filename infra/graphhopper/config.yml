@@ -1,0 +1,18 @@
+# Configurare minimă GraphHopper; profilurile și datele complete vin în #107.
+graphhopper:
+  datareader.file: /data/romania.osm.pbf
+  graph.location: /data/graph-cache
+  profiles:
+    - name: foot
+      custom_model_files: [foot.json]
+  import.osm.ignored_highways: motorway,trunk
+
+server:
+  application_connectors:
+    - type: http
+      port: 8989
+      bind_host: 0.0.0.0
+  admin_connectors:
+    - type: http
+      port: 8990
+      bind_host: 0.0.0.0

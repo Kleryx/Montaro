@@ -1,0 +1,162 @@
+# Serviciile locale Montaro. Imaginile au tag-uri fixe, niciodată `latest`.
+# Stocarea compatibilă S3 rulează RustFS: imaginile MinIO nu mai sunt publicate (vezi PR-ul #21).
+name: montaro
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: montaro
+      POSTGRES_PASSWORD: montaro
+      POSTGRES_DB: montaro
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montaro"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  s3:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: montaro
+      RUSTFS_SECRET_KEY: montaro-secret
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  s3-init:
+    image: amazon/aws-cli:2.43.3
+    depends_on:
+      s3:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: montaro
+      AWS_SECRET_ACCESS_KEY: montaro-secret
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for bucket in montaro-data montaro-media montaro-tiles montaro-exports; do
+          aws --endpoint-url http://s3:9000 s3api head-bucket --bucket "$$bucket" 2>/dev/null \
+            || aws --endpoint-url http://s3:9000 s3api create-bucket --bucket "$$bucket"
+        done
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: infra/docker/api.dev.Dockerfile
+    command: uv run --package montaro-api uvicorn montaro_api.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - path: .env
+        required: false
+    environment: &app-env
+      DATABASE_URL: postgresql+asyncpg://montaro:montaro@db:5432/montaro
+      DATABASE_URL_TEST: postgresql+asyncpg://montaro:montaro@db:5432/montaro_test
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://s3:9000
+      SMTP_HOST: mailpit
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on: &app-deps
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: infra/docker/api.dev.Dockerfile
+    command: uv run --package montaro-api arq montaro_api.worker.WorkerSettings
+    env_file:
+      - path: .env
+        required: false
+    environment: *app-env
+    volumes:
+      - .:/app
+    depends_on: *app-deps
+
+  web:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: infra/docker/web.dev.Dockerfile
+    command: sh -c "pnpm install --frozen-lockfile && pnpm --filter @montaro/web dev"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_TILES_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  martin:
+    profiles: ["geo"]
+    image: ghcr.io/maplibre/martin:1.16.1
+    command: ["--config", "/config/config.yaml"]
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./infra/martin:/config:ro
+      - ./data/tiles:/data/tiles:ro
+      - ./packages/map-style/sprites:/sprites:ro
+      - ./packages/map-style/fonts:/fonts:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  graphhopper:
+    profiles: ["geo"]
+    build:
+      context: infra/graphhopper
+    ports:
+      - "8989:8989"
+    volumes:
+      - ./data/graphhopper:/data
+
+volumes:
+  db-data:
+  s3-data:

@@ -1,4 +1,4 @@
-.PHONY: setup lint format typecheck test dev down db-migrate db-reset ci
+.PHONY: setup lint format typecheck test dev dev-app dev-geo down down-clean logs db-migrate db-reset ci
 
 setup:
 	pnpm install
@@ -20,6 +20,25 @@ test:
 	pnpm test
 	uv run pytest
 
-dev down db-migrate db-reset ci:
+dev:
+	docker compose up -d --wait --wait-timeout 60 db redis s3 mailpit
+	docker compose run --rm s3-init
+
+dev-app:
+	docker compose --profile app up -d
+
+dev-geo:
+	docker compose --profile geo up -d
+
+down:
+	docker compose --profile app --profile geo down
+
+down-clean:
+	docker compose --profile app --profile geo down -v
+
+logs:
+	docker compose --profile app --profile geo logs -f --tail=100
+
+db-migrate db-reset ci:
 	@echo "Neimplementat: vezi issue-ul de fundație corespunzător"
 	@exit 1
