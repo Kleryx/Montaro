@@ -45,7 +45,7 @@ class Warm(BaseModel):
     elapsed_ms: float
 
 
-@router.get("", response_model=Health)
+@router.api_route("", methods=["GET", "HEAD"], response_model=Health)
 async def health() -> Health:
     return Health(status="ok", version=get_settings().montaro_git_sha or "dev")
 
@@ -88,7 +88,9 @@ async def _check_components(db: Database, redis: Redis) -> dict[str, str]:
     return result
 
 
-@router.get("/warm", response_model=Warm, responses={503: {"model": Warm}})
+@router.api_route(
+    "/warm", methods=["GET", "HEAD"], response_model=Warm, responses={503: {"model": Warm}}
+)
 async def warm(
     db: Annotated[Database, Depends(get_db)],
     redis: Annotated[Redis, Depends(redis_client)],
@@ -110,7 +112,12 @@ async def warm(
     return JSONResponse(body.model_dump(), status_code=200 if ok else 503)
 
 
-@router.get("/ready", response_model=Readiness, responses={503: {"model": Readiness}})
+@router.api_route(
+    "/ready",
+    methods=["GET", "HEAD"],
+    response_model=Readiness,
+    responses={503: {"model": Readiness}},
+)
 async def ready(
     db: Annotated[Database, Depends(get_db)],
     redis: Annotated[Redis, Depends(redis_client)],

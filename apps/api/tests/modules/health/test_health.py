@@ -55,3 +55,16 @@ async def test_warm_redis_down(
     assert response.status_code == 503
     assert response.json()["status"] == "degraded"
     assert response.json()["redis"] == "error"
+
+
+async def test_health_head(client: AsyncClient) -> None:
+    # Uptime monitors (e.g. UptimeRobot) probe with HEAD by default.
+    response = await client.head("/api/v1/health")
+    assert response.status_code == 200
+    assert response.content == b""
+
+
+async def test_warm_head(client: AsyncClient, db: Database) -> None:
+    response = await client.head("/api/v1/health/warm")
+    assert response.status_code == 200
+    assert response.content == b""
