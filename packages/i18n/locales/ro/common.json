@@ -30,7 +30,11 @@
     "backHome": "Înapoi la pagina principală",
     "save": "Salvează",
     "cancel": "Renunță",
-    "close": "Închide"
+    "close": "Închide",
+    "edit": "Editează",
+    "delete": "Șterge",
+    "share": "Partajează",
+    "search": "Caută"
   },
   "states": {
     "loading": "Se încarcă…",
@@ -38,7 +42,10 @@
     "unknown": "necunoscut",
     "comingSoon": "În curând",
     "notFound": "Pagina nu există.",
-    "offline": "Nu ai conexiune la internet. Unele informații pot fi neactualizate."
+    "offline": "Nu ai conexiune la internet. Unele informații pot fi neactualizate.",
+    "empty": "Nimic aici încă",
+    "saving": "Se salvează…",
+    "saved": "Salvat"
   },
   "theme": {
     "label": "Temă",
@@ -46,5 +53,16 @@
     "dark": "Întunecată",
     "sun": "Soare",
     "system": "Sistem"
+  },
+  "unknown": "necunoscut",
+  "units": {
+    "m": "m",
+    "km": "km",
+    "h": "h",
+    "min": "min"
+  },
+  "trails_count": "{count, plural, one {# traseu} few {# trasee} other {# de trasee}}",
+  "language": {
+    "label": "Limba"
   }
 }
