@@ -17,7 +17,14 @@ montaro-pipelines = { workspace = true }
 montaro-geo = { workspace = true }
 
 [dependency-groups]
-dev = ["pytest>=8.3", "pytest-asyncio>=0.25", "ruff>=0.9", "mypy>=1.15"]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+    "mypy>=1.15",
+    "fakeredis>=2.27",
+    "moto[s3]>=5.1",
+]
 
 [tool.ruff]
 line-length = 100

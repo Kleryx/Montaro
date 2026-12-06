@@ -1,0 +1,49 @@
+"""FastAPI application: routers discovered from `modules/*/router.py`, mounted under /api/v1."""
+
+from fastapi import APIRouter, Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+
+from montaro_api import __version__
+from montaro_api.core.config import get_settings
+from montaro_api.core.errors import install_error_handlers
+from montaro_api.core.logging import configure_logging
+from montaro_api.core.middleware import RequestContextMiddleware
+from montaro_api.core.registry import MODULES_PACKAGE, collect_routers
+from montaro_api.core.security import csrf_protect, load_session_backend
+
+API_PREFIX = "/api/v1"
+
+
+def include_api_router(app: FastAPI, router: APIRouter) -> None:
+    app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(csrf_protect)])
+
+
+def create_app(modules_package: str = MODULES_PACKAGE) -> FastAPI:
+    settings = get_settings()
+    configure_logging()
+    app = FastAPI(
+        title="Montaro API",
+        version=__version__,
+        openapi_url=f"{API_PREFIX}/openapi.json",
+        docs_url="/api/docs",
+        redoc_url=None,
+    )
+    app.state.session_backend = load_session_backend()
+    install_error_handlers(app)
+    for _, router in collect_routers(modules_package):
+        include_api_router(app, router)
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["X-Request-ID", "Retry-After"],
+    )
+    app.add_middleware(RequestContextMiddleware)
+    return app
+
+
+app = create_app()
