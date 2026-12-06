@@ -1,0 +1,13 @@
+{
+  "validation_error": "Unele date nu sunt valide. Verifică câmpurile marcate.",
+  "not_found": "Nu am găsit ce cauți.",
+  "unauthorized": "Intră în cont ca să continui.",
+  "forbidden": "Nu ai drepturi pentru această acțiune.",
+  "rate_limited": "Prea multe încercări. Încearcă din nou peste câteva momente.",
+  "network_error": "Nu ai conexiune la internet sau serverul nu răspunde.",
+  "invalid_response": "Serverul a trimis un răspuns neașteptat.",
+  "provider_not_configured": "Serviciul nu este disponibil momentan.",
+  "provider_unavailable": "Un serviciu extern nu răspunde. Încearcă mai târziu.",
+  "provider_quota_exceeded": "Serviciul a atins limita de utilizare. Încearcă mai târziu.",
+  "internal_error": "A apărut o eroare neașteptată. Încearcă din nou."
+}

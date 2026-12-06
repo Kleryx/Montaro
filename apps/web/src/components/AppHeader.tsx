@@ -2,11 +2,13 @@
 
 import type { ThemePreference } from '@montaro/tokens';
 import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
 
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { UserMenu } from '@/features/auth/UserMenu';
 import { Link, usePathname } from '@/i18n/navigation';
 
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { isActive, NAV_ITEMS } from './nav-items';
 import { ThemeMenu } from './ThemeMenu';
 
@@ -41,6 +43,9 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <Suspense fallback={null}>
+            <LanguageSwitcher />
+          </Suspense>
           <NotificationsBell />
           <ThemeMenu initialTheme={theme} />
           <UserMenu />

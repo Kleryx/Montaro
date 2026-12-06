@@ -1,0 +1,13 @@
+{
+  "validation_error": "Some data is not valid. Check the highlighted fields.",
+  "not_found": "We could not find what you are looking for.",
+  "unauthorized": "Log in to continue.",
+  "forbidden": "You do not have permission for this action.",
+  "rate_limited": "Too many attempts. Try again in a few moments.",
+  "network_error": "You are offline or the server is not responding.",
+  "invalid_response": "The server sent an unexpected response.",
+  "provider_not_configured": "This service is not available right now.",
+  "provider_unavailable": "An external service is not responding. Try again later.",
+  "provider_quota_exceeded": "The service has reached its usage limit. Try again later.",
+  "internal_error": "Something unexpected went wrong. Try again."
+}

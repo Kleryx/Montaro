@@ -30,7 +30,11 @@
     "backHome": "Back to the home page",
     "save": "Save",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "edit": "Edit",
+    "delete": "Delete",
+    "share": "Share",
+    "search": "Search"
   },
   "states": {
     "loading": "Loading…",
@@ -38,7 +42,10 @@
     "unknown": "unknown",
     "comingSoon": "Coming soon",
     "notFound": "This page does not exist.",
-    "offline": "You are offline. Some information may be out of date."
+    "offline": "You are offline. Some information may be out of date.",
+    "empty": "Nothing here yet",
+    "saving": "Saving…",
+    "saved": "Saved"
   },
   "theme": {
     "label": "Theme",
@@ -46,5 +53,16 @@
     "dark": "Dark",
     "sun": "Sun",
     "system": "System"
+  },
+  "unknown": "unknown",
+  "units": {
+    "m": "m",
+    "km": "km",
+    "h": "h",
+    "min": "min"
+  },
+  "trails_count": "{count, plural, one {# trail} other {# trails}}",
+  "language": {
+    "label": "Language"
   }
 }
