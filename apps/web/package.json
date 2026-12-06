@@ -5,12 +5,12 @@
   "type": "module",
   "prettier": "@montaro/config/prettier.config.js",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/generate-messages.mjs && next dev",
+    "build": "node scripts/generate-messages.mjs && next build",
     "start": "next start",
     "lint": "eslint src e2e",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "typecheck": "node scripts/generate-messages.mjs && tsc --noEmit",
+    "test": "node scripts/generate-messages.mjs && vitest run",
     "test:e2e": "playwright test",
     "format": "prettier --write src e2e"
   },
