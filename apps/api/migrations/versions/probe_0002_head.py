@@ -2,7 +2,7 @@
 
 revision: str = "probe_0002"
 down_revision: str | None = "probe_0001"
-branch_labels = ("probe",) if "2" == "1" else None
+branch_labels = None
 depends_on = None
 
 
