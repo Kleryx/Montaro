@@ -1,0 +1,13 @@
+[project]
+name = "montaro-geo"
+version = "0.1.0"
+description = "Funcții geografice Python comune pentru API și pipeline-uri"
+requires-python = ">=3.13"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["montaro_geo"]

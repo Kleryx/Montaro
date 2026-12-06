@@ -1,0 +1,41 @@
+[project]
+name = "montaro-workspace"
+version = "0.1.0"
+description = "Workspace-ul Python al monorepo-ului Montaro"
+requires-python = ">=3.13"
+dependencies = ["montaro-api", "montaro-pipelines", "montaro-geo"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["apps/api", "pipelines", "packages/geo-py"]
+
+[tool.uv.sources]
+montaro-api = { workspace = true }
+montaro-pipelines = { workspace = true }
+montaro-geo = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.25", "ruff>=0.9", "mypy>=1.15"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "S", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+# Testele din pachete diferite au aceleași nume de fișier (test_import.py); mypy le verifică pachetele.
+exclude = ["/tests/"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps/api/tests", "pipelines/tests", "packages/geo-py/tests", "tools/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--import-mode=importlib"
