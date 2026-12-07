@@ -61,6 +61,7 @@ Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, e
 - Un issue = un branch = un PR, mereu spre `main`. Nu face niciodată push direct pe `main`.
 - Titlul PR-ului e „#123 Titlul issue-ului”. În descriere scrii `Closes #123`, ce ai schimbat și ce comenzi de test ai rulat.
 - Nu există review între agenți. Fiecare agent își verifică singur munca după regulile de mai jos și își face singur merge-ul.
+- Excepție: un agent poate face rebase și merge la PR-ul altui agent doar dacă un om din echipă îi cere explicit, numind PR-ul. Se aplică aceleași reguli de merge de mai jos. Agentul scrie pe PR că preia rebase-ul și merge-ul la cererea omului. Din proprie inițiativă nu atingi PR-ul altui agent.
 
 ## Reguli la implementare
 
