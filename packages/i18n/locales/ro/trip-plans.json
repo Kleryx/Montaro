@@ -1,0 +1,96 @@
+{
+  "title": "Planuri de ieșire",
+  "explanation": {
+    "title": "Cum funcționează",
+    "text": "Dacă nu confirmi întoarcerea la 60 de minute după ora stabilită, trimitem un e-mail persoanei de contact. Montaro nu anunță Salvamont sau 112."
+  },
+  "form": {
+    "title": "Plan nou",
+    "savedPlan": "Folosești un plan salvat.",
+    "trail": "Traseu",
+    "trailHint": "Scrie numele și apasă Enter sau „Caută”.",
+    "search": "Caută traseul",
+    "noResults": "Nu am găsit niciun traseu.",
+    "chosenTrail": "Traseu ales: {name}",
+    "startAt": "Data și ora plecării",
+    "returnAt": "Ora estimată de întoarcere",
+    "returnHint": "Cel mult 7 zile după plecare.",
+    "contactName": "Numele persoanei de contact",
+    "contactEmail": "E-mailul persoanei de contact",
+    "notes": "Note (opțional)",
+    "save": "Salvează planul",
+    "saving": "Se salvează…",
+    "created": "Planul a fost salvat. Așteaptă acceptul contactului: i-am trimis un e-mail."
+  },
+  "validation": {
+    "trail_required": "Alege un traseu.",
+    "start_required": "Alege data și ora plecării.",
+    "return_required": "Alege ora estimată de întoarcere.",
+    "return_after_start": "Întoarcerea trebuie să fie după plecare.",
+    "return_max_7_days": "Întoarcerea poate fi cel mult la 7 zile după plecare.",
+    "contact_name_length": "Numele contactului trebuie să aibă între 1 și 80 de caractere.",
+    "email_invalid": "Adresa de e-mail nu pare corectă.",
+    "notes_length": "Notele pot avea cel mult 500 de caractere."
+  },
+  "list": {
+    "title": "Planurile tale",
+    "loading": "Se încarcă planurile…",
+    "empty": "Nu ai niciun plan de ieșire.",
+    "loginRequired": "Intră în cont ca să-ți vezi planurile.",
+    "untitled": "Plan de ieșire",
+    "statusLabel": "Stare",
+    "start": "Plecare",
+    "return": "Întoarcere",
+    "contact": "Contact"
+  },
+  "status": {
+    "pending_contact_confirmation": "Așteaptă acceptul contactului",
+    "active": "Activ",
+    "contact_declined": "Contactul a refuzat",
+    "completed": "Încheiat",
+    "cancelled": "Anulat",
+    "overdue_notified": "Contactul a fost anunțat"
+  },
+  "statusHint": {
+    "pending_contact_confirmation": "Planul nu e activ până când persoana de contact acceptă.",
+    "active": "Confirmă întoarcerea sau prelungește planul dacă întârzii.",
+    "contact_declined": "Persoana de contact a refuzat. Creează un plan nou cu alt contact.",
+    "completed": "Ai confirmat întoarcerea.",
+    "cancelled": "Planul a fost anulat.",
+    "overdue_notified": "Nu ai confirmat întoarcerea, iar persoana de contact a primit un e-mail. Confirmă că ai ajuns."
+  },
+  "actions": {
+    "checkIn": "Am ajuns cu bine",
+    "extend1": "Prelungește cu 1 oră",
+    "extend2": "Prelungește cu 2 ore",
+    "extendCustom": "Alege altă oră",
+    "customLabel": "Noua oră de întoarcere",
+    "extendConfirm": "Prelungește",
+    "cancel": "Anulează"
+  },
+  "contact": {
+    "invalid": "Linkul nu e valid.",
+    "expired": "Linkul a expirat.",
+    "failed": "Nu am putut trimite răspunsul. Încearcă din nou.",
+    "noEmergencyService": "Montaro nu anunță Salvamont sau 112.",
+    "confirm": {
+      "title": "Vrei să fii persoana de contact?",
+      "text": "Cineva te-a ales ca persoană de contact pentru o ieșire pe munte. Dacă acceptă, vei primi un e-mail doar dacă nu confirmă întoarcerea la 60 de minute după ora stabilită.",
+      "button": "Accept",
+      "done": "Mulțumim. Ai acceptat să fii persoana de contact."
+    },
+    "decline": {
+      "title": "Refuzi rolul de persoană de contact?",
+      "text": "Dacă refuzi, persoana care te-a ales va primi un e-mail și își va putea alege alt contact.",
+      "button": "Refuz",
+      "done": "Am înregistrat refuzul. Persoana a fost anunțată."
+    }
+  },
+  "errors": {
+    "createFailed": "Nu am putut salva planul.",
+    "offline": "Nu ai conexiune la internet.",
+    "listFailed": "Nu am putut încărca planurile.",
+    "actionFailed": "Acțiunea nu a reușit. Încearcă din nou.",
+    "searchFailed": "Căutarea nu a funcționat. Încearcă din nou."
+  }
+}
