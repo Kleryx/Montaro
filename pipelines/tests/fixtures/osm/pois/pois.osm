@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="mână">
+  <node id="1" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00000" lon="25.00000"><tag k="natural" v="peak"/><tag k="name" v="Vf. Omu"/><tag k="ele" v="2505"/></node>
+  <node id="2" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00100" lon="25.00000"><tag k="natural" v="saddle"/><tag k="name" v="Șaua"/></node>
+  <node id="3" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00200" lon="25.00000"><tag k="mountain_pass" v="yes"/></node>
+  <node id="4" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00300" lon="25.00000"><tag k="tourism" v="alpine_hut"/><tag k="name" v="Cabana Omu"/></node>
+  <node id="5" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00400" lon="25.00000"><tag k="tourism" v="wilderness_hut"/></node>
+  <node id="6" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00500" lon="25.00000"><tag k="amenity" v="shelter"/></node>
+  <node id="7" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00600" lon="25.00000"><tag k="amenity" v="shelter"/><tag k="shelter_type" v="basic_hut"/></node>
+  <node id="8" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00700" lon="25.00000"><tag k="amenity" v="shelter"/><tag k="shelter_type" v="public_transport"/></node>
+  <node id="9" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00800" lon="25.00000"><tag k="amenity" v="shelter"/><tag k="shelter_type" v="lean_to"/></node>
+  <node id="10" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.00900" lon="25.00000"><tag k="tourism" v="camp_site"/></node>
+  <node id="11" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01000" lon="25.00000"><tag k="natural" v="spring"/></node>
+  <node id="12" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01100" lon="25.00000"><tag k="amenity" v="drinking_water"/></node>
+  <node id="13" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01200" lon="25.00000"><tag k="tourism" v="viewpoint"/></node>
+  <node id="14" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01300" lon="25.00000"><tag k="waterway" v="waterfall"/><tag k="name" v="Cascada"/></node>
+  <node id="15" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01400" lon="25.00000"><tag k="natural" v="cave_entrance"/></node>
+  <node id="16" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01500" lon="25.00000"><tag k="natural" v="water"/><tag k="water" v="lake"/><tag k="name" v="Lacul Bâlea"/></node>
+  <node id="17" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01600" lon="25.00000"><tag k="natural" v="water"/><tag k="water" v="reservoir"/><tag k="name" v="Acumularea"/></node>
+  <node id="18" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01700" lon="25.00000"><tag k="natural" v="water"/><tag k="water" v="lake"/></node>
+  <node id="19" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01800" lon="25.00000"><tag k="amenity" v="parking"/></node>
+  <node id="20" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.01900" lon="25.00000"><tag k="railway" v="station"/><tag k="name" v="Gara"/></node>
+  <node id="21" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02000" lon="25.00000"><tag k="railway" v="halt"/></node>
+  <node id="22" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02100" lon="25.00000"><tag k="highway" v="bus_stop"/></node>
+  <node id="23" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02200" lon="25.00000"><tag k="highway" v="bus_stop"/><tag k="amenity" v="shelter"/></node>
+  <node id="24" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02300" lon="25.00000"><tag k="emergency" v="mountain_rescue"/><tag k="name" v="Salvamont"/></node>
+  <node id="25" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02400" lon="25.00000"><tag k="tourism" v="picnic_site"/></node>
+  <node id="26" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02500" lon="25.00000"><tag k="tourism" v="information"/><tag k="information" v="board"/></node>
+  <node id="27" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02600" lon="25.00000"><tag k="tourism" v="information"/><tag k="information" v="map"/></node>
+  <node id="28" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02700" lon="25.00000"><tag k="tourism" v="information"/><tag k="information" v="guidepost"/></node>
+  <node id="29" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02800" lon="25.00000"><tag k="tourism" v="information"/><tag k="information" v="office"/></node>
+  <node id="30" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.02900" lon="25.00000"><tag k="place" v="city"/><tag k="name" v="Oraș"/></node>
+  <node id="31" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03000" lon="25.00000"><tag k="place" v="town"/></node>
+  <node id="32" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03100" lon="25.00000"><tag k="place" v="village"/><tag k="name" v="Sat"/></node>
+  <node id="33" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03200" lon="25.00000"><tag k="place" v="hamlet"/></node>
+  <node id="34" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03300" lon="25.00000"><tag k="place" v="locality"/><tag k="name" v="Loc"/></node>
+  <node id="35" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03400" lon="25.00000"><tag k="sport" v="climbing"/></node>
+  <node id="36" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03500" lon="25.00000"><tag k="climbing" v="crag"/></node>
+  <node id="37" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03600" lon="25.00000"><tag k="climbing" v="area"/></node>
+  <node id="38" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03700" lon="25.00000"><tag k="natural" v="peak"/><tag k="tourism" v="viewpoint"/></node>
+  <node id="39" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03800" lon="25.00000"><tag k="natural" v="spring"/><tag k="amenity" v="drinking_water"/></node>
+  <node id="40" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.03900" lon="25.00000"><tag k="tourism" v="alpine_hut"/><tag k="name" v="Cabana"/><tag k="name:hu" v="Hu"/><tag k="name:en" v="En"/><tag k="name:de" v="De"/><tag k="name:ro" v="Ro"/><tag k="alt_name" v="A"/><tag k="old_name" v="O"/><tag k="loc_name" v="L"/><tag k="opening_hours" v="24/7"/><tag k="website" v="https://exemplu.ro"/><tag k="phone" v="+40"/><tag k="capacity" v="30"/><tag k="drinking_water" v="yes"/><tag k="operator" v="Op"/><tag k="fee" v="yes"/><tag k="dog" v="yes"/><tag k="wheelchair" v="no"/><tag k="climbing:grade:uiaa:min" v="3"/><tag k="climbing:grade:uiaa:max" v="6"/><tag k="climbing:routes" v="12"/><tag k="note" v="nu"/><tag k="source" v="nu"/><tag k="description" v="nu"/></node>
+  <node id="50" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04000" lon="25.00000"><tag k="natural" v="peak"/><tag k="ele" v="2505 m"/></node>
+  <node id="51" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04100" lon="25.00000"><tag k="natural" v="peak"/><tag k="ele" v="2505,5"/></node>
+  <node id="52" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04200" lon="25.00000"><tag k="natural" v="peak"/><tag k="ele" v="2.505"/></node>
+  <node id="53" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04300" lon="25.00000"><tag k="natural" v="peak"/><tag k="ele" v="abc"/></node>
+  <node id="54" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04400" lon="25.00000"><tag k="natural" v="peak"/><tag k="ele" v="9000"/></node>
+  <node id="55" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04500" lon="25.00000"><tag k="natural" v="peak"/><tag k="ele" v="2505.4"/></node>
+  <node id="56" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04600" lon="25.00000"><tag k="natural" v="peak"/><tag k="ele" v="-600"/></node>
+  <node id="57" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.04700" lon="25.00000"><tag k="natural" v="peak"/></node>
+  <node id="100" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.10000" lon="25.10000"/>
+  <node id="101" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.10000" lon="25.10100"/>
+  <node id="102" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.10100" lon="25.10100"/>
+  <node id="103" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.10100" lon="25.10000"/>
+  <node id="110" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20000" lon="25.20000"/>
+  <node id="111" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20000" lon="25.20300"/>
+  <node id="112" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20300" lon="25.20300"/>
+  <node id="113" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20300" lon="25.20200"/>
+  <node id="114" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20100" lon="25.20200"/>
+  <node id="115" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20100" lon="25.20100"/>
+  <node id="116" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20300" lon="25.20100"/>
+  <node id="117" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.20300" lon="25.20000"/>
+  <way id="200" version="1" timestamp="2026-01-01T00:00:00Z"><nd ref="100"/><nd ref="101"/><nd ref="102"/><nd ref="103"/><nd ref="100"/><tag k="tourism" v="alpine_hut"/><tag k="name" v="Cabana suprafață"/></way>
+  <way id="201" version="1" timestamp="2026-01-01T00:00:00Z"><nd ref="110"/><nd ref="111"/><nd ref="112"/><nd ref="113"/><nd ref="114"/><nd ref="115"/><nd ref="116"/><nd ref="117"/><nd ref="110"/></way>
+  <relation id="300" version="1" timestamp="2026-01-01T00:00:00Z"><member type="way" ref="201" role="outer"/><tag k="type" v="multipolygon"/><tag k="tourism" v="wilderness_hut"/><tag k="name" v="Refugiu U"/></relation>
+</osm>
