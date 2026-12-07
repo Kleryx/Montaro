@@ -1,0 +1,47 @@
+{
+  "tabs": {
+    "map": "Map",
+    "explore": "Explore",
+    "record": "Record",
+    "saved": "Saved",
+    "profile": "Profile"
+  },
+  "sos": {
+    "label": "SOS",
+    "a11y": "Emergency: open the emergency screen"
+  },
+  "offline": {
+    "banner": "No internet"
+  },
+  "screens": {
+    "map": "Map",
+    "explore": "Explore",
+    "record": "Record",
+    "saved": "Saved",
+    "profile": "Profile",
+    "trail": "Trail",
+    "navigate": "Navigate",
+    "emergency": "Emergency",
+    "offline": "Offline maps",
+    "login": "Log in",
+    "liveShare": "Live share",
+    "activities": "Activities",
+    "placeholder": "This section will be available soon.",
+    "close": "Close"
+  },
+  "settings": {
+    "theme": "Theme",
+    "themeOptions": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "sun": "Sun"
+    },
+    "language": "Language",
+    "languageOptions": {
+      "system": "System",
+      "ro": "Română",
+      "en": "English"
+    }
+  }
+}
