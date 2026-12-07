@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 
 class RegisterRequest(BaseModel):
@@ -58,3 +58,38 @@ class Me(BaseModel):
 class AuthResponse(BaseModel):
     user: Me
     token: str | None = None
+
+
+class MfaRequired(BaseModel):
+    mfa_required: Literal[True] = True
+    mfa_token: str
+
+
+class MfaLoginRequest(BaseModel):
+    mfa_token: Annotated[str, Field(min_length=1, max_length=200)]
+    code: Annotated[str, Field(min_length=1, max_length=64)]
+
+
+class TotpSetup(BaseModel):
+    secret: str
+    otpauth_url: str
+
+
+class TotpEnableRequest(BaseModel):
+    code: Annotated[str, Field(min_length=1, max_length=64)]
+
+
+class RecoveryCodes(BaseModel):
+    recovery_codes: list[str]
+
+
+class TotpDisableRequest(BaseModel):
+    password: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    confirm_email: EmailStr | None = None
+    code: Annotated[str, Field(min_length=1, max_length=64)]
+
+    @model_validator(mode="after")
+    def exactly_one_proof(self) -> "TotpDisableRequest":
+        if (self.password is None) == (self.confirm_email is None):
+            raise ValueError("send either password or confirm_email")
+        return self

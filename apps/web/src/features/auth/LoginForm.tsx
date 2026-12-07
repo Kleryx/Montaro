@@ -7,12 +7,13 @@ import { type FormEvent, useState } from 'react';
 
 import { Link, useRouter } from '@/i18n/navigation';
 
+import { MfaStep } from '../account-2fa/MfaStep';
 import { AuthShell } from './AuthShell';
 import { login, meQueryKey } from './client';
 import { FormAlert } from './FormAlert';
 import { OAuthButtons } from './OAuthButtons';
 import { ResendButton } from './ResendButton';
-import { fieldErrors, loginSchema } from './schemas';
+import { fieldErrors, loginSchema, type Me } from './schemas';
 import { safeNext } from './next';
 import { useAuthErrorMessage } from './use-auth-error';
 
@@ -45,6 +46,14 @@ export function LoginForm({
       : null,
   );
   const [pending, setPending] = useState(false);
+  // Set when the password was right but the account asks for a second step.
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+
+  async function finish(user: Me) {
+    queryClient.setQueryData(meQueryKey, user);
+    await queryClient.invalidateQueries({ queryKey: ['session'] });
+    router.replace(target);
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -55,10 +64,13 @@ export function LoginForm({
     if (!parsed.success) return;
     setPending(true);
     try {
-      const { user } = await login(parsed.data.email, parsed.data.password);
-      queryClient.setQueryData(meQueryKey, user);
-      await queryClient.invalidateQueries({ queryKey: ['session'] });
-      router.replace(target);
+      const result = await login(parsed.data.email, parsed.data.password);
+      if ('mfa_required' in result) {
+        setMfaToken(result.mfa_token);
+        setPending(false);
+        return;
+      }
+      await finish(result.user);
     } catch (error) {
       setAlert(describe(error));
       setPending(false);
@@ -66,6 +78,19 @@ export function LoginForm({
   }
 
   const message = (key?: string) => (key ? t(`validation.${key}`) : undefined);
+
+  if (mfaToken) {
+    return (
+      <MfaStep
+        mfaToken={mfaToken}
+        onSuccess={finish}
+        onBack={() => {
+          setMfaToken(null);
+          setPassword('');
+        }}
+      />
+    );
+  }
 
   return (
     <AuthShell title={t('login.title')} intro={t('login.intro')}>

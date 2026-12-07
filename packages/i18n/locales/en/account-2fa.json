@@ -1,0 +1,91 @@
+{
+  "page": {
+    "title": "Two-step verification",
+    "intro": "On top of your password, we ask for a 6-digit code from an authenticator app (for example Aegis, Google Authenticator or 2FAS). We do not use SMS.",
+    "socialNote": "The second step only applies to signing in with e-mail and password. When you sign in with Google or Apple, that account handles the second factor.",
+    "back": "Back to security",
+    "loading": "Loading your account status…",
+    "loadError": "We could not load your account status."
+  },
+  "status": {
+    "enabled": "On",
+    "disabled": "Off"
+  },
+  "setup": {
+    "start": "Turn on two-step verification",
+    "starting": "Getting ready…",
+    "step1": "1. Scan the QR code with your authenticator app",
+    "qrLabel": "QR code for the authenticator app. If you cannot scan it, use the key below.",
+    "qrTooLong": "The QR code could not be generated for this account. Enter the key below in your app.",
+    "keyLabel": "Or enter the key by hand",
+    "keyHint": "Keep it private: anyone with the key can generate codes.",
+    "step2": "2. Enter the 6-digit code shown by the app",
+    "codeLabel": "Code from the app",
+    "codeHint": "6 digits, it changes every 30 seconds.",
+    "confirm": "Confirm and turn on",
+    "confirming": "Checking…",
+    "cancel": "Cancel",
+    "expires": "The key is valid for 10 minutes. After that, start again."
+  },
+  "recovery": {
+    "title": "Your recovery codes",
+    "intro": "Each code works once, if you lose access to the app. You only see them now: save them somewhere safe.",
+    "listLabel": "Recovery codes",
+    "copy": "Copy",
+    "copied": "The codes were copied.",
+    "copyError": "We could not copy. Select the codes by hand or download the file.",
+    "download": "Download .txt",
+    "downloaded": "The file was downloaded.",
+    "fileName": "montaro-recovery-codes.txt",
+    "fileHeader": "Montaro: recovery codes (each works once)",
+    "saved": "I have saved my recovery codes",
+    "savedRequired": "Tick this once you have saved the codes.",
+    "done": "Done"
+  },
+  "enabled": {
+    "title": "Two-step verification is on",
+    "intro": "Every time you sign in with e-mail and password we ask for a code from the app or a recovery code."
+  },
+  "disable": {
+    "title": "Turn off two-step verification",
+    "intro": "Your account will be protected by the password only. Your current recovery codes will stop working.",
+    "password": "Password",
+    "confirmEmail": "The account's e-mail address",
+    "confirmEmailHint": "This account has no password: type the e-mail address to confirm.",
+    "code": "Code from the app or recovery code",
+    "submit": "Turn off",
+    "submitting": "Turning off…",
+    "done": "Two-step verification was turned off."
+  },
+  "validation": {
+    "code_required": "Enter the code.",
+    "code_format": "The code from the app has 6 digits.",
+    "password_required": "Enter your password.",
+    "email_required": "Enter the e-mail address."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalid_code": "The code is wrong or has expired.",
+    "invalid_credentials": "The password or e-mail address is not correct.",
+    "rate_limited": "Too many wrong codes. Try again in {n, plural, one {# minute} other {# minutes}}.",
+    "totp_setup_expired": "The key has expired. Press \"Cancel\" and start again.",
+    "totp_already_enabled": "Two-step verification is already on.",
+    "totp_not_enabled": "Two-step verification is not on.",
+    "provider_not_configured": "Two-step verification is not available on this server right now.",
+    "unauthorized": "Your session has expired. Sign in again.",
+    "network_error": "You are offline or the server is not responding. Please try again.",
+    "csrf_failed": "The page session has expired. Reload the page and try again."
+  },
+  "mfa": {
+    "title": "Confirm it is you",
+    "intro": "Enter the 6-digit code from your authenticator app or a recovery code.",
+    "code": "Verification code",
+    "hint": "A recovery code works only once.",
+    "submit": "Continue",
+    "submitting": "Checking…",
+    "back": "Back to sign-in",
+    "errors": {
+      "invalid_mfa_token": "This step has expired. Enter your e-mail and password again."
+    }
+  }
+}

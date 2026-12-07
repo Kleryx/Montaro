@@ -1,4 +1,4 @@
-"""/api/v1/auth: register, verify-email, resend-verification, login, logout, me, password."""
+"""/api/v1/auth (register, login, logout, me, password) and /api/v1/me/2fa (TOTP)."""
 
 import secrets
 from typing import Annotated
@@ -10,6 +10,7 @@ from montaro_api.core import models as m
 from montaro_api.core.audit import ip_prefix
 from montaro_api.core.config import get_settings
 from montaro_api.core.db import Database, Document, get_db
+from montaro_api.core.errors import AppError
 from montaro_api.core.redis import redis_client
 from montaro_api.core.security import (
     CSRF_COOKIE,
@@ -17,19 +18,28 @@ from montaro_api.core.security import (
     CurrentUser,
     get_current_user,
 )
-from montaro_api.modules.auth import service
+from montaro_api.modules.auth import mfa, service
 from montaro_api.modules.auth.backend import request_token
 from montaro_api.modules.auth.schemas import (
     AuthResponse,
     EmailRequest,
     LoginRequest,
     Me,
+    MfaLoginRequest,
+    MfaRequired,
+    RecoveryCodes,
     RegisterRequest,
     ResetPasswordRequest,
+    TotpDisableRequest,
+    TotpEnableRequest,
+    TotpSetup,
     VerifyEmailRequest,
 )
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+auth_router = APIRouter(tags=["auth"])
+me_2fa_router = APIRouter(tags=["auth"])
+# `/auth/...` and `/me/2fa/...` live in one module router.
+router = APIRouter()
 
 COOKIE_MAX_AGE = int(service.SESSION_TTL.total_seconds())
 MOBILE_CLIENT = "mobile"
@@ -79,7 +89,7 @@ async def start_session(
     return body
 
 
-@router.post("/register", status_code=202)
+@auth_router.post("/register", status_code=202)
 async def register(body: RegisterRequest, db: DbDep) -> dict[str, str]:
     """Always 202: the answer does not say whether the address already has an account."""
     await service.register(
@@ -94,7 +104,7 @@ async def register(body: RegisterRequest, db: DbDep) -> dict[str, str]:
     return {"status": "accepted"}
 
 
-@router.post("/verify-email", response_model=AuthResponse, response_model_exclude_unset=True)
+@auth_router.post("/verify-email", response_model=AuthResponse, response_model_exclude_unset=True)
 async def verify_email(
     body: VerifyEmailRequest, request: Request, response: Response, db: DbDep
 ) -> AuthResponse:
@@ -102,13 +112,13 @@ async def verify_email(
     return await start_session(db, request, response, user)
 
 
-@router.post("/resend-verification", status_code=204)
+@auth_router.post("/resend-verification", status_code=204)
 async def resend_verification(body: EmailRequest, db: DbDep, redis: RedisDep) -> Response:
     await service.resend_verification(db, redis, get_settings().web_url, str(body.email))
     return Response(status_code=204)
 
 
-@router.post("/password/forgot", status_code=204)
+@auth_router.post("/password/forgot", status_code=204)
 async def forgot_password(
     body: EmailRequest, request: Request, db: DbDep, redis: RedisDep
 ) -> Response:
@@ -119,21 +129,46 @@ async def forgot_password(
     return Response(status_code=204)
 
 
-@router.post("/password/reset", status_code=204)
+@auth_router.post("/password/reset", status_code=204)
 async def reset_password(body: ResetPasswordRequest, db: DbDep) -> Response:
     await service.reset_password(db, body.token, body.password)
     return Response(status_code=204)
 
 
-@router.post("/login", response_model=AuthResponse, response_model_exclude_unset=True)
+@auth_router.post(
+    "/login", response_model=AuthResponse | MfaRequired, response_model_exclude_unset=True
+)
 async def login(
     body: LoginRequest, request: Request, response: Response, db: DbDep, redis: RedisDep
-) -> AuthResponse:
+) -> AuthResponse | MfaRequired:
+    """With two-step verification on, the password only gets a 5-minute `mfa_token`; the session
+    starts at `POST /auth/login/mfa`."""
     user = await service.authenticate(db, redis, str(body.email), body.password, client_ip(request))
+    if mfa.is_enabled(user):
+        return MfaRequired(
+            mfa_required=True, mfa_token=await mfa.issue_mfa_token(redis, user["_id"])
+        )
     return await start_session(db, request, response, user)
 
 
-@router.post("/logout", status_code=204)
+@auth_router.post("/login/mfa", response_model=AuthResponse, response_model_exclude_unset=True)
+async def login_mfa(
+    body: MfaLoginRequest, request: Request, response: Response, db: DbDep, redis: RedisDep
+) -> AuthResponse:
+    user = await mfa.user_for_mfa_token(db, redis, body.mfa_token)
+    if service.is_banned(user):
+        raise service.ban_error(user)
+    try:
+        await mfa.verify_second_factor(db, redis, user, body.code)
+    except AppError as error:
+        if error.code == "invalid_code":
+            raise AppError("invalid_code", 401, "The code is not valid.") from error
+        raise
+    await mfa.consume_mfa_token(redis, body.mfa_token)
+    return await start_session(db, request, response, user)
+
+
+@auth_router.post("/logout", status_code=204)
 async def logout(request: Request, db: DbDep) -> Response:
     token = request_token(request)
     if token:
@@ -144,9 +179,56 @@ async def logout(request: Request, db: DbDep) -> Response:
     return response
 
 
-@router.get("/me", response_model=Me)
+@auth_router.get("/me", response_model=Me)
 async def me(
     user: Annotated[CurrentUser, Depends(get_current_user)], db: DbDep
 ) -> dict[str, object]:
     document = await db[m.USERS].find_one({"_id": user.id})
     return await service.me(db, document or {})
+
+
+async def _account(db: Database, user: CurrentUser) -> Document:
+    document = await db[m.USERS].find_one({"_id": user.id})
+    if document is None:
+        raise AppError("unauthorized", 401, "Authentication required.")
+    return document
+
+
+@me_2fa_router.post("/setup", response_model=TotpSetup)
+async def setup_2fa(
+    user: Annotated[CurrentUser, Depends(get_current_user)], db: DbDep, redis: RedisDep
+) -> dict[str, str]:
+    return await mfa.setup(db, redis, await _account(db, user))
+
+
+@me_2fa_router.post("/enable", response_model=RecoveryCodes)
+async def enable_2fa(
+    body: TotpEnableRequest,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    db: DbDep,
+    redis: RedisDep,
+) -> RecoveryCodes:
+    codes = await mfa.enable(db, redis, await _account(db, user), body.code)
+    return RecoveryCodes(recovery_codes=codes)
+
+
+@me_2fa_router.post("/disable", status_code=204)
+async def disable_2fa(
+    body: TotpDisableRequest,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    db: DbDep,
+    redis: RedisDep,
+) -> Response:
+    await mfa.disable(
+        db,
+        redis,
+        await _account(db, user),
+        body.code,
+        body.password,
+        str(body.confirm_email) if body.confirm_email else None,
+    )
+    return Response(status_code=204)
+
+
+router.include_router(auth_router, prefix="/auth")
+router.include_router(me_2fa_router, prefix="/me/2fa")

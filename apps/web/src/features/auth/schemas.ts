@@ -24,6 +24,10 @@ export type Me = z.infer<typeof meSchema>;
 export const authResponseSchema = z.object({ user: meSchema, token: z.string().optional() });
 export const emptySchema = z.undefined();
 
+/** The password was right but the account has two-step verification: a code is still needed. */
+export const mfaRequiredSchema = z.object({ mfa_required: z.literal(true), mfa_token: z.string() });
+export const loginResponseSchema = z.union([authResponseSchema, mfaRequiredSchema]);
+
 // Messages are translation keys (namespace `auth`, group `validation`), resolved by the forms.
 const email = z.string().trim().min(1, 'email_required').email('email_invalid');
 const password = z

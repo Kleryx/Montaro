@@ -1,7 +1,7 @@
 import { apiFetch } from '@/lib/api';
 
 import { TERMS_VERSION } from './constants';
-import { authResponseSchema, emptySchema, meSchema } from './schemas';
+import { authResponseSchema, emptySchema, loginResponseSchema, meSchema } from './schemas';
 
 export const meQueryKey = ['session', 'me', 'full'] as const;
 
@@ -42,6 +42,15 @@ export function login(email: string, password: string) {
   return apiFetch('/api/v1/auth/login', {
     method: 'POST',
     body: { email, password },
+    schema: loginResponseSchema,
+  });
+}
+
+/** Second step of the login: a TOTP code or a recovery code, with the `mfa_token` of step one. */
+export function loginMfa(mfaToken: string, code: string) {
+  return apiFetch('/api/v1/auth/login/mfa', {
+    method: 'POST',
+    body: { mfa_token: mfaToken, code },
     schema: authResponseSchema,
   });
 }

@@ -1,5 +1,5 @@
-import { AccountComingSoon } from '@/features/account/AccountComingSoon';
+import { TwoFactorPage } from '@/features/account-2fa/TwoFactorPage';
 
 export default function Page() {
-  return <AccountComingSoon titleKey="twoFactor" />;
+  return <TwoFactorPage />;
 }
