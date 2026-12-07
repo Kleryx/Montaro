@@ -1,0 +1,25 @@
+# Configurația Percona Backup for MongoDB (PBM). Se randează cu `render-config.sh`, care
+# înlocuiește ${VARIABILELE} din mediu. Nu pune valori reale aici.
+storage:
+  type: s3
+  s3:
+    region: ${BACKUP_S3_REGION}
+    bucket: ${BACKUP_S3_BUCKET}
+    prefix: pbm
+    endpointUrl: ${BACKUP_S3_ENDPOINT}
+    forcePathStyle: true
+    credentials:
+      access-key-id: ${BACKUP_S3_ACCESS_KEY}
+      secret-access-key: ${BACKUP_S3_SECRET_KEY}
+    # Criptare AES-256 (SSE-C): cheia vine din secretul BACKUP_ENCRYPTION_KEY (32 de caractere).
+    # Liniile cu prefixul SSE sunt scoase doar dacă BACKUP_ALLOW_UNENCRYPTED=1 (doar în teste).
+    #SSE# serverSideEncryption:
+    #SSE#   sseCustomerAlgorithm: AES256
+    #SSE#   sseCustomerKey: ${BACKUP_ENCRYPTION_KEY}
+# Arhivare continuă a oplog-ului în felii de 5 minute: RPO de 5 minute și restaurare la un moment dat.
+pitr:
+  enabled: true
+  oplogSpanMin: 5
+  compression: s2
+backup:
+  compression: s2

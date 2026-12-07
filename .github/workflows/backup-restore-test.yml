@@ -1,0 +1,53 @@
+name: backup-restore-test
+
+# Testul lunar de restaurare (issue #123): în prima zi a lunii, la 05:00 UTC, serverul de staging
+# restaurează ultimul backup într-un MongoDB temporar și verifică datele (infra/backup/restore-test.sh).
+# Dacă testul pică, jobul pică, iar GitHub trimite e-mailul standard despre workflow-ul eșuat
+# către cei care urmăresc depozitul și au notificările Actions activate.
+on:
+  schedule:
+    - cron: '0 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-restore-test
+  cancel-in-progress: false
+
+jobs:
+  restore-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STAGING_SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
+      STAGING_SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+      STAGING_DEPLOY_DIR: ${{ secrets.STAGING_DEPLOY_DIR }}
+    steps:
+      - name: Check the staging secrets are configured
+        run: |
+          for name in STAGING_SSH_HOST STAGING_SSH_USER STAGING_DEPLOY_DIR; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing secret $name: the restore test cannot run"
+              exit 1
+            fi
+          done
+      - name: Prepare SSH
+        env:
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$STAGING_SSH_KEY" ] || [ -z "$STAGING_SSH_KNOWN_HOSTS" ]; then
+            echo "::error::Missing secret STAGING_SSH_KEY or STAGING_SSH_KNOWN_HOSTS"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$STAGING_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$STAGING_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Run the restore test on staging
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/id_ed25519 \
+            "$STAGING_SSH_USER@$STAGING_SSH_HOST" \
+            "cd '$STAGING_DEPLOY_DIR' && BACKUP_ENV_FILE=infra/backup/.env bash infra/backup/restore-test.sh"
