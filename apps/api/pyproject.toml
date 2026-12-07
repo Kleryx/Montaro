@@ -5,9 +5,11 @@ description = "API-ul Montaro (FastAPI)"
 requires-python = ">=3.13"
 dependencies = [
     "aiosmtplib>=4.0",
+    "argon2-cffi>=25.1.0",
     "arq>=0.26",
     "boto3>=1.37",
     "defusedxml>=0.7.1",
+    "email-validator>=2.4.0",
     "fastapi>=0.115",
     "gpxpy>=1.6.2",
     "httpx>=0.28",
