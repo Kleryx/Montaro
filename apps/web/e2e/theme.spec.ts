@@ -20,7 +20,7 @@ test('tema aleasă se păstrează după reîncărcare, aplicată de server', asy
   await page.getByRole('button', { name: 'Temă' }).click();
   await page.getByRole('menuitemradio', { name: 'Întunecată' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await backgroundOf(page)).toBe('rgb(16, 25, 21)');
+  expect(await backgroundOf(page)).toBe('rgb(14, 20, 23)');
 
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === 'montaro_theme')?.value).toBe('dark');
@@ -31,7 +31,7 @@ test('tema aleasă se păstrează după reîncărcare, aplicată de server', asy
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await backgroundOf(page)).toBe('rgb(16, 25, 21)');
+  expect(await backgroundOf(page)).toBe('rgb(14, 20, 23)');
 });
 
 test('tema Soare folosește fundal alb și text negru', async ({ page, context }) => {

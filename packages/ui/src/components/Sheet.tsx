@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '../lib/cn';
 import { focusRing } from '../lib/focus';
+import { glassClasses, type GlassTone } from '../lib/glass';
 
 export const SHEET_SNAPS = [25, 50, 90] as const;
 export type SheetSnap = (typeof SHEET_SNAPS)[number];
@@ -22,6 +23,9 @@ export interface SheetProps {
   children?: ReactNode;
   /** Keep the map behind usable (no overlay, no focus trap). */
   modal?: boolean;
+  /** `glass`: a tinted clear-glass card over the map (32 px corners). */
+  variant?: 'solid' | 'glass';
+  tone?: GlassTone;
 }
 
 /** Bottom sheet with 25% / 50% / 90% steps on small screens; a side panel from 768 px up. */
@@ -36,7 +40,14 @@ export function Sheet({
   closeLabel,
   children,
   modal = false,
+  variant = 'solid',
+  tone = 'auto',
 }: SheetProps) {
+  const glass = variant === 'glass';
+  const control = cn(
+    `mt-press inline-flex size-11 items-center justify-center rounded-full ${focusRing}`,
+    glass ? 'mt-glass-tile' : 'hover:bg-surface-muted',
+  );
   const index = SHEET_SNAPS.indexOf(snap);
   const next = SHEET_SNAPS[index + 1];
   const previous = index > 0 ? SHEET_SNAPS[index - 1] : undefined;
@@ -48,20 +59,26 @@ export function Sheet({
           onInteractOutside={(event) => {
             if (!modal) event.preventDefault();
           }}
+          data-glass-variant={glass ? 'sheet' : undefined}
           className={cn(
-            'fixed inset-x-0 bottom-0 z-20 flex flex-col rounded-t-lg border-t border-border bg-surface text-text shadow-xl transition-[height] md:top-0 md:right-auto md:h-auto md:w-96 md:rounded-none md:border-t-0 md:border-r',
+            'fixed z-20 flex flex-col transition-[height] md:right-auto md:h-auto md:w-96',
+            glass
+              ? `${glassClasses(tone)} mt-glass-sheet inset-x-3 bottom-3 rounded-2xl md:top-3 md:left-3`
+              : 'inset-x-0 bottom-0 rounded-t-lg border-t border-border bg-surface text-text shadow-xl md:top-0 md:rounded-none md:border-t-0 md:border-r',
             heights[snap],
           )}
         >
-          <div className="flex items-center gap-2 px-4 pt-2">
-            <RadixDialog.Title className="flex-1 text-lg font-semibold">{title}</RadixDialog.Title>
+          <div className={cn('flex items-center gap-2 pt-2', glass ? 'px-[18px]' : 'px-4')}>
+            <RadixDialog.Title className="flex-1 text-lg font-semibold tracking-[-0.02em]">
+              {title}
+            </RadixDialog.Title>
             <div className="flex md:hidden">
               {previous ? (
                 <button
                   type="button"
                   aria-label={collapseLabel}
                   onClick={() => onSnapChange(previous)}
-                  className={`inline-flex size-11 items-center justify-center rounded-md hover:bg-surface-muted ${focusRing}`}
+                  className={control}
                 >
                   <span aria-hidden="true">▾</span>
                 </button>
@@ -71,16 +88,13 @@ export function Sheet({
                   type="button"
                   aria-label={expandLabel}
                   onClick={() => onSnapChange(next)}
-                  className={`inline-flex size-11 items-center justify-center rounded-md hover:bg-surface-muted ${focusRing}`}
+                  className={control}
                 >
                   <span aria-hidden="true">▴</span>
                 </button>
               ) : null}
             </div>
-            <RadixDialog.Close
-              aria-label={closeLabel}
-              className={`inline-flex size-11 items-center justify-center rounded-md hover:bg-surface-muted ${focusRing}`}
-            >
+            <RadixDialog.Close aria-label={closeLabel} className={control}>
               <span aria-hidden="true">✕</span>
             </RadixDialog.Close>
           </div>

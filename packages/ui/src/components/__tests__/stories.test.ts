@@ -9,8 +9,8 @@ const components = readdirSync(componentsDir)
   .map((file) => file.replace('.tsx', ''));
 
 describe('Storybook', () => {
-  it('găsește toate cele 22 de componente', () => {
-    expect(components).toHaveLength(22);
+  it('găsește toate cele 23 de componente', () => {
+    expect(components).toHaveLength(23);
   });
 
   it.each(components)('%s are story și test', (name) => {

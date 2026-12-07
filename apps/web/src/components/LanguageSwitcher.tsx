@@ -30,7 +30,7 @@ export function LanguageSwitcher() {
                 onClick={() => {
                   document.cookie = `${LOCALE_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`;
                 }}
-                className="flex min-h-11 items-center rounded px-3 hover:bg-white/10"
+                className="flex min-h-11 items-center rounded-full px-3 hover:bg-surface-muted"
               >
                 {NATIVE_NAMES[other]}
               </Link>

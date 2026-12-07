@@ -8,6 +8,7 @@ export * from './components/Dialog';
 export * from './components/DropdownMenu';
 export * from './components/EmptyState';
 export * from './components/FilterChip';
+export * from './components/GlassSurface';
 export * from './components/IconButton';
 export * from './components/Input';
 export * from './components/SegmentedControl';

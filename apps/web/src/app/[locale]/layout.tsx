@@ -2,7 +2,7 @@ import '../globals.css';
 
 import { THEME_COOKIE } from '@montaro/tokens';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -17,7 +17,13 @@ import { Providers } from '@/components/Providers';
 import { routing } from '@/i18n/routing';
 import { parseTheme } from '@/components/theme';
 
-const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter', display: 'swap' });
+// Geist (SIL Open Font License 1.1), served from our own domain by next/font.
+const geist = Geist({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-geist',
+  display: 'swap',
+});
 
 export const metadata: Metadata = { title: 'Montaro' };
 
@@ -39,7 +45,7 @@ export default async function LocaleLayout({
   // The theme is applied on the server from the cookie, so the first paint already has it.
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} data-theme={theme} className={inter.variable}>
+    <html lang={locale} data-theme={theme} className={geist.variable}>
       <body className="min-h-dvh">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>

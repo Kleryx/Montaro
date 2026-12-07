@@ -1,3 +1,4 @@
+import { buildGlassUtilitiesCss, buildGlassVarsCss } from './glass';
 import { breakpoints, colorNames, colors, type Palette, radii, typography, zIndex } from './tokens';
 
 function vars(palette: Palette, indent = '  '): string {
@@ -8,7 +9,7 @@ function vars(palette: Palette, indent = '  '): string {
 export function buildTokensCss(): string {
   const theme = [
     ...colorNames.map((name) => `  --color-${name}: var(--mt-${name});`),
-    `  --font-sans: var(--font-inter, ${typography.fontFamily});`,
+    `  --font-sans: var(--font-geist, ${typography.fontFamily});`,
     ...Object.entries(typography.fontSize).map(([k, v]) => `  --text-${k}: ${v / 16}rem;`),
     '  --spacing: 0.25rem;',
     ...Object.entries(radii).map(([k, v]) => `  --radius-${k}: ${v}px;`),
@@ -23,6 +24,8 @@ export function buildTokensCss(): string {
     `[data-theme='dark'] {\n  color-scheme: dark;\n${vars(colors.dark)}\n}`,
     `[data-theme='sun'] {\n  color-scheme: light;\n${vars(colors.sun)}\n}`,
     `@media (prefers-color-scheme: dark) {\n  [data-theme='system'] {\n    color-scheme: dark;\n${vars(colors.dark, '    ')}\n  }\n}`,
+    buildGlassVarsCss(),
     `@theme inline {\n${theme}\n}`,
+    buildGlassUtilitiesCss(),
   ].join('\n\n')}\n`;
 }

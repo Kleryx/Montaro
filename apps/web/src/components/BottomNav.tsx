@@ -21,7 +21,7 @@ export function BottomNav() {
             <Link
               href={item.href}
               aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-              className="flex min-h-14 min-w-11 flex-col items-center justify-center gap-0.5 text-xs aria-[current=page]:font-semibold aria-[current=page]:text-brand-secondary"
+              className="mt-press mx-1 my-1 flex min-h-12 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full text-xs aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand"
             >
               {item.icon}
               <span>{t(`nav.${item.key}`)}</span>

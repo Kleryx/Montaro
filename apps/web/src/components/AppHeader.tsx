@@ -16,15 +16,15 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-30 bg-[#173F35] text-white">
+    <header className="sticky top-0 z-30 border-b border-border bg-surface text-text">
       <a
         href="#continut"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-[#173F35]"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand"
       >
         {t('app.skipToContent')}
       </a>
       <div className="mx-auto flex max-w-5xl items-center gap-6 px-4">
-        <Link href="/" className="flex min-h-11 items-center text-xl font-bold tracking-tight">
+        <Link href="/" className="flex min-h-11 items-center text-xl font-bold tracking-[-0.02em]">
           {t('app.name')}
         </Link>
         <nav aria-label={t('nav.main')} className="hidden flex-1 md:block">
@@ -34,7 +34,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
                 <Link
                   href={item.href}
                   aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                  className="flex min-h-11 items-center rounded px-3 hover:bg-white/10 aria-[current=page]:bg-white/15 aria-[current=page]:font-semibold"
+                  className="flex min-h-11 items-center rounded-full px-3 hover:bg-surface-muted aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand"
                 >
                   {t(`nav.${item.key}`)}
                 </Link>
