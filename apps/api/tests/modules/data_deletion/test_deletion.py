@@ -228,7 +228,7 @@ async def test_anularea_goleste_data_stergerii(
 
 
 async def test_jobul_apeleaza_toate_modulele_si_sterge_utilizatorul(
-    client: AsyncClient, db: Database
+    client: AsyncClient, db: Database, outbox: list[OutgoingEmail]
 ) -> None:
     user = await account(db)
     keeper = await account(db, email="ion@exemplu.ro")

@@ -88,6 +88,8 @@ async def schedule_deletion(
         raise already_scheduled()
     check_confirmation(user, password, confirm_email)
     when = m.now() + GRACE_PERIOD
+    # MongoDB keeps milliseconds: the answer then shows exactly the stored date.
+    when = when.replace(microsecond=when.microsecond // 1000 * 1000)
     claimed = await db[m.USERS].update_one(
         {"_id": user_id, "deletion_scheduled_at": None},
         {"$set": m.touch({"deletion_scheduled_at": when})},
