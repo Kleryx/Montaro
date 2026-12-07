@@ -3,7 +3,26 @@ name = "montaro-pipelines"
 version = "0.1.0"
 description = "Pipeline-urile de date Montaro (OSM, relief, importuri)"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "boto3>=1.37",
+    "httpx>=0.28",
+    "numpy>=2.2",
+    "osmium>=4.0,<5",
+    "pymongo>=4.13",
+    "montaro-api",
+    "pyproj>=3.7",
+    "rapidfuzz>=3.12",
+    "rasterio>=1.4",
+    "shapely>=2.0",
+    "structlog>=25.1",
+    "typer>=0.15",
+]
+
+[tool.uv.sources]
+montaro-api = { workspace = true }
+
+[project.scripts]
+montaro-pipelines = "montaro_pipelines.cli:app"
 
 [build-system]
 requires = ["hatchling"]
