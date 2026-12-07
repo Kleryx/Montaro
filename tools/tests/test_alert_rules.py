@@ -17,7 +17,7 @@ RULES = PROMETHEUS / "alerts.yml"
 RULES_TEST = PROMETHEUS / "alerts.test.yml"
 RUNBOOK = ROOT / "docs" / "operare" / "runbook.md"
 COMPOSE = MONITORING / "docker-compose.monitoring.yml"
-PROMETHEUS_IMAGE = "prom/prometheus:v3.13.6"
+PROMETHEUS_IMAGE = "prom/prometheus:v3.13.5"
 
 EXPECTED_ALERTS = {
     "ApiHigh5xxRate",
