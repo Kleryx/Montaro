@@ -1,5 +1,5 @@
-import { ComingSoonSection } from '@/features/admin-shell/AdminSection';
+import { OverridesPage } from '@/features/admin-overrides/OverridesPage';
 
 export default function Page() {
-  return <ComingSoonSection path="trails/overrides" />;
+  return <OverridesPage />;
 }
