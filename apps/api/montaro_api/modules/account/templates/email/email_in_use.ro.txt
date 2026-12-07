@@ -1,0 +1,7 @@
+Bună,
+
+Cineva a cerut să folosească această adresă pentru alt cont Montaro, dar există deja un cont cu această adresă.
+
+Dacă ai fost tu, nu e nevoie de nimic: poți continua să te autentifici aici: {{ web_url }}/login
+
+Dacă nu ai fost tu, ignoră mesajul.

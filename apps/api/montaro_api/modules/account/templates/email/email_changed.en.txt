@@ -1,0 +1,5 @@
+Hello,
+
+The address of your Montaro account was changed. The account now uses {{ new_email }}, and this address is no longer linked to it.
+
+If you did not make this change, use "Forgot password" on the sign-in page with the new address, or ask the Montaro team for help.

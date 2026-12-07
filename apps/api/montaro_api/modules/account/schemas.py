@@ -1,0 +1,55 @@
+"""Request and response models of the account module."""
+
+from datetime import datetime
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
+
+DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=50)]
+
+
+class UpdateProfileRequest(BaseModel):
+    """Only the fields that are sent change; unknown fields are refused."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: DisplayName | None = None
+    locale: Literal["ro", "en"] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def no_nulls(cls, data: Any) -> Any:
+        """A field is either sent with a value or left out; `null` is not "unchanged"."""
+        if isinstance(data, dict) and any(value is None for value in data.values()):
+            raise ValueError("fields cannot be null")
+        return data
+
+
+class ChangeEmailRequest(BaseModel):
+    new_email: EmailStr
+    # Accounts with a password send `password`; accounts created only with Google/Apple have none
+    # and send `confirm_email` (their current address) instead. The service checks which applies.
+    password: Annotated[str, Field(max_length=1000)] | None = None
+    confirm_email: EmailStr | None = None
+
+
+class ConfirmEmailRequest(BaseModel):
+    token: Annotated[str, Field(min_length=1, max_length=200)]
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: Annotated[str, Field(min_length=1, max_length=1000)]
+    # Length and the common-password list are checked in the service (`422 weak_password`).
+    new_password: Annotated[str, Field(max_length=1000)]
+
+
+class SessionOut(BaseModel):
+    id: str
+    created_at: datetime
+    last_seen_at: datetime
+    user_agent: str | None
+    current: bool
+
+
+class SessionList(BaseModel):
+    items: list[SessionOut]
