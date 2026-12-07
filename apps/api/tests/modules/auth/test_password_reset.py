@@ -187,7 +187,7 @@ async def test_resetarea_revoca_toate_sesiunile(
 ) -> None:
     user = await verified_user(db)
     await login(client)
-    await login(client)
+    await service.create_session(db, user["_id"], "alt-telefon", None)  # a second session
     assert await db[SESSIONS].count_documents({"user_id": user["_id"], "revoked_at": None}) == 2
     assert (await client.get(ME)).status_code == 200
     token = await request_token(client, outbox)
@@ -251,7 +251,7 @@ async def test_parola_slaba_da_422_si_nu_consuma_tokenul(
 ) -> None:
     await verified_user(db)
     token = await request_token(client, outbox)
-    for weak in ("scurta", "password123", "x" * 129):
+    for weak in ("scurta", "1234567890", "x" * 129):
         response = await client.post(RESET, json={"token": token, "password": weak})
         assert response.status_code == 422, weak
         assert response.json()["error"]["code"] == "weak_password"
