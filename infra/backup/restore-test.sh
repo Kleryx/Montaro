@@ -94,7 +94,7 @@ docker run -d --name "$agent_container" --network "$network" "${pbm_env[@]}" "$P
 echo "restore-test: aplic configurația PBM"
 config_script='sh /backup/render-config.sh > /tmp/pbm-config.yaml && pbm config --file /tmp/pbm-config.yaml'
 wait_for "aplicarea configurației PBM" \
-  docker run --rm --network "$network" "${pbm_env[@]}" -v "$here/..:/backup:ro" \
+  docker run --rm --network "$network" "${pbm_env[@]}" -v "$here:/backup:ro" \
   --entrypoint sh "$PBM_IMAGE" -c "$config_script"
 pbm config --force-resync >/dev/null || true
 
