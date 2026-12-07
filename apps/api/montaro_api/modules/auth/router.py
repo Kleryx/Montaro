@@ -145,7 +145,9 @@ async def login(
     starts at `POST /auth/login/mfa`."""
     user = await service.authenticate(db, redis, str(body.email), body.password, client_ip(request))
     if mfa.is_enabled(user):
-        return MfaRequired(mfa_token=await mfa.issue_mfa_token(redis, user["_id"]))
+        return MfaRequired(
+            mfa_required=True, mfa_token=await mfa.issue_mfa_token(redis, user["_id"])
+        )
     return await start_session(db, request, response, user)
 
 
