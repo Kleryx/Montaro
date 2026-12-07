@@ -1,0 +1,87 @@
+{
+  "access": {
+    "loading": "Loading the admin panel…",
+    "error": "We couldn't check your access. Please try again.",
+    "redirecting": "Redirecting you to sign in…",
+    "forbiddenTitle": "Access denied",
+    "forbiddenBody": "Your account has no admin role. If you think this is a mistake, ask an administrator to grant you the right role.",
+    "forbiddenSection": "Your role cannot access this section."
+  },
+  "nav": {
+    "label": "Admin navigation",
+    "home": "Administration",
+    "users": "Users",
+    "moderation": "Moderation",
+    "trails": "Trails",
+    "verification": "Verification",
+    "overrides": "Corrections",
+    "alerts": "Alerts",
+    "avalanche": "Avalanche",
+    "markingReports": "Marking reports",
+    "imports": "Imports",
+    "audit": "Audit log",
+    "organizations": "Organizations",
+    "areas": "Areas",
+    "areaRules": "Area rules",
+    "insights": "Insights"
+  },
+  "home": {
+    "title": "Admin panel",
+    "intro": "Pick a section. You only see what your role allows."
+  },
+  "users": {
+    "title": "Users",
+    "search": "Search users",
+    "searchHint": "By email or name.",
+    "empty": "No users found.",
+    "loadMore": "Load more",
+    "loadFailed": "We couldn't load the users.",
+    "retry": "Try again",
+    "edit": "Edit roles",
+    "editFor": "Edit roles for {name}",
+    "editTitle": "Roles for {name}",
+    "close": "Close",
+    "rolesLegend": "Roles",
+    "rolesOf": "Roles of {name}",
+    "noRoles": "No roles",
+    "banned": "Suspended until {date}",
+    "roles": {
+      "moderator": "Moderator",
+      "editor": "Editor",
+      "admin": "Administrator",
+      "park_admin": "Area administrator",
+      "hut_keeper": "Hut keeper",
+      "guide": "Guide"
+    },
+    "scope": {
+      "type": { "area": "area", "poi": "place" },
+      "area": {
+        "chosen": "Chosen areas",
+        "none": "No area chosen.",
+        "search": "Search for an area"
+      },
+      "poi": {
+        "chosen": "Chosen places",
+        "none": "No place chosen.",
+        "search": "Search for a place"
+      },
+      "unknownName": "Existing item ({id})",
+      "remove": "Remove {name}",
+      "removeShort": "Remove",
+      "hint": "Type at least {min} characters.",
+      "searchError": "Search failed.",
+      "noResults": "No results."
+    },
+    "scopeRequired": "Pick at least one area or place for the scoped roles.",
+    "saveFailed": "Couldn't save the roles",
+    "errors": {
+      "invalid_scope": "The chosen area or place doesn't exist.",
+      "cannot_remove_own_admin": "You can't remove your own administrator role.",
+      "forbidden": "You aren't allowed to change roles.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save"
+  }
+}
