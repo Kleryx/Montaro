@@ -1,0 +1,40 @@
+"""infra/martin/config.yaml is valid and has the sections Montaro relies on."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+CONFIG = Path(__file__).resolve().parents[5] / "infra" / "martin" / "config.yaml"
+
+
+@pytest.fixture(scope="module")
+def config() -> dict[str, Any]:
+    data = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
+
+
+def test_asculta_pe_portul_intern(config: dict[str, Any]) -> None:
+    assert config["listen_addresses"] == "0.0.0.0:3000"
+
+
+def test_cache(config: dict[str, Any]) -> None:
+    assert config["cache_size_mb"] == 512
+
+
+def test_cors_pentru_web(config: dict[str, Any]) -> None:
+    origins = config["cors"]["origin"]
+    assert "http://localhost:3000" in origins
+    assert "*" not in origins
+
+
+def test_pmtiles_din_directorul_de_tile_uri(config: dict[str, Any]) -> None:
+    assert config["pmtiles"]["paths"] == ["/data/tiles"]
+
+
+def test_fara_postgres(config: dict[str, Any]) -> None:
+    # ADR 0002: datele sunt în MongoDB, pe care Martin nu îl citește.
+    assert "postgres" not in config
+    assert "postgres" not in CONFIG.read_text(encoding="utf-8").replace("PostgreSQL", "")

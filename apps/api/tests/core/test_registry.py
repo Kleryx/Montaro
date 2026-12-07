@@ -65,7 +65,7 @@ def test_collects_each_extension(package: str) -> None:
 
 
 def test_real_modules_have_health_router() -> None:
-    assert [name for name, _ in registry.collect_routers()] == ["health"]
+    assert "health" in [name for name, _ in registry.collect_routers()]
 
 
 def test_broken_import_inside_extension_is_not_hidden(package: str, tmp_path: Path) -> None:

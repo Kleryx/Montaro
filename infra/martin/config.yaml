@@ -1,6 +1,22 @@
-# Configurare minimă Martin. Datele sunt în MongoDB (ADR 0002), pe care Martin nu îl citește:
-# tile-urile vectoriale se servesc din fișiere PMTiles generate de pipeline-uri. Sursele se adaugă în #35.
+# Configurarea serverului de tile-uri Martin.
+#
+# Montaro folosește MongoDB (ADR 0002), pe care Martin nu îl citește, deci nu există o conexiune
+# PostgreSQL și nici funcții din schema `tiles`. Toate straturile sunt fișiere PMTiles generate
+# de pipeline-uri în /data/tiles. Numele fișierului e id-ul sursei din catalog:
+# basemap.pmtiles → `basemap`, trails.pmtiles → `trails`, terrain.pmtiles → `terrain` etc.
+# Un fișier care lipsește nu apare în catalog, iar API-ul (`GET /api/v1/map/config`) întoarce
+# `null` pentru stratul respectiv.
 listen_addresses: "0.0.0.0:3000"
+
+# Memoria folosită pentru cache-ul de tile-uri și de antete PMTiles.
+cache_size_mb: 512
+
+# Originile web care pot cere tile-uri direct din browser.
+cors:
+  origin:
+    - http://localhost:3000
+  max_age: 3600
+
 pmtiles:
   paths:
     - /data/tiles
