@@ -1,4 +1,4 @@
-"""/api/v1/auth: register, verify-email, resend-verification, login, logout, me."""
+"""/api/v1/auth: register, verify-email, resend-verification, login, logout, me, password."""
 
 import secrets
 from typing import Annotated
@@ -25,6 +25,7 @@ from montaro_api.modules.auth.schemas import (
     LoginRequest,
     Me,
     RegisterRequest,
+    ResetPasswordRequest,
     VerifyEmailRequest,
 )
 
@@ -104,6 +105,23 @@ async def verify_email(
 @router.post("/resend-verification", status_code=204)
 async def resend_verification(body: EmailRequest, db: DbDep, redis: RedisDep) -> Response:
     await service.resend_verification(db, redis, get_settings().web_url, str(body.email))
+    return Response(status_code=204)
+
+
+@router.post("/password/forgot", status_code=204)
+async def forgot_password(
+    body: EmailRequest, request: Request, db: DbDep, redis: RedisDep
+) -> Response:
+    """Always 204 (except `429` after 5 requests per hour per IP): no hint about the address."""
+    await service.forgot_password(
+        db, redis, get_settings().web_url, str(body.email), client_ip(request)
+    )
+    return Response(status_code=204)
+
+
+@router.post("/password/reset", status_code=204)
+async def reset_password(body: ResetPasswordRequest, db: DbDep) -> Response:
+    await service.reset_password(db, body.token, body.password)
     return Response(status_code=204)
 
 
