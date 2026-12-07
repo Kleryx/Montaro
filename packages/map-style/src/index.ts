@@ -1,1 +1,17 @@
-export {};
+export {
+  ALL_LAYER_GROUPS,
+  EXTRA_LAYER_GROUPS,
+  GROUP_METADATA_KEY,
+  MAP_LAYER_GROUPS,
+} from './groups';
+export { trailOffset, trailWidth, TRAIL_WIDTH_STOPS } from './expressions';
+export { buildStyle, getLegendEntries, groupOf } from './style';
+export type {
+  BuildStyleOptions,
+  LayerModule,
+  LegendEntry,
+  MapConfig,
+  MapLayerGroup,
+  MapLocale,
+  MapTheme,
+} from './types';

@@ -1,0 +1,116 @@
+import type {
+  LayerSpecification,
+  SourceSpecification,
+  StyleSpecification,
+} from '@maplibre/maplibre-gl-style-spec';
+
+import { ALL_LAYER_GROUPS, GROUP_METADATA_KEY } from './groups';
+import * as alerts from './layers/alerts';
+import {
+  contourLayers,
+  groundLayers,
+  hillshadeLayers,
+  placeLayers,
+  poiLayers,
+  protectedAreaLayers,
+  roadAndBuildingLayers,
+  trailheadLayers,
+  trailLabelLayers,
+  trailLayers,
+} from './layers/core';
+import * as hazards from './layers/hazards';
+import * as mtb from './layers/mtb';
+import * as signal from './layers/signal';
+import * as slope from './layers/slope';
+import * as vertical from './layers/vertical';
+import * as winter from './layers/winter';
+import type { BuildStyleOptions, LayerContext, LayerModule, LegendEntry } from './types';
+
+const OVERLAYS_BELOW_TRAILS: LayerModule[] = [slope, mtb, winter, vertical, signal];
+const OVERLAYS_ABOVE_TRAILS: LayerModule[] = [alerts, hazards];
+const ALL_MODULES: LayerModule[] = [...OVERLAYS_BELOW_TRAILS, ...OVERLAYS_ABOVE_TRAILS];
+
+/** Straturile în ordinea cerută: fundal, teren, ape, relief, curbe, drumuri, clădiri, arii, trasee... */
+function orderedLayers(context: LayerContext): LayerSpecification[] {
+  return [
+    ...groundLayers(),
+    ...hillshadeLayers(),
+    ...contourLayers(),
+    ...OVERLAYS_BELOW_TRAILS.flatMap((module) => module.layers),
+    ...roadAndBuildingLayers(),
+    ...protectedAreaLayers(),
+    ...trailLayers(),
+    ...trailLabelLayers(context),
+    ...OVERLAYS_ABOVE_TRAILS.flatMap((module) => module.layers),
+    ...trailheadLayers(),
+    ...poiLayers(context),
+    ...placeLayers(context),
+  ];
+}
+
+export function groupOf(layer: LayerSpecification): string | undefined {
+  const metadata = layer.metadata as Record<string, unknown> | undefined;
+  const group = metadata?.[GROUP_METADATA_KEY];
+  return typeof group === 'string' ? group : undefined;
+}
+
+function usesText(layer: LayerSpecification): boolean {
+  return layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined;
+}
+
+function usesIcon(layer: LayerSpecification): boolean {
+  return layer.type === 'symbol' && layer.layout?.['icon-image'] !== undefined;
+}
+
+/**
+ * Stilul MapLibre „Outdoor” (tema light). Sursele `null` din `config` nu se adaugă, iar straturile
+ * lor lipsesc; la fel straturile cu text sau icoane când lipsesc `glyphs` ori `sprite`.
+ */
+export function buildStyle(options: BuildStyleOptions): StyleSpecification {
+  const { locale, config } = options;
+  const enabled = new Set(options.enabledGroups ?? ALL_LAYER_GROUPS);
+  const available = (id: string | undefined): boolean =>
+    id === undefined || typeof config.sources[id] === 'string';
+
+  const layers = orderedLayers({ locale }).filter((layer) => {
+    const group = groupOf(layer);
+    if (group !== undefined && !enabled.has(group)) return false;
+    if ('source' in layer && !available(layer.source)) return false;
+    if (usesText(layer) && !config.glyphs) return false;
+    if (usesIcon(layer) && !config.sprite) return false;
+    return true;
+  });
+
+  const sources: Record<string, SourceSpecification> = {};
+  const attribution = config.attribution.join(' | ');
+  for (const layer of layers) {
+    if (!('source' in layer) || typeof layer.source !== 'string' || sources[layer.source]) continue;
+    const url = config.sources[layer.source];
+    if (typeof url !== 'string') continue;
+    sources[layer.source] =
+      layer.source === 'terrain'
+        ? { type: 'raster-dem', url, encoding: 'terrarium', tileSize: 256 }
+        : { type: 'vector', url };
+  }
+  // Atribuirea apare o singură dată, pe prima sursă (OSM: ODbL).
+  const first = Object.values(sources)[0];
+  if (first && attribution) (first as { attribution?: string }).attribution = attribution;
+
+  return {
+    version: 8,
+    name: `Montaro Outdoor (${options.theme}, ${locale})`,
+    metadata: { 'montaro:data_version': config.data_version },
+    ...(config.sprite ? { sprite: config.sprite } : {}),
+    ...(config.glyphs ? { glyphs: config.glyphs } : {}),
+    sources,
+    layers,
+  };
+}
+
+/** Intrările de legendă ale grupurilor active, în ordinea modulelor. */
+export function getLegendEntries(groups: readonly string[]): LegendEntry[] {
+  const active = new Set(groups);
+  return ALL_MODULES.filter((module) => active.has(module.group)).flatMap(
+    (module) => module.legend,
+  );
+}
