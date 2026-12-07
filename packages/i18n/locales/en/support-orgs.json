@@ -1,0 +1,15 @@
+{
+  "title": "Support mountain organisations",
+  "notice": "Montaro does not collect money for these organisations. The links lead to their official pages.",
+  "empty": "The list is filled in once the organisations have been verified.",
+  "types": {
+    "salvamont": "Mountain rescue (Salvamont)",
+    "park": "Parks and administrations",
+    "club": "Clubs and associations",
+    "marking": "Trail marking"
+  },
+  "verified": "Verified on {date}",
+  "website": "Official website",
+  "donate": "Support the organisation",
+  "newTab": "(opens in a new tab)"
+}

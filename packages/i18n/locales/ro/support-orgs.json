@@ -1,0 +1,15 @@
+{
+  "title": "Susține organizațiile montane",
+  "notice": "Montaro nu încasează bani pentru aceste organizații. Linkurile duc la paginile lor oficiale.",
+  "empty": "Lista se completează după verificarea organizațiilor.",
+  "types": {
+    "salvamont": "Salvamont",
+    "park": "Parcuri și administrații",
+    "club": "Cluburi și asociații",
+    "marking": "Marcarea traseelor"
+  },
+  "verified": "Verificat la {date}",
+  "website": "Pagina oficială",
+  "donate": "Susține organizația",
+  "newTab": "(se deschide într-o pagină nouă)"
+}

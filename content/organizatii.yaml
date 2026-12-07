@@ -1,0 +1,12 @@
+# Organizații montane care pot fi susținute direct (issue #66).
+# Se adaugă intrări doar prin PR, după verificare, cu sursă. Schema: apps/web/src/features/support-orgs/schema.ts
+#
+# - name: Numele oficial
+#   type: salvamont        # salvamont | park | club | marking
+#   website: https://...   # https obligatoriu
+#   donation_url: https://...   # opțional, https
+#   area_ids: []           # id-urile zonelor, dacă se cunosc
+#   verified_at: 2026-01-31      # nu mai vechi de 1 an
+#   verified_by: nume-verificator
+#   source: https://...    # de unde am verificat (https)
+organizations: []
