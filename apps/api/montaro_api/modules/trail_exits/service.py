@@ -119,7 +119,7 @@ def walking_time_s(
     if back:
         values.reverse()
     ascent, descent = ascent_descent(values)
-    return din33466_duration_s(end_m - start_m, ascent, descent)  # type: ignore[no-any-return]
+    return din33466_duration_s(end_m - start_m, ascent, descent)
 
 
 async def compute_exits(
