@@ -1,0 +1,40 @@
+{
+  "channels": {
+    "alerts": "Trail alerts",
+    "general": "General"
+  },
+  "offer": {
+    "first_saved_trail": {
+      "question": "Do you want to know when an alert appears on your saved trails?",
+      "hint": "We only notify you when something changes on a saved trail. You can turn this off any time in your profile."
+    },
+    "trip_plan_confirmed": {
+      "question": "Do you want notifications about your trip plan?",
+      "hint": "We tell you when there is news about your trip plan. You can turn this off any time in your profile."
+    },
+    "accept": "Yes, send me notifications",
+    "decline": "Not now"
+  },
+  "profile": {
+    "title": "Notifications",
+    "disabledInSettings": "Notifications are turned off in your phone's settings.",
+    "openSettings": "Open phone settings",
+    "openSettingsFailed": "We couldn't open the settings. Open them on your phone.",
+    "registrationFailed": "We couldn't register this phone for notifications. Try again later.",
+    "notConfigured": "Push notifications are not available in this version of the app."
+  },
+  "preferences": {
+    "loading": "Loading preferences…",
+    "loadFailed": "We couldn't load your notification preferences.",
+    "retry": "Try again",
+    "saveFailed": "We couldn't save the preference. Try again.",
+    "alerts_saved_trails": "Alerts on saved trails",
+    "trip_plan": "Trip plans",
+    "community_replies": "Community replies",
+    "product_news": "Montaro news",
+    "channels": {
+      "push": "Phone notifications",
+      "email": "Email"
+    }
+  }
+}
