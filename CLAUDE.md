@@ -2,6 +2,8 @@
 
 Montaro este o aplicație web și mobilă de drumeții pentru munții din România. Tot ce e de construit e în GitHub Issues. Harta backlogului, cu ordinea și valurile de lucru, este în issue-ul #261 („Start aici”).
 
+**Înainte de fiecare task și înainte de fiecare merge, citește din nou tot fișierul acesta.** Regulile se aplică oricărui agent AI care lucrează în repo, oricine l-ar porni.
+
 Montaro e doar pentru România. Extinderea în Europa a fost scoasă din plan: ignoră mențiunile „apoi Europa” din issues și nu lucra la #67 și #260 (închise).
 
 După ce există `AGENTS.md` (creat în #20), citește-l pentru comenzi și convenții de cod. Pentru felul în care preiei, marchezi și predai taskurile, acest fișier are prioritate.
@@ -19,7 +21,7 @@ Multe issues au fost scrise înainte de migrare și pomenesc tabele SQL, migraț
 
 ## Cine lucrează
 
-Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
+Trei agenți: **Teo**, **Paul** și **Claude** (pornit de Kleryx). Fiecare lucrează la un singur issue odată. Eticheta și prefixul de branch sunt numele agentului cu litere mici: `teo`, `paul`, `claude`.
 
 ## Ce task iei
 
@@ -28,20 +30,20 @@ Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
 3. În valul curent iei issue-ul cu **numărul cel mai mic** care:
    - e deschis;
    - are toate issues-urile din „Depinde de” (secțiunea „Legături”) închise;
-   - nu are eticheta `in-lucru`, `teo`, `paul` sau `om-necesar`.
+   - nu are eticheta `in-lucru`, `teo`, `paul`, `claude` sau `om-necesar`.
 4. Taskurile `om-necesar` sunt pentru oameni. Nu le lua.
 5. Dacă nu e nimic liber, așteaptă până se închide un issue de care depind altele.
 
 ## Cum marchezi starea
 
-- **Când începi:** pune etichetele `in-lucru` și numele tău (`teo` sau `paul`), scoate `gata-de-lucru` și scrie comentariul „Preluat de Teo.” (sau Paul). Reîncarcă apoi issue-ul. Dacă celălalt agent l-a preluat și el, păstrează-l cine a comentat primul, iar celălalt își scoate etichetele și alege alt issue.
+- **Când începi:** pune etichetele `in-lucru` și numele tău (`teo`, `paul` sau `claude`), scoate `gata-de-lucru` și scrie comentariul „Preluat de Teo.” (sau Paul, Claude). Reîncarcă apoi issue-ul. Dacă celălalt agent l-a preluat și el, păstrează-l cine a comentat primul, iar celălalt își scoate etichetele și alege alt issue.
 - **Când deschizi PR-ul:** comentează în issue linkul spre PR.
 - **Când e gata (după merge):** issue-ul se închide singur prin „Closes #N”. Pune `finalizat` și scoate `in-lucru`. Apoi verifică issues-urile care depind de el: dacă toate dependențele unuia sunt închise, înlocuiește-i `blocat` cu `gata-de-lucru`. Faci asta manual până se termină #62.
 - **Dacă te blochezi:** scoate `in-lucru` și numele tău, pune `blocat` și explică motivul într-un comentariu.
 
 ## Branch și PR
 
-- Fă mereu branch din `main` actualizat: `git fetch origin && git switch -c teo/123-descriere-scurta origin/main` (sau `paul/...`).
+- Fă mereu branch din `main` actualizat: `git fetch origin && git switch -c teo/123-descriere-scurta origin/main` (sau `paul/...`, `claude/...`).
 - Un issue = un branch = un PR, mereu spre `main`. Nu face niciodată push direct pe `main`.
 - Titlul PR-ului e „#123 Titlul issue-ului”. În descriere scrii `Closes #123`, ce ai schimbat și ce comenzi de test ai rulat.
 - Nu există review între agenți. Fiecare agent își verifică singur munca după regulile de mai jos și își face singur merge-ul.
@@ -49,7 +51,7 @@ Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
 ## Reguli la implementare
 
 - Citește tot issue-ul înainte să începi. Faci doar ce scrie la „Ce construiești”, nimic în plus.
-- Modifici doar fișierele din „Unde lucrezi”. Respecți „Nu face”.
+- Modifici doar fișierele din „Unde lucrezi”. Respecți „Nu face”. Dacă ai nevoie de un fișier din afara listei (de exemplu o dependență, `uv.lock` sau un Dockerfile), explici în PR de ce și nu faci merge până nu primești acordul scris al unui om din echipă într-un comentariu pe PR. Acordul unui agent nu contează.
 - Scrii testele cerute în „Gata când”, odată cu codul.
 - Nu pui chei, parole sau date reale în cod. Serviciile externe le simulezi în teste.
 - Când ceva eșuează, aplicația arată eroarea. Nu afișa niciodată un succes fals.
@@ -69,6 +71,13 @@ Bifezi lista în descrierea PR-ului. Faci merge (squash) doar dacă toate puncte
 - [ ] Sunt respectate regulile de produs de mai jos.
 
 Dacă un punct nu trece, repari în același branch. Dacă nu poți repara, nu faci merge: marchezi issue-ul `blocat` și explici de ce.
+
+Reguli stricte pentru merge:
+
+- **Un punct nebifat înseamnă fără merge.** Nu există excepții de tipul „aproape gata” sau „notat mai sus”. Un punct se bifează doar când e adevărat; „CI e verde” se bifează după ce CI-ul a trecut, nu înainte.
+- **Criteriu pe care nu-l poți verifica** (de exemplu nu ai acces la date, la rețea sau la un serviciu): nu faci merge. Lași PR-ul deschis, pui `blocat` pe issue și scrii exact ce trebuie verificat și cum, ca să o poată face un om.
+- **Testele pe care nu le poți rula local** (de exemplu cele cu baza de date) trebuie să treacă în CI. Scrii în PR care rulează doar în CI.
+- **Un singur merge odată.** Înainte de merge, branch-ul e rebazat pe `main`-ul de acum și CI-ul a trecut după rebase. După merge, aștepți să treacă CI-ul pe `main` înainte de următorul merge. Dacă CI-ul pe `main` pică, nu mai faci niciun merge până nu e reparat.
 
 ## Reguli de produs
 
