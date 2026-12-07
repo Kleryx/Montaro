@@ -1,0 +1,6 @@
+{
+  "NSLocationWhenInUseUsageDescription": "Montaro uses your location to show your position on the map.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Montaro uses your location in the background only while you record an activity.",
+  "NSCameraUsageDescription": "Montaro uses the camera for the flashlight, QR codes and photos.",
+  "NSPhotoLibraryUsageDescription": "Montaro shows the photos you choose to attach."
+}

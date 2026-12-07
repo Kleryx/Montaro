@@ -1,0 +1,47 @@
+{
+  "tabs": {
+    "map": "Hartă",
+    "explore": "Explorează",
+    "record": "Înregistrează",
+    "saved": "Salvate",
+    "profile": "Profil"
+  },
+  "sos": {
+    "label": "SOS",
+    "a11y": "Urgență: deschide ecranul de urgență"
+  },
+  "offline": {
+    "banner": "Fără internet"
+  },
+  "screens": {
+    "map": "Hartă",
+    "explore": "Explorează",
+    "record": "Înregistrează",
+    "saved": "Salvate",
+    "profile": "Profil",
+    "trail": "Traseu",
+    "navigate": "Navigare",
+    "emergency": "Urgență",
+    "offline": "Hărți offline",
+    "login": "Intră în cont",
+    "liveShare": "Distribuie live",
+    "activities": "Activități",
+    "placeholder": "Această secțiune va fi disponibilă în curând.",
+    "close": "Închide"
+  },
+  "settings": {
+    "theme": "Temă",
+    "themeOptions": {
+      "system": "Sistem",
+      "light": "Luminoasă",
+      "dark": "Întunecată",
+      "sun": "Soare"
+    },
+    "language": "Limbă",
+    "languageOptions": {
+      "system": "Sistem",
+      "ro": "Română",
+      "en": "English"
+    }
+  }
+}

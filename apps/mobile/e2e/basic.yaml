@@ -1,0 +1,12 @@
+# Maestro flow: start the app and change tabs. Run with `maestro test e2e/basic.yaml`.
+appId: ro.montaro.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'SOS'
+- tapOn: 'Explorează'
+- assertVisible: 'Această secțiune va fi disponibilă în curând.'
+- tapOn: 'Salvate'
+- assertVisible: 'Salvate'
+- tapOn: 'Profil'
+- assertVisible: 'Temă'

@@ -1,0 +1,6 @@
+{
+  "NSLocationWhenInUseUsageDescription": "Montaro folosește locația ta pentru a-ți arăta poziția pe hartă.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Montaro folosește locația în fundal doar cât înregistrezi o activitate.",
+  "NSCameraUsageDescription": "Montaro folosește camera pentru lanternă, coduri QR și fotografii.",
+  "NSPhotoLibraryUsageDescription": "Montaro îți arată fotografiile pe care alegi să le atașezi."
+}
