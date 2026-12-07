@@ -20,3 +20,15 @@ cors:
 pmtiles:
   paths:
     - /data/tiles
+
+# Sprite-ul `montaro`: fiecare SVG din director devine o imagine cu numele fișierului, iar
+# `GET /sprite/montaro.json` și `/sprite/montaro.png` (și `@2x`) sunt generate de Martin.
+# Directorul vine din packages/map-style/sprites/svg.
+sprites:
+  sources:
+    montaro: /sprites/svg
+
+# Fonturile pentru etichete (Noto Sans, SIL OFL), servite ca glyph-uri la
+# `GET /font/{fontstack}/{start}-{end}`. Directorul vine din packages/map-style/fonts.
+fonts:
+  - /fonts
