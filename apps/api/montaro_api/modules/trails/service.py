@@ -1,0 +1,385 @@
+"""Trail list: filters, sorting with stable cursors, and the shared `TrailSummary` mapping."""
+
+import math
+import re
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+from montaro_api.core import models as m
+from montaro_api.core.db import Database, Document
+from montaro_api.core.errors import AppError
+from montaro_api.core.pagination import Cursor, encode_cursor
+from montaro_api.core.text import normalize
+from montaro_api.modules.trails.schemas import AreaRef, Marking, TrailSummary
+
+MAX_BBOX_SIDE_DEG = 2.0
+TOTAL_ESTIMATE_CAP = 10_000
+NEARBY_POI_M = 100
+HUT_CATEGORIES = ("alpine_hut", "wilderness_hut", "shelter")
+WATER_CATEGORIES = ("spring", "drinking_water")
+SAC_ORDER = ("T1", "T2", "T3", "T4", "T5", "T6")
+UNNAMED = {"ro": "Traseu fără nume", "en": "Unnamed trail"}
+OSM_TYPES = {"r": "relation", "w": "way", "n": "node"}
+
+# Diacritics-insensitive regex classes for text that is not stored normalized.
+_LETTER_CLASSES = {"a": "[aăâ]", "i": "[iî]", "s": "[sșş]", "t": "[tțţ]"}
+_SEPARATORS = r"[\s\-–—.,;:/()'\"]+"
+
+
+@dataclass
+class TrailFilters:
+    bbox: tuple[float, float, float, float] | None = None
+    q: str | None = None
+    activity: str = "hiking"
+    length_min: int | None = None
+    length_max: int | None = None
+    ascent_min: int | None = None
+    ascent_max: int | None = None
+    duration_max: int | None = None
+    effort: list[int] = field(default_factory=list)
+    sac_max: str | None = None
+    include_unknown: bool = True
+    marking_shape: list[str] = field(default_factory=list)
+    marking_color: list[str] = field(default_factory=list)
+    area_id: uuid.UUID | None = None
+    loop: bool | None = None
+    has_hut: bool = False
+    has_water: bool = False
+    sort: str = "relevance"
+    near: tuple[float, float] | None = None
+
+
+def invalid(field_name: str, issue: str = "invalid") -> AppError:
+    return AppError(
+        "validation_error",
+        422,
+        "The request is not valid.",
+        {"fields": [{"field": field_name, "issue": issue}]},
+    )
+
+
+def parse_bbox(value: str) -> tuple[float, float, float, float]:
+    try:
+        west, south, east, north = (float(part) for part in value.split(","))
+    except ValueError as exc:
+        raise invalid("bbox") from exc
+    numbers = (west, south, east, north)
+    if not all(math.isfinite(n) for n in numbers):
+        raise invalid("bbox")
+    if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+        raise invalid("bbox")
+    if east - west > MAX_BBOX_SIDE_DEG or north - south > MAX_BBOX_SIDE_DEG:
+        raise AppError(
+            "bbox_too_large",
+            422,
+            "The area is too large.",
+            {"max_side_deg": MAX_BBOX_SIDE_DEG},
+        )
+    return numbers
+
+
+def parse_near(value: str) -> tuple[float, float]:
+    try:
+        lon, lat = (float(part) for part in value.split(","))
+    except ValueError as exc:
+        raise invalid("near") from exc
+    if not (math.isfinite(lon) and math.isfinite(lat) and -180 <= lon <= 180 and -90 <= lat <= 90):
+        raise invalid("near")
+    return lon, lat
+
+
+def _loose_pattern(normalized: str) -> str:
+    """Regex matching `normalized` inside raw text, ignoring diacritics, case and punctuation."""
+    parts = []
+    for word in normalized.split(" "):
+        parts.append("".join(_LETTER_CLASSES.get(c, re.escape(c)) for c in word))
+    return _SEPARATORS.join(parts)
+
+
+async def _trail_ids_near_pois(db: Database, categories: tuple[str, ...]) -> set[Any]:
+    poi_ids = await db[m.POIS].distinct(
+        "_id", {"category": {"$in": categories}, "status": "active"}
+    )
+    if not poi_ids:
+        return set()
+    return set(
+        await db[m.TRAIL_POIS].distinct(
+            "trail_id",
+            {"poi_id": {"$in": poi_ids}, "distance_from_trail_m": {"$lte": NEARBY_POI_M}},
+        )
+    )
+
+
+async def build_query(db: Database, f: TrailFilters) -> Document:
+    query: Document = {"status": "active", "activity": f.activity}
+    if f.bbox:
+        west, south, east, north = f.bbox
+        ring = [[west, south], [east, south], [east, north], [west, north], [west, south]]
+        query["geom"] = {
+            "$geoIntersects": {"$geometry": {"type": "Polygon", "coordinates": [ring]}}
+        }
+    for name, low, high in (
+        ("length_m", f.length_min, f.length_max),
+        ("ascent_m", f.ascent_min, f.ascent_max),
+        ("duration_s", None, f.duration_max),
+    ):
+        bounds = {}
+        if low is not None:
+            bounds["$gte"] = low
+        if high is not None:
+            bounds["$lte"] = high
+        if bounds:
+            query[name] = bounds
+    if f.effort:
+        query["effort"] = {"$in": sorted(set(f.effort))}
+    if f.sac_max:
+        allowed: list[Any] = list(SAC_ORDER[: SAC_ORDER.index(f.sac_max) + 1])
+        if f.include_unknown:
+            allowed.append(None)  # also matches a missing field
+        query["sac_scale_max"] = {"$in": allowed}
+    if f.marking_shape:
+        query["marking.shape"] = {"$in": sorted(set(f.marking_shape))}
+    if f.marking_color:
+        query["marking.color"] = {"$in": sorted(set(f.marking_color))}
+    if f.loop is not None:
+        query["is_loop"] = f.loop
+
+    restrict: set[Any] | None = None
+    if f.area_id:
+        restrict = set(await db[m.TRAIL_AREAS].distinct("trail_id", {"area_id": f.area_id}))
+    for wanted, categories in ((f.has_hut, HUT_CATEGORIES), (f.has_water, WATER_CATEGORIES)):
+        if wanted:
+            ids = await _trail_ids_near_pois(db, categories)
+            restrict = ids if restrict is None else restrict & ids
+    if restrict is not None:
+        query["_id"] = {"$in": list(restrict)}
+
+    if f.q:
+        nq = normalize(f.q) or ""
+        loose = {"$regex": _loose_pattern(nq), "$options": "i"}
+        query["$or"] = [
+            {"name_normalized": {"$regex": re.escape(nq)}},
+            {"ref": loose},
+            {"from_name": loose},
+            {"to_name": loose},
+        ]
+    return query
+
+
+# --- sorting ---------------------------------------------------------------------------------
+
+
+def _null_flag(path: str) -> Document:
+    return {"$cond": [{"$eq": [{"$ifNull": [path, None]}, None]}, 1, 0]}
+
+
+def sort_keys(f: TrailFilters) -> tuple[Document, list[tuple[str, int]]]:
+    """Computed sort fields (never null) and their directions; `_id` ascending breaks ties."""
+    if f.sort == "distance":
+        return {}, [("_dist", 1)]
+    if f.sort in ("length_asc", "length_desc", "ascent_asc", "ascent_desc"):
+        path = "$length_m" if f.sort.startswith("length") else "$ascent_m"
+        direction = 1 if f.sort.endswith("asc") else -1
+        # Unknown values always come last, whatever the direction.
+        fields = {"_n": _null_flag(path), "_v": {"$ifNull": [path, 0]}}
+        return fields, [("_n", 1), ("_v", direction)]
+    fields = {"_n": _null_flag("$name_normalized"), "_v": {"$ifNull": ["$name_normalized", ""]}}
+    keys = [("_n", 1), ("_v", 1)]
+    if f.q:
+        nq = re.escape(normalize(f.q) or "")
+        fields["_r"] = {
+            "$switch": {
+                "branches": [
+                    {"case": {"$eq": ["$name_normalized", normalize(f.q)]}, "then": 0},
+                    {"case": _regex("$name_normalized", f"^{nq}"), "then": 1},
+                    {"case": _regex("$name_normalized", f"(^| ){nq}"), "then": 2},
+                    {"case": _regex("$name_normalized", nq), "then": 3},
+                ],
+                "default": 4,
+            }
+        }
+        keys = [("_r", 1), *keys]
+    return fields, keys
+
+
+def _regex(path: str, pattern: str) -> Document:
+    return {"$regexMatch": {"input": {"$ifNull": [path, ""]}, "regex": pattern}}
+
+
+def _after(keys: list[tuple[str, int]], cursor: Cursor) -> Document:
+    if not isinstance(cursor.k, list) or len(cursor.k) != len(keys):
+        raise invalid("cursor")
+    try:
+        last_id = uuid.UUID(cursor.id)
+    except ValueError as exc:
+        raise invalid("cursor") from exc
+    values = [*cursor.k, last_id]
+    names = [*keys, ("_id", 1)]
+    branches = []
+    for i, (name, direction) in enumerate(names):
+        clause: Document = {n: values[j] for j, (n, _) in enumerate(names[:i])}
+        clause[name] = {"$gt" if direction == 1 else "$lt": values[i]}
+        branches.append(clause)
+    return {"$or": branches}
+
+
+@dataclass
+class TrailPageResult:
+    trails: list[Document]
+    next_cursor: str | None
+    total_estimate: int
+
+
+async def list_trails(
+    db: Database, f: TrailFilters, limit: int, cursor: Cursor | None
+) -> TrailPageResult:
+    if f.sort == "distance" and f.near is None:
+        raise AppError("near_required", 422, "Sorting by distance needs `near`.")
+    query = await build_query(db, f)
+    fields, keys = sort_keys(f)
+    pipeline: list[Document] = []
+    if f.sort == "distance":
+        if f.near is None:
+            raise AppError("near_required", 422, "Sorting by distance needs `near`.")
+        pipeline.append(
+            {
+                "$geoNear": {
+                    "near": {"type": "Point", "coordinates": list(f.near)},
+                    "distanceField": "_dist",
+                    "key": "start_point",
+                    "query": query,
+                    "spherical": True,
+                }
+            }
+        )
+        count_query = {**query, "start_point.type": "Point"}
+    else:
+        pipeline.append({"$match": query})
+        count_query = query
+    # The geometry is only needed for the bbox of the returned page.
+    pipeline.append({"$project": {"geom": 0, "tags": 0}})
+    if fields:
+        pipeline.append({"$addFields": fields})
+    if cursor is not None:
+        pipeline.append({"$match": _after(keys, cursor)})
+    pipeline += [{"$sort": dict([*keys, ("_id", 1)])}, {"$limit": limit + 1}]
+
+    docs = await (await db[m.TRAILS].aggregate(pipeline)).to_list(limit + 1)
+    next_cursor = None
+    if len(docs) > limit:
+        docs = docs[:limit]
+        last = docs[-1]
+        next_cursor = encode_cursor([last[name] for name, _ in keys], last["_id"])
+    total = await db[m.TRAILS].count_documents(count_query, limit=TOTAL_ESTIMATE_CAP + 1)
+    return TrailPageResult(docs, next_cursor, min(total, TOTAL_ESTIMATE_CAP))
+
+
+# --- summaries -------------------------------------------------------------------------------
+
+
+def _bbox(geom: Document | None) -> list[float] | None:
+    if not geom:
+        return None
+    points: list[list[float]] = []
+
+    def walk(value: Any) -> None:
+        if value and isinstance(value[0], (int, float)):
+            points.append(value)
+        else:
+            for item in value:
+                walk(item)
+
+    walk(geom.get("coordinates") or [])
+    if not points:
+        return None
+    lons = [p[0] for p in points]
+    lats = [p[1] for p in points]
+    return [min(lons), min(lats), max(lons), max(lats)]
+
+
+def display_name(trail: Document, locale: str) -> str:
+    if trail.get("name"):
+        return str(trail["name"])
+    if trail.get("from_name") and trail.get("to_name"):
+        return f"{trail['from_name']} – {trail['to_name']}"
+    return UNNAMED.get(locale, UNNAMED["ro"])
+
+
+def to_summary(trail: Document, areas: list[Document], locale: str = "ro") -> TrailSummary:
+    marking = trail.get("marking")
+    return TrailSummary(
+        id=str(trail["_id"]),
+        slug=trail["slug"],
+        name=display_name(trail, locale),
+        from_name=trail.get("from_name"),
+        to_name=trail.get("to_name"),
+        ref=trail.get("ref"),
+        activity=trail["activity"],
+        marking=Marking(
+            shape=marking.get("shape") or "unknown",
+            color=marking.get("color") or "unknown",
+            raw=marking.get("raw"),
+        )
+        if marking
+        else None,
+        length_m=trail.get("length_m"),
+        ascent_m=trail.get("ascent_m"),
+        descent_m=trail.get("descent_m"),
+        duration_s=trail.get("duration_s"),
+        effort=trail.get("effort"),
+        sac_scale_max=trail.get("sac_scale_max"),
+        is_loop=trail.get("is_loop"),
+        start=trail.get("start_point"),
+        bbox=trail.get("bbox") or _bbox(trail.get("geom")),
+        areas=[AreaRef(id=str(a["_id"]), kind=a["kind"], name=a.get("name")) for a in areas],
+        status="retired" if trail.get("status") == "retired" else "active",
+    )
+
+
+async def summaries(db: Database, trails: list[Document], locale: str) -> list[TrailSummary]:
+    """Summaries for a page of trails: loads their areas and bounding boxes in two queries."""
+    ids = [t["_id"] for t in trails]
+    geoms = {
+        doc["_id"]: doc.get("geom")
+        for doc in await db[m.TRAILS].find({"_id": {"$in": ids}}, {"geom": 1}).to_list(None)
+    }
+    links = await db[m.TRAIL_AREAS].find({"trail_id": {"$in": ids}}).to_list(None)
+    area_ids = list({link["area_id"] for link in links})
+    areas = {
+        a["_id"]: a
+        for a in await db[m.AREAS]
+        .find({"_id": {"$in": area_ids}, "status": "active"}, {"kind": 1, "name": 1})
+        .sort("name_normalized", 1)
+        .to_list(None)
+    }
+    by_trail: dict[Any, list[Document]] = {}
+    for link in links:
+        if link["area_id"] in areas:
+            by_trail.setdefault(link["trail_id"], []).append(areas[link["area_id"]])
+    result = []
+    for trail in trails:
+        trail_areas = sorted(by_trail.get(trail["_id"], []), key=lambda a: a.get("name") or "")
+        result.append(to_summary({**trail, "geom": geoms.get(trail["_id"])}, trail_areas, locale))
+    return result
+
+
+async def get_active_trail_by_slug(db: Database, slug: str) -> Document:
+    """The trail, or `404 not_found` (missing or hidden), or `410 trail_retired`."""
+    trail = await db[m.TRAILS].find_one({"slug": slug})
+    if trail is None or trail.get("status") == "hidden":
+        raise AppError("not_found", 404, "Trail not found.")
+    if trail.get("status") == "retired":
+        retired_at = trail.get("retired_at")
+        osm_type = OSM_TYPES.get(trail.get("osm_type", "r"), "relation")
+        raise AppError(
+            "trail_retired",
+            410,
+            "This trail was retired.",
+            {
+                "retired_at": retired_at.isoformat().replace("+00:00", "Z") if retired_at else None,
+                "name": trail.get("name"),
+                "osm_url": f"https://www.openstreetmap.org/{osm_type}/{trail['osm_id']}",
+            },
+        )
+    return trail
