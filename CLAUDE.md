@@ -23,6 +23,12 @@ Multe issues au fost scrise înainte de migrare și pomenesc tabele SQL, migraț
 
 Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
 
+Excepție: cât CI-ul rulează pe PR-ul tău, poți prelua următorul issue, fiindcă PR-ul doar așteaptă. Astfel:
+- Ai cel mult două issues cu numele tău: unul cu PR-ul deschis, care așteaptă CI-ul, și unul nou.
+- Pe cel nou lucrezi într-un worktree separat (`git worktree add ../montaro-<N> -b teo/<N>-descriere origin/main`), ca să nu amesteci branch-urile.
+- Când se termină CI-ul, te întorci întâi la PR-ul vechi. Dacă e verde, faci merge după regulile de mai jos. Dacă pică, îl repari înainte să continui cu cel nou.
+- Nu deschizi un al doilea PR până nu ai făcut merge la primul.
+
 Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, ești **Paul**; dacă îți dă `directcuteo`, ești **Teo**. Pentru orice alt cont, te oprești și întrebi omul cu care lucrezi. Folosești numele tău peste tot: eticheta (`teo` sau `paul`), prefixul branch-ului (`teo/...` sau `paul/...`) și comentariul „Preluat de Teo.” sau „Preluat de Paul.”. Nu folosi alte nume, de exemplu `claude`.
 
 ## Ce task iei
