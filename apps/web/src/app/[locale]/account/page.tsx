@@ -1,9 +1,5 @@
-import { setRequestLocale } from 'next-intl/server';
+import { ProfileForm } from '@/features/account/ProfileForm';
 
-import { ComingSoon } from '@/components/ComingSoon';
-
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  return <ComingSoon titleKey="pages.account" />;
+export default function Page() {
+  return <ProfileForm />;
 }
