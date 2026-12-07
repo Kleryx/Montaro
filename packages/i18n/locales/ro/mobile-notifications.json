@@ -1,0 +1,40 @@
+{
+  "channels": {
+    "alerts": "Alerte pe trasee",
+    "general": "Generale"
+  },
+  "offer": {
+    "first_saved_trail": {
+      "question": "Vrei să afli dacă apare o alertă pe traseele salvate?",
+      "hint": "Îți trimitem o notificare doar când se schimbă ceva pe un traseu salvat. Poți opri oricând din profil."
+    },
+    "trip_plan_confirmed": {
+      "question": "Vrei să primești notificări despre planul de tură?",
+      "hint": "Te anunțăm când apare ceva nou despre planul tău de tură. Poți opri oricând din profil."
+    },
+    "accept": "Da, trimite-mi notificări",
+    "decline": "Nu acum"
+  },
+  "profile": {
+    "title": "Notificări",
+    "disabledInSettings": "Notificările sunt oprite din setările telefonului.",
+    "openSettings": "Deschide setările telefonului",
+    "openSettingsFailed": "Nu am putut deschide setările. Deschide-le manual din telefon.",
+    "registrationFailed": "Nu am putut înregistra telefonul pentru notificări. Încearcă din nou mai târziu.",
+    "notConfigured": "Notificările push nu sunt disponibile în această versiune a aplicației."
+  },
+  "preferences": {
+    "loading": "Se încarcă preferințele…",
+    "loadFailed": "Nu am putut încărca preferințele de notificare.",
+    "retry": "Încearcă din nou",
+    "saveFailed": "Nu am putut salva preferința. Încearcă din nou.",
+    "alerts_saved_trails": "Alerte pe traseele salvate",
+    "trip_plan": "Planuri de tură",
+    "community_replies": "Răspunsuri din comunitate",
+    "product_news": "Noutăți Montaro",
+    "channels": {
+      "push": "Notificări pe telefon",
+      "email": "E-mail"
+    }
+  }
+}
