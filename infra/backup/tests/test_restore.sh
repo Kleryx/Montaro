@@ -90,6 +90,9 @@ wait_for "agentul PBM" agent_ready
 docker run --rm --network "$net" "${pbm_src_env[@]}" "$PBM_IMAGE" pbm backup --type=logical --wait >/dev/null \
   || fail "crearea backup-ului a eșuat"
 
+docker run --rm --network "$net" "${pbm_src_env[@]}" "$PBM_IMAGE" pbm list >&2 || true
+docker logs "$agent" 2>&1 | grep -i "dump collection" | tail -20 >&2 || true
+
 echo "test_restore: restore-test.sh pe backup-ul creat (trebuie să reușească)"
 output=$(RESTORE_TEST_NETWORK="$net" bash "$backup_dir/restore-test.sh") || {
   echo "$output" >&2

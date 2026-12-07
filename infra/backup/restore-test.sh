@@ -128,7 +128,7 @@ while [[ -z "$backup_name" ]]; do
 done
 
 echo "restore-test: restaurez backup-ul $backup_name"
-pbm restore "$backup_name" -w >/dev/null
+pbm restore "$backup_name" -w
 
 echo "restore-test: verific datele restaurate"
 verify_js=$(cat <<JS
@@ -143,6 +143,10 @@ JS
 )
 if ! mongo_eval "$verify_js"; then
   echo "restore-test: verificarea datelor a eșuat" >&2
+  echo "--- baze de date și restaurări ---" >&2
+  mongo_eval "printjson(db.adminCommand({listDatabases: 1}).databases.map(x => x.name))" >&2 || true
+  pbm status >&2 || true
+  docker logs "$agent_container" 2>&1 | grep -i "restore" | tail -40 >&2 || true
   exit 1
 fi
 echo "restore-test: OK (backup $backup_name)"
