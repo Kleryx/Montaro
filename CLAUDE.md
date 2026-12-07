@@ -79,7 +79,8 @@ Reguli stricte pentru merge:
 - **Un punct nebifat înseamnă fără merge.** Nu există excepții de tipul „aproape gata” sau „notat mai sus”. Un punct se bifează doar când e adevărat; „CI e verde” se bifează după ce CI-ul a trecut, nu înainte.
 - **Criteriu pe care nu-l poți verifica** (de exemplu nu ai acces la date, la rețea sau la un serviciu): nu faci merge. Lași PR-ul deschis, pui `blocat` pe issue și scrii exact ce trebuie verificat și cum, ca să o poată face un om.
 - **Testele pe care nu le poți rula local** (de exemplu cele cu baza de date) trebuie să treacă în CI. Scrii în PR care rulează doar în CI.
-- **Un singur merge odată.** Înainte de merge, branch-ul e rebazat pe `main`-ul de acum și CI-ul a trecut după rebase. După merge, aștepți să treacă CI-ul pe `main` înainte de următorul merge. Dacă CI-ul pe `main` pică, nu mai faci niciun merge până nu e reparat.
+- **Merge doar pe `main`-ul de acum.** Chiar înainte de merge, verifici că branch-ul conține ultimul commit din `main` (`git fetch origin && git merge-base --is-ancestor origin/main HEAD`) și că CI-ul a trecut pe exact acest commit al PR-ului. Dacă între timp `main` s-a mișcat, faci rebase, rulezi testele și aștepți din nou CI-ul. Așa, codul de pe `main` după merge e exact cel testat, iar după merge nu mai trebuie să aștepți CI-ul pe `main`.
+- **Dacă CI-ul pe `main` pică**, nu mai face nimeni merge până nu e reparat.
 
 ## Reguli de produs
 
