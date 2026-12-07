@@ -1,6 +1,7 @@
 """Structured JSON logs with sensitive keys removed."""
 
 import logging
+import re
 import sys
 from collections.abc import MutableMapping
 from typing import Any
@@ -10,6 +11,14 @@ import structlog
 SENSITIVE_KEYS = frozenset(
     {"password", "token", "email", "lat", "lon", "latitude", "longitude", "points", "geometry"}
 )
+
+
+# Secrets that travel in URL paths (live-share tokens) must not reach the logs.
+_PATH_SECRETS = re.compile(r"(/public/live-shares/|/live/)[^/?#]+")
+
+
+def redact_path(path: str) -> str:
+    return _PATH_SECRETS.sub(r"\1[redacted]", path)
 
 
 def _strip(value: Any) -> Any:
@@ -25,6 +34,8 @@ def redact_sensitive(
 ) -> MutableMapping[str, Any]:
     """structlog processor: drop sensitive keys at any depth."""
     cleaned: MutableMapping[str, Any] = _strip(dict(event_dict))
+    if isinstance(cleaned.get("path"), str):
+        cleaned["path"] = redact_path(cleaned["path"])
     return cleaned
 
 
