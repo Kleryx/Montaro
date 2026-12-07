@@ -1,0 +1,56 @@
+"""GET /api/v1/trails/{slug}/weather."""
+
+from datetime import UTC, date, datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from redis.asyncio import Redis
+
+from montaro_api.core.db import Database, get_db
+from montaro_api.core.ratelimit import rate_limit
+from montaro_api.core.redis import redis_client
+from montaro_api.modules.trails.service import get_active_trail_by_slug
+from montaro_api.modules.weather import trail_service
+from montaro_api.modules.weather.providers import WeatherProvider, get_provider
+from montaro_api.modules.weather.settings import get_weather_settings
+from montaro_api.modules.weather.trail_schemas import TrailWeather
+
+router = APIRouter(prefix="/trails", tags=["weather"])
+
+
+def current_time() -> datetime:
+    return datetime.now(UTC)
+
+
+def weather_provider() -> WeatherProvider:
+    return get_provider(get_weather_settings())
+
+
+@router.get(
+    "/{slug}/weather",
+    response_model=TrailWeather,
+    dependencies=[Depends(rate_limit("trail-weather", 30, 60))],
+)
+async def get_trail_weather(
+    slug: str,
+    db: Annotated[Database, Depends(get_db)],
+    redis: Annotated[Redis, Depends(redis_client)],
+    now: Annotated[datetime, Depends(current_time)],
+    date: date | None = None,  # noqa: A002
+) -> TrailWeather:
+    """Forecast for the start, the highest point and the end of a trail, for one day from today
+    to six days ahead (Romania time). Missing provider values are `null`; `stale` is true when the
+    answer comes from the cache after the provider failed."""
+    day = date or trail_service.today_ro(now)
+    trail_service.check_date(day, now)
+    trail = await get_active_trail_by_slug(db, slug)
+    provider = weather_provider()
+    return await trail_service.trail_weather(
+        db,
+        redis,
+        provider,
+        trail,
+        day,
+        daily_limit=get_weather_settings().daily_limit,
+        now=now,
+    )
