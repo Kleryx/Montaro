@@ -20,6 +20,8 @@ VALIDATORS = {
                 "provider": {"enum": list(PROVIDERS)},
                 "subject": {"bsonType": "string", "minLength": 1},
                 "email": {"bsonType": ["string", "null"]},
+                # Apple only: the refresh token, Fernet-encrypted (needed to revoke it on deletion).
+                "refresh_token_enc": {"bsonType": ["string", "null"]},
                 "created_at": {"bsonType": "date"},
             },
         }

@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlparse
 import jwt
 import pytest
 import respx
+from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import AsyncClient, Response
 from jwt.algorithms import RSAAlgorithm
@@ -18,7 +19,8 @@ from montaro_api.modules.oauth.settings import get_oauth_settings
 GOOGLE_ID = "web-client.apps.googleusercontent.com"
 GOOGLE_SECRET = "google-secret"  # noqa: S105
 GOOGLE_MOBILE_ID = "mobile-client.apps.googleusercontent.com"
-APPLE_ID = "ro.montaro.web"
+APPLE_ID = "ro.montaro.web"  # the Services ID (web client)
+APPLE_BUNDLE_ID = "ro.montaro.app"
 GOOGLE_ISS = "https://accounts.google.com"
 APPLE_ISS = "https://appleid.apple.com"
 WEB_URL = get_settings().web_url.rstrip("/")
@@ -55,11 +57,12 @@ def configured(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("MONTARO_OAUTH_GOOGLE_CLIENT_ID", GOOGLE_ID)
     monkeypatch.setenv("MONTARO_OAUTH_GOOGLE_CLIENT_SECRET", GOOGLE_SECRET)
     monkeypatch.setenv("MONTARO_OAUTH_GOOGLE_MOBILE_CLIENT_IDS", f"{GOOGLE_MOBILE_ID}, other-id")
-    monkeypatch.setenv("MONTARO_OAUTH_APPLE_CLIENT_ID", APPLE_ID)
+    monkeypatch.setenv("MONTARO_OAUTH_APPLE_SERVICE_ID", APPLE_ID)
     monkeypatch.setenv("MONTARO_OAUTH_APPLE_TEAM_ID", "TEAM123456")
     monkeypatch.setenv("MONTARO_OAUTH_APPLE_KEY_ID", "KEY1234567")
     monkeypatch.setenv("MONTARO_OAUTH_APPLE_PRIVATE_KEY", APPLE_PRIVATE_KEY)
-    monkeypatch.setenv("MONTARO_OAUTH_APPLE_MOBILE_CLIENT_IDS", "ro.montaro.app")
+    monkeypatch.setenv("MONTARO_OAUTH_APPLE_BUNDLE_ID", APPLE_BUNDLE_ID)
+    monkeypatch.setenv("MONTARO_OAUTH_TOKEN_KEY", TOKEN_KEY)
     get_oauth_settings.cache_clear()
     providers.clear_cache()
     yield
@@ -73,11 +76,12 @@ def unconfigured(configured: None, monkeypatch: pytest.MonkeyPatch) -> Iterator[
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
         "GOOGLE_MOBILE_CLIENT_IDS",
-        "APPLE_CLIENT_ID",
+        "APPLE_SERVICE_ID",
+        "APPLE_BUNDLE_ID",
         "APPLE_TEAM_ID",
         "APPLE_KEY_ID",
         "APPLE_PRIVATE_KEY",
-        "APPLE_MOBILE_CLIENT_IDS",
+        "TOKEN_KEY",
     ):
         monkeypatch.delenv(f"MONTARO_OAUTH_{name}", raising=False)
     get_oauth_settings.cache_clear()
@@ -101,6 +105,7 @@ def _apple_key() -> str:
 
 
 APPLE_PRIVATE_KEY = _apple_key()
+TOKEN_KEY = Fernet.generate_key().decode()  # a throwaway key, for these tests only
 
 
 class FakeProvider:
@@ -109,10 +114,16 @@ class FakeProvider:
     def __init__(self, router: respx.MockRouter, provider: providers.Provider) -> None:
         self.jwks = router.get(provider.jwks_url).respond(json=jwks())
         self.token = router.post(provider.token_url).respond(json={"id_token": "unset"})
+        self.revoke = router.post(provider.revoke_url).respond(200) if provider.revoke_url else None
 
     @property
     def exchanges(self) -> list[dict[str, list[str]]]:
         return [parse_qs(call.request.content.decode()) for call in self.token.calls]
+
+    @property
+    def revocations(self) -> list[dict[str, list[str]]]:
+        assert self.revoke is not None
+        return [parse_qs(call.request.content.decode()) for call in self.revoke.calls]
 
 
 @pytest.fixture
