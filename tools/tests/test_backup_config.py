@@ -113,7 +113,8 @@ def test_retention_deletes_only_older_than_fourth_newest(tmp_path: Path) -> None
     names = [f"2026-11-{day:02d}T02:00:05Z" for day in (1, 8, 15, 22, 29)] + [
         "2026-12-06T02:00:05Z"
     ]
-    listing = "\n".join(f"  {n} <logical> [restore_to_time: {n[:-4]}20Z]" for n in names)
+    listing = "\n".join(f"  {n}      logical      no   no   {n[:-1]}  5s" for n in names)
+    listing = "  NAME  TYPE  PROFILE  SELECTIVE  BASE  RESTORE TIME  DURATION\n" + listing
     fake.write_text(
         f'#!/bin/sh\nif [ "$1" = list ]; then cat <<L\nBackup snapshots:\n{listing}\nL\n'
         'else echo "pbm $*"; fi\n'

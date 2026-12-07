@@ -99,10 +99,11 @@ wait_for "aplicarea configurației PBM" \
 pbm config --force-resync >/dev/null || true
 
 latest_backup() {
-  pbm list 2>/dev/null | while IFS= read -r line; do
-    case $line in
-      *'<logical>'*restore_to_time*) read -r name _ <<<"$line"; echo "$name" ;;
-    esac
+  # Rânduri de forma: NAME TYPE PROFILE SELECTIVE BASE RESTORE-TIME DURATION (PBM 2.x).
+  pbm list 2>/dev/null | while read -r name type _; do
+    if [[ "$name" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$ && "$type" == logical ]]; then
+      echo "$name"
+    fi
   done | tail -n 1
 }
 

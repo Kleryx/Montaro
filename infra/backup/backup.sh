@@ -9,11 +9,15 @@ set -eu
 KEEP_FULL=${BACKUP_KEEP_FULL:-4}
 MAX_AGE_DAYS=${BACKUP_MAX_AGE_DAYS:-8}
 
-# Numele backup-urilor complete terminate, de la cel mai vechi la cel mai nou (nume = timestamp UTC).
+# Numele backup-urilor logice terminate (au timp de restaurare), de la cel mai vechi la cel mai nou (nume = timestamp UTC).
 list_full() {
   pbm list 2>/dev/null | while IFS= read -r line; do
-    case $line in
-      *'<logical>'*restore_to_time*) set -- $line; printf '%s\n' "$1" ;;
+    # Rânduri de forma: NAME TYPE PROFILE SELECTIVE BASE RESTORE-TIME DURATION (PBM 2.x).
+    set -- $line
+    case ${1:-} in
+      [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*Z)
+        if [ "${2:-}" = logical ] && [ "$#" -ge 6 ]; then printf '%s\n' "$1"; fi
+        ;;
     esac
   done
 }
