@@ -1,9 +1,5 @@
-import { setRequestLocale } from 'next-intl/server';
+import { AdminHome } from '@/features/admin-shell/AdminSection';
 
-import { ComingSoon } from '@/components/ComingSoon';
-
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  return <ComingSoon titleKey="pages.admin" />;
+export default function Page() {
+  return <AdminHome />;
 }

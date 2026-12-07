@@ -1,0 +1,87 @@
+{
+  "access": {
+    "loading": "Se încarcă panoul de administrare…",
+    "error": "Nu am putut verifica accesul. Încearcă din nou.",
+    "redirecting": "Te redirecționăm către autentificare…",
+    "forbiddenTitle": "Acces interzis",
+    "forbiddenBody": "Contul tău nu are un rol de administrare. Dacă crezi că e o greșeală, cere unui administrator să îți acorde rolul potrivit.",
+    "forbiddenSection": "Rolul tău nu are acces la această secțiune."
+  },
+  "nav": {
+    "label": "Navigare administrare",
+    "home": "Administrare",
+    "users": "Utilizatori",
+    "moderation": "Moderare",
+    "trails": "Trasee",
+    "verification": "Verificare",
+    "overrides": "Corecturi",
+    "alerts": "Alerte",
+    "avalanche": "Avalanșă",
+    "markingReports": "Sesizări marcaj",
+    "imports": "Importuri",
+    "audit": "Jurnal de audit",
+    "organizations": "Organizații",
+    "areas": "Zone",
+    "areaRules": "Reguli de zonă",
+    "insights": "Statistici"
+  },
+  "home": {
+    "title": "Panou de administrare",
+    "intro": "Alege o secțiune. Vezi doar ce îți permite rolul tău."
+  },
+  "users": {
+    "title": "Utilizatori",
+    "search": "Caută utilizator",
+    "searchHint": "După e-mail sau nume.",
+    "empty": "Nu am găsit niciun utilizator.",
+    "loadMore": "Încarcă mai mulți",
+    "loadFailed": "Nu am putut încărca utilizatorii.",
+    "retry": "Încearcă din nou",
+    "edit": "Editează roluri",
+    "editFor": "Editează rolurile lui {name}",
+    "editTitle": "Roluri pentru {name}",
+    "close": "Închide",
+    "rolesLegend": "Roluri",
+    "rolesOf": "Rolurile lui {name}",
+    "noRoles": "Fără roluri",
+    "banned": "Suspendat până la {date}",
+    "roles": {
+      "moderator": "Moderator",
+      "editor": "Editor",
+      "admin": "Administrator",
+      "park_admin": "Administrator de zonă",
+      "hut_keeper": "Gospodar de cabană",
+      "guide": "Ghid"
+    },
+    "scope": {
+      "type": { "area": "zonă", "poi": "loc" },
+      "area": {
+        "chosen": "Zone alese",
+        "none": "Nicio zonă aleasă.",
+        "search": "Caută o zonă"
+      },
+      "poi": {
+        "chosen": "Locuri alese",
+        "none": "Niciun loc ales.",
+        "search": "Caută un loc"
+      },
+      "unknownName": "Element existent ({id})",
+      "remove": "Scoate {name}",
+      "removeShort": "Scoate",
+      "hint": "Scrie cel puțin {min} caractere.",
+      "searchError": "Căutarea a eșuat.",
+      "noResults": "Niciun rezultat."
+    },
+    "scopeRequired": "Alege cel puțin o zonă sau un loc pentru rolurile cu domeniu.",
+    "saveFailed": "Nu am putut salva rolurile",
+    "errors": {
+      "invalid_scope": "Zona sau locul ales nu există.",
+      "cannot_remove_own_admin": "Nu îți poți scoate singur rolul de administrator.",
+      "forbidden": "Nu ai voie să modifici roluri.",
+      "generic": "A apărut o eroare. Încearcă din nou."
+    },
+    "cancel": "Anulează",
+    "saving": "Se salvează…",
+    "save": "Salvează"
+  }
+}
