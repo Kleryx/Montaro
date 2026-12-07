@@ -31,6 +31,7 @@ Montaro este o aplicație web și mobilă de drumeții pentru munții din Român
 | `pnpm --filter @montaro/web dev\|test\|test:e2e` | Aplicația web: server de dezvoltare, teste, teste E2E; vine în issue-ul #24. |
 | `uv run --package montaro-api pytest` | Testele API-ului. |
 | `uv run --package montaro-pipelines pytest` | Testele pipeline-urilor. |
+| `uv run pytest -n auto` | Toate testele Python, în paralel (pytest-xdist); așa rulează și CI-ul. |
 
 ## Structura
 

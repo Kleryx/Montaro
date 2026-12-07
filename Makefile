@@ -18,7 +18,7 @@ typecheck:
 
 test:
 	pnpm test
-	uv run pytest
+	uv run pytest -n auto
 
 dev:
 	docker compose up -d --wait --wait-timeout 60 db redis s3 mailpit
