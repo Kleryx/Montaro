@@ -1,0 +1,86 @@
+{
+  "fields": {
+    "email": "E-mail",
+    "password": "Parolă",
+    "displayName": "Nume afișat",
+    "passwordHint": "Între 10 și 128 de caractere. Evită parolele des folosite."
+  },
+  "validation": {
+    "email_invalid": "Adresa de e-mail nu pare corectă.",
+    "password_required": "Scrie parola.",
+    "password_length": "Parola trebuie să aibă între 10 și 128 de caractere.",
+    "name_length": "Numele trebuie să aibă între 2 și 50 de caractere.",
+    "terms_required": "Pentru a crea un cont trebuie să accepți Termenii și Politica de confidențialitate."
+  },
+  "errors": {
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "invalid_credentials": "E-mailul sau parola nu sunt corecte.",
+    "email_not_verified": "Adresa de e-mail nu e verificată încă. Deschide linkul din e-mail sau cere un e-mail nou.",
+    "rate_limited": "Prea multe încercări. Așteaptă câteva minute și încearcă din nou.",
+    "weak_password": "Parola e prea slabă sau prea des folosită. Alege alta.",
+    "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
+    "oauth_state_invalid": "Autentificarea a expirat sau a fost întreruptă. Încearcă din nou.",
+    "oauth_token_invalid": "Furnizorul nu a confirmat identitatea ta. Încearcă din nou.",
+    "provider_not_configured": "Autentificarea cu acest furnizor nu e disponibilă acum.",
+    "oauth_email_missing": "Furnizorul nu ne-a dat o adresă de e-mail. Folosește e-mailul și parola.",
+    "open_link_failed": "Nu am putut deschide pagina. Încearcă din nou."
+  },
+  "login": {
+    "title": "Intră în cont",
+    "submit": "Intră în cont",
+    "submitting": "Se verifică…",
+    "forgot": "Ai uitat parola?",
+    "noAccount": "Nu ai cont?",
+    "register": "Creează un cont",
+    "or": "sau"
+  },
+  "register": {
+    "title": "Creează un cont",
+    "intro": "Locația și activitățile tale rămân private până alegi tu altfel.",
+    "submit": "Creează contul",
+    "submitting": "Se creează contul…",
+    "terms": "Accept Termenii și Politica de confidențialitate.",
+    "readTerms": "Citește Termenii",
+    "readPrivacy": "Citește Politica de confidențialitate",
+    "haveAccount": "Ai deja cont?",
+    "login": "Intră în cont"
+  },
+  "verify": {
+    "title": "Verifică-ți e-mailul",
+    "sent": "Dacă adresa {email} e corectă, ți-am trimis un e-mail cu un link de confirmare. Deschide linkul, apoi intră în cont.",
+    "resend": "Retrimite e-mailul",
+    "resending": "Se trimite…",
+    "resent": "Dacă adresa are un cont neverificat, i-am trimis un e-mail nou.",
+    "backToLogin": "Am confirmat, intru în cont"
+  },
+  "oauth": {
+    "google": "Continuă cu Google",
+    "apple": "Continuă cu Apple",
+    "working": "Se conectează…",
+    "terms": "Continuând, accepți Termenii și Politica de confidențialitate Montaro."
+  },
+  "profile": {
+    "title": "Profil",
+    "signedOut": "Nu ești conectat. Intră în cont ca să-ți salvezi traseele și activitățile.",
+    "signIn": "Intră în cont",
+    "loading": "Se încarcă profilul…",
+    "loadFailed": "Nu am putut încărca profilul.",
+    "retry": "Încearcă din nou",
+    "name": "Nume",
+    "email": "E-mail",
+    "settings": "Setări",
+    "batterySaver": "Economie de baterie",
+    "batterySaverHint": "Reduce actualizările de locație și animațiile hărții.",
+    "batterySaverFailed": "Nu am putut salva setarea. Încearcă din nou.",
+    "account": "Cont",
+    "myData": "Datele mele",
+    "deleteAccount": "Șterge contul",
+    "signOut": "Ieși",
+    "signingOut": "Se iese…",
+    "signOutFailed": "Nu am putut închide sesiunea. Verifică conexiunea și încearcă din nou.",
+    "unsentTitle": "Elemente netrimise",
+    "unsentWarning": "Ai {n, plural, one {# element netrimis. Dacă ieși acum, se pierde.} few {# elemente netrimise. Dacă ieși acum, se pierd.} other {# de elemente netrimise. Dacă ieși acum, se pierd.}}",
+    "unsentConfirm": "Ieși oricum",
+    "cancel": "Anulează"
+  }
+}

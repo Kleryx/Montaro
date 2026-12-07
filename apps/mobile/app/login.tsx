@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
+import { LoginScreen } from '@/features/auth';
 
 export default function Screen(): ReactNode {
-  return <Placeholder screen="login" />;
+  return <LoginScreen />;
 }
