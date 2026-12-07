@@ -1,0 +1,254 @@
+'use client';
+
+import './map.css';
+
+import { buildStyle, type MapLocale } from '@montaro/map-style';
+import { Button, Callout } from '@montaro/ui';
+import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
+import { useLocale, useTranslations } from 'next-intl';
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { useOnlineStatus } from '@/lib/online';
+
+import { withDataVersion } from './config';
+import { MapAttribution } from './MapAttribution';
+import { MapContext, type MapContextValue } from './MapContext';
+import { MapControls } from './MapControls';
+import { useMapTheme, useReducedMotion } from './preferences';
+import { ScaleBar } from './ScaleBar';
+import { formatMapHash, parseMapHash } from './url';
+import { useMapConfig } from './useMapConfig';
+import { hasWebGL } from './webgl';
+
+/** Pixels moved by one arrow key press. */
+const PAN_STEP = 100;
+
+type Status = 'loading' | 'ready' | 'error' | 'no-webgl';
+
+export interface MapViewProps {
+  /** Keeps `#map=<zoom>/<lat>/<lon>` in the URL in sync with the camera. */
+  syncUrl?: boolean;
+  /** Sizes the map; it fills its container by default. */
+  className?: string;
+  /** Feature components that use `useMap`, `useMapLayer`, `useMapClick` or `useMapHover`. */
+  children?: ReactNode;
+}
+
+function toLocale(locale: string): MapLocale {
+  return locale === 'en' ? 'en' : 'ro';
+}
+
+/** The Montaro map: MapLibre GL with the Outdoor style in the app theme and language. */
+export function MapView({ syncUrl = false, className, children }: MapViewProps) {
+  const t = useTranslations('map');
+  const locale = toLocale(useLocale());
+  const theme = useMapTheme();
+  const reducedMotion = useReducedMotion();
+  const online = useOnlineStatus();
+  const config = useMapConfig();
+  const hintId = useId();
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<MapLibreMap | null>(null);
+  const [styleVersion, setStyleVersion] = useState(0);
+  const [status, setStatus] = useState<Status>('loading');
+  const [attempt, setAttempt] = useState(0);
+
+  const style = useMemo<StyleSpecification | null>(
+    () =>
+      config.data
+        ? (buildStyle({
+            theme,
+            locale,
+            config: withDataVersion(config.data),
+          }) as StyleSpecification)
+        : null,
+    [config.data, theme, locale],
+  );
+  const styleRef = useRef(style);
+  styleRef.current = style;
+  const appliedStyle = useRef<StyleSpecification | null>(null);
+  const motionRef = useRef(reducedMotion);
+  motionRef.current = reducedMotion;
+  const maxBounds = config.data?.max_bounds;
+  const hasStyle = style !== null;
+
+  // Creates the map once the configuration is here; `attempt` recreates it after a failed style load.
+  useEffect(() => {
+    const container = containerRef.current;
+    const initialStyle = styleRef.current;
+    if (!container || !initialStyle || !maxBounds) return;
+    if (!hasWebGL()) {
+      setStatus('no-webgl');
+      return;
+    }
+    setStatus('loading');
+    let cancelled = false;
+    let instance: MapLibreMap | null = null;
+    let loaded = false;
+
+    void import('maplibre-gl').then(({ Map }) => {
+      if (cancelled) return;
+      const camera = syncUrl ? parseMapHash(window.location.hash) : null;
+      const [west, south, east, north] = maxBounds;
+      try {
+        instance = new Map({
+          container,
+          style: initialStyle,
+          maxBounds: [
+            [west, south],
+            [east, north],
+          ],
+          ...(camera
+            ? { center: camera.center, zoom: camera.zoom }
+            : { bounds: [west, south, east, north] }),
+          attributionControl: false,
+          keyboard: false,
+          fadeDuration: motionRef.current ? 0 : 300,
+        });
+      } catch {
+        setStatus('no-webgl');
+        return;
+      }
+      appliedStyle.current = initialStyle;
+      const created = instance;
+      created.on('style.load', () => {
+        loaded = true;
+        setStyleVersion((version) => version + 1);
+        setStatus('ready');
+      });
+      // A style that cannot be loaded; tile errors after the first load are not fatal.
+      created.on('error', () => {
+        if (!loaded) setStatus('error');
+      });
+      if (syncUrl) {
+        created.on('moveend', () => {
+          const center = created.getCenter();
+          const hash = formatMapHash(window.location.hash, {
+            zoom: created.getZoom(),
+            center: [center.lng, center.lat],
+          });
+          window.history.replaceState(window.history.state, '', hash);
+        });
+      }
+      setMap(created);
+    });
+
+    return () => {
+      cancelled = true;
+      instance?.remove();
+      appliedStyle.current = null;
+      setMap(null);
+      setStyleVersion(0);
+    };
+    // The style is read from a ref: a new theme or language changes it with `setStyle`, below.
+  }, [hasStyle, maxBounds, attempt, syncUrl]);
+
+  // A new theme or language: a full style reload, after which `useMapLayer` adds its layers again.
+  useEffect(() => {
+    if (!map || !style || appliedStyle.current === style) return;
+    appliedStyle.current = style;
+    map.setStyle(style, { diff: false });
+  }, [map, style]);
+
+  // A failed background refetch keeps the configuration already loaded.
+  const configFailed = config.isError && !config.data;
+  const retry = useCallback(() => {
+    if (configFailed) void config.refetch();
+    else setAttempt((value) => value + 1);
+  }, [config, configFailed]);
+
+  // Back online after a failure: try again.
+  const failed = configFailed || status === 'error';
+  const wasOnline = useRef(online);
+  useEffect(() => {
+    if (online && !wasOnline.current && failed) retry();
+    wasOnline.current = online;
+  }, [online, failed, retry]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!map || event.target !== event.currentTarget) return;
+    const animate = !reducedMotion;
+    const pan: Record<string, [number, number]> = {
+      ArrowUp: [0, -PAN_STEP],
+      ArrowDown: [0, PAN_STEP],
+      ArrowLeft: [-PAN_STEP, 0],
+      ArrowRight: [PAN_STEP, 0],
+    };
+    const offset = pan[event.key];
+    if (offset) map.panBy(offset, { animate });
+    else if (event.key === '+' || event.key === '=') map.zoomIn({ animate });
+    else if (event.key === '-' || event.key === '_') map.zoomOut({ animate });
+    else return;
+    event.preventDefault();
+  };
+
+  const context = useMemo<MapContextValue>(
+    () => ({ map, styleVersion, reducedMotion }),
+    [map, styleVersion, reducedMotion],
+  );
+
+  let overlay: ReactNode = null;
+  if (status === 'no-webgl') {
+    overlay = <Callout variant="warning" title={t('errors.webgl')} />;
+  } else if (failed && !online) {
+    overlay = <OfflineBanner />;
+  } else if (failed) {
+    overlay = (
+      <div className="space-y-3">
+        <Callout variant="critical" title={t('errors.load')} />
+        <Button onClick={retry}>{t('retry')}</Button>
+      </div>
+    );
+  } else if (status !== 'ready') {
+    overlay = <p role="status">{t('loading')}</p>;
+  }
+
+  return (
+    <MapContext.Provider value={context}>
+      {/* The map is focusable and handles its own keys, like MapLibre's own canvas container. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+      <div
+        role="region"
+        aria-label={t('label')}
+        aria-describedby={hintId}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        className={`relative h-full min-h-64 w-full overflow-hidden rounded-md bg-surface-muted ${className ?? ''}`}
+      >
+        <p id={hintId} className="sr-only">
+          {t('keyboardHint')}
+        </p>
+        <div ref={containerRef} className="absolute inset-0" />
+        {overlay ? (
+          <div className="absolute inset-0 flex items-center justify-center p-4 text-center">
+            <div className="max-w-sm">{overlay}</div>
+          </div>
+        ) : null}
+        {status === 'ready' ? (
+          <>
+            <div className="absolute right-2 bottom-2 flex flex-col items-end gap-2">
+              <MapControls />
+              {config.data ? <MapAttribution texts={config.data.attribution} /> : null}
+            </div>
+            <div className="absolute bottom-2 left-2">
+              <ScaleBar />
+            </div>
+            {children}
+          </>
+        ) : null}
+      </div>
+    </MapContext.Provider>
+  );
+}
