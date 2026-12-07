@@ -41,13 +41,14 @@ module.exports = {
       moduleNameMapper,
       transform: transformMjs,
       transformIgnorePatterns,
-      testPathIgnorePatterns: ['/node_modules/', '/e2e/', 'api\\.test\\.ts$'],
+      testPathIgnorePatterns: ['/node_modules/', '/e2e/', 'api\\.test\\.ts$', '/src/db/'],
     },
     {
       // The API client talks to MSW, which needs Node's own fetch (React Native's goes through XHR).
+      // The local database tests run the same SQL on better-sqlite3, also in Node.
       displayName: 'node',
       testEnvironment: 'node',
-      testMatch: ['<rootDir>/src/lib/__tests__/api.test.ts'],
+      testMatch: ['<rootDir>/src/lib/__tests__/api.test.ts', '<rootDir>/src/db/__tests__/*.test.ts'],
       setupFilesAfterEnv: ['<rootDir>/jest.setup.node.ts'],
       moduleNameMapper,
       transform: {
