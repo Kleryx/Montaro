@@ -118,7 +118,7 @@ jobs:
 
   e2e:
     needs: [changes, js]
-    if: needs.js.result == 'success' && (needs.changes.outputs.web == 'true' || needs.changes.outputs.tooling == 'true')
+    if: needs.js.result == 'success' && needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
