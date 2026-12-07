@@ -1,0 +1,7 @@
+{{ title }}
+
+{{ body }}
+
+{{ button }}: {{ url }}
+
+You receive this message because you turned on notifications in Montaro. You can change this in your account settings.
