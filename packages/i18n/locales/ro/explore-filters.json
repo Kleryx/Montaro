@@ -1,0 +1,100 @@
+{
+  "title": "Filtre",
+  "open": "Filtre",
+  "close": "Închide filtrele",
+  "expand": "Mărește panoul",
+  "collapse": "Micșorează panoul",
+  "reset": "Resetează",
+  "show": "Arată traseele",
+  "activeCount": "{count, plural, one {# filtru activ} few {# filtre active} other {# de filtre active}}",
+  "activity": {
+    "label": "Activitate",
+    "hiking": "Drumeție",
+    "mtb": "Mountain bike",
+    "bicycle": "Bicicletă",
+    "running": "Alergare",
+    "ski_touring": "Schi de tură",
+    "snowshoe": "Rachete de zăpadă",
+    "via_ferrata": "Via ferrata"
+  },
+  "length": {
+    "label": "Lungime",
+    "any": "oricare",
+    "atLeast": "de la {min}",
+    "upTo": "până la {max}",
+    "range": "{min} – {max}",
+    "orMore": "{max} sau mai mult"
+  },
+  "ascent": {
+    "label": "Urcare maximă",
+    "any": "oricare",
+    "upTo": "până la {value}",
+    "orMore": "{value} sau mai mult"
+  },
+  "duration": {
+    "label": "Durată maximă",
+    "any": "oricare",
+    "upTo": "până la {value}",
+    "orMore": "{value} sau mai mult",
+    "hours": "{value} h"
+  },
+  "effort": {
+    "label": "Efort",
+    "1": "ușor",
+    "2": "mediu",
+    "3": "solicitant",
+    "4": "foarte solicitant"
+  },
+  "sac": {
+    "label": "Dificultate tehnică maximă",
+    "any": "fără limită",
+    "includeUnknown": "Include traseele cu grad necunoscut",
+    "info": "Scara T1–T6 vine din OpenStreetMap (sac_scale), unde e completată. Efortul e calculat din lungime și urcare."
+  },
+  "marking": {
+    "shapeLabel": "Forma marcajului",
+    "colorLabel": "Culoarea marcajului",
+    "shape": {
+      "stripe": "bandă",
+      "cross": "cruce",
+      "triangle": "triunghi",
+      "dot": "punct",
+      "unknown": "necunoscută"
+    },
+    "color": {
+      "red": "roșu",
+      "blue": "albastru",
+      "yellow": "galben",
+      "other": "altă culoare",
+      "unknown": "necunoscută"
+    }
+  },
+  "loop": {
+    "label": "Tip de traseu",
+    "any": "Toate",
+    "yes": "Buclă",
+    "no": "Nu e buclă"
+  },
+  "hut": "Cu cabană sau adăpost",
+  "water": "Cu izvor sau apă potabilă",
+  "area": {
+    "label": "Zonă",
+    "hint": "Județ, arie protejată sau masiv.",
+    "placeholder": "Caută o zonă",
+    "selected": "Zonă aleasă",
+    "clear": "Șterge zona",
+    "none": "Nicio zonă aleasă",
+    "noResults": "Nu am găsit nicio zonă.",
+    "error": "Căutarea zonelor nu a reușit.",
+    "results": "Zone găsite"
+  },
+  "sort": {
+    "label": "Sortare",
+    "relevance": "Relevanță",
+    "length_asc": "Lungime, crescător",
+    "length_desc": "Lungime, descrescător",
+    "ascent_asc": "Urcare, crescător",
+    "ascent_desc": "Urcare, descrescător",
+    "distance": "Distanță față de mine"
+  }
+}
