@@ -1,0 +1,2270 @@
+{
+ "model": "claude-opus-5-5",
+ "note": "Răspunsuri scrise de mână în formatul Messages API, nu înregistrate. Se înlocuiesc cu `ai-eval --live --record` (vezi PR-ul #98).",
+ "responses": {
+  "en-01": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-01",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Brașov",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": [
+        1
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": 8000,
+       "length_min": null,
+       "loop": true,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-01",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-02": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-02",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Retezat",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": 28800,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": [
+       "a lake"
+      ]
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-02",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-03": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-03",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Făgăraș",
+       "ascent_max": null,
+       "ascent_min": 1200,
+       "duration_max": null,
+       "effort": [
+        3
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-03",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-04": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-04",
+     "input": {
+      "filters": {
+       "activity": "mtb",
+       "area_name": "Apuseni",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-04",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-05": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-05",
+     "input": {
+      "filters": {
+       "activity": null,
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": true,
+       "has_water": true,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-05",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-06": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-06",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Bucegi",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": [
+        "red"
+       ],
+       "marking_shape": [
+        "stripe"
+       ],
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-06",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-07": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-07",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Piatra Craiului",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": "length_asc"
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-07",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-08": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-08",
+     "input": {
+      "filters": {
+       "activity": "running",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": 25000,
+       "length_min": 15000,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-08",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-09": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-09",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Sinaia",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": 14400,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-09",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-10": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-10",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Ceahlău",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": "T3",
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-10",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-11": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-11",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Rodna",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": false,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-11",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-12": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-12",
+     "input": {
+      "filters": {
+       "activity": "ski_touring",
+       "area_name": "Parâng",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-12",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-13": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-13",
+     "input": {
+      "filters": {
+       "activity": "snowshoe",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": 6000.0,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": "distance"
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-13",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-14": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-14",
+     "input": {
+      "filters": {
+       "activity": "via_ferrata",
+       "area_name": "Bicaz",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-14",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-15": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-15",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": 900,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": [
+        2
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-15",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-16": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-16",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": [
+       "free parking",
+       "a nice view"
+      ]
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-16",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-17": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-17",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Bucegi",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": true,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": "length_desc"
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-17",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-18": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-18",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": [
+        "blue",
+        "yellow"
+       ],
+       "marking_shape": [
+        "cross",
+        "triangle"
+       ],
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-18",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-19": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-19",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": 10800,
+       "effort": null,
+       "has_hut": null,
+       "has_water": true,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-19",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "en-20": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_en-20",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Făgăraș",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": [
+        4
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": "ascent_desc"
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_en-20",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-01": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-01",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Brașov",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": 28800,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": 12000,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": [
+       "lac"
+      ]
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-01",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-02": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-02",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Bucegi",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": [
+        1
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-02",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-03": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-03",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Piatra Craiului",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": true,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-03",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-04": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-04",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Făgăraș",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": true,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-04",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-05": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-05",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": false,
+       "has_water": true,
+       "length_max": 8000,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "q": "izvor",
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-05",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-06": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-06",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Ciucaș",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": [
+        "red"
+       ],
+       "marking_shape": [
+        "stripe"
+       ],
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-06",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-07": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-07",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Retezat",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": [
+        "blue"
+       ],
+       "marking_shape": [
+        "cross"
+       ],
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-07",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-08": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-08",
+     "input": {
+      "filters": {
+       "activity": "mtb",
+       "area_name": "Apuseni",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-08",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-09": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-09",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": 600,
+       "ascent_min": null,
+       "duration_max": "14400",
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-09",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-10": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-10",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": 1500,
+       "duration_max": null,
+       "effort": [
+        3
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-10",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-11": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-11",
+     "input": {
+      "filters": {
+       "activity": "running",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": 20000,
+       "length_min": 10000,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-11",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-12": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-12",
+     "input": {
+      "filters": {
+       "activity": "via_ferrata",
+       "area_name": "Bihor",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-12",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-13": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-13",
+     "input": {
+      "filters": {
+       "activity": "ski_touring",
+       "area_name": "Parâng",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-13",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-14": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-14",
+     "input": {
+      "filters": {
+       "activity": "snowshoe",
+       "area_name": "Sinaia",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-14",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-15": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-15",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Retezat",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": "T3",
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-15",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-16": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-16",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "bbox": "25,45,26,46",
+       "duration_max": 7200,
+       "effort": 1,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-16",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-17": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-17",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Postăvarul",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": [
+        1,
+        2
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-17",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-18": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-18",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Ceahlău",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": false,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-18",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-19": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-19",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": [
+        "yellow"
+       ],
+       "marking_shape": [
+        "triangle"
+       ],
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-19",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-20": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-20",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": [
+        "red",
+        "blue"
+       ],
+       "marking_shape": [
+        "dot",
+        "stripe"
+       ],
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-20",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-21": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-21",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Munții Rodnei",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": "length_desc"
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-21",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-22": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-22",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Cozia",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": "ascent_asc"
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-22",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-23": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-23",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": true,
+       "has_water": true,
+       "length_max": 15000,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-23",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-24": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-24",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Bușteni",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": [
+       "parcare gratuită"
+      ]
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-24",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-25": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-25",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Bucegi",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": [
+       "sigure",
+       "pentru copii"
+      ]
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-25",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-26": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-26",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": 10000,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": [
+       "cu câinele"
+      ]
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-26",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-27": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-27",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Apuseni",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": [
+        1
+       ],
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": [
+       "cascadă"
+      ]
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-27",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-28": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-28",
+     "input": {
+      "filters": {
+       "activity": "bicycle",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": 50000,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-28",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-29": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-29",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": "Ciucaș",
+       "ascent_max": null,
+       "ascent_min": null,
+       "duration_max": null,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": "T2",
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-29",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  },
+  "ro-30": {
+   "content": [
+    {
+     "signature": "synthetic",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_synthetic_ro-30",
+     "input": {
+      "filters": {
+       "activity": "hiking",
+       "area_name": null,
+       "ascent_max": null,
+       "ascent_min": 800,
+       "duration_max": 21600,
+       "effort": null,
+       "has_hut": null,
+       "has_water": null,
+       "length_max": null,
+       "length_min": null,
+       "loop": null,
+       "marking_color": null,
+       "marking_shape": null,
+       "sac_max": null,
+       "sort": null
+      },
+      "unsupported": []
+     },
+     "name": "set_trail_filters",
+     "type": "tool_use"
+    }
+   ],
+   "id": "msg_synthetic_ro-30",
+   "model": "claude-opus-5-5",
+   "role": "assistant",
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  }
+ },
+ "source": "synthetic"
+}
