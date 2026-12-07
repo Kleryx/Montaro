@@ -1,5 +1,7 @@
 """Google sign-in: web flow (start → callback) and mobile tokens. Google is always mocked."""
 
+import uuid
+from datetime import timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -8,7 +10,8 @@ from factories import user_factory
 from httpx import AsyncClient, Response
 from montaro_api.core import models as m
 from montaro_api.core.db import Database
-from montaro_api.modules.auth.schema import EMAIL_TOKENS
+from montaro_api.modules.auth.schema import EMAIL_TOKENS, TOKEN_PURPOSES
+from montaro_api.modules.oauth import providers
 from montaro_api.modules.oauth.schema import OAUTH_IDENTITIES
 
 from .conftest import (
@@ -115,7 +118,7 @@ async def test_returning_identity_uses_the_same_account(
     client: AsyncClient, google: FakeProvider, db: Database
 ) -> None:
     await finish(client, google)
-    await client.post("/api/v1/auth/logout")
+    client.cookies.clear()
     await finish(client, google, email="changed@exemplu.ro")
     assert await db[m.USERS].count_documents({}) == 1
     assert len(await identities(db)) == 1
@@ -245,15 +248,23 @@ async def test_linking_an_unverified_account_takes_it_over(
         email="ana@exemplu.ro",
         password_hash="argon2-hash",  # noqa: S106, email_verified_at=None
     )
+    pending = uuid.uuid4()
     await db[EMAIL_TOKENS].insert_one(
-        {"_id": "t1", "user_id": squatter["_id"], "used_at": None, "kind": "verify"}
+        {
+            "_id": pending,
+            "user_id": squatter["_id"],
+            "purpose": TOKEN_PURPOSES[0],
+            "token_hash": "hash",
+            "expires_at": m.now() + timedelta(hours=1),
+            "used_at": None,
+        }
     )
     await finish(client, google)
     user = await db[m.USERS].find_one({"_id": squatter["_id"]})
     assert user is not None
     assert user["email_verified_at"] is not None
     assert "password_hash" not in user
-    token = await db[EMAIL_TOKENS].find_one({"_id": "t1"})
+    token = await db[EMAIL_TOKENS].find_one({"_id": pending})
     assert token is not None
     assert token["used_at"] is not None
 
@@ -262,7 +273,7 @@ async def test_banned_user_cannot_sign_in(
     client: AsyncClient, google: FakeProvider, db: Database
 ) -> None:
     await finish(client, google)
-    await client.post("/api/v1/auth/logout")
+    client.cookies.clear()
     await db[m.USERS].update_one(
         {"email_lower": "ana@exemplu.ro"}, {"$set": {"banned_at": m.now()}}
     )
@@ -319,8 +330,9 @@ async def test_token_signed_with_another_key_is_rejected(
 
 
 async def test_key_rotation_refetches_the_key_set(
-    client: AsyncClient, google: FakeProvider
+    client: AsyncClient, google: FakeProvider, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(providers, "JWKS_MIN_REFRESH_S", 0)
     google.jwks.respond(json=jwks(kid="old"))
     await client.post(TOKEN, json={"id_token": id_token(kid="old", aud=GOOGLE_MOBILE_ID)})
     google.jwks.respond(json=jwks(kid=KID))

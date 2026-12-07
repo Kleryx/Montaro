@@ -68,7 +68,7 @@ def configured(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 @pytest.fixture
-def unconfigured(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def unconfigured(configured: None, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     for name in (
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
