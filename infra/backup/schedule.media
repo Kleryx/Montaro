@@ -1,0 +1,2 @@
+# Copia săptămânală a bucket-ului montaro-media, duminică la 03:00 UTC (după backup-ul bazei de date).
+0 3 0 sh /backup/media-sync.sh

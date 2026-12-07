@@ -1,0 +1,98 @@
+# Backup MongoDB cu PBM, peste infra/prod/docker-compose.prod.yml (issue #123). Folosire:
+#   docker compose -f ../prod/docker-compose.prod.yml -f docker-compose.backup.yml \
+#     --env-file ../prod/.env --env-file .env up -d
+# Pașii de pornire și de restaurare: docs/operare/backup.md.
+# Atenție: PBM cere replica set. Fișierul transformă `db` într-un replica set cu un singur nod
+# (cu keyFile, fiindcă autentificarea e activă).
+name: montaro-prod
+
+x-pbm-image: &pbm-image percona/percona-backup-mongodb:2.17.0
+
+x-pbm-env: &pbm-env
+  PBM_MONGODB_URI: mongodb://pbm:${BACKUP_PBM_PASSWORD}@db:27017/?authSource=admin&replicaSet=rs0
+  BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT}
+  BACKUP_S3_REGION: ${BACKUP_S3_REGION}
+  BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET}
+  BACKUP_S3_ACCESS_KEY: ${BACKUP_S3_ACCESS_KEY}
+  BACKUP_S3_SECRET_KEY: ${BACKUP_S3_SECRET_KEY}
+  BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY}
+
+services:
+  mongo-keyfile:
+    image: alpine:3.22
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        [ -s /keyfile/mongo.key ] || head -c 756 /dev/urandom | base64 | tr -d '\n' >/keyfile/mongo.key
+        chown 999:999 /keyfile/mongo.key
+        chmod 400 /keyfile/mongo.key
+    volumes:
+      - mongo-keyfile:/keyfile
+
+  db:
+    command: ["mongod", "--replSet", "rs0", "--keyFile", "/keyfile/mongo.key", "--bind_ip_all"]
+    volumes:
+      - mongo-keyfile:/keyfile:ro
+    depends_on:
+      mongo-keyfile:
+        condition: service_completed_successfully
+
+  rs-init:
+    image: mongo:8.0
+    restart: "no"
+    environment:
+      MONGO_HOST: db:27017
+      MONGO_REPLSET: rs0
+      BACKUP_PBM_PASSWORD: ${BACKUP_PBM_PASSWORD}
+    volumes:
+      - ./init-replset.js:/init-replset.js:ro
+    command:
+      - sh
+      - -c
+      - >-
+        mongosh "mongodb://$${MONGO_USER}:$${MONGO_PASSWORD}@db:27017/admin?directConnection=true"
+        --quiet --file /init-replset.js
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pbm-agent:
+    image: *pbm-image
+    restart: unless-stopped
+    command: ["pbm-agent"]
+    environment: *pbm-env
+    depends_on:
+      rs-init:
+        condition: service_completed_successfully
+
+  backup-scheduler:
+    image: *pbm-image
+    restart: unless-stopped
+    entrypoint: ["sh", "/backup/entrypoint.sh", "/backup/schedule.pbm"]
+    environment: *pbm-env
+    volumes:
+      - .:/backup:ro
+    depends_on:
+      - pbm-agent
+
+  media-sync:
+    image: rclone/rclone:1.70.3
+    restart: unless-stopped
+    entrypoint: ["sh", "/backup/scheduler.sh", "/backup/schedule.media"]
+    environment:
+      MEDIA_SRC_ENDPOINT: ${MEDIA_SRC_ENDPOINT}
+      MEDIA_SRC_BUCKET: ${MEDIA_SRC_BUCKET}
+      MEDIA_SRC_ACCESS_KEY: ${MEDIA_SRC_ACCESS_KEY}
+      MEDIA_SRC_SECRET_KEY: ${MEDIA_SRC_SECRET_KEY}
+      MEDIA_DST_ENDPOINT: ${MEDIA_DST_ENDPOINT}
+      MEDIA_DST_BUCKET: ${MEDIA_DST_BUCKET}
+      MEDIA_DST_ACCESS_KEY: ${MEDIA_DST_ACCESS_KEY}
+      MEDIA_DST_SECRET_KEY: ${MEDIA_DST_SECRET_KEY}
+    volumes:
+      - .:/backup:ro
+
+volumes:
+  mongo-keyfile:

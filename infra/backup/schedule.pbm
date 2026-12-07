@@ -1,0 +1,6 @@
+# Programul sarcinilor PBM, în UTC. Format: minut oră zi-din-săptămână(0=duminică; * sau listă) comandă.
+# Backup complet duminică la 02:00.
+0 2 0 sh /backup/backup.sh full
+# Zilnic la 02:00 (luni-sâmbătă): verifică lanțul continuu al oplog-ului (PITR) și aplică retenția.
+# Oplog-ul arhivat la 5 minute ține locul backup-ului diferențial; vezi docs/operare/backup.md.
+0 2 1,2,3,4,5,6 sh /backup/backup.sh daily
