@@ -15,6 +15,7 @@ COPY pipelines/pyproject.toml pipelines/pyproject.toml
 COPY packages/geo-py/pyproject.toml packages/geo-py/pyproject.toml
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-workspace --package montaro-api
+COPY packages/geo-py packages/geo-py
 COPY apps/api apps/api
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable --package montaro-api
