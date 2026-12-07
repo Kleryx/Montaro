@@ -1,0 +1,11 @@
+{
+  "title": "Slope angle",
+  "classes": {
+    "from25to30": "25°–30°",
+    "from30to35": "30°–35°",
+    "from35to40": "35°–40°",
+    "from40to45": "40°–45°",
+    "over45": "over 45°"
+  },
+  "disclaimer": "Slope angle calculated from the terrain model (30 m). It does not show avalanche risk."
+}

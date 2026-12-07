@@ -1,0 +1,11 @@
+{
+  "title": "Unghiul pantei",
+  "classes": {
+    "from25to30": "25°–30°",
+    "from30to35": "30°–35°",
+    "from35to40": "35°–40°",
+    "from40to45": "40°–45°",
+    "over45": "peste 45°"
+  },
+  "disclaimer": "Unghiul pantei calculat din modelul de teren (30 m). Nu arată riscul de avalanșă."
+}
