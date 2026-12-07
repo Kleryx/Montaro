@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
-import { Settings } from '@/components/Settings';
+import { ProfileScreen } from '@/features/profile';
 
 export default function Profile(): ReactNode {
-  return (
-    <Placeholder screen="profile">
-      <Settings />
-    </Placeholder>
-  );
+  return <ProfileScreen />;
 }
