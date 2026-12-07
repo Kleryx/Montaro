@@ -1,0 +1,310 @@
+# Setul de evaluare al căutării AI (#98): întrebări și filtrele așteptate.
+# `activity` lipsă înseamnă `hiking`. `area_name` se compară fără diacritice și majuscule.
+cases:
+  - id: ro-01
+    locale: ro
+    query: "O tură de o zi cu lac, sub 12 km, lângă Brașov"
+    expected:
+      length_max: 12000
+      duration_max: 28800
+      area_name: "Brașov"
+  - id: ro-02
+    locale: ro
+    query: "trasee ușoare în Bucegi"
+    expected:
+      effort: [1]
+      area_name: "Bucegi"
+  - id: ro-03
+    locale: ro
+    query: "traseu circular în Piatra Craiului"
+    expected:
+      loop: true
+      area_name: "Piatra Craiului"
+  - id: ro-04
+    locale: ro
+    query: "vreau o tură cu cabană pe traseu în Făgăraș"
+    expected:
+      has_hut: true
+      area_name: "Făgăraș"
+  - id: ro-05
+    locale: ro
+    query: "trasee cu izvor, sub 8 km"
+    expected:
+      has_water: true
+      length_max: 8000
+  - id: ro-06
+    locale: ro
+    query: "trasee marcate cu bandă roșie în Ciucaș"
+    expected:
+      marking_shape: ["stripe"]
+      marking_color: ["red"]
+      area_name: "Ciucaș"
+  - id: ro-07
+    locale: ro
+    query: "trasee cu cruce albastră în Retezat"
+    expected:
+      marking_shape: ["cross"]
+      marking_color: ["blue"]
+      area_name: "Retezat"
+  - id: ro-08
+    locale: ro
+    query: "trasee de mountain bike în Apuseni"
+    expected:
+      activity: "mtb"
+      area_name: "Apuseni"
+  - id: ro-09
+    locale: ro
+    query: "tură de jumătate de zi, cel mult 600 m diferență de nivel"
+    expected:
+      duration_max: 14400
+      ascent_max: 600
+  - id: ro-10
+    locale: ro
+    query: "trasee grele cu peste 1500 m urcare"
+    expected:
+      effort: [3]
+      ascent_min: 1500
+  - id: ro-11
+    locale: ro
+    query: "trasee de alergare între 10 și 20 km"
+    expected:
+      activity: "running"
+      length_min: 10000
+      length_max: 20000
+  - id: ro-12
+    locale: ro
+    query: "via ferrata în Bihor"
+    expected:
+      activity: "via_ferrata"
+      area_name: "Bihor"
+  - id: ro-13
+    locale: ro
+    query: "ture de schi de tură în Parâng"
+    expected:
+      activity: "ski_touring"
+      area_name: "Parâng"
+  - id: ro-14
+    locale: ro
+    query: "plimbări cu rachete de zăpadă lângă Sinaia"
+    expected:
+      activity: "snowshoe"
+      area_name: "Sinaia"
+  - id: ro-15
+    locale: ro
+    query: "trasee fără porțiuni expuse în Retezat"
+    expected:
+      sac_max: "T3"
+      area_name: "Retezat"
+  - id: ro-16
+    locale: ro
+    query: "o plimbare ușoară de maximum 2 ore"
+    expected:
+      effort: [1]
+      duration_max: 7200
+  - id: ro-17
+    locale: ro
+    query: "trasee nu prea grele pe Postăvarul"
+    expected:
+      effort: [1, 2]
+      area_name: "Postăvarul"
+  - id: ro-18
+    locale: ro
+    query: "traseu dus, nu circular, în Ceahlău"
+    expected:
+      loop: false
+      area_name: "Ceahlău"
+  - id: ro-19
+    locale: ro
+    query: "trasee marcate cu triunghi galben"
+    expected:
+      marking_shape: ["triangle"]
+      marking_color: ["yellow"]
+  - id: ro-20
+    locale: ro
+    query: "trasee cu punct roșu sau bandă albastră"
+    expected:
+      marking_shape: ["dot", "stripe"]
+      marking_color: ["red", "blue"]
+  - id: ro-21
+    locale: ro
+    query: "cele mai lungi trasee din Munții Rodnei"
+    expected:
+      sort: "length_desc"
+      area_name: "Munții Rodnei"
+  - id: ro-22
+    locale: ro
+    query: "trasee cu cea mai mică diferență de nivel în Cozia"
+    expected:
+      sort: "ascent_asc"
+      area_name: "Cozia"
+  - id: ro-23
+    locale: ro
+    query: "tură cu cabană și izvor, sub 15 km"
+    expected:
+      has_hut: true
+      has_water: true
+      length_max: 15000
+  - id: ro-24
+    locale: ro
+    query: "trasee cu parcare gratuită lângă Bușteni"
+    expected:
+      area_name: "Bușteni"
+  - id: ro-25
+    locale: ro
+    query: "trasee sigure pentru copii în Bucegi"
+    expected:
+      area_name: "Bucegi"
+  - id: ro-26
+    locale: ro
+    query: "trasee unde pot merge cu câinele, sub 10 km"
+    expected:
+      length_max: 10000
+  - id: ro-27
+    locale: ro
+    query: "o tură ușoară la o cascadă în Apuseni"
+    expected:
+      effort: [1]
+      area_name: "Apuseni"
+  - id: ro-28
+    locale: ro
+    query: "trasee de bicicletă de cel puțin 50 km"
+    expected:
+      activity: "bicycle"
+      length_min: 50000
+  - id: ro-29
+    locale: ro
+    query: "trasee de cel mult T2 în Ciucaș"
+    expected:
+      sac_max: "T2"
+      area_name: "Ciucaș"
+  - id: ro-30
+    locale: ro
+    query: "minimum 800 m urcare și maximum 6 ore de mers"
+    expected:
+      ascent_min: 800
+      duration_max: 21600
+  - id: en-01
+    locale: en
+    query: "easy loop near Brașov under 8 km"
+    expected:
+      effort: [1]
+      loop: true
+      length_max: 8000
+      area_name: "Brașov"
+  - id: en-02
+    locale: en
+    query: "day hike in Retezat with a lake"
+    expected:
+      duration_max: 28800
+      area_name: "Retezat"
+  - id: en-03
+    locale: en
+    query: "hard trails with more than 1200 m of climbing in Făgăraș"
+    expected:
+      effort: [3]
+      ascent_min: 1200
+      area_name: "Făgăraș"
+  - id: en-04
+    locale: en
+    query: "mountain bike trails in Apuseni"
+    expected:
+      activity: "mtb"
+      area_name: "Apuseni"
+  - id: en-05
+    locale: en
+    query: "trails with a hut and drinking water"
+    expected:
+      has_hut: true
+      has_water: true
+  - id: en-06
+    locale: en
+    query: "red stripe trails in Bucegi"
+    expected:
+      marking_shape: ["stripe"]
+      marking_color: ["red"]
+      area_name: "Bucegi"
+  - id: en-07
+    locale: en
+    query: "shortest trails in Piatra Craiului"
+    expected:
+      sort: "length_asc"
+      area_name: "Piatra Craiului"
+  - id: en-08
+    locale: en
+    query: "trail running routes of 15 to 25 km"
+    expected:
+      activity: "running"
+      length_min: 15000
+      length_max: 25000
+  - id: en-09
+    locale: en
+    query: "a half-day hike near Sinaia"
+    expected:
+      duration_max: 14400
+      area_name: "Sinaia"
+  - id: en-10
+    locale: en
+    query: "no exposed sections, around Ceahlău"
+    expected:
+      sac_max: "T3"
+      area_name: "Ceahlău"
+  - id: en-11
+    locale: en
+    query: "one-way trails in Rodna"
+    expected:
+      loop: false
+      area_name: "Rodna"
+  - id: en-12
+    locale: en
+    query: "ski touring in Parâng"
+    expected:
+      activity: "ski_touring"
+      area_name: "Parâng"
+  - id: en-13
+    locale: en
+    query: "snowshoe walks under 6 km"
+    expected:
+      activity: "snowshoe"
+      length_max: 6000
+  - id: en-14
+    locale: en
+    query: "via ferrata near Bicaz"
+    expected:
+      activity: "via_ferrata"
+      area_name: "Bicaz"
+  - id: en-15
+    locale: en
+    query: "moderate hikes with at most 900 m of ascent"
+    expected:
+      effort: [2]
+      ascent_max: 900
+  - id: en-16
+    locale: en
+    query: "trails with free parking and a nice view"
+    expected: {}
+  - id: en-17
+    locale: en
+    query: "the longest loops in Bucegi"
+    expected:
+      sort: "length_desc"
+      loop: true
+      area_name: "Bucegi"
+  - id: en-18
+    locale: en
+    query: "blue cross or yellow triangle trails"
+    expected:
+      marking_shape: ["cross", "triangle"]
+      marking_color: ["blue", "yellow"]
+  - id: en-19
+    locale: en
+    query: "hikes under 3 hours with a spring"
+    expected:
+      duration_max: 10800
+      has_water: true
+  - id: en-20
+    locale: en
+    query: "very hard trails in Făgăraș, most climbing first"
+    expected:
+      effort: [4]
+      sort: "ascent_desc"
+      area_name: "Făgăraș"
