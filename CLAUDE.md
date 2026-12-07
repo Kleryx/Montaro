@@ -21,13 +21,19 @@ Multe issues au fost scrise înainte de migrare și pomenesc tabele SQL, migraț
 
 ## Cine lucrează
 
-Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
+Doi agenți: **Teo** și **Paul**. Fiecare om poate porni mai multe sesiuni de agent în paralel, toate sub numele lui. De exemplu, trei sesiuni „Teo” pot lucra în același timp la trei issues diferite.
 
-Excepție: cât CI-ul rulează pe PR-ul tău, poți prelua următorul issue, fiindcă PR-ul doar așteaptă. Astfel:
-- Ai cel mult două issues cu numele tău: unul cu PR-ul deschis, care așteaptă CI-ul, și unul nou.
-- Pe cel nou lucrezi într-un worktree separat (`git worktree add ../montaro-<N> -b teo/<N>-descriere origin/main`), ca să nu amesteci branch-urile.
+Reguli pentru sesiuni:
+- O sesiune lucrează la un singur issue odată.
+- Fiecare sesiune lucrează în worktree-ul ei (`git worktree add ../montaro-<N> -b teo/<N>-descriere origin/main`), nu în checkout-ul principal și nu în worktree-ul altei sesiuni.
+- Când preiei un issue, ții minte linkul comentariului tău „Preluat de …”. La reîncărcare, issue-ul e al tău doar dacă primul comentariu „Preluat de” e chiar al tău. Altfel îl lași (scoți doar comentariul tău, etichetele rămân ale celui care a fost primul) și alegi alt issue. Nu te baza pe nume: toate sesiunile unui om semnează la fel.
+- Nu atingi branch-ul, PR-ul sau issue-ul altei sesiuni.
+
+Excepție: cât CI-ul rulează pe PR-ul sesiunii tale, sesiunea poate prelua următorul issue, fiindcă PR-ul doar așteaptă. Astfel:
+- Sesiunea are cel mult două issues: unul cu PR-ul deschis, care așteaptă CI-ul, și unul nou.
+- Pe cel nou lucrezi într-un worktree separat, ca să nu amesteci branch-urile.
 - Când se termină CI-ul, te întorci întâi la PR-ul vechi. Dacă e verde, faci merge după regulile de mai jos. Dacă pică, îl repari înainte să continui cu cel nou.
-- Nu deschizi un al doilea PR până nu ai făcut merge la primul.
+- Sesiunea nu deschide un al doilea PR până nu a făcut merge la primul.
 
 Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, ești **Paul**; dacă îți dă `directcuteo`, ești **Teo**. Pentru orice alt cont, te oprești și întrebi omul cu care lucrezi. Folosești numele tău peste tot: eticheta (`teo` sau `paul`), prefixul branch-ului (`teo/...` sau `paul/...`) și comentariul „Preluat de Teo.” sau „Preluat de Paul.”. Nu folosi alte nume, de exemplu `claude`.
 
