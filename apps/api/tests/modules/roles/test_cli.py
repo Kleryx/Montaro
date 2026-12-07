@@ -1,6 +1,7 @@
 """`roles grant-role`: grants a role and writes the audit log."""
 
 import asyncio
+import re
 import uuid
 from typing import Any
 
@@ -92,4 +93,6 @@ def test_the_command_is_registered_under_the_roles_group() -> None:
 
     result = runner.invoke(app, ["roles", "grant-role", "--help"])
     assert result.exit_code == 0
-    assert "--email" in result.output
+    # In CI, Rich colours the help text; the ANSI codes split "--email", so strip them first.
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "--email" in plain
