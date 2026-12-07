@@ -111,6 +111,7 @@ async def test_confirmare_schimba_adresa_si_anunta_adresa_veche(
     # Signing in works with the new address only.
     client.cookies.clear()
     assert (await login(client, email=NEW)).status_code == 200
+    client.cookies.clear()
     assert (await login(client)).status_code == 401
 
 
@@ -213,7 +214,7 @@ async def test_adresa_deja_folosita_da_202_fara_link(
 
 
 async def test_adresa_deja_folosita_nu_difera_la_vedere_de_una_libera(
-    client: AsyncClient, db: Database
+    client: AsyncClient, db: Database, outbox: list[OutgoingEmail]
 ) -> None:
     await verified_user(db)
     await verified_user(db, email=NEW)

@@ -37,6 +37,9 @@ async def verified_user(db: Database, email: str = "ana@exemplu.ro", **fields: A
 
 
 async def login(client: AsyncClient, email: str = "ana@exemplu.ro", **headers: str) -> Response:
+    # With a session cookie already present, the API requires the CSRF header on any POST.
+    if "montaro_session" in client.cookies and "montaro_csrf" in client.cookies:
+        headers = {"X-CSRF-Token": client.cookies["montaro_csrf"], **headers}
     return await client.post(LOGIN, json={"email": email, "password": PASSWORD}, headers=headers)
 
 
