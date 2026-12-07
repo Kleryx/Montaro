@@ -114,7 +114,8 @@ async def test_optional_targets_need_their_collection(
             "/api/v1/photos/uploads", json={**body(some), "target": target}
         )
         assert response.json()["error"]["code"] == "invalid_target"
-    await db["hazards"].insert_one({"_id": some["_id"]})
+    # #47 gives `hazards` a validator; this test only needs the id to exist.
+    await db["hazards"].insert_one({"_id": some["_id"]}, bypass_document_validation=True)
     target = {"type": "hazard", "id": str(some["_id"])}
     ok = await client.post("/api/v1/photos/uploads", json={**body(some), "target": target})
     assert ok.status_code == 201
