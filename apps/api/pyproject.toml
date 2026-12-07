@@ -20,6 +20,7 @@ dependencies = [
     "pymongo>=4.15",
     "pyproj>=3.8.0",
     "python-multipart>=0.0.34",
+    "mapbox-vector-tile>=2.2.0",
     "redis>=5.2",
     "shapely>=2.2.0",
     "structlog>=25.1",
