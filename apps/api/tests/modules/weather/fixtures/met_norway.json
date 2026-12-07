@@ -1,0 +1,52 @@
+{
+  "type": "Feature",
+  "properties": {
+    "meta": {"updated_at": "2026-12-08T06:00:00Z"},
+    "timeseries": [
+      {
+        "time": "2026-12-08T09:00:00Z",
+        "data": {
+          "instant": {"details": {"air_temperature": -2.5, "wind_speed": 5.0, "wind_speed_of_gust": 10.0}},
+          "next_1_hours": {
+            "summary": {"symbol_code": "partlycloudy_day"},
+            "details": {"precipitation_amount": 0.0, "probability_of_precipitation": 10.0}
+          }
+        }
+      },
+      {
+        "time": "2026-12-08T10:00:00Z",
+        "data": {
+          "instant": {"details": {"air_temperature": -2.0, "wind_speed": 7.5}},
+          "next_1_hours": {
+            "summary": {"symbol_code": "lightrainshowersandthunder_day"},
+            "details": {"precipitation_amount": 0.4}
+          }
+        }
+      },
+      {
+        "time": "2026-12-08T11:00:00Z",
+        "data": {
+          "instant": {"details": {"air_temperature": -4.0, "wind_speed": 2.0, "wind_speed_of_gust": 4.2}},
+          "next_1_hours": {
+            "summary": {"symbol_code": "snowshowers_night"},
+            "details": {"precipitation_amount": 0.3}
+          }
+        }
+      },
+      {
+        "time": "2026-12-08T12:00:00Z",
+        "data": {
+          "instant": {"details": {"air_temperature": -5.0}},
+          "next_1_hours": {"summary": {"symbol_code": "sleet"}, "details": {}}
+        }
+      },
+      {
+        "time": "2026-12-09T09:00:00Z",
+        "data": {
+          "instant": {"details": {"air_temperature": 1.0, "wind_speed": 1.0}},
+          "next_1_hours": {"summary": {"symbol_code": "clearsky_day"}, "details": {"precipitation_amount": 0.0}}
+        }
+      }
+    ]
+  }
+}

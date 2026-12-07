@@ -1361,6 +1361,7 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=0.25" },
     { name = "pytest-cov", specifier = ">=6.0" },
     { name = "respx", specifier = ">=0.22" },
+    { name = "respx", specifier = ">=0.23.1" },
     { name = "ruff", specifier = ">=0.9" },
     { name = "types-defusedxml", specifier = ">=0.7.0.20260504" },
     { name = "types-shapely", specifier = ">=2.2.0.20261204" },
