@@ -394,5 +394,5 @@ async def me(db: Database, user: Document) -> dict[str, Any]:
         "deletion_scheduled_at": scheduled.isoformat().replace("+00:00", "Z")
         if scheduled
         else None,
-        "totp_enabled": False,
+        "totp_enabled": user.get("totp_enabled_at") is not None,
     }

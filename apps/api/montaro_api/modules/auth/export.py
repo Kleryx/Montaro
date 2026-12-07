@@ -8,7 +8,7 @@ from montaro_api.core import models as m
 from montaro_api.core.db import Database
 from montaro_api.modules.auth.schema import SESSIONS
 
-PROFILE_EXCLUDED = frozenset({"password_hash", "email_lower"})
+PROFILE_EXCLUDED = frozenset({"password_hash", "email_lower", "totp_secret_encrypted"})
 
 
 def _plain(value: Any) -> Any:
