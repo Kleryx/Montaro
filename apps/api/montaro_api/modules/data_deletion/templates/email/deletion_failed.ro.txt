@@ -1,0 +1,5 @@
+Ștergerea contului {{ user_id }} a eșuat de {{ failures }} ori.
+
+Ultima eroare: {{ error }}
+
+Contul și datele lui sunt păstrate; jobul zilnic reîncearcă ștergerea.
