@@ -3,7 +3,7 @@ name = "montaro-geo"
 version = "0.1.0"
 description = "Funcții geografice Python comune pentru API și pipeline-uri"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = ["numpy>=2.2", "rasterio>=1.4"]
 
 [build-system]
 requires = ["hatchling"]
