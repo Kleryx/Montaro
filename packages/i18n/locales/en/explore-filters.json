@@ -1,0 +1,100 @@
+{
+  "title": "Filters",
+  "open": "Filters",
+  "close": "Close filters",
+  "expand": "Expand panel",
+  "collapse": "Collapse panel",
+  "reset": "Reset",
+  "show": "Show trails",
+  "activeCount": "{count, plural, one {# active filter} other {# active filters}}",
+  "activity": {
+    "label": "Activity",
+    "hiking": "Hiking",
+    "mtb": "Mountain biking",
+    "bicycle": "Cycling",
+    "running": "Running",
+    "ski_touring": "Ski touring",
+    "snowshoe": "Snowshoeing",
+    "via_ferrata": "Via ferrata"
+  },
+  "length": {
+    "label": "Length",
+    "any": "any",
+    "atLeast": "from {min}",
+    "upTo": "up to {max}",
+    "range": "{min} – {max}",
+    "orMore": "{max} or more"
+  },
+  "ascent": {
+    "label": "Maximum ascent",
+    "any": "any",
+    "upTo": "up to {value}",
+    "orMore": "{value} or more"
+  },
+  "duration": {
+    "label": "Maximum duration",
+    "any": "any",
+    "upTo": "up to {value}",
+    "orMore": "{value} or more",
+    "hours": "{value} h"
+  },
+  "effort": {
+    "label": "Effort",
+    "1": "easy",
+    "2": "moderate",
+    "3": "demanding",
+    "4": "very demanding"
+  },
+  "sac": {
+    "label": "Maximum technical difficulty",
+    "any": "no limit",
+    "includeUnknown": "Include trails with unknown grade",
+    "info": "The T1–T6 scale comes from OpenStreetMap (sac_scale), where it is filled in. Effort is calculated from length and ascent."
+  },
+  "marking": {
+    "shapeLabel": "Marking shape",
+    "colorLabel": "Marking colour",
+    "shape": {
+      "stripe": "stripe",
+      "cross": "cross",
+      "triangle": "triangle",
+      "dot": "dot",
+      "unknown": "unknown"
+    },
+    "color": {
+      "red": "red",
+      "blue": "blue",
+      "yellow": "yellow",
+      "other": "other colour",
+      "unknown": "unknown"
+    }
+  },
+  "loop": {
+    "label": "Trail type",
+    "any": "All",
+    "yes": "Loop",
+    "no": "Not a loop"
+  },
+  "hut": "With a hut or shelter",
+  "water": "With a spring or drinking water",
+  "area": {
+    "label": "Area",
+    "hint": "County, protected area or massif.",
+    "placeholder": "Search for an area",
+    "selected": "Chosen area",
+    "clear": "Clear the area",
+    "none": "No area chosen",
+    "noResults": "No area found.",
+    "error": "The area search failed.",
+    "results": "Areas found"
+  },
+  "sort": {
+    "label": "Sort by",
+    "relevance": "Relevance",
+    "length_asc": "Length, ascending",
+    "length_desc": "Length, descending",
+    "ascent_asc": "Ascent, ascending",
+    "ascent_desc": "Ascent, descending",
+    "distance": "Distance from me"
+  }
+}
