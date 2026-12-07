@@ -232,7 +232,8 @@ class TestApi:
     ) -> None:
         user = await logged_in(db, login_as)
         plan = await add_plan(db, user["_id"], DAY2)
-        response = await client.post(URL, json=trip_body([plan_day(1, plan)], **overrides))
+        body = {**trip_body([plan_day(1, plan)]), **overrides}
+        response = await client.post(URL, json=body)
         assert response.status_code == 422
         assert error(response)["code"] == "validation_error"
 
