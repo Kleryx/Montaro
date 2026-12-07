@@ -1,0 +1,96 @@
+{
+  "title": "Trip plans",
+  "explanation": {
+    "title": "How it works",
+    "text": "If you do not confirm your return within 60 minutes after the set time, we email your contact person. Montaro does not notify Salvamont or 112."
+  },
+  "form": {
+    "title": "New plan",
+    "savedPlan": "You are using a saved plan.",
+    "trail": "Trail",
+    "trailHint": "Type the name and press Enter or “Search”.",
+    "search": "Search trail",
+    "noResults": "No trail found.",
+    "chosenTrail": "Chosen trail: {name}",
+    "startAt": "Departure date and time",
+    "returnAt": "Expected return time",
+    "returnHint": "At most 7 days after departure.",
+    "contactName": "Contact person's name",
+    "contactEmail": "Contact person's email",
+    "notes": "Notes (optional)",
+    "save": "Save plan",
+    "saving": "Saving…",
+    "created": "The plan was saved. It waits for your contact to accept: we sent them an email."
+  },
+  "validation": {
+    "trail_required": "Choose a trail.",
+    "start_required": "Choose the departure date and time.",
+    "return_required": "Choose the expected return time.",
+    "return_after_start": "The return must be after the departure.",
+    "return_max_7_days": "The return can be at most 7 days after the departure.",
+    "contact_name_length": "The contact name must be 1 to 80 characters long.",
+    "email_invalid": "This email address does not look right.",
+    "notes_length": "Notes can have at most 500 characters."
+  },
+  "list": {
+    "title": "Your plans",
+    "loading": "Loading plans…",
+    "empty": "You have no trip plans.",
+    "loginRequired": "Log in to see your plans.",
+    "untitled": "Trip plan",
+    "statusLabel": "Status",
+    "start": "Departure",
+    "return": "Return",
+    "contact": "Contact"
+  },
+  "status": {
+    "pending_contact_confirmation": "Waiting for the contact to accept",
+    "active": "Active",
+    "contact_declined": "Contact declined",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "overdue_notified": "Contact notified"
+  },
+  "statusHint": {
+    "pending_contact_confirmation": "The plan is not active until your contact person accepts.",
+    "active": "Confirm your return, or extend the plan if you are running late.",
+    "contact_declined": "Your contact person declined. Create a new plan with another contact.",
+    "completed": "You confirmed your return.",
+    "cancelled": "The plan was cancelled.",
+    "overdue_notified": "You did not confirm your return and your contact person got an email. Confirm that you arrived."
+  },
+  "actions": {
+    "checkIn": "I arrived safely",
+    "extend1": "Extend by 1 hour",
+    "extend2": "Extend by 2 hours",
+    "extendCustom": "Choose another time",
+    "customLabel": "New return time",
+    "extendConfirm": "Extend",
+    "cancel": "Cancel"
+  },
+  "contact": {
+    "invalid": "This link is not valid.",
+    "expired": "The link has expired.",
+    "failed": "We could not send your answer. Try again.",
+    "noEmergencyService": "Montaro does not notify Salvamont or 112.",
+    "confirm": {
+      "title": "Do you want to be the contact person?",
+      "text": "Someone chose you as the contact person for a mountain trip. If you accept, you will get an email only if they do not confirm their return within 60 minutes after the set time.",
+      "button": "Accept",
+      "done": "Thank you. You accepted to be the contact person."
+    },
+    "decline": {
+      "title": "Decline the contact person role?",
+      "text": "If you decline, the person who chose you will get an email and can pick another contact.",
+      "button": "Decline",
+      "done": "Your answer was recorded. The person was notified."
+    }
+  },
+  "errors": {
+    "createFailed": "We could not save the plan.",
+    "offline": "You are offline.",
+    "listFailed": "We could not load the plans.",
+    "actionFailed": "The action failed. Try again.",
+    "searchFailed": "The search did not work. Try again."
+  }
+}
