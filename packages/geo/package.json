@@ -16,9 +16,13 @@
   "devDependencies": {
     "@maplibre/maplibre-gl-style-spec": "^27.1.0",
     "@montaro/config": "workspace:*",
+    "@types/proj4": "^2.19.0",
     "eslint": "^9.39.5",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "proj4": "^2.23.0"
   }
 }
