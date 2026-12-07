@@ -18,10 +18,13 @@ from montaro_api.modules.auth.schema import EMAIL_TOKENS, SESSIONS
 SESSION_TTL = timedelta(days=30)
 TOUCH_INTERVAL = timedelta(minutes=5)
 VERIFY_TTL = timedelta(hours=24)
+RESET_TTL = timedelta(hours=1)
 LOGIN_FAILURES = 5
 LOGIN_WINDOW_S = 15 * 60
 RESEND_LIMIT = 3
 RESEND_WINDOW_S = 3600
+FORGOT_LIMIT = 5
+FORGOT_WINDOW_S = 3600
 USER_AGENT_MAX = 200
 
 SUBJECTS = {
@@ -29,6 +32,12 @@ SUBJECTS = {
     "already_registered": {
         "ro": "Ai deja un cont Montaro",
         "en": "You already have a Montaro account",
+    },
+    "reset_password": {"ro": "Resetează parola Montaro", "en": "Reset your Montaro password"},
+    "password_changed": {"ro": "Parola ta a fost schimbată", "en": "Your password was changed"},
+    "no_password_account": {
+        "ro": "Contul tău Montaro nu are parolă",
+        "en": "Your Montaro account has no password",
     },
 }
 
@@ -157,6 +166,84 @@ async def resend_verification(db: Database, redis: Redis, web_url: str, email: s
     user = await db[m.USERS].find_one({"email_lower": email.strip().lower()})
     if user is not None and user.get("email_verified_at") is None:
         await send_verification(db, user, web_url)
+
+
+# --- password reset --------------------------------------------------------------------------
+
+
+def invalid_token() -> AppError:
+    return AppError("invalid_token", 400, "The link is not valid.")
+
+
+def utc_text(moment: datetime, locale: str) -> str:
+    """The time shown in e-mails. Always UTC and labelled, so it needs no time-zone database."""
+    pattern = "%d.%m.%Y %H:%M" if locale == "ro" else "%Y-%m-%d %H:%M"
+    return f"{moment.strftime(pattern)} UTC"
+
+
+async def check_forgot_allowed(redis: Redis, ip: str) -> None:
+    """At most 5 requests per hour per IP; the sixth gets `429`. Every request counts."""
+    key = f"auth:forgot:{ip}"
+    count = await redis.incr(key)
+    if count == 1:
+        await redis.expire(key, FORGOT_WINDOW_S)
+    if count > FORGOT_LIMIT:
+        retry = max(int(await redis.ttl(key)), 1)
+        raise AppError(
+            "rate_limited", 429, "Too many requests.", headers={"Retry-After": str(retry)}
+        )
+
+
+async def forgot_password(db: Database, redis: Redis, web_url: str, email: str, ip: str) -> None:
+    """Sends the reset e-mail (or the "no password" one). The caller answers 204 in every case.
+
+    Only verified, not deleted accounts get an e-mail; for any other address nothing is sent and
+    nothing is stored.
+    """
+    await check_forgot_allowed(redis, ip)
+    user = await db[m.USERS].find_one({"email_lower": email.strip().lower()})
+    if user is None or user.get("deleted_at") is not None or user.get("email_verified_at") is None:
+        return
+    if not user.get("password_hash"):
+        await send_template(user["email"], "no_password_account", user["locale"], {})
+        return
+    token = await issue_token(db, user["_id"], "reset_password", RESET_TTL)
+    link = f"{web_url.rstrip('/')}/reset-password?token={token}"
+    expires_at = utc_text(m.now() + RESET_TTL, user["locale"])
+    await send_template(
+        user["email"], "reset_password", user["locale"], {"link": link, "expires_at": expires_at}
+    )
+
+
+async def reset_password(db: Database, token: str, password: str) -> None:
+    """Sets a new password with a reset token, revokes every session, then tells the owner.
+
+    A weak password is refused before the token is used, so the person can try again with the
+    same link.
+    """
+    now = m.now()
+    row = await db[EMAIL_TOKENS].find_one(
+        {"token_hash": crypto.token_hash(token), "purpose": "reset_password"}
+    )
+    if row is None or row["used_at"] is not None:
+        raise invalid_token()
+    if row["expires_at"] <= now:
+        raise AppError("token_expired", 410, "The link has expired.")
+    user = await db[m.USERS].find_one({"_id": row["user_id"]})
+    if user is None or user.get("deleted_at") is not None:
+        raise invalid_token()
+    if crypto.is_weak_password(password):
+        raise weak_password()
+    claimed = await db[EMAIL_TOKENS].update_one(
+        {"_id": row["_id"], "used_at": None}, {"$set": {"used_at": now}}
+    )
+    if claimed.modified_count != 1:
+        raise invalid_token()
+    await db[m.USERS].update_one(
+        {"_id": user["_id"]}, {"$set": m.touch({"password_hash": crypto.hash_password(password)})}
+    )
+    await revoke_all_sessions(db, user["_id"])
+    await send_template(user["email"], "password_changed", user["locale"], {})
 
 
 # --- login -----------------------------------------------------------------------------------

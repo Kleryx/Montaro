@@ -22,6 +22,12 @@ class EmailRequest(BaseModel):
     email: EmailStr
 
 
+class ResetPasswordRequest(BaseModel):
+    token: Annotated[str, Field(min_length=1, max_length=200)]
+    # Length and the common-password list are checked in the service (`422 weak_password`).
+    password: Annotated[str, Field(max_length=1000)]
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: Annotated[str, Field(min_length=1, max_length=1000)]
