@@ -1,0 +1,327 @@
+"""Uploads, processing, listing and deletion of photos."""
+
+import asyncio
+import uuid
+from collections.abc import Awaitable, Callable
+from datetime import datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from montaro_api.core import models as m
+from montaro_api.core.db import Database, Document
+from montaro_api.core.errors import AppError
+from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
+from montaro_api.core.storage import Storage, storage
+from montaro_api.modules.photos import processing
+from montaro_api.modules.photos.schema import (
+    CONTENT_TYPES,
+    PHOTO_UPLOADS,
+    PHOTOS,
+)
+from montaro_api.modules.photos.schemas import (
+    Author,
+    CompleteIn,
+    Location,
+    Photo,
+    PhotoPage,
+    Target,
+    UploadIn,
+    Urls,
+)
+from montaro_api.modules.photos.settings import get_photo_settings
+
+ROMANIA = ZoneInfo("Europe/Bucharest")
+UPLOAD_TTL = timedelta(minutes=15)
+MODERATOR_ROLES = ("moderator", "admin")
+Enqueue = Callable[[str, str], Awaitable[None]]
+
+# target type -> collection; the last three exist only when their module is installed.
+TARGET_COLLECTIONS = {
+    "trail": m.TRAILS,
+    "poi": m.POIS,
+    "report": "trail_reports",
+    "hazard": "hazards",
+    "marking_report": "marking_reports",
+}
+OPTIONAL_TARGETS = ("report", "hazard", "marking_report")
+
+
+def media() -> Storage:
+    return storage("media")
+
+
+def upload_key(upload_id: uuid.UUID) -> str:
+    return f"uploads/{upload_id}"
+
+
+def variant_key(photo_id: uuid.UUID, variant: str) -> str:
+    return f"photos/{photo_id}/{variant}.webp"
+
+
+def photo_keys(photo_id: uuid.UUID) -> list[str]:
+    return [variant_key(photo_id, v) for v in processing.VARIANTS]
+
+
+async def require_verified(db: Database, user_id: uuid.UUID) -> Document:
+    user = await db[m.USERS].find_one({"_id": user_id})
+    if user is None:
+        raise AppError("unauthorized", 401, "Authentication required.")
+    if user.get("email_verified_at") is None:
+        raise AppError("email_not_verified", 403, "Verify your email address first.")
+    return user
+
+
+async def is_moderator(db: Database, user_id: uuid.UUID) -> bool:
+    role = await db[m.USER_ROLES].find_one(
+        {"user_id": user_id, "role": {"$in": list(MODERATOR_ROLES)}, "scope_type": None}
+    )
+    return role is not None
+
+
+async def check_target(db: Database, target: Target) -> None:
+    invalid = AppError("invalid_target", 422, "The photo target does not exist.")
+    collection = TARGET_COLLECTIONS[target.type]
+    if target.type in OPTIONAL_TARGETS and not await db.list_collection_names(
+        filter={"name": collection}
+    ):
+        raise invalid
+    if await db[collection].find_one({"_id": target.id}, {"_id": 1}) is None:
+        raise invalid
+
+
+def _day_start(now: datetime) -> datetime:
+    local = now.astimezone(ROMANIA)
+    return local.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+async def create_upload(
+    db: Database, user_id: uuid.UUID, payload: UploadIn
+) -> tuple[Document, str]:
+    settings = get_photo_settings()
+    if payload.content_type not in CONTENT_TYPES:
+        raise AppError("unsupported_media_type", 415, "Use JPEG, PNG, WebP or HEIC.")
+    if payload.size_bytes > settings.max_bytes:
+        raise AppError("file_too_large", 413, "The photo is larger than 20 MB.")
+    await check_target(db, payload.target)
+
+    now = m.now()
+    start = _day_start(now)
+    today = await db[PHOTO_UPLOADS].count_documents(
+        {"user_id": user_id, "created_at": {"$gte": start}}
+    )
+    if today >= settings.daily_limit:
+        retry = int((start + timedelta(days=1) - now).total_seconds())
+        raise AppError(
+            "rate_limited", 429, "You reached the daily photo limit.",
+            {"retry_after_s": retry}, headers={"Retry-After": str(retry)},
+        )  # fmt: skip
+
+    upload: Document = {
+        "_id": uuid.uuid4(),
+        "user_id": user_id,
+        "content_type": payload.content_type,
+        "size_bytes": payload.size_bytes,
+        "target_type": payload.target.type,
+        "target_id": payload.target.id,
+        "status": "pending",
+        "created_at": now.replace(microsecond=now.microsecond // 1000 * 1000),
+        "expires_at": (now + UPLOAD_TTL).replace(
+            microsecond=(now + UPLOAD_TTL).microsecond // 1000 * 1000
+        ),
+    }
+    url = await media().presign_put(
+        upload_key(upload["_id"]), payload.content_type, int(UPLOAD_TTL.total_seconds())
+    )
+    await db[PHOTO_UPLOADS].insert_one(upload)
+    return upload, url
+
+
+async def complete_upload(
+    db: Database, user_id: uuid.UUID, upload_id: uuid.UUID, payload: CompleteIn, enqueue: Enqueue
+) -> Document:
+    not_found = AppError("upload_not_found", 422, "The upload does not exist.")
+    claimed = await db[PHOTO_UPLOADS].find_one_and_update(
+        {"_id": upload_id, "user_id": user_id, "status": "pending"},
+        {"$set": {"status": "completed"}},
+    )
+    if claimed is None:
+        raise not_found
+    now = m.now()
+    photo: Document = {
+        "_id": uuid.uuid4(),
+        "author_id": user_id,
+        "upload_id": upload_id,
+        "target_type": claimed["target_type"],
+        "target_id": claimed["target_id"],
+        "status": "processing",
+        "rejected_reason": None,
+        "caption": payload.caption,
+        "alt_text": payload.alt_text,
+        "location": (
+            {"type": "Point", "coordinates": [payload.location.lon, payload.location.lat]}
+            if payload.location
+            else None
+        ),
+        "taken_at": payload.taken_at,
+        "created_at": now.replace(microsecond=now.microsecond // 1000 * 1000),
+        "updated_at": now,
+    }
+    if payload.taken_at is not None and payload.taken_at.tzinfo is None:
+        photo["taken_at"] = payload.taken_at.replace(tzinfo=m.now().tzinfo)
+    await db[PHOTOS].insert_one(photo)
+    try:
+        await enqueue("process_photo", str(photo["_id"]))
+    except Exception as exc:  # the job never started: undo, so nothing stays "processing"
+        await db[PHOTOS].delete_one({"_id": photo["_id"]})
+        await db[PHOTO_UPLOADS].update_one({"_id": upload_id}, {"$set": {"status": "pending"}})
+        raise AppError("provider_unavailable", 502, "The photo could not be queued.") from exc
+    return photo
+
+
+async def _reject(db: Database, photo: Document, reason: str) -> str:
+    await db[PHOTOS].update_one(
+        {"_id": photo["_id"]},
+        {"$set": {"status": "rejected", "rejected_reason": reason, "updated_at": m.now()}},
+    )
+    return "rejected"
+
+
+async def process_photo(db: Database, photo_id: uuid.UUID, store: Storage | None = None) -> str:
+    """Process the uploaded original; returns the final status. The original is always deleted."""
+    store = store or media()
+    settings = get_photo_settings()
+    photo = await db[PHOTOS].find_one({"_id": photo_id, "status": "processing"})
+    if photo is None:
+        return "skipped"
+    key = upload_key(photo["upload_id"])
+    try:
+        try:
+            original = await store.get(key)
+        except AppError as exc:
+            if exc.code != "not_found":
+                raise
+            return await _reject(db, photo, "upload_missing")
+        try:
+            done = await asyncio.to_thread(
+                processing.process,
+                original,
+                max_bytes=settings.max_bytes,
+                max_pixels=settings.max_pixels,
+            )
+        except processing.RejectedError as exc:
+            return await _reject(db, photo, exc.reason)
+        for name, data in done.variants.items():
+            await store.put(variant_key(photo_id, name), data, "image/webp")
+    finally:
+        # Originals are never kept. A storage error here is retried by nobody, so ignore it.
+        try:
+            await store.delete(key)
+        except AppError:
+            pass
+
+    visible = await db[PHOTOS].count_documents(
+        {"author_id": photo["author_id"], "status": "visible"}
+    )
+    status = "visible" if visible >= settings.visible_after else "pending_review"
+    await db[PHOTOS].update_one(
+        {"_id": photo_id}, {"$set": {"status": status, "updated_at": m.now()}}
+    )
+    return status
+
+
+# --- reading ---------------------------------------------------------------------------------
+
+
+def _urls(photo_id: uuid.UUID) -> Urls:
+    base = get_photo_settings().public_url.rstrip("/")
+    return Urls(
+        thumb_400=f"{base}/{variant_key(photo_id, 'thumb_400')}",
+        medium_1024=f"{base}/{variant_key(photo_id, 'medium_1024')}",
+        large_2048=f"{base}/{variant_key(photo_id, 'large_2048')}",
+    )
+
+
+def to_photo(doc: Document, author_name: str) -> Photo:
+    point = doc["location"]
+    return Photo(
+        id=doc["_id"],
+        status=doc["status"],
+        urls=_urls(doc["_id"]) if doc["status"] in ("visible", "pending_review") else None,
+        caption=doc["caption"],
+        alt_text=doc["alt_text"],
+        author=Author(id=doc["author_id"], display_name=author_name),
+        location=Location(lon=point["coordinates"][0], lat=point["coordinates"][1])
+        if point
+        else None,
+        taken_at=doc["taken_at"],
+        created_at=doc["created_at"],
+    )
+
+
+def _millis(value: datetime) -> int:
+    return int(value.timestamp() * 1000)
+
+
+async def list_photos(
+    db: Database,
+    target_type: str,
+    target_id: uuid.UUID,
+    page: PageParams,
+    viewer_id: uuid.UUID | None,
+) -> PhotoPage:
+    visible: list[dict[str, Any]] = [{"status": "visible"}]
+    if viewer_id is not None:
+        visible.append({"author_id": viewer_id})
+    query: dict[str, Any] = {
+        "target_type": target_type,
+        "target_id": target_id,
+        "$or": visible,
+    }
+    if page.cursor is not None:
+        after = _after(page.cursor)
+        query = {"$and": [query, after]}
+    docs = [
+        d
+        async for d in db[PHOTOS]
+        .find(query)
+        .sort([("created_at", -1), ("_id", -1)])
+        .limit(page.limit + 1)
+    ]
+    more = len(docs) > page.limit
+    docs = docs[: page.limit]
+    authors = {
+        u["_id"]: u["display_name"]
+        async for u in db[m.USERS].find({"_id": {"$in": list({d["author_id"] for d in docs})}})
+    }
+    items = [to_photo(d, authors.get(d["author_id"], "")) for d in docs]
+    next_cursor = encode_cursor(_millis(docs[-1]["created_at"]), docs[-1]["_id"]) if more else None
+    return PhotoPage(items=items, next_cursor=next_cursor)
+
+
+def _after(cursor: Cursor) -> dict[str, Any]:
+    invalid = AppError(
+        "validation_error", 422, "The request is not valid.",
+        {"fields": [{"field": "cursor", "issue": "invalid"}]},
+    )  # fmt: skip
+    try:
+        when = datetime.fromtimestamp(int(cursor.k) / 1000, tz=m.now().tzinfo)
+        last = uuid.UUID(cursor.id)
+    except (TypeError, ValueError, OverflowError, OSError) as exc:
+        raise invalid from exc
+    return {"$or": [{"created_at": {"$lt": when}}, {"created_at": when, "_id": {"$lt": last}}]}
+
+
+async def delete_photo_objects(photo: Document, store: Storage | None = None) -> None:
+    store = store or media()
+    for key in [*photo_keys(photo["_id"]), upload_key(photo["upload_id"])]:
+        await store.delete(key)
+
+
+async def delete_photo(db: Database, user_id: uuid.UUID, photo_id: uuid.UUID) -> None:
+    photo = await db[PHOTOS].find_one({"_id": photo_id})
+    if photo is None:
+        raise AppError("not_found", 404, "Photo not found.")
+    if photo["author_id"] != user_id and not await is_moderator(db, user_id):
+        raise AppError("forbidden", 403, "You cannot delete this photo.")
+    await delete_photo_objects(photo)
+    await db[PHOTOS].delete_one({"_id": photo_id})
