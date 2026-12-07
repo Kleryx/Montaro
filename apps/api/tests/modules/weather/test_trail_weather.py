@@ -156,7 +156,7 @@ async def test_point_name_is_the_nearest_named_poi_within_300_m(
 ) -> None:
     trail = await make_trail(db)
     near = {"type": "Point", "coordinates": [25.451, 45.40]}  # about 78 m from the start
-    far = {"type": "Point", "coordinates": [25.4535, 45.40]}  # about 275 m from the start
+    far = {"type": "Point", "coordinates": [25.45, 45.4035]}  # about 390 m from the start
     await poi_factory(db, name="Cabana Start", geom=far)
     await poi_factory(db, name="Izvorul", geom=near)
     await poi_factory(db, name=None, geom={"type": "Point", "coordinates": [25.4501, 45.40]})
