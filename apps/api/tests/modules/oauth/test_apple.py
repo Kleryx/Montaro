@@ -86,7 +86,7 @@ async def finish(
 ) -> Response:
     """A full web flow: start, then Apple's form_post with a token carrying `claims`."""
     state, nonce = await start(client)
-    body: dict[str, Any] = {"id_token": apple_token(nonce=nonce, **claims)}
+    body: dict[str, Any] = {"id_token": apple_token(**{"nonce": nonce, **claims})}
     if refresh:
         body["refresh_token"] = refresh
     apple.token.respond(json=body)
