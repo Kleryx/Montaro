@@ -1,0 +1,7 @@
+Your trusted contact declined
+
+{{ contact_name }} ({{ contact_email }}) declined to be your trusted contact for the trip on “{{ target_name }}”.
+
+The plan is not active and nobody will be told if you are late. You can choose another contact in a new plan.
+
+Open in Montaro: {{ app_url }}

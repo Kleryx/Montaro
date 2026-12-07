@@ -1,0 +1,17 @@
+Bună, {{ contact_name }},
+
+{{ user_name }} pleacă într-o tură și a ales să te anunțe dacă nu confirmă întoarcerea la timp.
+
+Cine: {{ user_name }}
+Traseul: {{ target_name }}{% if target_url %} ({{ target_url }}){% endif %}
+
+Plecare: {{ start }}
+Întoarcere estimată: {{ return_at }}
+{% if notes %}Note: {{ notes }}
+{% endif %}
+Planul devine activ doar dacă accepți.
+
+Accept: {{ confirm_url }}
+Refuz: {{ decline_url }}
+
+Dacă {{ user_name }} nu confirmă întoarcerea până la {{ return_at }} + 60 de minute, te anunțăm. Montaro nu anunță serviciile de urgență.

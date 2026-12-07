@@ -1,0 +1,15 @@
+<h1>{{ user_name }} nu a confirmat întoarcerea</h1>
+<p>Bună, {{ contact_name }},</p>
+<p>{{ user_name }} te-a ales contact de încredere și nu a confirmat întoarcerea din tură la 60 de minute după ora estimată.</p>
+<ul>
+<li>Traseul: {% if target_url %}<a href="{{ target_url }}">{{ target_name }}</a>{% else %}{{ target_name }}{% endif %}</li>
+<li>Plecare: {{ start }}</li>
+<li>Întoarcere estimată: {{ return_at }}</li>
+{% if notes %}<li>Note: {{ notes }}</li>{% endif %}
+{% if live_url %}<li>Partajare în timp real: <a href="{{ live_url }}">{{ live_url }}</a></li>{% endif %}
+</ul>
+<p>Numere utile:</p>
+<ul>
+{% for c in emergency %}<li>{{ c.label }}: <a href="{{ c.tel }}">{{ c.phone }}</a></li>
+{% endfor %}</ul>
+<p>Montaro nu anunță automat serviciile de urgență. Dacă ești îngrijorat, sună la 112.</p>

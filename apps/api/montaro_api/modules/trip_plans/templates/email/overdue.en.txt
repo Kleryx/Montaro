@@ -1,0 +1,15 @@
+Hi {{ contact_name }},
+
+{{ user_name }} chose you as a trusted contact and has not confirmed their return from the trip 60 minutes after the expected time.
+
+Trail: {{ target_name }}{% if target_url %} ({{ target_url }}){% endif %}
+
+Start: {{ start }}
+Expected return: {{ return_at }}
+{% if notes %}Notes: {{ notes }}
+{% endif %}{% if live_url %}Live sharing: {{ live_url }}
+{% endif %}
+Useful numbers:
+{% for c in emergency %}- {{ c.label }}: {{ c.phone }}
+{% endfor %}
+Montaro does not automatically notify the emergency services. If you are worried, call 112.
