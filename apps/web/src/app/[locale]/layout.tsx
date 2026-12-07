@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 
 import { AppHeader } from '@/components/AppHeader';
 import { BottomNav } from '@/components/BottomNav';
+import { Footer } from '@/components/Footer';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Providers } from '@/components/Providers';
 import { routing } from '@/i18n/routing';
@@ -44,9 +45,10 @@ export default async function LocaleLayout({
           <Providers>
             <AppHeader theme={theme} />
             <OfflineBanner />
-            <main id="continut" tabIndex={-1} className="mx-auto max-w-5xl px-4 pt-6 pb-24 md:pb-8">
+            <main id="continut" tabIndex={-1} className="mx-auto max-w-5xl px-4 pt-6 pb-8">
               {children}
             </main>
+            <Footer />
             <BottomNav />
           </Providers>
         </NextIntlClientProvider>
