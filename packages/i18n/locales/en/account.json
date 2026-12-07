@@ -1,0 +1,112 @@
+{
+  "nav": {
+    "label": "Account settings",
+    "profile": "Profile",
+    "security": "Security",
+    "privacy": "Privacy",
+    "data": "My data",
+    "connections": "Connections",
+    "notifications": "Notifications",
+    "billing": "Subscription",
+    "organization": "Organisation",
+    "twoFactor": "Two-step verification"
+  },
+  "access": {
+    "loading": "Loading your account…",
+    "error": "We couldn't load your account.",
+    "redirecting": "Taking you to log in…"
+  },
+  "states": {
+    "comingSoon": "This page will be available soon.",
+    "saving": "Saving…",
+    "unknown": "unknown"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalid_credentials": "The password is not correct.",
+    "weak_password": "The new password is too weak or too common. Choose another one.",
+    "email_taken": "This e-mail address is already used by another account.",
+    "email_mismatch": "The current address doesn't match your account's.",
+    "rate_limited": "Too many attempts. Please try again later.",
+    "network_error": "You're offline or the server isn't responding. Please try again.",
+    "csrf_failed": "The page session has expired. Reload the page and try again.",
+    "not_found": "We couldn't find what you were looking for. Reload the page."
+  },
+  "validation": {
+    "name_length": "The name must be between 2 and 50 characters.",
+    "password_required": "Enter your current password.",
+    "password_length": "The password must be between 10 and 128 characters.",
+    "email_required": "Enter the e-mail address.",
+    "email_invalid": "The e-mail address doesn't look right.",
+    "email_same": "The new address is the same as the current one."
+  },
+  "profile": {
+    "title": "Profile",
+    "displayName": "Display name",
+    "language": "Language",
+    "languageHint": "The language of your e-mails and notifications.",
+    "languages": {
+      "ro": "Română",
+      "en": "English"
+    },
+    "save": "Save profile",
+    "saved": "Your profile has been saved."
+  },
+  "security": {
+    "title": "Security",
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "hint": "Between 10 and 128 characters. Avoid common passwords.",
+      "submit": "Change password",
+      "done": "Your password has been changed. The sessions on your other devices have been ended."
+    },
+    "email": {
+      "title": "Change e-mail address",
+      "current": "Current address: {email}",
+      "new": "New address",
+      "password": "Account password",
+      "confirmCurrent": "Type your current address to confirm",
+      "confirmHint": "Your account has no password, so we ask for your current address to confirm.",
+      "submit": "Send confirmation link",
+      "done": "We've sent a link to {email}. The address changes once you open the link, which is valid for 24 hours."
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "intro": "The devices you're logged in on right now.",
+      "loading": "Loading sessions…",
+      "loadError": "We couldn't load your sessions.",
+      "empty": "There are no other sessions.",
+      "unknownDevice": "Unknown device",
+      "current": "This device",
+      "created": "Logged in: {date}",
+      "lastSeen": "Last active: {date}",
+      "revoke": "Log out of this device",
+      "revokeLabel": "Log out of {device}",
+      "revokeError": "We couldn't end the session."
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "enabled": "On",
+      "disabled": "Off",
+      "manage": "Manage two-step verification"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "Choose which notifications you get and on which channels.",
+    "loading": "Loading preferences…",
+    "loadError": "We couldn't load your notification preferences.",
+    "topics": "What you get",
+    "channelsTitle": "Which channels",
+    "alerts_saved_trails": "Alerts on saved trails",
+    "trip_plan": "Trip plans",
+    "community_replies": "Community replies",
+    "product_news": "Montaro news",
+    "push": "Phone notifications",
+    "email": "E-mail",
+    "save": "Save preferences",
+    "saved": "Your preferences have been saved."
+  }
+}

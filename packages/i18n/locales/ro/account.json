@@ -1,0 +1,112 @@
+{
+  "nav": {
+    "label": "Setările contului",
+    "profile": "Profil",
+    "security": "Securitate",
+    "privacy": "Confidențialitate",
+    "data": "Datele mele",
+    "connections": "Conexiuni",
+    "notifications": "Notificări",
+    "billing": "Abonament",
+    "organization": "Organizație",
+    "twoFactor": "Autentificare în doi pași"
+  },
+  "access": {
+    "loading": "Se încarcă contul…",
+    "error": "Nu am putut încărca contul.",
+    "redirecting": "Te ducem la autentificare…"
+  },
+  "states": {
+    "comingSoon": "Pagina va fi disponibilă în curând.",
+    "saving": "Se salvează…",
+    "unknown": "necunoscut"
+  },
+  "errors": {
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "invalid_credentials": "Parola nu e corectă.",
+    "weak_password": "Parola nouă e prea slabă sau prea des folosită. Alege alta.",
+    "email_taken": "Adresa de e-mail e deja folosită de alt cont.",
+    "email_mismatch": "Adresa curentă nu se potrivește cu cea a contului.",
+    "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
+    "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
+    "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou.",
+    "not_found": "Nu am găsit ce căutai. Reîncarcă pagina."
+  },
+  "validation": {
+    "name_length": "Numele trebuie să aibă între 2 și 50 de caractere.",
+    "password_required": "Scrie parola curentă.",
+    "password_length": "Parola trebuie să aibă între 10 și 128 de caractere.",
+    "email_required": "Scrie adresa de e-mail.",
+    "email_invalid": "Adresa de e-mail nu pare corectă.",
+    "email_same": "Noua adresă e aceeași cu cea curentă."
+  },
+  "profile": {
+    "title": "Profil",
+    "displayName": "Nume afișat",
+    "language": "Limbă",
+    "languageHint": "Limba în care primești e-mailurile și notificările.",
+    "languages": {
+      "ro": "Română",
+      "en": "English"
+    },
+    "save": "Salvează profilul",
+    "saved": "Profilul a fost salvat."
+  },
+  "security": {
+    "title": "Securitate",
+    "password": {
+      "title": "Schimbă parola",
+      "current": "Parola curentă",
+      "new": "Parola nouă",
+      "hint": "Între 10 și 128 de caractere. Evită parolele des folosite.",
+      "submit": "Schimbă parola",
+      "done": "Parola a fost schimbată. Sesiunile de pe celelalte dispozitive au fost închise."
+    },
+    "email": {
+      "title": "Schimbă adresa de e-mail",
+      "current": "Adresa curentă: {email}",
+      "new": "Adresa nouă",
+      "password": "Parola contului",
+      "confirmCurrent": "Scrie adresa curentă, pentru confirmare",
+      "confirmHint": "Contul tău nu are parolă, așa că îți cerem adresa curentă ca să confirmăm.",
+      "submit": "Trimite linkul de confirmare",
+      "done": "Ți-am trimis un link la {email}. Adresa se schimbă după ce deschizi linkul, care e valabil 24 de ore."
+    },
+    "sessions": {
+      "title": "Sesiuni active",
+      "intro": "Dispozitivele pe care ești autentificat acum.",
+      "loading": "Se încarcă sesiunile…",
+      "loadError": "Nu am putut încărca sesiunile.",
+      "empty": "Nu există alte sesiuni.",
+      "unknownDevice": "Dispozitiv necunoscut",
+      "current": "Acest dispozitiv",
+      "created": "Autentificat: {date}",
+      "lastSeen": "Ultima activitate: {date}",
+      "revoke": "Ieși de pe acest dispozitiv",
+      "revokeLabel": "Ieși de pe {device}",
+      "revokeError": "Nu am putut închide sesiunea."
+    },
+    "twoFactor": {
+      "title": "Autentificare în doi pași",
+      "enabled": "Activată",
+      "disabled": "Dezactivată",
+      "manage": "Gestionează autentificarea în doi pași"
+    }
+  },
+  "notifications": {
+    "title": "Notificări",
+    "intro": "Alege ce notificări primești și pe ce canale.",
+    "loading": "Se încarcă preferințele…",
+    "loadError": "Nu am putut încărca preferințele de notificare.",
+    "topics": "Ce primești",
+    "channelsTitle": "Pe ce canale",
+    "alerts_saved_trails": "Alerte pe traseele salvate",
+    "trip_plan": "Planurile de tură",
+    "community_replies": "Răspunsuri din comunitate",
+    "product_news": "Noutăți despre Montaro",
+    "push": "Notificări pe telefon",
+    "email": "E-mail",
+    "save": "Salvează preferințele",
+    "saved": "Preferințele au fost salvate."
+  }
+}
