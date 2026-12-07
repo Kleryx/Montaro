@@ -1,0 +1,59 @@
+{
+  "title": "Conexiuni",
+  "intro": "Conectează-ți contul de Strava, Garmin sau alte servicii ca să îți aducem activitățile în Montaro.",
+  "privacy": "Importăm doar activitățile tale: traseul GPS, timpii și tipul. Nu importăm date de puls sau alte date de sănătate. Activitățile importate sunt private.",
+  "loading": "Se încarcă serviciile…",
+  "loadError": "Nu am putut încărca serviciile.",
+  "empty": "Nu există servicii disponibile.",
+  "close": "Închide",
+  "unknown": "necunoscut",
+  "poweredByStrava": "Powered by Strava",
+  "lastSync": "Ultima sincronizare: {date}",
+  "unavailableHint": "Conectarea la acest serviciu nu e disponibilă momentan.",
+  "disconnected": "Contul {name} a fost deconectat. Activitățile importate rămân în Montaro.",
+  "syncStarted": "Sincronizarea cu {name} a pornit. Activitățile noi apar în câteva minute.",
+  "status": {
+    "disconnected": "Neconectat",
+    "connected": "Conectat",
+    "error": "Eroare: reconectează contul",
+    "unavailable": "Indisponibil momentan"
+  },
+  "actions": {
+    "connect": "Conectează",
+    "connectLabel": "Conectează contul {name}",
+    "reconnect": "Reconectează",
+    "reconnectLabel": "Reconectează contul {name}",
+    "disconnect": "Deconectează",
+    "disconnectLabel": "Deconectează contul {name}",
+    "sync": "Sincronizează acum",
+    "syncLabel": "Sincronizează acum cu {name}",
+    "syncing": "Se sincronizează…"
+  },
+  "confirm": {
+    "title": "Deconectezi {name}?",
+    "description": "Nu mai importăm activități noi și ștergem accesul Montaro la cont. Activitățile deja importate rămân în Montaro.",
+    "submit": "Deconectează",
+    "submitting": "Se deconectează…",
+    "cancel": "Anulează"
+  },
+  "callback": {
+    "connected": "Contul {name} a fost conectat.",
+    "errorTitle": "Conectarea nu a reușit.",
+    "errors": {
+      "generic": "Ceva nu a mers. Încearcă din nou.",
+      "access_denied": "Nu ai permis accesul la cont, așa că nu l-am conectat.",
+      "invalid_state": "Cererea de conectare a expirat. Încearcă din nou.",
+      "provider_not_configured": "Conectarea la acest serviciu nu e disponibilă momentan.",
+      "provider_error": "Serviciul nu a răspuns corect. Încearcă din nou mai târziu."
+    }
+  },
+  "errors": {
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "unauthorized": "Sesiunea a expirat. Autentifică-te din nou.",
+    "provider_not_configured": "Conectarea la acest serviciu nu e disponibilă momentan.",
+    "rate_limited": "Poți sincroniza o dată la 10 minute. Încearcă din nou mai târziu.",
+    "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
+    "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou.",
+    "not_found": "Nu am găsit ce căutai. Reîncarcă pagina."
+  }
+}
