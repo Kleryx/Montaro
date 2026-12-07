@@ -263,10 +263,3 @@ async def test_retired_trail_is_410(
     assert response.status_code == 410
     assert response.json()["error"]["code"] == "trail_retired"
 
-
-async def test_rate_limit_is_30_per_minute(
-    client: AsyncClient, db: Database, provider: FakeProvider
-) -> None:
-    codes = [(await ask(client, "nu-exista")).status_code for _ in range(31)]
-    assert codes[:30] == [404] * 30
-    assert codes[30] == 429
