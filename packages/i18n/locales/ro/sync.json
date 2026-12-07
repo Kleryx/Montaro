@@ -1,0 +1,20 @@
+{
+  "banner": "{count, plural, one {# element se trimite} few {# elemente se trimit} other {# de elemente se trimit}} când ai internet",
+  "pausedForAuth": "Trimiterea e oprită până intri din nou în cont.",
+  "errors": {
+    "title": "{count, plural, one {# element nu a putut fi trimis} few {# elemente nu au putut fi trimise} other {# de elemente nu au putut fi trimise}}",
+    "unknown": "Motiv necunoscut.",
+    "retry": "Reîncearcă",
+    "retryHint": "Trimite din nou: {what}",
+    "discard": "Renunță",
+    "discardHint": "Șterge de pe telefon, fără să trimiți: {what}"
+  },
+  "kinds": {
+    "activity": "Activitate",
+    "saved_trail": "Traseu salvat",
+    "trip_plan": "Plan de tură",
+    "check_in": "Confirmare de întoarcere",
+    "report": "Raport",
+    "other": "Modificare"
+  }
+}
