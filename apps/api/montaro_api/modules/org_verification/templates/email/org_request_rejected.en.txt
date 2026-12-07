@@ -1,0 +1,7 @@
+Hello {{ display_name }},
+
+Your verification request for "{{ org_name }}" was rejected by the Montaro team.
+
+Reason: {{ note }}
+
+You can send a new request from your account: {{ web_url }}/en/account/organization
