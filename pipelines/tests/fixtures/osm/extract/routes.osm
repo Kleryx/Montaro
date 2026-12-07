@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="mână">
+  <node id="1" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.000" lon="25.000"/>
+  <node id="2" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.001" lon="25.001"/>
+  <node id="3" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.002" lon="25.002"/>
+  <node id="4" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.003" lon="25.003"/>
+  <node id="5" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.004" lon="25.004"/>
+  <node id="6" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.010" lon="25.010"/>
+  <node id="7" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.011" lon="25.011"/>
+  <way id="100" version="2" timestamp="2026-01-02T00:00:00Z">
+    <nd ref="1"/><nd ref="2"/><nd ref="3"/>
+    <tag k="highway" v="path"/><tag k="sac_scale" v="mountain_hiking"/>
+    <tag k="name" v="Poteca Omu"/><tag k="surface" v="rock"/>
+    <tag k="source" v="survey"/><tag k="note" v="nu se păstrează"/>
+  </way>
+  <way id="101" version="1" timestamp="2026-01-02T00:00:00Z">
+    <nd ref="3"/><nd ref="4"/><nd ref="5"/>
+    <tag k="highway" v="track"/><tag k="mtb:scale" v="1"/>
+  </way>
+  <way id="102" version="1" timestamp="2026-01-02T00:00:00Z">
+    <nd ref="6"/><nd ref="7"/>
+    <tag k="highway" v="residential"/>
+  </way>
+  <relation id="10" version="3" timestamp="2026-01-03T00:00:00Z">
+    <member type="way" ref="100" role=""/>
+    <member type="way" ref="101" role="alternative"/>
+    <member type="way" ref="999" role=""/>
+    <member type="node" ref="1" role="guidepost"/>
+    <tag k="type" v="route"/><tag k="route" v="hiking"/>
+    <tag k="osmc:symbol" v="red:white:red_stripe"/><tag k="name" v="Valea Mălăiești"/>
+  </relation>
+  <relation id="11" version="1" timestamp="2026-01-03T00:00:00Z">
+    <member type="way" ref="102" role=""/>
+    <tag k="type" v="route"/><tag k="route" v="bus"/>
+  </relation>
+  <relation id="12" version="1" timestamp="2026-01-03T00:00:00Z">
+    <member type="way" ref="101" role=""/>
+    <tag k="type" v="route"/><tag k="route" v="mtb"/>
+  </relation>
+  <relation id="20" version="1" timestamp="2026-01-04T00:00:00Z">
+    <member type="relation" ref="10" role=""/>
+    <member type="relation" ref="11" role=""/>
+    <member type="relation" ref="21" role=""/>
+    <tag k="type" v="superroute"/><tag k="route" v="hiking"/><tag k="name" v="Drumul Crestelor"/>
+  </relation>
+  <relation id="21" version="1" timestamp="2026-01-04T00:00:00Z">
+    <member type="way" ref="102" role=""/>
+    <tag k="route" v="foot"/>
+  </relation>
+  <relation id="30" version="1" timestamp="2026-01-04T00:00:00Z">
+    <member type="way" ref="102" role=""/>
+    <tag k="type" v="boundary"/><tag k="route" v="hiking"/>
+  </relation>
+</osm>
