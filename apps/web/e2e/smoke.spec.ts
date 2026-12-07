@@ -57,7 +57,6 @@ test('paginile placeholder și pagina inexistentă', async ({ page }) => {
   for (const path of [
     '/activities',
     '/saved',
-    '/safety',
     '/trails/omu',
   ]) {
     await page.goto(path);

@@ -1,0 +1,38 @@
+{
+  "title": "Urgență",
+  "call": { "title": "Sună" },
+  "contacts": {
+    "112": { "action": "Sună la 112" },
+    "salvamont": { "action": "Sună la Salvamont" }
+  },
+  "guide": {
+    "title": "Ce spui dispecerului",
+    "text": "Spune dispecerului: unde ești (coordonatele), ce s-a întâmplat, câte persoane sunteți și cum vă simțiți."
+  },
+  "position": {
+    "title": "Poziția ta",
+    "show": "Arată poziția mea",
+    "locating": "Se caută poziția…",
+    "denied": "Nu avem acces la locație. Poți suna oricum; dispecerul te va întreba unde ești.",
+    "unavailable": "Nu am putut afla poziția acum. Poți suna oricum; dispecerul te va întreba unde ești.",
+    "decimal": "Grade zecimale",
+    "dms": "Grade, minute, secunde",
+    "utm": "UTM",
+    "accuracy": "Precizie",
+    "meters": "±{value} m",
+    "time": "Ora"
+  },
+  "share": {
+    "copy": "Copiază",
+    "send": "Trimite",
+    "copied": "Poziția a fost copiată.",
+    "copyFailed": "Nu am putut copia. Scrie coordonatele manual.",
+    "text": "Sunt la {lat}, {lon} (±{accuracy} m), ora {time}. {link}"
+  },
+  "links": {
+    "nav": "Siguranță",
+    "alerts": "Alerte oficiale",
+    "tripPlans": "Planuri de ieșire"
+  },
+  "offlineNote": "Pentru folosire fără semnal, instalează aplicația mobilă sau tipărește cartonașul traseului."
+}

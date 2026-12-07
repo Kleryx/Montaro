@@ -1,9 +1,9 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { ComingSoon } from '@/components/ComingSoon';
+import { EmergencyPage } from '@/features/emergency/EmergencyPage';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ComingSoon titleKey="pages.safety" />;
+  return <EmergencyPage />;
 }

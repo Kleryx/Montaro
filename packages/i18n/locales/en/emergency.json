@@ -1,0 +1,38 @@
+{
+  "title": "Emergency",
+  "call": { "title": "Call" },
+  "contacts": {
+    "112": { "action": "Call 112" },
+    "salvamont": { "action": "Call Salvamont" }
+  },
+  "guide": {
+    "title": "What to tell the dispatcher",
+    "text": "Tell the dispatcher: where you are (the coordinates), what happened, how many people you are and how you feel."
+  },
+  "position": {
+    "title": "Your position",
+    "show": "Show my position",
+    "locating": "Finding your position…",
+    "denied": "We do not have access to your location. You can still call; the dispatcher will ask where you are.",
+    "unavailable": "We could not find your position now. You can still call; the dispatcher will ask where you are.",
+    "decimal": "Decimal degrees",
+    "dms": "Degrees, minutes, seconds",
+    "utm": "UTM",
+    "accuracy": "Accuracy",
+    "meters": "±{value} m",
+    "time": "Time"
+  },
+  "share": {
+    "copy": "Copy",
+    "send": "Send",
+    "copied": "Position copied.",
+    "copyFailed": "We could not copy. Write the coordinates down manually.",
+    "text": "I am at {lat}, {lon} (±{accuracy} m), time {time}. {link}"
+  },
+  "links": {
+    "nav": "Safety",
+    "alerts": "Official alerts",
+    "tripPlans": "Trip plans"
+  },
+  "offlineNote": "To use it without signal, install the mobile app or print the trail card."
+}
