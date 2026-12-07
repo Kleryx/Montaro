@@ -1,0 +1,5 @@
+Deleting account {{ user_id }} has failed {{ failures }} times.
+
+Last error: {{ error }}
+
+The account and its data are kept; the daily job will try again.

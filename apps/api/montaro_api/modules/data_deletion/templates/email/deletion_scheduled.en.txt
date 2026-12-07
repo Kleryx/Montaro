@@ -1,0 +1,5 @@
+Hello,
+
+You asked us to delete your Montaro account. The account and all its data will be permanently deleted on {{ deletion_at }}. All open sessions have been signed out.
+
+If you change your mind, sign in at {{ web_url }}/login before that date and press "Cancel deletion".

@@ -1,0 +1,5 @@
+Bună,
+
+Ai cerut ștergerea contului tău Montaro. Contul și toate datele lui vor fi șterse definitiv pe {{ deletion_at }}. Toate sesiunile deschise au fost închise.
+
+Dacă te-ai răzgândit, autentifică-te pe {{ web_url }}/login înainte de această dată și apasă „Anulează ștergerea”.
