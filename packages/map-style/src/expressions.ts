@@ -1,0 +1,107 @@
+import { markingLabelExpression } from '@montaro/geo';
+import type { ExpressionSpecification } from '@maplibre/maplibre-gl-style-spec';
+
+import { light } from './theme';
+import type { MapLocale } from './types';
+
+type Expression = ExpressionSpecification;
+
+/** Lățimea liniei traseului: 2 px la zoom 10, 3,5 la 13, 6 la 16. */
+export const TRAIL_WIDTH_STOPS: readonly (readonly [number, number])[] = [
+  [10, 2],
+  [13, 3.5],
+  [16, 6],
+];
+
+export function trailWidth(extra = 0): Expression {
+  return [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    ...TRAIL_WIDTH_STOPS.flatMap(([zoom, width]) => [zoom, width + extra]),
+  ] as Expression;
+}
+
+/** `(offset_index − (offset_count − 1)/2) × (lățime + 1)`, cu lățimea de la zoomul curent. */
+export function trailOffset(): Expression {
+  return [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    ...TRAIL_WIDTH_STOPS.flatMap(([zoom, width]) => [
+      zoom,
+      [
+        '*',
+        [
+          '-',
+          ['coalesce', ['get', 'offset_index'], 0],
+          ['/', ['-', ['coalesce', ['get', 'offset_count'], 1], 1], 2],
+        ],
+        width + 1,
+      ],
+    ]),
+  ] as Expression;
+}
+
+export function trailColor(): Expression {
+  return [
+    'match',
+    ['get', 'marking_color'],
+    'red',
+    light.trail.red,
+    'blue',
+    light.trail.blue,
+    'yellow',
+    light.trail.yellow,
+    light.trail.other,
+  ];
+}
+
+/** Culoare cunoscută (roșu, albastru, galben): linie plină; altfel linie întreruptă. */
+export const KNOWN_COLOR: Expression = [
+  'in',
+  ['get', 'marking_color'],
+  ['literal', ['red', 'blue', 'yellow']],
+];
+export const IS_ALTERNATIVE: Expression = ['==', ['get', 'role'], 'alternative'];
+
+/** `marking-<formă>-<culoare>`, sau `marking-unknown` când forma ori culoarea nu se știu. */
+export function markingIcon(): Expression {
+  return [
+    'case',
+    [
+      'any',
+      ['!', ['has', 'marking_shape']],
+      ['==', ['get', 'marking_shape'], 'unknown'],
+      ['!', ['has', 'marking_color']],
+      ['==', ['get', 'marking_color'], 'unknown'],
+    ],
+    'marking-unknown',
+    ['concat', 'marking-', ['get', 'marking_shape'], '-', ['get', 'marking_color']],
+  ];
+}
+
+/** Numele traseului, apoi marcajul pe rândul următor (expresia din #34). */
+export function trailLabel(locale: MapLocale): Expression {
+  const marking = markingLabelExpression(locale) as Expression;
+  return ['case', ['has', 'name'], ['concat', ['get', 'name'], '\n', marking], marking];
+}
+
+export function localizedName(locale: MapLocale): Expression {
+  return locale === 'ro'
+    ? ['coalesce', ['get', 'name:ro'], ['get', 'name']]
+    : ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name']];
+}
+
+const PEAK_PREFIX: Record<MapLocale, string> = { ro: 'Vârful ', en: 'Peak ' };
+
+/** Vârfuri: „Vârful X · 2505 m”; restul punctelor doar cu numele. */
+export function poiLabel(locale: MapLocale): Expression {
+  const name = localizedName(locale);
+  return [
+    'case',
+    ['all', ['==', ['get', 'category'], 'peak'], ['has', 'ele']],
+    ['concat', PEAK_PREFIX[locale], name, ' · ', ['to-string', ['get', 'ele']], ' m'],
+    name,
+  ];
+}

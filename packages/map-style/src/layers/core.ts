@@ -1,0 +1,309 @@
+import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
+
+import {
+  IS_ALTERNATIVE,
+  KNOWN_COLOR,
+  localizedName,
+  markingIcon,
+  poiLabel,
+  trailColor,
+  trailLabel,
+  trailOffset,
+  trailWidth,
+} from '../expressions';
+import { GROUP_METADATA_KEY } from '../groups';
+import { light } from '../theme';
+import type { LayerContext } from '../types';
+
+const FONT = ['Noto Sans Regular'];
+const FONT_BOLD = ['Noto Sans Bold'];
+
+// Stratul din fiecare sursă (OpenMapTiles pentru `basemap`, pipeline-urile Montaro pentru restul).
+const BASEMAP = 'basemap';
+
+type Layer = LayerSpecification;
+
+function tag<T extends Layer>(group: string, layer: T): T {
+  return {
+    ...layer,
+    metadata: { ...(layer.metadata as object | undefined), [GROUP_METADATA_KEY]: group },
+  };
+}
+
+/** Fundal, acoperirea terenului și ape: sub umbrirea reliefului. */
+export function groundLayers(): Layer[] {
+  return [
+    tag('basemap', {
+      id: 'background',
+      type: 'background',
+      paint: { 'background-color': light.background },
+    }),
+    tag('basemap', {
+      id: 'landcover',
+      type: 'fill',
+      source: BASEMAP,
+      'source-layer': 'landcover',
+      paint: {
+        'fill-color': ['match', ['get', 'class'], ['wood', 'forest'], light.forest, light.land],
+      },
+    }),
+    tag('basemap', {
+      id: 'water',
+      type: 'fill',
+      source: BASEMAP,
+      'source-layer': 'water',
+      paint: { 'fill-color': light.water },
+    }),
+  ];
+}
+
+/** Drumuri și clădiri: peste curbele de nivel. */
+export function roadAndBuildingLayers(): Layer[] {
+  return [
+    tag('basemap', {
+      id: 'roads',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 8,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': light.road,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.5, 14, 2, 18, 8],
+      },
+    }),
+    tag('basemap', {
+      id: 'buildings',
+      type: 'fill',
+      source: BASEMAP,
+      'source-layer': 'building',
+      minzoom: 14,
+      paint: { 'fill-color': light.building },
+    }),
+  ];
+}
+
+export function hillshadeLayers(): Layer[] {
+  return [
+    tag('hillshade', {
+      id: 'hillshade',
+      type: 'hillshade',
+      source: 'terrain',
+      paint: {
+        'hillshade-shadow-color': '#4A5A4E',
+        'hillshade-highlight-color': '#FFFFFF',
+        'hillshade-exaggeration': 0.35,
+      },
+    }),
+  ];
+}
+
+export function contourLayers(): Layer[] {
+  return [
+    tag('contours', {
+      id: 'contours',
+      type: 'line',
+      source: 'contours',
+      'source-layer': 'contours',
+      minzoom: 11,
+      paint: {
+        'line-color': light.contour,
+        'line-opacity': 0.6,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 16, 1],
+      },
+    }),
+  ];
+}
+
+export function protectedAreaLayers(): Layer[] {
+  return [
+    tag('protected_areas', {
+      id: 'protected-areas-outline',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'park',
+      paint: {
+        'line-color': light.protectedArea,
+        'line-width': 1.5,
+        'line-dasharray': [4, 2],
+      },
+    }),
+  ];
+}
+
+const TRAIL_SOURCE = { source: 'trails', 'source-layer': 'trail_lines' } as const;
+const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const;
+
+export function trailLayers(): Layer[] {
+  return [
+    tag('trails', {
+      id: 'trails-casing',
+      type: 'line',
+      ...TRAIL_SOURCE,
+      layout: LINE_LAYOUT,
+      paint: {
+        'line-color': light.trailCasing,
+        'line-width': trailWidth(2),
+        'line-offset': trailOffset(),
+      },
+    }),
+    tag('trails', {
+      id: 'trails-line-solid',
+      type: 'line',
+      ...TRAIL_SOURCE,
+      filter: ['all', ['!', IS_ALTERNATIVE], KNOWN_COLOR],
+      layout: LINE_LAYOUT,
+      paint: {
+        'line-color': trailColor(),
+        'line-width': trailWidth(),
+        'line-offset': trailOffset(),
+      },
+    }),
+    tag('trails', {
+      id: 'trails-line-other',
+      type: 'line',
+      ...TRAIL_SOURCE,
+      filter: ['all', ['!', IS_ALTERNATIVE], ['!', KNOWN_COLOR]],
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': trailColor(),
+        'line-width': trailWidth(),
+        'line-offset': trailOffset(),
+        'line-dasharray': [2, 2],
+      },
+    }),
+    tag('trails', {
+      id: 'trails-line-alternative',
+      type: 'line',
+      ...TRAIL_SOURCE,
+      filter: IS_ALTERNATIVE,
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': trailColor(),
+        'line-width': trailWidth(),
+        'line-offset': trailOffset(),
+        'line-dasharray': [3, 2],
+      },
+    }),
+    tag('trails', {
+      id: 'trails-marking-symbols',
+      type: 'symbol',
+      ...TRAIL_SOURCE,
+      minzoom: 13,
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 250,
+        'icon-image': markingIcon(),
+        'icon-allow-overlap': true,
+        'icon-rotation-alignment': 'viewport',
+      },
+    }),
+  ];
+}
+
+export function trailLabelLayers({ locale }: LayerContext): Layer[] {
+  return [
+    tag('trail_labels', {
+      id: 'trails-labels',
+      type: 'symbol',
+      ...TRAIL_SOURCE,
+      minzoom: 14,
+      layout: {
+        'symbol-placement': 'line',
+        'text-field': trailLabel(locale),
+        'text-font': FONT,
+        'text-size': 12,
+      },
+      paint: {
+        'text-color': light.text,
+        'text-halo-color': light.textHalo,
+        'text-halo-width': 1.5,
+      },
+    }),
+  ];
+}
+
+export function trailheadLayers(): Layer[] {
+  const source = { source: 'trailheads', 'source-layer': 'trailheads' } as const;
+  return [
+    tag('trailheads', {
+      id: 'trailheads-clusters',
+      type: 'circle',
+      ...source,
+      filter: ['has', 'point_count'],
+      paint: {
+        'circle-color': light.cluster,
+        'circle-radius': ['interpolate', ['linear'], ['get', 'point_count'], 2, 14, 100, 24],
+        'circle-stroke-color': light.textHalo,
+        'circle-stroke-width': 2,
+      },
+    }),
+    tag('trailheads', {
+      id: 'trailheads-cluster-count',
+      type: 'symbol',
+      ...source,
+      filter: ['has', 'point_count'],
+      layout: {
+        'text-field': ['to-string', ['get', 'point_count']],
+        'text-font': FONT_BOLD,
+        'text-size': 12,
+        'text-allow-overlap': true,
+      },
+      paint: { 'text-color': light.clusterText },
+    }),
+    tag('trailheads', {
+      id: 'trailheads-points',
+      type: 'symbol',
+      ...source,
+      filter: ['!', ['has', 'point_count']],
+      layout: { 'icon-image': 'poi-trailhead', 'icon-allow-overlap': true },
+    }),
+  ];
+}
+
+export function poiLayers({ locale }: LayerContext): Layer[] {
+  return [
+    tag('pois', {
+      id: 'pois',
+      type: 'symbol',
+      source: 'pois',
+      'source-layer': 'pois',
+      minzoom: 11,
+      layout: {
+        'icon-image': ['concat', 'poi-', ['get', 'category']],
+        'text-field': poiLabel(locale),
+        'text-font': FONT,
+        'text-size': 12,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.8],
+        'text-optional': true,
+      },
+      paint: {
+        'text-color': light.text,
+        'text-halo-color': light.textHalo,
+        'text-halo-width': 1.5,
+      },
+    }),
+  ];
+}
+
+export function placeLayers({ locale }: LayerContext): Layer[] {
+  return [
+    tag('basemap', {
+      id: 'places',
+      type: 'symbol',
+      source: BASEMAP,
+      'source-layer': 'place',
+      layout: {
+        'text-field': localizedName(locale),
+        'text-font': FONT_BOLD,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 6, 11, 14, 16],
+      },
+      paint: {
+        'text-color': light.text,
+        'text-halo-color': light.textHalo,
+        'text-halo-width': 1.5,
+      },
+    }),
+  ];
+}
