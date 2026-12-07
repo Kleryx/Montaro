@@ -1,0 +1,91 @@
+{
+  "page": {
+    "title": "Autentificare în doi pași",
+    "intro": "Pe lângă parolă, îți cerem un cod de 6 cifre dintr-o aplicație de autentificare (de exemplu Aegis, Google Authenticator sau 2FAS). Nu folosim SMS.",
+    "socialNote": "Al doilea pas se aplică doar autentificării cu e-mail și parolă. Pentru conectarea cu Google sau Apple, al doilea factor îl gestionează contul respectiv.",
+    "back": "Înapoi la securitate",
+    "loading": "Se încarcă starea contului…",
+    "loadError": "Nu am putut încărca starea contului."
+  },
+  "status": {
+    "enabled": "Activată",
+    "disabled": "Dezactivată"
+  },
+  "setup": {
+    "start": "Activează autentificarea în doi pași",
+    "starting": "Se pregătește…",
+    "step1": "1. Scanează codul QR cu aplicația de autentificare",
+    "qrLabel": "Cod QR pentru aplicația de autentificare. Dacă nu poți scana, folosește cheia de mai jos.",
+    "qrTooLong": "Codul QR nu a putut fi generat pentru acest cont. Introdu cheia de mai jos în aplicație.",
+    "keyLabel": "Sau introdu cheia manual",
+    "keyHint": "Nu o da nimănui: oricine are cheia poate genera coduri.",
+    "step2": "2. Scrie codul de 6 cifre arătat de aplicație",
+    "codeLabel": "Cod din aplicație",
+    "codeHint": "6 cifre, se schimbă la 30 de secunde.",
+    "confirm": "Confirmă și activează",
+    "confirming": "Se verifică…",
+    "cancel": "Renunță",
+    "expires": "Cheia e valabilă 10 minute. După aceea, începe din nou."
+  },
+  "recovery": {
+    "title": "Codurile tale de recuperare",
+    "intro": "Fiecare cod poate fi folosit o singură dată, dacă nu mai ai acces la aplicație. Le vezi doar acum: salvează-le într-un loc sigur.",
+    "listLabel": "Coduri de recuperare",
+    "copy": "Copiază",
+    "copied": "Codurile au fost copiate.",
+    "copyError": "Nu am putut copia. Selectează codurile manual sau descarcă fișierul.",
+    "download": "Descarcă .txt",
+    "downloaded": "Fișierul a fost descărcat.",
+    "fileName": "montaro-coduri-recuperare.txt",
+    "fileHeader": "Montaro: coduri de recuperare (fiecare merge o singură dată)",
+    "saved": "Am salvat codurile de recuperare",
+    "savedRequired": "Bifează după ce ai salvat codurile.",
+    "done": "Gata"
+  },
+  "enabled": {
+    "title": "Autentificarea în doi pași e activă",
+    "intro": "La fiecare autentificare cu e-mail și parolă îți cerem un cod din aplicație sau un cod de recuperare."
+  },
+  "disable": {
+    "title": "Dezactivează autentificarea în doi pași",
+    "intro": "Contul va fi protejat doar de parolă. Codurile de recuperare actuale nu vor mai funcționa.",
+    "password": "Parola",
+    "confirmEmail": "Adresa de e-mail a contului",
+    "confirmEmailHint": "Contul nu are parolă: scrie adresa de e-mail ca să confirmi.",
+    "code": "Cod din aplicație sau cod de recuperare",
+    "submit": "Dezactivează",
+    "submitting": "Se dezactivează…",
+    "done": "Autentificarea în doi pași a fost dezactivată."
+  },
+  "validation": {
+    "code_required": "Scrie codul.",
+    "code_format": "Codul din aplicație are 6 cifre.",
+    "password_required": "Scrie parola.",
+    "email_required": "Scrie adresa de e-mail."
+  },
+  "errors": {
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "invalid_code": "Codul nu e corect sau a expirat.",
+    "invalid_credentials": "Parola sau adresa de e-mail nu sunt corecte.",
+    "rate_limited": "Prea multe coduri greșite. Încearcă din nou peste {n, plural, one {# minut} other {# minute}}.",
+    "totp_setup_expired": "Cheia a expirat. Apasă pe „Renunță” și începe din nou.",
+    "totp_already_enabled": "Autentificarea în doi pași e deja activă.",
+    "totp_not_enabled": "Autentificarea în doi pași nu e activă.",
+    "provider_not_configured": "Autentificarea în doi pași nu e disponibilă pe acest server acum.",
+    "unauthorized": "Sesiunea a expirat. Intră din nou în cont.",
+    "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
+    "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou."
+  },
+  "mfa": {
+    "title": "Confirmă că ești tu",
+    "intro": "Scrie codul de 6 cifre din aplicația de autentificare sau un cod de recuperare.",
+    "code": "Cod de verificare",
+    "hint": "Un cod de recuperare merge o singură dată.",
+    "submit": "Continuă",
+    "submitting": "Se verifică…",
+    "back": "Înapoi la autentificare",
+    "errors": {
+      "invalid_mfa_token": "Pasul a expirat. Introdu din nou e-mailul și parola."
+    }
+  }
+}
