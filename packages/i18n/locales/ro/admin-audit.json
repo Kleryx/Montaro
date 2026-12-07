@@ -1,0 +1,41 @@
+{
+  "title": "Jurnal de audit",
+  "loading": "Se încarcă jurnalul…",
+  "loadFailed": "Jurnalul nu a putut fi încărcat.",
+  "retry": "Încearcă din nou",
+  "empty": "Nicio intrare pentru filtrele alese.",
+  "loadMore": "Încarcă mai multe",
+  "actorUnknown": "Autor necunoscut",
+  "showDetails": "Arată detaliile",
+  "hideDetails": "Ascunde detaliile",
+  "filters": {
+    "title": "Filtre",
+    "actor": "ID autor",
+    "action": "Acțiune",
+    "targetType": "Tip țintă",
+    "targetId": "ID țintă",
+    "from": "De la",
+    "to": "Până la",
+    "apply": "Aplică filtrele",
+    "reset": "Resetează"
+  },
+  "export": {
+    "button": "Exportă CSV",
+    "tooLarge": "Sunt prea multe intrări pentru export (maximum 10.000). Restrânge filtrele.",
+    "failed": "Exportul nu a reușit. Încearcă din nou."
+  },
+  "diff": {
+    "none": "Nu există date înainte sau după.",
+    "caption": "Diferențe între valorile dinainte și de după",
+    "field": "Câmp",
+    "change": "Schimbare",
+    "before": "Înainte",
+    "after": "După",
+    "kind": {
+      "added": "Adăugat",
+      "removed": "Eliminat",
+      "changed": "Modificat",
+      "same": "Neschimbat"
+    }
+  }
+}
