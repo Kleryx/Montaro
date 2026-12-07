@@ -55,7 +55,9 @@ async def test_schimba_parola_si_pastreaza_sesiunea_curenta(
     assert (await client.get(ME + "/sessions")).status_code == 200
 
 
-async def test_revoca_celelalte_sesiuni(client: AsyncClient, db: Database) -> None:
+async def test_revoca_celelalte_sesiuni(
+    client: AsyncClient, db: Database, outbox: list[OutgoingEmail]
+) -> None:
     await verified_user(db)
     token = await other_device(client)
     await login(client)  # the web session is the current one
@@ -141,7 +143,7 @@ async def test_cont_fara_parola_primeste_401(client: AsyncClient, db: Database) 
 
 
 async def test_cu_token_bearer_pastreaza_sesiunea_acelui_token(
-    client: AsyncClient, db: Database
+    client: AsyncClient, db: Database, outbox: list[OutgoingEmail]
 ) -> None:
     await verified_user(db)
     await login(client)
