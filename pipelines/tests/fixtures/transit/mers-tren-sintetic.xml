@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fixture SINTETIC, construit manual pentru Montaro (#33).
+  Are aceeași structură ca fișierele „Mers tren” publicate de Informatică Feroviară pe data.gov.ro
+  (descrise în docs/cercetare/mers-trenuri.md), dar NU conține date reale:
+  operatorul, stațiile, codurile și orele sunt inventate. Nu folosi acest fișier ca mers al trenurilor.
+-->
+<XmlIf>
+  <XmlMts>
+    <Mt MtValabilDeLa="20261213" MtValabilPinaLa="20271211" DataExport="20261201">
+      <Trenuri>
+        <!-- Tren zilnic, fără CalendarTren: circulă în toată perioada de valabilitate. -->
+        <Tren CategorieTren="R" Numar="99001" Operator="9999" Proprietar="9999" Rang="4" Servicii="0" Putere="0" KmCum="38000" Lungime="80" Tonaj="120">
+          <Trase>
+            <Trasa Id="1" Tip="1" CodStatieInitiala="99101" CodStatieFinala="99104">
+              <ElementTrasa Secventa="1" CodStaOrigine="99101" DenStaOrigine="Stația Test Vale" CodStaDest="99102" DenStaDestinatie="Stația Test Pod" OraP="23700" OraS="24420" Km="12000" StationareSecunde="0" TipOprire="C" Rci="0" Rco="0" Restrictie="0" Ajustari="0" Lungime="80" Tonaj="120" VitezaLivret="80"/>
+              <ElementTrasa Secventa="2" CodStaOrigine="99102" DenStaOrigine="Stația Test Pod" CodStaDest="99103" DenStaDestinatie="Halta Test Pădure" OraP="24480" OraS="24900" Km="8000" StationareSecunde="60" TipOprire="C" Rci="0" Rco="0" Restrictie="0" Ajustari="0" Lungime="80" Tonaj="120" VitezaLivret="80"/>
+              <ElementTrasa Secventa="3" CodStaOrigine="99103" DenStaOrigine="Halta Test Pădure" CodStaDest="99104" DenStaDestinatie="Stația Test Munte" OraP="24900" OraS="26100" Km="18000" StationareSecunde="0" TipOprire="N" Rci="0" Rco="0" Restrictie="0" Ajustari="0" Lungime="80" Tonaj="120" VitezaLivret="60"/>
+            </Trasa>
+          </Trase>
+        </Tren>
+        <!-- Tren de weekend (Zile=96: sâmbătă și duminică), care trece de miezul nopții. -->
+        <Tren CategorieTren="IR" Numar="99002" Operator="9999" Proprietar="9999" Rang="2" Servicii="0" Putere="0" KmCum="38000" Lungime="200" Tonaj="400">
+          <Trase>
+            <Trasa Id="2" Tip="1" CodStatieInitiala="99104" CodStatieFinala="99101">
+              <ElementTrasa Secventa="1" CodStaOrigine="99104" DenStaOrigine="Stația Test Munte" CodStaDest="99102" DenStaDestinatie="Stația Test Pod" OraP="84600" OraS="86100" Km="26000" StationareSecunde="0" TipOprire="C" Rci="0" Rco="0" Restrictie="0" Ajustari="0" Lungime="200" Tonaj="400" VitezaLivret="100"/>
+              <ElementTrasa Secventa="2" CodStaOrigine="99102" DenStaOrigine="Stația Test Pod" CodStaDest="99101" DenStaDestinatie="Stația Test Vale" OraP="86220" OraS="420" Km="12000" StationareSecunde="120" TipOprire="A" Rci="0" Rco="0" Restrictie="0" Ajustari="0" Lungime="200" Tonaj="400" VitezaLivret="100"/>
+            </Trasa>
+          </Trase>
+          <RestrictiiTren>
+            <CalendarTren Tip="Da" DeLa="20261213" PinaLa="20271211" Zile="96"/>
+            <CalendarTren Tip="Nu" DeLa="20261226" PinaLa="20261227" Zile="96"/>
+          </RestrictiiTren>
+        </Tren>
+      </Trenuri>
+    </Mt>
+  </XmlMts>
+</XmlIf>
