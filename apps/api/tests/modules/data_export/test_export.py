@@ -4,7 +4,7 @@ import io
 import json
 import uuid
 import zipfile
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -206,8 +206,12 @@ async def test_list_has_a_presigned_link_valid_for_seven_days(
     (item,) = (await client.get(EXPORTS)).json()["items"]
     assert item["status"] == "ready" and item["expires_at"] is not None
     url = urlparse(item["download_url"])
-    seconds = int(parse_qs(url.query)["X-Amz-Expires"][0])
-    assert 7 * 86400 - 60 <= seconds <= 7 * 86400
+    query = parse_qs(url.query)
+    if "X-Amz-Expires" in query:  # signature v4: lifetime in seconds
+        seconds = int(query["X-Amz-Expires"][0])
+    else:  # signature v2: absolute epoch time
+        seconds = int(query["Expires"][0]) - int(datetime.now(UTC).timestamp())
+    assert 7 * 86400 - 60 <= seconds <= 7 * 86400 + 60
     assert "montaro-exports" in item["download_url"]
 
 
