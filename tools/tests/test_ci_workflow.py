@@ -61,6 +61,7 @@ def test_job_conditions() -> None:
     assert JOBS["e2e"]["needs"] == ["changes", "js"]
     assert "needs.js.result == 'success'" in JOBS["e2e"]["if"]
     assert "outputs.web" in JOBS["e2e"]["if"]
+    assert "outputs.tooling" not in JOBS["e2e"]["if"]
     assert "outputs.infra" in JOBS["compose"]["if"]
     assert "outputs.web" not in JOBS["compose"]["if"]
 
