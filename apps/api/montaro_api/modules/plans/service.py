@@ -44,7 +44,7 @@ MAX_PLANS = 500
 def _now() -> datetime:
     """Now at millisecond precision, which is what MongoDB stores: the answer then equals what
     a later read gives."""
-    stamp = _now()
+    stamp = m.now()
     return stamp.replace(microsecond=stamp.microsecond // 1000 * 1000)
 
 
@@ -137,7 +137,7 @@ async def create(db: Database, user_id: uuid.UUID, payload: PlanCreate) -> Plan:
     else:
         geometry = payload.geometry.model_dump()
         stats = compute_stats(payload.geometry.coordinates, payload.profile)
-    stamp = m.now()
+    stamp = _now()
     doc: Document = {
         "_id": uuid.uuid4(),
         "user_id": user_id,
