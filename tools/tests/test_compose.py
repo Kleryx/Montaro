@@ -90,6 +90,8 @@ def test_fixed_image_tags(compose: dict[str, Any]) -> None:
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.startswith("FROM "):
                 image = line.split()[1]
+                if image == "scratch":  # etapă finală aplatizată (web.Dockerfile)
+                    continue
                 assert ":" in image and not image.endswith(":latest"), f"{path}: {image}"
 
 
