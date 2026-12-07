@@ -28,6 +28,8 @@ trap cleanup EXIT
 
 fail() {
   echo "test_restore: $*" >&2
+  echo "--- jurnalul agentului PBM sursă ---" >&2
+  docker logs "$agent" 2>&1 | tail -40 >&2 || true
   exit 1
 }
 
@@ -80,8 +82,13 @@ docker run -d --name "$agent" --network "$net" "${pbm_src_env[@]}" "$PBM_IMAGE" 
 wait_for "configurația PBM sursă" docker run --rm --network "$net" "${pbm_src_env[@]}" \
   -v "$backup_dir:/backup:ro" --entrypoint sh "$PBM_IMAGE" \
   -c 'sh /backup/render-config.sh > /tmp/pbm-config.yaml && pbm config --file /tmp/pbm-config.yaml'
-wait_for "agentul PBM" docker run --rm --network "$net" "${pbm_src_env[@]}" "$PBM_IMAGE" pbm status
-docker run --rm --network "$net" "${pbm_src_env[@]}" "$PBM_IMAGE" pbm backup --type=logical --wait >/dev/null
+agent_ready() {
+  docker run --rm --network "$net" "${pbm_src_env[@]}" "$PBM_IMAGE" pbm status 2>&1 \
+    | grep -Eq 'pbm-agent .*OK'
+}
+wait_for "agentul PBM" agent_ready
+docker run --rm --network "$net" "${pbm_src_env[@]}" "$PBM_IMAGE" pbm backup --type=logical --wait >/dev/null \
+  || fail "crearea backup-ului a eșuat"
 
 echo "test_restore: restore-test.sh pe backup-ul creat (trebuie să reușească)"
 output=$(RESTORE_TEST_NETWORK="$net" bash "$backup_dir/restore-test.sh") || {
