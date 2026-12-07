@@ -9,13 +9,15 @@ export interface FieldProps {
   error?: string;
   children: ReactNode;
   className?: string;
+  /** Keep the label for screen readers only (e.g. a search field with a visible icon). */
+  hideLabel?: boolean;
 }
 
 /** Label, hint and error around a form control. */
-export function Field({ id, label, hint, error, children, className }: FieldProps) {
+export function Field({ id, label, hint, error, children, className, hideLabel }: FieldProps) {
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <label htmlFor={id} className="text-sm font-medium text-text">
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-sm font-medium text-text'}>
         {label}
       </label>
       {children}
