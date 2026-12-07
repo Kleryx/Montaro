@@ -24,6 +24,7 @@ from montaro_api.modules.trail_reports.schemas import (
     TrailReportPage,
 )
 from montaro_api.modules.trails.service import get_active_trail_by_slug
+from montaro_api.modules.trust.service import TrustQuota
 
 ROMANIA = ZoneInfo("Europe/Bucharest")
 MAX_AGE_DAYS = 30
@@ -97,13 +98,22 @@ async def _check_rate(db: Database, author_id: uuid.UUID, now: datetime) -> None
 
 
 async def create_report(
-    db: Database, user: Document, slug: str, payload: TrailReportIn
+    db: Database,
+    user: Document,
+    slug: str,
+    payload: TrailReportIn,
+    quota: TrustQuota | None = None,
 ) -> Document:
+    """With `quota`, a new account cannot post links and has a stricter daily limit (#119)."""
     conditions, text = _validate(payload)
+    if quota is not None:
+        quota.check_links(text)
     trail = await get_active_trail_by_slug(db, slug)
     now = m.now()
     # MongoDB stores milliseconds; truncating keeps the response equal to what is stored.
     now = now.replace(microsecond=now.microsecond // 1000 * 1000)
+    if quota is not None:
+        await quota.check_daily_limit(now)
     await _check_rate(db, user["_id"], now)
     doc: Document = {
         "_id": uuid.uuid4(),

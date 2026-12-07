@@ -29,6 +29,7 @@ from montaro_api.modules.photos.schemas import (
     Urls,
 )
 from montaro_api.modules.photos.settings import get_photo_settings
+from montaro_api.modules.trust.service import TrustQuota
 
 ROMANIA = ZoneInfo("Europe/Bucharest")
 UPLOAD_TTL = timedelta(minutes=15)
@@ -95,8 +96,9 @@ def _day_start(now: datetime) -> datetime:
 
 
 async def create_upload(
-    db: Database, user_id: uuid.UUID, payload: UploadIn
+    db: Database, user_id: uuid.UUID, payload: UploadIn, quota: TrustQuota | None = None
 ) -> tuple[Document, str]:
+    """With `quota`, a new account has a stricter daily limit (#119)."""
     settings = get_photo_settings()
     if payload.content_type not in CONTENT_TYPES:
         raise AppError("unsupported_media_type", 415, "Use JPEG, PNG, WebP or HEIC.")
@@ -105,6 +107,8 @@ async def create_upload(
     await check_target(db, payload.target)
 
     now = m.now()
+    if quota is not None:
+        await quota.check_daily_limit(now)
     start = _day_start(now)
     today = await db[PHOTO_UPLOADS].count_documents(
         {"user_id": user_id, "created_at": {"$gte": start}}
