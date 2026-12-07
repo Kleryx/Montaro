@@ -1,0 +1,86 @@
+{
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Display name",
+    "passwordHint": "Between 10 and 128 characters. Avoid common passwords."
+  },
+  "validation": {
+    "email_invalid": "This email address doesn't look right.",
+    "password_required": "Enter your password.",
+    "password_length": "The password must be between 10 and 128 characters.",
+    "name_length": "The name must be between 2 and 50 characters.",
+    "terms_required": "To create an account you need to accept the Terms and the Privacy Policy."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalid_credentials": "The email or password is incorrect.",
+    "email_not_verified": "Your email address isn't verified yet. Open the link in the email or ask for a new one.",
+    "rate_limited": "Too many attempts. Wait a few minutes and try again.",
+    "weak_password": "This password is too weak or too common. Choose another one.",
+    "network_error": "You're offline or the server isn't responding. Please try again.",
+    "oauth_state_invalid": "Sign-in expired or was interrupted. Please try again.",
+    "oauth_token_invalid": "The provider didn't confirm your identity. Please try again.",
+    "provider_not_configured": "Signing in with this provider isn't available right now.",
+    "oauth_email_missing": "The provider didn't give us an email address. Use your email and password.",
+    "open_link_failed": "We couldn't open the page. Please try again."
+  },
+  "login": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "submitting": "Checking…",
+    "forgot": "Forgot your password?",
+    "noAccount": "No account yet?",
+    "register": "Create an account",
+    "or": "or"
+  },
+  "register": {
+    "title": "Create an account",
+    "intro": "Your location and activities stay private until you choose otherwise.",
+    "submit": "Create account",
+    "submitting": "Creating your account…",
+    "terms": "I accept the Terms and the Privacy Policy.",
+    "readTerms": "Read the Terms",
+    "readPrivacy": "Read the Privacy Policy",
+    "haveAccount": "Already have an account?",
+    "login": "Sign in"
+  },
+  "verify": {
+    "title": "Check your email",
+    "sent": "If {email} is correct, we've sent you an email with a confirmation link. Open the link, then sign in.",
+    "resend": "Resend the email",
+    "resending": "Sending…",
+    "resent": "If the address has an unverified account, we've sent it a new email.",
+    "backToLogin": "I've confirmed, sign in"
+  },
+  "oauth": {
+    "google": "Continue with Google",
+    "apple": "Continue with Apple",
+    "working": "Connecting…",
+    "terms": "By continuing, you accept the Montaro Terms and Privacy Policy."
+  },
+  "profile": {
+    "title": "Profile",
+    "signedOut": "You're not signed in. Sign in to save your trails and activities.",
+    "signIn": "Sign in",
+    "loading": "Loading your profile…",
+    "loadFailed": "We couldn't load your profile.",
+    "retry": "Try again",
+    "name": "Name",
+    "email": "Email",
+    "settings": "Settings",
+    "batterySaver": "Battery saver",
+    "batterySaverHint": "Fewer location updates and map animations.",
+    "batterySaverFailed": "We couldn't save this setting. Please try again.",
+    "account": "Account",
+    "myData": "My data",
+    "deleteAccount": "Delete account",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutFailed": "We couldn't close your session. Check your connection and try again.",
+    "unsentTitle": "Unsent items",
+    "unsentWarning": "You have {n, plural, one {# unsent item. If you sign out now, it will be lost.} other {# unsent items. If you sign out now, they will be lost.}}",
+    "unsentConfirm": "Sign out anyway",
+    "cancel": "Cancel"
+  }
+}
