@@ -4,12 +4,25 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
 from montaro_api.core.db import Database, Document
 from montaro_api.modules.reviews.schema import REVIEWS
+from montaro_api.modules.trust import service as trust_service
 from tests.factories import user_factory
 
 LoginAs = Any
+
+
+@pytest.fixture(autouse=True)
+def regular_users(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests cover the module's own limits: users here are `regular`, not new accounts
+    (#119). The limits for new accounts are tested in `tests/modules/trust`."""
+
+    async def regular(*_: object, **__: object) -> str:
+        return "regular"
+
+    monkeypatch.setattr(trust_service, "user_level", regular)
 
 
 def url(slug: str) -> str:

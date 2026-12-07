@@ -26,6 +26,7 @@ from montaro_api.modules.reviews.schemas import (
     Sort,
 )
 from montaro_api.modules.trails.service import get_active_trail_by_slug
+from montaro_api.modules.trust.service import TrustQuota
 
 DAILY_LIMIT = 10
 RO_TZ = ZoneInfo("Europe/Bucharest")
@@ -145,10 +146,20 @@ async def list_reviews(
     )
 
 
-async def upsert_review(db: Database, user_id: uuid.UUID, slug: str, payload: ReviewIn) -> Review:
-    """Creates the user's review of the trail, or updates it. A hidden review stays hidden."""
+async def upsert_review(
+    db: Database,
+    user_id: uuid.UUID,
+    slug: str,
+    payload: ReviewIn,
+    quota: TrustQuota | None = None,
+) -> Review:
+    """Creates the user's review of the trail, or updates it. A hidden review stays hidden.
+
+    With `quota`, a new account cannot post links and has a stricter daily limit (#119)."""
     if payload.hiked_on > today():
         raise _invalid("hiked_on", "in_future")
+    if quota is not None:
+        quota.check_links(payload.text)
     trail = await get_active_trail_by_slug(db, slug)
     key = {"trail_id": trail["_id"], "user_id": user_id}
     fields = {
@@ -158,6 +169,8 @@ async def upsert_review(db: Database, user_id: uuid.UUID, slug: str, payload: Re
     }
     if await db[REVIEWS].count_documents(key, limit=1) == 0:
         now = m.now()
+        if quota is not None:
+            await quota.check_daily_limit(now)
         recent = await db[REVIEWS].count_documents(
             {"user_id": user_id, "created_at": {"$gt": now - timedelta(days=1)}}
         )

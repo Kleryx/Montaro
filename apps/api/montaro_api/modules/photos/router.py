@@ -18,26 +18,35 @@ from montaro_api.modules.photos.schemas import (
     UploadIn,
     UploadOut,
 )
+from montaro_api.modules.trust.dependencies import require_trust_quota
+from montaro_api.modules.trust.service import TrustQuota
 
 router = APIRouter(tags=["photos"])
 
 Db = Annotated[Database, Depends(get_db)]
 User = Annotated[CurrentUser, Depends(get_current_user)]
+Quota = Annotated[TrustQuota, Depends(require_trust_quota("photo"))]
 Enqueue = Annotated[service.Enqueue, Depends(get_enqueue)]
 
 
 @router.post("/photos/uploads", response_model=UploadOut, status_code=201)
-async def create_upload(payload: UploadIn, db: Db, current: User) -> UploadOut:
+async def create_upload(payload: UploadIn, db: Db, current: User, quota: Quota) -> UploadOut:
     await service.require_verified(db, current.id)
-    upload, url = await service.create_upload(db, current.id, payload)
+    upload, url = await service.create_upload(db, current.id, payload, quota)
     return UploadOut(upload_id=upload["_id"], upload_url=url, expires_at=upload["expires_at"])
 
 
 @router.post("/photos/uploads/{upload_id}/complete", response_model=CompleteOut, status_code=202)
 async def complete_upload(
-    upload_id: uuid.UUID, payload: CompleteIn, db: Db, current: User, enqueue: Enqueue
+    upload_id: uuid.UUID,
+    payload: CompleteIn,
+    db: Db,
+    current: User,
+    enqueue: Enqueue,
+    quota: Quota,
 ) -> CompleteOut:
     await service.require_verified(db, current.id)
+    quota.check_links(payload.caption, payload.alt_text)
     photo = await service.complete_upload(db, current.id, upload_id, payload, enqueue)
     return CompleteOut(photo_id=photo["_id"])
 

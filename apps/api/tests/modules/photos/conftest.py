@@ -14,10 +14,22 @@ from montaro_api.core.security import CurrentUser
 from montaro_api.modules.photos import service
 from montaro_api.modules.photos.queue import get_enqueue
 from montaro_api.modules.photos.settings import get_photo_settings
+from montaro_api.modules.trust import service as trust_service
 from PIL import Image
 from tests.factories import trail_factory, user_factory
 
 Login = Callable[..., Awaitable[CurrentUser]]
+
+
+@pytest.fixture(autouse=True)
+def regular_users(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests cover the module's own limits: users here are `regular`, not new accounts
+    (#119). The limits for new accounts are tested in `tests/modules/trust`."""
+
+    async def regular(*_: object, **__: object) -> str:
+        return "regular"
+
+    monkeypatch.setattr(trust_service, "user_level", regular)
 
 
 class Queue:
