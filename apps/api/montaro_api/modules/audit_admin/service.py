@@ -8,6 +8,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from bson import ObjectId
+from bson.errors import InvalidId
+
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
@@ -73,8 +76,8 @@ def build_query(filters: Filters) -> dict[str, Any]:
 def _after(cursor_k: Any, cursor_id: str) -> dict[str, Any]:
     try:
         when = datetime.fromtimestamp(int(cursor_k) / 1000, tz=m.now().tzinfo)
-        last = uuid.UUID(cursor_id)
-    except (TypeError, ValueError, OverflowError, OSError) as exc:
+        last = ObjectId(cursor_id)
+    except (TypeError, ValueError, OverflowError, OSError, InvalidId) as exc:
         raise _invalid("cursor", "invalid") from exc
     return {"$or": [{"created_at": {"$lt": when}}, {"created_at": when, "_id": {"$lt": last}}]}
 
@@ -91,7 +94,7 @@ def _entry(doc: Document, names: dict[uuid.UUID, str]) -> AuditEntry:
     actor_id = doc.get("actor_id")
     actor = Actor(id=actor_id, display_name=names.get(actor_id, "")) if actor_id else None
     return AuditEntry(
-        id=doc["_id"],
+        id=str(doc["_id"]),
         actor=actor,
         action=doc["action"],
         target_type=doc.get("target_type"),

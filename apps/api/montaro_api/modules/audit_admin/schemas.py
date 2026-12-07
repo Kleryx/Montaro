@@ -13,7 +13,7 @@ class Actor(BaseModel):
 
 
 class AuditEntry(BaseModel):
-    id: uuid.UUID
+    id: str
     actor: Actor | None
     action: str
     target_type: str | None
