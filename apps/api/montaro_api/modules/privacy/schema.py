@@ -1,0 +1,52 @@
+"""Collection of privacy zones (the SQL migration `privacy_0001` of issue #113).
+
+`privacy_zones(id, user_id, label, center geometry(Point,4326), radius_m, created_at)` becomes a
+collection with a `$jsonSchema` validator; `center` is a GeoJSON Point with a `2dsphere` index.
+The `ON DELETE CASCADE` on users is `delete.py`.
+"""
+
+from pymongo import ASCENDING, GEOSPHERE, IndexModel
+
+PRIVACY_ZONES = "privacy_zones"
+ALLOWED_RADII_M = (200, 500, 1000)
+
+_UUID = {"bsonType": "binData"}
+
+VALIDATORS = {
+    PRIVACY_ZONES: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "user_id", "label", "center", "radius_m", "created_at"],
+            "properties": {
+                "_id": _UUID,
+                "user_id": _UUID,
+                "label": {"bsonType": "string", "minLength": 1, "maxLength": 40},
+                "center": {
+                    "bsonType": "object",
+                    "required": ["type", "coordinates"],
+                    "properties": {
+                        "type": {"enum": ["Point"]},
+                        "coordinates": {
+                            "bsonType": "array",
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "items": {"bsonType": ["double", "int", "long"]},
+                        },
+                    },
+                },
+                "radius_m": {"enum": list(ALLOWED_RADII_M)},
+                "created_at": {"bsonType": "date"},
+            },
+        }
+    }
+}
+
+INDEXES = {
+    PRIVACY_ZONES: [
+        IndexModel(
+            [("user_id", ASCENDING), ("created_at", ASCENDING), ("_id", ASCENDING)],
+            name="ix_privacy_zones_user_created_at",
+        ),
+        IndexModel([("center", GEOSPHERE)], name="ix_privacy_zones_center"),
+    ]
+}

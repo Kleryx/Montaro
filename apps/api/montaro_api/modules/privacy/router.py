@@ -1,0 +1,41 @@
+"""Privacy zones of the logged-in user."""
+
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Response
+
+from montaro_api.core.db import Database, Document, get_db
+from montaro_api.core.security import CurrentUser, get_current_user
+from montaro_api.modules.privacy import service
+from montaro_api.modules.privacy.schemas import ZoneCreate, ZoneList, ZoneOut
+
+router = APIRouter(prefix="/me/privacy-zones", tags=["privacy"])
+
+Db = Annotated[Database, Depends(get_db)]
+User = Annotated[CurrentUser, Depends(get_current_user)]
+
+
+def _out(zone: Document) -> ZoneOut:
+    return ZoneOut(
+        id=zone["_id"],
+        label=zone["label"],
+        center=list(zone["center"]["coordinates"]),
+        radius_m=zone["radius_m"],
+    )
+
+
+@router.get("", response_model=ZoneList)
+async def list_(db: Db, user: User) -> ZoneList:
+    return ZoneList(items=[_out(z) for z in await service.list_zones(db, user.id)])
+
+
+@router.post("", response_model=ZoneOut, status_code=201)
+async def create(payload: ZoneCreate, db: Db, user: User) -> ZoneOut:
+    return _out(await service.create_zone(db, user.id, payload))
+
+
+@router.delete("/{zone_id}", status_code=204)
+async def delete(zone_id: uuid.UUID, db: Db, user: User) -> Response:
+    await service.delete_zone(db, user.id, zone_id)
+    return Response(status_code=204)
