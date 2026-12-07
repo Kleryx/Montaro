@@ -1,0 +1,117 @@
+# Reguli de alertă Montaro (issue #124). Fiecare alertă are o secțiune cu același nume în
+# docs/operare/runbook.md. Testele regulilor: alerts.test.yml (`promtool test rules`).
+groups:
+  - name: montaro-api
+    rules:
+      - alert: ApiHigh5xxRate
+        expr: |
+          sum(rate(http_requests_total{job="api", status="5xx"}[5m]))
+            / sum(rate(http_requests_total{job="api"}[5m])) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Mai mult de 2% din cererile API-ului răspund cu 5xx"
+          summary_en: "More than 2% of API requests return 5xx"
+          runbook: "docs/operare/runbook.md#apihigh5xxrate"
+
+      - alert: ApiHighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_highr_seconds_bucket{job="api"}[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 al duratei cererilor API depășește 1 s"
+          summary_en: "API request p95 latency is above 1 s"
+          runbook: "docs/operare/runbook.md#apihighlatencyp95"
+
+  - name: montaro-infrastructure
+    rules:
+      - alert: DiskUsageHigh
+        expr: |
+          (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs"}) > 0.80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Discul {{ $labels.mountpoint }} e ocupat peste 80%"
+          summary_en: "Disk {{ $labels.mountpoint }} is more than 80% full"
+          runbook: "docs/operare/runbook.md#diskusagehigh"
+
+      - alert: DatabaseDown
+        expr: |
+          (mongodb_up == 0) or (montaro_db_up == 0) or absent(mongodb_up{job="mongodb"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Baza de date MongoDB nu răspunde"
+          summary_en: "The MongoDB database is not answering"
+          runbook: "docs/operare/runbook.md#databasedown"
+
+      - alert: BackupTooOld
+        expr: |
+          (time() - montaro_backup_last_success_timestamp_seconds > 26 * 3600)
+            or absent(montaro_backup_last_success_timestamp_seconds)
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Ultimul backup reușit are mai mult de 26 de ore sau nu se știe"
+          summary_en: "The last successful backup is older than 26 hours or unknown"
+          runbook: "docs/operare/runbook.md#backuptooold"
+
+      - alert: TlsCertificateExpiring
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox-tls"} - time() < 14 * 86400
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificatul TLS pentru {{ $labels.instance }} expiră în mai puțin de 14 zile"
+          summary_en: "The TLS certificate for {{ $labels.instance }} expires in under 14 days"
+          runbook: "docs/operare/runbook.md#tlscertificateexpiring"
+
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus nu poate citi metricile de la {{ $labels.job }}"
+          summary_en: "Prometheus cannot scrape {{ $labels.job }}"
+          runbook: "docs/operare/runbook.md#scrapetargetdown"
+
+  - name: montaro-data
+    rules:
+      - alert: ImportFailed
+        expr: montaro_import_last_run_failed == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ultimul import de tip {{ $labels.kind }} a eșuat sau a fost oprit (failed/aborted)"
+          summary_en: "The latest {{ $labels.kind }} import failed or was aborted"
+          runbook: "docs/operare/runbook.md#importfailed"
+
+      - alert: MartinDown
+        expr: probe_success{job="blackbox-http", service="martin"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Serverul de tile-uri (Martin) nu răspunde"
+          summary_en: "The tile server (Martin) is not answering"
+          runbook: "docs/operare/runbook.md#martindown"
+
+      - alert: GraphHopperDown
+        expr: probe_success{job="blackbox-http", service="graphhopper"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Serviciul de rutare (GraphHopper) nu răspunde"
+          summary_en: "The routing service (GraphHopper) is not answering"
+          runbook: "docs/operare/runbook.md#graphhopperdown"
