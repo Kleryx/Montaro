@@ -40,13 +40,19 @@ Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, e
 ## Ce task iei
 
 1. **Fundația (#19–#27)** se face strict în ordine, câte una. Nu începi issue-ul următor până nu e făcut merge la cel dinainte.
-2. **După #27** urmezi valurile din #261, în ordine: valul 1, apoi 2 și așa mai departe. Treci la valul următor doar când în valul curent nu mai e nimic liber.
-3. În valul curent iei issue-ul cu **numărul cel mai mic** care:
+2. **După #27** urmezi valurile din #261, în ordine: valul 1, apoi 2 și așa mai departe. Treci la valul următor doar când în valul curent nu mai e nimic liber. Excepție: issues-urile `frontend` de la punctul 4.
+3. Un issue e **liber** dacă:
    - e deschis;
    - are toate issues-urile din „Depinde de” (secțiunea „Legături”) închise;
    - nu are eticheta `in-lucru`, `teo`, `paul`, `om-necesar` sau `human-todo`.
-4. Taskurile `om-necesar` și `human-todo` sunt pentru oameni. Nu le lua.
-5. Dacă nu e nimic liber, așteaptă până se închide un issue de care depind altele.
+4. **Prioritate: întâi frontend-ul web, mobilul la urmă.** Decizia e a owner-ului: vrem cât mai repede ceva vizibil pe web. Dintre issues-urile libere iei, în ordinea asta:
+   1. un issue cu eticheta `frontend`, din orice val: valul cel mai mic, apoi numărul cel mai mic;
+   2. altfel, un issue din valul curent, fără eticheta `mobil`, cu numărul cel mai mic;
+   3. abia când nu mai e nimic liber la 1 și 2, un issue cu eticheta `mobil`, din valul curent, cu numărul cel mai mic.
+
+   Un issue cu eticheta `mobil` intră la pasul 3 chiar dacă are și `frontend`.
+5. Taskurile `om-necesar` și `human-todo` sunt pentru oameni. Nu le lua.
+6. Dacă nu e nimic liber, așteaptă până se închide un issue de care depind altele.
 
 ## Cum marchezi starea
 
