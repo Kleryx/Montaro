@@ -197,8 +197,10 @@ describe('FiltersPanel', () => {
     mount();
     await user.type(screen.getByRole('combobox', { name: 'Zonă' }), 'buc');
     const list = await screen.findByRole('listbox', { name: 'Zone găsite' });
+    // The list shows as soon as the query settles; the option only once the response is in.
+    const option = await within(list).findByRole('option', { name: 'Munții Bucegi' });
     expect(seen.at(-1)?.searchParams.get('types')).toBe('area');
-    await user.click(await within(list).findByRole('option', { name: 'Munții Bucegi' }));
+    await user.click(option);
     expect(lastUrl()).toContain(`area_id=${AREA.id}`);
   });
 
