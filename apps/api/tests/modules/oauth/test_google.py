@@ -254,7 +254,7 @@ async def test_linking_an_unverified_account_takes_it_over(
             "_id": pending,
             "user_id": squatter["_id"],
             "purpose": TOKEN_PURPOSES[0],
-            "token_hash": "hash",
+            "token_hash": b"hash",
             "expires_at": m.now() + timedelta(hours=1),
             "used_at": None,
         }
@@ -275,7 +275,7 @@ async def test_banned_user_cannot_sign_in(
     await finish(client, google)
     client.cookies.clear()
     await db[m.USERS].update_one(
-        {"email_lower": "ana@exemplu.ro"}, {"$set": {"banned_at": m.now()}}
+        {"email_lower": "ana@exemplu.ro"}, {"$set": {"banned_until": m.now() + timedelta(days=1)}}
     )
     response = await finish(client, google)
     assert response.status_code == 302
@@ -334,9 +334,9 @@ async def test_key_rotation_refetches_the_key_set(
 ) -> None:
     monkeypatch.setattr(providers, "JWKS_MIN_REFRESH_S", 0)
     google.jwks.respond(json=jwks(kid="old"))
-    await client.post(TOKEN, json={"id_token": id_token(kid="old", aud=GOOGLE_MOBILE_ID)})
+    await client.post(TOKEN, json=mobile_token(kid="old"))
     google.jwks.respond(json=jwks(kid=KID))
-    response = await client.post(TOKEN, json={"id_token": id_token(aud=GOOGLE_MOBILE_ID)})
+    response = await client.post(TOKEN, json=mobile_token())
     assert response.status_code == 200
 
 
