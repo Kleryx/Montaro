@@ -41,6 +41,13 @@ from montaro_api.modules.routing.service import (
 MAX_PLANS = 500
 
 
+def _now() -> datetime:
+    """Now at millisecond precision, which is what MongoDB stores: the answer then equals what
+    a later read gives."""
+    stamp = _now()
+    return stamp.replace(microsecond=stamp.microsecond // 1000 * 1000)
+
+
 def _not_found() -> AppError:
     return AppError("not_found", 404, "Plan not found.")
 
@@ -187,7 +194,7 @@ async def update(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID, patch: Pl
         changes["stats"] = stats.model_dump()
 
     if changes:
-        changes = m.touch(changes)
+        changes = {**m.touch(changes), "updated_at": _now()}
         await db[PLANS].update_one({"_id": plan_id}, {"$set": changes})
         doc.update(changes)
     return to_plan(doc)
