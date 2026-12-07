@@ -7,7 +7,9 @@ from fastapi.middleware.gzip import GZipMiddleware
 from montaro_api import __version__
 from montaro_api.core.config import get_settings
 from montaro_api.core.errors import install_error_handlers
+from montaro_api.core.errors_tracking import init_error_tracking
 from montaro_api.core.logging import configure_logging
+from montaro_api.core.metrics import install_metrics
 from montaro_api.core.middleware import RequestContextMiddleware
 from montaro_api.core.registry import MODULES_PACKAGE, collect_routers
 from montaro_api.core.security import csrf_protect, load_session_backend
@@ -22,6 +24,7 @@ def include_api_router(app: FastAPI, router: APIRouter) -> None:
 def create_app(modules_package: str = MODULES_PACKAGE) -> FastAPI:
     settings = get_settings()
     configure_logging()
+    init_error_tracking()
     app = FastAPI(
         title="Montaro API",
         version=__version__,
@@ -43,6 +46,7 @@ def create_app(modules_package: str = MODULES_PACKAGE) -> FastAPI:
         expose_headers=["X-Request-ID", "Retry-After"],
     )
     app.add_middleware(RequestContextMiddleware)
+    install_metrics(app)
     return app
 
 
