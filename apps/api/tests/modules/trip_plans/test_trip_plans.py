@@ -160,7 +160,9 @@ async def test_contact_validation(
     assert (await client.post(TRIPS, json=body(trail["_id"], contact=contact))).status_code == 422
 
 
-async def test_notes_limit(client: AsyncClient, db: Database, login_as: LoginAs) -> None:
+async def test_notes_limit(
+    client: AsyncClient, db: Database, login_as: LoginAs, outbox: Outbox
+) -> None:
     await login(db, login_as)
     trail = await trail_factory(db)
     assert (await client.post(TRIPS, json=body(trail["_id"], notes="x" * 501))).status_code == 422
