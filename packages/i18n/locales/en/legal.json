@@ -1,0 +1,41 @@
+{
+  "meta": "Version {version} · Effective from: {date}",
+  "unknownDate": "unknown",
+  "draftBanner": {
+    "title": "Document being drafted by legal",
+    "text": "The text below is not final and does not have legal effect yet."
+  },
+  "footer": {
+    "nav": "Legal documents",
+    "terms": "Terms and conditions",
+    "privacy": "Privacy",
+    "cookies": "Cookies",
+    "termsVersion": "Terms version: {version}"
+  },
+  "cookies": {
+    "tableTitle": "Cookies and locally stored data",
+    "noAnalytics": "Montaro does not use analytics or advertising cookies.",
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "role": "Purpose",
+      "duration": "Duration"
+    },
+    "kinds": {
+      "cookie": "Cookie",
+      "local": "localStorage key (prefix)"
+    },
+    "entries": {
+      "session": "Keeps you signed in. An httpOnly cookie, needed for your account to work.",
+      "csrf": "Protects requests that change data against forgery (CSRF).",
+      "locale": "Remembers the language you chose.",
+      "theme": "Remembers the theme you chose (light, dark, sun or system).",
+      "local": "Interface preferences kept only on your device."
+    },
+    "durations": {
+      "session30d": "30 days from last use",
+      "year": "1 year",
+      "untilCleared": "Until you clear it in your browser"
+    }
+  }
+}

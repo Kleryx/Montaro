@@ -1,0 +1,41 @@
+{
+  "meta": "Versiunea {version} · În vigoare de la: {date}",
+  "unknownDate": "necunoscut",
+  "draftBanner": {
+    "title": "Document în curs de redactare juridică",
+    "text": "Textul de mai jos nu e final și nu produce încă efecte juridice."
+  },
+  "footer": {
+    "nav": "Documente legale",
+    "terms": "Termeni și condiții",
+    "privacy": "Confidențialitate",
+    "cookies": "Cookies",
+    "termsVersion": "Versiunea termenilor: {version}"
+  },
+  "cookies": {
+    "tableTitle": "Cookie-uri și date păstrate local",
+    "noAnalytics": "Montaro nu folosește cookie-uri de analiză sau de publicitate.",
+    "columns": {
+      "name": "Nume",
+      "type": "Tip",
+      "role": "Rol",
+      "duration": "Durată"
+    },
+    "kinds": {
+      "cookie": "Cookie",
+      "local": "Cheie localStorage (prefix)"
+    },
+    "entries": {
+      "session": "Te ține autentificat. Cookie httpOnly, necesar pentru funcționarea contului.",
+      "csrf": "Protejează cererile de modificare împotriva falsificării (CSRF).",
+      "locale": "Reține limba aleasă.",
+      "theme": "Reține tema aleasă (deschisă, închisă, soare sau sistem).",
+      "local": "Preferințe ale interfeței păstrate doar pe dispozitivul tău."
+    },
+    "durations": {
+      "session30d": "30 de zile de la ultima folosire",
+      "year": "1 an",
+      "untilCleared": "Până le ștergi din browser"
+    }
+  }
+}
