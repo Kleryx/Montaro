@@ -53,8 +53,9 @@ def _routes(app: FastAPI) -> None:
 LoginAs = Callable[..., Awaitable[CurrentUser]]
 
 
-def test_default_backend_is_anonymous() -> None:
-    assert isinstance(load_session_backend(), NullSessionBackend)
+def test_backend_is_provided_by_a_module() -> None:
+    # Since #40 the auth module supplies the backend; NullSessionBackend remains the fallback.
+    assert not isinstance(load_session_backend(), NullSessionBackend)
 
 
 async def test_anonymous_gets_401(client: AsyncClient) -> None:

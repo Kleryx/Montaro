@@ -1,0 +1,7 @@
+Bună, bine ai venit la Montaro!
+
+Confirmă adresa de e-mail deschizând linkul de mai jos. Linkul e valabil {{ hours }} de ore.
+
+{{ link }}
+
+Dacă nu ai creat tu un cont, poți ignora acest mesaj.
