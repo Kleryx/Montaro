@@ -1,9 +1,9 @@
-"""GET /api/v1/trails: the public trail list with filters."""
+"""GET /api/v1/trails (the public trail list with filters) and GET /api/v1/trails/{slug}."""
 
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, Depends, Header, Query, Response
 from pydantic import Field
 
 from montaro_api.core.db import Database, get_db
@@ -14,14 +14,19 @@ from montaro_api.modules.trails.schemas import (
     MarkingShape,
     SacScale,
     Sort,
+    TrailDetail,
     TrailPage,
 )
 from montaro_api.modules.trails.service import (
     TrailFilters,
+    etag_matches,
+    get_active_trail_by_slug,
     list_trails,
     parse_bbox,
     parse_near,
     summaries,
+    trail_detail,
+    trail_etag,
 )
 
 router = APIRouter(prefix="/trails", tags=["trails"])
@@ -86,3 +91,21 @@ async def trail_list(  # noqa: PLR0913 - one argument per documented filter
         next_cursor=result.next_cursor,
         total_estimate=result.total_estimate,
     )
+
+
+@router.get("/{slug}", response_model=TrailDetail, responses={304: {"description": "Not modified"}})
+async def trail_get(
+    slug: str,
+    response: Response,
+    db: Annotated[Database, Depends(get_db)],
+    locale: Annotated[str, Depends(request_locale)],
+    if_none_match: Annotated[str | None, Header()] = None,
+) -> TrailDetail | Response:
+    """Everything the trail page needs. Public: the same with or without a session."""
+    trail = await get_active_trail_by_slug(db, slug)
+    etag = trail_etag(trail, locale)
+    headers = {"ETag": etag, "Vary": "Accept-Language"}
+    if etag_matches(if_none_match, etag):
+        return Response(status_code=304, headers=headers)
+    response.headers.update(headers)
+    return await trail_detail(db, trail, locale)

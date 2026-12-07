@@ -1,5 +1,6 @@
 """Response models of the trails module."""
 
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -49,3 +50,59 @@ class TrailPage(BaseModel):
     items: list[TrailSummary]
     next_cursor: str | None
     total_estimate: int
+
+
+class Gaps(BaseModel):
+    count: int
+    length_m: int
+
+
+class TrailPoi(BaseModel):
+    id: str
+    category: str
+    name: str | None
+    ele_m: int | None
+    distance_along_m: int
+    distance_from_trail_m: int
+    geometry: dict[str, Any]
+
+
+class StageRef(BaseModel):
+    slug: str
+    name: str
+    stage_number: int | None
+    length_m: int | None
+
+
+class ParentRef(BaseModel):
+    slug: str
+    name: str
+
+
+class TrailSource(BaseModel):
+    type: Literal["osm"]
+    osm_type: str
+    osm_id: int
+    osm_url: str
+    osm_timestamp: datetime | None
+    imported_at: datetime | None
+
+
+class TrailDetail(TrailSummary):
+    description: str | None
+    website: str | None
+    operator: str | None
+    network: Literal["iwn", "nwn", "rwn", "lwn"] | None
+    min_ele_m: int | None
+    max_ele_m: int | None
+    duration_reverse_s: int | None
+    direction_confidence: Literal["high", "low", "unknown"]
+    osm_direction_reversed: bool
+    gaps: Gaps
+    geometry: dict[str, Any] | None
+    pois: list[TrailPoi]
+    stages: list[StageRef]
+    parent: ParentRef | None
+    source: TrailSource
+    attribution: list[str]
+    tags: dict[str, Any]
