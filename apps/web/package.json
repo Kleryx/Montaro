@@ -16,10 +16,12 @@
   },
   "dependencies": {
     "@montaro/geo": "workspace:*",
+    "@montaro/map-style": "workspace:*",
     "@montaro/safety-data": "workspace:*",
     "@montaro/tokens": "workspace:*",
     "@montaro/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.6",
+    "maplibre-gl": "^5.24.0",
     "next": "^16.5.0",
     "next-intl": "^4.16.3",
     "react": "^19.3.1",

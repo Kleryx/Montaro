@@ -1,0 +1,29 @@
+{
+  "label": "Hartă",
+  "keyboardHint": "Folosește săgețile pentru a muta harta și tastele + și − pentru zoom.",
+  "loading": "Se încarcă harta…",
+  "retry": "Reîncearcă",
+  "controls": {
+    "label": "Controale hartă",
+    "zoomIn": "Mărește",
+    "zoomOut": "Micșorează",
+    "locate": "Arată locația mea",
+    "compass": "Orientează harta spre nord"
+  },
+  "location": {
+    "denied": "Nu avem acces la locația ta",
+    "unavailable": "Locația ta nu este disponibilă acum"
+  },
+  "attribution": {
+    "show": "Arată atribuirea hărții",
+    "hide": "Ascunde atribuirea hărții"
+  },
+  "scale": {
+    "m": "{value} m",
+    "km": "{value} km"
+  },
+  "errors": {
+    "load": "Harta nu s-a putut încărca",
+    "webgl": "Browserul tău nu poate afișa harta interactivă"
+  }
+}
