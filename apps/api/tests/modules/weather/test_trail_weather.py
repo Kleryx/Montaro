@@ -262,4 +262,3 @@ async def test_retired_trail_is_410(
     response = await ask(client, trail["slug"])
     assert response.status_code == 410
     assert response.json()["error"]["code"] == "trail_retired"
-
