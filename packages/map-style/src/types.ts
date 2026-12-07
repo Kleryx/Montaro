@@ -1,9 +1,10 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 
 import type { MAP_LAYER_GROUPS } from './groups';
+import type { MapPalette, MapTheme } from './themes';
 
 export type MapLocale = 'ro' | 'en';
-export type MapTheme = 'light';
+export type { MapTheme };
 export type MapLayerGroup = (typeof MAP_LAYER_GROUPS)[number];
 
 /** Răspunsul `GET /api/v1/map/config` (issue #35). O sursă `null` lipsește din Martin. */
@@ -41,4 +42,5 @@ export interface LayerModule {
 
 export interface LayerContext {
   locale: MapLocale;
+  palette: MapPalette;
 }

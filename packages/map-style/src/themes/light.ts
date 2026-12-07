@@ -1,5 +1,6 @@
-/** Paleta temei „light”. Temele întunecată și „Soare” vin în #103. */
-export const light = {
+import type { MapPalette } from './palette';
+
+export const light: MapPalette = {
   background: '#F4F1EA',
   land: '#E6EBD9',
   forest: '#CFDDBF',
@@ -12,12 +13,9 @@ export const light = {
   trailCasing: '#FFFFFF',
   text: '#26332B',
   textHalo: '#FFFFFF',
+  textHaloWidth: 1.5,
   cluster: '#26332B',
   clusterText: '#FFFFFF',
-  trail: {
-    red: '#D7263D',
-    blue: '#1E5BB8',
-    yellow: '#E8B400',
-    other: '#6B7A70',
-  },
-} as const;
+  hillshade: { shadow: '#4A5A4E', highlight: '#FFFFFF', exaggeration: 0.35 },
+  trailWidthScale: 1,
+};

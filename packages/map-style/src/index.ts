@@ -5,6 +5,8 @@ export {
   MAP_LAYER_GROUPS,
 } from './groups';
 export { trailOffset, trailWidth, TRAIL_WIDTH_STOPS } from './expressions';
+export { MAP_THEMES, MARKING_COLORS } from './themes';
+export type { MapPalette } from './themes';
 export { buildStyle, getLegendEntries, groupOf } from './style';
 export type {
   BuildStyleOptions,
