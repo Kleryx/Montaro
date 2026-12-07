@@ -1,0 +1,95 @@
+{
+  "title": "Data imports",
+  "schedule": "Imports start automatically on Mondays at 03:00. For a manual run, see <code>montaro-pipelines run-weekly</code> in the documentation.",
+  "filters": {
+    "kind": "Import type",
+    "allKinds": "All types",
+    "severity": "Severity",
+    "allSeverities": "All",
+    "code": "Code",
+    "allCodes": "All codes"
+  },
+  "kinds": {
+    "osm": "OpenStreetMap",
+    "dem": "Elevation",
+    "tiles": "Map tiles",
+    "transit": "Public transport",
+    "routing": "Routing"
+  },
+  "status": {
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "aborted": "Aborted"
+  },
+  "severity": {
+    "info": "Info",
+    "warning": "Warning",
+    "error": "Error"
+  },
+  "list": {
+    "empty": "There are no import runs yet.",
+    "loadFailed": "We could not load the import runs.",
+    "started": "Started: {date}",
+    "finished": "Finished: {date}",
+    "notFinished": "Not finished yet.",
+    "open": "Details",
+    "openFor": "Details for the {kind} import of {date}",
+    "issueCounts": "Issues: {error, plural, one {# error} other {# errors}}, {warning, plural, one {# warning} other {# warnings}}, {info, plural, one {# info} other {# info}}",
+    "loadMore": "Load more",
+    "retry": "Try again"
+  },
+  "detail": {
+    "back": "Back to imports",
+    "title": "{kind} import of {date}",
+    "loadFailed": "We could not load the run.",
+    "notFound": "The import run does not exist.",
+    "error": "Run error",
+    "source": "Data source",
+    "sourceDate": "Data date",
+    "checksum": "Checksum",
+    "stats": "Statistics",
+    "noStats": "The run recorded no statistics.",
+    "unknown": "unknown"
+  },
+  "issues": {
+    "title": "Issues",
+    "empty": "No issues for the chosen filters.",
+    "loadFailed": "We could not load the issues.",
+    "severity": "Severity",
+    "code": "Code",
+    "osm": "OSM object",
+    "trail": "Montaro trail",
+    "details": "Details",
+    "osmLink": "{type, select, node {Node} way {Way} relation {Relation} other {Object}} {id} on OpenStreetMap",
+    "noOsm": "—",
+    "noTrail": "—",
+    "unnamedTrail": "Unnamed trail",
+    "loadMore": "Load more issues"
+  },
+  "report": {
+    "title": "Import report",
+    "missing": "There is no report for this run.",
+    "loadFailed": "We could not load the report.",
+    "retry": "Try again"
+  },
+  "stats": {
+    "relations_total": "OSM relations",
+    "trails_loaded": "Trails loaded",
+    "trails_skipped": "Trails skipped",
+    "trails_with_gaps": "Trails with gaps",
+    "gaps_total_m": "Gap length (m)",
+    "branches": "Branches",
+    "reversed_direction": "Reversed direction",
+    "unknown_direction": "Unknown direction",
+    "missing_name": "Missing name",
+    "missing_marking": "Missing marking",
+    "unknown_marking": "Unknown marking",
+    "pois_by_category": "Points of interest by category",
+    "retired": "Retired trails",
+    "reactivated": "Reactivated trails",
+    "geometry_changed": "Geometry changed",
+    "new_trails": "New trails",
+    "dem_missing": "Missing elevation"
+  }
+}
