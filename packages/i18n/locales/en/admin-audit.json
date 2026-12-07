@@ -1,0 +1,41 @@
+{
+  "title": "Audit log",
+  "loading": "Loading the log…",
+  "loadFailed": "The log could not be loaded.",
+  "retry": "Try again",
+  "empty": "No entries for the chosen filters.",
+  "loadMore": "Load more",
+  "actorUnknown": "Unknown actor",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details",
+  "filters": {
+    "title": "Filters",
+    "actor": "Actor ID",
+    "action": "Action",
+    "targetType": "Target type",
+    "targetId": "Target ID",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply filters",
+    "reset": "Reset"
+  },
+  "export": {
+    "button": "Export CSV",
+    "tooLarge": "Too many entries to export (maximum 10,000). Narrow the filters.",
+    "failed": "The export failed. Try again."
+  },
+  "diff": {
+    "none": "No data before or after.",
+    "caption": "Differences between the values before and after",
+    "field": "Field",
+    "change": "Change",
+    "before": "Before",
+    "after": "After",
+    "kind": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed",
+      "same": "Unchanged"
+    }
+  }
+}
