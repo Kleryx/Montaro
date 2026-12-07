@@ -1,0 +1,7 @@
+Bună,
+
+Ai cerut ca această adresă să devină adresa contului tău Montaro. Deschide linkul de mai jos ca să confirmi schimbarea. Linkul e valabil {{ hours }} de ore.
+
+{{ link }}
+
+Dacă nu ai cerut tu această schimbare, ignoră mesajul: nimic nu se schimbă.

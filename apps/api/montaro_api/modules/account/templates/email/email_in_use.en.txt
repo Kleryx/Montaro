@@ -1,0 +1,7 @@
+Hello,
+
+Someone asked to use this address for another Montaro account, but an account with this address already exists.
+
+If it was you, nothing more is needed: you can keep signing in here: {{ web_url }}/login
+
+If it was not you, ignore this message.

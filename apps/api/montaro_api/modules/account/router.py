@@ -1,0 +1,73 @@
+"""/api/v1/me: profile, e-mail change, password change and sessions."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request, Response
+
+from montaro_api.core.config import get_settings
+from montaro_api.core.db import Database, get_db
+from montaro_api.core.security import CurrentUser, get_current_user
+from montaro_api.modules.account import service
+from montaro_api.modules.account.schemas import (
+    ChangeEmailRequest,
+    ChangePasswordRequest,
+    ConfirmEmailRequest,
+    SessionList,
+    UpdateProfileRequest,
+)
+from montaro_api.modules.auth import service as auth_service
+from montaro_api.modules.auth.backend import request_token
+from montaro_api.modules.auth.schemas import Me
+
+router = APIRouter(prefix="/me", tags=["account"])
+
+DbDep = Annotated[Database, Depends(get_db)]
+UserDep = Annotated[CurrentUser, Depends(get_current_user)]
+
+
+@router.patch("", response_model=Me)
+async def update_profile(body: UpdateProfileRequest, user: UserDep, db: DbDep) -> dict[str, object]:
+    document = await service.update_profile(db, user.id, body.display_name, body.locale)
+    return await auth_service.me(db, document)
+
+
+@router.post("/email", status_code=202)
+async def change_email(body: ChangeEmailRequest, user: UserDep, db: DbDep) -> dict[str, str]:
+    """Always 202 once the caller is checked: no hint whether the new address has an account."""
+    await service.request_email_change(
+        db,
+        get_settings().web_url,
+        user.id,
+        str(body.new_email),
+        body.password,
+        None if body.confirm_email is None else str(body.confirm_email),
+    )
+    return {"status": "accepted"}
+
+
+@router.post("/email/confirm", response_model=Me)
+async def confirm_email(body: ConfirmEmailRequest, user: UserDep, db: DbDep) -> dict[str, object]:
+    document = await service.confirm_email_change(db, user.id, body.token)
+    return await auth_service.me(db, document)
+
+
+@router.post("/password", status_code=204)
+async def change_password(
+    body: ChangePasswordRequest, request: Request, user: UserDep, db: DbDep
+) -> Response:
+    current = await service.current_session_id(db, request_token(request))
+    await service.change_password(db, user.id, current, body.current_password, body.new_password)
+    return Response(status_code=204)
+
+
+@router.get("/sessions", response_model=SessionList)
+async def list_sessions(request: Request, user: UserDep, db: DbDep) -> dict[str, object]:
+    current = await service.current_session_id(db, request_token(request))
+    return {"items": await service.list_sessions(db, user.id, current)}
+
+
+@router.delete("/sessions/{session_id}", status_code=204)
+async def revoke_session(session_id: str, request: Request, user: UserDep, db: DbDep) -> Response:
+    current = await service.current_session_id(db, request_token(request))
+    await service.revoke_other_session(db, user.id, current, session_id)
+    return Response(status_code=204)
