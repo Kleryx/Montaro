@@ -21,18 +21,22 @@ class OAuthSettings(BaseSettings):
     # Extra client IDs whose ID tokens are accepted from the mobile apps (comma-separated list).
     google_mobile_client_ids: Annotated[list[str], NoDecode] = []
 
-    # Sign in with Apple: the Services ID is the web client; the key signs the client secret.
-    apple_client_id: str | None = None
+    # Sign in with Apple: the Services ID is the web client, the bundle ID is the audience of the
+    # mobile identity tokens; the team ID, key ID and private key sign the web client secret.
+    apple_service_id: str | None = None
+    apple_bundle_id: str | None = None
     apple_team_id: str | None = None
     apple_key_id: str | None = None
     apple_private_key: str | None = None
-    apple_mobile_client_ids: Annotated[list[str], NoDecode] = []
+
+    # Fernet key (urlsafe base64, 32 bytes) that encrypts the provider refresh tokens at rest.
+    token_key: str | None = None
 
     # Public base URL of the API, used to build the callback address. Without it the address of
     # the request is used, which is wrong behind a proxy that does not forward the host.
     public_api_url: str | None = None
 
-    @field_validator("google_mobile_client_ids", "apple_mobile_client_ids", mode="before")
+    @field_validator("google_mobile_client_ids", mode="before")
     @classmethod
     def split_list(cls, value: Any) -> Any:
         if isinstance(value, str):

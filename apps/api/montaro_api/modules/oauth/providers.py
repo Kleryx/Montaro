@@ -33,6 +33,7 @@ class Provider:
     token_url: str
     jwks_url: str
     scope: str
+    revoke_url: str | None = None
 
 
 GOOGLE = Provider(
@@ -50,6 +51,7 @@ APPLE = Provider(
     token_url="https://appleid.apple.com/auth/token",  # noqa: S106
     jwks_url="https://appleid.apple.com/auth/keys",
     scope="name email",
+    revoke_url="https://appleid.apple.com/auth/revoke",
 )
 PROVIDERS = {GOOGLE.name: GOOGLE, APPLE.name: APPLE}
 
@@ -87,14 +89,23 @@ def web_credentials(provider: Provider, settings: OAuthSettings) -> tuple[str, s
         if not settings.google_client_id or not settings.google_client_secret:
             raise not_configured()
         return settings.google_client_id, settings.google_client_secret
+    # The token key is part of the web flow's configuration: its refresh token must be stored
+    # encrypted, so that the account deletion can revoke it.
+    if not settings.token_key:
+        raise not_configured()
+    return apple_credentials(settings)
+
+
+def apple_credentials(settings: OAuthSettings) -> tuple[str, str]:
+    """`(service_id, client_secret)`, or `503 provider_not_configured`."""
     if not (
-        settings.apple_client_id
+        settings.apple_service_id
         and settings.apple_team_id
         and settings.apple_key_id
         and settings.apple_private_key
     ):
         raise not_configured()
-    return settings.apple_client_id, apple_client_secret(settings)
+    return settings.apple_service_id, apple_client_secret(settings)
 
 
 def apple_client_secret(settings: OAuthSettings) -> str:
@@ -105,7 +116,7 @@ def apple_client_secret(settings: OAuthSettings) -> str:
         "iat": now,
         "exp": now + CLIENT_SECRET_TTL_S,
         "aud": "https://appleid.apple.com",
-        "sub": settings.apple_client_id,
+        "sub": settings.apple_service_id,
     }
     key = (settings.apple_private_key or "").replace("\\n", "\n")
     try:
@@ -116,11 +127,11 @@ def apple_client_secret(settings: OAuthSettings) -> str:
 
 
 def mobile_audiences(provider: Provider, settings: OAuthSettings) -> list[str]:
-    """Client IDs an ID token from the mobile apps may be issued for."""
+    """Client IDs an ID token from the mobile apps may be issued for (Apple: the bundle ID)."""
     if provider is GOOGLE:
         ids = [settings.google_client_id, *settings.google_mobile_client_ids]
     else:
-        ids = [settings.apple_client_id, *settings.apple_mobile_client_ids]
+        ids = [settings.apple_bundle_id]
     audiences = [i for i in ids if i]
     if not audiences:
         raise not_configured()
@@ -164,6 +175,40 @@ async def exchange_code(provider: Provider, form: dict[str, str]) -> dict[str, A
     if not isinstance(data, dict) or not isinstance(data.get("id_token"), str):
         raise token_invalid()
     return data
+
+
+async def revoke_apple_token(settings: OAuthSettings, refresh_token: str) -> None:
+    """Revokes an Apple refresh token (Apple requires it when the account is deleted).
+
+    A token Apple no longer knows (`invalid_grant`) counts as revoked, so a retry is harmless.
+    Anything else that is not a success is an error: the caller must not delete the record.
+    """
+    url = APPLE.revoke_url
+    assert url is not None  # noqa: S101
+    client_id, client_secret = apple_credentials(settings)
+    form = {
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "token": refresh_token,
+        "token_type_hint": "refresh_token",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_S) as http:
+            response = await http.post(url, data=form)
+    except httpx.HTTPError:
+        log.warning("oauth_http_failed", host=httpx.URL(url).host)
+        raise unavailable() from None
+    if response.status_code == 200:
+        return
+    if response.status_code == 400:
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict) and body.get("error") == "invalid_grant":
+            return
+    log.warning("oauth_apple_revoke_refused", status=response.status_code)
+    raise unavailable()
 
 
 # --- verification ----------------------------------------------------------------------------

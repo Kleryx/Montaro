@@ -17,7 +17,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.modules.auth import service as auth
 from montaro_api.modules.auth.schema import EMAIL_TOKENS
-from montaro_api.modules.oauth import providers
+from montaro_api.modules.oauth import providers, tokens
 from montaro_api.modules.oauth.providers import Identity, Provider
 from montaro_api.modules.oauth.schema import OAUTH_IDENTITIES
 from montaro_api.modules.oauth.settings import OAuthSettings
@@ -154,7 +154,7 @@ async def finish_web(
     if not code:
         raise providers.token_invalid()
     client_id, client_secret = providers.web_credentials(provider, settings)
-    tokens = await providers.exchange_code(
+    tokens_response = await providers.exchange_code(
         provider,
         {
             "grant_type": "authorization_code",
@@ -166,10 +166,22 @@ async def finish_web(
         },
     )
     identity = await providers.verify_id_token(
-        provider, tokens["id_token"], [client_id], nonce=record["nonce"]
+        provider, tokens_response["id_token"], [client_id], nonce=record["nonce"]
+    )
+    refresh = tokens_response.get("refresh_token")
+    # Encrypted before the account is touched: an unusable key must not leave a half sign-in.
+    encrypted = (
+        tokens.encrypt(settings, refresh)
+        if provider is providers.APPLE and isinstance(refresh, str) and refresh
+        else None
     )
     name = identity.name or (_apple_name(apple_user) if provider is providers.APPLE else None)
     user = await sign_in(db, provider, identity, name, record.get("terms_version"))
+    if encrypted is not None:
+        await db[OAUTH_IDENTITIES].update_one(
+            {"provider": provider.name, "subject": identity.subject},
+            {"$set": {"refresh_token_enc": encrypted}},
+        )
     return Finished(user, record["next"])
 
 
