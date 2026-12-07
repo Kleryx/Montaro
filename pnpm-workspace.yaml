@@ -3,3 +3,7 @@ packages:
   - apps/mobile
   - packages/*
   - '!packages/geo-py'
+
+# Native build scripts allowed to run (pnpm 10 skips all others).
+onlyBuiltDependencies:
+  - better-sqlite3
