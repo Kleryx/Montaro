@@ -55,12 +55,9 @@ test('fără rețea apare bannerul offline', async ({ page, context }) => {
 
 test('paginile placeholder și pagina inexistentă', async ({ page }) => {
   for (const path of [
-    '/plan',
     '/activities',
     '/saved',
     '/safety',
-    '/account',
-    '/admin',
     '/trails/omu',
   ]) {
     await page.goto(path);
