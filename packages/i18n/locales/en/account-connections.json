@@ -1,0 +1,59 @@
+{
+  "title": "Connections",
+  "intro": "Connect your Strava, Garmin or other accounts so we can bring your activities into Montaro.",
+  "privacy": "We only import your activities: the GPS track, the times and the type. We do not import heart rate or other health data. Imported activities are private.",
+  "loading": "Loading services…",
+  "loadError": "We could not load the services.",
+  "empty": "No services are available.",
+  "close": "Close",
+  "unknown": "unknown",
+  "poweredByStrava": "Powered by Strava",
+  "lastSync": "Last sync: {date}",
+  "unavailableHint": "Connecting to this service is not available right now.",
+  "disconnected": "Your {name} account was disconnected. Imported activities stay in Montaro.",
+  "syncStarted": "Sync with {name} has started. New activities appear in a few minutes.",
+  "status": {
+    "disconnected": "Not connected",
+    "connected": "Connected",
+    "error": "Error: reconnect your account",
+    "unavailable": "Unavailable right now"
+  },
+  "actions": {
+    "connect": "Connect",
+    "connectLabel": "Connect your {name} account",
+    "reconnect": "Reconnect",
+    "reconnectLabel": "Reconnect your {name} account",
+    "disconnect": "Disconnect",
+    "disconnectLabel": "Disconnect your {name} account",
+    "sync": "Sync now",
+    "syncLabel": "Sync now with {name}",
+    "syncing": "Syncing…"
+  },
+  "confirm": {
+    "title": "Disconnect {name}?",
+    "description": "We stop importing new activities and remove Montaro's access to the account. Activities already imported stay in Montaro.",
+    "submit": "Disconnect",
+    "submitting": "Disconnecting…",
+    "cancel": "Cancel"
+  },
+  "callback": {
+    "connected": "Your {name} account was connected.",
+    "errorTitle": "Connecting did not work.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "access_denied": "You did not allow access to the account, so we did not connect it.",
+      "invalid_state": "The connection request expired. Please try again.",
+      "provider_not_configured": "Connecting to this service is not available right now.",
+      "provider_error": "The service did not answer correctly. Please try again later."
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "unauthorized": "Your session expired. Please log in again.",
+    "provider_not_configured": "Connecting to this service is not available right now.",
+    "rate_limited": "You can sync once every 10 minutes. Please try again later.",
+    "network_error": "You are offline or the server is not responding. Please try again.",
+    "csrf_failed": "The page session expired. Reload the page and try again.",
+    "not_found": "We could not find what you were looking for. Reload the page."
+  }
+}
