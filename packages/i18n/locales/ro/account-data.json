@@ -1,0 +1,68 @@
+{
+  "title": "Datele mele",
+  "intro": "Aici îți poți descărca datele sau șterge contul.",
+  "loading": "Se încarcă…",
+  "close": "Închide",
+  "errors": {
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "unauthorized": "Sesiunea a expirat. Autentifică-te din nou.",
+    "invalid_credentials": "Parola nu e corectă.",
+    "invalid_confirm_email": "Adresa de e-mail nu se potrivește cu cea a contului.",
+    "export_rate_limited": "Ai cerut deja o arhivă în ultimele 24 de ore.",
+    "deletion_already_scheduled": "Ștergerea contului e deja programată.",
+    "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
+    "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
+    "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou.",
+    "not_found": "Nu am găsit ce căutai. Reîncarcă pagina."
+  },
+  "export": {
+    "title": "Exportă datele",
+    "intro": "Pregătim o arhivă ZIP cu datele tale. O poți cere o dată la 24 de ore, iar arhiva rămâne disponibilă 7 zile.",
+    "request": "Pregătește arhiva",
+    "requesting": "Se trimite cererea…",
+    "requested": "Cererea a fost trimisă. Arhiva apare mai jos când e gata.",
+    "nextRequest": "Poți cere o arhivă nouă după {date}.",
+    "listTitle": "Exporturile tale",
+    "loading": "Se încarcă exporturile…",
+    "loadError": "Nu am putut încărca exporturile.",
+    "empty": "Nu ai cerut încă nicio arhivă.",
+    "created": "Cerută: {date}",
+    "expires": "Expiră: {date}",
+    "unknownExpiry": "Expiră: necunoscut",
+    "download": "Descarcă",
+    "downloadLabel": "Descarcă arhiva cerută pe {date}",
+    "status": {
+      "queued": "În așteptare",
+      "running": "În lucru",
+      "ready": "Gata",
+      "failed": "Eșuat",
+      "expired": "Expirat"
+    }
+  },
+  "delete": {
+    "title": "Șterge contul",
+    "explanation": "Contul și datele tale vor fi șterse definitiv după 30 de zile. Până atunci poți anula intrând în cont.",
+    "open": "Șterge contul",
+    "dialogTitle": "Ștergi contul?",
+    "dialogDescription": "Vei fi deconectat de pe toate dispozitivele. Ștergerea devine definitivă după 30 de zile.",
+    "password": "Parola contului",
+    "confirmEmail": "Scrie adresa de e-mail a contului pentru confirmare",
+    "confirmEmailHint": "Contul tău nu are parolă, așa că îți cerem adresa de e-mail.",
+    "acknowledge": "Înțeleg că ștergerea e definitivă după 30 de zile",
+    "submit": "Șterge contul",
+    "submitting": "Se șterge…",
+    "cancel": "Renunț",
+    "validation": {
+      "password_required": "Scrie parola contului.",
+      "email_required": "Scrie adresa de e-mail a contului.",
+      "acknowledge_required": "Bifează că ai înțeles."
+    },
+    "scheduledTitle": "Ștergerea contului e programată",
+    "scheduledAt": "Contul și datele tale vor fi șterse definitiv pe {date}.",
+    "scheduledSignedOut": "Ai fost deconectat de pe toate dispozitivele. Intră din nou în cont ca să anulezi ștergerea.",
+    "logIn": "Intră în cont",
+    "undo": "Anulează ștergerea",
+    "undoing": "Se anulează…",
+    "undone": "Ștergerea a fost anulată. Contul tău rămâne activ."
+  }
+}
