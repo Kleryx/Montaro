@@ -20,7 +20,7 @@ fi
 PBM_IMAGE=${PBM_IMAGE:-percona/percona-backup-mongodb:2.17.0}
 MONGO_IMAGE=${MONGO_IMAGE:-mongo:8.0}
 MONGO_DB=${MONGO_DB:-montaro}
-WAIT_SECONDS=${RESTORE_TEST_WAIT_SECONDS:-600}
+WAIT_SECONDS=${RESTORE_TEST_WAIT_SECONDS:-300}
 
 for name in BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY; do
   if [[ -z "${!name:-}" ]]; then
@@ -113,6 +113,12 @@ while [[ -z "$backup_name" ]]; do
   if [[ -z "$backup_name" ]]; then
     if ((SECONDS > deadline)); then
       echo "restore-test: nu există niciun backup în $BACKUP_S3_BUCKET" >&2
+      echo "--- pbm list ---" >&2
+      pbm list >&2 || true
+      echo "--- pbm status ---" >&2
+      pbm status >&2 || true
+      echo "--- jurnalul agentului PBM temporar ---" >&2
+      docker logs "$agent_container" 2>&1 | tail -30 >&2 || true
       exit 1
     fi
     pbm config --force-resync >/dev/null 2>&1 || true
