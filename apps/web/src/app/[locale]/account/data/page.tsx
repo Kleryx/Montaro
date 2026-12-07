@@ -1,5 +1,5 @@
-import { AccountComingSoon } from '@/features/account/AccountComingSoon';
+import { AccountData } from '@/features/account-data/AccountData';
 
 export default function Page() {
-  return <AccountComingSoon titleKey="data" />;
+  return <AccountData />;
 }
