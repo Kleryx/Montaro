@@ -1,0 +1,79 @@
+{
+  "title": "Montaro Susținător",
+  "intro": "Montaro e gratuit pentru toți. Abonamentul de susținător acoperă costurile proiectului și nu deblochează nicio funcție a aplicației.",
+  "badge": "Susținător",
+  "loading": "Se încarcă…",
+  "redirecting": "Te ducem mai departe…",
+  "subscribe": "Devino susținător",
+  "subscribeFor": "Devino susținător, plan {plan}",
+  "loginLink": "Autentifică-te",
+  "manageLink": "Gestionează abonamentul",
+  "funds": {
+    "title": "Pentru ce se folosesc banii",
+    "servers": "Servere: hărțile, traseele și API-ul rulează non-stop.",
+    "data": "Actualizarea datelor: importuri OpenStreetMap, relief și verificarea lor.",
+    "development": "Dezvoltare: funcții noi, corectarea erorilor și accesibilitate."
+  },
+  "free": {
+    "title": "Rămâne gratuit pentru toți",
+    "intro": "Fiecare funcție a Montaro rămâne gratuită, inclusiv cele de siguranță și cele offline:",
+    "items": {
+      "maps": "Hărți și trasee",
+      "offline": "Utilizare offline",
+      "safety": "Funcții de siguranță",
+      "alerts": "Alerte",
+      "weather": "Vreme",
+      "plans": "Planuri de tură",
+      "sharing": "Partajarea locației",
+      "exports": "Exporturi"
+    }
+  },
+  "plans": {
+    "title": "Planuri",
+    "month": "Lunar",
+    "year": "Anual",
+    "price": {
+      "month": "{price} pe lună",
+      "year": "{price} pe an"
+    },
+    "empty": "Nu există planuri disponibile acum.",
+    "loadError": "Nu am putut încărca planurile.",
+    "note": "Plata se face la furnizorul de plăți; Montaro nu vede datele cardului."
+  },
+  "benefits": {
+    "supporter_badge": "Insigna „Susținător” în contul tău",
+    "beta_access": "Acces la versiunile beta"
+  },
+  "errors": {
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "unauthorized": "Trebuie să fii autentificat ca să te abonezi.",
+    "provider_not_configured": "Abonamentul nu e disponibil încă.",
+    "provider_unavailable": "Furnizorul de plăți nu răspunde acum. Încearcă din nou mai târziu.",
+    "already_subscribed": "Ești deja abonat.",
+    "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
+    "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
+    "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou."
+  },
+  "result": {
+    "success": {
+      "title": "Îți mulțumim",
+      "description": "Abonamentul apare în cont după ce furnizorul de plăți confirmă plata. Poate dura câteva minute.",
+      "action": "Vezi starea abonamentului"
+    },
+    "cancel": {
+      "title": "Abonarea a fost anulată",
+      "description": "Nu s-a încasat nimic. Montaro rămâne gratuit și poți reveni oricând.",
+      "action": "Înapoi la planuri"
+    }
+  },
+  "account": {
+    "title": "Abonament",
+    "loadError": "Nu am putut încărca starea abonamentului.",
+    "notSupporter": "Nu ai un abonament de susținător. Toate funcțiile Montaro rămân gratuite.",
+    "becomeSupporter": "Devino susținător",
+    "active": "Abonamentul de susținător e activ.",
+    "validUntil": "Valabil până la {date}.",
+    "validUnknown": "Valabilitate: necunoscut.",
+    "manage": "Gestionează abonamentul"
+  }
+}

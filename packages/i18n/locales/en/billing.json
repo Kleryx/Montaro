@@ -1,0 +1,79 @@
+{
+  "title": "Montaro Supporter",
+  "intro": "Montaro is free for everyone. The supporter subscription covers the project's costs and does not unlock any feature of the app.",
+  "badge": "Supporter",
+  "loading": "Loading…",
+  "redirecting": "Taking you there…",
+  "subscribe": "Become a supporter",
+  "subscribeFor": "Become a supporter, {plan} plan",
+  "loginLink": "Log in",
+  "manageLink": "Manage subscription",
+  "funds": {
+    "title": "What the money pays for",
+    "servers": "Servers: the maps, trails and API run around the clock.",
+    "data": "Data updates: OpenStreetMap imports, terrain data and checking them.",
+    "development": "Development: new features, bug fixes and accessibility."
+  },
+  "free": {
+    "title": "Stays free for everyone",
+    "intro": "Every Montaro feature stays free, including the safety and offline ones:",
+    "items": {
+      "maps": "Maps and trails",
+      "offline": "Offline use",
+      "safety": "Safety features",
+      "alerts": "Alerts",
+      "weather": "Weather",
+      "plans": "Trip plans",
+      "sharing": "Location sharing",
+      "exports": "Exports"
+    }
+  },
+  "plans": {
+    "title": "Plans",
+    "month": "Monthly",
+    "year": "Yearly",
+    "price": {
+      "month": "{price} per month",
+      "year": "{price} per year"
+    },
+    "empty": "No plans are available right now.",
+    "loadError": "We could not load the plans.",
+    "note": "Payment is handled by the payment provider; Montaro never sees your card details."
+  },
+  "benefits": {
+    "supporter_badge": "A “Supporter” badge on your account",
+    "beta_access": "Access to beta versions"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "unauthorized": "You need to be logged in to subscribe.",
+    "provider_not_configured": "The subscription is not available yet.",
+    "provider_unavailable": "The payment provider is not responding right now. Please try again later.",
+    "already_subscribed": "You are already subscribed.",
+    "rate_limited": "Too many attempts. Please try again later.",
+    "network_error": "You are offline or the server is not responding. Please try again.",
+    "csrf_failed": "The page session expired. Reload the page and try again."
+  },
+  "result": {
+    "success": {
+      "title": "Thank you",
+      "description": "The subscription shows up in your account once the payment provider confirms the payment. This can take a few minutes.",
+      "action": "See subscription status"
+    },
+    "cancel": {
+      "title": "Subscription cancelled",
+      "description": "Nothing was charged. Montaro stays free and you can come back any time.",
+      "action": "Back to plans"
+    }
+  },
+  "account": {
+    "title": "Subscription",
+    "loadError": "We could not load the subscription status.",
+    "notSupporter": "You do not have a supporter subscription. Every Montaro feature stays free.",
+    "becomeSupporter": "Become a supporter",
+    "active": "Your supporter subscription is active.",
+    "validUntil": "Valid until {date}.",
+    "validUnknown": "Validity: unknown.",
+    "manage": "Manage subscription"
+  }
+}

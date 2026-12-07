@@ -1,5 +1,5 @@
-import { AccountComingSoon } from '@/features/account/AccountComingSoon';
+import { Billing } from '@/features/billing/Billing';
 
 export default function Page() {
-  return <AccountComingSoon titleKey="billing" />;
+  return <Billing />;
 }
