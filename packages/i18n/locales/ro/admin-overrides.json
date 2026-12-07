@@ -1,0 +1,106 @@
+{
+  "title": "Corecturi de traseu",
+  "intro": "Corectează local datele unui traseu din OpenStreetMap. Fiecare corectură are nevoie de un motiv și se reaplică la fiecare import.",
+  "loading": "Se încarcă…",
+  "retry": "Încearcă din nou",
+  "tabs": {
+    "label": "Secțiunile corecturilor",
+    "edit": "Corecturi",
+    "review": "Necesită revalidare"
+  },
+  "search": {
+    "label": "Caută traseul",
+    "hint": "Scrie cel puțin {min} caractere.",
+    "results": "Trasee găsite",
+    "noResults": "Nu am găsit niciun traseu.",
+    "error": "Căutarea nu a reușit. Încearcă din nou.",
+    "pickFirst": "Alege un traseu ca să vezi valorile actuale și corecturile lui."
+  },
+  "panel": {
+    "loadFailed": "Corecturile nu s-au putut încărca.",
+    "trailFailed": "Valorile actuale ale traseului nu s-au putut încărca.",
+    "trailFailedBody": "Le afișăm ca „necunoscut”. Poți edita în continuare corecturile."
+  },
+  "fields": {
+    "name": "Nume",
+    "description": "Descriere",
+    "from_name": "Punct de plecare",
+    "to_name": "Punct de sosire",
+    "direction_reversed": "Sens inversat",
+    "hidden": "Ascuns",
+    "sac_scale_max": "Dificultate maximă (scala SAC)",
+    "website": "Site web"
+  },
+  "sac": {
+    "T1": "T1 – drumeție",
+    "T2": "T2 – drumeție montană",
+    "T3": "T3 – drumeție montană dificilă",
+    "T4": "T4 – drumeție alpină",
+    "T5": "T5 – drumeție alpină dificilă",
+    "T6": "T6 – drumeție alpină foarte dificilă"
+  },
+  "values": {
+    "unknown": "necunoscut",
+    "yes": "Da",
+    "no": "Nu"
+  },
+  "status": {
+    "needs_review": "Necesită revalidare"
+  },
+  "direction": {
+    "warningTitle": "Atenție",
+    "warning": "Inversarea schimbă urcarea, coborârea și durata pentru toți utilizatorii."
+  },
+  "form": {
+    "editFor": "Corectura pentru {field}",
+    "current": "Valoarea actuală",
+    "override": "Corectura",
+    "noOverride": "Fără corectură",
+    "overrideMeta": "Motiv: {reason} · {author}, {date}",
+    "value": "Valoare nouă: {field}",
+    "sacPlaceholder": "Alege dificultatea",
+    "urlHint": "Adresă care începe cu https://",
+    "reason": "Motivul corecturii",
+    "reasonHint": "Obligatoriu, între {min} și {max} de caractere. Ai scris {count}.",
+    "source": "Sursa (opțional)",
+    "sourceHint": "Link https:// spre sursa care susține corectura.",
+    "save": "Salvează corectura",
+    "saving": "Se salvează…",
+    "delete": "Șterge corectura",
+    "deleteFor": "Șterge corectura pentru {field}",
+    "saved": "Corectura a fost salvată.",
+    "deleted": "Corectura a fost ștearsă."
+  },
+  "validation": {
+    "name_length": "Numele trebuie să aibă între 1 și 200 de caractere.",
+    "text_too_long": "Textul poate avea cel mult 200 de caractere.",
+    "description_too_long": "Descrierea poate avea cel mult 5000 de caractere.",
+    "sac_required": "Alege o dificultate între T1 și T6.",
+    "url_https": "Scrie o adresă validă care începe cu https://.",
+    "reason_length": "Scrie motivul corecturii, între {min} și {max} de caractere.",
+    "source_https": "Sursa trebuie să fie o adresă validă care începe cu https://."
+  },
+  "review": {
+    "intro": "Traseele acestor corecturi s-au schimbat în OpenStreetMap după ce au fost create. Compară valorile și confirmă sau șterge corectura.",
+    "itemTitle": "{trail} · {field}",
+    "overrideValue": "Valoarea corecturii",
+    "osmValue": "Valoarea actuală din OSM",
+    "reason": "Motiv",
+    "confirm": "Confirmă",
+    "confirmFor": "Confirmă corectura pentru {field} la {trail}",
+    "delete": "Șterge",
+    "deleteFor": "Șterge corectura pentru {field} la {trail}",
+    "confirmed": "Corectura a fost confirmată.",
+    "deleted": "Corectura a fost ștearsă.",
+    "empty": "Nicio corectură nu așteaptă revalidarea.",
+    "loadFailed": "Lista de revalidare nu s-a putut încărca.",
+    "loadMore": "Încarcă mai multe"
+  },
+  "errors": {
+    "invalid_override_value": "Valoarea nu este acceptată pentru acest câmp.",
+    "forbidden": "Nu ai dreptul să faci această acțiune.",
+    "not_found": "Traseul sau corectura nu mai există.",
+    "network_error": "Nu există conexiune. Încearcă din nou.",
+    "generic": "Acțiunea nu a reușit. Încearcă din nou."
+  }
+}

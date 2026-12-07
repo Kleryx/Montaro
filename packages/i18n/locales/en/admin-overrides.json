@@ -1,0 +1,106 @@
+{
+  "title": "Trail corrections",
+  "intro": "Correct a trail's OpenStreetMap data locally. Every correction needs a reason and is reapplied on every import.",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "tabs": {
+    "label": "Correction sections",
+    "edit": "Corrections",
+    "review": "Needs review"
+  },
+  "search": {
+    "label": "Search for a trail",
+    "hint": "Type at least {min} characters.",
+    "results": "Trails found",
+    "noResults": "No trail found.",
+    "error": "The search failed. Try again.",
+    "pickFirst": "Pick a trail to see its current values and corrections."
+  },
+  "panel": {
+    "loadFailed": "The corrections could not be loaded.",
+    "trailFailed": "The trail's current values could not be loaded.",
+    "trailFailedBody": "They are shown as “unknown”. You can still edit the corrections."
+  },
+  "fields": {
+    "name": "Name",
+    "description": "Description",
+    "from_name": "Start point",
+    "to_name": "End point",
+    "direction_reversed": "Direction reversed",
+    "hidden": "Hidden",
+    "sac_scale_max": "Maximum difficulty (SAC scale)",
+    "website": "Website"
+  },
+  "sac": {
+    "T1": "T1 – hiking",
+    "T2": "T2 – mountain hiking",
+    "T3": "T3 – demanding mountain hiking",
+    "T4": "T4 – alpine hiking",
+    "T5": "T5 – demanding alpine hiking",
+    "T6": "T6 – difficult alpine hiking"
+  },
+  "values": {
+    "unknown": "unknown",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "status": {
+    "needs_review": "Needs review"
+  },
+  "direction": {
+    "warningTitle": "Warning",
+    "warning": "Reversing changes the ascent, descent and duration for all users."
+  },
+  "form": {
+    "editFor": "Correction for {field}",
+    "current": "Current value",
+    "override": "Correction",
+    "noOverride": "No correction",
+    "overrideMeta": "Reason: {reason} · {author}, {date}",
+    "value": "New value: {field}",
+    "sacPlaceholder": "Choose the difficulty",
+    "urlHint": "Address starting with https://",
+    "reason": "Reason for the correction",
+    "reasonHint": "Required, between {min} and {max} characters. You wrote {count}.",
+    "source": "Source (optional)",
+    "sourceHint": "An https:// link to the source backing the correction.",
+    "save": "Save correction",
+    "saving": "Saving…",
+    "delete": "Delete correction",
+    "deleteFor": "Delete the correction for {field}",
+    "saved": "The correction was saved.",
+    "deleted": "The correction was deleted."
+  },
+  "validation": {
+    "name_length": "The name must have between 1 and 200 characters.",
+    "text_too_long": "The text can have at most 200 characters.",
+    "description_too_long": "The description can have at most 5000 characters.",
+    "sac_required": "Choose a difficulty between T1 and T6.",
+    "url_https": "Enter a valid address starting with https://.",
+    "reason_length": "Write the reason for the correction, between {min} and {max} characters.",
+    "source_https": "The source must be a valid address starting with https://."
+  },
+  "review": {
+    "intro": "The trails of these corrections changed in OpenStreetMap after the corrections were made. Compare the values and confirm or delete the correction.",
+    "itemTitle": "{trail} · {field}",
+    "overrideValue": "Correction value",
+    "osmValue": "Current OSM value",
+    "reason": "Reason",
+    "confirm": "Confirm",
+    "confirmFor": "Confirm the correction for {field} on {trail}",
+    "delete": "Delete",
+    "deleteFor": "Delete the correction for {field} on {trail}",
+    "confirmed": "The correction was confirmed.",
+    "deleted": "The correction was deleted.",
+    "empty": "No correction is waiting for review.",
+    "loadFailed": "The review list could not be loaded.",
+    "loadMore": "Load more"
+  },
+  "errors": {
+    "invalid_override_value": "This value is not accepted for this field.",
+    "forbidden": "You are not allowed to do this.",
+    "not_found": "The trail or the correction no longer exists.",
+    "network_error": "No connection. Try again.",
+    "generic": "The action failed. Try again."
+  }
+}
