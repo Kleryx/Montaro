@@ -1,0 +1,23 @@
+"""Weather settings, read from `MONTARO_WEATHER_*` environment variables."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings
+
+from montaro_api.core.config import module_settings_config
+
+
+class WeatherSettings(BaseSettings):
+    model_config = module_settings_config("weather")
+
+    provider: Literal["open_meteo", "met_norway", "none"] = "none"
+    open_meteo_api_key: str | None = None
+    # Required by MET Norway's terms: it goes into the User-Agent.
+    met_contact: str | None = None
+    daily_limit: int = 9000
+
+
+@lru_cache
+def get_weather_settings() -> WeatherSettings:
+    return WeatherSettings()
