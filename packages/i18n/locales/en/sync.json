@@ -1,0 +1,20 @@
+{
+  "banner": "{count, plural, one {# item will be sent} other {# items will be sent}} when you are online",
+  "pausedForAuth": "Sending is paused until you sign in again.",
+  "errors": {
+    "title": "{count, plural, one {# item could not be sent} other {# items could not be sent}}",
+    "unknown": "Unknown reason.",
+    "retry": "Retry",
+    "retryHint": "Send again: {what}",
+    "discard": "Discard",
+    "discardHint": "Delete from the phone without sending: {what}"
+  },
+  "kinds": {
+    "activity": "Activity",
+    "saved_trail": "Saved trail",
+    "trip_plan": "Trip plan",
+    "check_in": "Return check-in",
+    "report": "Report",
+    "other": "Change"
+  }
+}
