@@ -128,7 +128,7 @@ while [[ -z "$backup_name" ]]; do
 done
 
 echo "restore-test: restaurez backup-ul $backup_name"
-pbm restore "$backup_name" -w
+pbm restore "$backup_name" -w --yes
 
 echo "restore-test: verific datele restaurate"
 verify_js=$(cat <<JS
