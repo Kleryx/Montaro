@@ -1,0 +1,29 @@
+{
+  "label": "Map",
+  "keyboardHint": "Use the arrow keys to move the map and the + and − keys to zoom.",
+  "loading": "Loading the map…",
+  "retry": "Try again",
+  "controls": {
+    "label": "Map controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "locate": "Show my location",
+    "compass": "Point the map north"
+  },
+  "location": {
+    "denied": "We don't have access to your location",
+    "unavailable": "Your location is not available right now"
+  },
+  "attribution": {
+    "show": "Show map attribution",
+    "hide": "Hide map attribution"
+  },
+  "scale": {
+    "m": "{value} m",
+    "km": "{value} km"
+  },
+  "errors": {
+    "load": "The map could not be loaded",
+    "webgl": "Your browser cannot display the interactive map"
+  }
+}
