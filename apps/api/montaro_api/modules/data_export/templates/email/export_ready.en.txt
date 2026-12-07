@@ -1,0 +1,7 @@
+Your data export is ready
+
+The archive with your Montaro data can be downloaded until {{ expires }}.
+
+Download your export: {{ url }}
+
+You receive this message because you asked for an export of your account data.

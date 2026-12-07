@@ -1,0 +1,7 @@
+Your export failed
+
+The export did not succeed; please try again.
+
+Your data page: {{ url }}
+
+You receive this message because you asked for an export of your account data.
