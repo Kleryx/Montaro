@@ -1,0 +1,162 @@
+# Staging și producție (issue #99). Pornire: vezi infra/prod/README.md.
+# Imaginile vin din GHCR, cu tag fix din MONTARO_IMAGE_TAG. Doar Caddy publică porturi (80/443).
+# Baza de date e MongoDB (ADR 0002), cu volum persistent; stocarea S3 e externă (Cloudflare R2).
+name: montaro-prod
+
+x-app-env: &app-env
+  MONTARO_ENV: ${MONTARO_ENV}
+  MONGODB_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@db:27017/${MONGO_DB}?authSource=admin
+  REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  S3_ENDPOINT: ${S3_ENDPOINT}
+  S3_REGION: ${S3_REGION}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+  S3_SECRET_KEY: ${S3_SECRET_KEY}
+  S3_BUCKET_DATA: ${S3_BUCKET_DATA}
+  S3_BUCKET_MEDIA: ${S3_BUCKET_MEDIA}
+  S3_BUCKET_TILES: ${S3_BUCKET_TILES}
+  S3_BUCKET_EXPORTS: ${S3_BUCKET_EXPORTS}
+  SMTP_HOST: ${SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT}
+  SMTP_USERNAME: ${SMTP_USERNAME}
+  SMTP_PASSWORD: ${SMTP_PASSWORD}
+  SMTP_START_TLS: ${SMTP_START_TLS}
+  MAIL_FROM: ${MAIL_FROM}
+  WEB_URL: ${WEB_URL}
+  MONTARO_CORS_ORIGINS: ${MONTARO_CORS_ORIGINS}
+
+x-app-deps: &app-deps
+  db:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      TILES_DOMAIN: ${TILES_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+      - web
+      - martin
+
+  api:
+    image: ${MONTARO_IMAGE_REGISTRY}/montaro-api:${MONTARO_IMAGE_TAG}
+    restart: unless-stopped
+    environment: *app-env
+    depends_on: *app-deps
+
+  worker:
+    image: ${MONTARO_IMAGE_REGISTRY}/montaro-api:${MONTARO_IMAGE_TAG}
+    restart: unless-stopped
+    command: ["arq", "montaro_api.worker.WorkerSettings"]
+    environment: *app-env
+    depends_on: *app-deps
+
+  web:
+    image: ${MONTARO_IMAGE_REGISTRY}/montaro-web:${MONTARO_IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      NEXT_PUBLIC_TILES_URL: ${NEXT_PUBLIC_TILES_URL}
+
+  martin:
+    image: ghcr.io/maplibre/martin:1.16.1
+    restart: unless-stopped
+    command: ["--config", "/config/config.yaml"]
+    volumes:
+      - ./martin.yaml:/config/config.yaml:ro
+      - ${MONTARO_DATA_DIR}/tiles:/data/tiles:ro
+      - ${MONTARO_DATA_DIR}/sprites:/sprites:ro
+      - ${MONTARO_DATA_DIR}/fonts:/fonts:ro
+
+  graphhopper:
+    image: ${MONTARO_IMAGE_REGISTRY}/montaro-graphhopper:${MONTARO_IMAGE_TAG}
+    restart: unless-stopped
+    volumes:
+      - ${MONTARO_DATA_DIR}/graphhopper:/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  db:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping: 1}).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  pipelines:
+    profiles: ["pipelines"]
+    image: ${MONTARO_IMAGE_REGISTRY}/montaro-pipelines:${MONTARO_IMAGE_TAG}
+    restart: "no"
+    environment:
+      MONGODB_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@db:27017/${MONGO_DB}?authSource=admin
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_REGION: ${S3_REGION}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET_DATA: ${S3_BUCKET_DATA}
+      DATA_DIR: /data
+    volumes:
+      - ${MONTARO_DATA_DIR}:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Programatorul pipeline-urilor. Încă nu există un program care să ruleze pipeline-urile la
+  # intervale; până atunci folosește imaginea pipelines cu comanda ei implicită. Joburile cron
+  # ale API-ului rulează deja în `worker`, deci nu se dublează aici.
+  scheduler:
+    profiles: ["pipelines"]
+    image: ${MONTARO_IMAGE_REGISTRY}/montaro-pipelines:${MONTARO_IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      MONGODB_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@db:27017/${MONGO_DB}?authSource=admin
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_REGION: ${S3_REGION}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET_DATA: ${S3_BUCKET_DATA}
+      DATA_DIR: /data
+    volumes:
+      - ${MONTARO_DATA_DIR}:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

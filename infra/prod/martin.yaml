@@ -1,0 +1,12 @@
+# Martin în producție: doar fișiere PMTiles, fără CORS (îl pune Caddy pe domeniul de tile-uri).
+listen_addresses: "0.0.0.0:3000"
+cache_size_mb: 512
+cors: false
+pmtiles:
+  paths:
+    - /data/tiles
+sprites:
+  sources:
+    montaro: /sprites/svg
+fonts:
+  - /fonts

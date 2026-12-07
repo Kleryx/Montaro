@@ -1,0 +1,65 @@
+# Caddy pentru staging și producție (issue #99).
+# Domeniile vin din variabilele WEB_DOMAIN, API_DOMAIN și TILES_DOMAIN (vezi infra/prod/env.example).
+# Caddy obține singur certificatele TLS și redirecționează HTTP → HTTPS pentru fiecare domeniu.
+{
+	email {$ACME_EMAIL}
+}
+
+(securitate) {
+	encode zstd gzip
+	header {
+		# HSTS: un an, inclusiv subdomeniile.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	# Metricile sunt doar pentru rețeaua internă: nu se ajunge la ele din exterior.
+	@metrici path /metrics /metrics/* /api/v1/metrics /api/v1/metrics/* /_/*
+	handle @metrici {
+		respond "Not found" 404
+	}
+}
+
+{$WEB_DOMAIN} {
+	import securitate
+	handle {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy web:3000
+	}
+}
+
+{$API_DOMAIN} {
+	import securitate
+	# Încărcările de fișiere (GPX, poze) au voie până la 25 MB; restul cererilor, 1 MB.
+	@incarcari path /api/v1/gpx/* /api/v1/photos/*
+	handle @incarcari {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy api:8000
+	}
+	handle {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy api:8000
+	}
+}
+
+{$TILES_DOMAIN} {
+	import securitate
+	header {
+		Access-Control-Allow-Origin "https://{$WEB_DOMAIN}"
+		Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+		Vary Origin
+	}
+	handle {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy martin:3000
+	}
+}
