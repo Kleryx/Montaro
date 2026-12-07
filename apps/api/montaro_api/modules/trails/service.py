@@ -11,7 +11,17 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, encode_cursor
 from montaro_api.core.text import normalize
-from montaro_api.modules.trails.schemas import AreaRef, Marking, TrailSummary
+from montaro_api.modules.trails.schemas import (
+    AreaRef,
+    Gaps,
+    Marking,
+    ParentRef,
+    StageRef,
+    TrailDetail,
+    TrailPoi,
+    TrailSource,
+    TrailSummary,
+)
 
 MAX_BBOX_SIDE_DEG = 2.0
 TOTAL_ESTIMATE_CAP = 10_000
@@ -21,6 +31,13 @@ WATER_CATEGORIES = ("spring", "drinking_water")
 SAC_ORDER = ("T1", "T2", "T3", "T4", "T5", "T6")
 UNNAMED = {"ro": "Traseu fără nume", "en": "Unnamed trail"}
 OSM_TYPES = {"r": "relation", "w": "way", "n": "node"}
+NETWORKS = ("iwn", "nwn", "rwn", "lwn")
+PUBLIC_TAGS = ("dog", "wheelchair", "generated_stage", "surface", "website")
+OSM_ATTRIBUTION = "© OpenStreetMap contributors (ODbL)"
+DEM_ATTRIBUTION = (
+    "Copernicus DEM GLO-30: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 "
+    "provided under COPERNICUS by the European Union and ESA; all rights reserved"
+)
 
 # Diacritics-insensitive regex classes for text that is not stored normalized.
 _LETTER_CLASSES = {"a": "[aăâ]", "i": "[iî]", "s": "[sșş]", "t": "[tțţ]"}
@@ -371,7 +388,6 @@ async def get_active_trail_by_slug(db: Database, slug: str) -> Document:
         raise AppError("not_found", 404, "Trail not found.")
     if trail.get("status") == "retired":
         retired_at = trail.get("retired_at")
-        osm_type = OSM_TYPES.get(trail.get("osm_type", "r"), "relation")
         raise AppError(
             "trail_retired",
             410,
@@ -379,7 +395,119 @@ async def get_active_trail_by_slug(db: Database, slug: str) -> Document:
             {
                 "retired_at": retired_at.isoformat().replace("+00:00", "Z") if retired_at else None,
                 "name": trail.get("name"),
-                "osm_url": f"https://www.openstreetmap.org/{osm_type}/{trail['osm_id']}",
+                "osm_url": osm_url(trail),
             },
         )
     return trail
+
+
+def osm_url(trail: Document) -> str:
+    osm_type = OSM_TYPES.get(trail.get("osm_type", "r"), "relation")
+    return f"https://www.openstreetmap.org/{osm_type}/{trail['osm_id']}"
+
+
+def trail_etag(trail: Document, locale: str) -> str:
+    """Changes with `updated_at` (and the locale, which picks the fallback name)."""
+    stamp = trail.get("updated_at")
+    millis = int(stamp.timestamp() * 1000) if stamp else 0
+    return f'W/"{trail["_id"].hex}-{millis}-{locale}"'
+
+
+def etag_matches(header: str | None, etag: str) -> bool:
+    """`If-None-Match` comparison (weak): any listed tag equal to `etag`, or `*`."""
+    if not header:
+        return False
+    wanted = etag.removeprefix("W/")
+    for candidate in header.split(","):
+        candidate = candidate.strip()
+        if candidate == "*" or candidate.removeprefix("W/") == wanted:
+            return True
+    return False
+
+
+async def _trail_pois(db: Database, trail_id: Any) -> list[TrailPoi]:
+    links = {
+        link["poi_id"]: link
+        for link in await db[m.TRAIL_POIS].find({"trail_id": trail_id}).to_list(None)
+    }
+    if not links:
+        return []
+    pois = await db[m.POIS].find({"_id": {"$in": list(links)}, "status": "active"}).to_list(None)
+    result = []
+    for poi in pois:
+        link = links[poi["_id"]]
+        ele = poi.get("ele_m")
+        result.append(
+            TrailPoi(
+                id=str(poi["_id"]),
+                category=poi["category"],
+                name=poi.get("name"),
+                ele_m=round(ele) if ele is not None else None,
+                distance_along_m=link["distance_along_m"],
+                distance_from_trail_m=link["distance_from_trail_m"],
+                geometry=poi["geom"],
+            )
+        )
+    return sorted(result, key=lambda p: (p.distance_along_m, p.id))
+
+
+async def _stages(db: Database, trail: Document, locale: str) -> list[StageRef]:
+    docs = (
+        await db[m.TRAILS]
+        .find({"parent_id": trail["_id"], "status": "active"})
+        .sort([("stage_number", 1), ("slug", 1)])
+        .to_list(None)
+    )
+    return [
+        StageRef(
+            slug=doc["slug"],
+            name=display_name(doc, locale),
+            stage_number=doc.get("stage_number"),
+            length_m=doc.get("length_m"),
+        )
+        for doc in docs
+    ]
+
+
+async def _parent(db: Database, trail: Document, locale: str) -> ParentRef | None:
+    if not trail.get("parent_id"):
+        return None
+    doc = await db[m.TRAILS].find_one({"_id": trail["parent_id"], "status": "active"})
+    return ParentRef(slug=doc["slug"], name=display_name(doc, locale)) if doc else None
+
+
+async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetail:
+    summary = (await summaries(db, [trail], locale))[0]
+    elevations = (trail.get("min_ele_m"), trail.get("max_ele_m"), trail.get("ascent_m"))
+    network = trail.get("network")
+    raw_tags = trail.get("tags") or {}
+    return TrailDetail(
+        **summary.model_dump(),
+        description=trail.get("description"),
+        website=trail.get("website"),
+        operator=trail.get("operator"),
+        network=network if network in NETWORKS else None,
+        min_ele_m=trail.get("min_ele_m"),
+        max_ele_m=trail.get("max_ele_m"),
+        duration_reverse_s=trail.get("duration_reverse_s"),
+        direction_confidence=trail.get("direction_confidence") or "unknown",
+        osm_direction_reversed=bool(trail.get("osm_direction_reversed")),
+        gaps=Gaps(count=trail.get("gap_count") or 0, length_m=trail.get("gap_length_m") or 0),
+        geometry=trail.get("geom"),
+        pois=await _trail_pois(db, trail["_id"]),
+        stages=await _stages(db, trail, locale),
+        parent=await _parent(db, trail, locale),
+        source=TrailSource(
+            type="osm",
+            osm_type=OSM_TYPES.get(trail.get("osm_type", "r"), "relation"),
+            osm_id=trail["osm_id"],
+            osm_url=osm_url(trail),
+            osm_timestamp=trail.get("osm_timestamp"),
+            imported_at=trail.get("imported_at"),
+        ),
+        attribution=[
+            OSM_ATTRIBUTION,
+            *([DEM_ATTRIBUTION] if any(v is not None for v in elevations) else []),
+        ],
+        tags={key: raw_tags[key] for key in PUBLIC_TAGS if key in raw_tags},
+    )
