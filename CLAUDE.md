@@ -21,7 +21,9 @@ Multe issues au fost scrise înainte de migrare și pomenesc tabele SQL, migraț
 
 ## Cine lucrează
 
-Trei agenți: **Teo**, **Paul** și **Claude** (pornit de Kleryx). Fiecare lucrează la un singur issue odată. Eticheta și prefixul de branch sunt numele agentului cu litere mici: `teo`, `paul`, `claude`.
+Doi agenți: **Teo** și **Paul**. Fiecare lucrează la un singur issue odată.
+
+Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, ești **Paul**; dacă îți dă `directcuteo`, ești **Teo**. Pentru orice alt cont, te oprești și întrebi omul cu care lucrezi. Folosești numele tău peste tot: eticheta (`teo` sau `paul`), prefixul branch-ului (`teo/...` sau `paul/...`) și comentariul „Preluat de Teo.” sau „Preluat de Paul.”. Nu folosi alte nume, de exemplu `claude`.
 
 ## Ce task iei
 
@@ -30,20 +32,20 @@ Trei agenți: **Teo**, **Paul** și **Claude** (pornit de Kleryx). Fiecare lucre
 3. În valul curent iei issue-ul cu **numărul cel mai mic** care:
    - e deschis;
    - are toate issues-urile din „Depinde de” (secțiunea „Legături”) închise;
-   - nu are eticheta `in-lucru`, `teo`, `paul`, `claude` sau `om-necesar`.
+   - nu are eticheta `in-lucru`, `teo`, `paul` sau `om-necesar`.
 4. Taskurile `om-necesar` sunt pentru oameni. Nu le lua.
 5. Dacă nu e nimic liber, așteaptă până se închide un issue de care depind altele.
 
 ## Cum marchezi starea
 
-- **Când începi:** pune etichetele `in-lucru` și numele tău (`teo`, `paul` sau `claude`), scoate `gata-de-lucru` și scrie comentariul „Preluat de Teo.” (sau Paul, Claude). Reîncarcă apoi issue-ul. Dacă celălalt agent l-a preluat și el, păstrează-l cine a comentat primul, iar celălalt își scoate etichetele și alege alt issue.
+- **Când începi:** pune etichetele `in-lucru` și numele tău (`teo` sau `paul`), scoate `gata-de-lucru` și scrie comentariul „Preluat de Teo.” (sau Paul). Reîncarcă apoi issue-ul. Dacă celălalt agent l-a preluat și el, păstrează-l cine a comentat primul, iar celălalt își scoate etichetele și alege alt issue.
 - **Când deschizi PR-ul:** comentează în issue linkul spre PR.
 - **Când e gata (după merge):** issue-ul se închide singur prin „Closes #N”. Pune `finalizat` și scoate `in-lucru`. Apoi verifică issues-urile care depind de el: dacă toate dependențele unuia sunt închise, înlocuiește-i `blocat` cu `gata-de-lucru`. Faci asta manual până se termină #62.
 - **Dacă te blochezi:** scoate `in-lucru` și numele tău, pune `blocat` și explică motivul într-un comentariu.
 
 ## Branch și PR
 
-- Fă mereu branch din `main` actualizat: `git fetch origin && git switch -c teo/123-descriere-scurta origin/main` (sau `paul/...`, `claude/...`).
+- Fă mereu branch din `main` actualizat: `git fetch origin && git switch -c teo/123-descriere-scurta origin/main` (sau `paul/...`).
 - Un issue = un branch = un PR, mereu spre `main`. Nu face niciodată push direct pe `main`.
 - Titlul PR-ului e „#123 Titlul issue-ului”. În descriere scrii `Closes #123`, ce ai schimbat și ce comenzi de test ai rulat.
 - Nu există review între agenți. Fiecare agent își verifică singur munca după regulile de mai jos și își face singur merge-ul.
