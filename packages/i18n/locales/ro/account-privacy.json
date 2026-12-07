@@ -1,0 +1,50 @@
+{
+  "title": "Zone de confidențialitate",
+  "intro": "Când partajezi o activitate, punctele din aceste zone nu sunt arătate nimănui. Partajarea locației în timp real nu folosește zonele, pentru că o pornești explicit.",
+  "loading": "Se încarcă zonele…",
+  "loadError": "Nu am putut încărca zonele.",
+  "list": {
+    "title": "Zonele tale ({count}/{max})",
+    "label": "Zonele tale de confidențialitate",
+    "emptyTitle": "Nu ai nicio zonă",
+    "emptyBody": "Adaugă un loc, de exemplu casa sau cabana ta, ca începutul și finalul activităților partajate să nu fie arătate.",
+    "radius": "Rază {meters} m",
+    "center": "centru {lat}, {lon}",
+    "delete": "Șterge zona {label}",
+    "deleteShort": "Șterge",
+    "full": "Ai atins limita de {max} zone. Șterge una ca să adaugi alta."
+  },
+  "form": {
+    "title": "Adaugă o zonă",
+    "label": "Etichetă",
+    "labelHint": "Cel mult {max} de caractere, de exemplu „Acasă”.",
+    "radius": "Raza zonei",
+    "radiusOption": "{meters} m",
+    "add": "Adaugă zona",
+    "adding": "Se adaugă…",
+    "errors": {
+      "labelRequired": "Scrie o etichetă.",
+      "labelTooLong": "Eticheta e prea lungă.",
+      "latInvalid": "Latitudinea trebuie să fie un număr între -90 și 90.",
+      "lonInvalid": "Longitudinea trebuie să fie un număr între -180 și 180."
+    }
+  },
+  "center": {
+    "title": "Centrul zonei",
+    "hint": "Scrie coordonatele centrului sau folosește locația ta. Locația e folosită doar ca să completeze câmpurile și nu e trimisă nicăieri până nu adaugi zona.",
+    "lat": "Latitudine",
+    "lon": "Longitudine",
+    "useMyLocation": "Folosește locația mea",
+    "locating": "Se caută locația…",
+    "unsupported": "Acest dispozitiv nu poate da locația. Scrie coordonatele.",
+    "denied": "Nu ai permis accesul la locație. Scrie coordonatele.",
+    "failed": "Nu am putut afla locația. Încearcă din nou sau scrie coordonatele."
+  },
+  "errors": {
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "privacy_zone_limit": "Ai atins limita de 5 zone. Șterge una ca să adaugi alta.",
+    "not_found": "Zona nu mai există.",
+    "network_error": "Nu avem conexiune la server. Verifică internetul și încearcă din nou.",
+    "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu."
+  }
+}

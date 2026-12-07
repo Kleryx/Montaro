@@ -1,0 +1,79 @@
+"""Privacy zones: CRUD and the filter that hides points inside them.
+
+Zones apply only to what OTHER people can see of a user's shared activities. They are never
+applied to the user's own views, and not to live position sharing (started explicitly).
+"""
+
+import math
+import uuid
+from collections.abc import Sequence
+
+from montaro_api.core import models as m
+from montaro_api.core.db import Database, Document
+from montaro_api.core.errors import AppError
+from montaro_api.modules.privacy.schema import PRIVACY_ZONES
+from montaro_api.modules.privacy.schemas import ZoneCreate
+
+MAX_ZONES = 5
+EARTH_RADIUS_M = 6_371_008.8
+
+
+def distance_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
+    """Great-circle (haversine) distance in meters between two WGS 84 positions."""
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    a = (
+        math.sin((phi2 - phi1) / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    )
+    return 2 * EARTH_RADIUS_M * math.asin(min(1.0, math.sqrt(a)))
+
+
+async def list_zones(db: Database, user_id: uuid.UUID) -> list[Document]:
+    cursor = db[PRIVACY_ZONES].find({"user_id": user_id}).sort([("created_at", 1), ("_id", 1)])
+    return [z async for z in cursor]
+
+
+async def create_zone(db: Database, user_id: uuid.UUID, payload: ZoneCreate) -> Document:
+    if await db[PRIVACY_ZONES].count_documents({"user_id": user_id}) >= MAX_ZONES:
+        raise AppError(
+            "privacy_zone_limit",
+            422,
+            f"At most {MAX_ZONES} privacy zones are allowed.",
+            {"max": MAX_ZONES},
+        )
+    zone: Document = {
+        "_id": uuid.uuid4(),
+        "user_id": user_id,
+        "label": payload.label,
+        "center": {"type": "Point", "coordinates": payload.center},
+        "radius_m": payload.radius_m,
+        "created_at": m.now(),
+    }
+    await db[PRIVACY_ZONES].insert_one(zone)
+    return zone
+
+
+async def delete_zone(db: Database, user_id: uuid.UUID, zone_id: uuid.UUID) -> None:
+    result = await db[PRIVACY_ZONES].delete_one({"_id": zone_id, "user_id": user_id})
+    if result.deleted_count == 0:
+        raise AppError("not_found", 404, "Privacy zone not found.")
+
+
+async def apply_privacy_zones[P: Sequence[float]](
+    db: Database, user_id: uuid.UUID, points: Sequence[P]
+) -> list[P]:
+    """Drops every point (`[lon, lat, ...]`) inside any of the user's zones, border included.
+
+    Use it only for data shown to other people, never for the user's own views.
+    """
+    zones = [
+        (z["center"]["coordinates"][0], z["center"]["coordinates"][1], z["radius_m"])
+        async for z in db[PRIVACY_ZONES].find({"user_id": user_id})
+    ]
+    if not zones:
+        return list(points)
+    return [
+        p
+        for p in points
+        if not any(distance_m(p[0], p[1], lon, lat) <= radius for lon, lat, radius in zones)
+    ]

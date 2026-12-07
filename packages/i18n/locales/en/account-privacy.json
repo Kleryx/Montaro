@@ -1,0 +1,50 @@
+{
+  "title": "Privacy zones",
+  "intro": "When you share an activity, the points inside these zones are not shown to anyone. Live location sharing does not use the zones, because you start it explicitly.",
+  "loading": "Loading zones…",
+  "loadError": "We could not load your zones.",
+  "list": {
+    "title": "Your zones ({count}/{max})",
+    "label": "Your privacy zones",
+    "emptyTitle": "You have no zones",
+    "emptyBody": "Add a place, such as your home or your own hut, so the start and end of shared activities are not shown.",
+    "radius": "Radius {meters} m",
+    "center": "center {lat}, {lon}",
+    "delete": "Delete zone {label}",
+    "deleteShort": "Delete",
+    "full": "You have reached the limit of {max} zones. Delete one to add another."
+  },
+  "form": {
+    "title": "Add a zone",
+    "label": "Label",
+    "labelHint": "At most {max} characters, for example “Home”.",
+    "radius": "Zone radius",
+    "radiusOption": "{meters} m",
+    "add": "Add zone",
+    "adding": "Adding…",
+    "errors": {
+      "labelRequired": "Enter a label.",
+      "labelTooLong": "The label is too long.",
+      "latInvalid": "Latitude must be a number between -90 and 90.",
+      "lonInvalid": "Longitude must be a number between -180 and 180."
+    }
+  },
+  "center": {
+    "title": "Zone center",
+    "hint": "Type the coordinates of the center or use your location. Your location only fills in the fields and is not sent anywhere until you add the zone.",
+    "lat": "Latitude",
+    "lon": "Longitude",
+    "useMyLocation": "Use my location",
+    "locating": "Finding your location…",
+    "unsupported": "This device cannot provide a location. Type the coordinates.",
+    "denied": "Location access was not allowed. Type the coordinates.",
+    "failed": "We could not find your location. Try again or type the coordinates."
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "privacy_zone_limit": "You have reached the limit of 5 zones. Delete one to add another.",
+    "not_found": "The zone no longer exists.",
+    "network_error": "We cannot reach the server. Check your connection and try again.",
+    "rate_limited": "Too many attempts. Try again later."
+  }
+}
