@@ -1,0 +1,82 @@
+name: docker-build
+
+on:
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'pipelines/**'
+      - 'infra/docker/**'
+      - '.dockerignore'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/docker-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-build:
+    name: docker-build (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            dockerfile: infra/docker/api.Dockerfile
+            budget_bytes: 600000000
+            port: 8000
+            health_url: http://127.0.0.1:8000/api/v1/health
+          - image: web
+            dockerfile: infra/docker/web.Dockerfile
+            budget_bytes: 250000000
+            port: 3000
+            health_url: http://127.0.0.1:3000/
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - name: Construiește imaginea
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          load: true
+          push: false
+          tags: montaro-${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Verifică bugetul de mărime
+        run: |
+          size=$(docker image inspect "montaro-${{ matrix.image }}:ci" --format '{{.Size}}')
+          echo "montaro-${{ matrix.image }}: ${size} octeți (buget ${{ matrix.budget_bytes }})"
+          test "$size" -le "${{ matrix.budget_bytes }}"
+      - name: Procesul rulează fără privilegii
+        run: |
+          uid=$(docker run --rm --entrypoint id "montaro-${{ matrix.image }}:ci" -u)
+          echo "uid=${uid}"
+          test "${uid}" != "0"
+      - name: Pornește și așteaptă HEALTHCHECK
+        run: |
+          docker run -d --name app -p ${{ matrix.port }}:${{ matrix.port }} "montaro-${{ matrix.image }}:ci"
+          status=starting
+          for _ in $(seq 1 40); do
+            status=$(docker inspect app --format '{{.State.Health.Status}}')
+            [ "$status" = healthy ] && break
+            sleep 3
+          done
+          echo "health=${status}"
+          curl --fail --silent --show-error "${{ matrix.health_url }}" > /dev/null
+          if [ "$status" != healthy ]; then docker logs app; exit 1; fi
+      - name: Jurnalele containerului
+        if: failure()
+        run: docker logs app || true
