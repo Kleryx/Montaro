@@ -22,7 +22,7 @@ async def notify_retired_trails_daily(
     local = (now or datetime.now(ROMANIA)).astimezone(ROMANIA)
     if local.hour != RUN_HOUR:
         return None
-    return await notify_retired_trails(database_of(get_client()))
+    return await notify_retired_trails(database_of(get_client()), now=now)
 
 
 JOBS = [notify_retired_trails_job, notify_retired_trails_daily]

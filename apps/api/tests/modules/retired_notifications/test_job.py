@@ -3,6 +3,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from montaro_api.core.db import Database, Document
 from montaro_api.core.mail import OutgoingEmail
 from montaro_api.modules.notifications.schema import NOTIFICATION_PREFS
@@ -132,8 +133,10 @@ async def test_missing_name_shows_as_unknown(db: Database) -> None:
 
 
 async def test_daily_job_runs_only_at_nine_in_romania(
-    db: Database, outbox: list[OutgoingEmail]
+    db: Database, outbox: list[OutgoingEmail], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(jobs, "get_client", lambda: None)
+    monkeypatch.setattr(jobs, "database_of", lambda _client: db)
     await save(db, await email_user(db), await retired_trail(db, 1))
     assert await jobs.notify_retired_trails_daily({}, now=NOW - timedelta(hours=1)) is None
     assert outbox == []
