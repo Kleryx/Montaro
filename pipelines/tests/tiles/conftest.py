@@ -1,10 +1,9 @@
 """Test data for the trails tiles: three trails sharing one path, plus a retired trail.
 
-Each test gets a fresh MongoDB database with the full schema, dropped afterwards.
+Each test gets an empty MongoDB database with the full schema (see the root `conftest.py`).
 """
 
 import asyncio
-import uuid
 from collections.abc import Iterator
 from typing import Any
 
@@ -46,7 +45,7 @@ def _schema(url: str, name: str) -> None:
 
 
 @pytest.fixture
-def mongo() -> Iterator[Database[Document]]:
+def mongo(test_db_name: str) -> Iterator[Database[Document]]:
     url = get_settings().mongodb_url_test
     client: MongoClient[Document] = MongoClient(
         url, tz_aware=True, uuidRepresentation="standard", serverSelectionTimeoutMS=5000
@@ -56,12 +55,9 @@ def mongo() -> Iterator[Database[Document]]:
     except Exception:  # noqa: BLE001 - any failure means "no test database"
         client.close()
         pytest.skip("baza de test indisponibilă: rulează `make dev`")
-    name = f"montaro_test_{uuid.uuid4().hex[:12]}"
-    _schema(url, name)
     try:
-        yield client.get_database(name, codec_options=CODEC_OPTIONS)
+        yield client.get_database(test_db_name, codec_options=CODEC_OPTIONS)
     finally:
-        client.drop_database(name)
         client.close()
 
 

@@ -18,7 +18,7 @@ typecheck:
 
 test:
 	pnpm test
-	uv run pytest
+	uv run pytest -n auto
 
 dev:
 	docker compose up -d --wait --wait-timeout 60 db redis s3 mailpit
@@ -56,5 +56,5 @@ ci:
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run mypy apps/api pipelines packages/geo-py
-	uv run pytest --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo --cov-fail-under=75 --junitxml=.pytest_cache/ci-report.xml
+	uv run pytest -n auto --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo --cov-fail-under=75 --junitxml=.pytest_cache/ci-report.xml
 	uv run python tools/ci/check_no_db_skips.py .pytest_cache/ci-report.xml

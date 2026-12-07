@@ -111,7 +111,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy apps/api pipelines packages/geo-py
       - run: >-
-          uv run pytest --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo
+          uv run pytest -n auto --cov=montaro_api --cov=montaro_pipelines --cov=montaro_geo
           --cov-fail-under=75 --junitxml=.pytest_cache/ci-report.xml
       - name: Fail if database tests were skipped
         run: uv run python tools/ci/check_no_db_skips.py .pytest_cache/ci-report.xml
