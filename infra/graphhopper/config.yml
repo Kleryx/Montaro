@@ -1,11 +1,55 @@
-# Configurare minimă GraphHopper; profilurile și datele complete vin în #107.
+# GraphHopper pentru rutare pe poteci: datele OSM ale României și altitudinile Copernicus DEM.
+# Datele sunt produse de `montaro-pipelines routing build` în data/graphhopper/ (montat ca /data).
+# Modelele personalizate hike.json, bike.json, mtb.json și foot_elevation.json / bike_elevation.json
+# vin cu GraphHopper (core/src/main/resources/com/graphhopper/custom_models/, versiunea din
+# Dockerfile). Datele OSM: © OpenStreetMap contributors (ODbL).
 graphhopper:
   datareader.file: /data/romania.osm.pbf
   graph.location: /data/graph-cache
+
+  # Valorile codate cerute de modele (GraphHopper refuză importul dacă un model folosește o valoare
+  # care lipsește de aici) și de cererile cu modele personalizate: road_class pentru „evită
+  # drumurile mari", foot_network pentru „preferă potecile marcate".
+  graph.encoded_values: >-
+    foot_access, foot_average_speed, foot_priority, foot_network, foot_road_access,
+    hike_rating, bike_access, bike_average_speed, bike_priority, bike_network, bike_road_access,
+    mtb_access, mtb_average_speed, mtb_priority, mtb_rating, roundabout, country,
+    road_class, road_environment, surface, track_type, average_slope, max_slope
+
   profiles:
-    - name: foot
-      custom_model_files: [foot.json]
+    # Drumeție: modelul hike.json crește prioritatea potecilor marcate (foot_network).
+    - name: hike
+      custom_model_files: [hike.json, foot_elevation.json]
+    # Alergare: același model ca la drumeție.
+    - name: run
+      custom_model_files: [hike.json, foot_elevation.json]
+    - name: mtb
+      custom_model_files: [mtb.json, bike_elevation.json]
+    - name: bike
+      custom_model_files: [bike.json, bike_elevation.json]
+
+  # Fără CH (nu permite modele personalizate pe cerere). LM pentru toate profilurile: permite
+  # modele personalizate pe cerere.
+  profiles_ch: []
+  profiles_lm:
+    - profile: hike
+    - profile: run
+    - profile: mtb
+    - profile: bike
+
   import.osm.ignored_highways: motorway,trunk
+
+  # Altitudini Copernicus DEM, exportate ca fișiere HGT de 1 arc-secundă (Skadi) de către
+  # `montaro-pipelines routing build`. Fișierele sunt în /data/elevation.
+  graph.elevation.provider: skadi
+  graph.elevation.cache_dir: /data/elevation
+  # Fără descărcare automată de relief: SkadiProvider ar descărca tile-urile lipsă de pe un
+  # mirror public. Adresa de mai jos nu răspunde nicăieri, deci un tile lipsă oprește importul
+  # cu o eroare în loc să tragă date de pe internet.
+  graph.elevation.base_url: http://127.0.0.1:9/skadi/
+  graph.elevation.dataaccess: MMAP
+  graph.elevation.interpolate: bilinear
+  graph.elevation.long_edge_sampling_distance: 30
 
 server:
   application_connectors:
