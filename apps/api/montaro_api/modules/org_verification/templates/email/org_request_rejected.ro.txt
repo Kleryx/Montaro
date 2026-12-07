@@ -1,0 +1,7 @@
+Bună, {{ display_name }},
+
+Cererea ta de verificare pentru „{{ org_name }}” a fost respinsă de echipa Montaro.
+
+Motivul: {{ note }}
+
+Poți trimite o cerere nouă din cont: {{ web_url }}/account/organization

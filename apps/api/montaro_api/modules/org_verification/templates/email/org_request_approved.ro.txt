@@ -1,0 +1,5 @@
+Bună, {{ display_name }},
+
+Cererea ta de verificare pentru „{{ org_name }}” a fost aprobată de echipa Montaro.
+
+Vezi starea cererii: {{ web_url }}/account/organization

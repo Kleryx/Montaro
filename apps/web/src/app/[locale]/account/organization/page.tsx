@@ -1,5 +1,5 @@
-import { AccountComingSoon } from '@/features/account/AccountComingSoon';
+import { OrgRequest } from '@/features/org-verification/OrgRequest';
 
 export default function Page() {
-  return <AccountComingSoon titleKey="organization" />;
+  return <OrgRequest />;
 }

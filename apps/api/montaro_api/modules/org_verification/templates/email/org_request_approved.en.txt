@@ -1,0 +1,5 @@
+Hello {{ display_name }},
+
+Your verification request for "{{ org_name }}" was approved by the Montaro team.
+
+See the request: {{ web_url }}/en/account/organization
