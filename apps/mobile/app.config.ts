@@ -29,6 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ios: {
       bundleIdentifier: 'ro.montaro.app',
       supportsTablet: false,
+      usesAppleSignIn: true,
       infoPlist: {
         UIBackgroundModes: ['location', 'fetch', 'remote-notification'],
         NSLocationWhenInUseUsageDescription:
@@ -73,6 +74,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-notifications',
       'expo-sqlite',
       'expo-secure-store',
+      'expo-apple-authentication',
       [
         'expo-camera',
         {
