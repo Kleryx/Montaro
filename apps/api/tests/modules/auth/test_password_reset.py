@@ -186,11 +186,11 @@ async def test_resetarea_revoca_toate_sesiunile(
     client: AsyncClient, db: Database, outbox: list[OutgoingEmail]
 ) -> None:
     user = await verified_user(db)
+    token = await request_token(client, outbox)
     await login(client)
     await service.create_session(db, user["_id"], "alt-telefon", None)  # a second session
     assert await db[SESSIONS].count_documents({"user_id": user["_id"], "revoked_at": None}) == 2
     assert (await client.get(ME)).status_code == 200
-    token = await request_token(client, outbox)
     csrf = {"X-CSRF-Token": client.cookies["montaro_csrf"]}
     response = await client.post(
         RESET, json={"token": token, "password": NEW_PASSWORD}, headers=csrf
@@ -257,7 +257,8 @@ async def test_parola_slaba_da_422_si_nu_consuma_tokenul(
         assert response.json()["error"]["code"] == "weak_password"
     assert (await login(client)).status_code == 200  # nothing changed, no sessions revoked yet
     assert len(outbox) == 1
-    retry = await client.post(RESET, json={"token": token, "password": NEW_PASSWORD})
+    csrf = {"X-CSRF-Token": client.cookies["montaro_csrf"]}  # the login above opened a session
+    retry = await client.post(RESET, json={"token": token, "password": NEW_PASSWORD}, headers=csrf)
     assert retry.status_code == 204
 
 
