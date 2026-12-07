@@ -1,5 +1,5 @@
-import { AccountComingSoon } from '@/features/account/AccountComingSoon';
+import { PrivacyZones } from '@/features/account-privacy/PrivacyZones';
 
 export default function Page() {
-  return <AccountComingSoon titleKey="privacy" />;
+  return <PrivacyZones />;
 }

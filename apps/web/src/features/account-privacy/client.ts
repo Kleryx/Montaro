@@ -1,0 +1,25 @@
+import { apiFetch } from '@/lib/api';
+
+import { emptySchema, type Radius, zoneSchema, zonesSchema } from './schemas';
+
+export const zonesKey = ['account', 'privacy-zones'] as const;
+
+export function fetchZones(signal?: AbortSignal) {
+  return apiFetch('/api/v1/me/privacy-zones', { schema: zonesSchema, signal });
+}
+
+export function createZone(input: { label: string; center: [number, number]; radius_m: Radius }) {
+  return apiFetch('/api/v1/me/privacy-zones', {
+    method: 'POST',
+    body: input,
+    schema: zoneSchema,
+  });
+}
+
+export function deleteZone(id: string) {
+  // 204 No Content: there is no body to validate.
+  return apiFetch(`/api/v1/me/privacy-zones/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    schema: emptySchema,
+  });
+}
