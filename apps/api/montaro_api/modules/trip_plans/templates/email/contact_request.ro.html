@@ -1,0 +1,14 @@
+<h1>{{ user_name }} te-a ales contact de încredere</h1>
+<p>Bună, {{ contact_name }},</p>
+<p>{{ user_name }} pleacă într-o tură și a ales să te anunțe dacă nu confirmă întoarcerea la timp.</p>
+<ul>
+<li>Cine: {{ user_name }}</li>
+<li>Traseul: {% if target_url %}<a href="{{ target_url }}">{{ target_name }}</a>{% else %}{{ target_name }}{% endif %}</li>
+<li>Plecare: {{ start }}</li>
+<li>Întoarcere estimată: {{ return_at }}</li>
+{% if notes %}<li>Note: {{ notes }}</li>{% endif %}
+</ul>
+<p>Planul devine activ doar dacă accepți.</p>
+<p><a href="{{ confirm_url }}">Accept să fiu contactul de încredere</a></p>
+<p><a href="{{ decline_url }}">Refuz</a></p>
+<p>Dacă {{ user_name }} nu confirmă întoarcerea până la {{ return_at }} + 60 de minute, te anunțăm. Montaro nu anunță serviciile de urgență.</p>

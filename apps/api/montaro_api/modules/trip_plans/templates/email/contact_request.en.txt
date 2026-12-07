@@ -1,0 +1,17 @@
+Hi {{ contact_name }},
+
+{{ user_name }} is going on a trip and chose to have you told if they do not confirm their return in time.
+
+Who: {{ user_name }}
+Trail: {{ target_name }}{% if target_url %} ({{ target_url }}){% endif %}
+
+Start: {{ start }}
+Expected return: {{ return_at }}
+{% if notes %}Notes: {{ notes }}
+{% endif %}
+The plan becomes active only if you accept.
+
+Accept: {{ confirm_url }}
+Decline: {{ decline_url }}
+
+If {{ user_name }} does not confirm their return by {{ return_at }} + 60 minutes, we will let you know. Montaro does not notify the emergency services.

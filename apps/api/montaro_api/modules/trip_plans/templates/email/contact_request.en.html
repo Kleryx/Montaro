@@ -1,0 +1,14 @@
+<h1>{{ user_name }} chose you as a trusted contact</h1>
+<p>Hi {{ contact_name }},</p>
+<p>{{ user_name }} is going on a trip and chose to have you told if they do not confirm their return in time.</p>
+<ul>
+<li>Who: {{ user_name }}</li>
+<li>Trail: {% if target_url %}<a href="{{ target_url }}">{{ target_name }}</a>{% else %}{{ target_name }}{% endif %}</li>
+<li>Start: {{ start }}</li>
+<li>Expected return: {{ return_at }}</li>
+{% if notes %}<li>Notes: {{ notes }}</li>{% endif %}
+</ul>
+<p>The plan becomes active only if you accept.</p>
+<p><a href="{{ confirm_url }}">I accept to be the trusted contact</a></p>
+<p><a href="{{ decline_url }}">I decline</a></p>
+<p>If {{ user_name }} does not confirm their return by {{ return_at }} + 60 minutes, we will let you know. Montaro does not notify the emergency services.</p>

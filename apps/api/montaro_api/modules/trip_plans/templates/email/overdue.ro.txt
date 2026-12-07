@@ -1,0 +1,15 @@
+Bună, {{ contact_name }},
+
+{{ user_name }} te-a ales contact de încredere și nu a confirmat întoarcerea din tură la 60 de minute după ora estimată.
+
+Traseul: {{ target_name }}{% if target_url %} ({{ target_url }}){% endif %}
+
+Plecare: {{ start }}
+Întoarcere estimată: {{ return_at }}
+{% if notes %}Note: {{ notes }}
+{% endif %}{% if live_url %}Partajare în timp real: {{ live_url }}
+{% endif %}
+Numere utile:
+{% for c in emergency %}- {{ c.label }}: {{ c.phone }}
+{% endfor %}
+Montaro nu anunță automat serviciile de urgență. Dacă ești îngrijorat, sună la 112.
