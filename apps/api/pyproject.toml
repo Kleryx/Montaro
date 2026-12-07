@@ -14,6 +14,7 @@ dependencies = [
     "gpxpy>=1.6.2",
     "httpx>=0.28",
     "jinja2>=3.1",
+    "montaro-geo",
     "pillow>=13.0.0",
     "pillow-heif>=1.9.0",
     "pydantic-settings>=2.8",
