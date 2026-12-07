@@ -41,7 +41,6 @@ export function ThemeMenu({ initialTheme }: { initialTheme: ThemePreference }) {
         <IconButton
           label={t('theme.label')}
           icon={<ThemeIcon />}
-          className="text-white hover:bg-white/10"
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
