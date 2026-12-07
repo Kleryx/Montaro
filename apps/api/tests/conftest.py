@@ -3,7 +3,6 @@ outbox, mocked S3 and `login_as`."""
 
 import asyncio
 import sys
-import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -21,7 +20,6 @@ from montaro_api.core.config import get_settings
 from montaro_api.core.db import CODEC_OPTIONS, Database, Document, get_db, make_client
 from montaro_api.core.mail import OutgoingEmail
 from montaro_api.core.redis import redis_client
-from montaro_api.core.schema import ensure_schema
 from montaro_api.core.security import CurrentUser
 from montaro_api.main import create_app
 from moto import mock_aws
@@ -60,14 +58,11 @@ def app() -> FastAPI:
 
 
 @pytest_asyncio.fixture
-async def db(mongo_available: str, app: FastAPI) -> AsyncIterator[Database]:
-    """A new database with the full schema for each test, dropped afterwards; also used by the
-    app."""
+async def db(mongo_available: str, test_db_name: str, app: FastAPI) -> AsyncIterator[Database]:
+    """An empty database with the full schema for each test (the worker's shared database, see the
+    root `conftest.py`); also used by the app."""
     client = make_client(mongo_available)
-    database: Database = client.get_database(
-        f"montaro_test_{uuid.uuid4().hex[:12]}", codec_options=CODEC_OPTIONS
-    )
-    await ensure_schema(database)
+    database: Database = client.get_database(test_db_name, codec_options=CODEC_OPTIONS)
 
     async def override() -> AsyncIterator[Database]:
         yield database
@@ -77,7 +72,6 @@ async def db(mongo_available: str, app: FastAPI) -> AsyncIterator[Database]:
     try:
         yield database
     finally:
-        await client.drop_database(database.name)
         await client.close()
 
 

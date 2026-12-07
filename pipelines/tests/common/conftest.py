@@ -1,8 +1,6 @@
 """A fresh MongoDB test database with the full schema for each test (skipped when unreachable)."""
 
-import asyncio
 import os
-import uuid
 from collections.abc import Iterator
 from typing import Any
 
@@ -39,12 +37,10 @@ async def _apply_schema(url: str, name: str) -> None:
 
 
 @pytest.fixture
-def db(mongo_url: str) -> Iterator[Database[dict[str, Any]]]:
-    name = f"montaro_test_{uuid.uuid4().hex[:12]}"
-    asyncio.run(_apply_schema(mongo_url, name))
+def db(mongo_url: str, test_db_name: str) -> Iterator[Database[dict[str, Any]]]:
+    """An empty database with the full schema (the worker's shared one, see the root conftest)."""
     client = connect(mongo_url)
     try:
-        yield client.get_database(name, codec_options=CODEC_OPTIONS)
+        yield client.get_database(test_db_name, codec_options=CODEC_OPTIONS)
     finally:
-        client.drop_database(name)
         client.close()

@@ -157,7 +157,7 @@ Nu înregistrezi nimic manual: aplicația găsește singură aceste fișiere.
 
 ## Teste
 
-- Backend: pytest pe un MongoDB real; fiecare test primește o bază nouă (`montaro_test_<id>`) cu schema aplicată, ștearsă la final (fixture-ul `db`).
+- Backend: pytest pe un MongoDB real. Fiecare test primește o bază goală cu schema aplicată (fixture-ul `db`). Baza e creată o singură dată pentru fiecare worker și golită după fiecare test (`conftest.py` din rădăcină), deci un test nu poate depinde de datele altui test.
 - Web: Vitest, Testing Library și MSW; Playwright cu API-ul simulat prin `page.route` și fixture-uri JSON.
 - Mobil: Jest și Testing Library.
 - Pipeline: fixture-uri OSM XML mici.
