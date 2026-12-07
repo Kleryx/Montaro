@@ -44,8 +44,8 @@ Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, e
 3. În valul curent iei issue-ul cu **numărul cel mai mic** care:
    - e deschis;
    - are toate issues-urile din „Depinde de” (secțiunea „Legături”) închise;
-   - nu are eticheta `in-lucru`, `teo`, `paul` sau `om-necesar`.
-4. Taskurile `om-necesar` sunt pentru oameni. Nu le lua.
+   - nu are eticheta `in-lucru`, `teo`, `paul`, `om-necesar` sau `human-todo`.
+4. Taskurile `om-necesar` și `human-todo` sunt pentru oameni. Nu le lua.
 5. Dacă nu e nimic liber, așteaptă până se închide un issue de care depind altele.
 
 ## Cum marchezi starea
@@ -53,7 +53,7 @@ Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, e
 - **Când începi:** pune etichetele `in-lucru` și numele tău (`teo` sau `paul`), scoate `gata-de-lucru` și scrie comentariul „Preluat de Teo.” (sau Paul). Reîncarcă apoi issue-ul. Dacă celălalt agent l-a preluat și el, păstrează-l cine a comentat primul, iar celălalt își scoate etichetele și alege alt issue.
 - **Când deschizi PR-ul:** comentează în issue linkul spre PR.
 - **Când e gata (după merge):** issue-ul se închide singur prin „Closes #N”. Pune `finalizat` și scoate `in-lucru`. Apoi verifică issues-urile care depind de el: dacă toate dependențele unuia sunt închise, înlocuiește-i `blocat` cu `gata-de-lucru`. Faci asta manual până se termină #62.
-- **Dacă te blochezi:** scoate `in-lucru` și numele tău, pune `blocat` și explică motivul într-un comentariu.
+- **Dacă te blochezi:** scoate `in-lucru` și numele tău, pune `blocat` și explică motivul într-un comentariu. Lipsa unei chei, a unui cont sau a unei verificări făcute de un om nu e blocaj: vezi „Human-todo” mai jos.
 
 ## Branch și PR
 
@@ -90,10 +90,21 @@ Dacă un punct nu trece, repari în același branch. Dacă nu poți repara, nu f
 Reguli stricte pentru merge:
 
 - **Un punct nebifat înseamnă fără merge.** Nu există excepții de tipul „aproape gata” sau „notat mai sus”. Un punct se bifează doar când e adevărat; „CI e verde” se bifează după ce CI-ul a trecut, nu înainte.
-- **Criteriu pe care nu-l poți verifica** (de exemplu nu ai acces la date, la rețea sau la un serviciu): nu faci merge. Lași PR-ul deschis, pui `blocat` pe issue și scrii exact ce trebuie verificat și cum, ca să o poată face un om.
+- **Criteriu pe care nu-l poți verifica** pentru că cere o cheie, un cont, un serviciu extern sau un om: nu blochezi merge-ul. Îl treci în „Human-todo” (secțiunea de mai jos) și bifezi punctul cu trimitere la el, de exemplu `- [x] Toate criteriile din „Gata când” sunt îndeplinite (verificarea cu modelul real e amânată în #123).` Orice altceva ce nu poți verifica (de exemplu un test care pică și nu știi de ce) rămâne fără merge.
 - **Testele pe care nu le poți rula local** (de exemplu cele cu baza de date) trebuie să treacă în CI. Scrii în PR care rulează doar în CI.
 - **Merge doar pe `main`-ul de acum.** Chiar înainte de merge, verifici că branch-ul conține ultimul commit din `main` (`git fetch origin && git merge-base --is-ancestor origin/main HEAD`) și că CI-ul a trecut pe exact acest commit al PR-ului. Dacă între timp `main` s-a mișcat, faci rebase, rulezi testele și aștepți din nou CI-ul. Așa, codul de pe `main` după merge e exact cel testat, iar după merge nu mai trebuie să aștepți CI-ul pe `main`.
 - **Dacă CI-ul pe `main` pică**, nu mai face nimeni merge până nu e reparat.
+
+## Human-todo: ce nu poate face un agent
+
+Ce cere o cheie API, un cont, o conectare la un serviciu extern, o plată, o aprobare sau altă acțiune a unui om nu oprește dezvoltarea. Faci taskul până la capăt fără acel lucru, îl treci pe lista de Human-todo și faci merge după regulile obișnuite. Oamenii rezolvă lista mai târziu.
+
+- **Cum construiești:** cheile și conexiunile se citesc din configurare; fără ele, aplicația arată clar că serviciul nu e configurat (de exemplu `503 provider_not_configured`), nu un succes fals. În teste simulezi serviciul extern.
+- **Cum treci pe listă:** deschizi un issue cu eticheta `human-todo`, titlul „Human-todo: …” și în descriere: ce trebuie făcut, comenzile exacte, de ce issue sau PR ține, și ce verifică omul la final. Un issue pentru fiecare lucru. Lista e `gh issue list -l human-todo`.
+- **În PR și în issue:** scrii linkul spre Human-todo în descrierea PR-ului (la „Gata când” și la lista de dinainte de merge) și într-un comentariu pe issue. Issue-ul se închide normal prin `Closes #N`.
+- **Nu pui niciodată chei, parole sau date reale în cod** ca să ocolești lista.
+- Agenții nu iau issues `human-todo`, la fel ca pe cele `om-necesar`.
+- Regula nu schimbă acordul unui om pentru fișiere din afara „Unde lucrezi” (de exemplu dependențe): acolo tot aștepți acordul scris înainte de merge.
 
 ## Reguli de produs
 
