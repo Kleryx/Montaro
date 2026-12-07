@@ -37,6 +37,9 @@ jest.mock('@/lib/query', () => {
   };
 });
 
+// The first render loads MSW and the whole screen; slow CI runners need more than 5 s.
+jest.setTimeout(30_000);
+
 const server = createServer();
 beforeAll(() => server.listen());
 beforeEach(async () => {
