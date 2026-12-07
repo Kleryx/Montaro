@@ -23,16 +23,16 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, cast
 
 import mapbox_vector_tile  # type: ignore[import-untyped]
 import numpy as np
-import shapely  # type: ignore[import-untyped]
+import shapely
 from pmtiles.tile import Compression, TileType, tileid_to_zxy, zxy_to_tileid
 from pmtiles.writer import Writer
 from pymongo.database import Database
 from shapely import STRtree, box, clip_by_rect
-from shapely.geometry import LineString, shape  # type: ignore[import-untyped]
+from shapely.geometry import LineString, shape
 
 SOURCE_ID = "trails"
 MIN_ZOOM = 7
@@ -153,7 +153,7 @@ class TrailTiles:
                 line.offset_count = len(lines)
             properties = _clean({"way_id": doc["_id"], **{k: doc.get(k) for k in WAY_PROPERTIES}})
             properties["routes_count"] = len(lines)
-            ways.append(Way(doc["_id"], shape(doc["geom"]), properties, lines))
+            ways.append(Way(doc["_id"], cast(LineString, shape(doc["geom"])), properties, lines))
         ways.sort(key=lambda way: way.way_id)
         return cls(ways)
 
