@@ -1,0 +1,2753 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tema light > produce același stil ca înainte de mutarea culorilor (en) 1`] = `
+{
+  "glyphs": "https://tiles.example.ro/font/{fontstack}/{range}",
+  "layers": [
+    {
+      "id": "background",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "background-color": "#F4F1EA",
+      },
+      "type": "background",
+    },
+    {
+      "id": "landcover",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "class",
+          ],
+          [
+            "wood",
+            "forest",
+          ],
+          "#CFDDBF",
+          "#E6EBD9",
+        ],
+      },
+      "source": "basemap",
+      "source-layer": "landcover",
+      "type": "fill",
+    },
+    {
+      "id": "water",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "fill-color": "#A9CCE3",
+      },
+      "source": "basemap",
+      "source-layer": "water",
+      "type": "fill",
+    },
+    {
+      "id": "hillshade",
+      "metadata": {
+        "montaro:group": "hillshade",
+      },
+      "paint": {
+        "hillshade-exaggeration": 0.35,
+        "hillshade-highlight-color": "#FFFFFF",
+        "hillshade-shadow-color": "#4A5A4E",
+      },
+      "source": "terrain",
+      "type": "hillshade",
+    },
+    {
+      "id": "contours",
+      "metadata": {
+        "montaro:group": "contours",
+      },
+      "minzoom": 11,
+      "paint": {
+        "line-color": "#B08D57",
+        "line-opacity": 0.6,
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          11,
+          0.4,
+          16,
+          1,
+        ],
+      },
+      "source": "contours",
+      "source-layer": "contours",
+      "type": "line",
+    },
+    {
+      "id": "roads",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "minzoom": 8,
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          8,
+          0.5,
+          14,
+          2,
+          18,
+          8,
+        ],
+      },
+      "source": "basemap",
+      "source-layer": "transportation",
+      "type": "line",
+    },
+    {
+      "id": "buildings",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "minzoom": 14,
+      "paint": {
+        "fill-color": "#D8D2C4",
+      },
+      "source": "basemap",
+      "source-layer": "building",
+      "type": "fill",
+    },
+    {
+      "id": "protected-areas-outline",
+      "metadata": {
+        "montaro:group": "protected_areas",
+      },
+      "paint": {
+        "line-color": "#2E7D4F",
+        "line-dasharray": [
+          4,
+          2,
+        ],
+        "line-width": 1.5,
+      },
+      "source": "basemap",
+      "source-layer": "park",
+      "type": "line",
+    },
+    {
+      "id": "trails-casing",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          4,
+          13,
+          5.5,
+          16,
+          8,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "!",
+          [
+            "==",
+            [
+              "get",
+              "role",
+            ],
+            "alternative",
+          ],
+        ],
+        [
+          "in",
+          [
+            "get",
+            "marking_color",
+          ],
+          [
+            "literal",
+            [
+              "red",
+              "blue",
+              "yellow",
+            ],
+          ],
+        ],
+      ],
+      "id": "trails-line-solid",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "marking_color",
+          ],
+          "red",
+          "#D7263D",
+          "blue",
+          "#1E5BB8",
+          "yellow",
+          "#E8B400",
+          "#6B7A70",
+        ],
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          2,
+          13,
+          3.5,
+          16,
+          6,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "!",
+          [
+            "==",
+            [
+              "get",
+              "role",
+            ],
+            "alternative",
+          ],
+        ],
+        [
+          "!",
+          [
+            "in",
+            [
+              "get",
+              "marking_color",
+            ],
+            [
+              "literal",
+              [
+                "red",
+                "blue",
+                "yellow",
+              ],
+            ],
+          ],
+        ],
+      ],
+      "id": "trails-line-other",
+      "layout": {
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "marking_color",
+          ],
+          "red",
+          "#D7263D",
+          "blue",
+          "#1E5BB8",
+          "yellow",
+          "#E8B400",
+          "#6B7A70",
+        ],
+        "line-dasharray": [
+          2,
+          2,
+        ],
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          2,
+          13,
+          3.5,
+          16,
+          6,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "==",
+        [
+          "get",
+          "role",
+        ],
+        "alternative",
+      ],
+      "id": "trails-line-alternative",
+      "layout": {
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "marking_color",
+          ],
+          "red",
+          "#D7263D",
+          "blue",
+          "#1E5BB8",
+          "yellow",
+          "#E8B400",
+          "#6B7A70",
+        ],
+        "line-dasharray": [
+          3,
+          2,
+        ],
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          2,
+          13,
+          3.5,
+          16,
+          6,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "id": "trails-marking-symbols",
+      "layout": {
+        "icon-allow-overlap": true,
+        "icon-image": [
+          "case",
+          [
+            "any",
+            [
+              "!",
+              [
+                "has",
+                "marking_shape",
+              ],
+            ],
+            [
+              "==",
+              [
+                "get",
+                "marking_shape",
+              ],
+              "unknown",
+            ],
+            [
+              "!",
+              [
+                "has",
+                "marking_color",
+              ],
+            ],
+            [
+              "==",
+              [
+                "get",
+                "marking_color",
+              ],
+              "unknown",
+            ],
+          ],
+          "marking-unknown",
+          [
+            "concat",
+            "marking-",
+            [
+              "get",
+              "marking_shape",
+            ],
+            "-",
+            [
+              "get",
+              "marking_color",
+            ],
+          ],
+        ],
+        "icon-rotation-alignment": "viewport",
+        "symbol-placement": "line",
+        "symbol-spacing": 250,
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "minzoom": 13,
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "symbol",
+    },
+    {
+      "id": "trails-labels",
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": [
+          "case",
+          [
+            "has",
+            "name",
+          ],
+          [
+            "concat",
+            [
+              "get",
+              "name",
+            ],
+            "
+",
+            [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "marking_shape",
+                ],
+              ],
+              "no marking information",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_shape",
+                ],
+                "stripe",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "red stripe",
+                  "blue",
+                  "blue stripe",
+                  "yellow",
+                  "yellow stripe",
+                  "other",
+                  "stripe (other colour)",
+                  "stripe (unknown colour)",
+                ],
+                "cross",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "red cross",
+                  "blue",
+                  "blue cross",
+                  "yellow",
+                  "yellow cross",
+                  "other",
+                  "cross (other colour)",
+                  "cross (unknown colour)",
+                ],
+                "triangle",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "red triangle",
+                  "blue",
+                  "blue triangle",
+                  "yellow",
+                  "yellow triangle",
+                  "other",
+                  "triangle (other colour)",
+                  "triangle (unknown colour)",
+                ],
+                "dot",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "red dot",
+                  "blue",
+                  "blue dot",
+                  "yellow",
+                  "yellow dot",
+                  "other",
+                  "dot (other colour)",
+                  "dot (unknown colour)",
+                ],
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "red marking",
+                  "blue",
+                  "blue marking",
+                  "yellow",
+                  "yellow marking",
+                  "other",
+                  "marking (other colour)",
+                  "unknown marking",
+                ],
+              ],
+            ],
+          ],
+          [
+            "case",
+            [
+              "!",
+              [
+                "has",
+                "marking_shape",
+              ],
+            ],
+            "no marking information",
+            [
+              "match",
+              [
+                "get",
+                "marking_shape",
+              ],
+              "stripe",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "red stripe",
+                "blue",
+                "blue stripe",
+                "yellow",
+                "yellow stripe",
+                "other",
+                "stripe (other colour)",
+                "stripe (unknown colour)",
+              ],
+              "cross",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "red cross",
+                "blue",
+                "blue cross",
+                "yellow",
+                "yellow cross",
+                "other",
+                "cross (other colour)",
+                "cross (unknown colour)",
+              ],
+              "triangle",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "red triangle",
+                "blue",
+                "blue triangle",
+                "yellow",
+                "yellow triangle",
+                "other",
+                "triangle (other colour)",
+                "triangle (unknown colour)",
+              ],
+              "dot",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "red dot",
+                "blue",
+                "blue dot",
+                "yellow",
+                "yellow dot",
+                "other",
+                "dot (other colour)",
+                "dot (unknown colour)",
+              ],
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "red marking",
+                "blue",
+                "blue marking",
+                "yellow",
+                "yellow marking",
+                "other",
+                "marking (other colour)",
+                "unknown marking",
+              ],
+            ],
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Regular",
+        ],
+        "text-size": 12,
+      },
+      "metadata": {
+        "montaro:group": "trail_labels",
+      },
+      "minzoom": 14,
+      "paint": {
+        "text-color": "#26332B",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.5,
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "symbol",
+    },
+    {
+      "filter": [
+        "has",
+        "point_count",
+      ],
+      "id": "trailheads-clusters",
+      "metadata": {
+        "montaro:group": "trailheads",
+      },
+      "paint": {
+        "circle-color": "#26332B",
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "get",
+            "point_count",
+          ],
+          2,
+          14,
+          100,
+          24,
+        ],
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 2,
+      },
+      "source": "trailheads",
+      "source-layer": "trailheads",
+      "type": "circle",
+    },
+    {
+      "filter": [
+        "has",
+        "point_count",
+      ],
+      "id": "trailheads-cluster-count",
+      "layout": {
+        "text-allow-overlap": true,
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "point_count",
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Bold",
+        ],
+        "text-size": 12,
+      },
+      "metadata": {
+        "montaro:group": "trailheads",
+      },
+      "paint": {
+        "text-color": "#FFFFFF",
+      },
+      "source": "trailheads",
+      "source-layer": "trailheads",
+      "type": "symbol",
+    },
+    {
+      "filter": [
+        "!",
+        [
+          "has",
+          "point_count",
+        ],
+      ],
+      "id": "trailheads-points",
+      "layout": {
+        "icon-allow-overlap": true,
+        "icon-image": "poi-trailhead",
+      },
+      "metadata": {
+        "montaro:group": "trailheads",
+      },
+      "source": "trailheads",
+      "source-layer": "trailheads",
+      "type": "symbol",
+    },
+    {
+      "id": "pois",
+      "layout": {
+        "icon-image": [
+          "concat",
+          "poi-",
+          [
+            "get",
+            "category",
+          ],
+        ],
+        "text-anchor": "top",
+        "text-field": [
+          "case",
+          [
+            "all",
+            [
+              "==",
+              [
+                "get",
+                "category",
+              ],
+              "peak",
+            ],
+            [
+              "has",
+              "ele",
+            ],
+          ],
+          [
+            "concat",
+            "Peak ",
+            [
+              "coalesce",
+              [
+                "get",
+                "name:en",
+              ],
+              [
+                "get",
+                "name_en",
+              ],
+              [
+                "get",
+                "name",
+              ],
+            ],
+            " · ",
+            [
+              "to-string",
+              [
+                "get",
+                "ele",
+              ],
+            ],
+            " m",
+          ],
+          [
+            "coalesce",
+            [
+              "get",
+              "name:en",
+            ],
+            [
+              "get",
+              "name_en",
+            ],
+            [
+              "get",
+              "name",
+            ],
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Regular",
+        ],
+        "text-offset": [
+          0,
+          0.8,
+        ],
+        "text-optional": true,
+        "text-size": 12,
+      },
+      "metadata": {
+        "montaro:group": "pois",
+      },
+      "minzoom": 11,
+      "paint": {
+        "text-color": "#26332B",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.5,
+      },
+      "source": "pois",
+      "source-layer": "pois",
+      "type": "symbol",
+    },
+    {
+      "id": "places",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en",
+          ],
+          [
+            "get",
+            "name_en",
+          ],
+          [
+            "get",
+            "name",
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Bold",
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          6,
+          11,
+          14,
+          16,
+        ],
+      },
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "text-color": "#26332B",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.5,
+      },
+      "source": "basemap",
+      "source-layer": "place",
+      "type": "symbol",
+    },
+  ],
+  "metadata": {
+    "montaro:data_version": "2026-12-01T00:00:00Z",
+  },
+  "name": "Montaro Outdoor (light, en)",
+  "sources": {
+    "basemap": {
+      "attribution": "© OpenStreetMap contributors | © OpenMapTiles",
+      "type": "vector",
+      "url": "https://tiles.example.ro/basemap",
+    },
+    "contours": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/contours",
+    },
+    "pois": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/pois",
+    },
+    "terrain": {
+      "encoding": "terrarium",
+      "tileSize": 256,
+      "type": "raster-dem",
+      "url": "https://tiles.example.ro/terrain",
+    },
+    "trailheads": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/trailheads",
+    },
+    "trails": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/trails",
+    },
+  },
+  "sprite": "https://tiles.example.ro/sprite/montaro",
+  "version": 8,
+}
+`;
+
+exports[`tema light > produce același stil ca înainte de mutarea culorilor (ro) 1`] = `
+{
+  "glyphs": "https://tiles.example.ro/font/{fontstack}/{range}",
+  "layers": [
+    {
+      "id": "background",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "background-color": "#F4F1EA",
+      },
+      "type": "background",
+    },
+    {
+      "id": "landcover",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "class",
+          ],
+          [
+            "wood",
+            "forest",
+          ],
+          "#CFDDBF",
+          "#E6EBD9",
+        ],
+      },
+      "source": "basemap",
+      "source-layer": "landcover",
+      "type": "fill",
+    },
+    {
+      "id": "water",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "fill-color": "#A9CCE3",
+      },
+      "source": "basemap",
+      "source-layer": "water",
+      "type": "fill",
+    },
+    {
+      "id": "hillshade",
+      "metadata": {
+        "montaro:group": "hillshade",
+      },
+      "paint": {
+        "hillshade-exaggeration": 0.35,
+        "hillshade-highlight-color": "#FFFFFF",
+        "hillshade-shadow-color": "#4A5A4E",
+      },
+      "source": "terrain",
+      "type": "hillshade",
+    },
+    {
+      "id": "contours",
+      "metadata": {
+        "montaro:group": "contours",
+      },
+      "minzoom": 11,
+      "paint": {
+        "line-color": "#B08D57",
+        "line-opacity": 0.6,
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          11,
+          0.4,
+          16,
+          1,
+        ],
+      },
+      "source": "contours",
+      "source-layer": "contours",
+      "type": "line",
+    },
+    {
+      "id": "roads",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "minzoom": 8,
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          8,
+          0.5,
+          14,
+          2,
+          18,
+          8,
+        ],
+      },
+      "source": "basemap",
+      "source-layer": "transportation",
+      "type": "line",
+    },
+    {
+      "id": "buildings",
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "minzoom": 14,
+      "paint": {
+        "fill-color": "#D8D2C4",
+      },
+      "source": "basemap",
+      "source-layer": "building",
+      "type": "fill",
+    },
+    {
+      "id": "protected-areas-outline",
+      "metadata": {
+        "montaro:group": "protected_areas",
+      },
+      "paint": {
+        "line-color": "#2E7D4F",
+        "line-dasharray": [
+          4,
+          2,
+        ],
+        "line-width": 1.5,
+      },
+      "source": "basemap",
+      "source-layer": "park",
+      "type": "line",
+    },
+    {
+      "id": "trails-casing",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          4,
+          13,
+          5.5,
+          16,
+          8,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "!",
+          [
+            "==",
+            [
+              "get",
+              "role",
+            ],
+            "alternative",
+          ],
+        ],
+        [
+          "in",
+          [
+            "get",
+            "marking_color",
+          ],
+          [
+            "literal",
+            [
+              "red",
+              "blue",
+              "yellow",
+            ],
+          ],
+        ],
+      ],
+      "id": "trails-line-solid",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "marking_color",
+          ],
+          "red",
+          "#D7263D",
+          "blue",
+          "#1E5BB8",
+          "yellow",
+          "#E8B400",
+          "#6B7A70",
+        ],
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          2,
+          13,
+          3.5,
+          16,
+          6,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "!",
+          [
+            "==",
+            [
+              "get",
+              "role",
+            ],
+            "alternative",
+          ],
+        ],
+        [
+          "!",
+          [
+            "in",
+            [
+              "get",
+              "marking_color",
+            ],
+            [
+              "literal",
+              [
+                "red",
+                "blue",
+                "yellow",
+              ],
+            ],
+          ],
+        ],
+      ],
+      "id": "trails-line-other",
+      "layout": {
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "marking_color",
+          ],
+          "red",
+          "#D7263D",
+          "blue",
+          "#1E5BB8",
+          "yellow",
+          "#E8B400",
+          "#6B7A70",
+        ],
+        "line-dasharray": [
+          2,
+          2,
+        ],
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          2,
+          13,
+          3.5,
+          16,
+          6,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "==",
+        [
+          "get",
+          "role",
+        ],
+        "alternative",
+      ],
+      "id": "trails-line-alternative",
+      "layout": {
+        "line-join": "round",
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "marking_color",
+          ],
+          "red",
+          "#D7263D",
+          "blue",
+          "#1E5BB8",
+          "yellow",
+          "#E8B400",
+          "#6B7A70",
+        ],
+        "line-dasharray": [
+          3,
+          2,
+        ],
+        "line-offset": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            3,
+          ],
+          13,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            4.5,
+          ],
+          16,
+          [
+            "*",
+            [
+              "-",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "offset_index",
+                ],
+                0,
+              ],
+              [
+                "/",
+                [
+                  "-",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "offset_count",
+                    ],
+                    1,
+                  ],
+                  1,
+                ],
+                2,
+              ],
+            ],
+            7,
+          ],
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          10,
+          2,
+          13,
+          3.5,
+          16,
+          6,
+        ],
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "line",
+    },
+    {
+      "id": "trails-marking-symbols",
+      "layout": {
+        "icon-allow-overlap": true,
+        "icon-image": [
+          "case",
+          [
+            "any",
+            [
+              "!",
+              [
+                "has",
+                "marking_shape",
+              ],
+            ],
+            [
+              "==",
+              [
+                "get",
+                "marking_shape",
+              ],
+              "unknown",
+            ],
+            [
+              "!",
+              [
+                "has",
+                "marking_color",
+              ],
+            ],
+            [
+              "==",
+              [
+                "get",
+                "marking_color",
+              ],
+              "unknown",
+            ],
+          ],
+          "marking-unknown",
+          [
+            "concat",
+            "marking-",
+            [
+              "get",
+              "marking_shape",
+            ],
+            "-",
+            [
+              "get",
+              "marking_color",
+            ],
+          ],
+        ],
+        "icon-rotation-alignment": "viewport",
+        "symbol-placement": "line",
+        "symbol-spacing": 250,
+      },
+      "metadata": {
+        "montaro:group": "trails",
+      },
+      "minzoom": 13,
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "symbol",
+    },
+    {
+      "id": "trails-labels",
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": [
+          "case",
+          [
+            "has",
+            "name",
+          ],
+          [
+            "concat",
+            [
+              "get",
+              "name",
+            ],
+            "
+",
+            [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "marking_shape",
+                ],
+              ],
+              "fără informații despre marcaj",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_shape",
+                ],
+                "stripe",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "bandă roșie",
+                  "blue",
+                  "bandă albastră",
+                  "yellow",
+                  "bandă galbenă",
+                  "other",
+                  "bandă de altă culoare",
+                  "bandă (culoare necunoscută)",
+                ],
+                "cross",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "cruce roșie",
+                  "blue",
+                  "cruce albastră",
+                  "yellow",
+                  "cruce galbenă",
+                  "other",
+                  "cruce de altă culoare",
+                  "cruce (culoare necunoscută)",
+                ],
+                "triangle",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "triunghi roșu",
+                  "blue",
+                  "triunghi albastru",
+                  "yellow",
+                  "triunghi galben",
+                  "other",
+                  "triunghi de altă culoare",
+                  "triunghi (culoare necunoscută)",
+                ],
+                "dot",
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "punct roșu",
+                  "blue",
+                  "punct albastru",
+                  "yellow",
+                  "punct galben",
+                  "other",
+                  "punct de altă culoare",
+                  "punct (culoare necunoscută)",
+                ],
+                [
+                  "match",
+                  [
+                    "get",
+                    "marking_color",
+                  ],
+                  "red",
+                  "marcaj roșu",
+                  "blue",
+                  "marcaj albastru",
+                  "yellow",
+                  "marcaj galben",
+                  "other",
+                  "marcaj de altă culoare",
+                  "marcaj necunoscut",
+                ],
+              ],
+            ],
+          ],
+          [
+            "case",
+            [
+              "!",
+              [
+                "has",
+                "marking_shape",
+              ],
+            ],
+            "fără informații despre marcaj",
+            [
+              "match",
+              [
+                "get",
+                "marking_shape",
+              ],
+              "stripe",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "bandă roșie",
+                "blue",
+                "bandă albastră",
+                "yellow",
+                "bandă galbenă",
+                "other",
+                "bandă de altă culoare",
+                "bandă (culoare necunoscută)",
+              ],
+              "cross",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "cruce roșie",
+                "blue",
+                "cruce albastră",
+                "yellow",
+                "cruce galbenă",
+                "other",
+                "cruce de altă culoare",
+                "cruce (culoare necunoscută)",
+              ],
+              "triangle",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "triunghi roșu",
+                "blue",
+                "triunghi albastru",
+                "yellow",
+                "triunghi galben",
+                "other",
+                "triunghi de altă culoare",
+                "triunghi (culoare necunoscută)",
+              ],
+              "dot",
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "punct roșu",
+                "blue",
+                "punct albastru",
+                "yellow",
+                "punct galben",
+                "other",
+                "punct de altă culoare",
+                "punct (culoare necunoscută)",
+              ],
+              [
+                "match",
+                [
+                  "get",
+                  "marking_color",
+                ],
+                "red",
+                "marcaj roșu",
+                "blue",
+                "marcaj albastru",
+                "yellow",
+                "marcaj galben",
+                "other",
+                "marcaj de altă culoare",
+                "marcaj necunoscut",
+              ],
+            ],
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Regular",
+        ],
+        "text-size": 12,
+      },
+      "metadata": {
+        "montaro:group": "trail_labels",
+      },
+      "minzoom": 14,
+      "paint": {
+        "text-color": "#26332B",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.5,
+      },
+      "source": "trails",
+      "source-layer": "trail_lines",
+      "type": "symbol",
+    },
+    {
+      "filter": [
+        "has",
+        "point_count",
+      ],
+      "id": "trailheads-clusters",
+      "metadata": {
+        "montaro:group": "trailheads",
+      },
+      "paint": {
+        "circle-color": "#26332B",
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "get",
+            "point_count",
+          ],
+          2,
+          14,
+          100,
+          24,
+        ],
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 2,
+      },
+      "source": "trailheads",
+      "source-layer": "trailheads",
+      "type": "circle",
+    },
+    {
+      "filter": [
+        "has",
+        "point_count",
+      ],
+      "id": "trailheads-cluster-count",
+      "layout": {
+        "text-allow-overlap": true,
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "point_count",
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Bold",
+        ],
+        "text-size": 12,
+      },
+      "metadata": {
+        "montaro:group": "trailheads",
+      },
+      "paint": {
+        "text-color": "#FFFFFF",
+      },
+      "source": "trailheads",
+      "source-layer": "trailheads",
+      "type": "symbol",
+    },
+    {
+      "filter": [
+        "!",
+        [
+          "has",
+          "point_count",
+        ],
+      ],
+      "id": "trailheads-points",
+      "layout": {
+        "icon-allow-overlap": true,
+        "icon-image": "poi-trailhead",
+      },
+      "metadata": {
+        "montaro:group": "trailheads",
+      },
+      "source": "trailheads",
+      "source-layer": "trailheads",
+      "type": "symbol",
+    },
+    {
+      "id": "pois",
+      "layout": {
+        "icon-image": [
+          "concat",
+          "poi-",
+          [
+            "get",
+            "category",
+          ],
+        ],
+        "text-anchor": "top",
+        "text-field": [
+          "case",
+          [
+            "all",
+            [
+              "==",
+              [
+                "get",
+                "category",
+              ],
+              "peak",
+            ],
+            [
+              "has",
+              "ele",
+            ],
+          ],
+          [
+            "concat",
+            "Vârful ",
+            [
+              "coalesce",
+              [
+                "get",
+                "name:ro",
+              ],
+              [
+                "get",
+                "name",
+              ],
+            ],
+            " · ",
+            [
+              "to-string",
+              [
+                "get",
+                "ele",
+              ],
+            ],
+            " m",
+          ],
+          [
+            "coalesce",
+            [
+              "get",
+              "name:ro",
+            ],
+            [
+              "get",
+              "name",
+            ],
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Regular",
+        ],
+        "text-offset": [
+          0,
+          0.8,
+        ],
+        "text-optional": true,
+        "text-size": 12,
+      },
+      "metadata": {
+        "montaro:group": "pois",
+      },
+      "minzoom": 11,
+      "paint": {
+        "text-color": "#26332B",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.5,
+      },
+      "source": "pois",
+      "source-layer": "pois",
+      "type": "symbol",
+    },
+    {
+      "id": "places",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:ro",
+          ],
+          [
+            "get",
+            "name",
+          ],
+        ],
+        "text-font": [
+          "Noto Sans Bold",
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          6,
+          11,
+          14,
+          16,
+        ],
+      },
+      "metadata": {
+        "montaro:group": "basemap",
+      },
+      "paint": {
+        "text-color": "#26332B",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.5,
+      },
+      "source": "basemap",
+      "source-layer": "place",
+      "type": "symbol",
+    },
+  ],
+  "metadata": {
+    "montaro:data_version": "2026-12-01T00:00:00Z",
+  },
+  "name": "Montaro Outdoor (light, ro)",
+  "sources": {
+    "basemap": {
+      "attribution": "© OpenStreetMap contributors | © OpenMapTiles",
+      "type": "vector",
+      "url": "https://tiles.example.ro/basemap",
+    },
+    "contours": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/contours",
+    },
+    "pois": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/pois",
+    },
+    "terrain": {
+      "encoding": "terrarium",
+      "tileSize": 256,
+      "type": "raster-dem",
+      "url": "https://tiles.example.ro/terrain",
+    },
+    "trailheads": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/trailheads",
+    },
+    "trails": {
+      "type": "vector",
+      "url": "https://tiles.example.ro/trails",
+    },
+  },
+  "sprite": "https://tiles.example.ro/sprite/montaro",
+  "version": 8,
+}
+`;

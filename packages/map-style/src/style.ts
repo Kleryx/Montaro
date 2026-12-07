@@ -24,6 +24,7 @@ import * as signal from './layers/signal';
 import * as slope from './layers/slope';
 import * as vertical from './layers/vertical';
 import * as winter from './layers/winter';
+import { paletteFor } from './themes';
 import type { BuildStyleOptions, LayerContext, LayerModule, LegendEntry } from './types';
 
 const OVERLAYS_BELOW_TRAILS: LayerModule[] = [slope, mtb, winter, vertical, signal];
@@ -32,17 +33,18 @@ const ALL_MODULES: LayerModule[] = [...OVERLAYS_BELOW_TRAILS, ...OVERLAYS_ABOVE_
 
 /** Straturile în ordinea cerută: fundal, teren, ape, relief, curbe, drumuri, clădiri, arii, trasee... */
 function orderedLayers(context: LayerContext): LayerSpecification[] {
+  const { palette } = context;
   return [
-    ...groundLayers(),
-    ...hillshadeLayers(),
-    ...contourLayers(),
+    ...groundLayers(palette),
+    ...hillshadeLayers(palette),
+    ...contourLayers(palette),
     ...OVERLAYS_BELOW_TRAILS.flatMap((module) => module.layers),
-    ...roadAndBuildingLayers(),
-    ...protectedAreaLayers(),
-    ...trailLayers(),
+    ...roadAndBuildingLayers(palette),
+    ...protectedAreaLayers(palette),
+    ...trailLayers(palette),
     ...trailLabelLayers(context),
     ...OVERLAYS_ABOVE_TRAILS.flatMap((module) => module.layers),
-    ...trailheadLayers(),
+    ...trailheadLayers(palette),
     ...poiLayers(context),
     ...placeLayers(context),
   ];
@@ -63,7 +65,7 @@ function usesIcon(layer: LayerSpecification): boolean {
 }
 
 /**
- * Stilul MapLibre „Outdoor” (tema light). Sursele `null` din `config` nu se adaugă, iar straturile
+ * Stilul MapLibre „Outdoor”, în tema `light`, `dark` sau `sun`. Sursele `null` din `config` nu se adaugă, iar straturile
  * lor lipsesc; la fel straturile cu text sau icoane când lipsesc `glyphs` ori `sprite`.
  */
 export function buildStyle(options: BuildStyleOptions): StyleSpecification {
@@ -72,7 +74,7 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
   const available = (id: string | undefined): boolean =>
     id === undefined || typeof config.sources[id] === 'string';
 
-  const layers = orderedLayers({ locale }).filter((layer) => {
+  const layers = orderedLayers({ locale, palette: paletteFor(options.theme) }).filter((layer) => {
     const group = groupOf(layer);
     if (group !== undefined && !enabled.has(group)) return false;
     if ('source' in layer && !available(layer.source)) return false;

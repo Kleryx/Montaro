@@ -12,7 +12,7 @@ import {
   trailWidth,
 } from '../expressions';
 import { GROUP_METADATA_KEY } from '../groups';
-import { light } from '../theme';
+import type { MapPalette } from '../themes';
 import type { LayerContext } from '../types';
 
 const FONT = ['Noto Sans Regular'];
@@ -31,7 +31,7 @@ function tag<T extends Layer>(group: string, layer: T): T {
 }
 
 /** Fundal, acoperirea terenului și ape: sub umbrirea reliefului. */
-export function groundLayers(): Layer[] {
+export function groundLayers(light: MapPalette): Layer[] {
   return [
     tag('basemap', {
       id: 'background',
@@ -58,7 +58,7 @@ export function groundLayers(): Layer[] {
 }
 
 /** Drumuri și clădiri: peste curbele de nivel. */
-export function roadAndBuildingLayers(): Layer[] {
+export function roadAndBuildingLayers(light: MapPalette): Layer[] {
   return [
     tag('basemap', {
       id: 'roads',
@@ -83,22 +83,22 @@ export function roadAndBuildingLayers(): Layer[] {
   ];
 }
 
-export function hillshadeLayers(): Layer[] {
+export function hillshadeLayers(light: MapPalette): Layer[] {
   return [
     tag('hillshade', {
       id: 'hillshade',
       type: 'hillshade',
       source: 'terrain',
       paint: {
-        'hillshade-shadow-color': '#4A5A4E',
-        'hillshade-highlight-color': '#FFFFFF',
-        'hillshade-exaggeration': 0.35,
+        'hillshade-shadow-color': light.hillshade.shadow,
+        'hillshade-highlight-color': light.hillshade.highlight,
+        'hillshade-exaggeration': light.hillshade.exaggeration,
       },
     }),
   ];
 }
 
-export function contourLayers(): Layer[] {
+export function contourLayers(light: MapPalette): Layer[] {
   return [
     tag('contours', {
       id: 'contours',
@@ -115,7 +115,7 @@ export function contourLayers(): Layer[] {
   ];
 }
 
-export function protectedAreaLayers(): Layer[] {
+export function protectedAreaLayers(light: MapPalette): Layer[] {
   return [
     tag('protected_areas', {
       id: 'protected-areas-outline',
@@ -134,7 +134,7 @@ export function protectedAreaLayers(): Layer[] {
 const TRAIL_SOURCE = { source: 'trails', 'source-layer': 'trail_lines' } as const;
 const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const;
 
-export function trailLayers(): Layer[] {
+export function trailLayers(light: MapPalette): Layer[] {
   return [
     tag('trails', {
       id: 'trails-casing',
@@ -143,8 +143,8 @@ export function trailLayers(): Layer[] {
       layout: LINE_LAYOUT,
       paint: {
         'line-color': light.trailCasing,
-        'line-width': trailWidth(2),
-        'line-offset': trailOffset(),
+        'line-width': trailWidth(2, light.trailWidthScale),
+        'line-offset': trailOffset(light.trailWidthScale),
       },
     }),
     tag('trails', {
@@ -155,8 +155,8 @@ export function trailLayers(): Layer[] {
       layout: LINE_LAYOUT,
       paint: {
         'line-color': trailColor(),
-        'line-width': trailWidth(),
-        'line-offset': trailOffset(),
+        'line-width': trailWidth(0, light.trailWidthScale),
+        'line-offset': trailOffset(light.trailWidthScale),
       },
     }),
     tag('trails', {
@@ -167,8 +167,8 @@ export function trailLayers(): Layer[] {
       layout: { 'line-join': 'round' },
       paint: {
         'line-color': trailColor(),
-        'line-width': trailWidth(),
-        'line-offset': trailOffset(),
+        'line-width': trailWidth(0, light.trailWidthScale),
+        'line-offset': trailOffset(light.trailWidthScale),
         'line-dasharray': [2, 2],
       },
     }),
@@ -180,8 +180,8 @@ export function trailLayers(): Layer[] {
       layout: { 'line-join': 'round' },
       paint: {
         'line-color': trailColor(),
-        'line-width': trailWidth(),
-        'line-offset': trailOffset(),
+        'line-width': trailWidth(0, light.trailWidthScale),
+        'line-offset': trailOffset(light.trailWidthScale),
         'line-dasharray': [3, 2],
       },
     }),
@@ -201,7 +201,7 @@ export function trailLayers(): Layer[] {
   ];
 }
 
-export function trailLabelLayers({ locale }: LayerContext): Layer[] {
+export function trailLabelLayers({ locale, palette: light }: LayerContext): Layer[] {
   return [
     tag('trail_labels', {
       id: 'trails-labels',
@@ -217,13 +217,13 @@ export function trailLabelLayers({ locale }: LayerContext): Layer[] {
       paint: {
         'text-color': light.text,
         'text-halo-color': light.textHalo,
-        'text-halo-width': 1.5,
+        'text-halo-width': light.textHaloWidth,
       },
     }),
   ];
 }
 
-export function trailheadLayers(): Layer[] {
+export function trailheadLayers(light: MapPalette): Layer[] {
   const source = { source: 'trailheads', 'source-layer': 'trailheads' } as const;
   return [
     tag('trailheads', {
@@ -261,7 +261,7 @@ export function trailheadLayers(): Layer[] {
   ];
 }
 
-export function poiLayers({ locale }: LayerContext): Layer[] {
+export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
   return [
     tag('pois', {
       id: 'pois',
@@ -281,13 +281,13 @@ export function poiLayers({ locale }: LayerContext): Layer[] {
       paint: {
         'text-color': light.text,
         'text-halo-color': light.textHalo,
-        'text-halo-width': 1.5,
+        'text-halo-width': light.textHaloWidth,
       },
     }),
   ];
 }
 
-export function placeLayers({ locale }: LayerContext): Layer[] {
+export function placeLayers({ locale, palette: light }: LayerContext): Layer[] {
   return [
     tag('basemap', {
       id: 'places',
@@ -302,7 +302,7 @@ export function placeLayers({ locale }: LayerContext): Layer[] {
       paint: {
         'text-color': light.text,
         'text-halo-color': light.textHalo,
-        'text-halo-width': 1.5,
+        'text-halo-width': light.textHaloWidth,
       },
     }),
   ];

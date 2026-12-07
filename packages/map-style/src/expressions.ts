@@ -1,7 +1,7 @@
 import { markingLabelExpression } from '@montaro/geo';
 import type { ExpressionSpecification } from '@maplibre/maplibre-gl-style-spec';
 
-import { light } from './theme';
+import { MARKING_COLORS } from './themes';
 import type { MapLocale } from './types';
 
 type Expression = ExpressionSpecification;
@@ -13,17 +13,18 @@ export const TRAIL_WIDTH_STOPS: readonly (readonly [number, number])[] = [
   [16, 6],
 ];
 
-export function trailWidth(extra = 0): Expression {
+/** `scale` înmulțește lățimea de bază (tema „sun”: 1,5); `extra` se adaugă după, pentru contur. */
+export function trailWidth(extra = 0, scale = 1): Expression {
   return [
     'interpolate',
     ['linear'],
     ['zoom'],
-    ...TRAIL_WIDTH_STOPS.flatMap(([zoom, width]) => [zoom, width + extra]),
+    ...TRAIL_WIDTH_STOPS.flatMap(([zoom, width]) => [zoom, width * scale + extra]),
   ] as Expression;
 }
 
 /** `(offset_index − (offset_count − 1)/2) × (lățime + 1)`, cu lățimea de la zoomul curent. */
-export function trailOffset(): Expression {
+export function trailOffset(scale = 1): Expression {
   return [
     'interpolate',
     ['linear'],
@@ -37,7 +38,7 @@ export function trailOffset(): Expression {
           ['coalesce', ['get', 'offset_index'], 0],
           ['/', ['-', ['coalesce', ['get', 'offset_count'], 1], 1], 2],
         ],
-        width + 1,
+        width * scale + 1,
       ],
     ]),
   ] as Expression;
@@ -48,12 +49,12 @@ export function trailColor(): Expression {
     'match',
     ['get', 'marking_color'],
     'red',
-    light.trail.red,
+    MARKING_COLORS.red,
     'blue',
-    light.trail.blue,
+    MARKING_COLORS.blue,
     'yellow',
-    light.trail.yellow,
-    light.trail.other,
+    MARKING_COLORS.yellow,
+    MARKING_COLORS.other,
   ];
 }
 
