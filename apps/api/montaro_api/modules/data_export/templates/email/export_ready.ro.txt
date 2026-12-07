@@ -1,0 +1,7 @@
+Exportul datelor tale este gata
+
+Arhiva cu datele tale din Montaro poate fi descărcată până pe {{ expires }}.
+
+Descarcă exportul: {{ url }}
+
+Primești acest mesaj pentru că ai cerut un export al datelor din contul tău.

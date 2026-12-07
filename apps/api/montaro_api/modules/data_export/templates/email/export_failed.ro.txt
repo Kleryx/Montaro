@@ -1,0 +1,7 @@
+Exportul nu a reușit
+
+Exportul nu a reușit; încearcă din nou.
+
+Pagina cu datele tale: {{ url }}
+
+Primești acest mesaj pentru că ai cerut un export al datelor din contul tău.
