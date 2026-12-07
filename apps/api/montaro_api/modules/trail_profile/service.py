@@ -8,7 +8,7 @@ the order flips, the parts are mirrored and ascent and descent swap.
 from dataclasses import dataclass
 from typing import Any
 
-from montaro_geo.elevation import ascent_descent, steepest_sections  # type: ignore[import-untyped]
+from montaro_geo.elevation import ascent_descent, steepest_sections  # type: ignore[import-untyped,unused-ignore]
 
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
@@ -101,11 +101,15 @@ def _round(value: Any) -> int | None:
 
 def part_ascent_descent(data: ProfileData) -> tuple[float | None, float | None]:
     """Ascent and descent summed over the parts, so a jump across a gap counts for neither."""
-    totals = [ascent_descent(data.elevations_m[s : e + 1]) for s, e in data.parts]
-    known = [t for t in totals if t[0] is not None and t[1] is not None]
-    if not known:
-        return None, None
-    return sum(t[0] for t in known), sum(t[1] for t in known)
+    ascent = descent = 0.0
+    known = False
+    for start, end in data.parts:
+        up, down = ascent_descent(data.elevations_m[start : end + 1])
+        if up is not None and down is not None:
+            ascent += up
+            descent += down
+            known = True
+    return (ascent, descent) if known else (None, None)
 
 
 def build_profile(data: ProfileData, trail: Document, direction: str) -> TrailProfile:
