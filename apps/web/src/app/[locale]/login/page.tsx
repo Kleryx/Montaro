@@ -1,9 +1,18 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { ComingSoon } from '@/components/ComingSoon';
+import { LoginForm } from '@/features/auth/LoginForm';
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+type Search = Promise<{ next?: string; error?: string }>;
+
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Search;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ComingSoon titleKey="pages.login" />;
+  const { next, error } = await searchParams;
+  return <LoginForm next={next} oauthError={error} />;
 }

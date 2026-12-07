@@ -61,7 +61,6 @@ test('paginile placeholder și pagina inexistentă', async ({ page }) => {
     '/safety',
     '/account',
     '/admin',
-    '/login',
     '/trails/omu',
   ]) {
     await page.goto(path);
