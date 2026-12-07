@@ -1,0 +1,95 @@
+{
+  "title": "Importuri de date",
+  "schedule": "Importurile pornesc automat lunea la 03:00. Pentru o rulare manuală, vezi <code>montaro-pipelines run-weekly</code> în documentație.",
+  "filters": {
+    "kind": "Tipul importului",
+    "allKinds": "Toate tipurile",
+    "severity": "Gravitate",
+    "allSeverities": "Toate",
+    "code": "Cod",
+    "allCodes": "Toate codurile"
+  },
+  "kinds": {
+    "osm": "OpenStreetMap",
+    "dem": "Relief",
+    "tiles": "Dale de hartă",
+    "transit": "Transport public",
+    "routing": "Rutare"
+  },
+  "status": {
+    "running": "În desfășurare",
+    "succeeded": "Reușit",
+    "failed": "Eșuat",
+    "aborted": "Oprit"
+  },
+  "severity": {
+    "info": "Informare",
+    "warning": "Avertisment",
+    "error": "Eroare"
+  },
+  "list": {
+    "empty": "Nu există încă nicio rulare de import.",
+    "loadFailed": "Nu am putut încărca rulările de import.",
+    "started": "Pornit: {date}",
+    "finished": "Terminat: {date}",
+    "notFinished": "Nu s-a terminat încă.",
+    "open": "Detalii",
+    "openFor": "Detalii pentru importul {kind} din {date}",
+    "issueCounts": "Probleme: {error, plural, one {# eroare} few {# erori} other {# de erori}}, {warning, plural, one {# avertisment} few {# avertismente} other {# de avertismente}}, {info, plural, one {# informare} few {# informări} other {# de informări}}",
+    "loadMore": "Încarcă mai multe",
+    "retry": "Încearcă din nou"
+  },
+  "detail": {
+    "back": "Înapoi la importuri",
+    "title": "Import {kind} din {date}",
+    "loadFailed": "Nu am putut încărca rularea.",
+    "notFound": "Rularea de import nu există.",
+    "error": "Eroarea rulării",
+    "source": "Sursa datelor",
+    "sourceDate": "Data datelor",
+    "checksum": "Sumă de control",
+    "stats": "Statistici",
+    "noStats": "Rularea nu a înregistrat statistici.",
+    "unknown": "necunoscut"
+  },
+  "issues": {
+    "title": "Probleme",
+    "empty": "Nicio problemă pentru filtrele alese.",
+    "loadFailed": "Nu am putut încărca problemele.",
+    "severity": "Gravitate",
+    "code": "Cod",
+    "osm": "Obiect OSM",
+    "trail": "Traseu Montaro",
+    "details": "Detalii",
+    "osmLink": "{type, select, node {Nodul} way {Calea} relation {Relația} other {Obiectul}} {id} pe OpenStreetMap",
+    "noOsm": "—",
+    "noTrail": "—",
+    "unnamedTrail": "Traseu fără nume",
+    "loadMore": "Încarcă mai multe probleme"
+  },
+  "report": {
+    "title": "Raportul importului",
+    "missing": "Raportul nu există pentru această rulare.",
+    "loadFailed": "Nu am putut încărca raportul.",
+    "retry": "Încearcă din nou"
+  },
+  "stats": {
+    "relations_total": "Relații OSM",
+    "trails_loaded": "Trasee încărcate",
+    "trails_skipped": "Trasee sărite",
+    "trails_with_gaps": "Trasee cu goluri",
+    "gaps_total_m": "Lungimea golurilor (m)",
+    "branches": "Ramificații",
+    "reversed_direction": "Sens inversat",
+    "unknown_direction": "Sens necunoscut",
+    "missing_name": "Fără nume",
+    "missing_marking": "Fără marcaj",
+    "unknown_marking": "Marcaj necunoscut",
+    "pois_by_category": "Puncte de interes pe categorii",
+    "retired": "Trasee retrase",
+    "reactivated": "Trasee reactivate",
+    "geometry_changed": "Geometrie schimbată",
+    "new_trails": "Trasee noi",
+    "dem_missing": "Fără relief"
+  }
+}
