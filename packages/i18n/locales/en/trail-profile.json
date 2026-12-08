@@ -1,0 +1,17 @@
+{
+  "title": "Elevation profile",
+  "loading": "Loading the elevation profile…",
+  "notReady": "The elevation profile is not available yet.",
+  "error": "The elevation profile could not be loaded.",
+  "retry": "Try again",
+  "noData": "The elevations of this trail are unknown.",
+  "unknown": "unknown",
+  "chartLabel": "Elevation profile. Use the left and right arrow keys to move the cursor.",
+  "chartHint": "Move the cursor to see the distance, elevation and grade.",
+  "cursor": "Distance {distance}, elevation {elevation}, grade {grade}",
+  "showTable": "View as table",
+  "hideTable": "Hide the table",
+  "tableCaption": "Elevation every 500 m",
+  "tableDistance": "Distance",
+  "tableElevation": "Elevation"
+}
