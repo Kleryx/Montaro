@@ -1,0 +1,160 @@
+# Teste pentru alerts.yml: `promtool test rules infra/monitoring/prometheus/alerts.test.yml`
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - name: 5xx peste 2% timp de 5 minute
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api", status="5xx"}'
+        values: "0+5x20"
+      - series: 'http_requests_total{job="api", status="2xx"}'
+        values: "0+95x20"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ApiHigh5xxRate
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: ApiHigh5xxRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Mai mult de 2% din cererile API-ului răspund cu 5xx"
+              summary_en: "More than 2% of API requests return 5xx"
+              runbook: "docs/operare/runbook.md#apihigh5xxrate"
+
+  - name: 5xx sub 2% nu alertează
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api", status="5xx"}'
+        values: "0+1x20"
+      - series: 'http_requests_total{job="api", status="2xx"}'
+        values: "0+99x20"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ApiHigh5xxRate
+        exp_alerts: []
+
+  - name: p95 peste 1 s timp de 10 minute
+    interval: 1m
+    input_series:
+      - series: 'http_request_duration_highr_seconds_bucket{job="api", le="1.0"}'
+        values: "0+10x30"
+      - series: 'http_request_duration_highr_seconds_bucket{job="api", le="5.0"}'
+        values: "0+100x30"
+      - series: 'http_request_duration_highr_seconds_bucket{job="api", le="+Inf"}'
+        values: "0+100x30"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ApiHighLatencyP95
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: ApiHighLatencyP95
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "p95 al duratei cererilor API depășește 1 s"
+              summary_en: "API request p95 latency is above 1 s"
+              runbook: "docs/operare/runbook.md#apihighlatencyp95"
+
+  - name: baza de date indisponibilă
+    interval: 1m
+    input_series:
+      - series: 'mongodb_up{job="mongodb"}'
+        values: "1 1 1 0 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DatabaseDown
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: DatabaseDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: mongodb
+            exp_annotations:
+              summary: "Baza de date MongoDB nu răspunde"
+              summary_en: "The MongoDB database is not answering"
+              runbook: "docs/operare/runbook.md#databasedown"
+
+  - name: backup mai vechi de 26 de ore
+    interval: 1m
+    input_series:
+      - series: "montaro_backup_last_success_timestamp_seconds"
+        values: "0x1800"
+    alert_rule_test:
+      - eval_time: 20h
+        alertname: BackupTooOld
+        exp_alerts: []
+      - eval_time: 28h
+        alertname: BackupTooOld
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Ultimul backup reușit are mai mult de 26 de ore sau nu se știe"
+              summary_en: "The last successful backup is older than 26 hours or unknown"
+              runbook: "docs/operare/runbook.md#backuptooold"
+
+  - name: import eșuat
+    interval: 1m
+    input_series:
+      - series: 'montaro_import_last_run_failed{kind="osm"}'
+        values: "0 0 1 1 1 1"
+      - series: 'montaro_import_last_run_failed{kind="other"}'
+        values: "0 0 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ImportFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              kind: osm
+            exp_annotations:
+              summary: "Ultimul import de tip osm a eșuat sau a fost oprit (failed/aborted)"
+              summary_en: "The latest osm import failed or was aborted"
+              runbook: "docs/operare/runbook.md#importfailed"
+
+  - name: Martin indisponibil
+    interval: 1m
+    input_series:
+      - series: 'probe_success{job="blackbox-http", service="martin", instance="martin"}'
+        values: "1 1 0 0 0 0 0 0"
+      - series: 'probe_success{job="blackbox-http", service="graphhopper", instance="gh"}'
+        values: "1 1 1 1 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: MartinDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: blackbox-http
+              service: martin
+              instance: martin
+            exp_annotations:
+              summary: "Serverul de tile-uri (Martin) nu răspunde"
+              summary_en: "The tile server (Martin) is not answering"
+              runbook: "docs/operare/runbook.md#martindown"
+      - eval_time: 7m
+        alertname: GraphHopperDown
+        exp_alerts: []
+
+  - name: certificat TLS aproape de expirare
+    interval: 1m
+    input_series:
+      - series: 'probe_ssl_earliest_cert_expiry{job="blackbox-tls", instance="https://web.example.com"}'
+        values: "864000+0x20"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: TlsCertificateExpiring
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: blackbox-tls
+              instance: "https://web.example.com"
+            exp_annotations:
+              summary: "Certificatul TLS pentru https://web.example.com expiră în mai puțin de 14 zile"
+              summary_en: "The TLS certificate for https://web.example.com expires in under 14 days"
+              runbook: "docs/operare/runbook.md#tlscertificateexpiring"
