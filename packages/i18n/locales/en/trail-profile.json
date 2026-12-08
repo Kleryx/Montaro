@@ -13,5 +13,8 @@
   "hideTable": "Hide the table",
   "tableCaption": "Elevation every 500 m",
   "tableDistance": "Distance",
-  "tableElevation": "Elevation"
+  "tableElevation": "Elevation",
+  "photosLabel": "Trail photos, at their kilometre",
+  "photoAt": "Photo at km {km}: {alt}",
+  "photoGroupAt": "{count, plural, one {# photo} other {# photos}} near km {km}, first: {alt}"
 }
