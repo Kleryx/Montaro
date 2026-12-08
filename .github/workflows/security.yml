@@ -57,8 +57,23 @@ jobs:
         run: |
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
             | tar -xz -C "$RUNNER_TEMP" gitleaks
-      # Scans the history reachable from this commit; any finding fails the job (exit code 1).
-      - run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --exit-code 1 .'
+      # Scans the whole history. The allowlist covers only test fixtures that hold fake passwords and
+      # TOTP secrets (reported as `generic-api-key`); source files are scanned in full.
+      - name: Scanează istoricul
+        run: |
+          cat > "$RUNNER_TEMP/gitleaks.toml" <<'TOML'
+          [extend]
+          useDefault = true
+
+          [allowlist]
+          description = "Fake credentials in test fixtures"
+          paths = [
+            'apps/api/tests/.*',
+            'apps/web/src/.*/__tests__/.*',
+            'tools/tests/.*',
+          ]
+          TOML
+          "$RUNNER_TEMP/gitleaks" git --config "$RUNNER_TEMP/gitleaks.toml" --redact --verbose --exit-code 1 .
 
   trivy:
     name: Fișiere (Trivy)
@@ -66,7 +81,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .

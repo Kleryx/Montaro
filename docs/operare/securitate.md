@@ -25,6 +25,7 @@ CSP-ul pornește de la `default-src 'self'`. Sursele externe vin din configurare
 | `MONTARO_TILES_BASE_URL` | `connect-src` și `img-src` pentru tile-uri, sprite și fonturi de hartă |
 | `MONTARO_MEDIA_PUBLIC_URL` | `img-src` pentru fotografii (aceeași adresă ca `public_url` din modulul photos) |
 | `NEXT_PUBLIC_SENTRY_DSN` | `connect-src` către GlitchTip |
+| `MONTARO_UPLOAD_ORIGINS` | `connect-src` către endpoint-ul S3 al URL-urilor presemnate de încărcare (URL-uri separate prin virgulă). Dacă lipsește, `connect-src` permite orice origine `https:`, ca încărcările de fotografii să nu se blocheze; în producție setează-l. |
 
 Variabilele se citesc la build; după ce le schimbi, rebuild-ul e obligatoriu. Fără `MONTARO_TILES_BASE_URL` și `MONTARO_MEDIA_PUBLIC_URL` în producție, harta și imaginile sunt blocate de browser: setează-le în mediul de deploy.
 

@@ -30,6 +30,13 @@ const mediaSource = originOf(
   process.env.MONTARO_MEDIA_PUBLIC_URL ?? (isDev ? 'http://localhost:9000' : ''),
 );
 const glitchtipSource = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN);
+// Photos are uploaded with a presigned PUT straight to the S3 endpoint, a separate origin.
+// `MONTARO_UPLOAD_ORIGINS` (comma-separated URLs) lists it. When it is not set, any https origin is
+// allowed in `connect-src`, so uploads keep working; set it in production to close that gap.
+const uploadSources = (process.env.MONTARO_UPLOAD_ORIGINS ?? '')
+  .split(',')
+  .map((value) => originOf(value.trim()));
+const uploadFallback = uploadSources.every((value) => value === null) ? 'https:' : null;
 
 function sources(...values: (string | null | undefined)[]): string[] {
   return [...new Set(values.filter((value): value is string => Boolean(value)))];
@@ -50,6 +57,8 @@ export function contentSecurityPolicy(): string {
       apiSource,
       tilesSource,
       glitchtipSource,
+      ...uploadSources,
+      uploadFallback,
       isDev ? 'ws://localhost:3000' : null,
     ),
     'worker-src': ["'self'", 'blob:'],
