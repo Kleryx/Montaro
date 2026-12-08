@@ -100,7 +100,9 @@ test('alege trasee din explorare și le compară', async ({ page }) => {
   await toggle('Traseu B').click();
   await toggle('Traseu C').click();
   await toggle('Traseu D').click();
-  await expect(page.getByRole('status')).toContainText('cel mult 3 trasee');
+  await expect(
+    page.getByRole('region', { name: 'Trasee de comparat' }).getByRole('status'),
+  ).toContainText('cel mult 3 trasee');
   await page.getByRole('link', { name: 'Compară cele 3 trasee alese' }).click();
 
   await expect(page).toHaveURL(/\/ro\/compare\?slugs=traseu-a,traseu-b,traseu-c/);
