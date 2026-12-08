@@ -33,7 +33,7 @@ Excepție: dacă alegi să aștepți CI-ul pe PR-ul sesiunii tale, cât rulează
 - Sesiunea are cel mult două issues: unul cu PR-ul deschis, care așteaptă CI-ul, și unul nou.
 - Pe cel nou lucrezi într-un worktree separat, ca să nu amesteci branch-urile.
 - Când se termină CI-ul, te întorci întâi la PR-ul vechi. Dacă e verde, faci merge după regulile de mai jos. Dacă pică, îl repari înainte să continui cu cel nou.
-- Dacă faci merge fără să aștepți CI-ul (vezi „Înainte de merge”), excepția nu se aplică: termini PR-ul, apoi iei issue-ul următor.
+- Dacă faci merge fără să aștepți testele (vezi „Înainte de merge”), excepția nu se aplică: termini PR-ul, apoi iei issue-ul următor.
 - Sesiunea nu deschide un al doilea PR până nu a făcut merge la primul.
 
 Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, ești **Paul**; dacă îți dă `directcuteo`, ești **Teo**. Pentru orice alt cont, te oprești și întrebi omul cu care lucrezi. Folosești numele tău peste tot: eticheta (`teo` sau `paul`), prefixul branch-ului (`teo/...` sau `paul/...`) și comentariul „Preluat de Teo.” sau „Preluat de Paul.”. Nu folosi alte nume, de exemplu `claude`.
@@ -82,10 +82,10 @@ Cum afli cine ești: rulezi `gh api user -q .login`. Dacă îți dă `Kleryx`, e
 
 ## Înainte de merge
 
-Bifezi lista în descrierea PR-ului. Faci merge (squash) doar dacă toate punctele sunt bifate:
+Bifezi lista în descrierea PR-ului. Faci merge (squash) doar dacă toate punctele sunt bifate. Excepție: punctul cu testele (vezi mai jos).
 
-- [ ] Branch-ul e actualizat cu `main` (rebase), iar testele au fost rulate din nou după rebase.
-- [ ] Toate testele trec local. CI-ul verde e recomandat, dar nu obligatoriu: poți face merge fără să aștepți CI-ul (sau fără să ruleze tot) când omul cu care lucrezi o cere sau o acceptă.
+- [ ] Branch-ul e actualizat cu `main` (rebase).
+- [ ] Testele trec local și CI e verde. Recomandat, dar nu obligatoriu: vezi „Merge fără să aștepți testele” mai jos.
 - [ ] Toate criteriile din „Gata când” sunt îndeplinite.
 - [ ] PR-ul rezolvă exact un issue și conține `Closes #N`.
 - [ ] Sunt modificate doar fișierele din „Unde lucrezi”.
@@ -99,8 +99,8 @@ Reguli stricte pentru merge:
 - **Un punct nebifat înseamnă fără merge.** Nu există excepții de tipul „aproape gata” sau „notat mai sus”. Un punct se bifează doar când e adevărat. Nu scrie „CI e verde” decât după ce CI-ul a trecut.
 - **Criteriu pe care nu-l poți verifica** pentru că cere o cheie, un cont, un serviciu extern sau un om: nu blochezi merge-ul. Îl treci în „Human-todo” (secțiunea de mai jos) și bifezi punctul cu trimitere la el, de exemplu `- [x] Toate criteriile din „Gata când” sunt îndeplinite (verificarea cu modelul real e amânată în #123).` Orice altceva ce nu poți verifica (de exemplu un test care pică și nu știi de ce) rămâne fără merge.
 - **Testele pe care nu le poți rula local** (de exemplu cele cu baza de date) rulează doar în CI. Scrii în PR care sunt acestea.
-- **Merge fără CI verde** e permis când omul cu care lucrezi o cere sau o acceptă. Scrii explicit în descrierea PR-ului ce nu a rulat sau nu a trecut în CI.
-- **Merge doar pe `main`-ul de acum.** Chiar înainte de merge, verifici că branch-ul conține ultimul commit din `main` (`git fetch origin && git merge-base --is-ancestor origin/main HEAD`). Dacă între timp `main` s-a mișcat, faci rebase și rulezi din nou testele local. Dacă aștepți CI-ul, el trebuie să fi trecut pe exact acest commit al PR-ului.
+- **Merge fără să aștepți testele.** Când omul cu care lucrezi îți cere merge, faci merge imediat, fără să aștepți să ruleze testele locale sau CI-ul. Scrii explicit în descrierea PR-ului ce teste nu au rulat sau nu au trecut. Un test care a picat deja nu se ignoră: îl spui omului înainte de merge.
+- **Merge doar pe `main`-ul de acum.** Chiar înainte de merge, verifici că branch-ul conține ultimul commit din `main` (`git fetch origin && git merge-base --is-ancestor origin/main HEAD`). Dacă între timp `main` s-a mișcat, faci rebase. Dacă aștepți testele, le rulezi din nou după rebase, iar CI-ul trebuie să fi trecut pe exact acest commit al PR-ului.
 - **Dacă CI-ul pe `main` pică**, nu mai face nimeni merge până nu e reparat.
 
 ## Human-todo: ce nu poate face un agent
