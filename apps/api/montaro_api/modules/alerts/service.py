@@ -1,10 +1,12 @@
 """Alert rules: validation, who may edit what, activity, and which alerts apply to a trail."""
 
 import math
+import re
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends
 from pymongo.errors import OperationFailure, WriteError
@@ -17,7 +19,7 @@ from montaro_api.core.db import Database, Document, get_db
 from montaro_api.core.errors import AppError
 from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.alerts.schema import ALERTS
-from montaro_api.modules.alerts.schemas import AlertIn, AlertOut, AlertPatch
+from montaro_api.modules.alerts.schemas import AlertIn, AlertOut, AlertPatch, RecurrenceIn
 
 # Romania and its surroundings: [west, south, east, north].
 COVERAGE = (19.5, 43.3, 30.5, 48.6)
@@ -34,15 +36,80 @@ def aware(value: datetime) -> datetime:
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
+BUCHAREST = ZoneInfo("Europe/Bucharest")
+_RECURRENCE_RE = re.compile(r"^(\d{2})-(\d{2})$")
+
+
+def month_day(now: datetime) -> str:
+    """Today's `MM-DD` in Romania, the day a yearly window is compared with."""
+    return aware(now).astimezone(BUCHAREST).strftime("%m-%d")
+
+
+def in_window(start: str, end: str, today: str) -> bool:
+    """`MM-DD` strings sort like dates; a window with start > end crosses New Year."""
+    if start <= end:
+        return start <= today <= end
+    return today >= start or today <= end
+
+
 def active_filter(now: datetime) -> dict[str, Any]:
+    today = month_day(now)
+    start, end = "$recurrence.from", "$recurrence.until"
     return {
         "valid_from": {"$lte": now},
         "expired_at": None,
         "$or": [{"valid_until": None}, {"valid_until": {"$gt": now}}],
+        # The same rule as `in_window`, evaluated by MongoDB; no recurrence means always in window.
+        "$expr": {
+            "$or": [
+                {"$eq": [{"$ifNull": ["$recurrence", None]}, None]},
+                {
+                    "$cond": [
+                        {"$lte": [start, end]},
+                        {"$and": [{"$lte": [start, today]}, {"$lte": [today, end]}]},
+                        {"$or": [{"$gte": [today, start]}, {"$lte": [today, end]}]},
+                    ]
+                },
+            ]
+        },
     }
 
 
-def public(doc: Document) -> AlertOut:
+def is_active(doc: Document, now: datetime) -> bool:
+    """Whether the alert applies today: not expired, inside its validity and its yearly window."""
+    if doc.get("expired_at") is not None or aware(doc["valid_from"]) > now:
+        return False
+    if doc["valid_until"] is not None and aware(doc["valid_until"]) <= now:
+        return False
+    recurrence = doc.get("recurrence")
+    return recurrence is None or in_window(recurrence["from"], recurrence["until"], month_day(now))
+
+
+def validate_recurrence(value: RecurrenceIn | None) -> dict[str, str] | None:
+    """The stored recurrence, or `invalid_recurrence` for a date that does not exist."""
+    if value is None:
+        return None
+    error = AppError(
+        "invalid_recurrence",
+        422,
+        'recurrence must be {"type": "yearly", "from": "MM-DD", "until": "MM-DD"}.',
+    )
+    if value.type != "yearly":
+        raise error
+    for text in (value.from_, value.until):
+        match = _RECURRENCE_RE.match(text)
+        if match is None:
+            raise error
+        try:
+            date(
+                2000, int(match.group(1)), int(match.group(2))
+            )  # 2000 is a leap year: 02-29 exists
+        except ValueError as exc:
+            raise error from exc
+    return {"type": "yearly", "from": value.from_, "until": value.until}
+
+
+def public(doc: Document, now: datetime | None = None) -> AlertOut:
     return AlertOut(
         id=doc["_id"],
         type=doc["type"],
@@ -56,6 +123,8 @@ def public(doc: Document) -> AlertOut:
         geometry=doc["geometry"],
         trail_ids=doc["trail_ids"],
         area_ids=doc["area_ids"],
+        recurrence=doc.get("recurrence"),
+        active_now=is_active(doc, now or m.now()),
         updated_at=doc["updated_at"],
     )
 
@@ -137,6 +206,8 @@ def _build(payload: AlertIn | AlertPatch, base: Document | None) -> Document:
             doc[field] = aware(value)
         elif field == "valid_until":
             doc[field] = None
+        elif field == "recurrence":
+            doc[field] = validate_recurrence(value)
         elif value is not None:
             doc[field] = value
     return doc
@@ -207,6 +278,7 @@ async def create_alert(db: Database, editor: Editor, payload: AlertIn) -> tuple[
             "created_at": stamp,
             "updated_at": stamp,
             "valid_until": doc.get("valid_until"),
+            "recurrence": doc.get("recurrence"),
         }
     )
     doc["geometry"] = mapping(geometry)

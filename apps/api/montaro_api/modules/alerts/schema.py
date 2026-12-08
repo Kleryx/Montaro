@@ -1,5 +1,8 @@
 """The `alerts` collection (SQL migrations `alerts_0001`/`alerts_0002` of issue #43, ADR 0002).
 
+`alerts_0003` (issue #163) is the optional `recurrence` field: no data migration is needed,
+because alerts without the field are read as not recurring.
+
 `alert_trails` and `alert_areas` become the arrays `trail_ids` and `area_ids` on the alert, with
 multikey indexes. The `tiles.alerts` SQL function is `tiles.build_tile` (served by the router).
 """
@@ -66,6 +69,15 @@ VALIDATORS = {
                 "trail_ids": {"bsonType": "array", "items": _UUID},
                 "area_ids": {"bsonType": "array", "items": _UUID},
                 "created_by": {"bsonType": ["binData", "null"]},
+                # Optional (alerts_0003): a missing field means no recurrence.
+                "recurrence": {
+                    "bsonType": ["object", "null"],
+                    "properties": {
+                        "type": {"enum": ["yearly"]},
+                        "from": {"bsonType": "string", "pattern": "^[0-9]{2}-[0-9]{2}$"},
+                        "until": {"bsonType": "string", "pattern": "^[0-9]{2}-[0-9]{2}$"},
+                    },
+                },
             },
         }
     }
