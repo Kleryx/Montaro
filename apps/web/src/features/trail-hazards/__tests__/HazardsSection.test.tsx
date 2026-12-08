@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { FULL } from '@/features/trail-page/__tests__/fixtures';
 import { loadMessages } from '@/i18n/messages';
@@ -12,6 +12,16 @@ import { makeQueryClient } from '@/lib/query-client';
 import { server } from '@/test/server';
 
 import { HazardsSection } from '../HazardsSection';
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => '/trasee/test',
+}));
 
 const URL_LIST = `${API_URL}/api/v1/hazards`;
 const DAY = 24 * 60 * 60 * 1000;
