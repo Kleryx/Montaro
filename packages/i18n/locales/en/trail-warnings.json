@@ -1,0 +1,13 @@
+{
+  "title": "Official weather warnings",
+  "code": "{level, select, yellow {Yellow code} orange {Orange code} red {Red code} other {Unknown code}}",
+  "period": "Valid from {from} until {until}",
+  "until": "Valid until {until}",
+  "periodUnknown": "Validity period: unknown",
+  "source": "Source:",
+  "sourceLink": "{name} (opens in a new tab)",
+  "notice": "Warnings are shown unchanged from the source, for the counties the trail crosses.",
+  "unavailable": "Official warnings are not available right now.",
+  "loadFailed": "Official warnings could not be loaded. This does not mean there are no active warnings.",
+  "retry": "Try again"
+}
