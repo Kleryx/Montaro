@@ -1,0 +1,114 @@
+# Gear recommendation rules (issue #138). Evaluated deterministically by `rules.py`.
+#
+# Every item has reasons; an item is recommended when at least one reason holds. Its category is
+# the strongest category (essential > recommended > optional) among the reasons that hold.
+# `when` lists conditions that must all hold; an unknown input (null) never satisfies a condition.
+# `params` maps a reason parameter to an input name. No brands, no commercial links.
+version: "2026-12"
+
+items:
+  water:
+    name: {ro: Apă, en: Water}
+    reasons:
+      - {code: duration_hours, category: essential, params: {hours: duration_hours}}
+      - {code: heat, category: essential, when: {max_temp_c_gte: 25}, params: {max_temp_c: max_temp_c}}
+      - {code: forecast_unavailable, category: essential, when: {forecast_available: false}}
+
+  headlamp:
+    name: {ro: Lanternă frontală, en: Headlamp}
+    reasons:
+      - code: ends_after_sunset
+        category: essential
+        when: {finish_after_sunset_minus_min: 60}
+        params: {end: end_local, sunset: sunset_local}
+      - {code: long_day, category: essential, when: {duration_hours_gte: 6}, params: {hours: duration_hours}}
+      - {code: spare_light, category: recommended}
+
+  rain_jacket:
+    name: {ro: Jachetă de ploaie, en: Rain jacket}
+    reasons:
+      - {code: rain_likely, category: essential, when: {precip_prob_pct_gte: 30}, params: {probability_pct: precip_prob_pct}}
+      - {code: rain_amount, category: essential, when: {precip_mm_gte: 1}, params: {precipitation_mm: precip_mm}}
+      - {code: high_altitude, category: essential, when: {max_ele_m_gte: 1500}, params: {max_ele_m: max_ele_m}}
+      - {code: forecast_unavailable, category: essential, when: {forecast_available: false}}
+      - {code: weather_can_change, category: optional}
+
+  warm_layer:
+    name: {ro: Strat gros, en: Warm layer}
+    reasons:
+      - {code: cold_at_altitude, category: essential, when: {min_temp_c_lte: 10}, params: {min_temp_c: min_temp_c}}
+      - {code: high_altitude, category: essential, when: {max_ele_m_gte: 1800}, params: {max_ele_m: max_ele_m}}
+      - {code: forecast_unavailable, category: recommended, when: {forecast_available: false}}
+
+  hat_gloves:
+    name: {ro: Căciulă și mănuși, en: Hat and gloves}
+    reasons:
+      - {code: winter, category: essential, when: {seasons: [winter]}}
+      - {code: feels_like_cold, category: essential, when: {feels_like_c_lte: 3}, params: {feels_like_c: feels_like_c}}
+      - {code: forecast_unavailable, category: recommended, when: {forecast_available: false}}
+
+  first_aid:
+    name: {ro: Trusă de prim ajutor, en: First-aid kit}
+    reasons:
+      - {code: always_carry, category: essential}
+
+  emergency_blanket:
+    name: {ro: Folie de urgență, en: Emergency blanket}
+    reasons:
+      - {code: always_carry, category: essential}
+
+  power_bank:
+    name: {ro: Baterie externă, en: Power bank}
+    reasons:
+      - {code: phone_for_emergency, category: essential}
+
+  offline_map:
+    name: {ro: Hartă offline, en: Offline map}
+    reasons:
+      - {code: signal_can_drop, category: essential}
+
+  sun_protection:
+    name: {ro: Protecție solară, en: Sun protection}
+    reasons:
+      - {code: summer, category: recommended, when: {seasons: [summer]}}
+      - {code: high_altitude, category: recommended, when: {max_ele_m_gte: 1500}, params: {max_ele_m: max_ele_m}}
+
+  trekking_poles:
+    name: {ro: Bețe de trekking, en: Trekking poles}
+    reasons:
+      - {code: long_descent, category: recommended, when: {descent_m_gte: 800}, params: {descent_m: descent_m}}
+
+  microspikes:
+    name: {ro: Microcrampoane, en: Microspikes}
+    reasons:
+      - {code: possible_ice, category: recommended, when: {months: [11, 12, 1, 2, 3, 4], max_ele_m_gte: 1200}, params: {max_ele_m: max_ele_m}}
+
+  kids_spare_clothes:
+    name: {ro: Haine de schimb pentru copii, en: Spare clothes for kids}
+    reasons:
+      - {code: with_kids, category: recommended, when: {with_kids: true}}
+
+  snacks:
+    name: {ro: Gustări, en: Snacks}
+    reasons:
+      - {code: with_kids, category: recommended, when: {with_kids: true}}
+
+  dog_water:
+    name: {ro: Apă pentru câine, en: Water for the dog}
+    reasons:
+      - {code: with_dog, category: recommended, when: {with_dog: true}}
+
+  leash:
+    name: {ro: Lesă, en: Leash}
+    reasons:
+      - {code: sheepdogs_and_park_rules, category: recommended, when: {with_dog: true}}
+
+  via_ferrata_set:
+    name: {ro: Set de via ferrata, en: Via ferrata set}
+    reasons:
+      - {code: via_ferrata, category: essential, when: {activities: [via_ferrata]}}
+
+  helmet:
+    name: {ro: Cască, en: Helmet}
+    reasons:
+      - {code: via_ferrata, category: essential, when: {activities: [via_ferrata]}}
