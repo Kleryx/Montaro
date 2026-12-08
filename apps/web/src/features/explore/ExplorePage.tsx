@@ -13,6 +13,7 @@ import { FiltersPanel } from '../explore-filters/FiltersPanel';
 import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
+import { CompareBar } from '../trail-compare/CompareBar';
 import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
 import { type Bbox, formatBbox } from './api';
@@ -130,6 +131,7 @@ export function ExplorePage() {
           />
         </div>
       </Sheet>
+      <CompareBar />
       {!sheetOpen ? (
         <Button
           variant="glass"

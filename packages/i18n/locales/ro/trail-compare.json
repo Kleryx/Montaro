@@ -1,0 +1,71 @@
+{
+  "title": "Compară trasee",
+  "description": "Aceleași criterii, alăturat. Aplicația nu alege în locul tău și nu dă scoruri.",
+  "back": "Înapoi la explorare",
+  "toggle": {
+    "label": "Compară",
+    "aria": "Compară traseul {name}",
+    "limit": "Poți compara cel mult 3 trasee. Scoate unul ca să adaugi altul."
+  },
+  "bar": {
+    "region": "Trasee de comparat",
+    "open": "Compară ({count})",
+    "openAria": "Compară cele {count} trasee alese",
+    "clear": "Golește selecția"
+  },
+  "invalid": {
+    "title": "Alege 2 sau 3 trasee",
+    "message": "Adresa trebuie să conțină cel puțin 2 și cel mult 3 trasee diferite. Alege-le din explorare."
+  },
+  "unknown": "necunoscut",
+  "loading": "se încarcă…",
+  "columnError": "nu a putut fi încărcat",
+  "retired": "retras",
+  "notFound": "negăsit",
+  "error": "Unele trasee nu au putut fi încărcate.",
+  "retry": "Reîncearcă",
+  "tableCaption": "Compararea traseelor alese, criteriu cu criteriu",
+  "meters": "{value} m",
+  "duration": "{hours, plural, =0 {} other {# h }}{minutes} min",
+  "effortValue": "{value} din 4",
+  "noneKnown": "niciuna cunoscută în OpenStreetMap",
+  "placesCount": "{count, plural, one {# loc} few {# locuri} other {# de locuri}}",
+  "placesWithNames": "{count, plural, one {# loc} few {# locuri} other {# de locuri}}: {names}",
+  "loop": {
+    "yes": "da",
+    "no": "nu"
+  },
+  "rows": {
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "duration": "Durată estimată",
+    "effort": "Efort",
+    "sac": "Dificultate tehnică",
+    "marking": "Marcaj",
+    "loop": "Buclă",
+    "huts": "Cabane pe traseu",
+    "water": "Surse de apă pe traseu",
+    "areas": "Arii protejate",
+    "maxEle": "Altitudine maximă"
+  },
+  "sac": {
+    "T1": "drumeție",
+    "T2": "drumeție montană",
+    "T3": "drumeție montană dificilă",
+    "T4": "drumeție alpină",
+    "T5": "drumeție alpină dificilă",
+    "T6": "drumeție alpină foarte dificilă"
+  },
+  "profiles": {
+    "title": "Profiluri de altitudine",
+    "chartLabel": "Profilurile de altitudine ale traseelor, pe aceeași axă a distanței. Fiecare traseu are alt stil de linie, descris în legendă.",
+    "legend": "Legenda liniilor",
+    "unavailable": "profil necunoscut",
+    "stroke": {
+      "solid": "linie continuă",
+      "dashed": "linie întreruptă",
+      "dotted": "linie punctată"
+    }
+  }
+}
