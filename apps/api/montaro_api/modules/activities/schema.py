@@ -109,6 +109,8 @@ VALIDATORS = {
                 },
                 "splits": {"bsonType": "array"},
                 "elevation_source": {"enum": list(ELEVATION_SOURCES)},
+                # True for Strava imports: never part of aggregate statistics or AI features.
+                "exclude_from_aggregates": {"bsonType": "bool"},
                 "created_at": {"bsonType": "date"},
                 "updated_at": {"bsonType": "date"},
             },
