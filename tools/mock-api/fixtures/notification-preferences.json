@@ -1,0 +1,7 @@
+{
+  "alerts_saved_trails": true,
+  "trip_plan": true,
+  "community_replies": true,
+  "product_news": false,
+  "channels": { "push": true, "email": true }
+}
