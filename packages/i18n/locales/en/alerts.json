@@ -1,0 +1,55 @@
+{
+  "title": "Official alerts",
+  "intro": "The active official alerts, each with its source and publication date. An alert does not cover every condition on the ground: always also check the weather, the state of the trail and the guidance of the authorities.",
+  "types": {
+    "closure": "Closure",
+    "weather": "Weather",
+    "avalanche": "Avalanche",
+    "wildlife": "Wildlife",
+    "rockfall": "Rockfall",
+    "water": "Water",
+    "infrastructure": "Infrastructure",
+    "other": "Other"
+  },
+  "severity": {
+    "critical": "Critical",
+    "warning": "Warning",
+    "info": "Information"
+  },
+  "card": {
+    "source": "Source:",
+    "sourceUnknown": "Source: unknown",
+    "published": "Published: {date}",
+    "validFrom": "Valid from {date}",
+    "validUntil": "until {date}",
+    "validNoEnd": "no known end date",
+    "onlyRomanian": "Text available only in Romanian",
+    "unknown": "unknown",
+    "typeLabel": "Type: {type}"
+  },
+  "banner": {
+    "heading": "Official alerts for this trail",
+    "loading": "Loading official alerts…",
+    "none": "We have no official alerts for this trail. This does not mean the trail is free of hazards.",
+    "failed": "We could not load the official alerts for this trail. Their absence here does not mean there are none.",
+    "retry": "Try again"
+  },
+  "page": {
+    "mapLabel": "Map of the active official alerts",
+    "filtersLabel": "Filter by alert type",
+    "all": "All types",
+    "count": "{count, plural, one {# active alert} other {# active alerts}}",
+    "listLabel": "List of active alerts",
+    "loading": "Loading official alerts…",
+    "empty": "We have no active official alerts. This does not mean the areas are free of hazards.",
+    "emptyFiltered": "We have no active alerts of this type.",
+    "failed": "We could not load the official alerts.",
+    "retry": "Try again"
+  },
+  "legend": {
+    "critical": "Critical alert: thick outline, hatching inside, large point with “!!”",
+    "warning": "Warning: medium outline, point with “!”",
+    "info": "Information: thin outline, point with “i”",
+    "note": "Dashed lines are alerts along a trail or a road. Details and the source are in the alert list."
+  }
+}
