@@ -1,9 +1,15 @@
 {
   "title": "Urgență",
-  "call": { "title": "Sună" },
+  "call": {
+    "title": "Sună"
+  },
   "contacts": {
-    "112": { "action": "Sună la 112" },
-    "salvamont": { "action": "Sună la Salvamont" }
+    "112": {
+      "action": "Sună la 112"
+    },
+    "salvamont": {
+      "action": "Sună la Salvamont"
+    }
   },
   "guide": {
     "title": "Ce spui dispecerului",
@@ -20,7 +26,9 @@
     "utm": "UTM",
     "accuracy": "Precizie",
     "meters": "±{value} m",
-    "time": "Ora"
+    "time": "Ora",
+    "landmarksLoading": "Se caută repere în apropiere…",
+    "noLandmarks": "Nu am găsit repere în apropiere. Folosește coordonatele."
   },
   "share": {
     "copy": "Copiază",
