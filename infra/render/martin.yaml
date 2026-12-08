@@ -18,6 +18,9 @@ cors:
 pmtiles:
   sources:
     basemap: ${MONTARO_TILES_BASE_URL}/basemap.pmtiles
+    trails: ${MONTARO_TILES_BASE_URL}/trails.pmtiles
+    trailheads: ${MONTARO_TILES_BASE_URL}/trailheads.pmtiles
+    pois: ${MONTARO_TILES_BASE_URL}/pois.pmtiles
 
 sprites:
   sources:
