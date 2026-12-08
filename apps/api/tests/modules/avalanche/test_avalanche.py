@@ -155,7 +155,8 @@ async def test_levels_threshold_and_areas_are_validated(
 ) -> None:
     await as_editor(db, login_as)
     area = await make_area(db)
-    response = await client.post(ADMIN_URL, json=payload([area["_id"]], **fields))
+    body = {**payload([area["_id"]]), **fields}
+    response = await client.post(ADMIN_URL, json=body)
     assert (response.status_code, await code(response)) == (422, "validation_error")
 
 
