@@ -1,0 +1,97 @@
+{
+  "flag": {
+    "button": "Semnalează",
+    "buttonLabel": "Semnalează acest conținut",
+    "title": "Semnalează conținutul",
+    "description": "Spune-ne ce nu e în regulă. Moderatorii verifică semnalarea; autorul nu află cine a semnalat.",
+    "close": "Închide",
+    "reasonLegend": "Motivul semnalării",
+    "reasons": {
+      "spam": "Spam",
+      "offensive": "Ofensator",
+      "wrong_location": "Locație greșită",
+      "personal_data": "Date personale",
+      "dangerous_advice": "Sfat periculos",
+      "other": "Altceva"
+    },
+    "textLabel": "Detalii (opțional)",
+    "textHint": "Cel mult {max} de caractere.",
+    "reasonRequired": "Alege un motiv.",
+    "submit": "Trimite semnalarea",
+    "sending": "Se trimite…",
+    "cancel": "Anulează",
+    "alreadyFlagged": "Ai semnalat deja acest conținut.",
+    "failed": "Nu am putut trimite semnalarea. Încearcă din nou.",
+    "thanks": "Mulțumim, verificăm.",
+    "loginRequired": "Intră în cont ca să semnalezi conținut."
+  },
+  "title": "Coada de moderare",
+  "intro": "Conținut semnalat de comunitate. Ia o decizie pentru fiecare element.",
+  "filters": {
+    "title": "Filtre",
+    "status": "Stare",
+    "type": "Tip",
+    "allTypes": "Toate tipurile",
+    "statuses": {
+      "open": "Deschise",
+      "resolved": "Rezolvate"
+    }
+  },
+  "types": {
+    "review": "Recenzie",
+    "photo": "Fotografie",
+    "report": "Raport de traseu",
+    "hazard": "Pericol",
+    "question": "Întrebare",
+    "answer": "Răspuns",
+    "marking_report": "Sesizare marcaj"
+  },
+  "reasons": {
+    "spam": "Spam",
+    "offensive": "Ofensator",
+    "wrong_location": "Locație greșită",
+    "personal_data": "Date personale",
+    "dangerous_advice": "Sfat periculos",
+    "other": "Altceva"
+  },
+  "loading": "Se încarcă coada…",
+  "loadFailed": "Nu am putut încărca coada de moderare.",
+  "retry": "Încearcă din nou",
+  "loadMore": "Încarcă mai multe",
+  "empty": "Nu există elemente pentru filtrele alese.",
+  "item": {
+    "flags": "{count, plural, one {# semnalare} few {# semnalări} other {# de semnalări}}",
+    "reasonsLabel": "Motive",
+    "autoHidden": "Ascuns automat",
+    "resolved": "Rezolvat",
+    "author": "Autor: {name}",
+    "textUnknown": "Fără text",
+    "imageAlt": "Fotografie semnalată",
+    "createdAt": "Semnalat la {date}"
+  },
+  "decision": {
+    "legend": "Decizie pentru {type}",
+    "note": "Notă (opțional)",
+    "noteHint": "Rămâne în jurnalul de audit. Cel mult {max} de caractere.",
+    "ban": "Suspendare autor",
+    "banHint": "Se aplică doar la Ascunde și Șterge.",
+    "banOptions": {
+      "0": "Fără suspendare",
+      "7": "7 zile",
+      "30": "30 de zile"
+    },
+    "approve": "Aprobă",
+    "hide": "Ascunde",
+    "delete": "Șterge",
+    "saved": "Decizia a fost salvată.",
+    "failed": "Nu am putut salva decizia. Încearcă din nou.",
+    "notFound": "Elementul nu mai există în coadă.",
+    "confirmTitle": "Confirmă decizia",
+    "confirmDelete": "Elementul va fi șters definitiv.",
+    "confirmBan": "Autorul va fi suspendat pentru {days, plural, one {# zi} few {# zile} other {# de zile}}.",
+    "confirm": "Confirmă",
+    "cancel": "Anulează",
+    "close": "Închide",
+    "working": "Se salvează…"
+  }
+}

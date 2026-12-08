@@ -6,7 +6,6 @@ import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
 import { AvalancheSection } from '@/features/trail-avalanche/AvalancheSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
 import { ExitsSection } from '@/features/trail-exits/ExitsSection';
-import { FlagButton } from '@/features/flag-content/FlagButton';
 import { GearSection } from '@/features/trail-gear/GearSection';
 import { HazardsSection } from '@/features/trail-hazards/HazardsSection';
 import { MarkingReportButton } from '@/features/marking-reports/MarkingReportButton';
@@ -57,9 +56,5 @@ describe('sloturile paginii de traseu', () => {
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
-  });
-
-  it('FlagButton e exportat și întoarce null', () => {
-    expect(FlagButton({ target: { type: 'trail', id: FULL.id } })).toBeNull();
   });
 });
