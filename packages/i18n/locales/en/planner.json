@@ -1,0 +1,68 @@
+{
+  "title": "Planner",
+  "panelLabel": "Route planner",
+  "profile": {
+    "label": "Profile",
+    "hiking": "Hiking",
+    "mtb": "MTB",
+    "bicycle": "Bicycle",
+    "running": "Running"
+  },
+  "options": {
+    "label": "Routing options",
+    "preferMarked": "Prefer marked trails",
+    "avoidRoads": "Avoid roads"
+  },
+  "actions": {
+    "label": "Plan actions",
+    "undo": "Undo",
+    "redo": "Redo",
+    "clear": "Clear all",
+    "reverse": "Reverse"
+  },
+  "points": {
+    "heading": "Route points",
+    "empty": "Tap the map or add coordinates to start.",
+    "item": "Point {n}",
+    "marker": "Marker {label}",
+    "up": "Up",
+    "upFor": "Up, point {n}",
+    "down": "Down",
+    "downFor": "Down, point {n}",
+    "remove": "Delete",
+    "removeFor": "Delete, point {n}",
+    "unsnappable": "The point is too far from a trail"
+  },
+  "coordinates": {
+    "label": "Add a point by coordinates",
+    "hint": "Latitude, longitude. Example: 45.4012, 25.4563",
+    "submit": "Add point",
+    "invalid": "Invalid coordinates. Use the format 45.4012, 25.4563."
+  },
+  "selected": {
+    "title": "Point {n}",
+    "remove": "Delete point",
+    "close": "Close"
+  },
+  "status": {
+    "loading": "Calculating the route…",
+    "ready": "The route was calculated on trails."
+  },
+  "limit": "You have reached the limit of {max} points",
+  "errors": {
+    "waypoint_not_snappable": "Point {n} is too far from a trail",
+    "no_route": "There is no trail connection between these points",
+    "route_too_long": "The route is longer than 300 km",
+    "unavailable": "Routing is not available right now",
+    "offline": "Planning needs an internet connection",
+    "rate_limited": "Too many requests. Try again in a minute.",
+    "unknown": "The route could not be calculated",
+    "retry": "Try again"
+  },
+  "fromTrail": {
+    "loading": "Loading the trail…",
+    "error": "The trail could not be loaded",
+    "noGeometry": "The trail geometry is unknown, so the points cannot be preloaded"
+  },
+  "attribution": "Routing data: {text}"
+}

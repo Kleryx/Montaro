@@ -1,0 +1,68 @@
+{
+  "title": "Planificator",
+  "panelLabel": "Planificatorul de trasee",
+  "profile": {
+    "label": "Profil",
+    "hiking": "Drumeție",
+    "mtb": "MTB",
+    "bicycle": "Bicicletă",
+    "running": "Alergare"
+  },
+  "options": {
+    "label": "Opțiuni de rutare",
+    "preferMarked": "Preferă traseele marcate",
+    "avoidRoads": "Evită drumurile"
+  },
+  "actions": {
+    "label": "Acțiuni asupra planului",
+    "undo": "Anulează",
+    "redo": "Refă",
+    "clear": "Șterge tot",
+    "reverse": "Inversează"
+  },
+  "points": {
+    "heading": "Punctele rutei",
+    "empty": "Atinge harta sau adaugă coordonate ca să începi.",
+    "item": "Punctul {n}",
+    "marker": "Marcaj {label}",
+    "up": "Sus",
+    "upFor": "Sus, punctul {n}",
+    "down": "Jos",
+    "downFor": "Jos, punctul {n}",
+    "remove": "Șterge",
+    "removeFor": "Șterge, punctul {n}",
+    "unsnappable": "Punctul e prea departe de o potecă"
+  },
+  "coordinates": {
+    "label": "Adaugă punct după coordonate",
+    "hint": "Latitudine, longitudine. Exemplu: 45.4012, 25.4563",
+    "submit": "Adaugă punct",
+    "invalid": "Coordonate nevalide. Folosește formatul 45.4012, 25.4563."
+  },
+  "selected": {
+    "title": "Punctul {n}",
+    "remove": "Șterge punctul",
+    "close": "Închide"
+  },
+  "status": {
+    "loading": "Se calculează ruta…",
+    "ready": "Ruta a fost calculată pe poteci."
+  },
+  "limit": "Ai atins limita de {max} de puncte",
+  "errors": {
+    "waypoint_not_snappable": "Punctul {n} e prea departe de o potecă",
+    "no_route": "Nu există o legătură pe poteci între aceste puncte",
+    "route_too_long": "Ruta depășește 300 km",
+    "unavailable": "Rutarea nu e disponibilă acum",
+    "offline": "Planificarea are nevoie de internet",
+    "rate_limited": "Prea multe cereri. Încearcă din nou peste un minut.",
+    "unknown": "Ruta nu s-a putut calcula",
+    "retry": "Reîncearcă"
+  },
+  "fromTrail": {
+    "loading": "Se încarcă traseul…",
+    "error": "Traseul nu s-a putut încărca",
+    "noGeometry": "Geometria traseului este necunoscută, deci nu putem preîncărca punctele"
+  },
+  "attribution": "Date de rutare: {text}"
+}
