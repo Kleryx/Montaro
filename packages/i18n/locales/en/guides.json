@@ -1,0 +1,47 @@
+{
+  "disclaimer": "Montaro has verified the identity and the declared certification. We do not rate guides' services.",
+  "unknown": "unknown",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "list": {
+    "title": "Mountain guides",
+    "intro": "Mountain guides whose identity and certification Montaro has verified. You contact them directly, through the link in their profile.",
+    "area": "Area",
+    "allAreas": "All areas",
+    "results": "Guides",
+    "count": "{count, plural, one {One guide} other {# guides}}",
+    "empty": "No guide has a public profile yet.",
+    "emptyArea": "No guide works in this area.",
+    "truncated": "The list is too long to show in full."
+  },
+  "row": {
+    "areas": "Areas: {areas}",
+    "languages": "Languages: {languages}"
+  },
+  "profile": {
+    "back": "All guides",
+    "details": "About the guide",
+    "areas": "Areas",
+    "languages": "Languages spoken",
+    "certifications": "Declared certification",
+    "contact": "Contact",
+    "contactLink": "Guide's website: {url}",
+    "external": "Montaro does not handle bookings or payments: the arrangement is between you and the guide."
+  },
+  "languages": {
+    "ro": "Romanian",
+    "en": "English",
+    "hu": "Hungarian",
+    "de": "German",
+    "fr": "French",
+    "it": "Italian",
+    "es": "Spanish"
+  },
+  "errors": {
+    "list": "The list of guides could not be loaded.",
+    "notFoundTitle": "Guide not found",
+    "notFound": "This profile does not exist or is no longer public.",
+    "profileTitle": "The profile did not load",
+    "profile": "The guide's profile could not be loaded."
+  }
+}
