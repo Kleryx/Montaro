@@ -10,18 +10,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('schimbarea limbii păstrează pagina și query-ul', async ({ page, context }) => {
-  await page.goto('/activities?tab=vreme&zi=2');
+  await page.goto('/learn?tab=vreme&zi=2');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
 
   await page.getByRole('link', { name: 'English' }).click();
-  await expect(page).toHaveURL(/\/en\/activities\?tab=vreme&zi=2$/);
+  await expect(page).toHaveURL(/\/en\/learn\?tab=vreme&zi=2$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { name: 'Activities' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Guides' })).toBeVisible();
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === 'NEXT_LOCALE')?.value).toBe('en');
 
   await page.getByRole('link', { name: 'Română' }).click();
-  await expect(page).toHaveURL(/\/activities\?tab=vreme&zi=2$/);
+  await expect(page).toHaveURL(/\/learn\?tab=vreme&zi=2$/);
   await expect(page).not.toHaveURL(/\/en\//);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
   expect((await context.cookies()).find((c) => c.name === 'NEXT_LOCALE')?.value).toBe('ro');
