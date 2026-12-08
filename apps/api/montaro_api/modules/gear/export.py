@@ -1,10 +1,10 @@
-"""Personal data export: the user's packing lists and gear inventory."""
+"""Personal data export: the user's packing lists, gear inventory and expiry reminders."""
 
 import uuid
 from typing import Any
 
 from montaro_api.core.db import Database
-from montaro_api.modules.gear.schema import GEAR_INVENTORY, GEAR_LISTS
+from montaro_api.modules.gear.schema import GEAR_EXPIRY_NOTIFICATIONS, GEAR_INVENTORY, GEAR_LISTS
 
 
 def _iso(value: Any) -> str:
@@ -19,6 +19,12 @@ async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
     order = [("created_at", 1), ("_id", 1)]
     lists = [r async for r in db[GEAR_LISTS].find({"user_id": user_id}).sort(order)]
     inventory = [r async for r in db[GEAR_INVENTORY].find({"user_id": user_id}).sort(order)]
+    reminders = [
+        r
+        async for r in db[GEAR_EXPIRY_NOTIFICATIONS]
+        .find({"user_id": user_id})
+        .sort([("notified_at", 1), ("_id", 1)])
+    ]
     return {
         "gear_lists": [
             {
@@ -53,5 +59,14 @@ async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
                 "updated_at": _iso(r["updated_at"]),
             }
             for r in inventory
+        ],
+        "gear_expiry_notifications": [
+            {
+                "item_id": str(r["item_id"]),
+                "threshold": r["threshold"],
+                "expires_on": r["expires_on"],
+                "notified_at": _iso(r["notified_at"]),
+            }
+            for r in reminders
         ],
     }

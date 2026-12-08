@@ -1,0 +1,7 @@
+Echipament care expiră
+
+{% for item in items %}- {% if item.expired %}{{ item.name }} a expirat pe {{ item.date }}{% else %}{{ item.name }} expiră pe {{ item.date }}{% endif %}
+{% endfor %}
+Verifică-l sau înlocuiește-l înainte de următoarea tură.
+
+Deschide inventarul în Montaro: {{ app_url }}
