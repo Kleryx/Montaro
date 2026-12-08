@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
-import { MarkingReportButton } from '@/features/marking-reports/MarkingReportButton';
 import { PreDepartureCard } from '@/features/pre-departure/PreDepartureCard';
 import { ReportButton } from '@/features/trail-reports/ReportButton';
 import { ReportsSection } from '@/features/trail-reports/ReportsSection';
@@ -21,7 +20,6 @@ const TRAIL_SLOTS = {
   ReportsSection,
   SendToDeviceButton,
   ReportButton,
-  MarkingReportButton,
 };
 
 describe('sloturile paginii de traseu', () => {
