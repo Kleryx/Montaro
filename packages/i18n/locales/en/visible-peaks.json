@@ -1,0 +1,30 @@
+{
+  "title": "Peaks visible from here",
+  "notice": "Computed from the terrain model. Actual visibility depends on weather, vegetation and buildings.",
+  "loading": "Computing the visible peaks…",
+  "empty": "The terrain model shows no named peak visible from here.",
+  "listLabel": "Visible peaks, ordered by direction",
+  "elevation": "{value} m",
+  "distance": "{value} km",
+  "direction": "{cardinal} ({degrees}°)",
+  "band": {
+    "label": "{count, plural, one {0–360° panorama band with # peak marked at its bearing} other {0–360° panorama band with # peaks marked at their bearings}}",
+    "caption": "0–360° panorama: the numbers match the list below."
+  },
+  "cardinal": {
+    "n": "N",
+    "ne": "NE",
+    "e": "E",
+    "se": "SE",
+    "s": "S",
+    "sw": "SW",
+    "w": "W",
+    "nw": "NW"
+  },
+  "errors": {
+    "unavailable": "The computation is not available right now.",
+    "load": "The visible peaks could not be loaded."
+  },
+  "retry": "Retry",
+  "attribution": "Data: © OpenStreetMap contributors (ODbL), Copernicus DEM GLO-30."
+}
