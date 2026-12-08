@@ -1,0 +1,10 @@
+{
+  "title": "Semnal mobil",
+  "classes": {
+    "low": "Sub 25% din eșantioane cu 3G sau mai bun (contur punctat)",
+    "medium": "25–75% din eșantioane cu 3G sau mai bun (contur întrerupt)",
+    "high": "Peste 75% din eșantioane cu 3G sau mai bun (contur continuu)"
+  },
+  "disclaimer": "Hartă comunitară aproximativă. Semnalul real variază.",
+  "unknown": "necunoscut"
+}
