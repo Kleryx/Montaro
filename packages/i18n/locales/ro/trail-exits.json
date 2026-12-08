@@ -1,0 +1,24 @@
+{
+  "title": "Ieșiri de urgență",
+  "notice": "Variante calculate automat din OpenStreetMap, neverificate pe teren. Nu le folosi fără hartă și fără să verifici condițiile.",
+  "loading": "Se încarcă variantele de ieșire…",
+  "computing": "Variantele se calculează. Reîncerc automat.",
+  "slow": "Calculul durează. Revino mai târziu.",
+  "empty": "Nu am găsit variante de ieșire mai scurte decât întoarcerea.",
+  "error": "Variantele de ieșire nu au putut fi încărcate.",
+  "retry": "Reîncearcă",
+  "unknown": "necunoscut",
+  "listLabel": "Variante de ieșire",
+  "showOnMap": "Arată pe hartă",
+  "mapLabel": "Spre {name}",
+  "item": "La km {km}: spre {name} ({category}), {length}, ~{duration}, urcare {ascent} m",
+  "category": {
+    "place": "localitate",
+    "alpine_hut": "cabană",
+    "road": "drum"
+  },
+  "lengthKm": "{value} km",
+  "lengthM": "{value} m",
+  "durationValue": "{hours, plural, =0 {} other {# h }}{minutes} min",
+  "durationHours": "{hours} h"
+}
