@@ -18,6 +18,7 @@ from redis.asyncio import Redis
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
+from montaro_api.core.text import normalize
 from montaro_api.modules.gear import rules
 from montaro_api.modules.gear.rules import GearInputs, WeatherFacts
 from montaro_api.modules.gear.schema import GEAR_INVENTORY, GEAR_LISTS
@@ -428,16 +429,23 @@ async def create_list_from_recommendations(  # noqa: PLR0913 - the context and t
     name: str,
     locale: str,
 ) -> GearList:
-    items = [
-        {
-            "id": uuid.uuid4(),
-            "name": rules.item_names(r.item_key)[locale],
-            "checked": False,
-            "inventory_item_id": None,
-            "weight_g": None,
-        }
-        for r in recommendations.items
-    ]
+    # Recommended items the user already owns link to their inventory, matched by normalized name.
+    owned: dict[str, Document] = {}
+    async for doc in db[GEAR_INVENTORY].find({"user_id": user_id}).sort([("created_at", 1), ("_id", 1)]):
+        owned.setdefault(normalize(doc["name"]), doc)
+    items = []
+    for r in recommendations.items:
+        item_name = rules.item_names(r.item_key)[locale]
+        match = owned.get(normalize(item_name))
+        items.append(
+            {
+                "id": uuid.uuid4(),
+                "name": item_name,
+                "checked": False,
+                "inventory_item_id": match["_id"] if match else None,
+                "weight_g": match.get("weight_g") if match else None,
+            },
+        )
     return await _insert_list(db, user_id, name, context.trail_id, context.plan_id, items)
 
 
