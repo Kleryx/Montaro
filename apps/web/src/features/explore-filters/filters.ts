@@ -57,6 +57,8 @@ export interface TrailFilters {
   loop: boolean | null;
   hasHut: boolean;
   hasWater: boolean;
+  family: boolean;
+  dogAllowed: boolean;
   sort: Sort;
 }
 
@@ -76,6 +78,8 @@ export const EMPTY_FILTERS: TrailFilters = {
   loop: null,
   hasHut: false,
   hasWater: false,
+  family: false,
+  dogAllowed: false,
   sort: DEFAULT_SORT,
 };
 
@@ -96,6 +100,8 @@ export const FILTER_PARAMS = [
   'loop',
   'has_hut',
   'has_water',
+  'family',
+  'dog',
   'sort',
   'cursor',
 ] as const;
@@ -150,6 +156,8 @@ export function parseFilters(params: URLSearchParams): TrailFilters {
     loop: loop === 'true' ? true : loop === 'false' ? false : null,
     hasHut: params.get('has_hut') === 'true',
     hasWater: params.get('has_water') === 'true',
+    family: params.get('family') === 'true',
+    dogAllowed: params.get('dog') === 'allowed',
     sort: sort === 'distance' && !hasNear(params) ? DEFAULT_SORT : sort,
   };
 }
@@ -184,13 +192,15 @@ export function applyFilters(base: URLSearchParams, filters: TrailFilters): URLS
   if (filters.loop !== null) next.set('loop', String(filters.loop));
   if (filters.hasHut) next.set('has_hut', 'true');
   if (filters.hasWater) next.set('has_water', 'true');
+  if (filters.family) next.set('family', 'true');
+  if (filters.dogAllowed) next.set('dog', 'allowed');
   if (filters.sort !== DEFAULT_SORT) next.set('sort', filters.sort);
   return next;
 }
 
 /**
  * How many filters are active. Each group counts once (length, ascent, duration, effort, technical
- * difficulty, marking shape, marking colour, area, loop, hut, water, activity); sorting is not a
+ * difficulty, marking shape, marking colour, area, loop, hut, water, family, dog, activity); sorting is not a
  * filter and is not counted.
  */
 export function countActive(filters: TrailFilters): number {
@@ -207,6 +217,8 @@ export function countActive(filters: TrailFilters): number {
     filters.loop !== null,
     filters.hasHut,
     filters.hasWater,
+    filters.family,
+    filters.dogAllowed,
   ];
   return flags.filter(Boolean).length;
 }

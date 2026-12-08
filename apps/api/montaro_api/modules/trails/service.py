@@ -13,6 +13,7 @@ from montaro_api.core.pagination import Cursor, encode_cursor
 from montaro_api.core.text import normalize
 from montaro_api.modules.trails.schemas import (
     AreaRef,
+    DogPolicy,
     Gaps,
     Marking,
     ParentRef,
@@ -29,6 +30,11 @@ NEARBY_POI_M = 100
 HUT_CATEGORIES = ("alpine_hut", "wilderness_hut", "shelter")
 WATER_CATEGORIES = ("spring", "drinking_water")
 SAC_ORDER = ("T1", "T2", "T3", "T4", "T5", "T6")
+# Objective criteria of the `family` filter (not a promise that a trail suits anyone).
+FAMILY_MAX_LENGTH_M = 8000
+FAMILY_MAX_ASCENT_M = 400
+FAMILY_SAC = ("T1", "T2")
+FAMILY_MAX_EFFORT = 2
 UNNAMED = {"ro": "Traseu fără nume", "en": "Unnamed trail"}
 OSM_TYPES = {"r": "relation", "w": "way", "n": "node"}
 NETWORKS = ("iwn", "nwn", "rwn", "lwn")
@@ -63,6 +69,8 @@ class TrailFilters:
     loop: bool | None = None
     has_hut: bool = False
     has_water: bool = False
+    family: bool = False
+    dog: str | None = None
     sort: str = "relevance"
     near: tuple[float, float] | None = None
 
@@ -128,6 +136,14 @@ async def _trail_ids_near_pois(db: Database, categories: tuple[str, ...]) -> set
     )
 
 
+async def _trail_ids_with_forbidden_way(db: Database) -> set[Any]:
+    """Trails with at least one member way tagged `dog=no` (SQL: join of members and ways)."""
+    way_ids = await db[m.TRAIL_WAYS].distinct("_id", {"tags.dog": "no"})
+    if not way_ids:
+        return set()
+    return set(await db[m.TRAIL_WAY_MEMBERS].distinct("trail_id", {"way_id": {"$in": way_ids}}))
+
+
 async def build_query(db: Database, f: TrailFilters) -> Document:
     query: Document = {"status": "active", "activity": f.activity}
     if f.bbox:
@@ -171,6 +187,23 @@ async def build_query(db: Database, f: TrailFilters) -> Document:
             restrict = ids if restrict is None else restrict & ids
     if restrict is not None:
         query["_id"] = {"$in": list(restrict)}
+
+    conditions: list[Document] = []
+    if f.family:
+        # Unknown values never match a comparison, so they exclude the trail.
+        conditions += [
+            {"length_m": {"$lte": FAMILY_MAX_LENGTH_M}},
+            {"ascent_m": {"$lte": FAMILY_MAX_ASCENT_M}},
+            {"sac_scale_max": {"$in": list(FAMILY_SAC)}},
+            {"effort": {"$gte": 1, "$lte": FAMILY_MAX_EFFORT}},
+        ]
+    if f.dog == "allowed":
+        forbidden = await _trail_ids_with_forbidden_way(db)
+        conditions.append({"tags.dog": {"$ne": "no"}})
+        if forbidden:
+            conditions.append({"_id": {"$nin": list(forbidden)}})
+    if conditions:
+        query["$and"] = conditions
 
     if f.q:
         nq = normalize(f.q) or ""
@@ -323,7 +356,24 @@ def display_name(trail: Document, locale: str) -> str:
     return UNNAMED.get(locale, UNNAMED["ro"])
 
 
-def to_summary(trail: Document, areas: list[Document], locale: str = "ro") -> TrailSummary:
+def dog_policy(trail: Document, forbidden_by_way: bool = False) -> DogPolicy:
+    """From OSM `dog` tags only: `no` on the relation or on a member way wins, then yes/leashed."""
+    value = (trail.get("tags") or {}).get("dog")
+    if value == "no" or forbidden_by_way:
+        return "forbidden"
+    if value == "yes":
+        return "allowed"
+    if value == "leashed":
+        return "leashed"
+    return "unknown"
+
+
+def to_summary(
+    trail: Document,
+    areas: list[Document],
+    locale: str = "ro",
+    forbidden_by_way: bool = False,
+) -> TrailSummary:
     marking = trail.get("marking")
     return TrailSummary(
         id=str(trail["_id"]),
@@ -346,6 +396,7 @@ def to_summary(trail: Document, areas: list[Document], locale: str = "ro") -> Tr
         duration_s=trail.get("duration_s"),
         effort=trail.get("effort"),
         sac_scale_max=trail.get("sac_scale_max"),
+        dog_policy=dog_policy(trail, forbidden_by_way),
         is_loop=trail.get("is_loop"),
         start=trail.get("start_point"),
         bbox=trail.get("bbox") or _bbox(trail.get("geom")),
@@ -354,13 +405,28 @@ def to_summary(trail: Document, areas: list[Document], locale: str = "ro") -> Tr
     )
 
 
+async def _forbidden_among(db: Database, trail_ids: list[Any]) -> set[Any]:
+    """Of these trails, the ones with a member way tagged `dog=no`."""
+    members = await db[m.TRAIL_WAY_MEMBERS].find({"trail_id": {"$in": trail_ids}}).to_list(None)
+    if not members:
+        return set()
+    way_ids = list({member["way_id"] for member in members})
+    banned = set(
+        await db[m.TRAIL_WAYS].distinct("_id", {"_id": {"$in": way_ids}, "tags.dog": "no"})
+    )
+    return {member["trail_id"] for member in members if member["way_id"] in banned}
+
+
 async def summaries(db: Database, trails: list[Document], locale: str) -> list[TrailSummary]:
     """Summaries for a page of trails: loads their areas and bounding boxes in two queries."""
     ids = [t["_id"] for t in trails]
-    geoms = {
-        doc["_id"]: doc.get("geom")
-        for doc in await db[m.TRAILS].find({"_id": {"$in": ids}}, {"geom": 1}).to_list(None)
+    extras = {
+        doc["_id"]: doc
+        for doc in await db[m.TRAILS]
+        .find({"_id": {"$in": ids}}, {"geom": 1, "tags.dog": 1})
+        .to_list(None)
     }
+    forbidden = await _forbidden_among(db, ids)
     links = await db[m.TRAIL_AREAS].find({"trail_id": {"$in": ids}}).to_list(None)
     area_ids = list({link["area_id"] for link in links})
     areas = {
@@ -377,7 +443,9 @@ async def summaries(db: Database, trails: list[Document], locale: str) -> list[T
     result = []
     for trail in trails:
         trail_areas = sorted(by_trail.get(trail["_id"], []), key=lambda a: a.get("name") or "")
-        result.append(to_summary({**trail, "geom": geoms.get(trail["_id"])}, trail_areas, locale))
+        extra = extras.get(trail["_id"], {})
+        full = {**trail, "geom": extra.get("geom"), "tags": extra.get("tags") or trail.get("tags")}
+        result.append(to_summary(full, trail_areas, locale, trail["_id"] in forbidden))
     return result
 
 

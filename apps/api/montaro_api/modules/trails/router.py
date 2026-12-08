@@ -10,6 +10,7 @@ from montaro_api.core.db import Database, get_db
 from montaro_api.core.pagination import PageParams, page_params
 from montaro_api.modules.trails.schemas import (
     Activity,
+    DogFilter,
     MarkingColor,
     MarkingShape,
     SacScale,
@@ -60,6 +61,8 @@ async def trail_list(  # noqa: PLR0913 - one argument per documented filter
     loop: bool | None = None,
     has_hut: bool = False,
     has_water: bool = False,
+    family: bool = False,
+    dog: DogFilter | None = None,
     sort: Sort = "relevance",
     near: Annotated[str | None, Query(description="lon,lat")] = None,
 ) -> TrailPage:
@@ -82,6 +85,8 @@ async def trail_list(  # noqa: PLR0913 - one argument per documented filter
         loop=loop,
         has_hut=has_hut,
         has_water=has_water,
+        family=family,
+        dog=dog,
         sort=sort,
         near=parse_near(near) if near else None,
     )

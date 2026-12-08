@@ -57,6 +57,8 @@ describe('parseFilters', () => {
       loop: true,
       hasHut: true,
       hasWater: true,
+      family: false,
+      dogAllowed: false,
       sort: 'length_desc',
     });
   });
@@ -123,6 +125,8 @@ describe('applyFilters', () => {
       loop: false,
       hasHut: true,
       hasWater: true,
+      family: true,
+      dogAllowed: true,
       sort: 'ascent_asc',
     };
     expect(parseFilters(applyFilters(new URLSearchParams(), filters))).toEqual(filters);

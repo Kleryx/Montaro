@@ -9,6 +9,8 @@ Activity = Literal["hiking", "mtb", "bicycle", "running", "ski_touring", "snowsh
 SacScale = Literal["T1", "T2", "T3", "T4", "T5", "T6"]
 MarkingShape = Literal["stripe", "cross", "triangle", "dot", "unknown"]
 MarkingColor = Literal["red", "blue", "yellow", "other", "unknown"]
+DogFilter = Literal["allowed"]
+DogPolicy = Literal["allowed", "leashed", "forbidden", "unknown"]
 Sort = Literal["relevance", "length_asc", "length_desc", "ascent_asc", "ascent_desc", "distance"]
 
 
@@ -39,6 +41,7 @@ class TrailSummary(BaseModel):
     duration_s: int | None
     effort: int | None
     sac_scale_max: str | None
+    dog_policy: DogPolicy
     is_loop: bool | None
     start: dict[str, Any] | None
     bbox: list[float] | None

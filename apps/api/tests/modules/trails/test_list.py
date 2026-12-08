@@ -80,6 +80,7 @@ async def test_summary_complet(client: AsyncClient, db: Database) -> None:
             "duration_s": 15300,
             "effort": 3,
             "sac_scale_max": "T2",
+            "dog_policy": "unknown",
             "is_loop": False,
             "start": {"type": "Point", "coordinates": [25.46, 45.40]},
             "bbox": [25.46, 45.40, 25.47, 45.41],

@@ -96,5 +96,33 @@
     "ascent_asc": "Ascent, ascending",
     "ascent_desc": "Ascent, descending",
     "distance": "Distance from me"
+  },
+  "family": {
+    "label": "For families (objective criteria)",
+    "infoLabel": "Family criteria",
+    "infoTitle": "Criteria used:",
+    "criteria": {
+      "length": "length of 8 km or less",
+      "ascent": "ascent of 400 m or less",
+      "sac": "technical difficulty T1 or T2",
+      "effort": "easy or moderate effort",
+      "unknown": "trails with an unknown value are excluded"
+    }
+  },
+  "dog": {
+    "label": "With a dog",
+    "infoLabel": "Criteria for hiking with a dog",
+    "infoTitle": "Criteria used:",
+    "criteria": {
+      "source": "only the OpenStreetMap dog tags are used",
+      "forbidden": "trails with dog=no on the route or on any of its sections are excluded",
+      "unknown": "trails without a tag stay in the list, marked \"unknown\""
+    }
+  },
+  "disclaimer": "This is not a guarantee. Check the trail and conditions yourself.",
+  "dogBadge": {
+    "forbidden": "Dogs: not allowed",
+    "leashed": "Dogs: on a leash",
+    "unknown": "Dogs: unknown"
   }
 }
