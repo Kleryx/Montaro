@@ -8,7 +8,7 @@ import { useId, useState } from 'react';
 import { fetchOvernightPlaces, OVERNIGHT_CATEGORIES, type Overnight } from './api';
 import { useFormatDistance } from './format';
 
-function useCategory() {
+export function useCategory() {
   const t = useTranslations('trips');
   return (category: string) =>
     (OVERNIGHT_CATEGORIES as readonly string[]).includes(category)

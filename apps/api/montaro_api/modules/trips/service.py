@@ -19,6 +19,8 @@ from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
 from montaro_api.modules.plans.schema import PLANS
 from montaro_api.modules.plans.service import to_summary as plan_summary
+from montaro_api.modules.trail_gpx.service import lines_of, track_points
+from montaro_api.modules.trail_profile.service import load_profile_data
 from montaro_api.modules.trails.schemas import TrailSummary
 from montaro_api.modules.trails.service import summaries as trail_summaries
 from montaro_api.modules.trips.schema import TRIPS
@@ -26,12 +28,26 @@ from montaro_api.modules.trips.schemas import (
     Day,
     DayIn,
     OvernightPoi,
+    OvernightSuggestion,
+    OvernightSuggestions,
+    SplitDay,
+    SplitProposal,
+    SplitRequest,
     Stats,
     Trip,
     TripCreate,
     TripPage,
     TripPatch,
     TripWarning,
+)
+from montaro_api.modules.trips.suggestions import (
+    OVERNIGHT_CATEGORIES,
+    Candidate,
+    ElevationUnknownError,
+    Route,
+    Vertex,
+    near_route,
+    split,
 )
 
 GAP_THRESHOLD_M = 200
@@ -329,3 +345,149 @@ async def list_trips(db: Database, user_id: uuid.UUID, page: PageParams, locale:
         encode_cursor(rows[-1]["created_at"].isoformat(), rows[-1]["_id"]) if has_more else None
     )
     return TripPage(items=await build_trips(db, user_id, rows, locale), next_cursor=next_cursor)
+
+
+# --- overnight suggestions and automatic split ------------------------------------------------
+
+SUGGESTION_RADIUS_M = 1000
+MAX_SUGGESTIONS = 20
+
+
+def _day_not_found(day_number: int) -> AppError:
+    return AppError("day_not_found", 404, "The trip has no such day.", {"day": day_number})
+
+
+async def overnight_suggestions(
+    db: Database, user_id: uuid.UUID, trip_id: uuid.UUID, day_number: int
+) -> OvernightSuggestions:
+    """Huts, shelters and camp sites at most 1000 m from the end of the day, nearest first.
+    A day whose end is unknown (deleted plan or trail) has no suggestions to give: 422."""
+    doc = await get_doc(db, user_id, trip_id)
+    day = next((d for d in doc["days"] if d["day_number"] == day_number), None)
+    if day is None:
+        raise _day_not_found(day_number)
+    end: Position | None = None
+    if day["plan_id"]:
+        plans = await _plans(db, user_id, [day["plan_id"]])
+        plan = plans.get(day["plan_id"])
+        end = (plan["last"][0], plan["last"][1]) if plan else None
+    else:
+        trails = await _trails(db, [day["trail_id"]])
+        trail = trails.get(day["trail_id"])
+        ends = trail_ends(trail) if trail else None
+        end = ends[1] if ends else None
+    if end is None:
+        raise item_not_found(day_number, "plan_id" if day["plan_id"] else "trail_id")
+    query: Document = {
+        "status": "active",
+        "category": {"$in": list(OVERNIGHT_CATEGORIES)},
+        "geom": {
+            "$nearSphere": {
+                "$geometry": {"type": "Point", "coordinates": list(end)},
+                "$maxDistance": SUGGESTION_RADIUS_M,
+            }
+        },
+    }
+    items = []
+    async for poi in db[m.POIS].find(query).limit(MAX_SUGGESTIONS * 2):
+        lon, lat = poi["geom"]["coordinates"][:2]
+        distance = _GEOD.inv(end[0], end[1], lon, lat)[2]
+        if distance > SUGGESTION_RADIUS_M:
+            continue
+        ele = poi.get("ele_m")
+        items.append(
+            OvernightSuggestion(
+                id=str(poi["_id"]),
+                name=poi.get("name"),
+                category=poi["category"],
+                distance_m=round(distance),
+                ele_m=None if ele is None else round(ele),
+            )
+        )
+    items.sort(key=lambda s: (s.distance_m, s.id))
+    return OvernightSuggestions(day_number=day_number, items=items[:MAX_SUGGESTIONS])
+
+
+async def _route_of(db: Database, user_id: uuid.UUID, body: SplitRequest) -> Route:
+    if body.plan_id:
+        plan = await db[PLANS].find_one({"_id": body.plan_id, "user_id": user_id})
+        if plan is None:
+            raise AppError("trip_item_not_found", 422, "The plan does not exist or is not yours.")
+        points: list[Vertex] = [
+            (c[0], c[1], c[2] if len(c) > 2 else None) for c in plan["geometry"]["coordinates"]
+        ]
+    else:
+        trails = await _trails(db, [body.trail_id] if body.trail_id else [], only_active=True)
+        trail = trails.get(body.trail_id) if body.trail_id else None
+        if trail is None or not trail.get("geom"):
+            raise AppError("trip_item_not_found", 422, "The trail does not exist.")
+        data = await load_profile_data(db, trail)
+        parts = track_points(lines_of(trail["geom"]), data)
+        points = [vertex for part in parts for vertex in part]
+    if len(points) < 2:
+        raise AppError("trip_item_not_found", 422, "The route has no geometry.")
+    try:
+        return Route(points)
+    except ElevationUnknownError as exc:
+        raise AppError(
+            "elevation_unknown",
+            422,
+            "The route has no elevations, so its days cannot be computed.",
+        ) from exc
+
+
+async def _overnight_candidates(db: Database, route: Route) -> list[Candidate]:
+    lons = [v[0] for v in route.vertices]
+    lats = [v[1] for v in route.vertices]
+    margin = 0.01  # about 1 km, more than the 300 m tolerance
+    west, east = min(lons) - margin, max(lons) + margin
+    south, north = min(lats) - margin, max(lats) + margin
+    box = {
+        "type": "Polygon",
+        "coordinates": [
+            [[west, south], [east, south], [east, north], [west, north], [west, south]]
+        ],
+    }
+    query: Document = {
+        "status": "active",
+        "category": {"$in": list(OVERNIGHT_CATEGORIES)},
+        "geom": {"$geoWithin": {"$geometry": box}},
+    }
+    return [
+        Candidate(
+            id=str(p["_id"]),
+            name=p.get("name"),
+            category=p["category"],
+            lon=p["geom"]["coordinates"][0],
+            lat=p["geom"]["coordinates"][1],
+        )
+        async for p in db[m.POIS].find(query)
+    ]
+
+
+async def suggest_split(db: Database, user_id: uuid.UUID, body: SplitRequest) -> SplitProposal:
+    """Days of about `target_hours`, cut at the OSM places to sleep within 300 m of the route.
+    Nothing is saved: the client applies the proposal by updating its trip."""
+    route = await _route_of(db, user_id, body)
+    places = near_route(route, await _overnight_candidates(db, route))
+    days = []
+    for plan in split(route, places, body.target_hours):
+        poi = plan.overnight.candidate if plan.overnight else None
+        days.append(
+            SplitDay(
+                day_number=plan.day_number,
+                length_m=plan.length_m,
+                ascent_m=plan.ascent_m,
+                descent_m=plan.descent_m,
+                duration_s=plan.duration_s,
+                end_distance_m=round(plan.end_m),
+                overnight_poi=OvernightPoi(id=poi.id, name=poi.name, category=poi.category)
+                if poi
+                else None,
+                geometry=[
+                    [round(lon, 6), round(lat, 6), round(ele or 0.0, 1)]
+                    for lon, lat, ele in route.slice(plan.start_m, plan.end_m)
+                ],
+            )
+        )
+    return SplitProposal(days=days)

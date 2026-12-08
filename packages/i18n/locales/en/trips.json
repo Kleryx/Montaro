@@ -123,5 +123,43 @@
     "legendItem": "Day {day}: {style}",
     "loading": "Loading the lines of the days…",
     "missing": "For some days we don't have the line on the map."
+  },
+  "suggestions": {
+    "show": "Overnight suggestions for night {day}",
+    "hide": "Hide suggestions for night {day}",
+    "loading": "Looking for huts, shelters and camp sites…",
+    "loadFailed": "We could not load the overnight suggestions.",
+    "retry": "Try again",
+    "noEnd": "We do not know where the day ends, so we have no suggestions.",
+    "empty": "No huts, shelters or camp sites found within {distance} of the end of the day.",
+    "saveFirst": "Save the trip to see overnight suggestions.",
+    "saveChanges": "Save the changes to the days to see overnight suggestions.",
+    "listLabel": "Overnight suggestions for night {day}",
+    "ele": "elevation {value}",
+    "eleUnknown": "elevation unknown"
+  },
+  "split": {
+    "title": "Split automatically",
+    "description": "For a trip made of one trail or plan, we propose days with a stop at OpenStreetMap huts, shelters or camp sites within 300 m of the route.",
+    "hours": "Wanted length of a day",
+    "hoursOption": "{hours} hours",
+    "button": "Split automatically",
+    "loading": "Computing the days…",
+    "previewTitle": "Preview (the trip has not changed yet)",
+    "previewLabel": "Proposed days",
+    "ascent": "ascent {value}",
+    "overnight": "overnight: {name}",
+    "noOvernight": "no overnight place (no suitable hut found)",
+    "applyNote": "Applying saves each day as a private plan and replaces the days of the trip; the trip is saved only when you press “Save trip”.",
+    "apply": "Apply the split",
+    "applying": "Applying…",
+    "cancel": "Cancel",
+    "errors": {
+      "elevation_unknown": "The route has no elevations, so we cannot compute the days.",
+      "profile_not_ready": "The elevation profile of the trail is not ready yet. Try again later.",
+      "trip_item_not_found": "The plan or trail no longer exists.",
+      "unauthorized": "Your session has expired. Sign in again.",
+      "generic": "We could not split the trip. Try again."
+    }
   }
 }
