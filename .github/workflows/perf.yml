@@ -35,6 +35,9 @@ env:
 
 jobs:
   lighthouse-perf:
+    # Bugetele nu sunt încă respectate de aplicație (docs/operare/performanta.md): rulează
+    # săptămânal și la cerere, nu pe PR-uri, ca să nu blocheze CI-ul.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

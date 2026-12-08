@@ -45,7 +45,6 @@ services:
       ACME_EMAIL: ${ACME_EMAIL}
     volumes:
       - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../caddy/tiles.caddy:/etc/caddy/tiles.caddy:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:

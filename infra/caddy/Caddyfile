@@ -56,7 +56,6 @@
 		Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
 		Vary Origin
 	}
-	import tiles.caddy
 	handle {
 		request_body {
 			max_size 1MB

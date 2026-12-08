@@ -1,5 +1,6 @@
-# Cache pentru tile-uri (issue #224). Inclus cu `import tiles.caddy` în blocul {$TILES_DOMAIN}
-# din Caddyfile. Regulile pentru CDN (Cloudflare) sunt în docs/operare/performanta.md.
+# Cache pentru tile-uri (issue #224). Se include cu `import tiles.caddy` în blocul {$TILES_DOMAIN}
+# din Caddyfile (încă neactivat). Activarea și regulile pentru CDN
+# (Cloudflare) sunt în docs/operare/performanta.md.
 #
 # Clienții adaugă `?v=<data_version>` la URL-urile tile-urilor (vezi /api/v1/map/config): o
 # versiune nouă de date are alt URL, deci un tile versionat nu se schimbă niciodată și poate sta

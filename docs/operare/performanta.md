@@ -24,7 +24,15 @@ Lighthouse.
   `data_version` din `/api/v1/map/config`; la date noi se schimbă versiunea, deci și URL-ul.
 - **fără `?v=`**: `public, max-age=300` (5 minute), ca un client vechi să nu păstreze date vechi.
 
-Caddy înlocuiește antetul primit de la Martin (`defer`). Testul este
+Caddy înlocuiește antetul primit de la Martin (`defer`).
+
+**Încă neactivat.** #224 nu are voie să modifice `infra/caddy/Caddyfile` și
+`infra/prod/docker-compose.prod.yml`. Pentru activare trebuie:
+
+- în `Caddyfile`, în blocul `{$TILES_DOMAIN}`, după antetele CORS: `import tiles.caddy`;
+- în `docker-compose.prod.yml`, la serviciul `caddy`, montarea
+  `- ../caddy/tiles.caddy:/etc/caddy/tiles.caddy:ro`.
+ Testul este
 `tools/tests/test_tiles_cache.py`: partea statică rulează peste tot, iar partea cu un Caddy real
 rulează în jobul `caddy-cache` (sau local, cu `caddy` în `PATH` ori `CADDY_BIN`).
 
@@ -72,11 +80,25 @@ Pragurile sunt în scripturi: k6 iese cu cod diferit de zero când un buget nu e
 
 ## Când se rulează
 
-- la fiecare PR care schimbă `tools/k6`, `tools/perf`, `infra/caddy` sau workflow-ul;
-- săptămânal, luni la 04:00 UTC;
-- testul de încărcare doar manual, pe staging.
+- verificarea scenariilor k6 și testul de cache Caddy: la fiecare PR care schimbă `tools/k6`,
+  `tools/perf`, `infra/caddy` sau workflow-ul, săptămânal și la cerere;
+- Lighthouse: săptămânal (luni la 04:00 UTC) și la cerere, nu pe PR-uri, cât timp aplicația
+  nu respectă bugetele (vezi mai jos);
+- testul de încărcare: doar manual, pe staging.
 
 ## Rezultate de referință
+
+### Lighthouse, 8 decembrie 2026, commit c7a8907 (local, 3 rulări, mediana)
+
+| Pagină | LCP | JavaScript transferat |
+| --- | --- | --- |
+| `/map` (explorare) | 3,6 s (3,3–4,1 s) | nemăsurat (bugetul e doar pentru traseu) |
+| `/trails/poiana-cabana-exemplu` | 4,4 s | 703 KiB |
+
+Ambele pagini depășesc bugetul de LCP, iar pagina de traseu depășește de aproape trei ori
+bugetul de JavaScript. Bugetele rămân cele țintă; reducerea lor e o lucrare separată.
+
+### k6
 
 Încă nu există un staging. Primele rezultate de încărcare se trec aici după prima rulare pe
 staging, cu data și commit-ul.

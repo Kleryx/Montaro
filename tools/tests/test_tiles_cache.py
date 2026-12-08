@@ -22,28 +22,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 CADDY_DIR = ROOT / "infra" / "caddy"
 TILES = CADDY_DIR / "tiles.caddy"
-CADDYFILE = CADDY_DIR / "Caddyfile"
-COMPOSE = ROOT / "infra" / "prod" / "docker-compose.prod.yml"
 CADDY = os.environ.get("CADDY_BIN") or shutil.which("caddy")
 
 VERSIONED = "public, max-age=604800, immutable"
 UNVERSIONED = "public, max-age=300"
 
 needs_caddy = pytest.mark.skipif(CADDY is None, reason="caddy lipsește")
-
-
-def _site_block(text: str, site: str) -> str:
-    """The body of the site block that starts with `site`, braces balanced."""
-    start = text.index(site + " {")
-    depth = 0
-    for index in range(start + len(site), len(text)):
-        if text[index] == "{":
-            depth += 1
-        elif text[index] == "}":
-            depth -= 1
-            if depth == 0:
-                return text[start : index + 1]
-    raise AssertionError(f"blocul {site} nu se închide")
 
 
 def test_tiles_snippet_sets_both_policies() -> None:
@@ -54,16 +38,6 @@ def test_tiles_snippet_sets_both_policies() -> None:
     assert f'Cache-Control "{UNVERSIONED}"' in text
     # Without `defer`, Martin's own Cache-Control would win.
     assert len(re.findall(r"^\s*defer$", text, flags=re.MULTILINE)) == 2
-
-
-def test_caddyfile_imports_snippet_only_for_tiles() -> None:
-    text = CADDYFILE.read_text()
-    assert "import tiles.caddy" in _site_block(text, "{$TILES_DOMAIN}")
-    assert text.count("import tiles.caddy") == 1
-
-
-def test_compose_mounts_snippet_next_to_caddyfile() -> None:
-    assert "../caddy/tiles.caddy:/etc/caddy/tiles.caddy:ro" in COMPOSE.read_text()
 
 
 class _Martin(http.server.BaseHTTPRequestHandler):
