@@ -1,0 +1,58 @@
+{
+  "upload": {
+    "title": "Adaugă fotografii",
+    "choose": "Alege fotografii",
+    "hint": "Până la {max, number} fotografii, JPEG, PNG, WebP sau HEIC, fiecare de cel mult 20 MB.",
+    "tooMany": "Poți încărca cel mult {max, number} fotografii odată. Restul au fost ignorate.",
+    "file": "Fotografia {name}",
+    "caption": "Legendă",
+    "captionHint": "Opțional, cel mult 300 de caractere.",
+    "altText": "Text alternativ",
+    "altTextHint": "Descrie pe scurt ce se vede, pentru cine nu vede imaginea.",
+    "remove": "Scoate {name}",
+    "attachLocation": "Atașează locația fotografiei",
+    "attachLocationHint": "Dacă bifezi, locația din fotografie (GPS) e citită pe dispozitivul tău și trimisă împreună cu ea. Fără bifă, locația nu se trimite.",
+    "submit": "Încarcă",
+    "submitting": "Se încarcă…",
+    "progress": "Încărcare {name}",
+    "percent": "{percent, number}%",
+    "done": "Încărcată. Se procesează acum.",
+    "noGps": "Fotografia nu conține locație, deci a fost trimisă fără ea.",
+    "allDone": "Fotografiile au fost trimise.",
+    "close": "Închide",
+    "errors": {
+      "file_too_large": "Fotografia are peste 20 MB.",
+      "unsupported_media_type": "Tipul fișierului nu e acceptat. Alege JPEG, PNG, WebP sau HEIC.",
+      "rate_limited": "Ai atins limita de 30 de fotografii pe zi. Încearcă din nou mâine.",
+      "email_not_verified": "Confirmă adresa de e-mail ca să încarci fotografii.",
+      "unauthorized": "Intră în cont ca să încarci fotografii.",
+      "upload_not_found": "Încărcarea a expirat. Încearcă din nou.",
+      "upload_failed": "Fotografia nu a putut fi încărcată. Încearcă din nou.",
+      "network_error": "Nu avem conexiune. Verifică internetul și încearcă din nou.",
+      "generic": "Ceva nu a mers. Încearcă din nou."
+    }
+  },
+  "gallery": {
+    "title": "Fotografii",
+    "loading": "Se încarcă fotografiile…",
+    "loadFailed": "Nu am putut încărca fotografiile.",
+    "retry": "Reîncearcă",
+    "empty": "Nu sunt încă fotografii pentru acest traseu.",
+    "add": "Adaugă fotografii",
+    "login": "Intră în cont ca să adaugi fotografii",
+    "loadMore": "Mai multe fotografii",
+    "open": "Deschide fotografia: {description}",
+    "noDescription": "Fotografie de pe traseu",
+    "processing": "Se procesează",
+    "pendingReview": "În verificare",
+    "rejected": "Respinsă",
+    "unavailable": "Imaginea nu e disponibilă încă"
+  },
+  "lightbox": {
+    "title": "Fotografia {index, number} din {total, number}",
+    "close": "Închide fotografia",
+    "previous": "Fotografia anterioară",
+    "next": "Fotografia următoare",
+    "author": "De {name}"
+  }
+}
