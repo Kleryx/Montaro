@@ -1,0 +1,17 @@
+{
+  "title": "Profil de altitudine",
+  "loading": "Se încarcă profilul de altitudine…",
+  "notReady": "Profilul de altitudine nu e disponibil încă.",
+  "error": "Profilul de altitudine nu a putut fi încărcat.",
+  "retry": "Reîncearcă",
+  "noData": "Altitudinile acestui traseu sunt necunoscute.",
+  "unknown": "necunoscut",
+  "chartLabel": "Profil de altitudine. Folosește săgețile stânga și dreapta pentru a muta cursorul.",
+  "chartHint": "Mută cursorul pentru a vedea distanța, altitudinea și panta.",
+  "cursor": "Distanță {distance}, altitudine {elevation}, pantă {grade}",
+  "showTable": "Vezi ca tabel",
+  "hideTable": "Ascunde tabelul",
+  "tableCaption": "Altitudinea la fiecare 500 m",
+  "tableDistance": "Distanță",
+  "tableElevation": "Altitudine"
+}

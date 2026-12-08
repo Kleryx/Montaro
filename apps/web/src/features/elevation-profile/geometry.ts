@@ -1,0 +1,150 @@
+/** Pure helpers of the elevation profile: scales, line paths, local grade and table rows. */
+
+export interface ProfilePart {
+  start_index: number;
+  end_index: number;
+}
+
+export interface SteepSection {
+  start_m: number;
+  end_m: number;
+  grade_pct: number;
+}
+
+/** A linear scale from `domain` to `range`; a flat domain maps to the middle of the range. */
+export function linearScale(
+  domain: readonly [number, number],
+  range: readonly [number, number],
+): (value: number) => number {
+  const [d0, d1] = domain;
+  const [r0, r1] = range;
+  if (d1 === d0) return () => (r0 + r1) / 2;
+  return (value) => r0 + ((value - d0) / (d1 - d0)) * (r1 - r0);
+}
+
+/** The inverse of `linearScale`: from the range back to the domain. */
+export function invertScale(
+  domain: readonly [number, number],
+  range: readonly [number, number],
+): (value: number) => number {
+  return linearScale(range, domain);
+}
+
+/** The [min, max] of the known elevations, or `null` when every value is unknown. */
+export function elevationExtent(elevations: readonly (number | null)[]): [number, number] | null {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const value of elevations) {
+    if (value === null) continue;
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  return min === Infinity ? null : [min, max];
+}
+
+/**
+ * The runs of consecutive samples that can be joined by a line. A new run starts at every part
+ * boundary (an OpenStreetMap gap) and at every unknown elevation, so the line is interrupted there.
+ */
+export function continuousRuns(
+  elevations: readonly (number | null)[],
+  parts: readonly ProfilePart[],
+): number[][] {
+  const runs: number[][] = [];
+  for (const part of parts) {
+    let run: number[] = [];
+    const end = Math.min(part.end_index, elevations.length - 1);
+    for (let i = Math.max(part.start_index, 0); i <= end; i += 1) {
+      if (elevations[i] === null || elevations[i] === undefined) {
+        if (run.length > 0) runs.push(run);
+        run = [];
+      } else {
+        run.push(i);
+      }
+    }
+    if (run.length > 0) runs.push(run);
+  }
+  return runs;
+}
+
+/** SVG path data: one `M…L…` subpath per run; a run of one sample is drawn as a point-length line. */
+export function linePath(
+  runs: readonly (readonly number[])[],
+  x: (index: number) => number,
+  y: (index: number) => number,
+): string {
+  const fixed = (value: number) => value.toFixed(2);
+  return runs
+    .map((run) => {
+      const points = run.map((i) => `${fixed(x(i))},${fixed(y(i))}`);
+      if (points.length === 1)
+        points.push(`${fixed(x(run[0] as number) + 0.01)},${points[0]?.split(',')[1] ?? '0'}`);
+      return `M${points.join('L')}`;
+    })
+    .join('');
+}
+
+/** The index of the sample closest to `distance` (the distances are sorted). */
+export function nearestIndex(distances: readonly number[], distance: number): number {
+  if (distances.length === 0) return -1;
+  let lo = 0;
+  let hi = distances.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((distances[mid] as number) < distance) lo = mid + 1;
+    else hi = mid;
+  }
+  if (lo > 0 && distance - (distances[lo - 1] as number) <= (distances[lo] as number) - distance) {
+    return lo - 1;
+  }
+  return lo;
+}
+
+function partOf(parts: readonly ProfilePart[], index: number): ProfilePart | null {
+  return parts.find((p) => index >= p.start_index && index <= p.end_index) ?? null;
+}
+
+/**
+ * The local grade in percent around sample `index`: the slope between the samples `span` steps
+ * before and after, kept inside the same part. `null` (unknown) when either elevation is unknown
+ * or the sample is in no part.
+ */
+export function localGrade(
+  distances: readonly number[],
+  elevations: readonly (number | null)[],
+  parts: readonly ProfilePart[],
+  index: number,
+  span = 2,
+): number | null {
+  const part = partOf(parts, index);
+  if (!part) return null;
+  const from = Math.max(part.start_index, index - span);
+  const to = Math.min(part.end_index, index + span);
+  const e0 = elevations[from];
+  const e1 = elevations[to];
+  const d0 = distances[from];
+  const d1 = distances[to];
+  if (e0 == null || e1 == null || d0 === undefined || d1 === undefined || d1 <= d0) return null;
+  return ((e1 - e0) / (d1 - d0)) * 100;
+}
+
+export interface TableRow {
+  distance_m: number;
+  elevation_m: number | null;
+}
+
+/** One row every `stepM` metres (0, 500, 1000, …) up to the profile length. */
+export function tableRows(
+  distances: readonly number[],
+  elevations: readonly (number | null)[],
+  stepM = 500,
+): TableRow[] {
+  if (distances.length === 0) return [];
+  const last = distances[distances.length - 1] as number;
+  const rows: TableRow[] = [];
+  for (let d = 0; d <= last; d += stepM) {
+    const i = nearestIndex(distances, d);
+    rows.push({ distance_m: d, elevation_m: elevations[i] ?? null });
+  }
+  return rows;
+}
