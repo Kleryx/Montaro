@@ -1,0 +1,131 @@
+{
+  "unknown": "unknown",
+  "loading": "Loading the trail…",
+  "error": {
+    "title": "The trail could not be loaded.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "This trail does not exist.",
+    "description": "The link may be wrong, or the trail is no longer in Montaro.",
+    "search": "Search for a trail"
+  },
+  "retired": {
+    "title": "Retired trail",
+    "message": "This trail was retired from OpenStreetMap on {date}.",
+    "messageNoDate": "This trail was retired from OpenStreetMap on an unknown date."
+  },
+  "map": {
+    "start": "Start",
+    "end": "End",
+    "startShort": "S",
+    "endShort": "E",
+    "poi": "Place {number}: {name}"
+  },
+  "header": {
+    "zones": "Areas"
+  },
+  "stats": {
+    "title": "Statistics",
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "duration": "Estimated duration",
+    "durationValue": "{hours} h {minutes} min",
+    "durationNote": "The estimated duration excludes breaks and follows DIN 33466.",
+    "effort": "Effort",
+    "effortValue": "{value} of 4",
+    "sac": "Technical difficulty",
+    "minEle": "Lowest altitude",
+    "maxEle": "Highest altitude"
+  },
+  "sac": {
+    "T1": {
+      "name": "hiking",
+      "help": "T1: well-trodden path, no risk of falling on ordinary sections."
+    },
+    "T2": {
+      "name": "mountain hiking",
+      "help": "T2: continuous path with some steep sections; a fall cannot be ruled out."
+    },
+    "T3": {
+      "name": "demanding mountain hiking",
+      "help": "T3: exposed sections, sometimes secured with cables or chains; hands may be needed."
+    },
+    "T4": {
+      "name": "alpine hiking",
+      "help": "T4: the path may be missing in places; exposed terrain with simple climbs using the hands."
+    },
+    "T5": {
+      "name": "demanding alpine hiking",
+      "help": "T5: alpine terrain without a clear path, for experienced people."
+    },
+    "T6": {
+      "name": "difficult alpine hiking",
+      "help": "T6: very difficult alpine terrain, for people with long experience."
+    }
+  },
+  "direction": {
+    "reverse": "Reverse direction",
+    "isForward": "Direction: as in OpenStreetMap",
+    "isReversed": "Direction: reversed"
+  },
+  "notes": {
+    "gaps": "In OpenStreetMap, the trail has {count, plural, one {# gap} other {# gaps}} ({length}). We do not fill them in.",
+    "directionUnknown": "The direction of the trail could not be determined from the data.",
+    "generatedStage": "Automatically generated stage"
+  },
+  "relations": {
+    "parentTitle": "Part of a longer trail",
+    "stagesTitle": "Stages",
+    "parentLink": "Whole trail: {name}",
+    "stage": "Stage {number}: {name}"
+  },
+  "pois": {
+    "title": "Places on the trail",
+    "fromStart": "{distance} from the start",
+    "altitude": "Altitude",
+    "category": {
+      "peak": "Peak",
+      "saddle": "Saddle",
+      "alpine_hut": "Mountain hut",
+      "wilderness_hut": "Refuge",
+      "shelter": "Shelter",
+      "camp_site": "Camp site",
+      "spring": "Spring",
+      "drinking_water": "Drinking water",
+      "viewpoint": "Viewpoint",
+      "waterfall": "Waterfall",
+      "cave_entrance": "Cave entrance",
+      "lake": "Lake",
+      "parking": "Parking",
+      "train_station": "Train station",
+      "bus_stop": "Bus stop",
+      "other": "Other place"
+    }
+  },
+  "description": {
+    "title": "Description from OpenStreetMap",
+    "more": "More"
+  },
+  "source": {
+    "title": "Data source",
+    "osmObject": "OpenStreetMap object",
+    "osmTimestamp": "Last changed in OpenStreetMap",
+    "importedAt": "Imported into Montaro",
+    "operator": "Operator",
+    "viewOnOsm": "View on OpenStreetMap",
+    "attribution": "Attribution",
+    "osmAttribution": "© OpenStreetMap contributors (ODbL)"
+  },
+  "actions": {
+    "label": "Trail actions",
+    "plan": "Plan from here",
+    "gpx": "GPX",
+    "print": "Print"
+  },
+  "safety": {
+    "title": "About safety",
+    "text": "Information may be incomplete or out of date. Check the weather and conditions, and tell someone where you are going. No trail is guaranteed safe."
+  }
+}

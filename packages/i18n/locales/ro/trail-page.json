@@ -1,0 +1,131 @@
+{
+  "unknown": "necunoscut",
+  "loading": "Se încarcă traseul…",
+  "error": {
+    "title": "Traseul nu a putut fi încărcat.",
+    "retry": "Reîncearcă"
+  },
+  "notFound": {
+    "title": "Acest traseu nu există.",
+    "description": "Linkul poate fi greșit sau traseul nu mai este în Montaro.",
+    "search": "Caută un traseu"
+  },
+  "retired": {
+    "title": "Traseu retras",
+    "message": "Acest traseu a fost retras din OpenStreetMap la {date}.",
+    "messageNoDate": "Acest traseu a fost retras din OpenStreetMap la o dată necunoscută."
+  },
+  "map": {
+    "start": "Start",
+    "end": "Final",
+    "startShort": "S",
+    "endShort": "F",
+    "poi": "Locul {number}: {name}"
+  },
+  "header": {
+    "zones": "Zone"
+  },
+  "stats": {
+    "title": "Statistici",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "duration": "Durată estimată",
+    "durationValue": "{hours} h {minutes} min",
+    "durationNote": "Durata estimată e fără pauze, calculată după DIN 33466.",
+    "effort": "Efort",
+    "effortValue": "{value} din 4",
+    "sac": "Dificultate tehnică",
+    "minEle": "Altitudine minimă",
+    "maxEle": "Altitudine maximă"
+  },
+  "sac": {
+    "T1": {
+      "name": "drumeție",
+      "help": "T1: potecă bine bătută, fără pericol de cădere pe porțiuni obișnuite."
+    },
+    "T2": {
+      "name": "drumeție montană",
+      "help": "T2: potecă continuă, cu porțiuni în pantă; pericolul de cădere nu este exclus."
+    },
+    "T3": {
+      "name": "drumeție montană dificilă",
+      "help": "T3: porțiuni expuse, uneori asigurate cu cabluri sau lanțuri; poate fi nevoie de mâini."
+    },
+    "T4": {
+      "name": "drumeție alpină",
+      "help": "T4: poteca poate lipsi pe porțiuni; teren expus, cu urcări simple folosind mâinile."
+    },
+    "T5": {
+      "name": "drumeție alpină dificilă",
+      "help": "T5: teren alpin fără potecă clară, pentru persoane cu experiență."
+    },
+    "T6": {
+      "name": "drumeție alpină foarte dificilă",
+      "help": "T6: teren alpin foarte dificil, pentru persoane cu experiență îndelungată."
+    }
+  },
+  "direction": {
+    "reverse": "Inversează sensul",
+    "isForward": "Sens: cel din OpenStreetMap",
+    "isReversed": "Sens: inversat"
+  },
+  "notes": {
+    "gaps": "În OpenStreetMap, traseul are {count, plural, one {# întrerupere} few {# întreruperi} other {# de întreruperi}} ({length}). Nu le completăm.",
+    "directionUnknown": "Sensul traseului nu a putut fi stabilit din date.",
+    "generatedStage": "Etapă generată automat"
+  },
+  "relations": {
+    "parentTitle": "Parte dintr-un traseu mai lung",
+    "stagesTitle": "Etape",
+    "parentLink": "Traseul întreg: {name}",
+    "stage": "Etapa {number}: {name}"
+  },
+  "pois": {
+    "title": "Locuri pe traseu",
+    "fromStart": "{distance} de la start",
+    "altitude": "Altitudine",
+    "category": {
+      "peak": "Vârf",
+      "saddle": "Șa",
+      "alpine_hut": "Cabană",
+      "wilderness_hut": "Refugiu",
+      "shelter": "Adăpost",
+      "camp_site": "Loc de campare",
+      "spring": "Izvor",
+      "drinking_water": "Apă potabilă",
+      "viewpoint": "Punct de belvedere",
+      "waterfall": "Cascadă",
+      "cave_entrance": "Intrare în peșteră",
+      "lake": "Lac",
+      "parking": "Parcare",
+      "train_station": "Gară",
+      "bus_stop": "Stație de autobuz",
+      "other": "Alt loc"
+    }
+  },
+  "description": {
+    "title": "Descriere din OpenStreetMap",
+    "more": "Mai mult"
+  },
+  "source": {
+    "title": "Sursa datelor",
+    "osmObject": "Obiect OpenStreetMap",
+    "osmTimestamp": "Ultima modificare în OpenStreetMap",
+    "importedAt": "Importat în Montaro",
+    "operator": "Administrator",
+    "viewOnOsm": "Vezi în OpenStreetMap",
+    "attribution": "Atribuire",
+    "osmAttribution": "© OpenStreetMap contributors (ODbL)"
+  },
+  "actions": {
+    "label": "Acțiuni pentru traseu",
+    "plan": "Planifică de aici",
+    "gpx": "GPX",
+    "print": "Tipărește"
+  },
+  "safety": {
+    "title": "Despre siguranță",
+    "text": "Informațiile pot fi incomplete sau depășite. Verifică vremea și condițiile și spune cuiva unde mergi. Niciun traseu nu este garantat sigur."
+  }
+}
