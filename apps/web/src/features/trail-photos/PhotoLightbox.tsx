@@ -2,7 +2,7 @@
 
 import { Button, Dialog } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { FlagButton } from '@/features/flag-content/FlagButton';
 
@@ -11,14 +11,37 @@ import { PhotoImage } from './PhotoImage';
 
 export interface PhotoLightboxProps {
   photos: Photo[];
-  /** Index in `photos` of the open photo, or `null` when closed. */
-  index: number | null;
+  /** Index in `photos` of the open photo, or `null` when closed. Omit it to drive the viewer with `initialPhotoId`. */
+  index?: number | null;
+  /** Opens the viewer on the photo with this id (when `index` is not given); `null` keeps it closed. */
+  initialPhotoId?: string | null;
   onIndexChange: (index: number | null) => void;
 }
 
 /** Full-size viewer: arrow keys move between photos, Escape closes; caption, author and date. */
-export function PhotoLightbox({ photos, index, onIndexChange }: PhotoLightboxProps) {
+export function PhotoLightbox({
+  photos,
+  index: controlledIndex,
+  initialPhotoId = null,
+  onIndexChange: notifyIndexChange,
+}: PhotoLightboxProps) {
   const t = useTranslations('photos');
+  // Without `index`, the viewer keeps its own position, starting at `initialPhotoId`.
+  const [ownIndex, setOwnIndex] = useState<number | null>(null);
+  const [seenId, setSeenId] = useState<string | null>(null);
+  if (controlledIndex === undefined && initialPhotoId !== seenId) {
+    setSeenId(initialPhotoId);
+    const start = initialPhotoId === null ? -1 : photos.findIndex((p) => p.id === initialPhotoId);
+    setOwnIndex(start === -1 ? null : start);
+  }
+  const index = controlledIndex === undefined ? ownIndex : controlledIndex;
+  const onIndexChange = useCallback(
+    (next: number | null) => {
+      if (controlledIndex === undefined) setOwnIndex(next);
+      notifyIndexChange(next);
+    },
+    [controlledIndex, notifyIndexChange],
+  );
   const format = useFormatter();
   // The photo stays rendered while the dialog closes, so focus can go back to the thumbnail.
   const shown = useRef<number>(0);
