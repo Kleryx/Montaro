@@ -1,0 +1,29 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node tools/mock-api/server.mjs & pnpm --filter @montaro/web start",
+      "startServerReadyPattern": "Ready|ready",
+      "startServerReadyTimeout": 60000,
+      "url": [
+        "http://localhost:3000/",
+        "http://localhost:3000/trails/poiana-cabana-exemplu",
+        "http://localhost:3000/plan",
+        "http://localhost:3000/login",
+        "http://localhost:3000/safety",
+        "http://localhost:3000/account"
+      ],
+      "numberOfRuns": 1,
+      "settings": {
+        "chromeFlags": "--no-sandbox",
+        "onlyCategories": ["accessibility", "best-practices"]
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "categories:best-practices": ["error", { "minScore": 0.9 }]
+      }
+    },
+    "upload": { "target": "temporary-public-storage" }
+  }
+}

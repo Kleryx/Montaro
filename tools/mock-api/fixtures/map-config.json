@@ -1,0 +1,20 @@
+{
+  "data_version": "2026-12-01T00:00:00Z",
+  "tiles_base_url": "__ORIGIN__/tiles",
+  "sources": {
+    "basemap": "__ORIGIN__/tiles/basemap.json",
+    "trails": "__ORIGIN__/tiles/trails.json",
+    "trailheads": null,
+    "pois": null,
+    "contours": null,
+    "terrain": null,
+    "slope": null,
+    "alerts": null,
+    "hazards": null,
+    "signal": null
+  },
+  "sprite": null,
+  "glyphs": null,
+  "attribution": ["© OpenStreetMap contributors", "© OpenMapTiles"],
+  "max_bounds": [19.5, 43.3, 30.5, 48.6]
+}

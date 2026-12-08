@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "type": "area",
+      "id": "a1",
+      "name": "Munții Exemplu",
+      "category": "massif",
+      "center": [25.46, 45.41],
+      "score": 0.9
+    }
+  ]
+}
