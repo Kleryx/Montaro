@@ -1,0 +1,27 @@
+# Martin pe Render, până la un server propriu (#434).
+#
+# Spre deosebire de infra/prod/martin.yaml, nu există disc: fișierele PMTiles stau în Cloudflare R2,
+# iar Martin le citește prin URL, cu HTTP range requests. Valorile vin din variabilele de mediu ale
+# serviciului Render:
+#   MONTARO_TILES_BASE_URL  adresa publică a bucket-ului, fără „/” la final (https)
+#   MONTARO_WEB_ORIGIN      originea web-ului, singura acceptată de CORS
+# Un strat nou se adaugă la `pmtiles.sources` după ce fișierul lui e urcat în bucket; numele
+# sursei trebuie să fie cel din SOURCES în apps/api/montaro_api/modules/mapconfig/service.py.
+# Martin nu acceptă valori implicite (`${VAR:-x}`), deci portul e fix; pe Render se pune PORT=3000.
+listen_addresses: "0.0.0.0:3000"
+
+cors:
+  origin:
+    - ${MONTARO_WEB_ORIGIN}
+  max_age: 3600
+
+pmtiles:
+  sources:
+    basemap: ${MONTARO_TILES_BASE_URL}/basemap.pmtiles
+
+sprites:
+  sources:
+    montaro: /sprites/svg
+
+fonts:
+  - /fonts
