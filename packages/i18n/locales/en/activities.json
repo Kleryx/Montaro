@@ -1,0 +1,156 @@
+{
+  "unknown": "unknown",
+  "units": {
+    "m": "m",
+    "km": "km",
+    "hours": "{hours} h {minutes} min",
+    "minutes": "{minutes} min"
+  },
+  "types": {
+    "hiking": "Hiking",
+    "mtb": "Mountain biking",
+    "bicycle": "Cycling",
+    "running": "Running",
+    "ski_touring": "Ski touring",
+    "snowshoe": "Snowshoeing",
+    "via_ferrata": "Via ferrata",
+    "other": "Other activity"
+  },
+  "sources": {
+    "recorded": "Recorded in Montaro",
+    "gpx": "Imported from GPX",
+    "fit": "Imported from FIT",
+    "tcx": "Imported from TCX",
+    "strava": "From Strava",
+    "garmin": "From Garmin",
+    "suunto": "From Suunto",
+    "coros": "From COROS",
+    "polar": "From Polar",
+    "wahoo": "From Wahoo"
+  },
+  "list": {
+    "heading": "My activities",
+    "privateNote": "Activities are private by default. Only you see them here.",
+    "title": "Activities",
+    "loading": "Loading activities…",
+    "loadFailed": "We couldn't load your activities.",
+    "retry": "Try again",
+    "empty": "You have no activities in the chosen period.",
+    "showing": "Showing {shown} of {total}.",
+    "more": "Show more",
+    "redirecting": "Taking you to sign in…"
+  },
+  "row": {
+    "stats": "{distance} · {time} moving · {ascent} ascent"
+  },
+  "filters": {
+    "label": "Filters",
+    "year": "Year",
+    "allYears": "All years",
+    "type": "Type",
+    "allTypes": "All types"
+  },
+  "totals": {
+    "title": "Totals for the chosen period",
+    "count": "Activities",
+    "distance": "Distance",
+    "movingTime": "Moving time",
+    "ascent": "Ascent",
+    "partial": "Some activities lack some values; the totals include only the known ones.",
+    "truncated": "You have a great many activities in this period; the totals include only the first ones loaded."
+  },
+  "import": {
+    "button": "Import file",
+    "uploading": "Importing…",
+    "label": "GPX, FIT or TCX file",
+    "hint": "GPX, FIT or TCX, up to 25 MB. The imported activity is private.",
+    "failed": "The import failed",
+    "openDuplicate": "Open the activity",
+    "errors": {
+      "invalid_file": "The file isn't a valid GPX, FIT or TCX file.",
+      "missing_timestamps": "The file has no times for its points, so it isn't a recorded activity.",
+      "file_too_large": "The file is too large. The limit is 25 MB.",
+      "duplicate": "You've already imported this activity.",
+      "network": "We couldn't reach the server. Check your connection and try again.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "detail": {
+    "back": "Back to activities",
+    "loading": "Loading the activity…",
+    "loadFailed": "We couldn't load the activity.",
+    "notFound": "The activity doesn't exist or isn't yours.",
+    "map": "Activity map",
+    "trail": "Trail:"
+  },
+  "stats": {
+    "title": "Statistics",
+    "distance": "Distance",
+    "movingTime": "Moving time",
+    "elapsedTime": "Elapsed time",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "maxEle": "Highest point"
+  },
+  "profile": {
+    "title": "Elevation profile",
+    "missing": "The elevation is unknown for this activity.",
+    "source": {
+      "dem": "Elevations come from the digital terrain model.",
+      "gps": "Elevations come from GPS and may be less accurate."
+    }
+  },
+  "splits": {
+    "title": "Splits per kilometre",
+    "empty": "There are no splits for this activity.",
+    "km": "Km",
+    "duration": "Duration",
+    "ascent": "Ascent"
+  },
+  "edit": {
+    "title": "Name and notes",
+    "name": "Name",
+    "nameRequired": "The name can't be empty.",
+    "notes": "Notes",
+    "notesCount": "{count} of {max} characters",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Your changes were saved.",
+    "failed": "We couldn't save your changes."
+  },
+  "visibility": {
+    "title": "Who can see the activity",
+    "saving": "Saving visibility…",
+    "failed": "We couldn't change the visibility. It stays as it was.",
+    "private": {
+      "label": "Private",
+      "explain": "Private: only you."
+    },
+    "link": {
+      "label": "With link",
+      "explain": "With link: anyone with the link, without the points in your privacy zones."
+    },
+    "public": {
+      "label": "Public",
+      "explain": "Public: anyone, without the points in your privacy zones."
+    },
+    "confirm": {
+      "title": "Make the activity public?",
+      "description": "Anyone will be able to see it, including the route you took, without the points in your privacy zones.",
+      "accept": "Yes, make it public",
+      "cancel": "Cancel",
+      "close": "Close"
+    }
+  },
+  "delete": {
+    "title": "Delete",
+    "button": "Delete activity",
+    "confirmTitle": "Delete “{name}”?",
+    "confirmDescription": "The activity and its points will be deleted for good. This can't be undone.",
+    "confirm": "Delete for good",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "failed": "We couldn't delete the activity.",
+    "close": "Close"
+  }
+}
