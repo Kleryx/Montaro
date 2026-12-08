@@ -25,7 +25,6 @@ import { ReviewsSection } from '@/features/trail-reviews/ReviewsSection';
 import { RunningSection } from '@/features/trail-running/RunningSection';
 import { SaveTrailButton } from '@/features/saved-trails/SaveTrailButton';
 import { SendToDeviceButton } from '@/features/device-send/SendToDeviceButton';
-import { SimilarSection } from '@/features/trail-similar/SimilarSection';
 import { TrailCardLink } from '@/features/trail-card/TrailCardLink';
 import { TransitSection } from '@/features/trail-transit/TransitSection';
 import { VerificationBadge } from '@/features/trail-verification/VerificationBadge';
@@ -54,7 +53,6 @@ const TRAIL_SLOTS = {
   ReviewsSection,
   QaSection,
   AssistantSection,
-  SimilarSection,
   GearSection,
   SaveTrailButton,
   AddToCollectionButton,
@@ -68,8 +66,8 @@ const TRAIL_SLOTS = {
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 30 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(30);
+  it('toate cele 29 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(29);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
