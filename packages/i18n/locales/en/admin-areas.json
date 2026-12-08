@@ -1,0 +1,82 @@
+{
+  "title": "Massif outlines",
+  "intro": "Editors draw the outlines of mountain massifs here (\"Piatra Craiului\", \"Făgăraș\"). The outlines are used in filters and in search.",
+  "disclaimer": "The outline is editorial and approximate.",
+  "new": "New massif",
+  "retry": "Try again",
+  "loading": "Loading massifs…",
+  "notice": {
+    "created": "The massif was created.",
+    "updated": "The massif was saved.",
+    "deleted": "The massif was deleted."
+  },
+  "list": {
+    "title": "Massifs",
+    "empty": "There are no massifs yet.",
+    "loadFailed": "We could not load the massifs.",
+    "areaKm2": "Area: {km2} km²",
+    "trails": "{count, plural, =0 {No linked trails} one {# linked trail} other {# linked trails}}",
+    "trailsUnknown": "Linked trails: unknown",
+    "imported": "Imported from OpenStreetMap",
+    "editorial": "Drawn by editors",
+    "readOnly": "Imported massifs cannot be changed here.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "editLabel": "Edit the massif {name}",
+    "deleteLabel": "Delete the massif {name}"
+  },
+  "form": {
+    "newTitle": "New massif",
+    "editTitle": "Edit massif",
+    "name": "Massif name",
+    "nameHint": "2 to 80 characters. The name must be unique among massifs.",
+    "save": "Save massif",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "fixErrors": "Fix the marked fields before saving."
+  },
+  "draw": {
+    "legend": "Massif outline",
+    "hint": "Tap the map to add the corners of the outline, in order, or add coordinates with the keyboard. At least 3 points are needed.",
+    "mapLabel": "Map with the massifs and the outline being drawn",
+    "mapUnavailable": "The map is not available. Use the coordinates below.",
+    "lon": "Longitude",
+    "lat": "Latitude",
+    "addPoint": "Add point",
+    "undo": "Remove last point",
+    "clear": "Clear drawing",
+    "invalidCoordinates": "Invalid coordinates: longitude is between -180 and 180, latitude between -90 and 90.",
+    "points": "{count, plural, =0 {No points drawn.} one {# point drawn} other {# points drawn}}",
+    "pointItem": "Point {index}: {lon}, {lat}",
+    "needMore": "At least 3 points are needed for an outline.",
+    "selfIntersecting": "The outline crosses itself. Remove the last point or start again.",
+    "duplicate": "The points must be distinct.",
+    "outsideCoverage": "A point is outside the area covered by Montaro.",
+    "valid": "The drawn outline is valid. The server also checks the area (at most 5000 km²).",
+    "existingUnsupported": "The outline of this massif has several parts or holes and cannot be edited here. You can change the name or draw a new outline to replace it.",
+    "existingKept": "The existing outline stays unchanged until you draw a new one."
+  },
+  "delete": {
+    "title": "Delete the massif?",
+    "body": "The massif \"{name}\" and its links to trails will be deleted. The trails are not deleted.",
+    "confirm": "Delete massif",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "We could not delete the massif."
+  },
+  "errors": {
+    "nameRequired": "The name has 2 to 80 characters.",
+    "geometryRequired": "Draw the massif outline on the map or add coordinates.",
+    "invalid_name": "The name has 2 to 80 characters.",
+    "name_taken": "A massif with this name already exists.",
+    "invalid_geometry": "The drawn outline is not a valid polygon.",
+    "outside_coverage": "The outline is outside the area covered by Montaro.",
+    "area_too_large": "The outline exceeds 5000 km². Draw a smaller massif.",
+    "not_editable": "Massifs imported from OpenStreetMap cannot be changed.",
+    "forbidden": "You are not allowed to change massifs.",
+    "not_found": "The massif was not found. It may have been deleted in the meantime.",
+    "unauthorized": "Your session has expired. Sign in again.",
+    "network_error": "We could not reach the server. Check your connection and try again.",
+    "generic": "We could not save the massif. Try again."
+  }
+}
