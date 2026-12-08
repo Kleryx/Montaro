@@ -25,8 +25,8 @@ const TRAIL_SLOTS = {
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 10 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(10);
+  it('toate cele 9 sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(9);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
