@@ -1,0 +1,55 @@
+{
+  "title": "Alerte oficiale",
+  "intro": "Alertele oficiale active, cu sursa și data publicării. O alertă nu acoperă toate condițiile din teren: verifică mereu și vremea, starea traseului și indicațiile autorităților.",
+  "types": {
+    "closure": "Închidere",
+    "weather": "Vreme",
+    "avalanche": "Avalanșă",
+    "wildlife": "Faună sălbatică",
+    "rockfall": "Căderi de pietre",
+    "water": "Apă",
+    "infrastructure": "Infrastructură",
+    "other": "Altele"
+  },
+  "severity": {
+    "critical": "Critic",
+    "warning": "Atenționare",
+    "info": "Informare"
+  },
+  "card": {
+    "source": "Sursa:",
+    "sourceUnknown": "Sursa: necunoscută",
+    "published": "Publicat: {date}",
+    "validFrom": "Valabilă din {date}",
+    "validUntil": "până la {date}",
+    "validNoEnd": "fără dată de încheiere cunoscută",
+    "onlyRomanian": "Text disponibil doar în română",
+    "unknown": "necunoscut",
+    "typeLabel": "Tip: {type}"
+  },
+  "banner": {
+    "heading": "Alerte oficiale pentru acest traseu",
+    "loading": "Se încarcă alertele oficiale…",
+    "none": "Nu avem alerte oficiale pentru acest traseu. Asta nu înseamnă că traseul e sigur.",
+    "failed": "Nu am putut încărca alertele oficiale pentru acest traseu. Absența lor aici nu înseamnă că nu există.",
+    "retry": "Încearcă din nou"
+  },
+  "page": {
+    "mapLabel": "Harta alertelor oficiale active",
+    "filtersLabel": "Filtrează după tipul alertei",
+    "all": "Toate tipurile",
+    "count": "{count, plural, one {# alertă activă} few {# alerte active} other {# de alerte active}}",
+    "listLabel": "Lista alertelor active",
+    "loading": "Se încarcă alertele oficiale…",
+    "empty": "Nu avem alerte oficiale active. Asta nu înseamnă că zonele sunt lipsite de pericole.",
+    "emptyFiltered": "Nu avem alerte active de acest tip.",
+    "failed": "Nu am putut încărca alertele oficiale.",
+    "retry": "Încearcă din nou"
+  },
+  "legend": {
+    "critical": "Alertă critică: contur gros, hașură în interior, punct mare cu „!!”",
+    "warning": "Atenționare: contur mediu, punct cu „!”",
+    "info": "Informare: contur subțire, punct cu „i”",
+    "note": "Liniile întrerupte sunt alerte pe un traseu sau un drum. Detaliile și sursa sunt în lista de alerte."
+  }
+}

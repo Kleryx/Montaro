@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { AddToCollectionButton } from '@/features/collections/AddToCollectionButton';
-import { AlertsBanner } from '@/features/trail-alerts/AlertsBanner';
 import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
 import { AvalancheSection } from '@/features/trail-avalanche/AvalancheSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
@@ -24,7 +23,6 @@ import { WarningsSection } from '@/features/trail-warnings/WarningsSection';
 import { FULL } from './fixtures';
 
 const TRAIL_SLOTS = {
-  AlertsBanner,
   PreDepartureCard,
   WarningsSection,
   AvalancheSection,
@@ -47,8 +45,8 @@ const TRAIL_SLOTS = {
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 20 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(20);
+  it('toate cele 19 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(19);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
