@@ -13,5 +13,8 @@
   "hideTable": "Ascunde tabelul",
   "tableCaption": "Altitudinea la fiecare 500 m",
   "tableDistance": "Distanță",
-  "tableElevation": "Altitudine"
+  "tableElevation": "Altitudine",
+  "photosLabel": "Fotografii de pe traseu, la kilometrul lor",
+  "photoAt": "Fotografie la km {km}: {alt}",
+  "photoGroupAt": "{count, plural, one {# fotografie} other {# fotografii}} lângă km {km}, prima: {alt}"
 }

@@ -3,7 +3,7 @@ type Position = readonly number[];
 const RAD = Math.PI / 180;
 const EARTH_M = 6_371_008.8;
 
-function haversine(a: Position, b: Position): number {
+export function haversine(a: Position, b: Position): number {
   const dLat = ((b[1] as number) - (a[1] as number)) * RAD;
   const dLon = ((b[0] as number) - (a[0] as number)) * RAD;
   const h =

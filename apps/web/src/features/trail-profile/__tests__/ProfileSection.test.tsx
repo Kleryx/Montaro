@@ -15,6 +15,8 @@ import { server } from '@/test/server';
 
 import { ProfileMapHover, ProfileSection } from '../ProfileSection';
 
+vi.mock('@/features/flag-content/FlagButton', () => ({ FlagButton: () => null }));
+
 type HoverHandler = (event: { lngLat: { lng: number; lat: number } } | null) => void;
 const hover = vi.hoisted(() => ({ handler: null as HoverHandler | null, layers: [] as string[] }));
 vi.mock('@/features/map', () => ({

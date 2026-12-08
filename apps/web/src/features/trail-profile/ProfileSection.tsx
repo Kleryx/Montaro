@@ -12,6 +12,7 @@ import { useTrailPage } from '@/features/trail-page/context';
 import { ApiError } from '@/lib/api';
 
 import { fetchProfile, profileKey } from './api';
+import { ProfilePhotos } from './ProfilePhotos';
 import { nearestDistanceAlong } from './nearest';
 
 /** The id of the line layer drawn by `TrailMap` (source id + `-line`). */
@@ -63,14 +64,17 @@ export function ProfileSection({ trail }: { trail: TrailDetail }) {
   let body;
   if (profile) {
     body = (
-      <ElevationProfile
-        distances={profile.distances_m}
-        elevations={profile.elevations_m}
-        parts={profile.parts}
-        steepest={profile.steepest}
-        cursor={cursor}
-        onCursorChange={onCursorChange}
-      />
+      <div className="flex flex-col gap-1">
+        <ProfilePhotos trail={trail} direction={direction} />
+        <ElevationProfile
+          distances={profile.distances_m}
+          elevations={profile.elevations_m}
+          parts={profile.parts}
+          steepest={profile.steepest}
+          cursor={cursor}
+          onCursorChange={onCursorChange}
+        />
+      </div>
     );
   } else if (query.error instanceof ApiError && query.error.code === 'profile_not_ready') {
     body = <p>{t('notReady')}</p>;
