@@ -1,0 +1,81 @@
+{
+  "title": "Protected area rules",
+  "notice": "Rules can be changed by the area's administration. Check the source before you leave.",
+  "unknown": "unknown",
+  "loading": "Loading the rules…",
+  "error": "The protected area rules could not be loaded.",
+  "retry": "Try again",
+  "source": "Official source",
+  "verifiedAt": "Checked on {date}",
+  "noSource": "We do not have an official source for this area yet.",
+  "rules": {
+    "dogs": "Dogs",
+    "camping": "Camping",
+    "fires": "Fires",
+    "drones": "Drones",
+    "fee": "Fee"
+  },
+  "values": {
+    "dogs": {
+      "allowed": "Allowed",
+      "leashed": "Allowed on a leash only",
+      "forbidden": "Not allowed",
+      "unknown": "unknown"
+    },
+    "camping": {
+      "designated_only": "Designated places only",
+      "forbidden": "Not allowed",
+      "allowed": "Allowed",
+      "unknown": "unknown"
+    },
+    "fires": {
+      "forbidden": "Not allowed",
+      "designated_only": "Designated places only",
+      "allowed": "Allowed",
+      "unknown": "unknown"
+    },
+    "drones": {
+      "forbidden": "Not allowed",
+      "permit_required": "Permit required",
+      "allowed": "Allowed",
+      "unknown": "unknown"
+    },
+    "fee": {
+      "none": "No fee",
+      "required": "A fee is charged",
+      "unknown": "unknown"
+    }
+  },
+  "other": "Other rules",
+  "admin": {
+    "title": "Area rules",
+    "intro": "Editors and park administrators fill in the rules of the protected areas here. Rules without an official source are not saved.",
+    "loading": "Loading the areas…",
+    "loadFailed": "The areas could not be loaded.",
+    "empty": "There is no protected area you can edit.",
+    "area": "Protected area",
+    "choose": "Choose an area",
+    "hasRules": "{name} (filled in)",
+    "noRules": "{name} (not filled in)",
+    "feeNote": "Fee note",
+    "otherRo": "Other rules (Romanian)",
+    "otherEn": "Other rules (English)",
+    "sourceUrl": "Official source link",
+    "sourceHint": "An https address from the area's administration or an authority.",
+    "verifiedAt": "Date checked",
+    "save": "Save the rules",
+    "saving": "Saving…",
+    "saved": "The rules were saved.",
+    "fixErrors": "Fix the marked fields before saving.",
+    "errors": {
+      "source_required": "Add an https link to the official source.",
+      "verified_at_required": "Pick the date you checked the rules.",
+      "invalid_verified_at": "The date checked cannot be in the future.",
+      "forbidden": "You may not edit the rules of this area.",
+      "not_found": "The area does not exist.",
+      "unauthorized": "Sign in to continue.",
+      "network_error": "Could not reach the server.",
+      "generic": "The rules could not be saved. Try again."
+    }
+  }
+}

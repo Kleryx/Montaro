@@ -1,7 +1,12 @@
 import type { TrailDetail } from '@/features/trail-page/api';
 
-/** Slot: implemented by its own issue; renders nothing until then. */
+import { AreaRulesCards } from './AreaRulesCards';
+
+/**
+ * Slot of the trail page: the rules of the protected areas the trail crosses. Nothing is shown
+ * for a trail that crosses none.
+ */
 export function AreaRulesSection({ trail }: { trail: TrailDetail }) {
-  void trail;
-  return null;
+  if (!trail.areas.some((area) => area.kind === 'protected_area')) return null;
+  return <AreaRulesCards slug={trail.slug} />;
 }
