@@ -1,0 +1,15 @@
+{
+  "title": "Daylight",
+  "date": "Date",
+  "departure": "Departure time",
+  "sunrise": "Sunrise",
+  "sunset": "Sunset",
+  "civilDusk": "End of civil twilight",
+  "estimatedEnd": "Estimated finish",
+  "breaksNote": "with 20% extra time for breaks",
+  "unknown": "unknown",
+  "noEstimate": "We cannot estimate when the hike ends.",
+  "afterSunset": "The estimated finish ({final}) is after sunset ({sunset}). Leave earlier or choose a shorter hike.",
+  "nearSunset": "You finish close to sunset. Bring a headlamp.",
+  "plannerEmpty": "Add a start point to see the sunset time."
+}
