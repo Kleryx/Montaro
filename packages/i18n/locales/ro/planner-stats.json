@@ -29,5 +29,8 @@
     "T5": "T5",
     "T6": "T6",
     "unknown": "necunoscută"
-  }
+  },
+  "personalEstimate": "Pentru tine: ~{duration} (după ultimele {count} ture)",
+  "personalNotEnough": "Înregistrează cel puțin 3 ture ca să vezi o estimare personală.",
+  "personalError": "Estimarea personală nu a putut fi încărcată."
 }

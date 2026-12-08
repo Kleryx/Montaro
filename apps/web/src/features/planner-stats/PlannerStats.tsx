@@ -11,6 +11,7 @@ import { formatLength, pointAtDistance, splitDuration } from '@/features/trail-p
 import { Link } from '@/i18n/navigation';
 
 import { usePlannerCursor } from './cursor';
+import { PersonalPace } from './PersonalPace';
 import { cumulativeDistances, elevationOf } from './distance';
 
 type Translate = ReturnType<typeof useTranslations<'planner-stats'>>;
@@ -75,6 +76,7 @@ export function PlannerStats() {
   const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
   const route = usePlannerStore((state) => state.route);
+  const profile = usePlannerStore((state) => state.profile);
   const setCursorPosition = usePlannerCursor((state) => state.set);
   const [cursor, setCursor] = useState<number | null>(null);
 
@@ -164,6 +166,7 @@ export function PlannerStats() {
           unknownLabel={unknown}
         />
       </div>
+      <PersonalPace durationS={stats.duration_s} activityType={profile} />
 
       <Bars
         title={t('surfaces')}
