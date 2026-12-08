@@ -1,9 +1,9 @@
 """Public bulletins of a trail and the editors' endpoints (`/admin/avalanche-bulletins`)."""
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 
 from montaro_api.core.audit import record_audit
 from montaro_api.core.db import Database, Document, get_db
@@ -32,11 +32,17 @@ Editor = Annotated[CurrentUser, Depends(require_roles("editor", "admin"))]
     responses={404: {"description": "not_found"}, 410: {"description": "trail_retired"}},
 )
 async def trail_avalanche(
-    slug: str, db: Db, locale: Annotated[str, Depends(request_locale)]
+    slug: str,
+    db: Db,
+    header_locale: Annotated[str, Depends(request_locale)],
+    locale: Annotated[Literal["ro", "en"] | None, Query(description="Language of `note`")] = None,
 ) -> TrailAvalanche:
-    """Active official bulletins for the areas the trail crosses; an empty list when none."""
+    """Active official bulletins for the areas the trail crosses; an empty list when none.
+
+    The language of `note` is `locale` when given (the web page language), else `Accept-Language`.
+    """
     trail = await get_active_trail_by_slug(db, slug)
-    return TrailAvalanche(items=await service.trail_bulletins(db, trail, locale))
+    return TrailAvalanche(items=await service.trail_bulletins(db, trail, locale or header_locale))
 
 
 async def _audit(

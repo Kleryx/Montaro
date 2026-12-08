@@ -346,6 +346,14 @@ async def test_note_follows_the_language(
     url = trail_url(trail["slug"])
     en = (await client.get(url, headers={"Accept-Language": "en"})).json()["items"][0]
     assert en["note"] == "Unstable snowpack on northern slopes."
+    # The page language wins over the browser's header.
+    en = (await client.get(url, params={"locale": "en"})).json()["items"][0]
+    assert en["note"] == "Unstable snowpack on northern slopes."
+    ro = (await client.get(url, params={"locale": "ro"}, headers={"Accept-Language": "en"})).json()[
+        "items"
+    ][0]
+    assert ro["note"] == "Strat de zăpadă instabil pe versanții nordici."
+    assert (await client.get(url, params={"locale": "fr"})).status_code == 422
     await client.patch(f"{ADMIN_URL}/{created['id']}", json={"note_en": None})
     en = (await client.get(url, headers={"Accept-Language": "en"})).json()["items"][0]
     assert en["note"] == "Strat de zăpadă instabil pe versanții nordici."
