@@ -11,6 +11,7 @@ dependencies = [
     "osmium>=4.0,<5",
     "pymongo>=4.13",
     "montaro-api",
+    "montaro-geo",
     "pmtiles>=3.8.1",
     "pyproj>=3.7",
     "rapidfuzz>=3.12",
@@ -22,6 +23,7 @@ dependencies = [
 
 [tool.uv.sources]
 montaro-api = { workspace = true }
+montaro-geo = { workspace = true }
 
 [project.scripts]
 montaro-pipelines = "montaro_pipelines.cli:app"
