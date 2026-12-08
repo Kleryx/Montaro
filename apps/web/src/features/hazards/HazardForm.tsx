@@ -1,0 +1,312 @@
+'use client';
+
+import { Button, Input } from '@montaro/ui';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { type FormEvent, useEffect, useId, useState } from 'react';
+
+import { createHazard, HAZARD_TYPES, type Hazard, type HazardType } from './api';
+import { errorKey, FORM_ERROR_KEYS } from './errors';
+import { HazardIcon } from './HazardIcon';
+import { type Position, useHazardPick } from './pick';
+
+const COVERAGE = { west: 19.5, south: 43.3, east: 30.5, north: 48.6 };
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_TEXT = 500;
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** `YYYY-MM-DDTHH:mm` in local time, the value format of `datetime-local`. */
+export function toLocalInput(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`;
+}
+
+function parseCoordinate(value: string): number | null {
+  const normalized = value.trim().replace(',', '.');
+  if (normalized === '') return null;
+  const number = Number(normalized);
+  return Number.isFinite(number) ? number : null;
+}
+
+type FieldErrors = Partial<Record<'type' | 'location' | 'observedAt' | 'text', string>>;
+
+export interface HazardFormProps {
+  /** Called with the saved report after the API accepted it. */
+  onSubmitted?: (hazard: Hazard) => void;
+  onCancel?: () => void;
+  /** A place chosen beforehand, as `[lon, lat]`. */
+  initialLocation?: Position | null;
+}
+
+/** The report form: type, place (position, map click or coordinates), observation time, text. */
+export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: HazardFormProps) {
+  const t = useTranslations('hazards');
+  const queryClient = useQueryClient();
+  const pick = useHazardPick();
+  const id = useId();
+
+  const [type, setType] = useState<HazardType | ''>('');
+  const [lat, setLat] = useState(initialLocation ? String(initialLocation[1]) : '');
+  const [lon, setLon] = useState(initialLocation ? String(initialLocation[0]) : '');
+  const [observedAt, setObservedAt] = useState(() => toLocalInput(new Date()));
+  const [text, setText] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  // A click on the map (see `HazardMapPicker`) fills the coordinates.
+  const picked = pick?.location ?? null;
+  useEffect(() => {
+    if (!picked) return;
+    setLon(String(Number(picked[0].toFixed(5))));
+    setLat(String(Number(picked[1].toFixed(5))));
+    setLocationError(null);
+  }, [picked]);
+
+  const mutation = useMutation({
+    mutationFn: createHazard,
+    onSuccess: (hazard) => {
+      setSent(true);
+      void queryClient.invalidateQueries({ queryKey: ['hazards'] });
+      onSubmitted?.(hazard);
+    },
+  });
+
+  function locate() {
+    setLocationError(null);
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationError(t('form.errors.geolocationUnsupported'));
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        setLat(String(Number(position.coords.latitude.toFixed(5))));
+        setLon(String(Number(position.coords.longitude.toFixed(5))));
+      },
+      () => {
+        setLocating(false);
+        setLocationError(t('form.errors.geolocationDenied'));
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 30_000 },
+    );
+  }
+
+  function validate(): { input: Parameters<typeof createHazard>[0] } | null {
+    const next: FieldErrors = {};
+    if (type === '') next.type = t('form.errors.type');
+    const latitude = parseCoordinate(lat);
+    const longitude = parseCoordinate(lon);
+    if (latitude === null || longitude === null) {
+      next.location = t('form.errors.location');
+    } else if (
+      longitude < COVERAGE.west ||
+      longitude > COVERAGE.east ||
+      latitude < COVERAGE.south ||
+      latitude > COVERAGE.north
+    ) {
+      next.location = t('form.errors.coverage');
+    }
+    const observed = new Date(observedAt);
+    const now = Date.now();
+    if (
+      observedAt === '' ||
+      Number.isNaN(observed.getTime()) ||
+      observed.getTime() > now ||
+      observed.getTime() < now - MAX_AGE_MS
+    ) {
+      next.observedAt = t('form.errors.observedAt');
+    }
+    const trimmed = text.trim();
+    if (trimmed === '' || text.length > MAX_TEXT) next.text = t('form.errors.text');
+    setErrors(next);
+    if (Object.keys(next).length > 0 || type === '' || latitude === null || longitude === null) {
+      return null;
+    }
+    return {
+      input: {
+        type,
+        geometry: { type: 'Point', coordinates: [longitude, latitude] },
+        observed_at: observed.toISOString(),
+        text: trimmed,
+        photo_ids: [],
+      },
+    };
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (mutation.isPending) return;
+    setSent(false);
+    const valid = validate();
+    if (valid) mutation.mutate(valid.input);
+  }
+
+  const submitError = mutation.isError
+    ? t(`form.errors.${errorKey(mutation.error, FORM_ERROR_KEYS)}`)
+    : null;
+  const picking = pick?.picking ?? false;
+  const chosen = parseCoordinate(lat) !== null && parseCoordinate(lon) !== null;
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      aria-labelledby={`${id}-title`}
+      className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4"
+    >
+      <h3 id={`${id}-title`} className="text-lg font-semibold">
+        {t('form.title')}
+      </h3>
+      <p className="text-sm text-text-muted">{t('form.intro')}</p>
+
+      <fieldset
+        className="flex flex-col gap-2"
+        aria-describedby={errors.type ? `${id}-type-err` : undefined}
+      >
+        <legend className="mb-1 font-medium">{t('form.type')}</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {HAZARD_TYPES.map((value) => (
+            <label
+              key={value}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-3 has-[:checked]:border-brand has-[:checked]:bg-surface-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+            >
+              <input
+                type="radio"
+                name={`${id}-type`}
+                value={value}
+                checked={type === value}
+                onChange={() => setType(value)}
+                className="size-5"
+              />
+              <HazardIcon type={value} />
+              <span>{t(`types.${value}`)}</span>
+            </label>
+          ))}
+        </div>
+        {errors.type ? (
+          <p id={`${id}-type-err`} role="alert" className="text-sm text-critical-text">
+            {errors.type}
+          </p>
+        ) : null}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 font-medium">{t('form.location')}</legend>
+        <p className="text-sm text-text-muted">{t('form.locationHint')}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="secondary" onClick={locate} disabled={locating}>
+            {locating ? t('form.locating') : t('form.useMyPosition')}
+          </Button>
+          {pick ? (
+            <Button
+              type="button"
+              variant="secondary"
+              aria-pressed={picking}
+              onClick={() => pick.setPicking(!picking)}
+            >
+              {picking ? t('form.stopPicking') : t('form.pickOnMap')}
+            </Button>
+          ) : null}
+        </div>
+        {picking ? (
+          <p role="status" className="text-sm">
+            {t('form.pickingOnMap')}
+          </p>
+        ) : null}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            label={t('form.latitude')}
+            inputMode="decimal"
+            value={lat}
+            onChange={(event) => setLat(event.target.value)}
+          />
+          <Input
+            label={t('form.longitude')}
+            inputMode="decimal"
+            value={lon}
+            onChange={(event) => setLon(event.target.value)}
+          />
+        </div>
+        {chosen && !errors.location ? (
+          <p className="text-sm text-text-muted">
+            {t('form.locationSet', { lat: lat.trim(), lon: lon.trim() })}
+          </p>
+        ) : null}
+        {locationError ? (
+          <p role="alert" className="text-sm text-critical-text">
+            {locationError}
+          </p>
+        ) : null}
+        {errors.location ? (
+          <p role="alert" className="text-sm text-critical-text">
+            {errors.location}
+          </p>
+        ) : null}
+      </fieldset>
+
+      <Input
+        type="datetime-local"
+        label={t('form.observedAt')}
+        value={observedAt}
+        max={toLocalInput(new Date())}
+        onChange={(event) => setObservedAt(event.target.value)}
+        error={errors.observedAt}
+      />
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-text`} className="font-medium">
+          {t('form.text')}
+        </label>
+        <textarea
+          id={`${id}-text`}
+          value={text}
+          rows={4}
+          maxLength={MAX_TEXT}
+          onChange={(event) => setText(event.target.value)}
+          aria-invalid={errors.text ? true : undefined}
+          aria-describedby={`${id}-text-help${errors.text ? ` ${id}-text-err` : ''}`}
+          className="min-h-11 rounded-md border border-border-strong bg-surface p-3 text-base"
+        />
+        <p id={`${id}-text-help`} className="text-sm text-text-muted">
+          {t('form.textHelp')} {t('form.textCount', { count: text.length })}
+        </p>
+        {errors.text ? (
+          <p id={`${id}-text-err`} role="alert" className="text-sm text-critical-text">
+            {errors.text}
+          </p>
+        ) : null}
+      </div>
+
+      <p className="text-sm font-medium">{t('unverified')}</p>
+
+      {submitError ? (
+        <p role="alert" className="font-medium text-critical-text">
+          {submitError}
+        </p>
+      ) : null}
+      {sent ? (
+        <p role="status" className="font-medium">
+          {t('form.success')}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={mutation.isPending}>
+          {mutation.isPending ? t('form.submitting') : t('form.submit')}
+        </Button>
+        {onCancel ? (
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t('form.cancel')}
+          </Button>
+        ) : null}
+      </div>
+    </form>
+  );
+}
