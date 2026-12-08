@@ -68,3 +68,43 @@ export function fetchWeather(
     { schema: weatherSchema, signal },
   );
 }
+
+const weekDaySchema = z.object({
+  date: z.string(),
+  point: z.enum(['highest', 'start']),
+  temperature_min_c: z.number().nullable(),
+  temperature_max_c: z.number().nullable(),
+  precipitation_sum_mm: z.number().nullable(),
+  wind_gusts_max_kmh: z.number().nullable(),
+  thunderstorm_hours: z.number().nullable(),
+  freezing_level_min_m: z.number().nullable(),
+  flags: z.array(z.enum(['precipitation', 'wind', 'thunderstorm', 'freezing'])),
+});
+export type WeekDay = z.infer<typeof weekDaySchema>;
+export type WeekFlag = WeekDay['flags'][number];
+
+/** `GET /api/v1/trails/{slug}/weather/week`: seven days at the highest point (or the start). */
+export const weekSchema = z.object({
+  provider: z.object({
+    id: z.string(),
+    name: z.string(),
+    attribution: z.string(),
+    url: z.string(),
+  }),
+  generated_at: z.string().nullable(),
+  fetched_at: z.string(),
+  stale: z.boolean(),
+  days: z.array(weekDaySchema),
+});
+export type WeekWeather = z.infer<typeof weekSchema>;
+
+export function weekKey(slug: string) {
+  return ['trail-weather-week', slug] as const;
+}
+
+export function fetchWeek(slug: string, signal?: AbortSignal): Promise<WeekWeather> {
+  return apiFetch(`/api/v1/trails/${encodeURIComponent(slug)}/weather/week`, {
+    schema: weekSchema,
+    signal,
+  });
+}

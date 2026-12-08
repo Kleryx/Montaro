@@ -34,12 +34,15 @@ class Result(BaseModel):
     stale: bool = False
 
 
-def cell_key(provider_id: str, lat: float, lon: float, ele_m: float | None, day: date) -> str:
-    """`lat`/`lon` rounded to 0.02°, elevation to 50 m."""
+def cell_key(
+    provider_id: str, lat: float, lon: float, ele_m: float | None, day: date, days: int = 1
+) -> str:
+    """`lat`/`lon` rounded to 0.02°, elevation to 50 m; a multi-day forecast has its own entry."""
     lat_cell = round(round(lat / 0.02) * 0.02, 2)
     lon_cell = round(round(lon / 0.02) * 0.02, 2)
     ele_cell = "na" if ele_m is None else str(int(round(ele_m / 50) * 50))
-    return f"weather:{provider_id}:{lat_cell:.2f}:{lon_cell:.2f}:{ele_cell}:{day.isoformat()}"
+    key = f"weather:{provider_id}:{lat_cell:.2f}:{lon_cell:.2f}:{ele_cell}:{day.isoformat()}"
+    return key if days == 1 else f"{key}:d{days}"
 
 
 def ro_now(now: datetime | None = None) -> datetime:
@@ -84,9 +87,10 @@ async def get_forecast(
     day: date,
     daily_limit: int,
     now: datetime | None = None,
+    days: int = 1,
 ) -> Result:
     now = now or datetime.now(UTC)
-    key = cell_key(provider.info.id, lat, lon, ele_m, day)
+    key = cell_key(provider.info.id, lat, lon, ele_m, day, days)
     fallback_key = f"{key}:fallback"
     try:
         fresh = await _read(redis, key)
@@ -94,7 +98,18 @@ async def get_forecast(
             return fresh
         fallback = await _read(redis, fallback_key)
         return await _fetch(
-            redis, provider, key, fallback_key, fallback, lat, lon, ele_m, day, daily_limit, now
+            redis,
+            provider,
+            key,
+            fallback_key,
+            fallback,
+            lat,
+            lon,
+            ele_m,
+            day,
+            daily_limit,
+            now,
+            days,
         )
     except RedisError as exc:
         raise AppError("provider_unavailable", 502, "The weather cache is unavailable.") from exc
@@ -112,6 +127,7 @@ async def _fetch(
     day: date,
     daily_limit: int,
     now: datetime,
+    days: int,
 ) -> Result:
     if await _count_call(redis, provider.info.id, now) > daily_limit:
         if fallback is not None:
@@ -124,7 +140,7 @@ async def _fetch(
         )
     validator = fallback.forecast.last_modified if fallback else None
     try:
-        forecast = await provider.forecast(lat, lon, ele_m, day, 1, if_modified_since=validator)
+        forecast = await provider.forecast(lat, lon, ele_m, day, days, if_modified_since=validator)
     except NotModifiedError as unchanged:
         if fallback is None:
             raise AppError("provider_unavailable", 502, "The weather provider failed.") from None

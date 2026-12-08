@@ -94,5 +94,30 @@
     "cold": "Temperatura resimțită coboară la {value} °C.",
     "snow": "Strat de zăpadă estimat de model: ~{value} cm (nu e o observație).",
     "model": "Estimări de model; condițiile reale pot diferi."
+  },
+  "week": {
+    "title": "Următoarele 7 zile",
+    "caption": "Semnale din prognoză pentru {point}. Zilele sunt în ordine calendaristică, fără clasament.",
+    "pointHighest": "punctul cel mai înalt",
+    "pointStart": "start",
+    "loading": "Se încarcă imaginea de ansamblu pe 7 zile…",
+    "error": "Imaginea de ansamblu pe 7 zile nu a putut fi încărcată.",
+    "errorNotConfigured": "Imaginea de ansamblu pe 7 zile nu este disponibilă acum.",
+    "retry": "Reîncearcă",
+    "colDay": "Ziua",
+    "colTemperature": "Temperatură",
+    "colPrecipitation": "Precipitații",
+    "colGusts": "Rafale maxime",
+    "colSignals": "Semnale din prognoză",
+    "selectDay": "Arată prognoza pentru {date}",
+    "temperatureRange": "{min} / {max} °C",
+    "signals": {
+      "precipitation": "Precipitații de 5 mm sau mai mult",
+      "wind": "Rafale de 60 km/h sau mai mari",
+      "thunderstorm": "Furtuni posibile",
+      "freezing": "Nivelul de îngheț sub altitudine"
+    },
+    "noSignals": "Prognoza nu arată semnalele de mai sus. Asta nu garantează condiții bune.",
+    "signalsLabel": "Semnale"
   }
 }

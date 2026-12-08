@@ -14,6 +14,8 @@ from montaro_api.modules.weather import trail_service
 from montaro_api.modules.weather.providers import WeatherProvider, get_provider
 from montaro_api.modules.weather.settings import get_weather_settings
 from montaro_api.modules.weather.trail_schemas import TrailWeather
+from montaro_api.modules.weather.week_schemas import WeekWeather
+from montaro_api.modules.weather.week_service import week_weather
 
 router = APIRouter(prefix="/trails", tags=["weather"])
 
@@ -51,6 +53,31 @@ async def get_trail_weather(
         provider,
         trail,
         day,
+        daily_limit=get_weather_settings().daily_limit,
+        now=now,
+    )
+
+
+@router.get(
+    "/{slug}/weather/week",
+    response_model=WeekWeather,
+    dependencies=[Depends(rate_limit("trail-weather-week", 30, 60))],
+)
+async def get_trail_weather_week(
+    slug: str,
+    db: Annotated[Database, Depends(get_db)],
+    redis: Annotated[Redis, Depends(redis_client)],
+    now: Annotated[datetime, Depends(current_time)],
+) -> WeekWeather:
+    """Seven days from today (Romania time) at the highest point of the trail, or at the start
+    when the trail has no elevation profile. `flags` lists forecast signals only; days are not
+    ranked. Missing values are `null`; `stale` is true when the cache answered after a failure."""
+    trail = await get_active_trail_by_slug(db, slug)
+    return await week_weather(
+        db,
+        redis,
+        weather_provider(),
+        trail,
         daily_limit=get_weather_settings().daily_limit,
         now=now,
     )

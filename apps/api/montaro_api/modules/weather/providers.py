@@ -170,6 +170,7 @@ class OpenMeteoProvider:
         }  # fmt: skip
         hourly: list[Hourly] = []
         freezing: float | None = None
+        freezing_by_day: dict[date, float] = {}
         for i, text in enumerate(times):
             moment = _local(text)
             snow_m = _number(col["snow_depth"][i])
@@ -190,8 +191,12 @@ class OpenMeteoProvider:
                     is_day=None if is_day is None else bool(is_day),
                 )
             )
+            level = _number(col["freezing_level_height"][i])
+            if level is not None:
+                current = freezing_by_day.get(moment.date())
+                freezing_by_day[moment.date()] = level if current is None else min(current, level)
             if moment.date() == start_date and moment.hour == 12:
-                freezing = _number(col["freezing_level_height"][i])
+                freezing = level
 
         daily_block = payload.get("daily") or {}
         dates = daily_block.get("time") or []
@@ -210,6 +215,7 @@ class OpenMeteoProvider:
                 temperature_max_c=_number(dc["temperature_2m_max"][i]),
                 precipitation_sum_mm=_number(dc["precipitation_sum"][i]),
                 wind_gusts_max_kmh=_number(dc["wind_gusts_10m_max"][i]),
+                freezing_level_min_m=freezing_by_day.get(date.fromisoformat(day)),
                 sunrise=_local(dc["sunrise"][i]) if isinstance(dc["sunrise"][i], str) else None,
                 sunset=_local(dc["sunset"][i]) if isinstance(dc["sunset"][i], str) else None,
             )
