@@ -1,0 +1,87 @@
+'use client';
+
+import { Callout } from '@montaro/ui';
+import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
+
+import { MapView } from '@/features/map';
+import { PlannerDaylight } from '@/features/planner-daylight/PlannerDaylight';
+import { PlannerGpx } from '@/features/planner-gpx/PlannerGpx';
+import { PlannerLoop } from '@/features/planner-loop/PlannerLoop';
+import { PlannerSave } from '@/features/planner-save/PlannerSave';
+import { PlannerStats } from '@/features/planner-stats/PlannerStats';
+
+import { ActionBar } from './ActionBar';
+import { CoordinateForm } from './CoordinateForm';
+import { PlannerMap } from './PlannerMap';
+import { ProfileOptions } from './ProfileOptions';
+import { RouteStatus } from './RouteStatus';
+import { startRouting } from './scheduler';
+import { usePlannerStore } from './store';
+import { useFromTrail } from './useFromTrail';
+import { WaypointList } from './WaypointList';
+
+function isEditable(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  );
+}
+
+/** Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo; text fields keep their own undo. */
+function useHistoryShortcuts(): void {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isEditable(event.target)) return;
+      const modifier = event.ctrlKey || event.metaKey;
+      if (!modifier || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const { undo, redo } = usePlannerStore.getState();
+      if (key === 'z' && event.shiftKey) redo();
+      else if (key === 'z') undo();
+      else if (key === 'y' && event.ctrlKey && !event.shiftKey) redo();
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+}
+
+/** `/plan`: points on the map are joined on real trails; undo, redo, drag and a list for the keyboard. */
+export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null }) {
+  const t = useTranslations('planner');
+  const trail = useFromTrail(fromTrail);
+  useHistoryShortcuts();
+  useEffect(() => startRouting(), []);
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      {trail.isLoading ? <p role="status">{t('fromTrail.loading')}</p> : null}
+      {trail.isError ? <Callout variant="critical" title={t('fromTrail.error')} /> : null}
+      {trail.noGeometry ? <Callout variant="warning" title={t('fromTrail.noGeometry')} /> : null}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-3">
+          <div className="h-[60vh] min-h-96">
+            <MapView>
+              <PlannerMap />
+            </MapView>
+          </div>
+          <ActionBar />
+        </div>
+        <section aria-label={t('panelLabel')} className="space-y-4">
+          <ProfileOptions />
+          <RouteStatus />
+          <CoordinateForm />
+          <WaypointList />
+          <PlannerStats />
+          <PlannerSave />
+          <PlannerGpx />
+          <PlannerDaylight />
+          <PlannerLoop />
+        </section>
+      </div>
+    </div>
+  );
+}
