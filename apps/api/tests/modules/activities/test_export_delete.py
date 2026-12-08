@@ -53,7 +53,7 @@ async def test_export_has_the_activities_and_the_raw_points_as_gpx(
     points = root.findall(f".//{GPX}trkpt")
     assert len(points) == 32  # every raw point, the one of poor accuracy included
     assert (float(points[5].attrib["lon"]), float(points[5].attrib["lat"])) == (25.9, 45.9)
-    assert points[0].find(f"{GPX}ele").text == "1000"  # type: ignore[union-attr]
+    assert float(points[0].find(f"{GPX}ele").text) == 1000.0  # type: ignore[union-attr]
     assert points[1].find(f"{GPX}time") is not None
     assert points[5].find(f"{GPX}ele") is None  # no elevation was recorded: none is invented
     assert root.find(f".//{GPX}trk/{GPX}name").text == "Spre Omu"  # type: ignore[union-attr]

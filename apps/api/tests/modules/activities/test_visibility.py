@@ -85,14 +85,14 @@ async def test_another_user_sees_a_shared_activity_without_the_zone_points(
 ) -> None:
     owner, activity = await owner_with_activity(client, db, login_as, visibility=visibility)
     await client.patch(f"{URL}/{activity['id']}", json={"notes": "Poteca spre cabană."})
-    await add_zone(db, owner, north_m=0, radius_m=300)  # home: the first 300 m
+    await add_zone(db, owner, north_m=0, radius_m=500)  # home: the first 500 m
     mine = (await client.get(f"{URL}/{activity['id']}")).json()
 
     await login_as(await user_factory(db))
     seen = (await client.get(f"{URL}/{activity['id']}")).json()
 
     def north_of_zone(lat: float) -> bool:
-        return GEOD.inv(LON, LAT, LON, lat)[2] > 300
+        return GEOD.inv(LON, LAT, LON, lat)[2] > 499
 
     # the owner sees everything, including the notes
     assert mine["notes"] == "Poteca spre cabană."
@@ -102,7 +102,7 @@ async def test_another_user_sees_a_shared_activity_without_the_zone_points(
     assert seen["notes"] is None
     assert all(north_of_zone(lat) for _, lat in seen["geometry"]["coordinates"])
     assert len(seen["profile"]["distances_m"]) < len(mine["profile"]["distances_m"])
-    assert seen["profile"]["distances_m"][0] > 300
+    assert seen["profile"]["distances_m"][0] > 499
     assert len(seen["profile"]["distances_m"]) == len(seen["profile"]["elevations_m"])
     assert seen["visibility"] == visibility
     assert seen["distance_m"] == mine["distance_m"]
@@ -112,7 +112,7 @@ async def test_the_owner_sees_everything_with_zones(
     client: AsyncClient, db: Database, login_as: LoginAs
 ) -> None:
     owner, activity = await owner_with_activity(client, db, login_as)
-    await add_zone(db, owner, north_m=0, radius_m=300)
+    await add_zone(db, owner, north_m=0, radius_m=500)
     mine = (await client.get(f"{URL}/{activity['id']}")).json()
     assert mine == activity
     assert mine["profile"]["distances_m"][0] == 0.0
