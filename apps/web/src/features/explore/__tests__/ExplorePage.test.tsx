@@ -468,3 +468,46 @@ describe('ExplorePage: ecran mic', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('ExplorePage: sticla clară', () => {
+  it('lista e o foaie de sticlă cu carduri-plăcuță, iar căutarea și filtrele plutesc pe hartă', async () => {
+    respondWith(page([trail(1)]));
+    mount();
+
+    const sheet = await screen.findByRole('dialog', { name: 'Trasee din această zonă' });
+    expect(sheet).toHaveAttribute('data-glass-variant', 'sheet');
+    const card = (await within(sheet).findByText('Traseu 1')).closest('article');
+    expect(card).toHaveClass('mt-glass-tile');
+    expect(card).not.toHaveClass('bg-surface');
+    const search = screen.getByRole('search');
+    expect(within(search).getByRole('combobox').parentElement).toHaveClass('mt-glass');
+    expect(within(search).getByRole('button', { name: /^Filtre/ })).toHaveClass('mt-glass');
+  });
+
+  it('filtrele rapide de efort pun și scot efortul din URL', async () => {
+    respondWith(page([trail(1)]));
+    mount();
+
+    const quick = await screen.findByRole('group', { name: 'Filtre rapide după efort' });
+    const medium = within(quick).getByRole('button', { name: 'Mediu' });
+    expect(medium).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(medium);
+    expect(replace).toHaveBeenLastCalledWith('/?effort=2', { scroll: false });
+  });
+
+  it('un efort deja ales în URL apare apăsat și se poate scoate', async () => {
+    current = new URLSearchParams('effort=2&effort=4');
+    respondWith(page([trail(1)]));
+    mount();
+
+    const quick = await screen.findByRole('group', { name: 'Filtre rapide după efort' });
+    const medium = within(quick).getByRole('button', { name: 'Mediu' });
+    expect(medium).toHaveAttribute('aria-pressed', 'true');
+    expect(within(quick).getByRole('button', { name: 'Ușor' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await userEvent.click(medium);
+    expect(replace).toHaveBeenLastCalledWith('/?effort=4', { scroll: false });
+  });
+});

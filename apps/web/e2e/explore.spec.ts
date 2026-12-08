@@ -120,7 +120,11 @@ async function searchFilterOpen(page: Page, requests: URLSearchParams[]) {
   await expect.poll(() => requests.some((query) => query.get('area_id') === AREA_ID)).toBe(true);
 
   await page.getByRole('button', { name: /^Filtre/ }).click();
-  await page.getByRole('button', { name: 'mediu' }).click();
+  // The quick chips over the map also have "Mediu": take the one in the filters panel.
+  await page
+    .getByRole('dialog', { name: 'Filtre' })
+    .getByRole('button', { name: 'mediu', exact: true })
+    .click();
   await expect(page).toHaveURL(/effort=2/);
   await page.getByRole('button', { name: 'Arată traseele' }).click();
 
@@ -161,4 +165,62 @@ test('„Caută în această zonă” apare după ce harta e mutată', async ({ 
   await page.getByRole('button', { name: 'Caută în această zonă' }).click();
   await expect(page).toHaveURL(/bbox=/);
   await expect.poll(() => requests.some((query) => query.has('bbox'))).toBe(true);
+});
+
+test('filtrele rapide de efort de deasupra hărții schimbă căutarea', async ({ page }) => {
+  const requests: URLSearchParams[] = [];
+  await mockApi(page, requests);
+  await page.goto('/');
+  const quick = page.getByRole('group', { name: 'Filtre rapide după efort' });
+  const medium = quick.getByRole('button', { name: 'Mediu' });
+  await medium.click();
+  await expect(medium).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/effort=2/);
+  await expect.poll(() => requests.at(-1)?.getAll('effort')).toEqual(['2']);
+  await medium.click();
+  await expect(page).not.toHaveURL(/effort=/);
+});
+
+test.describe('ecranul hărții pe 390 px', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('acțiunile din antet stau într-un meniu de sticlă care se închide cu Escape', async ({
+    page,
+  }) => {
+    await mockApi(page, []);
+    await page.goto('/');
+    const menu = page.getByRole('button', { name: /^Meniu/ });
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('link', { name: 'Intră în cont' })).toBeVisible();
+    await page.getByRole('link', { name: 'Intră în cont' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeFocused();
+  });
+
+  test('fără scroll orizontal și cu ținte de cel puțin 44 px', async ({ page }) => {
+    await mockApi(page, []);
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Mărește' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+    // The links in the trail cards cover the whole card (::after), so they are left out here.
+    const targets = page.locator('button:visible, a:visible, input:visible');
+    for (const target of await targets.all()) {
+      if (await target.evaluate((el) => el.closest('[data-trail-id]') !== null)) continue;
+      const box = await target.boundingBox();
+      if (!box || box.x >= 390 || box.y >= 844) continue; // scrolled out of view
+      expect(
+        box.width,
+        await target.evaluate((el) => el.outerHTML.slice(0, 80)),
+      ).toBeGreaterThanOrEqual(44);
+      expect(
+        box.height,
+        await target.evaluate((el) => el.outerHTML.slice(0, 80)),
+      ).toBeGreaterThanOrEqual(44);
+    }
+  });
 });
