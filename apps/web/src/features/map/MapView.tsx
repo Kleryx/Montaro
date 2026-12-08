@@ -40,6 +40,8 @@ export interface MapViewProps {
   syncUrl?: boolean;
   /** Sizes the map; it fills its container by default. */
   className?: string;
+  /** Buttons in the top-right corner (e.g. the layers button), shown once the map is ready. */
+  controls?: ReactNode;
   /** Feature components that use `useMap`, `useMapLayer`, `useMapClick` or `useMapHover`. */
   children?: ReactNode;
 }
@@ -49,7 +51,7 @@ function toLocale(locale: string): MapLocale {
 }
 
 /** The Montaro map: MapLibre GL with the Outdoor style in the app theme and language. */
-export function MapView({ syncUrl = false, className, children }: MapViewProps) {
+export function MapView({ syncUrl = false, className, controls, children }: MapViewProps) {
   const t = useTranslations('map');
   const locale = toLocale(useLocale());
   const theme = useMapTheme();
@@ -238,6 +240,9 @@ export function MapView({ syncUrl = false, className, children }: MapViewProps) 
         ) : null}
         {status === 'ready' ? (
           <>
+            {controls ? (
+              <div className="absolute top-2 right-2 flex flex-col items-end gap-2">{controls}</div>
+            ) : null}
             <div className="absolute right-2 bottom-2 flex flex-col items-end gap-2">
               <MapControls />
               {config.data ? <MapAttribution texts={config.data.attribution} /> : null}
