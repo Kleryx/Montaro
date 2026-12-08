@@ -24,6 +24,10 @@ FROM python:3.13-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
+# Pango și fonturile DejaVu (cu ș, ț, ă) pentru jurnalul PDF generat cu WeasyPrint.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 montaro \
     && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin montaro
 COPY --from=build /opt/venv /opt/venv
