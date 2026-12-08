@@ -1,0 +1,97 @@
+{
+  "flag": {
+    "button": "Report",
+    "buttonLabel": "Report this content",
+    "title": "Report this content",
+    "description": "Tell us what is wrong. Moderators review every report; the author is not told who reported.",
+    "close": "Close",
+    "reasonLegend": "Reason for the report",
+    "reasons": {
+      "spam": "Spam",
+      "offensive": "Offensive",
+      "wrong_location": "Wrong location",
+      "personal_data": "Personal data",
+      "dangerous_advice": "Dangerous advice",
+      "other": "Something else"
+    },
+    "textLabel": "Details (optional)",
+    "textHint": "At most {max} characters.",
+    "reasonRequired": "Choose a reason.",
+    "submit": "Send report",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "alreadyFlagged": "You have already reported this content.",
+    "failed": "We could not send the report. Try again.",
+    "thanks": "Thank you, we are checking.",
+    "loginRequired": "Log in to report content."
+  },
+  "title": "Moderation queue",
+  "intro": "Content reported by the community. Make a decision for each item.",
+  "filters": {
+    "title": "Filters",
+    "status": "Status",
+    "type": "Type",
+    "allTypes": "All types",
+    "statuses": {
+      "open": "Open",
+      "resolved": "Resolved"
+    }
+  },
+  "types": {
+    "review": "Review",
+    "photo": "Photo",
+    "report": "Trail report",
+    "hazard": "Hazard",
+    "question": "Question",
+    "answer": "Answer",
+    "marking_report": "Marking report"
+  },
+  "reasons": {
+    "spam": "Spam",
+    "offensive": "Offensive",
+    "wrong_location": "Wrong location",
+    "personal_data": "Personal data",
+    "dangerous_advice": "Dangerous advice",
+    "other": "Something else"
+  },
+  "loading": "Loading the queue…",
+  "loadFailed": "We could not load the moderation queue.",
+  "retry": "Try again",
+  "loadMore": "Load more",
+  "empty": "No items for the chosen filters.",
+  "item": {
+    "flags": "{count, plural, one {# report} other {# reports}}",
+    "reasonsLabel": "Reasons",
+    "autoHidden": "Auto-hidden",
+    "resolved": "Resolved",
+    "author": "Author: {name}",
+    "textUnknown": "No text",
+    "imageAlt": "Reported photo",
+    "createdAt": "Reported on {date}"
+  },
+  "decision": {
+    "legend": "Decision for {type}",
+    "note": "Note (optional)",
+    "noteHint": "Kept in the audit log. At most {max} characters.",
+    "ban": "Suspend author",
+    "banHint": "Applies to Hide and Delete only.",
+    "banOptions": {
+      "0": "No suspension",
+      "7": "7 days",
+      "30": "30 days"
+    },
+    "approve": "Approve",
+    "hide": "Hide",
+    "delete": "Delete",
+    "saved": "The decision was saved.",
+    "failed": "We could not save the decision. Try again.",
+    "notFound": "The item is no longer in the queue.",
+    "confirmTitle": "Confirm the decision",
+    "confirmDelete": "The item will be deleted for good.",
+    "confirmBan": "The author will be suspended for {days, plural, one {# day} other {# days}}.",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close",
+    "working": "Saving…"
+  }
+}
