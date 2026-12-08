@@ -1,0 +1,45 @@
+{
+  "button": "Notă OpenStreetMap",
+  "title": "Trimite o notă OpenStreetMap",
+  "close": "Închide",
+  "notice": {
+    "title": "Nota este publică",
+    "body": "Nota ajunge la comunitatea OpenStreetMap și e publică. Nu include date personale."
+  },
+  "attribution": "Datele hărții: © OpenStreetMap contributors",
+  "form": {
+    "position": "Locația notei",
+    "positionHint": "Fă clic pe harta traseului sau folosește poziția ta curentă. Locația ta nu este trimisă decât când trimiți nota.",
+    "useCurrent": "Folosește poziția mea curentă",
+    "locating": "Se caută poziția…",
+    "positionChosen": "Locație aleasă: {position}",
+    "positionNone": "Nicio locație aleasă încă.",
+    "positionMissing": "Alege locația notei.",
+    "geoDenied": "Nu am putut afla poziția ta. Alege locația pe hartă.",
+    "geoUnsupported": "Acest dispozitiv nu poate spune unde ești. Alege locația pe hartă.",
+    "text": "Ce e greșit sau lipsește?",
+    "textHint": "Între {min} și {max} de caractere.",
+    "count": "{count, plural, one {# caracter} few {# caractere} other {# de caractere}}",
+    "textTooShort": "Scrie cel puțin {min} de caractere.",
+    "textTooLong": "Textul poate avea cel mult {max} de caractere.",
+    "submit": "Trimite nota",
+    "sending": "Se trimite…"
+  },
+  "success": {
+    "title": "Nota a fost trimisă la OpenStreetMap.",
+    "link": "Vezi nota {id} pe OpenStreetMap",
+    "id": "Nota {id} a fost creată pe OpenStreetMap."
+  },
+  "error": {
+    "title": "Nota nu a fost trimisă",
+    "personal_data_not_allowed": "Textul pare să conțină o adresă de e-mail sau un număr de telefon. Scoate datele personale și încearcă din nou.",
+    "rate_limited": "Ai trimis deja 3 note astăzi. Încearcă din nou mâine.",
+    "email_not_verified": "Verifică-ți adresa de e-mail ca să poți trimite note.",
+    "unauthorized": "Intră în cont ca să trimiți o notă.",
+    "provider_not_configured": "Trimiterea notelor către OpenStreetMap este oprită momentan.",
+    "provider_unavailable": "OpenStreetMap nu a primit nota. Încearcă din nou mai târziu.",
+    "network_error": "Nu ai conexiune la internet sau serverul nu răspunde.",
+    "validation_error": "Locația sau textul nu sunt valide. Verifică și încearcă din nou.",
+    "generic": "A apărut o eroare neașteptată. Încearcă din nou."
+  }
+}
