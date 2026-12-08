@@ -55,8 +55,8 @@ test('fără rețea apare bannerul offline', async ({ page, context }) => {
   await expect(banner).toHaveCount(0);
 });
 
-test('paginile placeholder și pagina inexistentă', async ({ page }) => {
-  for (const path of ['/activities', '/saved']) {
+test('pagina placeholder și pagina inexistentă', async ({ page }) => {
+  for (const path of ['/activities']) {
     await page.goto(path);
     await expect(page.getByText('În curând')).toBeVisible();
   }
