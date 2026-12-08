@@ -80,5 +80,19 @@
     "thunderstorm": "Thunderstorm",
     "thunderstormHail": "Thunderstorm with slight hail",
     "heavyThunderstormHail": "Thunderstorm with heavy hail"
+  },
+  "risks": {
+    "title": "Mountain weather risks",
+    "severity": {
+      "critical": "Danger",
+      "warning": "Warning",
+      "info": "Information"
+    },
+    "freezing": "Forecast freezing level: {level} m; the trail climbs to {max} m. On the high sections temperatures may be below 0 °C.",
+    "storm": "Thunderstorms possible between {from} and {to}.",
+    "gusts": "Gusts of up to {value} km/h at altitude.",
+    "cold": "The apparent temperature drops to {value} °C.",
+    "snow": "Snow depth estimated by the model: ~{value} cm (not an observation).",
+    "model": "Model estimates; actual conditions may differ."
   }
 }
