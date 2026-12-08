@@ -1,20 +1,26 @@
 'use client';
 
 import { Button, buttonVariants, Callout } from '@montaro/ui';
+import { describePosition } from '@montaro/geo';
 import { CONTACTS } from '@montaro/safety-data';
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
+import { fetchLandmarks } from './landmarks';
 import { formats, formatTime, type Position, shareText } from './share';
 
 type Status = 'idle' | 'locating' | 'denied' | 'unavailable';
 
 const bigButton = 'min-h-16 w-full text-xl font-bold';
 
+type Landmarks = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; text: string };
+
 export function EmergencyPage() {
   const t = useTranslations('emergency');
+  const locale = useLocale() === 'en' ? 'en' : 'ro';
+  const [landmarks, setLandmarks] = useState<Landmarks>({ state: 'loading' });
   const [status, setStatus] = useState<Status>('idle');
   const [position, setPosition] = useState<Position | null>(null);
   const [message, setMessage] = useState('');
@@ -40,8 +46,32 @@ export function EmergencyPage() {
     );
   }
 
+  useEffect(() => {
+    if (!position) return;
+    const controller = new AbortController();
+    setLandmarks({ state: 'loading' });
+    fetchLandmarks(position, controller.signal)
+      .then((pois) => {
+        const { text } = describePosition(
+          { lon: position.lon, lat: position.lat, accuracy_m: position.accuracy },
+          pois,
+          locale,
+        );
+        setLandmarks(text ? { state: 'ready', text } : { state: 'failed' });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLandmarks({ state: 'failed' });
+      });
+    return () => controller.abort();
+  }, [position, locale]);
+
+  const description = landmarks.state === 'ready' ? landmarks.text : '';
   const text = position
-    ? shareText(position, (values) => t('share.text', values as Record<string, string>))
+    ? shareText(
+        position,
+        (values) => t('share.text', values as Record<string, string>),
+        description,
+      )
     : '';
 
   async function copy() {
@@ -102,6 +132,7 @@ export function EmergencyPage() {
         {position ? (
           <PositionDetails
             position={position}
+            landmarks={landmarks}
             onCopy={() => void copy()}
             onShare={() => void share()}
           />
@@ -127,10 +158,12 @@ export function EmergencyPage() {
 
 function PositionDetails({
   position,
+  landmarks,
   onCopy,
   onShare,
 }: {
   position: Position;
+  landmarks: Landmarks;
   onCopy: () => void;
   onShare: () => void;
 }) {
@@ -153,6 +186,11 @@ function PositionDetails({
           </div>
         ))}
       </dl>
+      <p role="status" data-testid="position-description">
+        {landmarks.state === 'loading' ? t('position.landmarksLoading') : null}
+        {landmarks.state === 'failed' ? t('position.noLandmarks') : null}
+        {landmarks.state === 'ready' ? landmarks.text : null}
+      </p>
       <div className="flex gap-3">
         <Button variant="secondary" onClick={onCopy}>
           {t('share.copy')}

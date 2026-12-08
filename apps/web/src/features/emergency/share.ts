@@ -20,15 +20,20 @@ export function mapLink({ lat, lon }: Position): string {
   return `https://www.openstreetmap.org/?mlat=${a}&mlon=${o}#map=16/${a}/${o}`;
 }
 
-/** The message sent to a dispatcher or a companion: coordinates, accuracy, time and a map link. */
-export function shareText(position: Position, template: (v: Record<string, string>) => string) {
-  return template({
+/** The message sent to a dispatcher or a companion: coordinates, accuracy, time and a map link, and the landmark description when there is one. */
+export function shareText(
+  position: Position,
+  template: (v: Record<string, string>) => string,
+  description = '',
+) {
+  const base = template({
     lat: position.lat.toFixed(6),
     lon: position.lon.toFixed(6),
     accuracy: String(Math.round(position.accuracy)),
     time: formatTime(position.at),
     link: mapLink(position),
   });
+  return description ? `${base} ${description}` : base;
 }
 
 export function formats(position: Position) {

@@ -1,9 +1,15 @@
 {
   "title": "Emergency",
-  "call": { "title": "Call" },
+  "call": {
+    "title": "Call"
+  },
   "contacts": {
-    "112": { "action": "Call 112" },
-    "salvamont": { "action": "Call Salvamont" }
+    "112": {
+      "action": "Call 112"
+    },
+    "salvamont": {
+      "action": "Call Salvamont"
+    }
   },
   "guide": {
     "title": "What to tell the dispatcher",
@@ -20,7 +26,9 @@
     "utm": "UTM",
     "accuracy": "Accuracy",
     "meters": "±{value} m",
-    "time": "Time"
+    "time": "Time",
+    "landmarksLoading": "Looking for landmarks nearby…",
+    "noLandmarks": "No landmarks found nearby. Use the coordinates."
   },
   "share": {
     "copy": "Copy",
