@@ -1,0 +1,100 @@
+{
+  "button": "Raportează marcajul",
+  "title": "Raportează un marcaj deteriorat",
+  "close": "Închide",
+  "intro": "Montaro nu repară marcajele. Transmitem rapoartele administratorilor de trasee.",
+  "kinds": {
+    "missing": "Marcaj lipsă",
+    "damaged": "Marcaj deteriorat",
+    "confusing": "Marcaj care încurcă",
+    "painted_over": "Marcaj acoperit cu vopsea",
+    "other": "Altceva"
+  },
+  "statuses": {
+    "open": "Deschis",
+    "forwarded": "Transmis",
+    "fixed": "Refăcut",
+    "rejected": "Respins"
+  },
+  "form": {
+    "kind": "Ce nu e în regulă?",
+    "kindMissing": "Alege ce nu e în regulă.",
+    "location": "Locul marcajului",
+    "locationHint": "Fă clic pe harta traseului sau folosește poziția ta curentă. Locația ta nu este trimisă decât când trimiți raportul.",
+    "useCurrent": "Folosește poziția mea curentă",
+    "locating": "Se caută poziția…",
+    "locationChosen": "Locație aleasă: {position}",
+    "locationNone": "Nicio locație aleasă încă.",
+    "locationMissing": "Alege locul marcajului.",
+    "geoDenied": "Nu am putut afla poziția ta. Alege locul pe hartă.",
+    "geoUnsupported": "Acest dispozitiv nu poate spune unde ești. Alege locul pe hartă.",
+    "mapLabel": "Harta traseului: fă clic ca să alegi locul marcajului",
+    "observedOn": "Când ai văzut marcajul?",
+    "observedOnInvalid": "Alege o zi din ultimul an, nu din viitor.",
+    "text": "Detalii (opțional)",
+    "textHint": "Cel mult {max} de caractere.",
+    "count": "{count, plural, one {# caracter} few {# caractere} other {# de caractere}}",
+    "textTooLong": "Textul poate avea cel mult {max} de caractere.",
+    "submit": "Trimite raportul",
+    "sending": "Se trimite…"
+  },
+  "sent": {
+    "title": "Raportul a fost trimis.",
+    "body": "Mulțumim! Poți adăuga și fotografii ale marcajului.",
+    "done": "Gata"
+  },
+  "error": {
+    "title": "Raportul nu a fost trimis",
+    "unauthorized": "Intră în cont ca să raportezi un marcaj.",
+    "email_not_verified": "Verifică-ți adresa de e-mail ca să poți raporta marcaje.",
+    "rate_limited": "Ai trimis deja 10 rapoarte astăzi. Încearcă din nou mâine.",
+    "outside_coverage": "Locul ales e în afara zonei acoperite de Montaro.",
+    "invalid_geometry": "Locul ales nu e valid. Alege-l din nou.",
+    "validation_error": "Raportul nu e valid. Verifică datele și încearcă din nou.",
+    "not_found": "Traseul nu a fost găsit.",
+    "network_error": "Nu s-a putut ajunge la server. Verifică conexiunea și încearcă din nou.",
+    "generic": "A apărut o eroare. Încearcă din nou."
+  },
+  "admin": {
+    "title": "Sesizări marcaj",
+    "intro": "Rapoartele despre marcaje deteriorate, pentru administratorii de trasee și marcatori. Autorul rapoartelor nu apare aici.",
+    "filters": {
+      "label": "Filtre",
+      "status": "Starea",
+      "all": "Toate",
+      "area": "Aria",
+      "allAreas": "Toate ariile"
+    },
+    "count": "{count, plural, =0 {Niciun raport} one {# raport} few {# rapoarte} other {# de rapoarte}}",
+    "empty": "Niciun raport pentru filtrele alese.",
+    "loading": "Se încarcă rapoartele…",
+    "loadError": "Rapoartele nu au putut fi încărcate.",
+    "map": "Harta rapoartelor",
+    "list": "Lista rapoartelor",
+    "showOnMap": "Arată pe hartă",
+    "selected": "Selectat",
+    "unknown": "necunoscut",
+    "trail": "Traseu",
+    "observedOn": "Văzut la",
+    "reportedOn": "Raportat la",
+    "text": "Detalii",
+    "photos": "{count, plural, =0 {Fără fotografii} one {# fotografie} few {# fotografii} other {# de fotografii}}",
+    "position": "Poziție: {lat}, {lon}",
+    "status": "Starea raportului",
+    "note": "Notă pentru administratori",
+    "noteHint": "Cel mult {max} de caractere. Nota nu e publică.",
+    "save": "Salvează starea",
+    "saving": "Se salvează…",
+    "saved": "Starea raportului a fost salvată.",
+    "saveError": "Starea nu a putut fi salvată. Încearcă din nou.",
+    "saveForbidden": "Raportul e în afara ariei tale.",
+    "export": {
+      "label": "Export pentru marcatori",
+      "hint": "Exportă rapoartele cu filtrele alese, fără autor.",
+      "geojson": "Exportă GeoJSON",
+      "csv": "Exportă CSV",
+      "working": "Se pregătește exportul…",
+      "failed": "Exportul nu a reușit. Încearcă din nou."
+    }
+  }
+}
