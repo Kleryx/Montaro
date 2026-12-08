@@ -1,0 +1,11 @@
+{
+  "hiking": "Hiking",
+  "mtb": "Mountain biking",
+  "bicycle": "Cycling",
+  "running": "Trail running",
+  "ski_touring": "Ski touring",
+  "snowshoe": "Snowshoeing",
+  "via_ferrata": "Via ferrata",
+  "selectorLabel": "Activity",
+  "incompleteNote": "For these activities, the OSM information may be incomplete. Montaro does not provide technical instructions."
+}
