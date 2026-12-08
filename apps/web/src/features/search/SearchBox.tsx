@@ -1,5 +1,6 @@
 'use client';
 
+import { Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
@@ -143,6 +144,25 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
           ? t('count', { count: options.length })
           : '';
 
+  // The combobox field, the same in both looks.
+  const field = {
+    id: `${base}-input`,
+    role: 'combobox',
+    'aria-expanded': showPanel,
+    'aria-controls': listId,
+    'aria-autocomplete': 'list',
+    'aria-activedescendant': activeId,
+    autoComplete: 'off',
+    placeholder: t('placeholder'),
+    value: text,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      setText(event.target.value);
+      setOpen(true);
+    },
+    onFocus: () => setOpen(true),
+    onKeyDown,
+  } as const;
+
   return (
     <div
       ref={rootRef}
@@ -151,56 +171,20 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
         if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <label htmlFor={`${base}-input`} className="sr-only">
-        {t('label')}
-      </label>
-      <div
-        className={
-          glass
-            ? `${glassClass} flex h-[52px] items-center gap-2.5 rounded-full px-[18px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus`
-            : undefined
-        }
-      >
-        {glass ? (
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            className="shrink-0"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-4-4" />
-          </svg>
-        ) : null}
-        <input
-          id={`${base}-input`}
-          type="search"
-          role="combobox"
-          aria-expanded={showPanel}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={activeId}
-          autoComplete="off"
-          placeholder={t('placeholder')}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
-          className={
-            glass
-              ? 'h-full min-w-0 flex-1 bg-transparent text-base text-inherit outline-none placeholder:text-current placeholder:opacity-80'
-              : 'min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
-          }
-        />
-      </div>
+      {glass ? (
+        <Input variant="search" tone={tone} label={t('label')} {...field} />
+      ) : (
+        <>
+          <label htmlFor={field.id} className="sr-only">
+            {t('label')}
+          </label>
+          <input
+            type="search"
+            {...field}
+            className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          />
+        </>
+      )}
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
