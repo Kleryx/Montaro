@@ -12,7 +12,8 @@
     "safety": "Safety",
     "account": "Account",
     "admin": "Admin",
-    "login": "Log in"
+    "login": "Log in",
+    "menu": "Menu: language, notifications, theme and account"
   },
   "pages": {
     "explore": "Explore",

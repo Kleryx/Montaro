@@ -12,7 +12,8 @@
     "safety": "Siguranță",
     "account": "Cont",
     "admin": "Administrare",
-    "login": "Intră în cont"
+    "login": "Intră în cont",
+    "menu": "Meniu: limbă, notificări, temă și cont"
   },
   "pages": {
     "explore": "Explorează",

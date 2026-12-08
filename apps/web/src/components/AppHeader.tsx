@@ -2,19 +2,18 @@
 
 import type { ThemePreference } from '@montaro/tokens';
 import { useTranslations } from 'next-intl';
-import { Suspense } from 'react';
 
-import { NotificationsBell } from '@/features/notifications/NotificationsBell';
-import { UserMenu } from '@/features/auth/UserMenu';
 import { Link, usePathname } from '@/i18n/navigation';
 
-import { LanguageSwitcher } from './LanguageSwitcher';
+import { ExploreActions } from './ExploreActions';
+import { HeaderActions } from './HeaderActions';
 import { isActive, NAV_ITEMS } from './nav-items';
-import { ThemeMenu } from './ThemeMenu';
 
 export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
+  // Explore is a full-screen map: no solid header, only the actions floating as clear glass.
+  if (pathname === '/') return <ExploreActions theme={theme} />;
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface text-text">
       <a
@@ -42,13 +41,8 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <Suspense fallback={null}>
-            <LanguageSwitcher />
-          </Suspense>
-          <NotificationsBell />
-          <ThemeMenu initialTheme={theme} />
-          <UserMenu />
+        <div className="ml-auto">
+          <HeaderActions theme={theme} />
         </div>
       </div>
     </header>
