@@ -50,7 +50,7 @@ async def test_family_exclude_lung_urcare_mare_sac_t3_si_valori_necunoscute(
     await make_trail(db, slug="urcare-mare", **{**OK, "ascent_m": 401})
     await make_trail(db, slug="sac-t3", **{**OK, "sac_scale_max": "T3"})
     await make_trail(db, slug="efort-3", **{**OK, "effort": 3})
-    for field in ("length_m", "ascent_m", "sac_scale_max", "effort"):
+    for field in ("ascent_m", "sac_scale_max", "effort"):  # `length_m` is required by the schema
         trail = await make_trail(db, slug=f"fara-{field}", **OK)
         await db[m.TRAILS].update_one({"_id": trail["_id"]}, {"$unset": {field: ""}})
     assert await slugs(client) != ["limita", "potrivit"]  # without the filter all are listed
