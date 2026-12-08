@@ -1,0 +1,101 @@
+{
+  "button": "Report a marking",
+  "title": "Report a damaged marking",
+  "close": "Close",
+  "intro": "Montaro does not repair markings. We pass reports on to trail administrators.",
+  "kinds": {
+    "missing": "Missing marking",
+    "damaged": "Damaged marking",
+    "confusing": "Confusing marking",
+    "painted_over": "Painted-over marking",
+    "other": "Something else"
+  },
+  "statuses": {
+    "open": "Open",
+    "forwarded": "Forwarded",
+    "fixed": "Fixed",
+    "rejected": "Rejected"
+  },
+  "form": {
+    "kind": "What is wrong?",
+    "kindMissing": "Choose what is wrong.",
+    "location": "Where the marking is",
+    "locationHint": "Click the trail map or use your current position. Your location is only sent when you send the report.",
+    "useCurrent": "Use my current position",
+    "locating": "Finding your position…",
+    "locationChosen": "Location chosen: {position}",
+    "locationNone": "No location chosen yet.",
+    "locationMissing": "Choose where the marking is.",
+    "geoDenied": "We could not find your position. Choose the place on the map.",
+    "geoUnsupported": "This device cannot tell where you are. Choose the place on the map.",
+    "mapLabel": "Trail map: click to choose where the marking is",
+    "observedOn": "When did you see the marking?",
+    "observedOnInvalid": "Choose a day from the last year, not in the future.",
+    "text": "Details (optional)",
+    "textHint": "At most {max} characters.",
+    "count": "{count, plural, one {# character} other {# characters}}",
+    "textTooLong": "The text can have at most {max} characters.",
+    "submit": "Send the report",
+    "sending": "Sending…"
+  },
+  "sent": {
+    "title": "The report was sent.",
+    "body": "Thank you! You can also add photos of the marking.",
+    "done": "Done"
+  },
+  "error": {
+    "title": "The report was not sent",
+    "unauthorized": "Log in to report a marking.",
+    "email_not_verified": "Verify your email address to report markings.",
+    "rate_limited": "You already sent 10 reports today. Try again tomorrow.",
+    "outside_coverage": "The chosen place is outside the area Montaro covers.",
+    "invalid_geometry": "The chosen place is not valid. Choose it again.",
+    "validation_error": "The report is not valid. Check the details and try again.",
+    "not_found": "The trail was not found.",
+    "network_error": "Could not reach the server. Check your connection and try again.",
+    "generic": "Something went wrong. Try again."
+  },
+  "admin": {
+    "title": "Marking reports",
+    "intro": "Reports about damaged markings, for trail administrators and the people who mark trails. The authors of the reports are not shown here.",
+    "filters": {
+      "label": "Filters",
+      "status": "Status",
+      "all": "All",
+      "area": "Area",
+      "allAreas": "All areas"
+    },
+    "count": "{count, plural, =0 {No reports} one {# report} other {# reports}}",
+    "empty": "No reports for the chosen filters.",
+    "loading": "Loading reports…",
+    "loadError": "The reports could not be loaded.",
+    "map": "Map of the reports",
+    "list": "List of the reports",
+    "showOnMap": "Show on map",
+    "selected": "Selected",
+    "unknown": "unknown",
+    "trail": "Trail",
+    "observedOn": "Seen on",
+    "reportedOn": "Reported on",
+    "text": "Details",
+    "photos": "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+    "position": "Position: {lat}, {lon}",
+    "status": "Report status",
+    "note": "Note for administrators",
+    "noteHint": "At most {max} characters. The note is not public.",
+    "save": "Save status",
+    "saving": "Saving…",
+    "saved": "The report status was saved.",
+    "saveError": "The status could not be saved. Try again.",
+    "saveForbidden": "The report is outside your area.",
+    "export": {
+      "label": "Export for trail markers",
+      "hint": "Exports the reports with the chosen filters, without the author.",
+      "geojson": "Export GeoJSON",
+      "csv": "Export CSV",
+      "working": "Preparing the export…",
+      "failed": "The export failed. Try again."
+    },
+    "retry": "Try again"
+  }
+}
