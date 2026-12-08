@@ -10,11 +10,12 @@ import common from '../../../../../../packages/i18n/locales/ro/common.json';
 import explore from '../../../../../../packages/i18n/locales/ro/explore.json';
 import exploreFilters from '../../../../../../packages/i18n/locales/ro/explore-filters.json';
 import map from '../../../../../../packages/i18n/locales/ro/map.json';
+import mapTerrain from '../../../../../../packages/i18n/locales/ro/map-terrain.json';
 import search from '../../../../../../packages/i18n/locales/ro/search.json';
 import { API_URL } from '@/lib/api';
 import { server } from '@/test/server';
 
-import { configHandler } from '../../map/__tests__/helpers';
+import { CONFIG, configHandler } from '../../map/__tests__/helpers';
 import { ExplorePage } from '../ExplorePage';
 import { ExploreFakeMap } from './fakeMap';
 
@@ -84,12 +85,19 @@ function respondWith(body: unknown, requests: URL[] = []) {
   return requests;
 }
 
-function mount() {
-  server.use(configHandler());
+function mount(config: Record<string, unknown> = CONFIG) {
+  server.use(configHandler(config));
   return render(
     <NextIntlClientProvider
       locale="ro"
-      messages={{ common, map, explore, 'explore-filters': exploreFilters, search }}
+      messages={{
+        common,
+        map,
+        'map-terrain': mapTerrain,
+        explore,
+        'explore-filters': exploreFilters,
+        search,
+      }}
     >
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -305,6 +313,24 @@ describe('ExplorePage: harta', () => {
     const url = new URL(must(replace.mock.calls[0])[0] as string, 'http://x');
     expect(url.searchParams.get('bbox')).toBe('25,45,25.5,45.4');
     expect(screen.queryByRole('button', { name: 'Caută în această zonă' })).not.toBeInTheDocument();
+  });
+
+  it('butonul 3D e pe hartă și pornește relieful cu înclinare de 60°', async () => {
+    window.localStorage.clear();
+    respondWith(page([trail(1)]));
+    mount({ ...CONFIG, sources: { ...CONFIG.sources, terrain: 'https://tiles.test/terrain' } });
+    const instance = await loadedMap();
+    const setTerrain = vi.fn();
+    Object.assign(instance, { setTerrain });
+
+    const button = await screen.findByRole('button', { name: 'Relief 3D' });
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+
+    expect(setTerrain).toHaveBeenLastCalledWith({ source: 'terrain', exaggeration: 1.3 });
+    expect(instance.calls).toContainEqual(['easeTo', { pitch: 60, animate: true }]);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    window.localStorage.clear();
   });
 
   it('evidențierea urmează cardul cu mouse-ul sau cu focusul', async () => {

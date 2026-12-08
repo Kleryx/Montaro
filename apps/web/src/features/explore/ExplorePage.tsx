@@ -11,6 +11,7 @@ import { ActiveFiltersCount } from '../explore-filters/ActiveFiltersCount';
 import { FiltersPanel } from '../explore-filters/FiltersPanel';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
+import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
 import { type Bbox, formatBbox } from './api';
 import { ExploreMap } from './ExploreMap';
@@ -99,6 +100,7 @@ export function ExplorePage() {
               frameKey={filters.areaId}
               onSearchArea={searchArea}
             />
+            <TerrainToggle />
           </MapView>
         </div>
       </div>
