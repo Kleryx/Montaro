@@ -1,0 +1,44 @@
+{
+  "title": "Statistici de utilizare a parcurilor",
+  "intro": "Numărul de vizite pe săptămână pentru traseele din ariile protejate, calculat doar din activitățile utilizatorilor care au acceptat. Datele sunt anonime: o săptămână și un traseu apar doar dacă au cel puțin {min} utilizatori diferiți.",
+  "loading": "Se încarcă statisticile…",
+  "loadFailed": "Nu am putut încărca statisticile.",
+  "retry": "Încearcă din nou",
+  "empty": "Nu există statistici pentru filtrele alese.",
+  "emptyHint": "Datele apar după ce cel puțin {min} utilizatori diferiți au parcurs același traseu într-o săptămână.",
+  "unknown": "necunoscut",
+  "filters": {
+    "title": "Filtre",
+    "area": "Aria protejată",
+    "allAreas": "Toate ariile mele",
+    "from": "De la",
+    "to": "Până la",
+    "apply": "Aplică filtrele",
+    "reset": "Resetează"
+  },
+  "export": {
+    "button": "Exportă CSV",
+    "failed": "Exportul a eșuat. Încearcă din nou."
+  },
+  "chart": {
+    "label": "Grafic cu numărul de vizite pe săptămână",
+    "caption": "Vizite pe săptămână. Aceleași valori sunt în tabelul de mai jos.",
+    "bar": "Săptămâna {week}: {visits} vizite"
+  },
+  "table": {
+    "caption": "Vizite și utilizatori distincți pe săptămână și traseu",
+    "week": "Săptămâna de la",
+    "area": "Aria",
+    "trail": "Traseul",
+    "visits": "Vizite",
+    "users": "Utilizatori"
+  },
+  "optIn": {
+    "heading": "Statistici pentru parcuri",
+    "explanation": "Dacă activezi comutatorul, activitățile tale recunoscute pe trasee din ariile protejate sunt numărate anonim, ca administrațiile parcurilor să știe cât sunt folosite traseele. Nu se arată niciodată traseul tău, numele tău sau o valoare pentru mai puțin de {min} utilizatori. Activitățile din Strava nu sunt numărate. Poți opri oricând.",
+    "label": "Contribuie anonim la statisticile parcurilor",
+    "loading": "Se încarcă setarea…",
+    "loadError": "Nu am putut încărca setarea.",
+    "saveError": "Nu am putut salva setarea. Încearcă din nou."
+  }
+}

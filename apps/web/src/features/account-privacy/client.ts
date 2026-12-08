@@ -1,6 +1,6 @@
 import { apiFetch } from '@/lib/api';
 
-import { emptySchema, type Radius, zoneSchema, zonesSchema } from './schemas';
+import { aggregateOptInSchema, emptySchema, type Radius, zoneSchema, zonesSchema } from './schemas';
 
 export const zonesKey = ['account', 'privacy-zones'] as const;
 
@@ -21,5 +21,19 @@ export function deleteZone(id: string) {
   return apiFetch(`/api/v1/me/privacy-zones/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     schema: emptySchema,
+  });
+}
+
+export const aggregateOptInKey = ['account', 'aggregate-opt-in'] as const;
+
+export function fetchAggregateOptIn(signal?: AbortSignal) {
+  return apiFetch('/api/v1/me/aggregate-opt-in', { schema: aggregateOptInSchema, signal });
+}
+
+export function setAggregateOptIn(enabled: boolean) {
+  return apiFetch('/api/v1/me/aggregate-opt-in', {
+    method: 'PUT',
+    body: { enabled },
+    schema: aggregateOptInSchema,
   });
 }

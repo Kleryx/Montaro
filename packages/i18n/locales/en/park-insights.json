@@ -1,0 +1,44 @@
+{
+  "title": "Park usage statistics",
+  "intro": "Weekly visits for the trails in protected areas, counted only from the activities of users who agreed. The data is anonymous: a week and a trail show up only when at least {min} different users went on it.",
+  "loading": "Loading the statistics…",
+  "loadFailed": "The statistics could not be loaded.",
+  "retry": "Try again",
+  "empty": "No statistics for the chosen filters.",
+  "emptyHint": "Data appears once at least {min} different users have done the same trail in one week.",
+  "unknown": "unknown",
+  "filters": {
+    "title": "Filters",
+    "area": "Protected area",
+    "allAreas": "All my areas",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply filters",
+    "reset": "Reset"
+  },
+  "export": {
+    "button": "Export CSV",
+    "failed": "The export failed. Try again."
+  },
+  "chart": {
+    "label": "Chart of visits per week",
+    "caption": "Visits per week. The same values are in the table below.",
+    "bar": "Week of {week}: {visits} visits"
+  },
+  "table": {
+    "caption": "Visits and distinct users per week and trail",
+    "week": "Week starting",
+    "area": "Area",
+    "trail": "Trail",
+    "visits": "Visits",
+    "users": "Users"
+  },
+  "optIn": {
+    "heading": "Park statistics",
+    "explanation": "When you turn this on, your activities recognized on trails in protected areas are counted anonymously, so park administrations know how much the trails are used. Your route, your name, or any value for fewer than {min} users is never shown. Strava activities are not counted. You can turn it off at any time.",
+    "label": "Contribute anonymously to park statistics",
+    "loading": "Loading the setting…",
+    "loadError": "The setting could not be loaded.",
+    "saveError": "The setting could not be saved. Try again."
+  }
+}

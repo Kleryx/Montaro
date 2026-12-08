@@ -16,3 +16,5 @@ export type Zone = z.infer<typeof zoneSchema>;
 export const zonesSchema = z.object({ items: z.array(zoneSchema) });
 
 export const emptySchema = z.unknown();
+
+export const aggregateOptInSchema = z.object({ enabled: z.boolean() });
