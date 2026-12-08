@@ -47,12 +47,14 @@ describe('stratul hazards', () => {
 
   it('are icon distinct pe tip și etichetă de la zoom 13', () => {
     const icons = layers.find((l) => l.id === 'hazards-icons');
-    expect(JSON.stringify(icons?.layout?.['icon-image'])).toBe(
-      JSON.stringify(['concat', 'hazard-', ['get', 'type']]),
-    );
+    expect(
+      JSON.stringify((icons?.layout as Record<string, unknown> | undefined)?.['icon-image']),
+    ).toBe(JSON.stringify(['concat', 'hazard-', ['get', 'type']]));
     const labels = layers.find((l) => l.id === 'hazards-labels');
     expect(labels).toMatchObject({ type: 'symbol', minzoom: 13 });
-    const text = JSON.stringify(labels?.layout?.['text-field']);
+    const text = JSON.stringify(
+      (labels?.layout as Record<string, unknown> | undefined)?.['text-field'],
+    );
     for (const type of HAZARD_TYPES) expect(text).toContain(`"${type}"`);
   });
 

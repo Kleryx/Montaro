@@ -38,12 +38,13 @@ export const HAZARD_LABELS: Record<HazardType, string> = {
   other: 'Alt pericol · Other hazard',
 };
 
-const byType = (values: Record<HazardType, string>): ExpressionSpecification => [
-  'match',
-  ['get', 'type'],
-  ...HAZARD_TYPES.flatMap((type) => [type, values[type]]),
-  values.other,
-];
+const byType = (values: Record<HazardType, string>): ExpressionSpecification =>
+  [
+    'match',
+    ['get', 'type'],
+    ...HAZARD_TYPES.flatMap((type) => [type, values[type]]),
+    values.other,
+  ] as unknown as ExpressionSpecification;
 
 export const layers: LayerSpecification[] = [
   {
