@@ -20,14 +20,12 @@ import { SendToDeviceButton } from '@/features/device-send/SendToDeviceButton';
 import { TransitSection } from '@/features/trail-transit/TransitSection';
 import { VerificationBadge } from '@/features/trail-verification/VerificationBadge';
 import { WarningsSection } from '@/features/trail-warnings/WarningsSection';
-import { WeatherSection } from '@/features/trail-weather/WeatherSection';
 
 import { FULL } from './fixtures';
 
 const TRAIL_SLOTS = {
   AlertsBanner,
   PreDepartureCard,
-  WeatherSection,
   WarningsSection,
   AvalancheSection,
   DaylightSection,
@@ -49,8 +47,8 @@ const TRAIL_SLOTS = {
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 21 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(21);
+  it('toate cele 20 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(20);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
