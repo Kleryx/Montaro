@@ -1,0 +1,19 @@
+{
+  "title": "Descrierea traseului, pas cu pas",
+  "loading": "Se încarcă descrierea…",
+  "unknown": "necunoscută",
+  "marking": "Traseul e marcat cu {marking}.",
+  "markingUnknown": "Marcajul nu e cunoscut.",
+  "startFallback": "începutul traseului",
+  "endFallback": "finalul traseului",
+  "altitude": "{value}",
+  "altitudeUnknown": "altitudine necunoscută",
+  "distanceUnknown": "distanță necunoscută",
+  "ascent": "urcare {value}",
+  "ascentUnknown": "urcare necunoscută",
+  "descent": "coborâre {value}",
+  "descentUnknown": "coborâre necunoscută",
+  "stage": "De la {from} ({fromAltitude}) la {to} ({toAltitude}): {distance}, {ascent}, {descent}.",
+  "gap": "Între km {from} și km {to}, datele OSM sunt întrerupte.",
+  "summary": "În total: lungime {length}, urcare {ascent}, coborâre {descent}, {hasDuration, select, yes {durată estimată {hours, plural, =0 {} other {# h }}{minutes} min} other {durată estimată necunoscută}}."
+}
