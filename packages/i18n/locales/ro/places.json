@@ -1,0 +1,77 @@
+{
+  "unnamed": "Loc fără nume",
+  "loading": "Se încarcă locul…",
+  "retry": "Reîncearcă",
+  "errors": {
+    "notFound": "Nu am găsit acest loc.",
+    "load": "Locul nu a putut fi încărcat. Reîncearcă."
+  },
+  "category": {
+    "peak": "Vârf",
+    "saddle": "Șa",
+    "alpine_hut": "Cabană",
+    "wilderness_hut": "Refugiu",
+    "shelter": "Adăpost",
+    "camp_site": "Loc de campare",
+    "spring": "Izvor",
+    "drinking_water": "Apă potabilă",
+    "viewpoint": "Punct de belvedere",
+    "waterfall": "Cascadă",
+    "cave_entrance": "Intrare în peșteră",
+    "lake": "Lac",
+    "parking": "Parcare",
+    "train_station": "Gară",
+    "bus_stop": "Stație de autobuz",
+    "mountain_rescue": "Punct de salvare",
+    "picnic_site": "Loc de picnic",
+    "information": "Informații",
+    "guidepost": "Indicator",
+    "place": "Localitate",
+    "climbing_crag": "Perete de cățărare"
+  },
+  "elevation": {
+    "label": "Altitudine",
+    "unknown": "necunoscută"
+  },
+  "map": {
+    "title": "Hartă",
+    "hint": "Locul este marcat pe hartă; traseele din jur apar pe fundal."
+  },
+  "facts": {
+    "title": "Informații",
+    "unknown": "necunoscut",
+    "openingHours": "Program",
+    "website": "Site web",
+    "phone": "Telefon",
+    "capacity": "Capacitate",
+    "capacityValue": "{count, plural, one {# loc} few {# locuri} other {# de locuri}}",
+    "drinkingWater": "Apă potabilă",
+    "yes": "Da",
+    "no": "Nu"
+  },
+  "hutNotice": "Programul și locurile disponibile se confirmă direct cu cabana.",
+  "areas": {
+    "title": "Zone",
+    "kind": {
+      "county": "Județ",
+      "protected_area": "Zonă protejată",
+      "massif": "Masiv"
+    },
+    "none": "necunoscute",
+    "unnamed": "Zonă fără nume"
+  },
+  "trails": {
+    "title": "Trasee în apropiere",
+    "empty": "Niciun traseu cunoscut nu trece la mai puțin de 100 m de acest loc.",
+    "count": "{count, plural, =0 {Niciun traseu} one {# traseu} few {# trasee} other {# de trasee}}",
+    "away": "la {distance} de traseu",
+    "unknownLength": "lungime necunoscută",
+    "lengthLabel": "Lungime"
+  },
+  "source": {
+    "title": "Sursă",
+    "text": "Date din OpenStreetMap.",
+    "link": "Vezi locul pe OpenStreetMap",
+    "attribution": "© OpenStreetMap contributors"
+  }
+}
