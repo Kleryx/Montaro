@@ -1,0 +1,21 @@
+{
+  "title": "Înainte să pleci",
+  "progress": "{done} din {total}",
+  "disclaimer": "Lista te ajută să nu uiți. Nu garantează siguranța.",
+  "items": {
+    "forecast": "Am verificat prognoza",
+    "alerts": "Am verificat alertele",
+    "daylight": "Știu ora apusului și când trebuie să mă întorc",
+    "tripPlan": "Am spus cuiva unde merg",
+    "offline": "Am harta offline sau cartonașul tipărit",
+    "battery": "Telefon încărcat și baterie externă",
+    "gear": "Echipamentul pregătit"
+  },
+  "links": {
+    "forecast": "Vezi prognoza",
+    "daylight": "Vezi lumina zilei",
+    "tripPlan": "Lasă un plan de tură",
+    "offline": "Deschide cartonașul",
+    "gear": "Vezi echipamentul"
+  }
+}
