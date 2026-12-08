@@ -58,8 +58,9 @@ def test_job_conditions() -> None:
     assert "outputs.web" in JOBS["js"]["if"]
     assert "outputs.web" not in JOBS["python"]["if"]
     assert "outputs.api" in JOBS["python"]["if"] and "outputs.pipelines" in JOBS["python"]["if"]
-    assert JOBS["e2e"]["needs"] == ["changes", "js"]
-    assert "needs.js.result == 'success'" in JOBS["e2e"]["if"]
+    # e2e runs alongside js; ci-ok gates on both.
+    assert JOBS["e2e"]["needs"] == "changes"
+    assert "needs.js" not in JOBS["e2e"]["if"]
     assert "outputs.web" in JOBS["e2e"]["if"]
     assert "outputs.tooling" not in JOBS["e2e"]["if"]
     assert "outputs.infra" in JOBS["compose"]["if"]
@@ -191,3 +192,12 @@ def test_make_ci_matches_js_and_python_jobs() -> None:
         if command.startswith("psql"):
             continue  # CI creates the test database; locally `make dev` does
         assert command in local, command
+
+
+def test_e2e_uses_the_matching_playwright_image() -> None:
+    image = JOBS["e2e"]["container"]["image"]
+    version = str(JOBS["e2e"]["env"]["PLAYWRIGHT_IMAGE_VERSION"])
+    assert image.startswith(f"mcr.microsoft.com/playwright:v{version}-")
+    lock = (ROOT / "pnpm-lock.yaml").read_text(encoding="utf-8")
+    assert f"'@playwright/test@{version}':" in lock
+    assert not any("playwright install" in cmd for cmd in runs("e2e"))
