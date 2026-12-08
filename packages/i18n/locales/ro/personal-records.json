@@ -1,0 +1,13 @@
+{
+  "title": "Recordurile tale pe acest traseu",
+  "trail": "Traseu: {name}",
+  "first": "Prima ta tură pe acest traseu.",
+  "rank": "{rank, select, 1 {Cel mai bun timp al tău pe acest traseu} other {Al {rank}-lea cel mai bun timp al tău pe acest traseu}} (din {total, plural, one {# tură} few {# ture} other {# de ture}})",
+  "thisTime": "Timpul în mișcare din această activitate: {time}",
+  "bestTime": "Cel mai bun timp al tău: {time}",
+  "previousBest": "Cel mai bun timp dinainte: {time}",
+  "private": "Doar tu vezi aceste date. Nu există clasamente și nu sunt comparate cu alți utilizatori.",
+  "loading": "Se încarcă recordurile…",
+  "loadFailed": "Recordurile nu s-au putut încărca.",
+  "retry": "Încearcă din nou"
+}
