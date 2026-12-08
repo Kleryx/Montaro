@@ -4,19 +4,35 @@ import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
+import { glassToneClass, useGlassTone } from '@/components/glass';
+
 import { InfoIcon } from './icons';
 
 /**
  * Compact attribution with every text from the configuration (OSM: ODbL). Collapsed, the texts stay
  * on one truncated line; the button shows all of them.
  */
-export function MapAttribution({ texts }: { texts: readonly string[] }) {
+export function MapAttribution({
+  texts,
+  glass = false,
+}: {
+  texts: readonly string[];
+  /** A clear-glass pill over the full-screen map. */
+  glass?: boolean;
+}) {
   const t = useTranslations('map');
+  const tone = useGlassTone();
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   if (texts.length === 0) return null;
   return (
-    <div className="flex items-end gap-1 rounded-md bg-surface/90 pl-2 text-xs text-text shadow-sm">
+    <div
+      className={
+        glass
+          ? `${glassToneClass(tone)} mt-glass-sheet flex items-end gap-1 rounded-[22px] pl-3 text-xs`
+          : 'flex items-end gap-1 rounded-md bg-surface/90 pl-2 text-xs text-text shadow-sm'
+      }
+    >
       <p
         id={id}
         className={
