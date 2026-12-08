@@ -92,7 +92,9 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
     sources[layer.source] =
       layer.source === 'terrain'
         ? { type: 'raster-dem', url, encoding: 'terrarium', tileSize: 256 }
-        : { type: 'vector', url };
+        : layer.source === 'slope'
+          ? { type: 'raster', url, tileSize: 256 }
+          : { type: 'vector', url };
   }
   // Atribuirea apare o singură dată, pe prima sursă (OSM: ODbL).
   const first = Object.values(sources)[0];

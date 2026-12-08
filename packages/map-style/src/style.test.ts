@@ -136,9 +136,8 @@ describe('structură', () => {
   });
 
   it('modulele stub există, sunt goale și au numele grupului', () => {
-    const stubs = [slope, mtb, winter, vertical, signal, alerts, hazards];
+    const stubs = [mtb, winter, vertical, signal, alerts, hazards];
     expect(stubs.map((m) => m.group)).toEqual([
-      'slope',
       'mtb',
       'winter',
       'vertical',
@@ -150,7 +149,8 @@ describe('structură', () => {
       expect(stub.layers).toEqual([]);
       expect(stub.legend).toEqual([]);
     }
-    expect(getLegendEntries(ALL_LAYER_GROUPS)).toEqual([]);
+    // doar `slope` are legendă (#130)
+    expect(getLegendEntries(ALL_LAYER_GROUPS)).toEqual(slope.legend);
   });
 });
 
