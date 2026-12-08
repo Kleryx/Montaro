@@ -1,0 +1,9 @@
+{
+  "title": "Running",
+  "duration": {
+    "hoursMinutes": "{hours} h {minutes} min",
+    "minutes": "{minutes} min"
+  },
+  "summary": "Running: ~{duration} (rough estimate), average pace {pace} min/km",
+  "summaryNoPace": "Running: ~{duration} (rough estimate)"
+}

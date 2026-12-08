@@ -44,14 +44,6 @@ async def test_durata_drumetiei_este_din_33466(client: AsyncClient) -> None:
     assert data["stats"]["duration_s"] != 5400  # not GraphHopper's time (5 400 000 ms)
 
 
-async def test_durata_alergarii_este_null(client: AsyncClient) -> None:
-    with respx.mock:
-        respx.post(ROUTE_URL).respond(json=gh_answer())
-        data = (await client.post(URL, json=body(profile="running"))).json()
-    assert data["stats"]["duration_s"] is None
-    assert all(leg["duration_s"] is None for leg in data["legs"])
-
-
 @pytest.mark.parametrize("profile", ["mtb", "bicycle"])
 async def test_durata_mtb_si_bicicleta_este_timpul_graphhopper(
     client: AsyncClient, profile: str

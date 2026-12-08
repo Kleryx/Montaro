@@ -6,6 +6,8 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+from montaro_geo.running import running_duration_s  # type: ignore[import-untyped,unused-ignore]
+
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
@@ -562,6 +564,9 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
         min_ele_m=trail.get("min_ele_m"),
         max_ele_m=trail.get("max_ele_m"),
         duration_reverse_s=trail.get("duration_reverse_s"),
+        duration_running_s=running_duration_s(
+            trail.get("length_m"), trail.get("ascent_m"), trail.get("descent_m")
+        ),
         direction_confidence=trail.get("direction_confidence") or "unknown",
         osm_direction_reversed=bool(trail.get("osm_direction_reversed")),
         gaps=Gaps(count=trail.get("gap_count") or 0, length_m=trail.get("gap_length_m") or 0),
