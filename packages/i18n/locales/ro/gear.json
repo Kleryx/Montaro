@@ -166,6 +166,10 @@
       "delete": "Nu am putut șterge itemul.",
       "limit": "Ai atins numărul maxim de iteme din inventar (500). Șterge unul ca să adaugi altul."
     },
-    "editShort": "Editează"
+    "editShort": "Editează",
+    "expiry": {
+      "soon": "{days, plural, =0 {Expiră azi} one {Expiră mâine} few {Expiră în # zile} other {Expiră în # de zile}}",
+      "expired": "Expirat"
+    }
   }
 }

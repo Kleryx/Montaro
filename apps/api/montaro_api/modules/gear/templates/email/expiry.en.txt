@@ -1,0 +1,7 @@
+Gear that is expiring
+
+{% for item in items %}- {% if item.expired %}{{ item.name }} expired on {{ item.date }}{% else %}{{ item.name }} expires on {{ item.date }}{% endif %}
+{% endfor %}
+Check or replace it before your next outing.
+
+Open your inventory in Montaro: {{ app_url }}

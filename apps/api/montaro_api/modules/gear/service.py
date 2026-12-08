@@ -21,7 +21,7 @@ from montaro_api.core.errors import AppError
 from montaro_api.core.text import normalize
 from montaro_api.modules.gear import rules
 from montaro_api.modules.gear.rules import GearInputs, WeatherFacts
-from montaro_api.modules.gear.schema import GEAR_INVENTORY, GEAR_LISTS
+from montaro_api.modules.gear.schema import GEAR_EXPIRY_NOTIFICATIONS, GEAR_INVENTORY, GEAR_LISTS
 from montaro_api.modules.gear.schemas import (
     FromRecommendations,
     GearList,
@@ -319,6 +319,7 @@ async def delete_inventory_item(db: Database, user_id: uuid.UUID, item_id: uuid.
     result = await db[GEAR_INVENTORY].delete_one({"_id": item_id, "user_id": user_id})
     if result.deleted_count == 0:
         raise _not_found("Inventory item")
+    await db[GEAR_EXPIRY_NOTIFICATIONS].delete_many({"user_id": user_id, "item_id": item_id})
     # The list items keep their name and weight, but no longer point at the deleted item.
     await db[GEAR_LISTS].update_many(
         {"user_id": user_id, "items.inventory_item_id": item_id},
@@ -431,7 +432,9 @@ async def create_list_from_recommendations(  # noqa: PLR0913 - the context and t
 ) -> GearList:
     # Recommended items the user already owns link to their inventory, matched by normalized name.
     owned: dict[str, Document] = {}
-    async for doc in db[GEAR_INVENTORY].find({"user_id": user_id}).sort([("created_at", 1), ("_id", 1)]):
+    async for doc in (
+        db[GEAR_INVENTORY].find({"user_id": user_id}).sort([("created_at", 1), ("_id", 1)])
+    ):
         owned.setdefault(normalize(doc["name"]), doc)
     items = []
     for r in recommendations.items:

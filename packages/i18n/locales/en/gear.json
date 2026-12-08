@@ -166,6 +166,10 @@
       "delete": "We could not delete the item.",
       "limit": "You have reached the maximum number of inventory items (500). Delete one to add another."
     },
-    "editShort": "Edit"
+    "editShort": "Edit",
+    "expiry": {
+      "soon": "{days, plural, =0 {Expires today} one {Expires tomorrow} other {Expires in # days}}",
+      "expired": "Expired"
+    }
   }
 }

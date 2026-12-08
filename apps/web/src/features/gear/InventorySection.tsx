@@ -21,6 +21,7 @@ import {
   parseWeight,
   validateInventory,
 } from './inventoryForm';
+import { ExpiryBadge } from './ExpiryBadge';
 import { LoginRequired } from './LoginRequired';
 import { INVENTORY_CATEGORIES, type InventoryCategory, type InventoryItem } from './schemas';
 import { useWeight } from './weight';
@@ -112,6 +113,7 @@ function InventoryRow({
       <h3 id={titleId} className="font-semibold">
         {item.name}
       </h3>
+      <ExpiryBadge expiresOn={item.expires_on} />
       <p className="text-sm">
         {t(`inventory.categories.${item.category}`)} ·{' '}
         {t('inventory.weightLine', { weight: weight(item.weight_g) })}

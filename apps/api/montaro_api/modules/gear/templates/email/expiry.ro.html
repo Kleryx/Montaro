@@ -1,0 +1,6 @@
+<h1>Echipament care expiră</h1>
+<ul>
+{% for item in items %}  <li>{% if item.expired %}{{ item.name }} a expirat pe {{ item.date }}{% else %}{{ item.name }} expiră pe {{ item.date }}{% endif %}</li>
+{% endfor %}</ul>
+<p>Verifică-l sau înlocuiește-l înainte de următoarea tură.</p>
+<p><a href="{{ app_url }}">Deschide inventarul în Montaro</a></p>

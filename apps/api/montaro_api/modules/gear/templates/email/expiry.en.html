@@ -1,0 +1,6 @@
+<h1>Gear that is expiring</h1>
+<ul>
+{% for item in items %}  <li>{% if item.expired %}{{ item.name }} expired on {{ item.date }}{% else %}{{ item.name }} expires on {{ item.date }}{% endif %}</li>
+{% endfor %}</ul>
+<p>Check or replace it before your next outing.</p>
+<p><a href="{{ app_url }}">Open your inventory in Montaro</a></p>
