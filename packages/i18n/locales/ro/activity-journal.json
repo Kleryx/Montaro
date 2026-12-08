@@ -1,0 +1,7 @@
+{
+  "download": "Descarcă jurnalul PDF",
+  "preparing": "Se pregătește jurnalul…",
+  "failed": "Jurnalul nu s-a putut descărca. Încearcă din nou.",
+  "notFound": "Activitatea nu a fost găsită.",
+  "unavailable": "Generarea PDF nu e disponibilă momentan pe server."
+}

@@ -1,0 +1,7 @@
+{
+  "download": "Download the PDF journal",
+  "preparing": "Preparing the journal…",
+  "failed": "The journal could not be downloaded. Please try again.",
+  "notFound": "The activity was not found.",
+  "unavailable": "PDF generation is not available on the server right now."
+}
