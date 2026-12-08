@@ -1,0 +1,61 @@
+{
+  "title": "Explore trails",
+  "toolbar": "Search and filters",
+  "filters": "Filters",
+  "list": {
+    "title": "Trails",
+    "label": "Trail list",
+    "count": "{count, plural, =0 {No trails} one {# trail} other {# trails}}",
+    "countAtLeast": "Over {count} trails",
+    "loading": "Loading trails…",
+    "loadingMore": "Loading more trails…",
+    "more": "Show more trails",
+    "attribution": "Trail data: © OpenStreetMap contributors"
+  },
+  "card": {
+    "unknown": "unknown",
+    "length": "Length",
+    "ascent": "Ascent",
+    "duration": "Estimated duration",
+    "effort": "Effort",
+    "area": "Area",
+    "marking": "Marking",
+    "durationValue": "{hours, plural, =0 {} other {# h }}{minutes} min",
+    "durationHours": "{hours} h",
+    "effortValue": {
+      "1": "easy",
+      "2": "moderate",
+      "3": "demanding",
+      "4": "very demanding"
+    },
+    "ascentValue": "{value} m",
+    "lengthKm": "{value} km",
+    "lengthM": "{value} m"
+  },
+  "searchArea": "Search this area",
+  "searchAreaClamped": "The area is too large: we searched its central part.",
+  "empty": {
+    "title": "No trail matches the filters",
+    "description": "Change or reset the filters, or move the map.",
+    "reset": "Reset filters"
+  },
+  "errors": {
+    "load": "The trails could not be loaded",
+    "bboxTooLarge": "The area on the map is too large. Zoom in and search again.",
+    "more": "More trails could not be loaded",
+    "offline": "The list needs an internet connection"
+  },
+  "sheet": {
+    "title": "Trails in this area",
+    "expand": "Expand the list",
+    "collapse": "Collapse the list",
+    "close": "Close the list",
+    "show": "Show the trail list"
+  },
+  "preview": {
+    "label": "Trail summary",
+    "unnamed": "Unnamed trail",
+    "open": "Open the trail",
+    "close": "Close the summary"
+  }
+}
