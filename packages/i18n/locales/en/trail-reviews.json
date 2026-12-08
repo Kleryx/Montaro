@@ -1,0 +1,80 @@
+{
+  "title": "Reviews",
+  "summary": {
+    "label": "Reviews summary",
+    "line": "{average} out of 5 ({count, plural, one {# review} other {# reviews}})",
+    "none": "There are no reviews yet.",
+    "distributionLabel": "Rating distribution",
+    "distributionRow": "{stars, plural, one {# star} other {# stars}}: {count, plural, =0 {no reviews} one {# review} other {# reviews}}"
+  },
+  "rating": {
+    "value": "{rating} out of 5",
+    "stars": "Rated {rating} out of 5"
+  },
+  "list": {
+    "label": "Hikers' reviews",
+    "sortLabel": "Sort",
+    "sortRecent": "Newest",
+    "sortHelpful": "Most helpful",
+    "hikedOn": "Hiked on {date}",
+    "by": "by {name}",
+    "yours": "Your review",
+    "loadMore": "More reviews",
+    "loadingMore": "Loading…",
+    "loading": "Loading reviews…",
+    "empty": "There are no reviews yet.",
+    "noText": "No text."
+  },
+  "helpful": {
+    "button": "Helpful ({count})",
+    "done": "Helpful ({count}), marked by you",
+    "buttonFor": "Helpful ({count}), review by {name}",
+    "doneFor": "Helpful ({count}), marked by you, review by {name}"
+  },
+  "form": {
+    "title": "Write a review",
+    "editTitle": "Edit your review",
+    "rating": "Your rating",
+    "ratingOption": "{rating} out of 5",
+    "hikedOn": "Date hiked",
+    "text": "Your experience (optional)",
+    "textHint": "Describe what you noticed on the trail. We do not guess conditions and we do not guarantee anything about a trail.",
+    "counter": "{count} / {max}",
+    "submit": "Publish review",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "delete": "Delete review",
+    "deleting": "Deleting…",
+    "deleteAsk": "Delete your review? You cannot get it back.",
+    "deleteConfirm": "Yes, delete",
+    "deleteCancel": "Cancel",
+    "deleted": "Your review was deleted.",
+    "errors": {
+      "ratingRequired": "Choose a rating from 1 to 5.",
+      "dateRequired": "Choose the date you hiked.",
+      "dateFuture": "The date hiked cannot be in the future.",
+      "textTooLong": "The text can have at most {max} characters."
+    },
+    "saved": "Your review was saved."
+  },
+  "gate": {
+    "login": "Log in to write a review",
+    "loginLink": "Log in"
+  },
+  "verify": {
+    "message": "Verify your e-mail address to write reviews.",
+    "emailLabel": "Your e-mail address",
+    "resend": "Resend the verification e-mail",
+    "sent": "If the address has an account, we sent it a new e-mail."
+  },
+  "errors": {
+    "generic": "We could not do that right now. Try again.",
+    "unauthorized": "Your session expired. Log in again.",
+    "email_not_verified": "Your e-mail address is not verified yet.",
+    "rate_limited": "You reached the limit of 10 reviews a day. Try again tomorrow.",
+    "validation_error": "The review is not valid. Check the rating, the date and the text.",
+    "own_review": "You cannot mark your own review as helpful.",
+    "loadFailed": "The reviews could not be loaded.",
+    "retry": "Try again"
+  }
+}
