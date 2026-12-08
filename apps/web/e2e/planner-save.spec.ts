@@ -135,7 +135,9 @@ test('salvează un plan, îl vezi în Salvate, îl copiezi ca link și îl șter
   const card = page.getByRole('article', { name: 'Tura din Bucegi' });
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: 'Copiază linkul planului: Tura din Bucegi' }).click();
-  await expect(card.getByRole('button', { name: 'Link copiat' })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe('http://localhost:3000/plan?plan=plan-1');
 
   await card.getByRole('link', { name: 'Deschide planul: Tura din Bucegi' }).click();
   await expect(page.getByTestId('waypoint-2')).toContainText('45.44120, 25.48630');
