@@ -1,0 +1,99 @@
+{
+  "title": "Search by describing the hike",
+  "label": "Describe the hike you are looking for",
+  "hint": "Between {min} and {max} characters.",
+  "submit": "Search",
+  "searching": "Searching…",
+  "examplesTitle": "Examples",
+  "examples": {
+    "one": "Easy day hike in Bucegi, under 10 km, with water on the way",
+    "two": "Loop hike in Retezat, 6 hours at most",
+    "three": "Trail with a red stripe marking in Piatra Craiului, with a hut"
+  },
+  "disclaimer": "Results come only from the trails in Montaro. The AI only turns the question into filters.",
+  "understoodTitle": "What I understood",
+  "noFilters": "I found no filter in the question. Try describing it differently.",
+  "unsupported": "I cannot filter by: {items}",
+  "chip": {
+    "activity": "Activity: {value}",
+    "area_name": "Area: {value}",
+    "length_min": "Minimum length: {value} km",
+    "length_max": "Maximum length: {value} km",
+    "ascent_min": "Minimum ascent: {value} m",
+    "ascent_max": "Maximum ascent: {value} m",
+    "duration_max": "Maximum duration: {value} h",
+    "effort": "Effort: {value}",
+    "sac_max": "Maximum technical difficulty: {value}",
+    "marking_shape": "Marking: {value}",
+    "marking_color": "Marking colour: {value}",
+    "loop": "Loop trail",
+    "notLoop": "Not a loop trail",
+    "has_hut": "With a hut",
+    "has_water": "With water on the trail",
+    "sort": "Sort: {value}"
+  },
+  "editShort": "Edit",
+  "edit": "Edit filter: {label}",
+  "remove": "Remove filter: {label}",
+  "apply": "Apply",
+  "cancel": "Cancel",
+  "values": {
+    "activity": {
+      "hiking": "Hiking",
+      "mtb": "Mountain biking",
+      "bicycle": "Cycling",
+      "running": "Running",
+      "ski_touring": "Ski touring",
+      "snowshoe": "Snowshoeing",
+      "via_ferrata": "Via ferrata"
+    },
+    "effort": {
+      "1": "easy",
+      "2": "moderate",
+      "3": "demanding",
+      "4": "very demanding"
+    },
+    "shape": {
+      "stripe": "stripe",
+      "cross": "cross",
+      "triangle": "triangle",
+      "dot": "dot"
+    },
+    "color": {
+      "red": "red",
+      "blue": "blue",
+      "yellow": "yellow",
+      "other": "other colour"
+    },
+    "sort": {
+      "relevance": "Relevance",
+      "length_asc": "Length, ascending",
+      "length_desc": "Length, descending",
+      "ascent_asc": "Ascent, ascending",
+      "ascent_desc": "Ascent, descending"
+    }
+  },
+  "results": {
+    "title": "Trails in Montaro",
+    "count": "{count, plural, =0 {No trails} one {# trail} other {# trails}}",
+    "empty": "No trail in Montaro matches these filters. Remove a filter to see more trails.",
+    "more": "Show more",
+    "loadingMore": "Loading…",
+    "loading": "Loading trails…",
+    "list": "Trails found",
+    "error": "We could not load the trails.",
+    "moreError": "We could not load the rest of the trails."
+  },
+  "errors": {
+    "unavailable": "The AI search service is not responding right now. Try again or use the regular search.",
+    "tooShort": "The question is too short. Write at least {min} characters.",
+    "tooLong": "The question is too long. Write at most {max} characters.",
+    "rateLimited": "You made too many AI searches in a short time. Try again later or use the regular search.",
+    "retry": "Try again",
+    "generic": "The AI search failed. Try again.",
+    "network": "We could not reach the server. Check your connection and try again."
+  },
+  "fallbackLink": "Use the regular search",
+  "fallbackNotice": "AI search is not available right now; we used the regular search.",
+  "describeLink": "Search by describing the hike"
+}

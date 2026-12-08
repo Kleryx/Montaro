@@ -1,0 +1,99 @@
+{
+  "title": "Caută descriind tura",
+  "label": "Descrie tura pe care o cauți",
+  "hint": "Între {min} și {max} de caractere.",
+  "submit": "Caută",
+  "searching": "Se caută…",
+  "examplesTitle": "Exemple",
+  "examples": {
+    "one": "Traseu ușor într-o zi în Bucegi, sub 10 km, cu apă pe drum",
+    "two": "Tură în buclă în Retezat, de cel mult 6 ore",
+    "three": "Traseu cu bandă roșie în Piatra Craiului, cu cabană"
+  },
+  "disclaimer": "Rezultatele vin doar din traseele din Montaro. AI-ul doar transformă întrebarea în filtre.",
+  "understoodTitle": "Ce am înțeles",
+  "noFilters": "Nu am găsit niciun filtru în întrebare. Încearcă să o descrii altfel.",
+  "unsupported": "Nu pot filtra după: {items}",
+  "chip": {
+    "activity": "Activitate: {value}",
+    "area_name": "Zonă: {value}",
+    "length_min": "Lungime minimă: {value} km",
+    "length_max": "Lungime maximă: {value} km",
+    "ascent_min": "Urcare minimă: {value} m",
+    "ascent_max": "Urcare maximă: {value} m",
+    "duration_max": "Durată maximă: {value} h",
+    "effort": "Efort: {value}",
+    "sac_max": "Dificultate tehnică maximă: {value}",
+    "marking_shape": "Marcaj: {value}",
+    "marking_color": "Culoare marcaj: {value}",
+    "loop": "Traseu în buclă",
+    "notLoop": "Traseu fără buclă",
+    "has_hut": "Cu cabană",
+    "has_water": "Cu apă pe traseu",
+    "sort": "Sortare: {value}"
+  },
+  "editShort": "Editează",
+  "edit": "Editează filtrul: {label}",
+  "remove": "Elimină filtrul: {label}",
+  "apply": "Aplică",
+  "cancel": "Renunță",
+  "values": {
+    "activity": {
+      "hiking": "Drumeție",
+      "mtb": "Mountain bike",
+      "bicycle": "Bicicletă",
+      "running": "Alergare",
+      "ski_touring": "Schi de tură",
+      "snowshoe": "Rachete de zăpadă",
+      "via_ferrata": "Via ferrata"
+    },
+    "effort": {
+      "1": "ușor",
+      "2": "mediu",
+      "3": "solicitant",
+      "4": "foarte solicitant"
+    },
+    "shape": {
+      "stripe": "bandă",
+      "cross": "cruce",
+      "triangle": "triunghi",
+      "dot": "punct"
+    },
+    "color": {
+      "red": "roșu",
+      "blue": "albastru",
+      "yellow": "galben",
+      "other": "altă culoare"
+    },
+    "sort": {
+      "relevance": "Relevanță",
+      "length_asc": "Lungime, crescător",
+      "length_desc": "Lungime, descrescător",
+      "ascent_asc": "Urcare, crescător",
+      "ascent_desc": "Urcare, descrescător"
+    }
+  },
+  "results": {
+    "title": "Trasee din Montaro",
+    "count": "{count, plural, =0 {Niciun traseu} one {# traseu} few {# trasee} other {# de trasee}}",
+    "empty": "Niciun traseu din Montaro nu se potrivește cu aceste filtre. Elimină un filtru ca să vezi mai multe trasee.",
+    "more": "Arată mai multe",
+    "loadingMore": "Se încarcă…",
+    "loading": "Se încarcă traseele…",
+    "list": "Trasee găsite",
+    "error": "Nu am putut încărca traseele.",
+    "moreError": "Nu am putut încărca restul traseelor."
+  },
+  "errors": {
+    "unavailable": "Serviciul de căutare AI nu răspunde acum. Reîncearcă sau folosește căutarea obișnuită.",
+    "tooShort": "Întrebarea e prea scurtă. Scrie cel puțin {min} caractere.",
+    "tooLong": "Întrebarea e prea lungă. Scrie cel mult {max} de caractere.",
+    "rateLimited": "Ai făcut prea multe căutări AI într-un timp scurt. Încearcă din nou mai târziu sau folosește căutarea obișnuită.",
+    "retry": "Reîncearcă",
+    "generic": "Căutarea AI nu a reușit. Reîncearcă.",
+    "network": "Nu am putut contacta serverul. Verifică conexiunea și reîncearcă."
+  },
+  "fallbackLink": "Folosește căutarea obișnuită",
+  "fallbackNotice": "Căutarea AI nu e disponibilă acum; am folosit căutarea obișnuită.",
+  "describeLink": "Caută descriind tura"
+}
