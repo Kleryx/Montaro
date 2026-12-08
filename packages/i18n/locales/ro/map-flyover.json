@@ -1,0 +1,15 @@
+{
+  "button": "Previzualizare 3D",
+  "unavailable": "Relieful 3D nu e disponibil acum",
+  "reducedMotion": "Animația e dezactivată de setările de mișcare redusă",
+  "title": "Previzualizare 3D a traseului",
+  "close": "Închide",
+  "pause": "Pauză",
+  "resume": "Reluare",
+  "stop": "Oprește",
+  "progress": "km {current} din {total}",
+  "loading": "Se pregătește previzualizarea…",
+  "stopped": "Animația s-a oprit.",
+  "finished": "Previzualizarea s-a încheiat.",
+  "hint": "Orice mișcare a hărții (tragere, derulare, tastă) oprește animația."
+}

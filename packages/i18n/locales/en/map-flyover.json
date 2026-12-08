@@ -1,0 +1,15 @@
+{
+  "button": "3D preview",
+  "unavailable": "3D terrain is not available right now",
+  "reducedMotion": "The animation is turned off by your reduced motion settings",
+  "title": "3D trail preview",
+  "close": "Close",
+  "pause": "Pause",
+  "resume": "Resume",
+  "stop": "Stop",
+  "progress": "km {current} of {total}",
+  "loading": "Preparing the preview…",
+  "stopped": "The animation has stopped.",
+  "finished": "The preview has ended.",
+  "hint": "Any map interaction (drag, scroll, a key) stops the animation."
+}
