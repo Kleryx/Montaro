@@ -1,0 +1,52 @@
+{
+  "title": "Întrebări și răspunsuri",
+  "notice": "Răspunsurile sunt păreri ale comunității, nu informații verificate, în afară de cele marcate.",
+  "loginToAsk": "Autentifică-te ca să pui o întrebare sau să răspunzi",
+  "loading": "Se încarcă întrebările…",
+  "loadMore": "Mai multe întrebări",
+  "loadingMore": "Se încarcă…",
+  "error": "Întrebările nu au putut fi încărcate.",
+  "retry": "Reîncearcă",
+  "empty": "Nicio întrebare încă. Poți pune prima întrebare.",
+  "listLabel": "Întrebări despre traseu",
+  "answersLabel": "Răspunsuri",
+  "noAnswers": "Niciun răspuns încă.",
+  "delete": "Șterge",
+  "deleteQuestion": "Șterge întrebarea",
+  "deleteAnswer": "Șterge răspunsul",
+  "confirmDelete": "Confirmi ștergerea?",
+  "confirm": "Da, șterge",
+  "cancel": "Anulează",
+  "ask": {
+    "label": "Pune o întrebare",
+    "hint": "Între {min} și {max} de caractere. Întreabă despre ce vezi sau ai nevoie să știi înainte de tură.",
+    "invalid": "Întrebarea trebuie să aibă între {min} și {max} de caractere.",
+    "submit": "Trimite întrebarea",
+    "submitting": "Se trimite…"
+  },
+  "answer": {
+    "open": "Răspunde",
+    "label": "Răspunsul tău",
+    "hint": "Între {min} și {max} de caractere. Scrie doar ce știi din experiența ta.",
+    "invalid": "Răspunsul trebuie să aibă între {min} și {max} de caractere.",
+    "submit": "Trimite răspunsul",
+    "submitting": "Se trimite…"
+  },
+  "badges": {
+    "park_admin": "Răspuns de la administrația parcului",
+    "hut_keeper": "Răspuns de la cabană",
+    "guide": "Răspuns de la un ghid verificat"
+  },
+  "errors": {
+    "email_not_verified": "Confirmă mai întâi adresa de e-mail, apoi poți scrie aici.",
+    "rate_limited": "Ai atins limita zilnică (5 întrebări și 20 de răspunsuri pe zi). Încearcă din nou mâine.",
+    "validation_error": "Textul nu respectă lungimea cerută.",
+    "not_found": "Întrebarea nu mai există.",
+    "forbidden": "Nu poți face această acțiune.",
+    "trail_retired": "Traseul a fost retras; nu mai primește întrebări sau răspunsuri.",
+    "network_error": "Nu s-a putut contacta serverul. Verifică conexiunea și încearcă din nou.",
+    "csrf_failed": "Sesiunea a expirat. Reîncarcă pagina și încearcă din nou.",
+    "unauthorized": "Autentifică-te ca să continui.",
+    "generic": "Ceva nu a mers. Încearcă din nou."
+  }
+}

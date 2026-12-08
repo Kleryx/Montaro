@@ -1,0 +1,52 @@
+{
+  "title": "Questions and answers",
+  "notice": "Answers are community opinions, not verified information, except those marked as such.",
+  "loginToAsk": "Sign in to ask a question or to answer",
+  "loading": "Loading questions…",
+  "loadMore": "More questions",
+  "loadingMore": "Loading…",
+  "error": "The questions could not be loaded.",
+  "retry": "Try again",
+  "empty": "No questions yet. You can ask the first one.",
+  "listLabel": "Questions about the trail",
+  "answersLabel": "Answers",
+  "noAnswers": "No answers yet.",
+  "delete": "Delete",
+  "deleteQuestion": "Delete the question",
+  "deleteAnswer": "Delete the answer",
+  "confirmDelete": "Delete this?",
+  "confirm": "Yes, delete",
+  "cancel": "Cancel",
+  "ask": {
+    "label": "Ask a question",
+    "hint": "Between {min} and {max} characters. Ask about what you see or need to know before the hike.",
+    "invalid": "The question must have between {min} and {max} characters.",
+    "submit": "Send the question",
+    "submitting": "Sending…"
+  },
+  "answer": {
+    "open": "Answer",
+    "label": "Your answer",
+    "hint": "Between {min} and {max} characters. Write only what you know from your own experience.",
+    "invalid": "The answer must have between {min} and {max} characters.",
+    "submit": "Send the answer",
+    "submitting": "Sending…"
+  },
+  "badges": {
+    "park_admin": "Answer from the park administration",
+    "hut_keeper": "Answer from the hut",
+    "guide": "Answer from a verified guide"
+  },
+  "errors": {
+    "email_not_verified": "Verify your email address first, then you can write here.",
+    "rate_limited": "You reached the daily limit (5 questions and 20 answers per day). Try again tomorrow.",
+    "validation_error": "The text does not have the required length.",
+    "not_found": "The question no longer exists.",
+    "forbidden": "You cannot do this.",
+    "trail_retired": "This trail was retired; it no longer takes questions or answers.",
+    "network_error": "The server could not be reached. Check your connection and try again.",
+    "csrf_failed": "Your session expired. Reload the page and try again.",
+    "unauthorized": "Sign in to continue.",
+    "generic": "Something went wrong. Try again."
+  }
+}
