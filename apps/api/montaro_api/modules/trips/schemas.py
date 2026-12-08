@@ -117,3 +117,51 @@ class Trip(BaseModel):
 class TripPage(BaseModel):
     items: list[Trip]
     next_cursor: str | None
+
+
+class OvernightSuggestion(BaseModel):
+    """A hut, shelter or camp site near the end of a day. `ele_m` is `null` when OSM has none."""
+
+    id: str
+    name: str | None
+    category: str
+    distance_m: int
+    ele_m: int | None
+
+
+class OvernightSuggestions(BaseModel):
+    day_number: int
+    items: list[OvernightSuggestion]
+
+
+class SplitRequest(BaseModel):
+    """Exactly one of `plan_id` and `trail_id`; `target_hours` is the wanted walking time of a
+    day, between 4 and 9."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    plan_id: uuid.UUID | None = None
+    trail_id: uuid.UUID | None = None
+    target_hours: float = Field(ge=4, le=9)
+
+    @model_validator(mode="after")
+    def _exactly_one_source(self) -> Self:
+        if (self.plan_id is None) == (self.trail_id is None):
+            raise ValueError("exactly one of plan_id and trail_id is needed")
+        return self
+
+
+class SplitDay(BaseModel):
+    day_number: int
+    length_m: int
+    ascent_m: int
+    descent_m: int
+    duration_s: int
+    end_distance_m: int
+    overnight_poi: OvernightPoi | None
+    """GeoJSON positions `[lon, lat, ele]` of the day, so that the client can save it as a plan."""
+    geometry: list[list[float]]
+
+
+class SplitProposal(BaseModel):
+    days: list[SplitDay]

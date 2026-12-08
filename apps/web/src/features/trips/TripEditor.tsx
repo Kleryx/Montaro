@@ -30,6 +30,7 @@ import {
 import { DayPicker } from './DayPicker';
 import { useFormatDistance } from './format';
 import { OvernightPicker } from './OvernightPicker';
+import { AutoSplit, OvernightSuggestions } from './Suggestions';
 import { TripMap } from './TripMap';
 import { StatsList } from './TripTotals';
 
@@ -182,6 +183,7 @@ export function TripEditor({ trip }: { trip: Trip | null }) {
       setSaved(result);
       queryClient.setQueryData(tripKey(result.id), result);
       void queryClient.invalidateQueries({ queryKey: tripsKey, exact: true });
+      void queryClient.invalidateQueries({ queryKey: ['trips', 'suggestions'] });
       if (!saved) router.replace(`/trips/${result.id}`);
     },
   });
@@ -275,6 +277,8 @@ export function TripEditor({ trip }: { trip: Trip | null }) {
           {days.map((day, index) => {
             const number = index + 1;
             const line = lines[index];
+            const savedDay = saved?.days[index];
+            const savedItemId = savedDay ? (savedDay.plan?.id ?? savedDay.trail?.id) : undefined;
             const end =
               day.item === null || line?.isError
                 ? null
@@ -337,6 +341,13 @@ export function TripEditor({ trip }: { trip: Trip | null }) {
                     value={day.overnight}
                     onChange={(overnight) => update(day.key, { overnight })}
                   />
+                  <OvernightSuggestions
+                    tripId={saved?.id ?? null}
+                    day={number}
+                    stale={savedItemId === undefined || savedItemId !== day.item?.id}
+                    value={day.overnight}
+                    onChange={(overnight) => update(day.key, { overnight })}
+                  />
                   <div className="flex flex-col gap-1">
                     <label htmlFor={`trip-notes-${day.key}`} className="text-sm font-medium">
                       {t('day.notes', { day: number })}
@@ -368,6 +379,22 @@ export function TripEditor({ trip }: { trip: Trip | null }) {
           </p>
         ) : null}
       </section>
+
+      {days.length === 1 && days[0]?.item ? (
+        <AutoSplit
+          item={days[0].item}
+          onApply={(proposed) =>
+            setDays((current) =>
+              proposed.map((day, index) => ({
+                key: newKey(),
+                item: day.item,
+                overnight: day.overnight,
+                notes: index === 0 ? (current[0]?.notes ?? '') : '',
+              })),
+            )
+          }
+        />
+      ) : null}
 
       <TripMap days={mapDays} missing={missingLines} />
 

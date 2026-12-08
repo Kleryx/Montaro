@@ -123,5 +123,43 @@
     "legendItem": "Ziua {day}: {style}",
     "loading": "Se încarcă liniile zilelor…",
     "missing": "Pentru unele zile nu avem linia pe hartă."
+  },
+  "suggestions": {
+    "show": "Sugestii de popas pentru noaptea {day}",
+    "hide": "Ascunde sugestiile pentru noaptea {day}",
+    "loading": "Caut cabane, refugii și locuri de campare…",
+    "loadFailed": "Nu am putut încărca sugestiile de popas.",
+    "retry": "Reîncearcă",
+    "noEnd": "Nu știm unde se termină ziua, așa că nu avem sugestii.",
+    "empty": "Nu am găsit cabane, refugii sau locuri de campare la cel mult {distance} de finalul zilei.",
+    "saveFirst": "Salvează tura ca să vezi sugestiile de popas.",
+    "saveChanges": "Salvează schimbările zilelor ca să vezi sugestiile de popas.",
+    "listLabel": "Sugestii de popas pentru noaptea {day}",
+    "ele": "altitudine {value}",
+    "eleUnknown": "altitudine necunoscută"
+  },
+  "split": {
+    "title": "Împarte automat",
+    "description": "Pentru o tură dintr-un singur traseu sau plan, propunem zile cu popas la cabane, refugii sau locuri de campare din OpenStreetMap aflate la cel mult 300 m de traseu.",
+    "hours": "Durata dorită a unei zile",
+    "hoursOption": "{hours} ore",
+    "button": "Împarte automat",
+    "loading": "Calculez zilele…",
+    "previewTitle": "Previzualizare (tura nu s-a schimbat încă)",
+    "previewLabel": "Zilele propuse",
+    "ascent": "urcare {value}",
+    "overnight": "popas: {name}",
+    "noOvernight": "fără popas (nu am găsit o cabană potrivită)",
+    "applyNote": "Aplicarea salvează fiecare zi ca plan privat și înlocuiește zilele turii; tura se salvează abia când apeși „Salvează tura”.",
+    "apply": "Aplică împărțirea",
+    "applying": "Se aplică…",
+    "cancel": "Anulează",
+    "errors": {
+      "elevation_unknown": "Traseul nu are altitudini, deci nu putem calcula zilele.",
+      "profile_not_ready": "Profilul de altitudine al traseului nu e calculat încă. Încearcă mai târziu.",
+      "trip_item_not_found": "Planul sau traseul nu mai există.",
+      "unauthorized": "Sesiunea a expirat. Intră din nou în cont.",
+      "generic": "Nu am putut împărți tura. Încearcă din nou."
+    }
   }
 }
