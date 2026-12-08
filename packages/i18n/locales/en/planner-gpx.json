@@ -1,0 +1,34 @@
+{
+  "heading": "GPX",
+  "import": {
+    "button": "Import GPX",
+    "fileLabel": "GPX file to import",
+    "parsing": "Reading the file…",
+    "choose": "The file has several tracks. Choose one:",
+    "unnamedTrack": "Track {n}",
+    "unnamedRoute": "Route {n}",
+    "option": "{name}, {km} km, {points, plural, one {# point} other {# points}}",
+    "mode": "How should the track be loaded?",
+    "exact": "Keep the exact geometry",
+    "snap": "Snap to trails",
+    "cancel": "Cancel",
+    "modeHint": "The exact geometry keeps the line from the file. Snapping takes up to 50 points from the track and routes them on trails.",
+    "loaded": "The track “{name}” was loaded into the planner."
+  },
+  "export": {
+    "button": "Export GPX",
+    "working": "Preparing the file…",
+    "needsRoute": "Export is available once the plan has a route.",
+    "defaultName": "Montaro route"
+  },
+  "warnings": {
+    "trackSimplified": "The track was simplified from {from, number} to {to, plural, one {# point} other {# points}}."
+  },
+  "errors": {
+    "tooLarge": "The file is larger than 10 MB",
+    "invalid": "The file is not a valid GPX",
+    "empty": "The file has no points",
+    "failed": "The import failed. Please try again.",
+    "exportFailed": "The export failed. Please try again."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "heading": "GPX",
+  "import": {
+    "button": "Importă GPX",
+    "fileLabel": "Fișier GPX de importat",
+    "parsing": "Se citește fișierul…",
+    "choose": "Fișierul are mai multe trasee. Alege unul:",
+    "unnamedTrack": "Track {n}",
+    "unnamedRoute": "Rută {n}",
+    "option": "{name}, {km} km, {points, plural, one {# punct} few {# puncte} other {# de puncte}}",
+    "mode": "Cum încarc traseul?",
+    "exact": "Păstrează geometria exactă",
+    "snap": "Aliniază la poteci",
+    "cancel": "Renunță",
+    "modeHint": "Geometria exactă păstrează linia din fișier. Alinierea la poteci ia până la 50 de puncte din traseu și calculează ruta pe poteci.",
+    "loaded": "Traseul „{name}” a fost încărcat în planificator."
+  },
+  "export": {
+    "button": "Exportă GPX",
+    "working": "Se pregătește fișierul…",
+    "needsRoute": "Exportul e disponibil după ce planul are o rută.",
+    "defaultName": "Traseu Montaro"
+  },
+  "warnings": {
+    "trackSimplified": "Traseul a fost simplificat de la {from, number} la {to, plural, one {# punct} few {# puncte} other {# de puncte}}."
+  },
+  "errors": {
+    "tooLarge": "Fișierul depășește 10 MB",
+    "invalid": "Fișierul nu e un GPX valid",
+    "empty": "Fișierul nu conține puncte",
+    "failed": "Importul nu a reușit. Încearcă din nou.",
+    "exportFailed": "Exportul nu a reușit. Încearcă din nou."
+  }
+}
