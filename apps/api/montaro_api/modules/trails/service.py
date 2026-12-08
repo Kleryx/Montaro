@@ -11,6 +11,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, encode_cursor
 from montaro_api.core.text import normalize
+from montaro_api.modules.trails.accessibility import trail_accessibility, wheelchair_condition
 from montaro_api.modules.trails.schemas import (
     AreaRef,
     DogPolicy,
@@ -71,6 +72,7 @@ class TrailFilters:
     has_water: bool = False
     family: bool = False
     dog: str | None = None
+    wheelchair: bool = False
     sort: str = "relevance"
     near: tuple[float, float] | None = None
 
@@ -202,6 +204,8 @@ async def build_query(db: Database, f: TrailFilters) -> Document:
         conditions.append({"tags.dog": {"$ne": "no"}})
         if forbidden:
             conditions.append({"_id": {"$nin": list(forbidden)}})
+    if f.wheelchair:
+        conditions.append(await wheelchair_condition(db))
     if conditions:
         query["$and"] = conditions
 
@@ -561,6 +565,7 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
         direction_confidence=trail.get("direction_confidence") or "unknown",
         osm_direction_reversed=bool(trail.get("osm_direction_reversed")),
         gaps=Gaps(count=trail.get("gap_count") or 0, length_m=trail.get("gap_length_m") or 0),
+        accessibility=await trail_accessibility(db, trail),
         geometry=trail.get("geom"),
         pois=await _trail_pois(db, trail["_id"]),
         stages=await _stages(db, trail, locale),

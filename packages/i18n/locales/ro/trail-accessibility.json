@@ -1,0 +1,53 @@
+{
+  "title": "Accesibilitate",
+  "loading": "Se încarcă datele de accesibilitate…",
+  "error": "Datele de accesibilitate nu au putut fi încărcate.",
+  "unknown": "necunoscut",
+  "disclaimer": "Datele vin din OpenStreetMap și pot fi incomplete. Verifică accesul înainte de plecare.",
+  "wheelchair": {
+    "label": "Scaun rulant",
+    "yes": "Da, după datele OSM",
+    "limited": "Limitat, după datele OSM",
+    "no": "Nu, după datele OSM",
+    "unknown": "necunoscut"
+  },
+  "surface": {
+    "label": "Suprafață",
+    "asphalt": "asfalt",
+    "paved": "pavată",
+    "concrete": "beton",
+    "paving_stones": "pavele",
+    "compacted": "compactată",
+    "fine_gravel": "pietriș fin",
+    "gravel": "pietriș",
+    "ground": "pământ",
+    "dirt": "pământ",
+    "grass": "iarbă",
+    "sand": "nisip",
+    "wood": "lemn",
+    "unpaved": "nepavată",
+    "cobblestone": "piatră cubică",
+    "sett": "piatră cubică",
+    "rock": "stâncă",
+    "pebblestone": "pietriș"
+  },
+  "smoothness": {
+    "label": "Netezime",
+    "excellent": "excelentă",
+    "good": "bună",
+    "intermediate": "medie",
+    "bad": "slabă",
+    "very_bad": "foarte slabă",
+    "horrible": "foarte proastă",
+    "very_horrible": "extrem de proastă",
+    "impassable": "impracticabilă"
+  },
+  "incline": {
+    "label": "Panta maximă"
+  },
+  "steps": {
+    "label": "Trepte",
+    "yes": "Are trepte",
+    "no": "Fără trepte"
+  }
+}
