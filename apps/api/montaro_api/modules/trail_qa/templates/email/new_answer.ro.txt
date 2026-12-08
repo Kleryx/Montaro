@@ -1,0 +1,7 @@
+Bună, {{ display_name }},
+
+Cineva a răspuns la întrebarea ta despre traseul „{{ trail_name }}”.
+
+Vezi răspunsul: {{ trail_url }}
+
+Răspunsurile sunt păreri ale comunității, nu informații verificate, în afară de cele marcate.

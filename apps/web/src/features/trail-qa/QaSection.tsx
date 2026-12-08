@@ -1,7 +1,8 @@
 import type { TrailDetail } from '@/features/trail-page/api';
 
-/** Slot: implemented by its own issue; renders nothing until then. */
+import { QaList } from './QaList';
+
+/** Slot of the trail page: questions and answers about the trail, with badges for verified roles. */
 export function QaSection({ trail }: { trail: TrailDetail }) {
-  void trail;
-  return null;
+  return <QaList slug={trail.slug} />;
 }
