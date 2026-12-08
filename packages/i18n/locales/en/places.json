@@ -1,0 +1,77 @@
+{
+  "unnamed": "Unnamed place",
+  "loading": "Loading the place…",
+  "retry": "Try again",
+  "errors": {
+    "notFound": "We could not find this place.",
+    "load": "The place could not be loaded. Try again."
+  },
+  "category": {
+    "peak": "Peak",
+    "saddle": "Saddle",
+    "alpine_hut": "Mountain hut",
+    "wilderness_hut": "Wilderness hut",
+    "shelter": "Shelter",
+    "camp_site": "Camp site",
+    "spring": "Spring",
+    "drinking_water": "Drinking water",
+    "viewpoint": "Viewpoint",
+    "waterfall": "Waterfall",
+    "cave_entrance": "Cave entrance",
+    "lake": "Lake",
+    "parking": "Parking",
+    "train_station": "Train station",
+    "bus_stop": "Bus stop",
+    "mountain_rescue": "Mountain rescue point",
+    "picnic_site": "Picnic site",
+    "information": "Information",
+    "guidepost": "Guidepost",
+    "place": "Settlement",
+    "climbing_crag": "Climbing crag"
+  },
+  "elevation": {
+    "label": "Elevation",
+    "unknown": "unknown"
+  },
+  "map": {
+    "title": "Map",
+    "hint": "The place is marked on the map; the trails around it appear in the background."
+  },
+  "facts": {
+    "title": "Information",
+    "unknown": "unknown",
+    "openingHours": "Opening hours",
+    "website": "Website",
+    "phone": "Phone",
+    "capacity": "Capacity",
+    "capacityValue": "{count, plural, one {# place} other {# places}}",
+    "drinkingWater": "Drinking water",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "hutNotice": "Opening hours and available places must be confirmed directly with the hut.",
+  "areas": {
+    "title": "Areas",
+    "kind": {
+      "county": "County",
+      "protected_area": "Protected area",
+      "massif": "Massif"
+    },
+    "none": "unknown",
+    "unnamed": "Unnamed area"
+  },
+  "trails": {
+    "title": "Trails nearby",
+    "empty": "No known trail passes within 100 m of this place.",
+    "count": "{count, plural, =0 {No trails} one {# trail} other {# trails}}",
+    "away": "{distance} from the trail",
+    "unknownLength": "length unknown",
+    "lengthLabel": "Length"
+  },
+  "source": {
+    "title": "Source",
+    "text": "Data from OpenStreetMap.",
+    "link": "View the place on OpenStreetMap",
+    "attribution": "© OpenStreetMap contributors"
+  }
+}
