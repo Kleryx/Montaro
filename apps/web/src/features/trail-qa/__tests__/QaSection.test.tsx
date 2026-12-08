@@ -20,6 +20,8 @@ vi.mock('@/i18n/navigation', () => ({
       {children}
     </a>
   ),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => '/trasee/test',
 }));
 
 const URL_QUESTIONS = `${API_URL}/api/v1/trails/${FULL.slug}/questions`;
