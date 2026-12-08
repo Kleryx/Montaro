@@ -105,7 +105,7 @@ test('alege trasee din explorare și le compară', async ({ page }) => {
   ).toContainText('cel mult 3 trasee');
   await page.getByRole('link', { name: 'Compară cele 3 trasee alese' }).click();
 
-  await expect(page).toHaveURL(/\/ro\/compare\?slugs=traseu-a,traseu-b,traseu-c/);
+  await expect(page).toHaveURL(/\/compare\?slugs=traseu-a,traseu-b,traseu-c/);
   await expect(page.getByRole('columnheader', { name: 'Traseu C' })).toBeVisible();
   const row = page.getByRole('row', { name: /^Lungime/ });
   await expect(row.getByRole('cell')).toHaveText(['9,8 km', '5,2 km', '7,1 km']);
