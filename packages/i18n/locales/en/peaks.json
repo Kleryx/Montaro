@@ -1,0 +1,18 @@
+{
+  "title": "My peaks",
+  "intro": "Named peaks you passed within 50 m of, worked out from your activities. Only you can see them. New activities show up here within 10 minutes.",
+  "back": "Back to activities",
+  "year": "Year",
+  "allYears": "All years",
+  "map": "Map of the peaks reached",
+  "list": "{count, plural, one {# peak, highest first} other {# peaks, highest first}}",
+  "ele": "{ele} m",
+  "eleUnknown": "elevation unknown",
+  "once": "Reached on {date}",
+  "many": "Reached {count} times, first on {first}, last on {last}",
+  "loading": "Loading peaks…",
+  "loadFailed": "The peaks could not be loaded.",
+  "retry": "Try again",
+  "redirecting": "Sending you to sign in…",
+  "empty": "No peaks found in your activities for this period yet."
+}
