@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 
+import { buildTrailMetadata } from '@/features/seo/metadata';
+import { toLocale } from '@/features/seo/site';
 import { loadTrail } from '@/features/trail-page/load';
 import { TrailPage } from '@/features/trail-page/TrailPage';
 
@@ -9,9 +11,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { slug } = await params;
-  const loaded = await loadTrail(slug);
-  return loaded.kind === 'ok' ? { title: `${loaded.trail.name} · Montaro` } : {};
+  const { locale, slug } = await params;
+  return buildTrailMetadata(slug, toLocale(locale), await loadTrail(slug));
 }
 
 export default async function Page({
