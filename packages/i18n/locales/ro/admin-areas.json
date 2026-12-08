@@ -1,0 +1,82 @@
+{
+  "title": "Contururile masivelor",
+  "intro": "Aici editorii desenează contururile masivelor montane („Piatra Craiului”, „Făgăraș”). Contururile se folosesc în filtre și în căutare.",
+  "disclaimer": "Conturul e editorial și aproximativ.",
+  "new": "Masiv nou",
+  "retry": "Încearcă din nou",
+  "loading": "Se încarcă masivele…",
+  "notice": {
+    "created": "Masivul a fost creat.",
+    "updated": "Masivul a fost salvat.",
+    "deleted": "Masivul a fost șters."
+  },
+  "list": {
+    "title": "Masivele",
+    "empty": "Nu există încă niciun masiv.",
+    "loadFailed": "Nu am putut încărca masivele.",
+    "areaKm2": "Suprafață: {km2} km²",
+    "trails": "{count, plural, =0 {Niciun traseu legat} one {# traseu legat} few {# trasee legate} other {# de trasee legate}}",
+    "trailsUnknown": "Trasee legate: necunoscut",
+    "imported": "Importat din OpenStreetMap",
+    "editorial": "Desenat de editori",
+    "readOnly": "Masivele importate nu se pot modifica aici.",
+    "edit": "Editează",
+    "delete": "Șterge",
+    "editLabel": "Editează masivul {name}",
+    "deleteLabel": "Șterge masivul {name}"
+  },
+  "form": {
+    "newTitle": "Masiv nou",
+    "editTitle": "Editează masivul",
+    "name": "Numele masivului",
+    "nameHint": "Între 2 și 80 de caractere. Numele trebuie să fie unic între masive.",
+    "save": "Salvează masivul",
+    "saving": "Se salvează…",
+    "cancel": "Renunță",
+    "fixErrors": "Corectează câmpurile marcate înainte de salvare."
+  },
+  "draw": {
+    "legend": "Conturul masivului",
+    "hint": "Atinge harta pentru a adăuga colțurile conturului, în ordine, sau adaugă coordonate de la tastatură. Sunt necesare cel puțin 3 puncte.",
+    "mapLabel": "Hartă cu masivele și conturul desenat",
+    "mapUnavailable": "Harta nu e disponibilă. Folosește coordonatele de mai jos.",
+    "lon": "Longitudine",
+    "lat": "Latitudine",
+    "addPoint": "Adaugă punct",
+    "undo": "Șterge ultimul punct",
+    "clear": "Șterge desenul",
+    "invalidCoordinates": "Coordonate nevalide: longitudinea e între -180 și 180, latitudinea între -90 și 90.",
+    "points": "{count, plural, =0 {Niciun punct desenat.} one {# punct desenat} few {# puncte desenate} other {# de puncte desenate}}",
+    "pointItem": "Punctul {index}: {lon}, {lat}",
+    "needMore": "Mai trebuie cel puțin 3 puncte pentru un contur.",
+    "selfIntersecting": "Conturul se intersectează singur. Șterge ultimul punct sau reia desenul.",
+    "duplicate": "Punctele trebuie să fie distincte.",
+    "outsideCoverage": "Un punct este în afara teritoriului acoperit de Montaro.",
+    "valid": "Conturul desenat este valid. Serverul verifică și suprafața (cel mult 5000 km²).",
+    "existingUnsupported": "Conturul acestui masiv are mai multe părți sau goluri și nu poate fi editat aici. Poți schimba numele sau desena un contur nou care îl înlocuiește.",
+    "existingKept": "Conturul existent rămâne neschimbat până desenezi unul nou."
+  },
+  "delete": {
+    "title": "Ștergi masivul?",
+    "body": "Masivul „{name}” și legăturile lui cu traseele vor fi șterse. Traseele nu se șterg.",
+    "confirm": "Șterge masivul",
+    "cancel": "Renunță",
+    "close": "Închide",
+    "failed": "Nu am putut șterge masivul."
+  },
+  "errors": {
+    "nameRequired": "Numele are între 2 și 80 de caractere.",
+    "geometryRequired": "Desenează conturul masivului pe hartă sau adaugă coordonate.",
+    "invalid_name": "Numele are între 2 și 80 de caractere.",
+    "name_taken": "Există deja un masiv cu acest nume.",
+    "invalid_geometry": "Conturul desenat nu este un poligon valid.",
+    "outside_coverage": "Conturul este în afara teritoriului acoperit de Montaro.",
+    "area_too_large": "Conturul depășește 5000 km². Desenează un masiv mai mic.",
+    "not_editable": "Masivele importate din OpenStreetMap nu se pot modifica.",
+    "forbidden": "Nu ai voie să modifici masivele.",
+    "not_found": "Masivul nu a fost găsit. Poate a fost șters între timp.",
+    "unauthorized": "Sesiunea a expirat. Autentifică-te din nou.",
+    "network_error": "Nu am putut contacta serverul. Verifică conexiunea și încearcă din nou.",
+    "generic": "Nu am putut salva masivul. Încearcă din nou."
+  }
+}
