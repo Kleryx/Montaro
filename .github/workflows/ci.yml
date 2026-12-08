@@ -136,7 +136,8 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # Only the web app and its workspace packages: the mobile app's native modules need a compiler.
+      - run: pnpm install --frozen-lockfile --filter '@montaro/web...'
       - name: The Playwright image matches @playwright/test
         working-directory: apps/web
         run: |
