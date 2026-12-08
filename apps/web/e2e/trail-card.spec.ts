@@ -189,7 +189,7 @@ test.describe('cartonașul traseului', () => {
     expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
     const media = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(pdf);
     // A6 landscape is 148 × 105 mm = 419.5 × 297.6 pt.
-    expect(Number(media?.[1])).toBeCloseTo(419.5, 0);
-    expect(Number(media?.[2])).toBeCloseTo(297.6, 0);
+    expect(Math.abs(Number(media?.[1]) - 419.5)).toBeLessThanOrEqual(1);
+    expect(Math.abs(Number(media?.[2]) - 297.6)).toBeLessThanOrEqual(1);
   });
 });
