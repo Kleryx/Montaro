@@ -1,0 +1,15 @@
+{
+  "title": "Lumina zilei",
+  "date": "Data",
+  "departure": "Ora de plecare",
+  "sunrise": "Răsărit",
+  "sunset": "Apus",
+  "civilDusk": "Sfârșitul crepusculului civil",
+  "estimatedEnd": "Final estimat",
+  "breaksNote": "cu 20% timp pentru pauze",
+  "unknown": "necunoscut",
+  "noEstimate": "Nu putem estima finalul turei.",
+  "afterSunset": "Finalul estimat ({final}) e după apus ({sunset}). Pleacă mai devreme sau alege o tură mai scurtă.",
+  "nearSunset": "Termini aproape de apus. Ia o lanternă frontală.",
+  "plannerEmpty": "Adaugă un punct de start ca să vezi ora apusului."
+}
