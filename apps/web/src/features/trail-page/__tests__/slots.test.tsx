@@ -24,7 +24,6 @@ import { ReviewsSection } from '@/features/trail-reviews/ReviewsSection';
 import { RunningSection } from '@/features/trail-running/RunningSection';
 import { SaveTrailButton } from '@/features/saved-trails/SaveTrailButton';
 import { SendToDeviceButton } from '@/features/device-send/SendToDeviceButton';
-import { TrailCardLink } from '@/features/trail-card/TrailCardLink';
 import { TransitSection } from '@/features/trail-transit/TransitSection';
 import { VerificationBadge } from '@/features/trail-verification/VerificationBadge';
 import { WarningsSection } from '@/features/trail-warnings/WarningsSection';
@@ -55,7 +54,6 @@ const TRAIL_SLOTS = {
   SaveTrailButton,
   AddToCollectionButton,
   SendToDeviceButton,
-  TrailCardLink,
   ReportButton,
   OsmNoteButton,
   MarkingReportButton,
