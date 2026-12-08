@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api';
 
 import { cancel, checkIn, extend, listTripPlans, tripPlansKey } from './client';
 import { addHours, toIso, toLocalInput } from './form';
+import { CalendarButton } from './CalendarButton';
 import type { TripPlan } from './schemas';
 
 const ACTIVE = new Set(['active', 'overdue_notified']);
@@ -119,6 +120,7 @@ function TripCard({ plan }: { plan: TripPlan }) {
             >
               {t('actions.extend2')}
             </Button>
+            {plan.status === 'active' ? <CalendarButton planId={plan.id} /> : null}
             <Button
               variant="secondary"
               aria-expanded={showCustom}

@@ -66,6 +66,8 @@
     "extendCustom": "Choose another time",
     "customLabel": "New return time",
     "extendConfirm": "Extend",
+    "addToCalendar": "Add to calendar",
+    "addingToCalendar": "Preparing the file…",
     "cancel": "Cancel"
   },
   "contact": {
@@ -90,6 +92,7 @@
     "createFailed": "We could not save the plan.",
     "offline": "You are offline.",
     "listFailed": "We could not load the plans.",
+    "calendarFailed": "Could not download the calendar file. Try again.",
     "actionFailed": "The action failed. Try again.",
     "searchFailed": "The search did not work. Try again."
   }

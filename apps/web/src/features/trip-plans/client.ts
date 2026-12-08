@@ -1,4 +1,4 @@
-import { apiFetch } from '@/lib/api';
+import { API_URL, ApiError, apiFetch } from '@/lib/api';
 
 import {
   createdSchema,
@@ -50,3 +50,28 @@ export const searchTrails = (query: string, signal?: AbortSignal) =>
     schema: searchSchema,
     signal,
   });
+
+/** Downloads the iCalendar file of an active plan; failures become `ApiError`. */
+export async function downloadCalendar(id: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/api/v1/trip-plans/${id}/calendar.ics`, {
+      credentials: 'include',
+    });
+  } catch {
+    throw new ApiError('network_error', 0, 'Network request failed.');
+  }
+  if (!response.ok) {
+    let code = 'http_error';
+    let message = `HTTP ${response.status}`;
+    try {
+      const body = (await response.json()) as { error?: { code?: string; message?: string } };
+      code = body.error?.code ?? code;
+      message = body.error?.message ?? message;
+    } catch {
+      /* not JSON: keep the generic error */
+    }
+    throw new ApiError(code, response.status, message);
+  }
+  return response.blob();
+}
