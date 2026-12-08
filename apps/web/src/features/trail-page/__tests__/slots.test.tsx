@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { AddToCollectionButton } from '@/features/collections/AddToCollectionButton';
 import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
 import { GearSection } from '@/features/trail-gear/GearSection';
@@ -26,15 +25,14 @@ const TRAIL_SLOTS = {
   ReportsSection,
   PhotosSection,
   GearSection,
-  AddToCollectionButton,
   SendToDeviceButton,
   ReportButton,
   MarkingReportButton,
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 13 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(13);
+  it('toate cele 12 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(12);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }

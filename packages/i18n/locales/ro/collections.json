@@ -1,0 +1,67 @@
+{
+  "list": {
+    "loading": "Se încarcă…",
+    "loadFailed": "Nu am putut încărca colecțiile.",
+    "retry": "Reîncearcă",
+    "empty": "Nu ai încă nicio colecție.",
+    "label": "Colecțiile tale",
+    "new": "Colecție nouă",
+    "itemCount": "{count, plural, =0 {Niciun element} one {# element} few {# elemente} other {# de elemente}}",
+    "modifiedOn": "Modificată la {date}"
+  },
+  "new": {
+    "title": "Colecție nouă",
+    "close": "Închide",
+    "name": "Nume",
+    "nameError": "Numele trebuie să aibă între 1 și {max} de caractere.",
+    "visibility": "Vizibilitate",
+    "cancel": "Anulează",
+    "submit": "Creează"
+  },
+  "visibility": {
+    "private": "Privată",
+    "link": "Cu link",
+    "public": "Publică",
+    "privateExplanation": "Doar tu poți vedea colecția.",
+    "linkExplanation": "Oricine primește linkul poate vedea colecția.",
+    "publicExplanation": "Colecția poate fi văzută de oricine. Planurile private din ea rămân vizibile doar pentru tine."
+  },
+  "errors": {
+    "limit": "Ai atins limita de 100 de colecții. Șterge unele ca să creezi altele.",
+    "notFound": "Elementul sau colecția nu există.",
+    "offline": "Nu am putut contacta serverul. Verifică conexiunea și încearcă din nou.",
+    "failed": "Nu am putut salva modificarea. Încearcă din nou.",
+    "copyFailed": "Nu am putut copia linkul."
+  },
+  "page": {
+    "loading": "Se încarcă colecția…",
+    "notFound": "Colecția nu există sau nu ai acces la ea",
+    "loadFailed": "Nu am putut încărca colecția.",
+    "by": "de {name}",
+    "copyLink": "Copiază linkul",
+    "copied": "Link copiat",
+    "empty": "Colecția nu are încă niciun element.",
+    "itemsLabel": "Elementele colecției"
+  },
+  "item": {
+    "unknown": "necunoscut",
+    "trail": "Traseu",
+    "plan": "Plan",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "up": "Sus",
+    "down": "Jos",
+    "remove": "Elimină",
+    "upLabel": "Mută mai sus: {name}",
+    "downLabel": "Mută mai jos: {name}",
+    "removeLabel": "Elimină din colecție: {name}"
+  },
+  "add": {
+    "button": "Adaugă în colecție",
+    "title": "Adaugă în colecție",
+    "close": "Închide",
+    "none": "Nu ai încă nicio colecție. Creează una.",
+    "loginRequired": "Intră în cont ca să folosești colecții.",
+    "login": "Intră în cont"
+  }
+}
