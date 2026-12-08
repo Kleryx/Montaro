@@ -1,0 +1,17 @@
+{
+  "title": "Similar trails nearby",
+  "description": "Trails of the same activity, chosen by the distance between starts, length and ascent. Popularity and reviews are not used.",
+  "listLabel": "Similar trails",
+  "unknown": "unknown",
+  "area": "Area",
+  "length": "Length",
+  "ascent": "Ascent",
+  "duration": "Estimated duration",
+  "lengthKm": "{value} km",
+  "lengthM": "{value} m",
+  "ascentValue": "{value} m",
+  "durationValue": "{hours, plural, =0 {} other {# h }}{minutes} min",
+  "durationHours": "{hours} h",
+  "error": "The similar trails could not be loaded.",
+  "retry": "Try again"
+}

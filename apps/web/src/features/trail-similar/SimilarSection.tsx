@@ -1,7 +1,8 @@
 import type { TrailDetail } from '@/features/trail-page/api';
 
-/** Slot: implemented by its own issue; renders nothing until then. */
+import { SimilarTrails } from './SimilarTrails';
+
+/** Slot of the trail page: nearby trails of the same activity. Hidden when there are none. */
 export function SimilarSection({ trail }: { trail: TrailDetail }) {
-  void trail;
-  return null;
+  return <SimilarTrails slug={trail.slug} />;
 }

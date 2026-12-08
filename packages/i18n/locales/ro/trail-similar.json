@@ -1,0 +1,17 @@
+{
+  "title": "Trasee asemănătoare în apropiere",
+  "description": "Trasee din aceeași activitate, alese după distanța dintre starturi, lungime și urcare. Nu țin cont de popularitate sau de recenzii.",
+  "listLabel": "Trasee asemănătoare",
+  "unknown": "necunoscut",
+  "area": "Zonă",
+  "length": "Lungime",
+  "ascent": "Urcare",
+  "duration": "Durată estimată",
+  "lengthKm": "{value} km",
+  "lengthM": "{value} m",
+  "ascentValue": "{value} m",
+  "durationValue": "{hours, plural, =0 {} other {# h }}{minutes} min",
+  "durationHours": "{hours} h",
+  "error": "Traseele asemănătoare nu au putut fi încărcate.",
+  "retry": "Reîncearcă"
+}
