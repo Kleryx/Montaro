@@ -50,8 +50,8 @@ async def test_calendar_file_is_valid_and_in_utc(
     found = events(response.content)
     assert len(found) == 1
     event = found[0]
-    assert event["DTSTART"].dt == stored["start_at"].replace(tzinfo=UTC)
-    assert event["DTEND"].dt == stored["expected_return_at"].replace(tzinfo=UTC)
+    assert event["DTSTART"].dt == stored["start_at"].replace(tzinfo=UTC, microsecond=0)
+    assert event["DTEND"].dt == stored["expected_return_at"].replace(tzinfo=UTC, microsecond=0)
     assert event["DTSTART"].dt.utcoffset() == timedelta(0)
     assert b"DTSTART:" in response.content and b"Z\r\n" in response.content
     assert str(event["SUMMARY"]) == "Tură: Bușteni – Omu"
