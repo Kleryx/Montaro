@@ -1,0 +1,58 @@
+{
+  "upload": {
+    "title": "Add photos",
+    "choose": "Choose photos",
+    "hint": "Up to {max, number} photos, JPEG, PNG, WebP or HEIC, each at most 20 MB.",
+    "tooMany": "You can upload at most {max, number} photos at a time. The rest were ignored.",
+    "file": "Photo {name}",
+    "caption": "Caption",
+    "captionHint": "Optional, at most 300 characters.",
+    "altText": "Alternative text",
+    "altTextHint": "Briefly describe what is in the picture, for people who cannot see it.",
+    "remove": "Remove {name}",
+    "attachLocation": "Attach the photo location",
+    "attachLocationHint": "If ticked, the location stored in the photo (GPS) is read on your device and sent with it. If not ticked, no location is sent.",
+    "submit": "Upload",
+    "submitting": "Uploading…",
+    "progress": "Uploading {name}",
+    "percent": "{percent, number}%",
+    "done": "Uploaded. It is being processed now.",
+    "noGps": "The photo has no location, so it was sent without one.",
+    "allDone": "Your photos were sent.",
+    "close": "Close",
+    "errors": {
+      "file_too_large": "The photo is larger than 20 MB.",
+      "unsupported_media_type": "This file type is not supported. Choose JPEG, PNG, WebP or HEIC.",
+      "rate_limited": "You reached the limit of 30 photos a day. Try again tomorrow.",
+      "email_not_verified": "Confirm your email address to upload photos.",
+      "unauthorized": "Sign in to upload photos.",
+      "upload_not_found": "The upload expired. Try again.",
+      "upload_failed": "The photo could not be uploaded. Try again.",
+      "network_error": "No connection. Check your internet and try again.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "gallery": {
+    "title": "Photos",
+    "loading": "Loading photos…",
+    "loadFailed": "We could not load the photos.",
+    "retry": "Try again",
+    "empty": "There are no photos for this trail yet.",
+    "add": "Add photos",
+    "login": "Sign in to add photos",
+    "loadMore": "More photos",
+    "open": "Open photo: {description}",
+    "noDescription": "Photo from the trail",
+    "processing": "Processing",
+    "pendingReview": "Under review",
+    "rejected": "Rejected",
+    "unavailable": "The image is not available yet"
+  },
+  "lightbox": {
+    "title": "Photo {index, number} of {total, number}",
+    "close": "Close photo",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "author": "By {name}"
+  }
+}
