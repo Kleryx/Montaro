@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
 import { trailSummarySchema } from '@/features/explore/api';
-import { fetchPlansPage, planSummarySchema } from '@/features/planner-save/api';
+import {
+  createPlan,
+  deletePlan,
+  fetchPlansPage,
+  planSummarySchema,
+} from '@/features/planner-save/api';
 import { fetchSavedPage } from '@/features/saved-trails/api';
 import { API_URL, ApiError, apiFetch } from '@/lib/api';
 
@@ -232,4 +237,100 @@ export async function downloadTripGpx(id: string): Promise<Blob> {
     throw new ApiError(code, response.status, message);
   }
   return response.blob();
+}
+
+/** Candidate places are searched this far around the end of a saved day. */
+export const SUGGESTION_RADIUS_M = 1000;
+export const SPLIT_HOURS = [4, 5, 6, 7, 8, 9] as const;
+export const DEFAULT_SPLIT_HOURS = 6;
+
+const suggestionsSchema = z.object({
+  day_number: z.number(),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().nullable(),
+      category: z.string(),
+      distance_m: z.number(),
+      /** `null` when OpenStreetMap has no height for the place. */
+      ele_m: z.number().nullable(),
+    }),
+  ),
+});
+export type OvernightSuggestion = z.infer<typeof suggestionsSchema>['items'][number];
+
+/** `GET /api/v1/trips/{id}/overnight-suggestions`: places near the end of a saved day. */
+export const fetchOvernightSuggestions = (id: string, day: number, signal?: AbortSignal) =>
+  apiFetch(`/api/v1/trips/${encodeURIComponent(id)}/overnight-suggestions?day=${day}`, {
+    schema: suggestionsSchema,
+    signal,
+  }).then(({ items }) =>
+    // Whatever the API sends, only huts, shelters and camp sites are ever offered for a night.
+    items.filter((item) => (OVERNIGHT_CATEGORIES as readonly string[]).includes(item.category)),
+  );
+
+const splitSchema = z.object({
+  days: z.array(
+    z.object({
+      day_number: z.number(),
+      length_m: z.number(),
+      ascent_m: z.number(),
+      descent_m: z.number(),
+      duration_s: z.number(),
+      end_distance_m: z.number(),
+      overnight_poi: overnightSchema.nullable(),
+      geometry: z.array(z.array(z.number())),
+    }),
+  ),
+});
+export type SplitProposal = z.infer<typeof splitSchema>;
+export type SplitDay = SplitProposal['days'][number];
+
+/** `POST /api/v1/trips/suggest-split`: proposes days; nothing is saved. */
+export const suggestSplit = (item: DayItem, targetHours: number) =>
+  apiFetch('/api/v1/trips/suggest-split', {
+    method: 'POST',
+    body: {
+      plan_id: item.kind === 'plan' ? item.id : null,
+      trail_id: item.kind === 'trail' ? item.id : null,
+      target_hours: targetHours,
+    },
+    schema: splitSchema,
+  });
+
+/**
+ * Saves each proposed day as a private plan of its own (a day of a trip is a whole plan or
+ * trail). When one fails, the plans already created are deleted again.
+ */
+export async function createDayPlans(
+  proposal: SplitProposal,
+  nameOf: (day: number) => string,
+): Promise<Array<{ item: DayItem; overnight: Overnight | null }>> {
+  const created: Array<{ item: DayItem; overnight: Overnight | null }> = [];
+  try {
+    for (const day of proposal.days) {
+      const first = day.geometry[0];
+      const last = day.geometry.at(-1);
+      if (!first || !last) throw new ApiError('validation_error', 422, 'A day has no line.');
+      const plan = await createPlan({
+        name: nameOf(day.day_number),
+        description: null,
+        profile: 'hiking',
+        waypoints: [
+          { lon: first[0] as number, lat: first[1] as number },
+          { lon: last[0] as number, lat: last[1] as number },
+        ],
+        geometry: { type: 'LineString', coordinates: day.geometry },
+        visibility: 'private',
+      });
+      created.push({
+        item: { kind: 'plan', id: plan.id, name: plan.name, slug: null },
+        overnight: day.overnight_poi,
+      });
+    }
+  } catch (error) {
+    await Promise.allSettled(created.map(({ item }) => deletePlan(item.id)));
+    throw error;
+  }
+  return created;
 }
