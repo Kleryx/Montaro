@@ -96,5 +96,33 @@
     "ascent_asc": "Urcare, crescător",
     "ascent_desc": "Urcare, descrescător",
     "distance": "Distanță față de mine"
+  },
+  "family": {
+    "label": "Pentru familii (criterii obiective)",
+    "infoLabel": "Criteriile pentru familii",
+    "infoTitle": "Criteriile folosite:",
+    "criteria": {
+      "length": "lungime de cel mult 8 km",
+      "ascent": "urcare de cel mult 400 m",
+      "sac": "dificultate tehnică T1 sau T2",
+      "effort": "efort ușor sau mediu",
+      "unknown": "traseele cu o valoare necunoscută sunt excluse"
+    }
+  },
+  "dog": {
+    "label": "Cu câinele",
+    "infoLabel": "Criteriile pentru drumeții cu câinele",
+    "infoTitle": "Criteriile folosite:",
+    "criteria": {
+      "source": "se folosesc doar etichetele dog din OpenStreetMap",
+      "forbidden": "sunt excluse traseele cu dog=no pe traseu sau pe oricare dintre porțiunile lui",
+      "unknown": "traseele fără etichetă rămân în listă, cu mențiunea „necunoscut”"
+    }
+  },
+  "disclaimer": "Nu e o garanție. Verifică tu traseul și condițiile.",
+  "dogBadge": {
+    "forbidden": "Câini: interzis",
+    "leashed": "Câini: în lesă",
+    "unknown": "Câini: necunoscut"
   }
 }

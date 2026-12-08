@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { AreaPicker } from './AreaPicker';
+import { FamilyDogFilters } from './FamilyDogFilters';
 import {
   ACTIVITIES,
   ASCENT_MAX_M,
@@ -236,6 +237,8 @@ export function FiltersPanel({
           checked={filters.hasWater}
           onCheckedChange={(checked) => setFilters({ hasWater: checked })}
         />
+
+        <FamilyDogFilters />
 
         <AreaPicker
           areaId={filters.areaId}

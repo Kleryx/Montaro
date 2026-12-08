@@ -27,6 +27,7 @@ export const trailSummarySchema = z.object({
   duration_s: z.number().nullable(),
   effort: z.number().nullable(),
   sac_scale_max: z.string().nullable().optional(),
+  dog_policy: z.enum(['allowed', 'leashed', 'forbidden', 'unknown']).optional().catch('unknown'),
   is_loop: z.boolean().nullable().optional(),
   start: z
     .object({ coordinates: z.tuple([z.number(), z.number()]).rest(z.number()) })

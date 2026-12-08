@@ -1,7 +1,7 @@
 'use client';
 
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { MarkingBadge, UnknownValue } from '@montaro/ui';
+import { Badge, MarkingBadge, UnknownValue } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 
@@ -23,6 +23,7 @@ export interface TrailCardProps {
 /** One trail of the list. Missing values are written "unknown", never as 0. */
 export function TrailCard({ trail, highlighted, onHighlight, style, position }: TrailCardProps) {
   const t = useTranslations('explore');
+  const tf = useTranslations('explore-filters');
   const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
   const unknown = <UnknownValue label={t('card.unknown')} />;
@@ -59,6 +60,8 @@ export function TrailCard({ trail, highlighted, onHighlight, style, position }: 
       : unknown;
   const areaName = trail.areas.find((area) => area.name)?.name;
   const marking = trail.marking ?? null;
+  // Only the three non-allowed values get a badge; a missing field is not shown as "unknown".
+  const dogPolicy = trail.dog_policy && trail.dog_policy !== 'allowed' ? trail.dog_policy : null;
 
   return (
     <li
@@ -86,12 +89,15 @@ export function TrailCard({ trail, highlighted, onHighlight, style, position }: 
             {trail.name}
           </Link>
         </h3>
-        <MarkingBadge
-          size="sm"
-          marking={marking}
-          label={markingLabel(marking, locale)}
-          className="min-w-0"
-        />
+        <div className="flex min-w-0 items-center gap-2">
+          <MarkingBadge
+            size="sm"
+            marking={marking}
+            label={markingLabel(marking, locale)}
+            className="min-w-0"
+          />
+          {dogPolicy ? <Badge className="shrink-0">{tf(`dogBadge.${dogPolicy}`)}</Badge> : null}
+        </div>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
           <Stat label={t('card.length')}>{length}</Stat>
           <Stat label={t('card.ascent')}>{ascent}</Stat>
