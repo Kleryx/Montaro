@@ -1,0 +1,5 @@
+Bună,
+
+Organizatorul grupului „{{ group_name }}” și-a șters contul Montaro, așa că grupul a fost șters, împreună cu punctele de control și apelurile făcute în el.
+
+Dacă vrei să mergeți în continuare împreună, rugați pe cineva să creeze un grup nou.

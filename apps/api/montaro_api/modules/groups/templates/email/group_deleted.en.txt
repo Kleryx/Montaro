@@ -1,0 +1,5 @@
+Hello,
+
+The organizer of the group "{{ group_name }}" deleted their Montaro account, so the group was deleted, together with its checkpoints and roll calls.
+
+If you still want to go together, ask someone to create a new group.
