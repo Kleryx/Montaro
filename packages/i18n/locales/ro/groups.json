@@ -1,0 +1,161 @@
+{
+  "title": "Turele mele de grup",
+  "notice": "Montaro nu urmărește membrii grupului. Pentru siguranță, folosiți planul de tură și partajarea locației.",
+  "access": {
+    "loading": "Se încarcă…",
+    "redirecting": "Te ducem la autentificare…",
+    "error": "Nu am putut verifica autentificarea. Încearcă din nou."
+  },
+  "list": {
+    "create": "Tură nouă",
+    "loading": "Se încarcă turele…",
+    "empty": "Nu ești încă în nicio tură de grup.",
+    "members": "{count, plural, one {# membru} few {# membri} other {# de membri}}"
+  },
+  "new": { "title": "Tură de grup nouă" },
+  "form": {
+    "name": "Numele turei",
+    "startAt": "Data și ora plecării",
+    "trail": "Traseu (opțional)",
+    "trailHint": "Scrie numele și apasă Enter sau „Caută traseul”.",
+    "search": "Caută traseul",
+    "noResults": "Nu am găsit niciun traseu.",
+    "chosenTrail": "Traseu ales: {name}",
+    "clearTrail": "Alege alt traseu",
+    "savedPlan": "Folosești un plan salvat.",
+    "clearPlan": "Nu folosi planul",
+    "meetingPoint": "Punctul de întâlnire",
+    "meetingPointHint": "Atinge harta sau scrie coordonatele. Punctul e opțional.",
+    "lon": "Longitudine",
+    "lat": "Latitudine",
+    "pointLabel": "Denumirea punctului de întâlnire",
+    "removePoint": "Elimină punctul de întâlnire",
+    "notes": "Note (opțional)",
+    "save": "Creează tura",
+    "saving": "Se creează…"
+  },
+  "validation": {
+    "name_length": "Numele trebuie să aibă între 1 și 80 de caractere.",
+    "start_required": "Alege data și ora plecării.",
+    "plan_or_trail": "Alege fie un plan, fie un traseu, nu ambele.",
+    "lon_invalid": "Longitudine invalidă (între -180 și 180).",
+    "lat_invalid": "Latitudine invalidă (între -90 și 90).",
+    "label_length": "Denumirea punctului trebuie să aibă între 1 și 80 de caractere.",
+    "notes_length": "Notele pot avea cel mult 2000 de caractere.",
+    "too_many": "Cel mult 20 de puncte de control.",
+    "checkpoint_required": "Alege punctul de control.",
+    "marks_required": "Marchează cel puțin o persoană ca prezentă sau absentă."
+  },
+  "map": {
+    "legend": "Pe hartă: linia albastră e traseul sau planul, cercul mare portocaliu e punctul de întâlnire, cercurile mici albastre sunt punctele de control. Aceleași informații sunt și în listele de mai jos."
+  },
+  "detail": {
+    "back": "Înapoi la ture",
+    "loading": "Se încarcă tura…",
+    "plan": "Planul turei",
+    "trail": "Traseu",
+    "planName": "Plan",
+    "meetingPoint": "Punct de întâlnire",
+    "unknown": "necunoscut",
+    "noRoute": "Tura nu are încă un traseu sau un plan.",
+    "notes": "Note"
+  },
+  "members": {
+    "title": "{count, plural, one {# membru} few {# membri} other {# de membri}}",
+    "you": "tu",
+    "leave": "Părăsește tura",
+    "remove": "Scoate pe {name}"
+  },
+  "role": {
+    "organizer": "organizator",
+    "guide": "ghid",
+    "member": "membru"
+  },
+  "rsvp": {
+    "label": "Vii la tură?",
+    "going": "Vin",
+    "maybe": "Poate",
+    "not_going": "Nu vin",
+    "status": {
+      "going": "Vine",
+      "maybe": "Poate",
+      "not_going": "Nu vine",
+      "none": "Fără răspuns"
+    }
+  },
+  "invite": {
+    "title": "Invitație",
+    "text": "Creează un link de invitație valabil 7 zile și trimite-l celor pe care vrei să-i inviți.",
+    "copy": "Copiază invitația",
+    "copied": "Invitația a fost copiată.",
+    "copyFailed": "Nu am putut copia automat. Copiază linkul de mai jos.",
+    "expires": "Valabilă până la {date}.",
+    "link": "Linkul invitației"
+  },
+  "checkpoints": {
+    "title": "Puncte de control",
+    "editorTitle": "Editează punctele de control",
+    "hint": "Cel mult {max} de puncte, în ordinea în care se parcurg.",
+    "empty": "Nu sunt puncte de control.",
+    "rowLabel": "Punctul de control {n}",
+    "name": "Numele punctului {n}",
+    "lon": "Longitudine, punctul {n}",
+    "lat": "Latitudine, punctul {n}",
+    "up": "Mai sus, punctul {n}",
+    "down": "Mai jos, punctul {n}",
+    "remove": "Șterge punctul {n}",
+    "add": "Adaugă punct de control",
+    "save": "Salvează punctele",
+    "saving": "Se salvează…",
+    "saved": "Punctele de control au fost salvate."
+  },
+  "rollCalls": {
+    "title": "Istoricul apelurilor",
+    "empty": "Nu s-a făcut niciun apel.",
+    "new": "Apel nou",
+    "needCheckpoints": "Adaugă puncte de control ca să poți face un apel.",
+    "checkpoint": "Punctul de control",
+    "choose": "Alege punctul",
+    "mark": { "present": "Prezent", "absent": "Absent", "none": "Nemarcat" },
+    "save": "Salvează apelul",
+    "saving": "Se salvează…",
+    "saved": "Apelul a fost salvat.",
+    "present": "Prezenți: {names}",
+    "absent": "Absenți: {names}",
+    "nobody": "nimeni",
+    "unknownMember": "membru necunoscut",
+    "unknownCheckpoint": "punct necunoscut"
+  },
+  "delete": {
+    "title": "Ștergerea turei",
+    "button": "Șterge tura",
+    "confirm": "Ștergi tura pentru toți membrii? Nu se poate anula.",
+    "yes": "Da, șterge tura",
+    "no": "Nu, păstrează tura"
+  },
+  "join": {
+    "title": "Invitație la o tură de grup",
+    "text": "Ai primit o invitație. Apasă ca să te alături turei; vei fi vizibil celorlalți membri doar cu numele afișat.",
+    "button": "Alătură-te turei",
+    "joining": "Se procesează…"
+  },
+  "errors": {
+    "offline": "Ești offline. Încearcă din nou când ai conexiune.",
+    "createFailed": "Nu am putut crea tura.",
+    "listFailed": "Nu am putut încărca turele.",
+    "loadFailed": "Nu am putut încărca tura.",
+    "notMember": "Nu ești membru al acestei ture.",
+    "notFound": "Tura nu există sau a fost ștearsă.",
+    "searchFailed": "Căutarea traseelor a eșuat.",
+    "rsvpFailed": "Nu am putut salva răspunsul.",
+    "removeFailed": "Nu am putut scoate membrul.",
+    "inviteFailed": "Nu am putut crea invitația.",
+    "checkpointsFailed": "Nu am putut salva punctele de control.",
+    "rollCallFailed": "Nu am putut salva apelul.",
+    "deleteFailed": "Nu am putut șterge tura.",
+    "inviteExpired": "Invitația a expirat. Cere organizatorului una nouă.",
+    "inviteInvalid": "Invitația nu este validă.",
+    "groupFull": "Tura are deja numărul maxim de 50 de membri.",
+    "joinFailed": "Nu te-am putut adăuga la tură. Încearcă din nou."
+  }
+}

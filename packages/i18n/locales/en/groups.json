@@ -1,0 +1,161 @@
+{
+  "title": "My group tours",
+  "notice": "Montaro does not track group members. For safety, use the trip plan and location sharing.",
+  "access": {
+    "loading": "Loading…",
+    "redirecting": "Taking you to log in…",
+    "error": "We could not check your login. Try again."
+  },
+  "list": {
+    "create": "New tour",
+    "loading": "Loading tours…",
+    "empty": "You are not in any group tour yet.",
+    "members": "{count, plural, one {# member} other {# members}}"
+  },
+  "new": { "title": "New group tour" },
+  "form": {
+    "name": "Tour name",
+    "startAt": "Start date and time",
+    "trail": "Trail (optional)",
+    "trailHint": "Type the name and press Enter or “Search trail”.",
+    "search": "Search trail",
+    "noResults": "No trail found.",
+    "chosenTrail": "Chosen trail: {name}",
+    "clearTrail": "Choose another trail",
+    "savedPlan": "You are using a saved plan.",
+    "clearPlan": "Do not use the plan",
+    "meetingPoint": "Meeting point",
+    "meetingPointHint": "Tap the map or type the coordinates. The point is optional.",
+    "lon": "Longitude",
+    "lat": "Latitude",
+    "pointLabel": "Name of the meeting point",
+    "removePoint": "Remove the meeting point",
+    "notes": "Notes (optional)",
+    "save": "Create the tour",
+    "saving": "Creating…"
+  },
+  "validation": {
+    "name_length": "The name must be 1 to 80 characters long.",
+    "start_required": "Choose the start date and time.",
+    "plan_or_trail": "Choose a plan or a trail, not both.",
+    "lon_invalid": "Invalid longitude (between -180 and 180).",
+    "lat_invalid": "Invalid latitude (between -90 and 90).",
+    "label_length": "The point name must be 1 to 80 characters long.",
+    "notes_length": "Notes can be at most 2000 characters.",
+    "too_many": "At most 20 checkpoints.",
+    "checkpoint_required": "Choose the checkpoint.",
+    "marks_required": "Mark at least one person as present or absent."
+  },
+  "map": {
+    "legend": "On the map: the blue line is the trail or plan, the large orange circle is the meeting point, the small blue circles are checkpoints. The same information is in the lists below."
+  },
+  "detail": {
+    "back": "Back to tours",
+    "loading": "Loading the tour…",
+    "plan": "Tour plan",
+    "trail": "Trail",
+    "planName": "Plan",
+    "meetingPoint": "Meeting point",
+    "unknown": "unknown",
+    "noRoute": "The tour has no trail or plan yet.",
+    "notes": "Notes"
+  },
+  "members": {
+    "title": "{count, plural, one {# member} other {# members}}",
+    "you": "you",
+    "leave": "Leave the tour",
+    "remove": "Remove {name}"
+  },
+  "role": {
+    "organizer": "organizer",
+    "guide": "guide",
+    "member": "member"
+  },
+  "rsvp": {
+    "label": "Are you coming?",
+    "going": "Going",
+    "maybe": "Maybe",
+    "not_going": "Not going",
+    "status": {
+      "going": "Going",
+      "maybe": "Maybe",
+      "not_going": "Not going",
+      "none": "No answer"
+    }
+  },
+  "invite": {
+    "title": "Invitation",
+    "text": "Create an invitation link valid for 7 days and send it to the people you want to invite.",
+    "copy": "Copy the invitation",
+    "copied": "The invitation was copied.",
+    "copyFailed": "We could not copy it automatically. Copy the link below.",
+    "expires": "Valid until {date}.",
+    "link": "Invitation link"
+  },
+  "checkpoints": {
+    "title": "Checkpoints",
+    "editorTitle": "Edit checkpoints",
+    "hint": "At most {max} points, in the order they are passed.",
+    "empty": "There are no checkpoints.",
+    "rowLabel": "Checkpoint {n}",
+    "name": "Name of point {n}",
+    "lon": "Longitude, point {n}",
+    "lat": "Latitude, point {n}",
+    "up": "Move up, point {n}",
+    "down": "Move down, point {n}",
+    "remove": "Delete point {n}",
+    "add": "Add checkpoint",
+    "save": "Save the points",
+    "saving": "Saving…",
+    "saved": "The checkpoints were saved."
+  },
+  "rollCalls": {
+    "title": "Roll call history",
+    "empty": "No roll call has been taken.",
+    "new": "New roll call",
+    "needCheckpoints": "Add checkpoints to take a roll call.",
+    "checkpoint": "Checkpoint",
+    "choose": "Choose the point",
+    "mark": { "present": "Present", "absent": "Absent", "none": "Not marked" },
+    "save": "Save the roll call",
+    "saving": "Saving…",
+    "saved": "The roll call was saved.",
+    "present": "Present: {names}",
+    "absent": "Absent: {names}",
+    "nobody": "nobody",
+    "unknownMember": "unknown member",
+    "unknownCheckpoint": "unknown point"
+  },
+  "delete": {
+    "title": "Delete the tour",
+    "button": "Delete the tour",
+    "confirm": "Delete the tour for all members? This cannot be undone.",
+    "yes": "Yes, delete the tour",
+    "no": "No, keep the tour"
+  },
+  "join": {
+    "title": "Invitation to a group tour",
+    "text": "You received an invitation. Press to join the tour; other members will see only your display name.",
+    "button": "Join the tour",
+    "joining": "Working…"
+  },
+  "errors": {
+    "offline": "You are offline. Try again when you have a connection.",
+    "createFailed": "We could not create the tour.",
+    "listFailed": "We could not load the tours.",
+    "loadFailed": "We could not load the tour.",
+    "notMember": "You are not a member of this tour.",
+    "notFound": "The tour does not exist or was deleted.",
+    "searchFailed": "The trail search failed.",
+    "rsvpFailed": "We could not save your answer.",
+    "removeFailed": "We could not remove the member.",
+    "inviteFailed": "We could not create the invitation.",
+    "checkpointsFailed": "We could not save the checkpoints.",
+    "rollCallFailed": "We could not save the roll call.",
+    "deleteFailed": "We could not delete the tour.",
+    "inviteExpired": "The invitation has expired. Ask the organizer for a new one.",
+    "inviteInvalid": "The invitation is not valid.",
+    "groupFull": "The tour already has the maximum of 50 members.",
+    "joinFailed": "We could not add you to the tour. Try again."
+  }
+}
