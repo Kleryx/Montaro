@@ -1,0 +1,83 @@
+{
+  "title": "Rapoarte de condiții",
+  "button": "Raportează condițiile",
+  "close": "Închide",
+  "notice": "Rapoartele sunt observații ale drumeților din ziua turei lor. Condițiile se schimbă; verifică data fiecărui raport.",
+  "loading": "Se încarcă rapoartele…",
+  "loadFailed": "Rapoartele nu au putut fi încărcate.",
+  "retry": "Reîncearcă",
+  "empty": "Niciun raport încă. Condițiile actuale sunt necunoscute.",
+  "noRecent": "Niciun raport din ultimele 30 de zile. Condițiile actuale sunt necunoscute.",
+  "listLabel": "Rapoarte de condiții",
+  "oldTitle": "Rapoarte mai vechi ({count, number})",
+  "oldListLabel": "Rapoarte mai vechi",
+  "oldNote": "Raport vechi: nu descrie starea de acum.",
+  "loadMore": "Mai multe rapoarte",
+  "loadingMore": "Se încarcă…",
+  "hikedOn": "Tură din",
+  "by": "De {name}",
+  "unknown": "necunoscut",
+  "conditionsLabel": "Condiții raportate",
+  "conditionsUnknown": "Condiții: necunoscute",
+  "freshness": {
+    "recent": "Recent (până la 7 zile)",
+    "older": "Mai vechi (8–30 de zile)",
+    "old": "Vechi (peste 30 de zile)"
+  },
+  "conditions": {
+    "good": "Condiții bune",
+    "snow": "Zăpadă",
+    "ice": "Gheață",
+    "mud": "Noroi",
+    "fallen_trees": "Copaci căzuți",
+    "damaged_marking": "Marcaj deteriorat",
+    "water_source_dry": "Izvor uscat",
+    "water_source_ok": "Izvor cu apă",
+    "high_water": "Ape mari",
+    "rockfall": "Căderi de pietre",
+    "closed": "Traseu închis"
+  },
+  "photos": {
+    "show": "Arată fotografiile ({count, number})",
+    "loading": "Se încarcă fotografiile…",
+    "error": "Fotografiile nu au putut fi încărcate.",
+    "none": "Fotografiile nu sunt disponibile încă.",
+    "label": "Fotografii din raport"
+  },
+  "form": {
+    "title": "Raportează condițiile",
+    "intro": "Spune ce ai găsit pe traseu. Raportează doar ce ai văzut tu.",
+    "hikedOn": "Data turei",
+    "hikedOnHint": "Azi sau în ultimele 30 de zile.",
+    "conditions": "Condiții",
+    "conditionsHint": "Alege între 1 și {max, number} condiții.",
+    "text": "Detalii (opțional)",
+    "textHint": "Unde și ce ai observat. Fără date personale.",
+    "counter": "{count, number} / {max, number}",
+    "submit": "Trimite raportul",
+    "submitting": "Se trimite…",
+    "cancel": "Anulează",
+    "created": "Raportul a fost trimis. Poți adăuga fotografii acum.",
+    "done": "Gata",
+    "errors": {
+      "dateRequired": "Alege data turei.",
+      "dateFuture": "Data turei nu poate fi în viitor.",
+      "dateTooOld": "Data turei poate fi cel mult din ultimele 30 de zile.",
+      "conditionsRequired": "Alege cel puțin o condiție.",
+      "conditionsTooMany": "Poți alege cel mult {limit, number} condiții.",
+      "textTooLong": "Textul poate avea cel mult {max, number} de caractere."
+    }
+  },
+  "errors": {
+    "generic": "Nu am putut trimite raportul. Încearcă din nou.",
+    "unauthorized": "Sesiunea a expirat. Intră din nou în cont.",
+    "email_not_verified": "Adresa ta de e-mail nu e verificată încă.",
+    "email_not_verified_hint": "Confirmă adresa de e-mail din contul tău, apoi trimite raportul.",
+    "rate_limited": "Ai atins limita de 5 rapoarte pe zi. Încearcă din nou mâine.",
+    "validation_error": "Datele raportului nu sunt valide. Verifică data, condițiile și textul.",
+    "not_found": "Traseul nu a fost găsit.",
+    "trail_retired": "Traseul nu mai este activ, deci nu primește rapoarte.",
+    "network_error": "Nu avem conexiune. Verifică internetul și încearcă din nou.",
+    "csrf_failed": "Sesiunea nu a putut fi verificată. Reîncarcă pagina și încearcă din nou."
+  }
+}

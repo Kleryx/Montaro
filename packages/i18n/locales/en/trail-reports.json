@@ -1,0 +1,83 @@
+{
+  "title": "Condition reports",
+  "button": "Report conditions",
+  "close": "Close",
+  "notice": "Reports are hikers' observations from the day of their tour. Conditions change; check the date of each report.",
+  "loading": "Loading reports…",
+  "loadFailed": "Reports could not be loaded.",
+  "retry": "Try again",
+  "empty": "No reports yet. Current conditions are unknown.",
+  "noRecent": "No reports from the last 30 days. Current conditions are unknown.",
+  "listLabel": "Condition reports",
+  "oldTitle": "Older reports ({count, number})",
+  "oldListLabel": "Older reports",
+  "oldNote": "Old report: it does not describe the current state.",
+  "loadMore": "More reports",
+  "loadingMore": "Loading…",
+  "hikedOn": "Tour of",
+  "by": "By {name}",
+  "unknown": "unknown",
+  "conditionsLabel": "Reported conditions",
+  "conditionsUnknown": "Conditions: unknown",
+  "freshness": {
+    "recent": "Recent (up to 7 days)",
+    "older": "Older (8–30 days)",
+    "old": "Old (over 30 days)"
+  },
+  "conditions": {
+    "good": "Good conditions",
+    "snow": "Snow",
+    "ice": "Ice",
+    "mud": "Mud",
+    "fallen_trees": "Fallen trees",
+    "damaged_marking": "Damaged marking",
+    "water_source_dry": "Water source dry",
+    "water_source_ok": "Water source flowing",
+    "high_water": "High water",
+    "rockfall": "Rockfall",
+    "closed": "Trail closed"
+  },
+  "photos": {
+    "show": "Show photos ({count, number})",
+    "loading": "Loading photos…",
+    "error": "Photos could not be loaded.",
+    "none": "Photos are not available yet.",
+    "label": "Photos from the report"
+  },
+  "form": {
+    "title": "Report conditions",
+    "intro": "Tell us what you found on the trail. Report only what you saw yourself.",
+    "hikedOn": "Tour date",
+    "hikedOnHint": "Today or within the last 30 days.",
+    "conditions": "Conditions",
+    "conditionsHint": "Choose between 1 and {max, number} conditions.",
+    "text": "Details (optional)",
+    "textHint": "Where and what you noticed. No personal data.",
+    "counter": "{count, number} / {max, number}",
+    "submit": "Send report",
+    "submitting": "Sending…",
+    "cancel": "Cancel",
+    "created": "Your report was sent. You can add photos now.",
+    "done": "Done",
+    "errors": {
+      "dateRequired": "Choose the tour date.",
+      "dateFuture": "The tour date cannot be in the future.",
+      "dateTooOld": "The tour date can be at most 30 days ago.",
+      "conditionsRequired": "Choose at least one condition.",
+      "conditionsTooMany": "You can choose at most {limit, number} conditions.",
+      "textTooLong": "The text can have at most {max, number} characters."
+    }
+  },
+  "errors": {
+    "generic": "We could not send the report. Try again.",
+    "unauthorized": "Your session expired. Log in again.",
+    "email_not_verified": "Your email address is not verified yet.",
+    "email_not_verified_hint": "Confirm the email address of your account, then send the report.",
+    "rate_limited": "You reached the limit of 5 reports per day. Try again tomorrow.",
+    "validation_error": "The report data is not valid. Check the date, conditions and text.",
+    "not_found": "The trail was not found.",
+    "trail_retired": "This trail is no longer active, so it takes no reports.",
+    "network_error": "No connection. Check your internet and try again.",
+    "csrf_failed": "The session could not be verified. Reload the page and try again."
+  }
+}
