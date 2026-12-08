@@ -136,15 +136,20 @@ describe('structură', () => {
   });
 
   it('modulele stub există, sunt goale și au numele grupului', () => {
-    const stubs = [mtb, winter, vertical, signal, hazards];
-    expect(stubs.map((m) => m.group)).toEqual(['mtb', 'winter', 'vertical', 'signal', 'hazards']);
+    const stubs = [mtb, winter, vertical, signal];
+    expect(stubs.map((m) => m.group)).toEqual(['mtb', 'winter', 'vertical', 'signal']);
     expect(alerts.group).toBe('alerts');
+    expect(hazards.group).toBe('hazards');
     for (const stub of stubs) {
       expect(stub.layers).toEqual([]);
       expect(stub.legend).toEqual([]);
     }
-    // doar `slope` (#130) și `alerts` (#159) au legendă
-    expect(getLegendEntries(ALL_LAYER_GROUPS)).toEqual([...slope.legend, ...alerts.legend]);
+    // doar `slope` (#130), `alerts` (#159) și `hazards` (#161) au legendă
+    expect(getLegendEntries(ALL_LAYER_GROUPS)).toEqual([
+      ...slope.legend,
+      ...alerts.legend,
+      ...hazards.legend,
+    ]);
   });
 });
 
