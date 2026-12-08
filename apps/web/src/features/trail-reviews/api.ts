@@ -71,3 +71,18 @@ export const markHelpful = (id: string) =>
     method: 'POST',
     schema: helpfulSchema,
   });
+
+const translationSchema = z.object({
+  text: z.string(),
+  provider: z.string(),
+  cached: z.boolean(),
+});
+export type Translation = z.infer<typeof translationSchema>;
+
+/** Machine translation of one review into `to`, on the reader's request. */
+export const translateReview = (id: string, to: 'ro' | 'en') =>
+  apiFetch('/api/v1/translate', {
+    method: 'POST',
+    body: { target_type: 'review', target_id: id, to },
+    schema: translationSchema,
+  });

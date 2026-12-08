@@ -76,5 +76,19 @@
     "own_review": "Nu poți marca drept utilă propria recenzie.",
     "loadFailed": "Recenziile nu au putut fi încărcate.",
     "retry": "Reîncearcă"
+  },
+  "translate": {
+    "button": "Tradu",
+    "loading": "Se traduce…",
+    "label": "Traducere automată (poate conține erori)",
+    "showOriginal": "Vezi originalul",
+    "showTranslation": "Vezi traducerea",
+    "errors": {
+      "generic": "Nu am putut traduce acum. Încearcă din nou.",
+      "unavailable": "Traducerea nu e disponibilă acum.",
+      "not_needed": "Recenzia e deja în limba ta.",
+      "rate_limited": "Ai atins limita de 30 de traduceri pe oră. Încearcă mai târziu.",
+      "unauthorized": "Autentifică-te ca să traduci recenziile."
+    }
   }
 }
