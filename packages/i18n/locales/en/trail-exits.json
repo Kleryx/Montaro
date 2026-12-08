@@ -1,0 +1,24 @@
+{
+  "title": "Exit options",
+  "notice": "Variants computed automatically from OpenStreetMap, not verified on the ground. Do not use them without a map and without checking the conditions.",
+  "loading": "Loading the exit variants…",
+  "computing": "The variants are being computed. Retrying automatically.",
+  "slow": "The calculation is taking a while. Come back later.",
+  "empty": "I found no exit variants shorter than turning back.",
+  "error": "The exit variants could not be loaded.",
+  "retry": "Try again",
+  "unknown": "unknown",
+  "listLabel": "Exit variants",
+  "showOnMap": "Show on map",
+  "mapLabel": "To {name}",
+  "item": "At km {km}: to {name} ({category}), {length}, ~{duration}, ascent {ascent} m",
+  "category": {
+    "place": "place",
+    "alpine_hut": "alpine hut",
+    "road": "road"
+  },
+  "lengthKm": "{value} km",
+  "lengthM": "{value} m",
+  "durationValue": "{hours, plural, =0 {} other {# h }}{minutes} min",
+  "durationHours": "{hours} h"
+}
