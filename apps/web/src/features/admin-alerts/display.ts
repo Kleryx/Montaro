@@ -7,6 +7,7 @@ const KNOWN_ERRORS = new Set([
   'source_required',
   'invalid_validity',
   'invalid_published_at',
+  'invalid_recurrence',
   'invalid_geometry',
   'outside_coverage',
   'forbidden',
@@ -30,7 +31,7 @@ export function errorKey(error: unknown): string {
 /** The form field an API error belongs to; `null` for errors about the whole form. */
 export function errorField(
   code: string,
-): 'source' | 'validity' | 'publishedAt' | 'geometry' | 'targets' | null {
+): 'source' | 'validity' | 'publishedAt' | 'recurrence' | 'geometry' | 'targets' | null {
   switch (code) {
     case 'source_required':
       return 'source';
@@ -38,6 +39,8 @@ export function errorField(
       return 'validity';
     case 'invalid_published_at':
       return 'publishedAt';
+    case 'invalid_recurrence':
+      return 'recurrence';
     case 'invalid_geometry':
     case 'outside_coverage':
     case 'forbidden':
@@ -80,4 +83,28 @@ export function isHttpsUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+const pad2 = (value: number) => String(value).padStart(2, '0');
+
+/**
+ * `MM-DD` for a month and day typed as text, or `null` when the date does not exist.
+ * 2000 is a leap year, so 29 February is accepted like the API does.
+ */
+export function toMonthDay(month: string, day: string): string | null {
+  if (!/^\d{1,2}$/.test(month.trim()) || !/^\d{1,2}$/.test(day.trim())) return null;
+  const m = Number(month);
+  const d = Number(day);
+  const date = new Date(2000, m - 1, d);
+  if (m < 1 || m > 12 || date.getMonth() !== m - 1 || date.getDate() !== d) return null;
+  return `${pad2(m)}-${pad2(d)}`;
+}
+
+/** The month and day of an `MM-DD` value, or `null` when it is not one. */
+export function parseMonthDay(value: string): { month: number; day: number } | null {
+  const match = /^(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const month = Number(match[1]);
+  const day = Number(match[2]);
+  return toMonthDay(String(month), String(day)) ? { month, day } : null;
 }

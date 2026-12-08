@@ -9,7 +9,15 @@ import { ApiError } from '@/lib/api';
 
 import { AlertBanner } from './AlertBanner';
 import { createAlert, getArea, updateAlert } from './client';
-import { errorField, errorKey, fromLocalInput, isHttpsUrl, toLocalInput } from './display';
+import {
+  errorField,
+  errorKey,
+  fromLocalInput,
+  isHttpsUrl,
+  parseMonthDay,
+  toLocalInput,
+  toMonthDay,
+} from './display';
 import { type AreaState, type Drawing, GeometryEditor } from './GeometryEditor';
 import { buildGeometry, draftFromGeometry } from './geometry';
 import { type Picked, TargetPicker } from './TargetPicker';
@@ -19,6 +27,7 @@ import {
   type AlertInput,
   type AlertType,
   type Geometry,
+  type Recurrence,
   SEVERITIES,
   type Severity,
 } from './schemas';
@@ -35,6 +44,7 @@ type Field =
   | 'publishedAt'
   | 'validFrom'
   | 'validUntil'
+  | 'recurrence'
   | 'geometry'
   | 'targets';
 type Errors = Partial<Record<Field, string>>;
@@ -51,6 +61,11 @@ interface Values {
   publishedAt: string;
   validFrom: string;
   validUntil: string;
+  recurring: boolean;
+  fromMonth: string;
+  fromDay: string;
+  untilMonth: string;
+  untilDay: string;
 }
 
 function nowLocal(): string {
@@ -72,8 +87,15 @@ function initialValues(alert: Alert | null): Values {
       publishedAt: now,
       validFrom: now,
       validUntil: '',
+      recurring: false,
+      fromMonth: '',
+      fromDay: '',
+      untilMonth: '',
+      untilDay: '',
     };
   }
+  const from = alert.recurrence ? parseMonthDay(alert.recurrence.from) : null;
+  const until = alert.recurrence ? parseMonthDay(alert.recurrence.until) : null;
   return {
     type: alert.type,
     severity: alert.severity,
@@ -86,7 +108,20 @@ function initialValues(alert: Alert | null): Values {
     publishedAt: toLocalInput(alert.published_at),
     validFrom: toLocalInput(alert.valid_from),
     validUntil: toLocalInput(alert.valid_until),
+    recurring: alert.recurrence != null,
+    fromMonth: from ? String(from.month) : '',
+    fromDay: from ? String(from.day) : '',
+    untilMonth: until ? String(until.month) : '',
+    untilDay: until ? String(until.day) : '',
   };
+}
+
+/** The recurrence the form describes: `null` when off, `undefined` when a date is missing or wrong. */
+function recurrenceOf(values: Values): Recurrence | null | undefined {
+  if (!values.recurring) return null;
+  const from = toMonthDay(values.fromMonth, values.fromDay);
+  const until = toMonthDay(values.untilMonth, values.untilDay);
+  return from && until ? { type: 'yearly', from, until } : undefined;
 }
 
 /** Local checks, run before anything is sent: the source and the validity first of all. */
@@ -118,6 +153,7 @@ export function validate(
   else if (from && until && new Date(until).getTime() <= new Date(from).getTime()) {
     errors.validUntil = t('errors.invalidValidity');
   }
+  if (recurrenceOf(values) === undefined) errors.recurrence = t('errors.recurrenceInvalid');
   if (!geometry) errors.geometry = t('errors.geometryRequired');
   return errors;
 }
@@ -252,6 +288,7 @@ export function AlertForm({ alert, scopeAreaIds, onSaved, onCancel }: Props) {
         next.sourceUrl = message;
       } else if (field === 'validity') next.validUntil = message;
       else if (field === 'publishedAt') next.publishedAt = message;
+      else if (field === 'recurrence') next.recurrence = message;
       else if (field === 'geometry') next.geometry = message;
       else if (field === 'targets') next.targets = message;
       setErrors(next);
@@ -277,6 +314,7 @@ export function AlertForm({ alert, scopeAreaIds, onSaved, onCancel }: Props) {
       published_at: fromLocalInput(values.publishedAt) as string,
       valid_from: fromLocalInput(values.validFrom) as string,
       valid_until: fromLocalInput(values.validUntil),
+      recurrence: recurrenceOf(values) ?? null,
       geometry,
       trail_ids: trails.map((item) => item.id),
       area_ids: areas.map((item) => item.id),
@@ -296,6 +334,19 @@ export function AlertForm({ alert, scopeAreaIds, onSaved, onCancel }: Props) {
     valid_until: fromLocalInput(values.validUntil),
     published_at: fromLocalInput(values.publishedAt),
   };
+  const recurrence = recurrenceOf(values);
+  const dayText = (value: string) => {
+    const parsed = parseMonthDay(value);
+    return parsed
+      ? t('recurrence.date', {
+          day: parsed.day,
+          month: t(`recurrence.months.${parsed.month}` as never),
+        })
+      : '';
+  };
+  const recurrencePreview = recurrence
+    ? t('recurrence.preview', { from: dayText(recurrence.from), until: dayText(recurrence.until) })
+    : null;
   const englishMissing = previewLocale === 'en' && !(values.titleEn.trim() && values.bodyEn.trim());
 
   return (
@@ -392,6 +443,73 @@ export function AlertForm({ alert, scopeAreaIds, onSaved, onCancel }: Props) {
           error={errors.validUntil}
           onChange={(event) => set('validUntil', event.target.value)}
         />
+        <div className="space-y-3">
+          <label className="flex min-h-11 items-center gap-3 font-medium">
+            <input
+              type="checkbox"
+              checked={values.recurring}
+              aria-describedby="alert-recurrence-hint"
+              onChange={(event) => set('recurring', event.target.checked)}
+              className="size-6 accent-focus"
+            />
+            {t('form.recurring')}
+          </label>
+          <p id="alert-recurrence-hint" className="text-sm text-text-muted">
+            {t('form.recurringHint')}
+          </p>
+          {values.recurring ? (
+            <div className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  label={t('form.recurrenceFromMonth')}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={12}
+                  value={values.fromMonth}
+                  onChange={(event) => set('fromMonth', event.target.value)}
+                />
+                <Input
+                  label={t('form.recurrenceFromDay')}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={31}
+                  value={values.fromDay}
+                  onChange={(event) => set('fromDay', event.target.value)}
+                />
+                <Input
+                  label={t('form.recurrenceUntilMonth')}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={12}
+                  value={values.untilMonth}
+                  onChange={(event) => set('untilMonth', event.target.value)}
+                />
+                <Input
+                  label={t('form.recurrenceUntilDay')}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={31}
+                  value={values.untilDay}
+                  onChange={(event) => set('untilDay', event.target.value)}
+                />
+              </div>
+              {errors.recurrence ? (
+                <p role="alert" className="font-semibold text-critical-text">
+                  {errors.recurrence}
+                </p>
+              ) : null}
+              {recurrencePreview ? (
+                <p aria-live="polite" className="font-medium">
+                  {recurrencePreview}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </fieldset>
 
       <GeometryEditor

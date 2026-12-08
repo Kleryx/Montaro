@@ -21,6 +21,14 @@ export const COVERAGE_BBOX = [19.5, 43.3, 30.5, 48.6] as const;
 export const geometrySchema = z.object({ type: z.string(), coordinates: z.unknown() });
 export type Geometry = z.infer<typeof geometrySchema>;
 
+/** A window that repeats every year; `from` and `until` are `MM-DD`, and `until` may be before `from`. */
+export const recurrenceSchema = z.object({
+  type: z.literal('yearly'),
+  from: z.string(),
+  until: z.string(),
+});
+export type Recurrence = z.infer<typeof recurrenceSchema>;
+
 export const alertSchema = z.object({
   id: z.string(),
   type: z.enum(ALERT_TYPES),
@@ -34,7 +42,9 @@ export const alertSchema = z.object({
   geometry: geometrySchema,
   trail_ids: z.array(z.string()),
   area_ids: z.array(z.string()),
-  recurrence: z.null().optional(),
+  recurrence: recurrenceSchema.nullable().optional(),
+  /** Computed by the API for today (Romania time); missing means unknown. */
+  active_now: z.boolean().optional(),
   updated_at: z.string(),
 });
 export type Alert = z.infer<typeof alertSchema>;
@@ -54,6 +64,8 @@ export interface AlertInput {
   geometry: Geometry;
   trail_ids: string[];
   area_ids: string[];
+  /** `null` removes a recurrence. */
+  recurrence: Recurrence | null;
 }
 
 export const targetHitSchema = z.object({

@@ -71,7 +71,13 @@
     "saving": "Se salvează…",
     "saved": "Alerta a fost salvată.",
     "cancel": "Renunță",
-    "fixErrors": "Corectează câmpurile marcate înainte de salvare."
+    "fixErrors": "Corectează câmpurile marcate înainte de salvare.",
+    "recurring": "Se repetă anual",
+    "recurringHint": "Alerta e activă în fiecare an în aceeași perioadă, cât timp e valabilă (datele de mai sus). Nu trebuie creată din nou în fiecare an.",
+    "recurrenceFromMonth": "Începe în luna (1–12)",
+    "recurrenceFromDay": "Începe în ziua (1–31)",
+    "recurrenceUntilMonth": "Se încheie în luna (1–12)",
+    "recurrenceUntilDay": "Se încheie în ziua (1–31)"
   },
   "errors": {
     "requiredRo": "Câmpul este obligatoriu.",
@@ -93,7 +99,9 @@
     "not_found": "Alerta nu a fost găsită.",
     "unauthorized": "Sesiunea a expirat. Autentifică-te din nou.",
     "network_error": "Nu am putut contacta serverul. Verifică conexiunea și încearcă din nou.",
-    "generic": "Nu am putut salva alerta. Încearcă din nou."
+    "generic": "Nu am putut salva alerta. Încearcă din nou.",
+    "recurrenceInvalid": "Alege o dată care există, pentru început și pentru încheiere (de exemplu, 31 aprilie nu există).",
+    "invalid_recurrence": "Perioada care se repetă nu este validă: o dată nu există."
   },
   "draw": {
     "legend": "Zona alertei",
@@ -117,7 +125,11 @@
     "duplicate": "Punctele trebuie să fie distincte.",
     "outsideCoverage": "Un punct este în afara teritoriului acoperit de Montaro.",
     "valid": "Zona desenată este un {kind} valid.",
-    "kind": { "point": "punct", "line": "linie", "polygon": "poligon" },
+    "kind": {
+      "point": "punct",
+      "line": "linie",
+      "polygon": "poligon"
+    },
     "mapUnavailable": "Harta nu e disponibilă. Folosește coordonatele de mai jos.",
     "existingUnsupported": "Zona acestei alerte nu poate fi editată aici. Desenează o zonă nouă pentru a o înlocui."
   },
@@ -162,5 +174,27 @@
     "validUnknownEnd": "încheierea: necunoscută",
     "published": "Publicată la {date}",
     "dateUnknown": "necunoscută"
+  },
+  "recurrence": {
+    "preview": "Activă în fiecare an între {from} și {until}",
+    "date": "{day} {month}",
+    "listBadge": "Se repetă anual",
+    "activeNow": "Activă acum",
+    "inactiveNow": "Inactivă acum (în afara perioadei)",
+    "activeUnknown": "Starea de acum: necunoscută",
+    "months": {
+      "1": "ianuarie",
+      "2": "februarie",
+      "3": "martie",
+      "4": "aprilie",
+      "5": "mai",
+      "6": "iunie",
+      "7": "iulie",
+      "8": "august",
+      "9": "septembrie",
+      "10": "octombrie",
+      "11": "noiembrie",
+      "12": "decembrie"
+    }
   }
 }

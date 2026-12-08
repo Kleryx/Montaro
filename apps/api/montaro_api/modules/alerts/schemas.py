@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 AlertType = Literal[
     "closure", "weather", "avalanche", "wildlife", "rockfall", "water", "infrastructure", "other"
@@ -33,6 +33,24 @@ class SourceOut(BaseModel):
     url: str
 
 
+class RecurrenceIn(BaseModel):
+    """Yearly window; the service checks the dates (`invalid_recurrence`)."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    type: str
+    from_: str = Field(alias="from")
+    until: str
+
+
+class RecurrenceOut(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    type: Literal["yearly"]
+    from_: str = Field(serialization_alias="from", validation_alias="from")
+    until: str
+
+
 class AlertIn(BaseModel):
     type: AlertType
     severity: Severity
@@ -46,6 +64,7 @@ class AlertIn(BaseModel):
     geometry: dict[str, Any]
     trail_ids: list[uuid.UUID] = Field(default_factory=list, max_length=100)
     area_ids: list[uuid.UUID] = Field(default_factory=list, max_length=100)
+    recurrence: RecurrenceIn | None = None
 
 
 class AlertPatch(BaseModel):
@@ -60,6 +79,8 @@ class AlertPatch(BaseModel):
     geometry: dict[str, Any] | None = None
     trail_ids: list[uuid.UUID] | None = Field(default=None, max_length=100)
     area_ids: list[uuid.UUID] | None = Field(default=None, max_length=100)
+    # An explicit `null` removes the recurrence.
+    recurrence: RecurrenceIn | None = None
 
 
 class AlertOut(BaseModel):
@@ -75,7 +96,9 @@ class AlertOut(BaseModel):
     geometry: dict[str, Any]
     trail_ids: list[uuid.UUID]
     area_ids: list[uuid.UUID]
-    recurrence: None = None
+    recurrence: RecurrenceOut | None = None
+    # Computed now (Romania time): not expired, inside the validity and, if yearly, in the window.
+    active_now: bool
     updated_at: datetime
 
 
