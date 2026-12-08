@@ -18,7 +18,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.logging import get_logger
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
-from montaro_api.modules.activities import processing
+from montaro_api.modules.activities import importers, processing
 from montaro_api.modules.activities.schema import ACTIVITIES, ACTIVITY_TRACKS
 from montaro_api.modules.activities.schemas import (
     Activity,
@@ -36,6 +36,9 @@ from montaro_api.modules.privacy.service import apply_privacy_zones
 from montaro_api.modules.trails.service import display_name
 
 log = get_logger("montaro.activities")
+
+DUPLICATE_START_S = 60
+DUPLICATE_DISTANCE = 0.02
 
 
 def _now() -> datetime:
@@ -152,10 +155,44 @@ async def create(
     if existing is not None:
         return await to_activity(db, existing, owner=True, locale=locale), False
     await _check_references(db, user_id, payload)
+    return await _store(db, user_id, payload, locale, source="recorded"), True
+
+
+async def _duplicate_of(
+    db: Database, user_id: uuid.UUID, started_at: datetime, distance_m: float
+) -> uuid.UUID | None:
+    """An activity of the user that starts within 60 s and has the distance within 2%."""
+    window = timedelta(seconds=DUPLICATE_START_S)
+    async for other in db[ACTIVITIES].find(
+        {"user_id": user_id, "started_at": {"$gte": started_at - window, "$lte": started_at + window}}
+    ):
+        if abs(other["distance_m"] - distance_m) <= DUPLICATE_DISTANCE * other["distance_m"]:
+            found: uuid.UUID = other["_id"]
+            return found
+    return None
+
+
+async def _store(
+    db: Database,
+    user_id: uuid.UUID,
+    payload: ActivityCreate,
+    locale: str,
+    *,
+    source: str,
+) -> Activity:
     points: list[processing.RawPoint] = [tuple(p) for p in payload.points]  # type: ignore[misc]
     if len(points) < 2:
         raise processing.too_few_points()
     result = await asyncio.to_thread(processing.process, points, payload.type, _dem_path())
+    if source != "recorded":
+        duplicate = await _duplicate_of(db, user_id, payload.started_at, result.distance_m)
+        if duplicate is not None:
+            raise AppError(
+                "duplicate_activity",
+                409,
+                "This activity was already imported.",
+                {"activity_id": str(duplicate)},
+            )
     if result.elevation_source == "gps" and _dem_path():
         log.info("activity_elevation_from_gps", reason="dem_missing_or_unreadable")
     stamp = _now()
@@ -175,7 +212,7 @@ async def create(
         "min_ele_m": result.min_ele_m,
         "max_ele_m": result.max_ele_m,
         "visibility": payload.visibility.value,
-        "source": "recorded",
+        "source": source,
         "notes": None,
         "trail_id": payload.trail_id,
         "plan_id": payload.plan_id,
@@ -193,7 +230,7 @@ async def create(
         winner = await db[ACTIVITIES].find_one({"user_id": user_id, "client_id": payload.client_id})
         if winner is None:
             raise
-        return await to_activity(db, winner, owner=True, locale=locale), False
+        return await to_activity(db, winner, owner=True, locale=locale)
     try:
         await db[ACTIVITY_TRACKS].insert_one(
             {
@@ -205,7 +242,24 @@ async def create(
     except Exception:
         await db[ACTIVITIES].delete_one({"_id": doc["_id"]})  # no activity without its track
         raise
-    return await to_activity(db, doc, owner=True, locale=locale), True
+    return await to_activity(db, doc, owner=True, locale=locale)
+
+
+async def import_file(
+    db: Database, user_id: uuid.UUID, filename: str | None, data: bytes, locale: str
+) -> Activity:
+    """Imports a GPX, FIT or TCX file as a private activity (`409` for a duplicate)."""
+    imported = await asyncio.to_thread(importers.parse_file, filename, data)
+    started_at = datetime.fromtimestamp(imported.points[0][3] / 1000, UTC)
+    name = imported.name or f"Activitate importată {started_at.date().isoformat()}"
+    payload = ActivityCreate(
+        client_id=uuid.uuid4(),
+        type=imported.type,
+        name=name,
+        started_at=started_at,
+        points=[list(p) for p in imported.points],  # type: ignore[misc]
+    )
+    return await _store(db, user_id, payload, locale, source=imported.source)
 
 
 async def get(db: Database, viewer_id: uuid.UUID, activity_id: uuid.UUID, locale: str) -> Activity:
