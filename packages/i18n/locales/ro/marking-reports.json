@@ -95,6 +95,7 @@
       "csv": "Exportă CSV",
       "working": "Se pregătește exportul…",
       "failed": "Exportul nu a reușit. Încearcă din nou."
-    }
+    },
+    "retry": "Încearcă din nou"
   }
 }

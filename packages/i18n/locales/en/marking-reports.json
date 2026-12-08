@@ -95,6 +95,7 @@
       "csv": "Export CSV",
       "working": "Preparing the export…",
       "failed": "The export failed. Try again."
-    }
+    },
+    "retry": "Try again"
   }
 }
