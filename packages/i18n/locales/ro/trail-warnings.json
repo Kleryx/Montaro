@@ -1,0 +1,13 @@
+{
+  "title": "Avertizări meteo oficiale",
+  "code": "{level, select, yellow {Cod galben} orange {Cod portocaliu} red {Cod roșu} other {Cod necunoscut}}",
+  "period": "Valabil din {from} până la {until}",
+  "until": "Valabil până la {until}",
+  "periodUnknown": "Perioada de valabilitate: necunoscută",
+  "source": "Sursa:",
+  "sourceLink": "{name} (se deschide într-o filă nouă)",
+  "notice": "Avertizările sunt preluate neschimbate de la sursă, pentru județele pe care le traversează traseul.",
+  "unavailable": "Avertizările oficiale nu sunt disponibile acum.",
+  "loadFailed": "Avertizările oficiale nu au putut fi încărcate. Nu înseamnă că nu există avertizări active.",
+  "retry": "Încearcă din nou"
+}
