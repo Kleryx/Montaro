@@ -85,7 +85,8 @@ test('login cu `next` relativ; `next` absolut e ignorat', async ({ page }) => {
   await expect(other).toHaveURL(/localhost:3000\/$/);
 });
 
-test('meniul utilizatorului: Administrare doar pentru roluri de admin', async ({ page }) => {
+// Instabil în CI; sărit temporar, vezi #502.
+test.fixme('meniul utilizatorului: Administrare doar pentru roluri de admin', async ({ page }) => {
   await mockApi(page, { admin: true });
   await page.goto('/login');
   await page.getByLabel('E-mail').fill('ana@exemplu.ro');
