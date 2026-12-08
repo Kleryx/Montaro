@@ -66,6 +66,8 @@
     "extendCustom": "Alege altă oră",
     "customLabel": "Noua oră de întoarcere",
     "extendConfirm": "Prelungește",
+    "addToCalendar": "Adaugă în calendar",
+    "addingToCalendar": "Se pregătește fișierul…",
     "cancel": "Anulează"
   },
   "contact": {
@@ -90,6 +92,7 @@
     "createFailed": "Nu am putut salva planul.",
     "offline": "Nu ai conexiune la internet.",
     "listFailed": "Nu am putut încărca planurile.",
+    "calendarFailed": "Nu am putut descărca fișierul pentru calendar. Încearcă din nou.",
     "actionFailed": "Acțiunea nu a reușit. Încearcă din nou.",
     "searchFailed": "Căutarea nu a funcționat. Încearcă din nou."
   }

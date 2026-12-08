@@ -3,7 +3,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document, get_db
@@ -52,6 +52,16 @@ async def create(payload: TripPlanCreate, db: Db, user: User) -> TripPlanCreated
 @router.get("/trip-plans", response_model=TripPlanList)
 async def mine(db: Db, user: User) -> TripPlanList:
     return TripPlanList(items=[_out(t) for t in await service.list_mine(db, user.id)])
+
+
+@router.get("/trip-plans/{trip_id}/calendar.ics")
+async def calendar(trip_id: uuid.UUID, db: Db, user: User) -> Response:
+    body = await service.calendar_file(db, user.id, trip_id)
+    return Response(
+        body,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="montaro-tura.ics"'},
+    )
 
 
 @router.post("/trip-plans/{trip_id}/check-in", response_model=StatusOut)
