@@ -211,8 +211,10 @@ async def _store(
         "descent_m": result.descent_m,
         "min_ele_m": result.min_ele_m,
         "max_ele_m": result.max_ele_m,
-        "visibility": payload.visibility.value,
+        # Strava's agreement: its activities stay private and out of aggregate statistics.
+        "visibility": "private" if source == "strava" else payload.visibility.value,
         "source": source,
+        **({"exclude_from_aggregates": True} if source == "strava" else {}),
         "notes": None,
         "trail_id": payload.trail_id,
         "plan_id": payload.plan_id,
@@ -283,6 +285,12 @@ async def update(
     if "name" in sent:
         changes["name"] = patch.name
     if "visibility" in sent and patch.visibility is not None:
+        if doc.get("source") == "strava" and patch.visibility.value != "private":
+            raise AppError(
+                "strava_private_only",
+                422,
+                "Activities imported from Strava can only be private (Strava API Agreement).",
+            )
         changes["visibility"] = patch.visibility.value
     if "notes" in sent:
         changes["notes"] = patch.notes
