@@ -1,0 +1,81 @@
+{
+  "badge": {
+    "label": "Verificarea datelor traseului",
+    "field": "Date verificate pe teren de echipa Montaro ({date})",
+    "official_source": "Date verificate după o sursă oficială ({date})",
+    "source": "Sursa: {host}",
+    "sourceLink": "Deschide sursa verificării: {host}",
+    "stale": "Verificare veche: traseul s-a schimbat în OSM după verificare",
+    "explanation": "Verificarea privește datele, nu siguranța traseului.",
+    "error": "Starea verificării nu a putut fi încărcată."
+  },
+  "admin": {
+    "title": "Verificarea traseelor",
+    "intro": "Notează ce a verificat echipa pe teren sau după o sursă oficială, și când. Verificarea privește datele, nu siguranța traseului.",
+    "loading": "Se încarcă…",
+    "retry": "Încearcă din nou",
+    "unknown": "necunoscut",
+    "search": {
+      "label": "Caută traseul",
+      "hint": "Scrie cel puțin {min} caractere.",
+      "results": "Trasee găsite",
+      "noResults": "Nu am găsit niciun traseu.",
+      "error": "Căutarea nu a reușit. Încearcă din nou.",
+      "pickFirst": "Alege un traseu ca să îi vezi sau să îi notezi verificarea."
+    },
+    "form": {
+      "title": "Verificarea traseului {name}",
+      "current": "Verificare existentă",
+      "none": "Traseul nu are nicio verificare.",
+      "loadFailed": "Verificarea traseului nu s-a putut încărca.",
+      "method": "Metoda verificării",
+      "methodField": "Pe teren, de echipa Montaro",
+      "methodOfficial": "După o sursă oficială",
+      "sourceUrl": "Adresa sursei (https)",
+      "sourceUrlHint": "Obligatorie pentru o sursă oficială.",
+      "note": "Notă",
+      "noteHint": "{count} din {max} caractere. Opțională.",
+      "verifiedAt": "Data verificării",
+      "verifiedAtHint": "Cel mult data de azi.",
+      "save": "Salvează verificarea",
+      "saving": "Se salvează…",
+      "saved": "Verificarea a fost salvată.",
+      "delete": "Șterge verificarea",
+      "deleting": "Se șterge…",
+      "deleted": "Verificarea a fost ștearsă."
+    },
+    "validation": {
+      "source_required": "Pentru o sursă oficială, adresa sursei este obligatorie.",
+      "source_https": "Adresa sursei trebuie să înceapă cu https://.",
+      "note_length": "Nota poate avea cel mult {max} de caractere.",
+      "date_required": "Alege data verificării.",
+      "date_future": "Data verificării nu poate fi în viitor."
+    },
+    "list": {
+      "title": "Trasee verificate",
+      "label": "Trasee verificate",
+      "empty": "Niciun traseu nu are încă o verificare.",
+      "loadFailed": "Lista traseelor verificate nu s-a putut încărca.",
+      "loadMore": "Încarcă mai multe",
+      "method": "Metoda",
+      "date": "Verificat la",
+      "source": "Sursa",
+      "note": "Notă",
+      "stale": "Verificare veche: traseul s-a schimbat în OSM după verificare",
+      "current": "Verificare la zi: geometria traseului nu s-a schimbat",
+      "edit": "Editează",
+      "editFor": "Editează verificarea traseului {name}",
+      "delete": "Șterge",
+      "deleteFor": "Șterge verificarea traseului {name}"
+    },
+    "errors": {
+      "generic": "Nu am putut face asta. Încearcă din nou.",
+      "validation_error": "Datele nu sunt valide. Verifică câmpurile și încearcă din nou.",
+      "forbidden": "Rolul tău nu poate face asta.",
+      "not_found": "Traseul sau verificarea nu mai există.",
+      "verification_not_found": "Traseul nu are nicio verificare.",
+      "trail_retired": "Traseul a fost retras și nu mai poate fi verificat.",
+      "network_error": "Nu am putut ajunge la server. Verifică conexiunea."
+    }
+  }
+}

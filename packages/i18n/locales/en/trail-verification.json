@@ -1,0 +1,81 @@
+{
+  "badge": {
+    "label": "Trail data verification",
+    "field": "Data verified on the ground by the Montaro team ({date})",
+    "official_source": "Data verified against an official source ({date})",
+    "source": "Source: {host}",
+    "sourceLink": "Open the verification source: {host}",
+    "stale": "Old verification: the trail changed in OSM after it was verified",
+    "explanation": "The verification covers the data, not the safety of the trail.",
+    "error": "The verification status could not be loaded."
+  },
+  "admin": {
+    "title": "Trail verification",
+    "intro": "Record what the team checked on the ground or against an official source, and when. The verification covers the data, not the safety of the trail.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "unknown": "unknown",
+    "search": {
+      "label": "Search for the trail",
+      "hint": "Type at least {min} characters.",
+      "results": "Trails found",
+      "noResults": "No trail found.",
+      "error": "The search failed. Try again.",
+      "pickFirst": "Pick a trail to see or record its verification."
+    },
+    "form": {
+      "title": "Verification of the trail {name}",
+      "current": "Existing verification",
+      "none": "The trail has no verification.",
+      "loadFailed": "The verification of the trail could not be loaded.",
+      "method": "Verification method",
+      "methodField": "On the ground, by the Montaro team",
+      "methodOfficial": "Against an official source",
+      "sourceUrl": "Source address (https)",
+      "sourceUrlHint": "Required for an official source.",
+      "note": "Note",
+      "noteHint": "{count} of {max} characters. Optional.",
+      "verifiedAt": "Verification date",
+      "verifiedAtHint": "No later than today.",
+      "save": "Save verification",
+      "saving": "Saving…",
+      "saved": "The verification was saved.",
+      "delete": "Delete verification",
+      "deleting": "Deleting…",
+      "deleted": "The verification was deleted."
+    },
+    "validation": {
+      "source_required": "The source address is required for an official source.",
+      "source_https": "The source address must start with https://.",
+      "note_length": "The note can have at most {max} characters.",
+      "date_required": "Pick the verification date.",
+      "date_future": "The verification date cannot be in the future."
+    },
+    "list": {
+      "title": "Verified trails",
+      "label": "Verified trails",
+      "empty": "No trail has a verification yet.",
+      "loadFailed": "The list of verified trails could not be loaded.",
+      "loadMore": "Load more",
+      "method": "Method",
+      "date": "Verified on",
+      "source": "Source",
+      "note": "Note",
+      "stale": "Old verification: the trail changed in OSM after it was verified",
+      "current": "Up to date: the trail geometry has not changed",
+      "edit": "Edit",
+      "editFor": "Edit the verification of the trail {name}",
+      "delete": "Delete",
+      "deleteFor": "Delete the verification of the trail {name}"
+    },
+    "errors": {
+      "generic": "We could not do that. Try again.",
+      "validation_error": "The data is not valid. Check the fields and try again.",
+      "forbidden": "Your role cannot do that.",
+      "not_found": "The trail or the verification no longer exists.",
+      "verification_not_found": "The trail has no verification.",
+      "trail_retired": "The trail was retired and can no longer be verified.",
+      "network_error": "We could not reach the server. Check your connection."
+    }
+  }
+}
