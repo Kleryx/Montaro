@@ -34,7 +34,7 @@ from pymongo import InsertOne
 from pymongo.database import Database
 
 from montaro_pipelines.common.db import connect, database_of
-from montaro_pipelines.common.runs import Severity, finish_run, start_run
+from montaro_pipelines.common.runs import RunStatus, Severity, finish_run, start_run
 from montaro_pipelines.osm.load import WriteOp
 
 Document = dict[str, Any]
@@ -180,11 +180,15 @@ def run_import(
     ctx = ImportContext(db=db, run_id=run_id, pbf_path=pbf_path, options=dict(options or {}))
 
     def fail(exc: BaseException) -> ImportResult:
-        error = f"{type(exc).__name__}: {exc}"
-        log.error("osm_import_failed", error=error)
+        # A step stops the import on purpose (e.g. `retirement_threshold_exceeded`, #190) by
+        # raising an exception with a string `code`: the run is `aborted`, not `failed`.
+        code = getattr(exc, "code", None)
+        status: RunStatus = "aborted" if isinstance(code, str) else "failed"
+        error = str(code) if status == "aborted" else f"{type(exc).__name__}: {exc}"
+        log.error("osm_import_" + status, error=error, detail=str(exc))
         if not dry_run:
-            finish_run(db, run_id, "failed", stats=_plain(ctx.stats), error=error)
-        return ImportResult(run_id, "failed", ctx.stats, error)
+            finish_run(db, run_id, status, stats=_plain(ctx.stats), error=error)
+        return ImportResult(run_id, status, ctx.stats, error)
 
     try:
         for step in steps:
@@ -253,7 +257,7 @@ def import_command(
     finally:
         client.close()
     typer.echo(json.dumps(_plain(result.stats), indent=2, ensure_ascii=False))
-    if result.status == "failed":
+    if result.status in ("failed", "aborted"):
         typer.echo(f"Eroare: {result.error}", err=True)
         raise typer.Exit(1)
     typer.echo(f"Rularea {result.run_id}: {result.status}")
