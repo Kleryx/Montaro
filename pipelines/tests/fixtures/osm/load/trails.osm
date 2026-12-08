@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="mână">
+  <!-- Traseul 10: două poteci de-a lungul paralelei 45, de la 25.00 la 25.06 (~4,7 km). -->
+  <node id="1" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.000" lon="25.000"/>
+  <node id="2" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.000" lon="25.020"/>
+  <node id="3" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.000" lon="25.030"/>
+  <node id="4" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.000" lon="25.045"/>
+  <node id="5" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.000" lon="25.060"/>
+  <!-- Traseul 12 (tură de schi): o potecă separată. -->
+  <node id="6" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.100" lon="25.100"/>
+  <node id="7" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.100" lon="25.110"/>
+  <!-- POI: vârf la ~56 m de traseu, izvor la ~222 m (prea departe), două parcări. -->
+  <node id="50" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.0005" lon="25.010">
+    <tag k="natural" v="peak"/><tag k="name" v="Vârful Mic"/><tag k="ele" v="1820"/>
+  </node>
+  <node id="51" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.002" lon="25.020">
+    <tag k="natural" v="spring"/><tag k="name" v="Izvorul Rece"/>
+  </node>
+  <node id="52" version="1" timestamp="2026-01-01T00:00:00Z" lat="44.9996" lon="25.001">
+    <tag k="amenity" v="parking"/><tag k="name" v="Parcarea de la start"/>
+  </node>
+  <node id="53" version="1" timestamp="2026-01-01T00:00:00Z" lat="45.0003" lon="25.030">
+    <tag k="amenity" v="parking"/><tag k="name" v="Parcarea din mijloc"/>
+  </node>
+  <way id="100" version="1" timestamp="2026-01-02T00:00:00Z">
+    <nd ref="1"/><nd ref="2"/><nd ref="3"/>
+    <tag k="highway" v="path"/><tag k="sac_scale" v="mountain_hiking"/><tag k="surface" v="rock"/>
+  </way>
+  <way id="101" version="1" timestamp="2026-01-02T00:00:00Z">
+    <nd ref="3"/><nd ref="4"/><nd ref="5"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="102" version="1" timestamp="2026-01-02T00:00:00Z">
+    <nd ref="6"/><nd ref="7"/>
+    <tag k="highway" v="path"/>
+  </way>
+  <relation id="10" version="3" timestamp="2026-01-03T00:00:00Z">
+    <member type="way" ref="100" role=""/>
+    <member type="way" ref="101" role=""/>
+    <tag k="type" v="route"/><tag k="route" v="hiking"/>
+    <tag k="osmc:symbol" v="red:white:red_bar"/><tag k="ref" v="01MN02"/>
+    <tag k="name" v="Valea Mălăiești – Șaua Țigăneștilor"/>
+  </relation>
+  <relation id="12" version="1" timestamp="2026-01-03T00:00:00Z">
+    <member type="way" ref="102" role=""/>
+    <tag k="type" v="route"/><tag k="route" v="ski"/><tag k="piste:type" v="skitour"/>
+    <tag k="from" v="Cabana Ștefan"/><tag k="to" v="Vârful Înalt"/>
+  </relation>
+  <relation id="13" version="1" timestamp="2026-01-03T00:00:00Z">
+    <member type="way" ref="102" role=""/>
+    <tag k="type" v="route"/><tag k="route" v="ski"/><tag k="piste:type" v="downhill"/>
+  </relation>
+  <relation id="14" version="1" timestamp="2026-01-03T00:00:00Z">
+    <member type="way" ref="999" role=""/>
+    <tag k="type" v="route"/><tag k="route" v="hiking"/><tag k="name" v="Fără poteci"/>
+  </relation>
+</osm>
