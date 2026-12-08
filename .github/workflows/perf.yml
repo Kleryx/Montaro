@@ -1,0 +1,106 @@
+name: Performanță
+
+# Bugetele de performanță din docs/operare/performanta.md (issue #224).
+on:
+  pull_request:
+    paths:
+      - 'tools/k6/**'
+      - 'tools/perf/**'
+      - 'tools/tests/test_tiles_cache.py'
+      - 'infra/caddy/**'
+      - '.github/workflows/perf.yml'
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      load_base_url:
+        description: 'API-ul de staging pentru testul de încărcare k6 (gol = fără test de încărcare)'
+        required: false
+        default: ''
+      load_tiles_url:
+        description: 'Baza tile-urilor de staging (gol = {load_base_url}/tiles)'
+        required: false
+        default: ''
+
+concurrency:
+  group: perf-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  K6_VERSION: v1.4.2
+  CADDY_VERSION: 2.10.2
+
+jobs:
+  lighthouse-perf:
+    # Bugetele nu sunt încă respectate de aplicație (docs/operare/performanta.md): rulează
+    # săptămânal și la cerere, nu pe PR-uri, ca să nu blocheze CI-ul.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @montaro/web build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8787
+      - name: Lighthouse (LCP și JS pe 4G lent)
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=tools/perf/lighthouserc.perf.json
+
+  k6-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Instalează k6
+        run: |
+          curl -fsSL "https://github.com/grafana/k6/releases/download/${K6_VERSION}/k6-${K6_VERSION}-linux-amd64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/k6-${K6_VERSION}-linux-amd64" >> "$GITHUB_PATH"
+      - run: tools/k6/tests/smoke.sh
+
+  caddy-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - name: Instalează Caddy
+        run: |
+          curl -fsSL "https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}/caddy_${CADDY_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" caddy
+          echo "CADDY_BIN=$RUNNER_TEMP/caddy" >> "$GITHUB_ENV"
+      - run: uv run pytest tools/tests/test_tiles_cache.py -v
+
+  k6-load:
+    # Doar la cerere, doar pe staging: config.js refuză orice alt host.
+    if: github.event_name == 'workflow_dispatch' && inputs.load_base_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Instalează k6
+        run: |
+          curl -fsSL "https://github.com/grafana/k6/releases/download/${K6_VERSION}/k6-${K6_VERSION}-linux-amd64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/k6-${K6_VERSION}-linux-amd64" >> "$GITHUB_PATH"
+      - name: Încărcare pe staging
+        env:
+          PROFILE: load
+          BASE_URL: ${{ inputs.load_base_url }}
+          TILES_URL: ${{ inputs.load_tiles_url }}
+        run: |
+          if [ -z "$TILES_URL" ]; then unset TILES_URL; fi
+          for scenario in search trail tiles; do
+            k6 run "tools/k6/$scenario.js"
+          done

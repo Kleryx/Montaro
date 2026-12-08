@@ -1,0 +1,47 @@
+{
+  "disclaimer": "Montaro a verificat identitatea și atestatul declarat. Nu evaluăm serviciile ghizilor.",
+  "unknown": "necunoscut",
+  "loading": "Se încarcă…",
+  "retry": "Reîncearcă",
+  "list": {
+    "title": "Ghizi montani",
+    "intro": "Ghizi montani cu identitatea și atestatul verificate de Montaro. Îi contactezi direct, prin linkul din profilul lor.",
+    "area": "Zona",
+    "allAreas": "Toate zonele",
+    "results": "Ghizi",
+    "count": "{count, plural, one {Un ghid} few {# ghizi} other {# de ghizi}}",
+    "empty": "Încă nu există ghizi cu profil public.",
+    "emptyArea": "Niciun ghid nu lucrează în această zonă.",
+    "truncated": "Lista e prea lungă și nu e afișată întreagă."
+  },
+  "row": {
+    "areas": "Zone: {areas}",
+    "languages": "Limbi: {languages}"
+  },
+  "profile": {
+    "back": "Toți ghizii",
+    "details": "Despre ghid",
+    "areas": "Zone",
+    "languages": "Limbi vorbite",
+    "certifications": "Atestatul declarat",
+    "contact": "Contact",
+    "contactLink": "Site-ul ghidului: {url}",
+    "external": "Montaro nu intermediază rezervări sau plăți: înțelegerea e între tine și ghid."
+  },
+  "languages": {
+    "ro": "română",
+    "en": "engleză",
+    "hu": "maghiară",
+    "de": "germană",
+    "fr": "franceză",
+    "it": "italiană",
+    "es": "spaniolă"
+  },
+  "errors": {
+    "list": "Lista ghizilor nu s-a putut încărca.",
+    "notFoundTitle": "Ghid negăsit",
+    "notFound": "Acest profil nu există sau nu mai este public.",
+    "profileTitle": "Profilul nu s-a încărcat",
+    "profile": "Profilul ghidului nu s-a putut încărca."
+  }
+}

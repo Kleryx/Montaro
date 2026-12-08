@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api';
 import { fetchWeather, type TrailWeather, type WeatherPoint, weatherKey } from './api';
 import { MountainRisks } from './MountainRisks';
 import { chartHours, WeatherChart } from './WeatherChart';
+import { WeekOverview } from './WeekOverview';
 import { forecastDays, formatHourMinute, TIME_ZONE } from './time';
 import { describeCode } from './wmo';
 
@@ -40,6 +41,7 @@ export function TrailWeatherPanel({
       <h2 id="trail-weather-title" className="text-xl font-semibold">
         {t('title')}
       </h2>
+      <WeekOverview slug={slug} selected={date} onSelect={setDate} />
       <DaySelector days={days} selected={date} onSelect={setDate} />
       {query.isPending ? (
         <p role="status" className="text-text-muted">

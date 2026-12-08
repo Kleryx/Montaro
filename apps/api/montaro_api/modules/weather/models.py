@@ -32,6 +32,8 @@ class Daily(BaseModel):
     temperature_max_c: float | None = None
     precipitation_sum_mm: float | None = None
     wind_gusts_max_kmh: float | None = None
+    # Lowest hourly freezing level of the day (Open-Meteo only; `None` when unknown).
+    freezing_level_min_m: float | None = None
     sunrise: datetime | None = None
     sunset: datetime | None = None
 

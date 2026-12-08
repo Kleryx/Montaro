@@ -94,5 +94,30 @@
     "cold": "The apparent temperature drops to {value} °C.",
     "snow": "Snow depth estimated by the model: ~{value} cm (not an observation).",
     "model": "Model estimates; actual conditions may differ."
+  },
+  "week": {
+    "title": "The next 7 days",
+    "caption": "Forecast signals for {point}. Days are listed in order, not ranked.",
+    "pointHighest": "the highest point",
+    "pointStart": "the start",
+    "loading": "Loading the 7-day overview…",
+    "error": "The 7-day overview could not be loaded.",
+    "errorNotConfigured": "The 7-day overview is not available right now.",
+    "retry": "Retry",
+    "colDay": "Day",
+    "colTemperature": "Temperature",
+    "colPrecipitation": "Precipitation",
+    "colGusts": "Max gusts",
+    "colSignals": "Forecast signals",
+    "selectDay": "Show the forecast for {date}",
+    "temperatureRange": "{min} / {max} °C",
+    "signals": {
+      "precipitation": "Precipitation of 5 mm or more",
+      "wind": "Gusts of 60 km/h or more",
+      "thunderstorm": "Thunderstorms possible",
+      "freezing": "Freezing level below the elevation"
+    },
+    "noSignals": "The forecast does not show the signals above. This does not guarantee good conditions.",
+    "signalsLabel": "Signals"
   }
 }

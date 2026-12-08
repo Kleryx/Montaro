@@ -1,0 +1,156 @@
+{
+  "unknown": "necunoscut",
+  "units": {
+    "m": "m",
+    "km": "km",
+    "hours": "{hours} h {minutes} min",
+    "minutes": "{minutes} min"
+  },
+  "types": {
+    "hiking": "Drumeție",
+    "mtb": "Mountain bike",
+    "bicycle": "Bicicletă",
+    "running": "Alergare",
+    "ski_touring": "Schi de tură",
+    "snowshoe": "Rachete de zăpadă",
+    "via_ferrata": "Via ferrata",
+    "other": "Altă activitate"
+  },
+  "sources": {
+    "recorded": "Înregistrată în Montaro",
+    "gpx": "Importată din GPX",
+    "fit": "Importată din FIT",
+    "tcx": "Importată din TCX",
+    "strava": "Din Strava",
+    "garmin": "Din Garmin",
+    "suunto": "Din Suunto",
+    "coros": "Din COROS",
+    "polar": "Din Polar",
+    "wahoo": "Din Wahoo"
+  },
+  "list": {
+    "heading": "Activitățile mele",
+    "privateNote": "Activitățile sunt private implicit. Doar tu le vezi aici.",
+    "title": "Activități",
+    "loading": "Se încarcă activitățile…",
+    "loadFailed": "Nu am putut încărca activitățile.",
+    "retry": "Încearcă din nou",
+    "empty": "Nu ai nicio activitate în perioada aleasă.",
+    "showing": "Afișate {shown} din {total}.",
+    "more": "Arată mai multe",
+    "redirecting": "Te ducem la autentificare…"
+  },
+  "row": {
+    "stats": "{distance} · {time} în mișcare · {ascent} urcare"
+  },
+  "filters": {
+    "label": "Filtre",
+    "year": "An",
+    "allYears": "Toți anii",
+    "type": "Tip",
+    "allTypes": "Toate tipurile"
+  },
+  "totals": {
+    "title": "Totaluri pentru perioada aleasă",
+    "count": "Activități",
+    "distance": "Distanță",
+    "movingTime": "Timp în mișcare",
+    "ascent": "Urcare",
+    "partial": "Unele activități nu au toate valorile; totalurile le includ doar pe cele cunoscute.",
+    "truncated": "Ai foarte multe activități în perioada aleasă; totalurile includ doar primele încărcate."
+  },
+  "import": {
+    "button": "Importă fișier",
+    "uploading": "Se importă…",
+    "label": "Fișier GPX, FIT sau TCX",
+    "hint": "GPX, FIT sau TCX, cel mult 25 MB. Activitatea importată e privată.",
+    "failed": "Importul nu a reușit",
+    "openDuplicate": "Deschide activitatea",
+    "errors": {
+      "invalid_file": "Fișierul nu e un GPX, FIT sau TCX valid.",
+      "missing_timestamps": "Fișierul nu are ore pentru puncte, deci nu e o activitate înregistrată.",
+      "file_too_large": "Fișierul e prea mare. Limita este 25 MB.",
+      "duplicate": "Ai importat deja această activitate.",
+      "network": "Nu am putut contacta serverul. Verifică conexiunea și încearcă din nou.",
+      "generic": "A apărut o eroare. Încearcă din nou."
+    }
+  },
+  "detail": {
+    "back": "Înapoi la activități",
+    "loading": "Se încarcă activitatea…",
+    "loadFailed": "Nu am putut încărca activitatea.",
+    "notFound": "Activitatea nu există sau nu e a ta.",
+    "map": "Harta activității",
+    "trail": "Traseu:"
+  },
+  "stats": {
+    "title": "Statistici",
+    "distance": "Distanță",
+    "movingTime": "Timp în mișcare",
+    "elapsedTime": "Timp total",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "maxEle": "Altitudine maximă"
+  },
+  "profile": {
+    "title": "Profil de altitudine",
+    "missing": "Altitudinea e necunoscută pentru această activitate.",
+    "source": {
+      "dem": "Altitudinile vin din modelul digital al terenului.",
+      "gps": "Altitudinile vin din GPS și pot fi mai puțin precise."
+    }
+  },
+  "splits": {
+    "title": "Împărțiri pe kilometru",
+    "empty": "Nu există împărțiri pentru această activitate.",
+    "km": "Km",
+    "duration": "Durată",
+    "ascent": "Urcare"
+  },
+  "edit": {
+    "title": "Nume și note",
+    "name": "Nume",
+    "nameRequired": "Numele nu poate fi gol.",
+    "notes": "Note",
+    "notesCount": "{count} din {max} caractere",
+    "save": "Salvează",
+    "saving": "Se salvează…",
+    "saved": "Modificările au fost salvate.",
+    "failed": "Nu am putut salva modificările."
+  },
+  "visibility": {
+    "title": "Cine vede activitatea",
+    "saving": "Se salvează vizibilitatea…",
+    "failed": "Nu am putut schimba vizibilitatea. A rămas cea de dinainte.",
+    "private": {
+      "label": "Privat",
+      "explain": "Privat: doar tu."
+    },
+    "link": {
+      "label": "Cu link",
+      "explain": "Cu link: oricine are linkul, fără punctele din zonele tale de confidențialitate."
+    },
+    "public": {
+      "label": "Public",
+      "explain": "Public: oricine, fără punctele din zonele de confidențialitate."
+    },
+    "confirm": {
+      "title": "Faci activitatea publică?",
+      "description": "Oricine o va putea vedea, inclusiv traseul parcurs, fără punctele din zonele tale de confidențialitate.",
+      "accept": "Da, fă-o publică",
+      "cancel": "Renunță",
+      "close": "Închide"
+    }
+  },
+  "delete": {
+    "title": "Ștergere",
+    "button": "Șterge activitatea",
+    "confirmTitle": "Ștergi „{name}”?",
+    "confirmDescription": "Activitatea și punctele ei vor fi șterse definitiv. Nu se poate anula.",
+    "confirm": "Șterge definitiv",
+    "deleting": "Se șterge…",
+    "cancel": "Renunță",
+    "failed": "Nu am putut șterge activitatea.",
+    "close": "Închide"
+  }
+}

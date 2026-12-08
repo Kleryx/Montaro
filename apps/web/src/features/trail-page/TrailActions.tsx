@@ -26,7 +26,7 @@ export function TrailActions({ trail }: { trail: TrailDetail }) {
   return (
     <nav
       aria-label={t('actions.label')}
-      className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex flex-wrap items-center justify-center gap-2 border-t border-border bg-surface px-3 py-2 md:static md:z-auto md:justify-start md:border-0 md:bg-transparent md:px-0"
+      className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-border bg-surface px-3 py-2 [&>*]:shrink-0 md:static md:z-auto md:flex-wrap md:justify-start md:overflow-visible md:border-0 md:bg-transparent md:px-0"
     >
       <SaveTrailButton trail={trail} />
       <Link href={`/plan?from_trail=${slug}`} className={buttonVariants({ variant: 'primary' })}>
