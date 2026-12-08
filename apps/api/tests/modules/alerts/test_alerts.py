@@ -25,10 +25,12 @@ async def test_alert_shape(client: AsyncClient, db: Database, login_as) -> None:
     item = (await client.get(URL)).json()["items"][0]
     assert set(item) == {
         "id", "type", "severity", "title", "body", "source", "published_at", "valid_from",
-        "valid_until", "geometry", "trail_ids", "area_ids", "recurrence", "updated_at",
+        "valid_until", "geometry", "trail_ids", "area_ids", "recurrence", "active_now",
+        "updated_at",
     }  # fmt: skip
     assert item["id"] == created["id"]
     assert item["recurrence"] is None
+    assert item["active_now"] is True
     assert item["body"] == {"ro": "Închis din cauza căderilor de pietre.", "en": None}
     assert item["source"] == {"name": "Salvamont", "url": "https://salvamont.example/anunt"}
 

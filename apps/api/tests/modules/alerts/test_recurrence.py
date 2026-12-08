@@ -1,8 +1,10 @@
 """Yearly recurring alerts: the window (also across New Year), validation and the public list."""
 
+import math
 from datetime import UTC, datetime
 from typing import Any
 
+import mapbox_vector_tile  # type: ignore[import-untyped]
 import pytest
 from factories import user_factory
 from httpx import AsyncClient
@@ -10,9 +12,18 @@ from montaro_api.core import models as m
 from montaro_api.core.db import Database
 from montaro_api.modules.alerts.service import in_window, month_day
 
-from .conftest import ADMIN_URL, make_alert, payload
+from .conftest import ADMIN_URL, LAT, LON, make_alert, payload
 
 LoginAs = Any
+
+
+def tile_of(lon: float, lat: float, z: int) -> tuple[int, int]:
+    n = 2**z
+    x = int((lon + 180) / 360 * n)
+    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+    return x, y
+
+
 WINTER = {"type": "yearly", "from": "11-01", "until": "06-30"}
 
 
@@ -117,13 +128,19 @@ async def test_tile_follows_the_window(
     client: AsyncClient, db: Database, login_as: LoginAs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await as_editor(db, login_as)
-    await recurring(client)
+    created = await recurring(client)
+
+    async def tile_ids() -> set[str]:
+        x, y = tile_of(LON, LAT + 0.01, 12)
+        response = await client.get(f"/api/v1/tiles/alerts/12/{x}/{y}.mvt")
+        assert response.status_code == 200
+        layer = mapbox_vector_tile.decode(response.content).get("alerts", {"features": []})
+        return {f["properties"]["alert_id"] for f in layer["features"]}
+
     freeze(monkeypatch, 2027, 7, 15)
-    off = await client.get("/api/v1/tiles/alerts/0/0/0.mvt")
+    assert await tile_ids() == set()
     freeze(monkeypatch, 2027, 1, 15)
-    on = await client.get("/api/v1/tiles/alerts/0/0/0.mvt")
-    assert off.status_code == on.status_code == 200
-    assert len(on.content) > len(off.content)
+    assert await tile_ids() == {created["id"]}
 
 
 async def test_leap_day_is_accepted(client: AsyncClient, db: Database, login_as: LoginAs) -> None:
