@@ -13,9 +13,9 @@ import asyncio
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
-from montaro_geo.dem import DemSampler  # type: ignore[import-untyped,unused-ignore]
 from numpy.typing import NDArray
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
@@ -25,6 +25,9 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.modules.pois.service import bearing_deg
 from montaro_api.modules.viewshed.schemas import Observer, VisiblePeak, VisiblePeaks
+
+if TYPE_CHECKING:
+    from montaro_geo.dem import DemSampler  # type: ignore[import-untyped,unused-ignore]
 
 OBSERVER_CATEGORIES = ("peak", "viewpoint")
 MAX_CANDIDATES = 200
@@ -103,7 +106,7 @@ def intermediate_points(
 
 
 def line_of_sight(
-    sampler: DemSampler, observer: tuple[float, float], candidates: list[Candidate]
+    sampler: "DemSampler", observer: tuple[float, float], candidates: list[Candidate]
 ) -> tuple[float, list[Sight]]:
     """The observer's eye height and the visible candidates. No DEM at the observer → error."""
     ground = sampler.sample(observer[0], observer[1])
@@ -156,6 +159,9 @@ def line_of_sight(
 def _compute(
     dem_path: str, observer: tuple[float, float], candidates: list[Candidate]
 ) -> tuple[float, list[Sight]]:
+    # Imported here: rasterio (GDAL) is loaded only when a computation runs, not at API start-up.
+    from montaro_geo.dem import DemSampler  # type: ignore[import-untyped,unused-ignore]  # noqa: PLC0415
+
     try:
         with DemSampler(Path(dem_path)) as sampler:
             return line_of_sight(sampler, observer, candidates)
