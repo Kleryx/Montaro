@@ -8,12 +8,20 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { ApiError } from '@/lib/api';
 
 import { fetchWeather, type TrailWeather, type WeatherPoint, weatherKey } from './api';
+import { MountainRisks } from './MountainRisks';
 import { chartHours, WeatherChart } from './WeatherChart';
 import { forecastDays, formatHourMinute, TIME_ZONE } from './time';
 import { describeCode } from './wmo';
 
 /** The forecast of a trail: day selector, a card per point, hourly chart and table. */
-export function TrailWeatherPanel({ slug }: { slug: string }) {
+export function TrailWeatherPanel({
+  slug,
+  maxEleM = null,
+}: {
+  slug: string;
+  /** The highest elevation of the trail, for the freezing level; `null` when unknown. */
+  maxEleM?: number | null;
+}) {
   const t = useTranslations('trail-weather');
   const days = useMemo(() => forecastDays(), []);
   const [date, setDate] = useState<string>(days[0] ?? '');
@@ -40,7 +48,7 @@ export function TrailWeatherPanel({ slug }: { slug: string }) {
       ) : error ? (
         <ForecastError error={error} onRetry={() => void query.refetch()} />
       ) : query.data ? (
-        <Forecast weather={query.data} />
+        <Forecast weather={query.data} maxEleM={maxEleM} />
       ) : null}
       <p className="text-sm text-text-muted">{t('uncertainty')}</p>
     </section>
@@ -144,7 +152,7 @@ function ForecastError({ error, onRetry }: { error: unknown; onRetry: () => void
   );
 }
 
-function Forecast({ weather }: { weather: TrailWeather }) {
+function Forecast({ weather, maxEleM }: { weather: TrailWeather; maxEleM: number | null }) {
   const t = useTranslations('trail-weather');
   const format = useFormatter();
   const dateTime = (iso: string): string => {
@@ -168,6 +176,7 @@ function Forecast({ weather }: { weather: TrailWeather }) {
           <PointCard key={point.kind} point={point} />
         ))}
       </ul>
+      <MountainRisks weather={weather} maxEleM={maxEleM} />
       {selected ? (
         <PointDetail points={weather.points} selected={selected} onSelect={setSelectedKind} />
       ) : null}

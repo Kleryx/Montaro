@@ -80,5 +80,19 @@
     "thunderstorm": "Furtună",
     "thunderstormHail": "Furtună cu grindină slabă",
     "heavyThunderstormHail": "Furtună cu grindină puternică"
+  },
+  "risks": {
+    "title": "Riscuri meteo la munte",
+    "severity": {
+      "critical": "Pericol",
+      "warning": "Avertizare",
+      "info": "Informare"
+    },
+    "freezing": "Nivelul de îngheț prognozat: {level} m; traseul urcă la {max} m. Pe porțiunile înalte pot fi temperaturi sub 0 °C.",
+    "storm": "Furtuni posibile între {from} și {to}.",
+    "gusts": "Rafale de până la {value} km/h la altitudine.",
+    "cold": "Temperatura resimțită coboară la {value} °C.",
+    "snow": "Strat de zăpadă estimat de model: ~{value} cm (nu e o observație).",
+    "model": "Estimări de model; condițiile reale pot diferi."
   }
 }
