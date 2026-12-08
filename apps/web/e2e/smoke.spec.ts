@@ -45,12 +45,14 @@ test('pe telefon navigarea e jos, cu ținte de cel puțin 44 px', async ({ page 
 
 test('fără rețea apare bannerul offline', async ({ page, context }) => {
   await page.goto('/');
+  // The home page has other live regions (search, list): only the banner is checked.
+  const banner = page.getByRole('status').filter({ hasText: 'Nu ai conexiune la internet' });
   await context.setOffline(true);
-  await expect(page.getByRole('status')).toHaveText(
+  await expect(banner).toHaveText(
     'Nu ai conexiune la internet. Unele informații pot fi neactualizate.',
   );
   await context.setOffline(false);
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(banner).toHaveCount(0);
 });
 
 test('paginile placeholder și pagina inexistentă', async ({ page }) => {
