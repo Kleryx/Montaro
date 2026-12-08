@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
-import { GearSection } from '@/features/trail-gear/GearSection';
 import { MarkingReportButton } from '@/features/marking-reports/MarkingReportButton';
 import { PhotosSection } from '@/features/trail-photos/PhotosSection';
 import { PreDepartureCard } from '@/features/pre-departure/PreDepartureCard';
@@ -24,15 +23,14 @@ const TRAIL_SLOTS = {
   AreaRulesSection,
   ReportsSection,
   PhotosSection,
-  GearSection,
   SendToDeviceButton,
   ReportButton,
   MarkingReportButton,
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 12 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(12);
+  it('toate cele 11 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(11);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
