@@ -1,0 +1,6 @@
+{
+  "title": "Trasee MTB și de ciclism",
+  "route": "Traseu MTB sau de ciclism (linie întreruptă dublă, cu icon de bicicletă)",
+  "scale": "S0–S6: gradul de dificultate MTB din OpenStreetMap (mtb:scale), cel mai mare de pe traseu",
+  "unknownScale": "Fără etichetă S, dificultatea e necunoscută"
+}

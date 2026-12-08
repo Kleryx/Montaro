@@ -107,7 +107,7 @@ class TrailTiles:
             doc["_id"]: doc
             for doc in db.trails.find(
                 {"status": "active"},
-                {"slug": 1, "name": 1, "activity": 1, "marking": 1, "sac_scale_max": 1},
+                {"slug": 1, "name": 1, "activity": 1, "marking": 1, "sac_scale_max": 1, "tags.mtb_scale_max": 1},
             )
         }
         lines_by_way: dict[int, dict[str, TrailLine]] = defaultdict(dict)
@@ -139,6 +139,7 @@ class TrailTiles:
                         "marking_shape": marking.get("shape") or "unknown",
                         "marking_color": marking.get("color") or "unknown",
                         "sac_scale": trail.get("sac_scale_max"),
+                        "mtb_scale_max": (trail.get("tags") or {}).get("mtb_scale_max"),
                         "role": role,
                     }
                 ),

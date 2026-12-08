@@ -1,0 +1,6 @@
+{
+  "title": "MTB and cycling trails",
+  "route": "MTB or cycling trail (double dashed line, with a bicycle icon)",
+  "scale": "S0–S6: MTB difficulty from OpenStreetMap (mtb:scale), the highest on the trail",
+  "unknownScale": "No S label means the difficulty is unknown"
+}

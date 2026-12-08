@@ -38,4 +38,5 @@ export const SPRITE_NAMES: readonly string[] = [
   'marking-unknown',
   ...POI_NAMES,
   'cluster',
+  'mtb-bicycle',
 ];
