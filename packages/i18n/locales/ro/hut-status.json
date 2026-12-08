@@ -1,0 +1,36 @@
+{
+  "title": "Starea cabanei",
+  "notice": "Starea e declarată de cabană. Confirmă direct înainte de plecare.",
+  "loading": "Se încarcă starea cabanei…",
+  "retry": "Reîncearcă",
+  "statusLabel": "Starea",
+  "waterLabel": "Apa",
+  "noteLabel": "Notă",
+  "status": {
+    "open": "Deschisă",
+    "closed": "Închisă",
+    "unknown": "Necunoscut"
+  },
+  "water": {
+    "available": "Apă disponibilă",
+    "unavailable": "Fără apă",
+    "unknown": "Necunoscut"
+  },
+  "updatedAgo": "{days, plural, =0 {Actualizat de cabană azi} one {Actualizat de cabană acum # zi} few {Actualizat de cabană acum # zile} other {Actualizat de cabană acum # de zile}}",
+  "stale": "Declarația cabanei e mai veche de 14 zile, așa că starea e necunoscută.",
+  "noDeclaration": "Cabana nu a declarat încă starea.",
+  "form": {
+    "title": "Actualizează starea cabanei",
+    "noteRo": "Notă, în română",
+    "noteEn": "Notă, în engleză",
+    "save": "Salvează",
+    "saving": "Se salvează…",
+    "saved": "Starea a fost salvată."
+  },
+  "errors": {
+    "load": "Starea cabanei nu a putut fi încărcată.",
+    "notFound": "Locul nu a fost găsit.",
+    "save": "Starea nu a putut fi salvată. Încearcă din nou.",
+    "forbidden": "Nu ai dreptul să actualizezi starea acestei cabane."
+  }
+}
