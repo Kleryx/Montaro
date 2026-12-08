@@ -1,0 +1,19 @@
+{
+  "title": "Trail description, step by step",
+  "loading": "Loading the description…",
+  "unknown": "unknown",
+  "marking": "The trail is marked with a {marking}.",
+  "markingUnknown": "The marking is unknown.",
+  "startFallback": "the start of the trail",
+  "endFallback": "the end of the trail",
+  "altitude": "{value}",
+  "altitudeUnknown": "altitude unknown",
+  "distanceUnknown": "distance unknown",
+  "ascent": "ascent {value}",
+  "ascentUnknown": "ascent unknown",
+  "descent": "descent {value}",
+  "descentUnknown": "descent unknown",
+  "stage": "From {from} ({fromAltitude}) to {to} ({toAltitude}): {distance}, {ascent}, {descent}.",
+  "gap": "Between km {from} and km {to}, the OSM data is interrupted.",
+  "summary": "In total: length {length}, ascent {ascent}, descent {descent}, {hasDuration, select, yes {estimated duration {hours, plural, =0 {} other {# h }}{minutes} min} other {estimated duration unknown}}."
+}

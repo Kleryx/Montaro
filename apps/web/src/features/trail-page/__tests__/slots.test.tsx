@@ -11,7 +11,6 @@ import { FlagButton } from '@/features/flag-content/FlagButton';
 import { GearSection } from '@/features/trail-gear/GearSection';
 import { HazardsSection } from '@/features/trail-hazards/HazardsSection';
 import { MarkingReportButton } from '@/features/marking-reports/MarkingReportButton';
-import { NarrativeSection } from '@/features/trail-narrative/NarrativeSection';
 import { OsmNoteButton } from '@/features/osm-note/OsmNoteButton';
 import { PhotosSection } from '@/features/trail-photos/PhotosSection';
 import { PreDepartureCard } from '@/features/pre-departure/PreDepartureCard';
@@ -35,7 +34,6 @@ const TRAIL_SLOTS = {
   WarningsSection,
   AvalancheSection,
   DaylightSection,
-  NarrativeSection,
   AccessibilitySection,
   RunningSection,
   TransitSection,
@@ -56,8 +54,8 @@ const TRAIL_SLOTS = {
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 24 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(24);
+  it('toate cele 23 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(23);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
