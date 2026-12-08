@@ -1,0 +1,55 @@
+{
+  "open": "Straturi",
+  "title": "Straturi hărți",
+  "close": "Închide panoul de straturi",
+  "expand": "Mărește panoul",
+  "collapse": "Micșorează panoul",
+  "tabs": {
+    "label": "Straturi și legendă",
+    "layers": "Straturi",
+    "legend": "Legendă"
+  },
+  "groups": {
+    "label": "Straturi afișate pe hartă",
+    "trails": "Trasee",
+    "pois": "Puncte de interes",
+    "relief": "Relief",
+    "contours": "Curbe de nivel",
+    "protected_areas": "Arii protejate",
+    "alerts": "Alerte",
+    "hazards": "Pericole raportate",
+    "slope": "Unghiul pantei",
+    "signal": "Semnal mobil",
+    "transport": "Transport"
+  },
+  "legend": {
+    "markings": "Marcaje",
+    "poi": "Puncte de interes",
+    "parallel": "Linii paralele",
+    "parallelText": "Liniile paralele arată trasee care împart aceeași potecă",
+    "layers": "Straturi active"
+  },
+  "poi": {
+    "peak": "Vârf",
+    "saddle": "Șa",
+    "alpine_hut": "Cabană",
+    "wilderness_hut": "Refugiu",
+    "shelter": "Adăpost",
+    "camp_site": "Loc de campare",
+    "spring": "Izvor",
+    "drinking_water": "Apă potabilă",
+    "viewpoint": "Punct de belvedere",
+    "waterfall": "Cascadă",
+    "cave_entrance": "Intrare în peșteră",
+    "lake": "Lac",
+    "parking": "Parcare",
+    "train_station": "Gară",
+    "bus_stop": "Stație de autobuz",
+    "mountain_rescue": "Salvamont",
+    "picnic_site": "Loc de picnic",
+    "information": "Informații turistice",
+    "guidepost": "Indicator de marcaj",
+    "place": "Localitate",
+    "climbing_crag": "Zonă de escaladă"
+  }
+}

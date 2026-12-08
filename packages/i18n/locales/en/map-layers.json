@@ -1,0 +1,55 @@
+{
+  "open": "Layers",
+  "title": "Map layers",
+  "close": "Close the layers panel",
+  "expand": "Expand panel",
+  "collapse": "Collapse panel",
+  "tabs": {
+    "label": "Layers and legend",
+    "layers": "Layers",
+    "legend": "Legend"
+  },
+  "groups": {
+    "label": "Layers shown on the map",
+    "trails": "Trails",
+    "pois": "Points of interest",
+    "relief": "Relief",
+    "contours": "Contour lines",
+    "protected_areas": "Protected areas",
+    "alerts": "Alerts",
+    "hazards": "Reported hazards",
+    "slope": "Slope angle",
+    "signal": "Mobile signal",
+    "transport": "Transport"
+  },
+  "legend": {
+    "markings": "Markings",
+    "poi": "Points of interest",
+    "parallel": "Parallel lines",
+    "parallelText": "Parallel lines show trails that share the same path",
+    "layers": "Active layers"
+  },
+  "poi": {
+    "peak": "Peak",
+    "saddle": "Saddle",
+    "alpine_hut": "Alpine hut",
+    "wilderness_hut": "Wilderness hut",
+    "shelter": "Shelter",
+    "camp_site": "Campsite",
+    "spring": "Spring",
+    "drinking_water": "Drinking water",
+    "viewpoint": "Viewpoint",
+    "waterfall": "Waterfall",
+    "cave_entrance": "Cave entrance",
+    "lake": "Lake",
+    "parking": "Parking",
+    "train_station": "Train station",
+    "bus_stop": "Bus stop",
+    "mountain_rescue": "Mountain rescue",
+    "picnic_site": "Picnic site",
+    "information": "Tourist information",
+    "guidepost": "Guidepost",
+    "place": "Settlement",
+    "climbing_crag": "Climbing area"
+  }
+}
