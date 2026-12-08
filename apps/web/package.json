@@ -22,6 +22,7 @@
     "@montaro/ui": "workspace:*",
     "@sentry/nextjs": "^11.24.0",
     "@tanstack/react-query": "^5.108.6",
+    "jspdf": "^4.2.1",
     "maplibre-gl": "^5.24.0",
     "next": "^16.5.0",
     "next-intl": "^4.16.3",
