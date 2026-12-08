@@ -202,8 +202,8 @@ async def test_nearby_directia_in_grade_fata_de_nord(client: AsyncClient, db: Da
 
 
 def test_bearing_diagonala() -> None:
-    assert bearing_deg(25.0, 45.0, 25.01, 45.01) in range(38, 42)
-    assert bearing_deg(25.0, 45.0, 24.99, 45.01) in range(318, 322)
+    assert bearing_deg(25.0, 45.0, 25.01, 45.01) in range(34, 37)
+    assert bearing_deg(25.0, 45.0, 24.99, 45.01) in range(323, 326)
 
 
 async def test_nearby_filtreaza_categorii_si_ignora_retrase(
