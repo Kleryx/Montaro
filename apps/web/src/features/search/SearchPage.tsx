@@ -1,6 +1,7 @@
 'use client';
 
-import { Tabs } from '@montaro/ui';
+import { Callout, Tabs } from '@montaro/ui';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
@@ -28,6 +29,8 @@ function ResultList({ items }: { items: SearchItem[] }) {
 /** `/search?q=`: every result (up to 25), with a tab per type. */
 export function SearchPage({ q }: { q: string }) {
   const t = useTranslations('search');
+  const ta = useTranslations('ai-search');
+  const notice = useSearchParams().get('notice');
   const search = useSearch(q, SEARCH_TYPES, PAGE_LIMIT);
   const query = q.trim();
 
@@ -66,7 +69,17 @@ export function SearchPage({ q }: { q: string }) {
   return (
     <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      {notice === 'ai-unavailable' ? (
+        <div role="status">
+          <Callout variant="info" title={ta('fallbackNotice')} />
+        </div>
+      ) : null}
       <SearchBox />
+      <p>
+        <Link href="/search/ai" className="inline-flex min-h-11 items-center underline">
+          {ta('describeLink')}
+        </Link>
+      </p>
       {query.length < 2 ? <p className="text-text-muted">{t('hint', { min: 2 })}</p> : null}
       {body}
     </main>
