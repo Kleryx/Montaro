@@ -1,0 +1,36 @@
+{
+  "title": "Hut status",
+  "notice": "The status is declared by the hut. Confirm directly before you set out.",
+  "loading": "Loading the hut status…",
+  "retry": "Try again",
+  "statusLabel": "Status",
+  "waterLabel": "Water",
+  "noteLabel": "Note",
+  "status": {
+    "open": "Open",
+    "closed": "Closed",
+    "unknown": "Unknown"
+  },
+  "water": {
+    "available": "Water available",
+    "unavailable": "No water",
+    "unknown": "Unknown"
+  },
+  "updatedAgo": "{days, plural, =0 {Updated by the hut today} one {Updated by the hut # day ago} other {Updated by the hut # days ago}}",
+  "stale": "The hut's declaration is older than 14 days, so the status is unknown.",
+  "noDeclaration": "The hut has not declared its status yet.",
+  "form": {
+    "title": "Update the hut status",
+    "noteRo": "Note, in Romanian",
+    "noteEn": "Note, in English",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "The status was saved."
+  },
+  "errors": {
+    "load": "The hut status could not be loaded.",
+    "notFound": "Place not found.",
+    "save": "The status could not be saved. Try again.",
+    "forbidden": "You are not allowed to update this hut's status."
+  }
+}
