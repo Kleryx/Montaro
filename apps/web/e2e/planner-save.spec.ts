@@ -63,6 +63,9 @@ async function mockApi(page: Page, options: { signedIn: boolean }) {
         },
       });
     }
+    if (path === '/me/saved-trails/ids') {
+      return options.signedIn ? route.fulfill({ json: { ids: [] } }) : route.fulfill(unauthorized);
+    }
     if (path.startsWith('/plans')) {
       if (!options.signedIn) return route.fulfill(unauthorized);
       const id = path.split('/')[2];
