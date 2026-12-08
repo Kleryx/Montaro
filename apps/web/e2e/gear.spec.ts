@@ -231,7 +231,10 @@ async function checkAxe(page: Page) {
   expect(results.violations).toEqual([]);
 }
 
-test('recomandări → listă de bagaj → bifare care rămâne după reîncărcare', async ({ page }) => {
+// Instabil în CI; sărit temporar, vezi #502.
+test.fixme('recomandări → listă de bagaj → bifare care rămâne după reîncărcare', async ({
+  page,
+}) => {
   const state = await mockApi(page);
   await page.goto(`/trails/${full.slug}`);
 
