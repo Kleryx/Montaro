@@ -1,0 +1,66 @@
+{
+  "title": "Save the plan",
+  "save": "Save",
+  "saveChanges": "Save changes",
+  "saveAsNew": "Save as new plan",
+  "copyLink": "Copy link",
+  "copied": "Link copied",
+  "login": "Sign in",
+  "loading": "Loading the plan…",
+  "unsaved": "You have unsaved changes.",
+  "status": {
+    "saved": "The plan was saved.",
+    "updated": "The changes were saved."
+  },
+  "dialog": {
+    "title": "Save the plan",
+    "close": "Close",
+    "name": "Name",
+    "nameError": "The name must be 1 to {max} characters long.",
+    "description": "Description (optional)",
+    "visibility": "Visibility",
+    "private": "Only me",
+    "link": "Anyone with the link",
+    "privateExplanation": "Only you can see the plan.",
+    "linkExplanation": "Anyone who gets the link can see the plan.",
+    "cancel": "Cancel",
+    "submit": "Save"
+  },
+  "errors": {
+    "notFound": "The plan does not exist or you do not have access to it",
+    "limit": "You have reached the limit of 500 plans. Delete some to save others.",
+    "invalid": "The plan is not valid. Check the name and the points.",
+    "offline": "We could not reach the server. Check your connection and try again.",
+    "unauthorized": "Sign in to see this plan.",
+    "failed": "We could not save or load the plan. Try again.",
+    "copyFailed": "We could not copy the link."
+  },
+  "list": {
+    "loading": "Loading…",
+    "loadFailed": "We could not load the plans.",
+    "retry": "Try again",
+    "empty": "You have not saved any plan yet.",
+    "create": "Plan a hike",
+    "label": "Saved plans",
+    "length": "Length",
+    "ascent": "Ascent",
+    "lengthKm": "{value} km",
+    "ascentM": "{value} m",
+    "unknown": "unknown",
+    "modifiedOn": "Modified on {date}",
+    "open": "Open",
+    "openLabel": "Open plan: {name}",
+    "copyLinkLabel": "Copy plan link: {name}",
+    "remove": "Delete",
+    "removeLabel": "Delete plan: {name}",
+    "removeFailed": "We could not delete the plan. Try again.",
+    "loadMore": "Show more"
+  },
+  "remove": {
+    "title": "Delete the plan?",
+    "body": "“{name}” will be deleted permanently.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "close": "Close"
+  }
+}
