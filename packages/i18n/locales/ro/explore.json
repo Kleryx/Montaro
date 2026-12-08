@@ -1,0 +1,61 @@
+{
+  "title": "Explorează traseele",
+  "toolbar": "Căutare și filtre",
+  "filters": "Filtre",
+  "list": {
+    "title": "Trasee",
+    "label": "Lista de trasee",
+    "count": "{count, plural, =0 {Niciun traseu} one {# traseu} few {# trasee} other {# de trasee}}",
+    "countAtLeast": "Peste {count} de trasee",
+    "loading": "Se încarcă traseele…",
+    "loadingMore": "Se încarcă mai multe trasee…",
+    "more": "Arată mai multe trasee",
+    "attribution": "Date de traseu: © OpenStreetMap contributors"
+  },
+  "card": {
+    "unknown": "necunoscut",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "duration": "Durată estimată",
+    "effort": "Efort",
+    "area": "Zonă",
+    "marking": "Marcaj",
+    "durationValue": "{hours, plural, =0 {} other {# h }}{minutes} min",
+    "durationHours": "{hours} h",
+    "effortValue": {
+      "1": "ușor",
+      "2": "mediu",
+      "3": "solicitant",
+      "4": "foarte solicitant"
+    },
+    "ascentValue": "{value} m",
+    "lengthKm": "{value} km",
+    "lengthM": "{value} m"
+  },
+  "searchArea": "Caută în această zonă",
+  "searchAreaClamped": "Zona e prea mare: am căutat în partea ei centrală.",
+  "empty": {
+    "title": "Niciun traseu nu corespunde filtrelor",
+    "description": "Schimbă sau resetează filtrele ori mută harta.",
+    "reset": "Resetează filtrele"
+  },
+  "errors": {
+    "load": "Traseele nu s-au putut încărca",
+    "bboxTooLarge": "Zona de pe hartă e prea mare. Mărește harta și caută din nou.",
+    "more": "Nu s-au putut încărca mai multe trasee",
+    "offline": "Lista are nevoie de conexiune la internet"
+  },
+  "sheet": {
+    "title": "Trasee din această zonă",
+    "expand": "Mărește lista",
+    "collapse": "Micșorează lista",
+    "close": "Închide lista",
+    "show": "Arată lista de trasee"
+  },
+  "preview": {
+    "label": "Fișa traseului",
+    "unnamed": "Traseu fără nume",
+    "open": "Deschide traseul",
+    "close": "Închide fișa"
+  }
+}
