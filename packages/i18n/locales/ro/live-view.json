@@ -1,0 +1,45 @@
+{
+  "title": "Locație partajată",
+  "loading": "Se încarcă poziția…",
+  "loadFailed": "Nu am putut încărca poziția. Verifică conexiunea la internet.",
+  "retry": "Reîncearcă",
+  "refreshFailed": "Nu am putut reîmprospăta poziția. Încerc din nou în curând; datele de mai jos pot fi vechi.",
+  "invalid": "Linkul nu e valid.",
+  "ended": "Partajarea s-a încheiat.",
+  "stale": "Nu am primit poziții de {n, plural, one {# minut} few {# minute} other {# de minute}}. Telefonul poate fi fără semnal sau descărcat.",
+  "status": {
+    "label": "Stare",
+    "active": "Partajare activă"
+  },
+  "position": {
+    "label": "Ultima poziție",
+    "ago": "acum {n} min (ora {time})",
+    "now": "chiar acum (ora {time})",
+    "none": "Încă nu am primit nicio poziție."
+  },
+  "coordinates": {
+    "label": "Coordonate",
+    "accuracy": "precizie ±{value} m"
+  },
+  "battery": {
+    "label": "Baterie",
+    "unknown": "necunoscută",
+    "low": "scăzută"
+  },
+  "map": {
+    "label": "Harta ultimei poziții",
+    "center": "Centrează pe ultima poziție"
+  },
+  "legend": {
+    "label": "Legenda hărții",
+    "position": "Ultima poziție și cercul de precizie",
+    "track": "Traseul parcurs (linie continuă)",
+    "plan": "Planul (linie întreruptă)",
+    "planNamed": "Planul „{name}” (linie întreruptă)"
+  },
+  "emergency": {
+    "label": "Urgență",
+    "text": "Montaro nu anunță automat serviciile de urgență. Dacă ești îngrijorat, sună la 112.",
+    "call": "Sună la 112"
+  }
+}

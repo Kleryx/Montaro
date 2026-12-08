@@ -1,0 +1,45 @@
+{
+  "title": "Shared location",
+  "loading": "Loading the position…",
+  "loadFailed": "We could not load the position. Check your internet connection.",
+  "retry": "Try again",
+  "refreshFailed": "We could not refresh the position. Trying again soon; the data below may be out of date.",
+  "invalid": "This link is not valid.",
+  "ended": "Sharing has ended.",
+  "stale": "No positions received for {n, plural, one {# minute} other {# minutes}}. The phone may have no signal or a flat battery.",
+  "status": {
+    "label": "Status",
+    "active": "Sharing is active"
+  },
+  "position": {
+    "label": "Last position",
+    "ago": "{n} min ago (at {time})",
+    "now": "just now (at {time})",
+    "none": "No position received yet."
+  },
+  "coordinates": {
+    "label": "Coordinates",
+    "accuracy": "accuracy ±{value} m"
+  },
+  "battery": {
+    "label": "Battery",
+    "unknown": "unknown",
+    "low": "low"
+  },
+  "map": {
+    "label": "Map of the last position",
+    "center": "Center on the last position"
+  },
+  "legend": {
+    "label": "Map legend",
+    "position": "Last position and accuracy circle",
+    "track": "Track so far (solid line)",
+    "plan": "Plan (dashed line)",
+    "planNamed": "Plan “{name}” (dashed line)"
+  },
+  "emergency": {
+    "label": "Emergency",
+    "text": "Montaro does not automatically alert the emergency services. If you are worried, call 112.",
+    "call": "Call 112"
+  }
+}
