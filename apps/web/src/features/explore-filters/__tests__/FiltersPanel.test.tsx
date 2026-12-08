@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import activityTypes from '../../../../../../packages/i18n/locales/ro/activity-types.json';
 import filters from '../../../../../../packages/i18n/locales/ro/explore-filters.json';
 import search from '../../../../../../packages/i18n/locales/ro/search.json';
 import { API_URL } from '@/lib/api';
@@ -48,7 +49,10 @@ const AREA = {
 
 function mount(onOpenChange = vi.fn()) {
   const view = render(
-    <NextIntlClientProvider locale="ro" messages={{ 'explore-filters': filters, search }}>
+    <NextIntlClientProvider
+      locale="ro"
+      messages={{ 'explore-filters': filters, 'activity-types': activityTypes, search }}
+    >
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >

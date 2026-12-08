@@ -1,0 +1,11 @@
+{
+  "hiking": "Drumeție",
+  "mtb": "Mountain bike",
+  "bicycle": "Bicicletă",
+  "running": "Alergare",
+  "ski_touring": "Schi de tură",
+  "snowshoe": "Rachete de zăpadă",
+  "via_ferrata": "Via ferrata",
+  "selectorLabel": "Activitate",
+  "incompleteNote": "Pentru aceste activități, informațiile din OSM pot fi incomplete. Montaro nu oferă instrucțiuni tehnice."
+}

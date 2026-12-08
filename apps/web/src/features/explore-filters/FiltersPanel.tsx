@@ -5,10 +5,10 @@ import { Button, FilterChip } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { ActivitySelector } from './ActivitySelector';
 import { AreaPicker } from './AreaPicker';
 import { FamilyDogFilters } from './FamilyDogFilters';
 import {
-  ACTIVITIES,
   ASCENT_MAX_M,
   ASCENT_STEP_M,
   DURATION_MAX_S,
@@ -103,11 +103,9 @@ export function FiltersPanel({
       modal
     >
       <div className="flex flex-col gap-6 pt-2">
-        <Select
-          label={t('activity.label')}
+        <ActivitySelector
           value={filters.activity}
-          onValueChange={(value) => setFilters({ activity: value as (typeof ACTIVITIES)[number] })}
-          options={ACTIVITIES.map((value) => ({ value, label: t(`activity.${value}`) }))}
+          onChange={(activity) => setFilters({ activity })}
         />
 
         <RangeField
