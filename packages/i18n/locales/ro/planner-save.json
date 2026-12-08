@@ -1,0 +1,66 @@
+{
+  "title": "Salvează planul",
+  "save": "Salvează",
+  "saveChanges": "Salvează modificările",
+  "saveAsNew": "Salvează ca plan nou",
+  "copyLink": "Copiază linkul",
+  "copied": "Link copiat",
+  "login": "Intră în cont",
+  "loading": "Se încarcă planul…",
+  "unsaved": "Ai modificări nesalvate.",
+  "status": {
+    "saved": "Planul a fost salvat.",
+    "updated": "Modificările au fost salvate."
+  },
+  "dialog": {
+    "title": "Salvează planul",
+    "close": "Închide",
+    "name": "Nume",
+    "nameError": "Numele trebuie să aibă între 1 și {max} de caractere.",
+    "description": "Descriere (opțional)",
+    "visibility": "Vizibilitate",
+    "private": "Doar eu",
+    "link": "Oricine are linkul",
+    "privateExplanation": "Doar tu poți vedea planul.",
+    "linkExplanation": "Oricine primește linkul poate vedea planul.",
+    "cancel": "Anulează",
+    "submit": "Salvează"
+  },
+  "errors": {
+    "notFound": "Planul nu există sau nu ai acces la el",
+    "limit": "Ai atins limita de 500 de planuri. Șterge unele ca să salvezi altele.",
+    "invalid": "Planul nu este valid. Verifică numele și punctele.",
+    "offline": "Nu am putut contacta serverul. Verifică conexiunea și încearcă din nou.",
+    "unauthorized": "Intră în cont ca să vezi acest plan.",
+    "failed": "Nu am putut salva sau încărca planul. Încearcă din nou.",
+    "copyFailed": "Nu am putut copia linkul."
+  },
+  "list": {
+    "loading": "Se încarcă…",
+    "loadFailed": "Nu am putut încărca planurile.",
+    "retry": "Reîncearcă",
+    "empty": "Nu ai salvat încă niciun plan.",
+    "create": "Planifică o tură",
+    "label": "Planuri salvate",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "lengthKm": "{value} km",
+    "ascentM": "{value} m",
+    "unknown": "necunoscut",
+    "modifiedOn": "Modificat la {date}",
+    "open": "Deschide",
+    "openLabel": "Deschide planul: {name}",
+    "copyLinkLabel": "Copiază linkul planului: {name}",
+    "remove": "Șterge",
+    "removeLabel": "Șterge planul: {name}",
+    "removeFailed": "Nu am putut șterge planul. Încearcă din nou.",
+    "loadMore": "Arată mai multe"
+  },
+  "remove": {
+    "title": "Ștergi planul?",
+    "body": "„{name}” va fi șters definitiv.",
+    "cancel": "Anulează",
+    "confirm": "Șterge",
+    "close": "Închide"
+  }
+}
