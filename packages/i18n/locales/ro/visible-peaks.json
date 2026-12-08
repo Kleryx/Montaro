@@ -1,0 +1,30 @@
+{
+  "title": "Vârfuri care se văd de aici",
+  "notice": "Calculat din modelul de teren. Vizibilitatea reală depinde de vreme, vegetație și clădiri.",
+  "loading": "Se calculează vârfurile vizibile…",
+  "empty": "Modelul de teren nu arată niciun vârf cu nume vizibil de aici.",
+  "listLabel": "Vârfuri vizibile, în ordinea direcției",
+  "elevation": "{value} m",
+  "distance": "{value} km",
+  "direction": "{cardinal} ({degrees}°)",
+  "band": {
+    "label": "{count, plural, one {Bandă panoramică 0–360°, cu # vârf marcat pe direcția lui} few {Bandă panoramică 0–360°, cu # vârfuri marcate pe direcția lor} other {Bandă panoramică 0–360°, cu # de vârfuri marcate pe direcția lor}}",
+    "caption": "Panorama 0–360°: numerele corespund listei de mai jos."
+  },
+  "cardinal": {
+    "n": "N",
+    "ne": "NE",
+    "e": "E",
+    "se": "SE",
+    "s": "S",
+    "sw": "SV",
+    "w": "V",
+    "nw": "NV"
+  },
+  "errors": {
+    "unavailable": "Calculul nu e disponibil acum.",
+    "load": "Vârfurile vizibile nu au putut fi încărcate."
+  },
+  "retry": "Reîncearcă",
+  "attribution": "Date: © OpenStreetMap contributors (ODbL), Copernicus DEM GLO-30."
+}

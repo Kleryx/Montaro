@@ -21,6 +21,8 @@ vi.mock('@/i18n/navigation', () => ({
     </a>
   ),
 }));
+// The visible peaks section has its own tests (features/visible-peaks); here it stays out of the way.
+vi.mock('../../visible-peaks/VisiblePeaksSection', () => ({ VisiblePeaksSection: () => null }));
 vi.mock('../PlaceMap', () => ({
   PlaceMap: ({ lon, lat }: { lon: number; lat: number }) => (
     <div data-testid="map">{`${lon},${lat}`}</div>
@@ -171,11 +173,9 @@ describe('PlacePage', () => {
     expect(screen.getByText('necunoscută')).toBeVisible();
   });
 
-  it('sloturile HutStatusSection și VisiblePeaksSection nu afișează nimic', async () => {
+  it('slotul HutStatusSection nu afișează nimic', async () => {
     const { HutStatusSection } = await import('../../hut-status/HutStatusSection');
-    const { VisiblePeaksSection } = await import('../../visible-peaks/VisiblePeaksSection');
     expect(HutStatusSection({ placeId: 'p1' })).toBeNull();
-    expect(VisiblePeaksSection({ placeId: 'p1' })).toBeNull();
   });
 
   it('404 arată un mesaj, nu o pagină goală', async () => {
