@@ -10,6 +10,7 @@ import { PlannerGpx } from '@/features/planner-gpx/PlannerGpx';
 import { PlannerLoop } from '@/features/planner-loop/PlannerLoop';
 import { PlannerSave } from '@/features/planner-save/PlannerSave';
 import { PlannerStats } from '@/features/planner-stats/PlannerStats';
+import { PlannerStatsMarker } from '@/features/planner-stats/PlannerStatsMarker';
 
 import { ActionBar } from './ActionBar';
 import { CoordinateForm } from './CoordinateForm';
@@ -66,6 +67,7 @@ export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null })
           <div className="h-[60vh] min-h-96">
             <MapView>
               <PlannerMap />
+              <PlannerStatsMarker />
             </MapView>
           </div>
           <ActionBar />

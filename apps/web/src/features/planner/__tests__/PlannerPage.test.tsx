@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { NextIntlClientProvider } from 'next-intl';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ro from '../../../../../../packages/i18n/locales/ro/planner.json';
@@ -17,6 +18,12 @@ import { routeFor } from './fixtures';
 
 vi.mock('@/features/map', () => ({
   MapView: () => <div data-testid="map" />,
+}));
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children }: { href: string; children: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 const ROUTE_URL = `${API_URL}/api/v1/routing/route`;
