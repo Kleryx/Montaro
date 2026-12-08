@@ -9,6 +9,7 @@ from typing import Any, cast
 
 from montaro_geo.elevation import ascent_descent, min_max  # type: ignore[import-untyped,unused-ignore]
 from montaro_geo.hiking import din33466_duration_s  # type: ignore[import-untyped,unused-ignore]
+from montaro_geo.running import running_duration_s  # type: ignore[import-untyped,unused-ignore]
 from pyproj import Geod, Transformer
 from shapely.geometry import LineString, box, shape
 from shapely.ops import transform
@@ -32,11 +33,6 @@ from montaro_api.modules.routing.schemas import (
     Waypoint,
 )
 from montaro_api.modules.routing.settings import RoutingSettings, get_routing_settings
-
-try:  # the running estimate is optional: it does not exist in `montaro_geo` yet
-    from montaro_geo.running import running_duration_s  # type: ignore[import-not-found,import-untyped,unused-ignore]
-except ImportError:  # pragma: no cover - depends on the installed montaro_geo
-    running_duration_s = None
 
 MIN_WAYPOINTS = 2
 MAX_WAYPOINTS = 50
@@ -122,8 +118,8 @@ def duration_s(
 ) -> int | None:
     if profile == "hiking":
         return din33466_duration_s(length_m, ascent, descent)
-    if profile == "running" and running_duration_s is not None:
-        return running_duration_s(length_m, ascent, descent)  # type: ignore[no-any-return]
+    if profile == "running":
+        return running_duration_s(length_m, ascent, descent)
     return None
 
 

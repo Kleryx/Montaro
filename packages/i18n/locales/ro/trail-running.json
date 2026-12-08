@@ -1,0 +1,9 @@
+{
+  "title": "Alergare",
+  "duration": {
+    "hoursMinutes": "{hours} h {minutes} min",
+    "minutes": "{minutes} min"
+  },
+  "summary": "Alergare: ~{duration} (estimare orientativă), ritm mediu {pace} min/km",
+  "summaryNoPace": "Alergare: ~{duration} (estimare orientativă)"
+}

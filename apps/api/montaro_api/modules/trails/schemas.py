@@ -116,6 +116,7 @@ class TrailDetail(TrailSummary):
     min_ele_m: int | None
     max_ele_m: int | None
     duration_reverse_s: int | None
+    duration_running_s: int | None
     direction_confidence: Literal["high", "low", "unknown"]
     osm_direction_reversed: bool
     gaps: Gaps

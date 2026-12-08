@@ -6,7 +6,6 @@ import { MarkingReportButton } from '@/features/marking-reports/MarkingReportBut
 import { PreDepartureCard } from '@/features/pre-departure/PreDepartureCard';
 import { ReportButton } from '@/features/trail-reports/ReportButton';
 import { ReportsSection } from '@/features/trail-reports/ReportsSection';
-import { RunningSection } from '@/features/trail-running/RunningSection';
 import { SendToDeviceButton } from '@/features/device-send/SendToDeviceButton';
 import { TransitSection } from '@/features/trail-transit/TransitSection';
 import { WarningsSection } from '@/features/trail-warnings/WarningsSection';
@@ -17,7 +16,6 @@ const TRAIL_SLOTS = {
   PreDepartureCard,
   WarningsSection,
   DaylightSection,
-  RunningSection,
   TransitSection,
   AreaRulesSection,
   ReportsSection,
