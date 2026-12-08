@@ -227,7 +227,7 @@ async def test_public_list_is_newest_first_and_counts_visible_photos(
     now = datetime.now(UTC)
     older = await insert_report(db, created_at=now - timedelta(hours=2))
     newer = await insert_report(db, created_at=now - timedelta(hours=1))
-    for status in ("visible", "visible", "hidden", "rejected"):
+    for status in ("visible", "visible", "pending_review", "rejected"):
         await insert_photo(db, older["_id"], status)
     items = (await client.get(URL)).json()["items"]
     assert [i["id"] for i in items] == [str(newer["_id"]), str(older["_id"])]
@@ -510,15 +510,15 @@ async def test_moderation_hide_unhide_delete(client: AsyncClient, db: Database) 
     assert await db[MARKING_REPORTS].count_documents({}) == 0
 
 
-async def test_delete_removes_the_photos_too(db: Database) -> None:
+async def test_delete_removes_the_photos_too(db: Database, s3: Any) -> None:
     target = await insert_report(db)
-    await insert_photo(db, target["_id"], "hidden")
+    await insert_photo(db, target["_id"], "pending_review")
     await HANDLERS["marking_report"].delete(db, target["_id"])
     assert await db[MARKING_REPORTS].count_documents({}) == 0
     assert await db[PHOTOS].count_documents({"target_id": target["_id"]}) == 0
 
 
-async def test_user_data_export_and_delete(db: Database) -> None:
+async def test_user_data_export_and_delete(db: Database, s3: Any) -> None:
     user = await user_factory(db)
     other = await user_factory(db)
     mine = await insert_report(db, user_id=user["_id"], text="Ștearsă", note="intern")
