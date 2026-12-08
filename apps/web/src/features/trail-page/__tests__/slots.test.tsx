@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { AddToCollectionButton } from '@/features/collections/AddToCollectionButton';
 import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
 import { GearSection } from '@/features/trail-gear/GearSection';
@@ -26,7 +25,6 @@ const TRAIL_SLOTS = {
   ReportsSection,
   PhotosSection,
   GearSection,
-  AddToCollectionButton,
   SendToDeviceButton,
   ReportButton,
   MarkingReportButton,
