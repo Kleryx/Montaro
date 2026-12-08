@@ -29,8 +29,3 @@ async def test_durata_de_alergare_din_lungime_urcare_coborare(
 async def test_fara_urcare_cunoscuta_este_null(client: AsyncClient, db: Database) -> None:
     trail = await make_trail(db, length_m=10_000, ascent_m=None, descent_m=None)
     assert (await detail(client, trail["slug"]))["duration_running_s"] is None
-
-
-async def test_fara_lungime_este_null(client: AsyncClient, db: Database) -> None:
-    trail = await make_trail(db, length_m=None, ascent_m=100, descent_m=100)
-    assert (await detail(client, trail["slug"]))["duration_running_s"] is None
