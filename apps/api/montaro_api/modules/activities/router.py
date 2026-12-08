@@ -3,12 +3,12 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
 
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.pagination import Page, PageParams, page_params
 from montaro_api.core.security import CurrentUser, get_current_user
-from montaro_api.modules.activities import service
+from montaro_api.modules.activities import importers, service
 from montaro_api.modules.activities.schemas import (
     Activity,
     ActivityCreate,
@@ -43,6 +43,24 @@ async def create(
     activity, created = await service.create(db, user.id, body, locale)
     response.status_code = 201 if created else 200
     return activity
+
+
+@router.post(
+    "/import",
+    response_model=Activity,
+    status_code=201,
+    responses={
+        409: {"description": "duplicate_activity (`details.activity_id`)"},
+        413: {"description": "payload_too_large (more than 25 MB)"},
+        422: {"description": "invalid_file, missing_timestamps or too_few_points"},
+    },
+)
+async def import_file(
+    file: Annotated[UploadFile, File()], db: Db, user: User, locale: Locale
+) -> Activity:
+    """Imports a GPX, FIT or TCX file (max 25 MB) as a private activity."""
+    data = await file.read(importers.MAX_IMPORT_BYTES + 1)
+    return await service.import_file(db, user.id, file.filename, data, locale)
 
 
 @router.get("", response_model=Page[ActivitySummary])
