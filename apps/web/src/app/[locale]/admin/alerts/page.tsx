@@ -1,5 +1,5 @@
-import { ComingSoonSection } from '@/features/admin-shell/AdminSection';
+import { AlertsPage } from '@/features/admin-alerts/AlertsPage';
 
 export default function Page() {
-  return <ComingSoonSection path="alerts" />;
+  return <AlertsPage />;
 }
