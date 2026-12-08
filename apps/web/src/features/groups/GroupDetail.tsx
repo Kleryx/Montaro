@@ -122,11 +122,7 @@ function Body({ group, me }: { group: Group; me: string }) {
       {isOrganizer ? (
         <>
           <InviteButton groupId={group.id} />
-          <CheckpointEditor
-            key={group.checkpoints.map((point) => point.id).join(',')}
-            groupId={group.id}
-            checkpoints={group.checkpoints}
-          />
+          <CheckpointEditor groupId={group.id} checkpoints={group.checkpoints} />
         </>
       ) : null}
 

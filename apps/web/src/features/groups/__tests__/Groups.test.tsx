@@ -386,6 +386,15 @@ describe('GroupDetail as organizer', () => {
     server.use(
       http.put(api('/groups/g1/checkpoints'), async ({ request }) => {
         bodies.push(await request.json());
+        // The refetched group has new checkpoint ids: the confirmation must survive it.
+        server.use(
+          http.get(api('/groups/g1'), () =>
+            HttpResponse.json({
+              ...GROUP,
+              checkpoints: [{ id: 'n1', name: 'Cabana', lon: 25.46, lat: 45.42, order: 0 }],
+            }),
+          ),
+        );
         return HttpResponse.json({});
       }),
     );
@@ -405,6 +414,11 @@ describe('GroupDetail as organizer', () => {
         { name: 'Vârf', lon: 25.5, lat: 45.5 },
       ],
     });
+    expect(await screen.findByText('Punctele de control au fost salvate.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByText('Cabana (45.42000, 25.46000)')).toBeInTheDocument(),
+    );
+    expect(screen.getByText('Punctele de control au fost salvate.')).toBeInTheDocument();
   });
 
   it('does not send invalid checkpoints and stops at 20', async () => {
