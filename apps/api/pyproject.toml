@@ -12,6 +12,7 @@ dependencies = [
     "email-validator>=2.4.0",
     "fastapi>=0.115",
     "gpxpy>=1.6.2",
+    "h3>=4.1",
     "httpx>=0.28",
     "jinja2>=3.1",
     "montaro-geo",
