@@ -1,0 +1,27 @@
+{
+  "title": "Ask about this trail",
+  "description": "The answer comes only from the data on this page. It does not say whether a trail is safe.",
+  "label": "Your question",
+  "hint": "Between {min} and {max} characters. Up to 10 questions per hour.",
+  "submit": "Ask",
+  "asking": "Looking for the answer…",
+  "signIn": "Sign in to ask a question",
+  "generated": "Automatically generated answer from the data on this page",
+  "usedFields": "Fields used:",
+  "fields": {
+    "trail": "trail details",
+    "elevation": "elevation and height differences",
+    "steepest": "steepest sections",
+    "pois": "points of interest"
+  },
+  "errors": {
+    "notConfigured": "The assistant is not configured. Use the data on the page.",
+    "rateLimited": "You have asked too many questions. Try again in a little while.",
+    "unavailable": "The assistant is not available right now. Try again later.",
+    "signIn": "Sign in to ask a question.",
+    "tooShort": "The question is too short (at least {min} characters).",
+    "tooLong": "The question is too long (at most {max} characters).",
+    "network": "We could not connect. Check your connection and try again.",
+    "generic": "The question could not be sent. Try again."
+  }
+}

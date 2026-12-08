@@ -4,7 +4,6 @@ import { AccessibilitySection } from '@/features/trail-accessibility/Accessibili
 import { AddToCollectionButton } from '@/features/collections/AddToCollectionButton';
 import { AlertsBanner } from '@/features/trail-alerts/AlertsBanner';
 import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
-import { AssistantSection } from '@/features/trail-assistant/AssistantSection';
 import { AvalancheSection } from '@/features/trail-avalanche/AvalancheSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
 import { ExitsSection } from '@/features/trail-exits/ExitsSection';
@@ -47,7 +46,6 @@ const TRAIL_SLOTS = {
   PhotosSection,
   ReviewsSection,
   QaSection,
-  AssistantSection,
   GearSection,
   AddToCollectionButton,
   SendToDeviceButton,
@@ -58,8 +56,8 @@ const TRAIL_SLOTS = {
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 25 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(25);
+  it('toate cele 24 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(24);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }
