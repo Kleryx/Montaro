@@ -1,0 +1,21 @@
+{
+  "title": "Before you go",
+  "progress": "{done} of {total}",
+  "disclaimer": "The list helps you not to forget. It does not guarantee safety.",
+  "items": {
+    "forecast": "I checked the forecast",
+    "alerts": "I checked the alerts",
+    "daylight": "I know when the sun sets and when I must turn back",
+    "tripPlan": "I told someone where I am going",
+    "offline": "I have the offline map or the printed card",
+    "battery": "Phone charged and a power bank",
+    "gear": "Gear ready"
+  },
+  "links": {
+    "forecast": "See the forecast",
+    "daylight": "See the daylight",
+    "tripPlan": "Leave a trip plan",
+    "offline": "Open the card",
+    "gear": "See the gear"
+  }
+}
