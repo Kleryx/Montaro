@@ -117,12 +117,18 @@ jobs:
         run: uv run python tools/ci/check_no_db_skips.py .pytest_cache/ci-report.xml
 
   e2e:
-    needs: [changes, js]
-    if: needs.js.result == 'success' && needs.changes.outputs.web == 'true'
+    # Runs alongside `js` instead of after it; `ci-ok` still requires both.
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Chromium and its system libraries come with the image: no `playwright install` per run.
+    # The tag must match `@playwright/test` in pnpm-lock.yaml (checked below).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      PLAYWRIGHT_IMAGE_VERSION: 1.65.2
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v4
@@ -131,7 +137,19 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @montaro/web exec playwright install --with-deps chromium
+      - name: The Playwright image matches @playwright/test
+        working-directory: apps/web
+        run: |
+          installed="$(pnpm exec playwright --version | awk '{print $2}')"
+          if [ "$installed" != "$PLAYWRIGHT_IMAGE_VERSION" ]; then
+            echo "::error::@playwright/test is $installed, but the e2e image is $PLAYWRIGHT_IMAGE_VERSION. Update the image tag and PLAYWRIGHT_IMAGE_VERSION in .github/workflows/ci.yml."
+            exit 1
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/src/**', 'packages/*/src/**') }}
+          restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm --filter @montaro/web test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
