@@ -1,0 +1,27 @@
+{
+  "title": "Întreabă despre acest traseu",
+  "description": "Răspunsul vine doar din datele de pe această pagină. Nu spune dacă un traseu e sigur.",
+  "label": "Întrebarea ta",
+  "hint": "Între {min} și {max} de caractere. Maximum 10 întrebări pe oră.",
+  "submit": "Întreabă",
+  "asking": "Se caută răspunsul…",
+  "signIn": "Autentifică-te ca să pui o întrebare",
+  "generated": "Răspuns generat automat din datele de pe această pagină",
+  "usedFields": "Câmpuri folosite:",
+  "fields": {
+    "trail": "detaliile traseului",
+    "elevation": "altitudine și diferențe de nivel",
+    "steepest": "cele mai abrupte porțiuni",
+    "pois": "puncte de interes"
+  },
+  "errors": {
+    "notConfigured": "Asistentul nu este configurat. Folosește datele de pe pagină.",
+    "rateLimited": "Ai pus prea multe întrebări. Încearcă din nou peste puțin timp.",
+    "unavailable": "Asistentul nu este disponibil acum. Încearcă din nou mai târziu.",
+    "signIn": "Autentifică-te ca să pui o întrebare.",
+    "tooShort": "Întrebarea e prea scurtă (minimum {min} caractere).",
+    "tooLong": "Întrebarea e prea lungă (maximum {max} de caractere).",
+    "network": "Nu ne-am putut conecta. Verifică conexiunea și încearcă din nou.",
+    "generic": "Întrebarea nu a putut fi trimisă. Încearcă din nou."
+  }
+}
