@@ -48,6 +48,21 @@ describe('FamilyDogFilters', () => {
     expect(lastUrl()).toBe('/explore?bbox=25.3%2C45.3%2C25.6%2C45.5&dog=allowed');
   });
 
+  it('comutatorul de accesibilitate scrie wheelchair=true în URL', async () => {
+    mount();
+    await userEvent
+      .setup()
+      .click(screen.getByRole('switch', { name: 'Accesibil cu scaun rulant (după datele OSM)' }));
+    expect(lastUrl()).toBe('/explore?bbox=25.3%2C45.3%2C25.6%2C45.5&wheelchair=true');
+  });
+
+  it('comutatorul de accesibilitate există și în engleză', () => {
+    mount('en');
+    expect(
+      screen.getByRole('switch', { name: 'Wheelchair accessible (from OSM data)' }),
+    ).toBeInTheDocument();
+  });
+
   it('restaurează starea din URL și o dezactivare scoate parametrul', async () => {
     current = new URLSearchParams('family=true&dog=allowed');
     mount();
@@ -105,6 +120,14 @@ describe('parametrii family și dog', () => {
     expect(applyFilters(new URLSearchParams(), filters).toString()).toBe('family=true&dog=allowed');
     expect(countActive(filters)).toBe(2);
     expect(applyFilters(new URLSearchParams('dog=allowed'), EMPTY_FILTERS).toString()).toBe('');
+  });
+
+  it('parametrul wheelchair se citește, se scrie și se numără', () => {
+    const filters = parseFilters(new URLSearchParams('wheelchair=true'));
+    expect(filters.wheelchair).toBe(true);
+    expect(applyFilters(new URLSearchParams(), filters).toString()).toBe('wheelchair=true');
+    expect(countActive(filters)).toBe(1);
+    expect(parseFilters(new URLSearchParams('wheelchair=da')).wheelchair).toBe(false);
   });
 
   it('valorile invalide sunt ignorate', () => {

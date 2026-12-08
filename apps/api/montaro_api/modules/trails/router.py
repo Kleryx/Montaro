@@ -63,6 +63,7 @@ async def trail_list(  # noqa: PLR0913 - one argument per documented filter
     has_water: bool = False,
     family: bool = False,
     dog: DogFilter | None = None,
+    wheelchair: bool = False,
     sort: Sort = "relevance",
     near: Annotated[str | None, Query(description="lon,lat")] = None,
 ) -> TrailPage:
@@ -87,6 +88,7 @@ async def trail_list(  # noqa: PLR0913 - one argument per documented filter
         has_water=has_water,
         family=family,
         dog=dog,
+        wheelchair=wheelchair,
         sort=sort,
         near=parse_near(near) if near else None,
     )

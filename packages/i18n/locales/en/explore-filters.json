@@ -133,5 +133,19 @@
       "3": "Demanding",
       "4": "Very demanding"
     }
+  },
+  "wheelchair": {
+    "label": "Wheelchair accessible (from OSM data)",
+    "infoLabel": "Criteria for wheelchair access",
+    "infoTitle": "Criteria used:",
+    "criteria": {
+      "yes": "the trail or all of its sections are tagged wheelchair=yes",
+      "surface": "or all sections are asphalt, paved, concrete, paving stones, compacted or fine gravel",
+      "smoothness": "with excellent, good or intermediate smoothness",
+      "steps": "no steps",
+      "incline": "and a slope of at most 8% where one is tagged",
+      "unknown": "any missing tag excludes the trail"
+    },
+    "disclaimer": "The data comes from OpenStreetMap and may be incomplete. Check access before you go."
   }
 }

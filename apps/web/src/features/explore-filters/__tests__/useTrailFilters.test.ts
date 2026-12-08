@@ -59,6 +59,7 @@ describe('parseFilters', () => {
       hasWater: true,
       family: false,
       dogAllowed: false,
+      wheelchair: false,
       sort: 'length_desc',
     });
   });
@@ -127,6 +128,7 @@ describe('applyFilters', () => {
       hasWater: true,
       family: true,
       dogAllowed: true,
+      wheelchair: true,
       sort: 'ascent_asc',
     };
     expect(parseFilters(applyFilters(new URLSearchParams(), filters))).toEqual(filters);

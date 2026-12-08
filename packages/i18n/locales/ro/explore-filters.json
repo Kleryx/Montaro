@@ -133,5 +133,19 @@
       "3": "Solicitant",
       "4": "Foarte solicitant"
     }
+  },
+  "wheelchair": {
+    "label": "Accesibil cu scaun rulant (după datele OSM)",
+    "infoLabel": "Criteriile pentru accesul cu scaun rulant",
+    "infoTitle": "Criteriile folosite:",
+    "criteria": {
+      "yes": "traseul sau toate porțiunile lui au wheelchair=yes",
+      "surface": "sau toate porțiunile au suprafața asfalt, pavată, beton, pavele, compactată sau pietriș fin",
+      "smoothness": "și netezimea excelentă, bună sau medie",
+      "steps": "fără trepte",
+      "incline": "și panta, dacă e înscrisă, de cel mult 8%",
+      "unknown": "orice etichetă lipsă exclude traseul"
+    },
+    "disclaimer": "Datele vin din OpenStreetMap și pot fi incomplete. Verifică accesul înainte de plecare."
   }
 }

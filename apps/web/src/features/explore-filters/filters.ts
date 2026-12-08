@@ -59,6 +59,7 @@ export interface TrailFilters {
   hasWater: boolean;
   family: boolean;
   dogAllowed: boolean;
+  wheelchair: boolean;
   sort: Sort;
 }
 
@@ -80,6 +81,7 @@ export const EMPTY_FILTERS: TrailFilters = {
   hasWater: false,
   family: false,
   dogAllowed: false,
+  wheelchair: false,
   sort: DEFAULT_SORT,
 };
 
@@ -102,6 +104,7 @@ export const FILTER_PARAMS = [
   'has_water',
   'family',
   'dog',
+  'wheelchair',
   'sort',
   'cursor',
 ] as const;
@@ -158,6 +161,7 @@ export function parseFilters(params: URLSearchParams): TrailFilters {
     hasWater: params.get('has_water') === 'true',
     family: params.get('family') === 'true',
     dogAllowed: params.get('dog') === 'allowed',
+    wheelchair: params.get('wheelchair') === 'true',
     sort: sort === 'distance' && !hasNear(params) ? DEFAULT_SORT : sort,
   };
 }
@@ -194,13 +198,14 @@ export function applyFilters(base: URLSearchParams, filters: TrailFilters): URLS
   if (filters.hasWater) next.set('has_water', 'true');
   if (filters.family) next.set('family', 'true');
   if (filters.dogAllowed) next.set('dog', 'allowed');
+  if (filters.wheelchair) next.set('wheelchair', 'true');
   if (filters.sort !== DEFAULT_SORT) next.set('sort', filters.sort);
   return next;
 }
 
 /**
  * How many filters are active. Each group counts once (length, ascent, duration, effort, technical
- * difficulty, marking shape, marking colour, area, loop, hut, water, family, dog, activity); sorting is not a
+ * difficulty, marking shape, marking colour, area, loop, hut, water, family, dog, wheelchair, activity); sorting is not a
  * filter and is not counted.
  */
 export function countActive(filters: TrailFilters): number {
@@ -219,6 +224,7 @@ export function countActive(filters: TrailFilters): number {
     filters.hasWater,
     filters.family,
     filters.dogAllowed,
+    filters.wheelchair,
   ];
   return flags.filter(Boolean).length;
 }

@@ -1,0 +1,53 @@
+{
+  "title": "Accessibility",
+  "loading": "Loading accessibility data…",
+  "error": "The accessibility data could not be loaded.",
+  "unknown": "unknown",
+  "disclaimer": "The data comes from OpenStreetMap and may be incomplete. Check access before you go.",
+  "wheelchair": {
+    "label": "Wheelchair",
+    "yes": "Yes, per OSM data",
+    "limited": "Limited, per OSM data",
+    "no": "No, per OSM data",
+    "unknown": "unknown"
+  },
+  "surface": {
+    "label": "Surface",
+    "asphalt": "asphalt",
+    "paved": "paved",
+    "concrete": "concrete",
+    "paving_stones": "paving stones",
+    "compacted": "compacted",
+    "fine_gravel": "fine gravel",
+    "gravel": "gravel",
+    "ground": "ground",
+    "dirt": "dirt",
+    "grass": "grass",
+    "sand": "sand",
+    "wood": "wood",
+    "unpaved": "unpaved",
+    "cobblestone": "cobblestone",
+    "sett": "sett",
+    "rock": "rock",
+    "pebblestone": "pebblestone"
+  },
+  "smoothness": {
+    "label": "Smoothness",
+    "excellent": "excellent",
+    "good": "good",
+    "intermediate": "intermediate",
+    "bad": "bad",
+    "very_bad": "very bad",
+    "horrible": "horrible",
+    "very_horrible": "very horrible",
+    "impassable": "impassable"
+  },
+  "incline": {
+    "label": "Maximum slope"
+  },
+  "steps": {
+    "label": "Steps",
+    "yes": "Has steps",
+    "no": "No steps"
+  }
+}

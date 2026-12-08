@@ -91,6 +91,23 @@ class TrailSource(BaseModel):
     imported_at: datetime | None
 
 
+class LengthByValue(BaseModel):
+    """Length of the trail's sections that share one tag value; `unknown` = no tag."""
+
+    value: str
+    length_m: int
+
+
+class Accessibility(BaseModel):
+    """What OpenStreetMap says about the trail for people with reduced mobility."""
+
+    wheelchair: Literal["yes", "limited", "no", "unknown"]
+    surfaces: list[LengthByValue]
+    smoothness: list[LengthByValue]
+    max_incline_pct: float | None
+    has_steps: bool | None
+
+
 class TrailDetail(TrailSummary):
     description: str | None
     website: str | None
@@ -102,6 +119,7 @@ class TrailDetail(TrailSummary):
     direction_confidence: Literal["high", "low", "unknown"]
     osm_direction_reversed: bool
     gaps: Gaps
+    accessibility: Accessibility
     geometry: dict[str, Any] | None
     pois: list[TrailPoi]
     stages: list[StageRef]
