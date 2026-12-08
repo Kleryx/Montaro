@@ -1,0 +1,40 @@
+{
+  "title": "Your first hike",
+  "intro": "Answer a few questions and we show trails that fit by duration, ascent and difficulty, plus the guides worth reading before you set out.",
+  "disclaimer": "Suggestions use criteria from the data (duration, ascent, difficulty). They do not guarantee that a trail is suitable or safe for you.",
+  "questions": { "label": "Questions about your first hike" },
+  "experience": {
+    "legend": "How much experience do you have?",
+    "first": "My first hike",
+    "few": "A few hikes",
+    "experienced": "Experienced"
+  },
+  "duration": {
+    "legend": "How long do you want to walk?",
+    "short": "2–3 hours",
+    "half": "Half a day",
+    "full": "A full day"
+  },
+  "transport": {
+    "legend": "How will you get to the start?",
+    "car": "By car",
+    "train": "By train",
+    "any": "No preference"
+  },
+  "reset": "Clear my answers",
+  "results": {
+    "title": "Suggested trails",
+    "incomplete": "Choose your experience and duration to see suggestions.",
+    "loading": "Loading suggestions…",
+    "error": "We could not load the suggestions. Try again.",
+    "empty": "No trail in the data matches your answers. Try a longer duration or another area.",
+    "count": "{count, plural, one {# trail} other {# trails}}",
+    "preDeparture": "Before you go",
+    "transit": "Getting there by train"
+  },
+  "guides": {
+    "title": "Read before you go",
+    "marking": "How to read trail markings",
+    "firstHike": "Preparing for your first hike"
+  }
+}
