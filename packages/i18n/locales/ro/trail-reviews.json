@@ -1,0 +1,80 @@
+{
+  "title": "Recenzii",
+  "summary": {
+    "label": "Rezumatul recenziilor",
+    "line": "{average} din 5 ({count, plural, one {# recenzie} few {# recenzii} other {# de recenzii}})",
+    "none": "Încă nu există recenzii.",
+    "distributionLabel": "Distribuția notelor",
+    "distributionRow": "{stars, plural, one {# stea} other {# stele}}: {count, plural, =0 {nicio recenzie} one {# recenzie} few {# recenzii} other {# de recenzii}}"
+  },
+  "rating": {
+    "value": "{rating} din 5",
+    "stars": "Nota {rating} din 5"
+  },
+  "list": {
+    "label": "Recenziile drumeților",
+    "sortLabel": "Sortare",
+    "sortRecent": "Cele mai noi",
+    "sortHelpful": "Cele mai utile",
+    "hikedOn": "Parcurs la {date}",
+    "by": "de {name}",
+    "yours": "Recenzia ta",
+    "loadMore": "Mai multe recenzii",
+    "loadingMore": "Se încarcă…",
+    "loading": "Se încarcă recenziile…",
+    "empty": "Încă nu există recenzii.",
+    "noText": "Fără text."
+  },
+  "helpful": {
+    "button": "Util ({count})",
+    "done": "Util ({count}), marcat de tine",
+    "buttonFor": "Util ({count}), recenzia lui {name}",
+    "doneFor": "Util ({count}), marcat de tine, recenzia lui {name}"
+  },
+  "form": {
+    "title": "Scrie o recenzie",
+    "editTitle": "Editează recenzia ta",
+    "rating": "Nota ta",
+    "ratingOption": "{rating} din 5",
+    "hikedOn": "Data parcurgerii",
+    "text": "Experiența ta (opțional)",
+    "textHint": "Descrie ce ai observat pe traseu. Nu ghicim condițiile și nu garantăm nimic despre traseu.",
+    "counter": "{count} / {max}",
+    "submit": "Publică recenzia",
+    "save": "Salvează modificările",
+    "saving": "Se salvează…",
+    "delete": "Șterge recenzia",
+    "deleting": "Se șterge…",
+    "deleteAsk": "Ștergi recenzia ta? Nu o poți recupera.",
+    "deleteConfirm": "Da, șterge",
+    "deleteCancel": "Renunță",
+    "deleted": "Recenzia ta a fost ștearsă.",
+    "errors": {
+      "ratingRequired": "Alege o notă de la 1 la 5.",
+      "dateRequired": "Alege data parcurgerii.",
+      "dateFuture": "Data parcurgerii nu poate fi în viitor.",
+      "textTooLong": "Textul poate avea cel mult {max} de caractere."
+    },
+    "saved": "Recenzia ta a fost salvată."
+  },
+  "gate": {
+    "login": "Intră în cont ca să scrii o recenzie",
+    "loginLink": "Intră în cont"
+  },
+  "verify": {
+    "message": "Confirmă-ți adresa de e-mail ca să poți scrie recenzii.",
+    "emailLabel": "Adresa ta de e-mail",
+    "resend": "Retrimite e-mailul de verificare",
+    "sent": "Dacă adresa are un cont, i-am trimis un e-mail nou."
+  },
+  "errors": {
+    "generic": "Nu am putut face asta acum. Încearcă din nou.",
+    "unauthorized": "Sesiunea a expirat. Intră din nou în cont.",
+    "email_not_verified": "Adresa ta de e-mail nu e verificată încă.",
+    "rate_limited": "Ai atins limita de 10 recenzii pe zi. Încearcă din nou mâine.",
+    "validation_error": "Datele recenziei nu sunt valide. Verifică nota, data și textul.",
+    "own_review": "Nu poți marca drept utilă propria recenzie.",
+    "loadFailed": "Recenziile nu au putut fi încărcate.",
+    "retry": "Reîncearcă"
+  }
+}
