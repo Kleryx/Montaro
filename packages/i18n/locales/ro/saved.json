@@ -1,0 +1,53 @@
+{
+  "button": {
+    "save": "Salvează",
+    "saved": "Salvat",
+    "error": "Nu am putut actualiza traseul salvat. Încearcă din nou.",
+    "limitReached": "Ai atins limita de 2000 de trasee salvate. Elimină unele ca să salvezi altele.",
+    "notFound": "Traseul nu mai există și nu poate fi salvat.",
+    "unavailable": "Nu am putut încărca starea traseului salvat."
+  },
+  "page": {
+    "title": "Salvate",
+    "loading": "Se încarcă…",
+    "loginRequired": "Intră în cont ca să salvezi trasee.",
+    "login": "Intră în cont",
+    "loadFailed": "Nu am putut încărca paginea Salvate."
+  },
+  "tabs": {
+    "label": "Ce ai salvat",
+    "trails": "Trasee",
+    "plans": "Planuri",
+    "collections": "Colecții",
+    "trips": "Ture"
+  },
+  "trails": {
+    "loading": "Se încarcă…",
+    "loadFailed": "Nu am putut încărca traseele salvate.",
+    "retry": "Reîncearcă",
+    "empty": "Nu ai salvat încă niciun traseu.",
+    "explore": "Explorează trasee",
+    "listLabel": "Trasee salvate",
+    "retired": "retras",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "lengthKm": "{value} km",
+    "ascentM": "{value} m",
+    "unknown": "necunoscut",
+    "savedOn": "Salvat la {date}",
+    "remove": "Elimină",
+    "removeLabel": "Elimină din salvate: {name}",
+    "removeFailed": "Nu am putut elimina traseul. Încearcă din nou.",
+    "loadMore": "Arată mai multe"
+  },
+  "remove": {
+    "title": "Elimini traseul din salvate?",
+    "body": "„{name}” nu va mai apărea în lista ta de trasee salvate.",
+    "cancel": "Anulează",
+    "confirm": "Elimină",
+    "close": "Închide"
+  },
+  "slot": {
+    "soon": "În curând."
+  }
+}
