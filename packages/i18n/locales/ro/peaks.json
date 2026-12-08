@@ -1,0 +1,18 @@
+{
+  "title": "Vârfurile mele",
+  "intro": "Vârfurile cu nume pe lângă care ai trecut la cel mult 50 m, calculate din activitățile tale. Doar tu le vezi. Activitățile noi apar aici în cel mult 10 minute.",
+  "back": "Înapoi la activități",
+  "year": "An",
+  "allYears": "Toți anii",
+  "map": "Harta vârfurilor atinse",
+  "list": "{count, plural, one {# vârf, de la cel mai înalt} few {# vârfuri, de la cel mai înalt} other {# de vârfuri, de la cel mai înalt}}",
+  "ele": "{ele} m",
+  "eleUnknown": "altitudine necunoscută",
+  "once": "Atins pe {date}",
+  "many": "Atins {count, plural, few {de # ori} other {de # de ori}}, prima dată pe {first}, ultima dată pe {last}",
+  "loading": "Se încarcă vârfurile…",
+  "loadFailed": "Vârfurile nu s-au putut încărca.",
+  "retry": "Încearcă din nou",
+  "redirecting": "Te trimitem la autentificare…",
+  "empty": "Nu am găsit încă niciun vârf în activitățile tale din această perioadă."
+}
