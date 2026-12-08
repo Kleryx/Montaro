@@ -1,0 +1,13 @@
+{
+  "title": "Your records on this trail",
+  "trail": "Trail: {name}",
+  "first": "Your first time on this trail.",
+  "rank": "{rank, select, 1 {Your best time on this trail} other {Your {rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} best time on this trail}} (out of {total, plural, one {# time} other {# times}})",
+  "thisTime": "Moving time in this activity: {time}",
+  "bestTime": "Your best time: {time}",
+  "previousBest": "Previous best time: {time}",
+  "private": "Only you can see this. There are no rankings and nothing is compared with other users.",
+  "loading": "Loading records…",
+  "loadFailed": "The records could not be loaded.",
+  "retry": "Try again"
+}
