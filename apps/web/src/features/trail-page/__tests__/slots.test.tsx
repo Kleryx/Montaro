@@ -22,7 +22,6 @@ import { ReportButton } from '@/features/trail-reports/ReportButton';
 import { ReportsSection } from '@/features/trail-reports/ReportsSection';
 import { ReviewsSection } from '@/features/trail-reviews/ReviewsSection';
 import { RunningSection } from '@/features/trail-running/RunningSection';
-import { SaveTrailButton } from '@/features/saved-trails/SaveTrailButton';
 import { SendToDeviceButton } from '@/features/device-send/SendToDeviceButton';
 import { TransitSection } from '@/features/trail-transit/TransitSection';
 import { VerificationBadge } from '@/features/trail-verification/VerificationBadge';
@@ -51,7 +50,6 @@ const TRAIL_SLOTS = {
   QaSection,
   AssistantSection,
   GearSection,
-  SaveTrailButton,
   AddToCollectionButton,
   SendToDeviceButton,
   ReportButton,
