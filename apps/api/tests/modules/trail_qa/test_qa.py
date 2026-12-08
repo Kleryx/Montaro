@@ -361,8 +361,8 @@ async def test_hidden_entries_are_listed_only_to_their_author(
     other = await verified_user(db)
     hidden_q = await question_row(db, trail, author, status="hidden", minutes_ago=5)
     shown_q = await question_row(db, trail, other, minutes_ago=3)
-    await answer_row(db, shown_q, author, status="hidden", text="ascuns")
-    await answer_row(db, shown_q, other, text="vizibil")
+    await answer_row(db, shown_q, author, status="hidden", text="ascuns", minutes_ago=2)
+    await answer_row(db, shown_q, other, text="vizibil", minutes_ago=1)
 
     def ids(page: Any) -> list[str]:
         return [q["id"] for q in page["items"]]
