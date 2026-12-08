@@ -1,0 +1,293 @@
+'use client';
+
+import type { MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+import { Link } from '@/i18n/navigation';
+import { Button, MarkingBadge } from '@montaro/ui';
+import { markingLabel, type MarkingLocale } from '@montaro/geo';
+import { useLocale } from 'next-intl';
+
+import { useMap, useMapClick, useMapLayer, useMapConfig, withDataVersion } from '../map';
+import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
+
+export const HIGHLIGHT_SOURCE = 'explore-highlight';
+export const HIGHLIGHT_LINE = 'explore-highlight-line';
+export const HIGHLIGHT_CASING = 'explore-highlight-casing';
+export const STARTS_SOURCE = 'explore-starts';
+export const CLUSTERS_LAYER = 'explore-clusters';
+export const STARTS_LAYER = 'explore-start-points';
+export const STARTS_HIGHLIGHT_LAYER = 'explore-start-highlight';
+/** The lines of the base style: a click on one opens the short summary. */
+export const TRAIL_LINE_LAYERS = [
+  'trails-line-solid',
+  'trails-line-other',
+  'trails-line-alternative',
+];
+
+const NOTHING: ['==', ['get', 'trail_id'], string] = ['==', ['get', 'trail_id'], ''];
+
+function startsCollection(trails: readonly TrailSummary[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: trails.flatMap((trail) =>
+      trail.start
+        ? [
+            {
+              type: 'Feature' as const,
+              geometry: { type: 'Point' as const, coordinates: trail.start.coordinates },
+              properties: { trail_id: trail.id, slug: trail.slug },
+            },
+          ]
+        : [],
+    ),
+  };
+}
+
+interface ExploreMapProps {
+  trails: readonly TrailSummary[];
+  highlightedId: string | null;
+  /** Bbox of the URL, the area to frame, and the callbacks of the page. */
+  bbox: string | null;
+  frameKey: string | null;
+  onSearchArea: (bbox: Bbox, clamped: boolean) => void;
+}
+
+/** What goes on the map: start points with clusters, the highlight, "search this area", the summary. */
+export function ExploreMap({
+  trails,
+  highlightedId,
+  bbox,
+  frameKey,
+  onSearchArea,
+}: ExploreMapProps) {
+  const t = useTranslations('explore');
+  const { map, reducedMotion } = useMap();
+  const config = useMapConfig();
+  const [moved, setMoved] = useState(false);
+  const [selected, setSelected] = useState<{ id: string | null; slug: string | null } | null>(null);
+
+  const trailsUrl = config.data ? withDataVersion(config.data).sources.trails : null;
+  const starts = useMemo(() => startsCollection(trails), [trails]);
+
+  // The highlight of the focused card: the trail line, found by `trail_id` in the vector tiles.
+  useMapLayer({
+    id: HIGHLIGHT_SOURCE,
+    group: 'trails',
+    source: { type: 'vector', url: trailsUrl ?? '' },
+    layers: trailsUrl
+      ? [
+          {
+            id: HIGHLIGHT_CASING,
+            type: 'line',
+            'source-layer': 'trail_lines',
+            filter: NOTHING,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.95 },
+          },
+          {
+            id: HIGHLIGHT_LINE,
+            type: 'line',
+            'source-layer': 'trail_lines',
+            filter: NOTHING,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#101915', 'line-width': 5 },
+          },
+        ]
+      : [],
+  });
+
+  useMapLayer({
+    id: STARTS_SOURCE,
+    group: 'trailheads',
+    source: { type: 'geojson', data: starts, cluster: true, clusterRadius: 48, clusterMaxZoom: 13 },
+    layers: [
+      {
+        id: CLUSTERS_LAYER,
+        type: 'circle',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': '#1e5bb8',
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 2,
+          'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 50, 24],
+        },
+      },
+      {
+        id: STARTS_LAYER,
+        type: 'circle',
+        filter: ['!', ['has', 'point_count']],
+        paint: {
+          'circle-color': '#1e5bb8',
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 2,
+          'circle-radius': 6,
+        },
+      },
+      {
+        id: STARTS_HIGHLIGHT_LAYER,
+        type: 'circle',
+        filter: NOTHING,
+        paint: {
+          'circle-color': '#ffffff',
+          'circle-stroke-color': '#101915',
+          'circle-stroke-width': 3,
+          'circle-radius': 10,
+        },
+      },
+    ],
+  });
+
+  // New data for the start points.
+  useEffect(() => {
+    const source = map?.getSource(STARTS_SOURCE) as
+      { setData?: (data: unknown) => void } | undefined;
+    source?.setData?.(starts);
+  }, [map, starts]);
+
+  // The highlight follows the focused card.
+  const { styleVersion } = useMap();
+  useEffect(() => {
+    if (!map || styleVersion === 0) return;
+    const filter = highlightedId ? ['==', ['get', 'trail_id'], highlightedId] : NOTHING;
+    for (const layer of [HIGHLIGHT_CASING, HIGHLIGHT_LINE, STARTS_HIGHLIGHT_LAYER]) {
+      if (map.getLayer(layer)) map.setFilter(layer, filter as never);
+    }
+  }, [map, styleVersion, highlightedId]);
+
+  // "Search this area" appears after the user moves the map (drag, keys, zoom buttons), not after
+  // the camera moves made here (`ownMove`).
+  const ownMove = useRef(false);
+  useEffect(() => {
+    if (!map) return;
+    const onMoveEnd = (event: { originalEvent?: unknown }) => {
+      if (ownMove.current && !event.originalEvent) {
+        ownMove.current = false;
+        return;
+      }
+      ownMove.current = false;
+      setMoved(true);
+    };
+    map.on('moveend', onMoveEnd);
+    return () => {
+      map.off('moveend', onMoveEnd);
+    };
+  }, [map]);
+
+  // The map frames the area of the URL (`bbox`, or the trails of `area_id`) once.
+  const framed = useRef<string | null>(null);
+  const framing = bbox ?? frameKey;
+  useEffect(() => {
+    if (!map || !framing || framed.current === framing) return;
+    const box = parseBbox(bbox);
+    const fromTrails = trails.flatMap((trail) => (trail.bbox?.length === 4 ? [trail.bbox] : []));
+    let target: Bbox | null = box;
+    if (!target && fromTrails.length > 0) {
+      target = [
+        Math.min(...fromTrails.map((b) => b[0] ?? 0)),
+        Math.min(...fromTrails.map((b) => b[1] ?? 0)),
+        Math.max(...fromTrails.map((b) => b[2] ?? 0)),
+        Math.max(...fromTrails.map((b) => b[3] ?? 0)),
+      ];
+    }
+    if (!target) return;
+    framed.current = framing;
+    ownMove.current = true;
+    const [west, south, east, north] = target;
+    map.fitBounds(
+      [
+        [west, south],
+        [east, north],
+      ],
+      { padding: 48, animate: !reducedMotion },
+    );
+  }, [map, bbox, framing, trails, reducedMotion]);
+
+  useMapClick([CLUSTERS_LAYER], (event: MapLayerMouseEvent) => {
+    const feature = event.features?.[0];
+    const clusterId = feature?.properties?.cluster_id as number | undefined;
+    const source = map?.getSource(STARTS_SOURCE) as
+      { getClusterExpansionZoom?: (id: number) => Promise<number> } | undefined;
+    if (!map || clusterId === undefined || !source?.getClusterExpansionZoom) return;
+    const center = (feature?.geometry as { coordinates: [number, number] }).coordinates;
+    void source.getClusterExpansionZoom(clusterId).then((zoom) => {
+      ownMove.current = true;
+      map.easeTo({ center, zoom, animate: !reducedMotion });
+    });
+  });
+
+  useMapClick([STARTS_LAYER, ...TRAIL_LINE_LAYERS], (event: MapLayerMouseEvent) => {
+    const feature: MapGeoJSONFeature | undefined = event.features?.[0];
+    if (!feature) return;
+    const props = feature.properties as { trail_id?: string; slug?: string };
+    setSelected({ id: props.trail_id ?? null, slug: props.slug ?? null });
+  });
+
+  const preview = selected
+    ? (trails.find((trail) => trail.id === selected.id || trail.slug === selected.slug) ?? null)
+    : null;
+
+  const searchArea = () => {
+    if (!map) return;
+    const [[west = 0, south = 0], [east = 0, north = 0]] = map.getBounds().toArray();
+    const { bbox: box, clamped } = clampBbox([west, south, east, north]);
+    setMoved(false);
+    onSearchArea(box, clamped);
+  };
+
+  return (
+    <>
+      {moved ? (
+        <div className="absolute top-3 left-1/2 -translate-x-1/2">
+          <Button onClick={searchArea}>{t('searchArea')}</Button>
+        </div>
+      ) : null}
+      {selected && (preview || selected.slug) ? (
+        <Preview
+          trail={preview}
+          slug={selected.slug ?? preview?.slug ?? ''}
+          onClose={() => setSelected(null)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function Preview({
+  trail,
+  slug,
+  onClose,
+}: {
+  trail: TrailSummary | null;
+  slug: string;
+  onClose: () => void;
+}) {
+  const t = useTranslations('explore');
+  const locale = useLocale() as MarkingLocale;
+  const marking = trail?.marking ?? null;
+  return (
+    <section
+      aria-label={t('preview.label')}
+      className="absolute bottom-16 left-2 flex max-w-xs flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-text shadow-lg"
+    >
+      <div className="flex items-start gap-2">
+        <h2 className="flex-1 text-base font-semibold">{trail?.name ?? t('preview.unnamed')}</h2>
+        <button
+          type="button"
+          aria-label={t('preview.close')}
+          onClick={onClose}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      {trail ? (
+        <MarkingBadge size="sm" marking={marking} label={markingLabel(marking, locale)} />
+      ) : null}
+      <Button asChild>
+        <Link href={`/trails/${encodeURIComponent(slug)}`}>{t('preview.open')}</Link>
+      </Button>
+    </section>
+  );
+}
