@@ -9,12 +9,85 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 // spre API prin același domeniu, ca să meargă cookie-urile de sesiune, CSRF-ul și preview-urile.
 const apiOrigin = process.env.MONTARO_API_ORIGIN?.replace(/\/+$/, '');
 
+function originOf(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
+// Surse externe permise în CSP. Fiecare vine din configurare; ce lipsește nu se adaugă.
+// - API: `NEXT_PUBLIC_API_URL` (gol când `MONTARO_API_ORIGIN` trimite `/api/*` pe același domeniu);
+// - tile-uri, sprite și fonturi de hartă: `MONTARO_TILES_BASE_URL`;
+// - fotografii: `MONTARO_MEDIA_PUBLIC_URL` (aceeași adresă ca `public_url` din API);
+// - GlitchTip: originea din `NEXT_PUBLIC_SENTRY_DSN`.
+const isDev = process.env.NODE_ENV !== 'production';
+const apiSource = originOf(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000');
+const tilesSource = originOf(process.env.MONTARO_TILES_BASE_URL);
+const mediaSource = originOf(
+  process.env.MONTARO_MEDIA_PUBLIC_URL ?? (isDev ? 'http://localhost:9000' : ''),
+);
+const glitchtipSource = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN);
+// Photos are uploaded with a presigned PUT straight to the S3 endpoint, a separate origin.
+// `MONTARO_UPLOAD_ORIGINS` (comma-separated URLs) lists it. When it is not set, any https origin is
+// allowed in `connect-src`, so uploads keep working; set it in production to close that gap.
+const uploadSources = (process.env.MONTARO_UPLOAD_ORIGINS ?? '')
+  .split(',')
+  .map((value) => originOf(value.trim()));
+const uploadFallback = uploadSources.every((value) => value === null) ? 'https:' : null;
+
+function sources(...values: (string | null | undefined)[]): string[] {
+  return [...new Set(values.filter((value): value is string => Boolean(value)))];
+}
+
+export function contentSecurityPolicy(): string {
+  const directives: Record<string, string[]> = {
+    'default-src': ["'self'"],
+    // Next.js pune scripturi inline pentru hidratare; un nonce ar cere un proxy care rescrie
+    // fiecare răspuns, deci rămâne `'unsafe-inline'` doar pentru scripturi. În dezvoltare,
+    // React are nevoie și de `'unsafe-eval'`.
+    'script-src': sources("'self'", "'unsafe-inline'", isDev ? "'unsafe-eval'" : null),
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': sources("'self'", 'data:', 'blob:', mediaSource, tilesSource),
+    'font-src': ["'self'", 'data:'],
+    'connect-src': sources(
+      "'self'",
+      apiSource,
+      tilesSource,
+      glitchtipSource,
+      ...uploadSources,
+      uploadFallback,
+      isDev ? 'ws://localhost:3000' : null,
+    ),
+    'worker-src': ["'self'", 'blob:'],
+    'object-src': ["'none'"],
+    'base-uri': ["'self'"],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'none'"],
+  };
+  return Object.entries(directives)
+    .map(([name, values]) => `${name} ${values.join(' ')}`)
+    .join('; ');
+}
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=()' },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Imaginea Docker de producție rulează `server.js` din `.next/standalone`; rădăcina monorepo-ului
   // intră în urmărirea fișierelor ca să ajungă și pachetele `@montaro/*`.
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
   ...(apiOrigin && {
     // Clientul cheamă API-ul relativ (`/api/v1/...`), pe același domeniu cu pagina.
     env: { NEXT_PUBLIC_API_URL: '' },

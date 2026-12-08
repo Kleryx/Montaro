@@ -13,6 +13,7 @@ from montaro_api.core.metrics import install_metrics
 from montaro_api.core.middleware import RequestContextMiddleware
 from montaro_api.core.registry import MODULES_PACKAGE, collect_routers
 from montaro_api.core.security import csrf_protect, load_session_backend
+from montaro_api.core.security_headers import SecurityHeadersMiddleware
 
 API_PREFIX = "/api/v1"
 
@@ -46,6 +47,7 @@ def create_app(modules_package: str = MODULES_PACKAGE) -> FastAPI:
         expose_headers=["X-Request-ID", "Retry-After"],
     )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
     install_metrics(app)
     return app
 
