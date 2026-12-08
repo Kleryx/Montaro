@@ -1,5 +1,5 @@
 # Imaginea de dezvoltare pentru aplicația web. Codul se montează din repo în /app.
-FROM node:24-alpine
+FROM node:26-alpine
 
 RUN corepack enable
 

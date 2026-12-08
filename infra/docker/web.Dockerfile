@@ -1,7 +1,7 @@
 # Imaginea de producție pentru aplicația web (Next.js, output standalone).
 # Construiește din rădăcina repo-ului: docker build -f infra/docker/web.Dockerfile .
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 RUN corepack enable
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -20,7 +20,7 @@ RUN find /repo/apps/web/.next/standalone/node_modules -depth \( -name '@img*' -o
 
 # Runtime-ul pornește `node` direct: scoatem npm, yarn, corepack și headerele ca imaginea să
 # încapă în buget (sub 250 MB). Stratul final e aplatizat, ca fișierele șterse să nu rămână în istoric.
-FROM node:24-alpine AS trim
+FROM node:26-alpine AS trim
 RUN rm -rf /usr/local/lib/node_modules /usr/local/include /opt/yarn-* \
         /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn /usr/local/bin/yarnpkg \
         /usr/local/bin/corepack \
