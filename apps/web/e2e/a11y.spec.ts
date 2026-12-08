@@ -1,11 +1,32 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
-import { handle } from '../../../tools/mock-api/handler.mjs';
+import { pathToFileURL } from 'node:url';
 
 // Accessibility audit (issue #187): axe on the main pages in the three themes. The API and the
 // tiles are served by the simulated API of `tools/mock-api` (same fixtures as Lighthouse CI).
 // Any violation of impact "serious" or "critical" fails the test; there are no exceptions.
+
+interface MockRequest {
+  method: string;
+  pathname: string;
+  search?: string;
+  origin: string;
+  signedIn?: boolean;
+}
+interface MockResponse {
+  status: number;
+  body: unknown;
+  contentType?: string;
+}
+type Handle = (request: MockRequest) => MockResponse;
+
+// Loaded at run time (not imported) because `tools/` is not part of the web Docker build context,
+// where `next build` type-checks this folder.
+async function loadHandler(): Promise<Handle> {
+  const file = pathToFileURL(`${process.cwd()}/../../tools/mock-api/handler.mjs`).href;
+  return ((await import(/* @vite-ignore */ file)) as { handle: Handle }).handle;
+}
 
 const MOCK_ORIGIN = 'https://mock.montaro.test';
 const SLUG = 'poiana-cabana-exemplu';
@@ -22,6 +43,7 @@ const PAGES = [
 ] as const;
 
 async function mockApi(page: Page, signedIn: boolean) {
+  const handle = await loadHandler();
   const serve = (route: import('@playwright/test').Route) => {
     const url = new URL(route.request().url());
     const result = handle({
