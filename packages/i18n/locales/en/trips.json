@@ -1,0 +1,127 @@
+{
+  "list": {
+    "loading": "Loading…",
+    "loadFailed": "We couldn't load your trips.",
+    "retry": "Try again",
+    "empty": "You have no multi-day trips yet.",
+    "new": "New trip",
+    "label": "Your trips",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "open": "Open",
+    "openLabel": "Open the trip {name}",
+    "loadMore": "Show more"
+  },
+  "editor": {
+    "newTitle": "New trip",
+    "editTitle": "Edit trip",
+    "loading": "Loading the trip…",
+    "loadFailed": "We couldn't load the trip.",
+    "notFound": "The trip doesn't exist or isn't yours.",
+    "loginRequired": "Sign in to build trips.",
+    "login": "Sign in",
+    "back": "Back to Saved",
+    "name": "Trip name",
+    "startDate": "Start date (optional)",
+    "days": "Trip days",
+    "noDays": "You haven't added any day yet.",
+    "addDay": "Add a day",
+    "maxDays": "A trip has at most 30 days.",
+    "save": "Save trip",
+    "saving": "Saving…",
+    "saved": "The trip was saved.",
+    "gpx": "Download GPX",
+    "gpxFailed": "We couldn't download the GPX file. Try again.",
+    "gpxHint": "Save the trip to download the GPX file."
+  },
+  "validation": {
+    "nameRequired": "Write a name for the trip.",
+    "daysRequired": "Add at least one day."
+  },
+  "errors": {
+    "validation_error": "The trip data isn't valid. Check the name, the date and the days.",
+    "trip_item_not_found": "A plan, trail or overnight place of the trip no longer exists. Remove it and try again.",
+    "unauthorized": "Your session expired. Sign in again.",
+    "not_found": "The trip no longer exists.",
+    "generic": "We couldn't save the trip. Try again."
+  },
+  "day": {
+    "title": "Day {day}",
+    "plan": "Plan: {name}",
+    "trail": "Trail: {name}",
+    "up": "Up",
+    "down": "Down",
+    "upLabel": "Move day {day} up",
+    "downLabel": "Move day {day} down",
+    "remove": "Remove",
+    "removeLabel": "Remove day {day}",
+    "notes": "Notes for day {day} (optional)",
+    "missing": "The plan or trail of this day no longer exists. Remove the day before saving."
+  },
+  "picker": {
+    "title": "Add a day",
+    "description": "Pick one of your plans or saved trails.",
+    "close": "Close",
+    "search": "Search your plans and saved trails",
+    "loading": "Loading your saved lists…",
+    "loadFailed": "We couldn't load your plans and saved trails.",
+    "retry": "Try again",
+    "empty": "You have no plans or saved trails. Save a trail or a plan first.",
+    "noResults": "Nothing matches your search.",
+    "results": "Plans and saved trails",
+    "plan": "Plan",
+    "trail": "Trail"
+  },
+  "overnight": {
+    "title": "Overnight stop after day {day}",
+    "none": "No overnight stop chosen",
+    "chosen": "Overnight stop: {name}",
+    "choose": "Choose the overnight stop",
+    "change": "Change the overnight stop",
+    "clear": "No overnight stop",
+    "hide": "Hide the list",
+    "loading": "Looking for huts, shelters and camp sites…",
+    "loadFailed": "We couldn't search for overnight places.",
+    "retry": "Try again",
+    "empty": "We found no huts, shelters or camp sites within 2 km of the end of the day.",
+    "noEnd": "We don't know where the day ends, so we can't search for overnight places.",
+    "listLabel": "Overnight places after day {day}",
+    "unnamed": "unnamed",
+    "distance": "{distance} from the end of the day",
+    "check": "Check directly with the hut whether it is open and has room.",
+    "category": {
+      "alpine_hut": "Mountain hut",
+      "wilderness_hut": "Unstaffed hut",
+      "shelter": "Shelter",
+      "camp_site": "Camp site",
+      "other": "Other place"
+    }
+  },
+  "totals": {
+    "title": "Totals",
+    "hint": "Totals are worked out when you save the trip.",
+    "length": "Distance",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "duration": "Estimated time",
+    "unknown": "unknown",
+    "km": "{value} km",
+    "m": "{value} m",
+    "hours": "{hours} h {minutes} min",
+    "minutes": "{minutes} min"
+  },
+  "warnings": {
+    "title": "Days that don't connect",
+    "dayNotConnected": "Day {day} starts {distance} from the end of day {previous}."
+  },
+  "map": {
+    "label": "Map of the trip, each day in a different line style",
+    "dayLabel": "Day {day}",
+    "legend": "Legend",
+    "solid": "solid line",
+    "dashed": "dashed line",
+    "dotted": "dotted line",
+    "legendItem": "Day {day}: {style}",
+    "loading": "Loading the lines of the days…",
+    "missing": "For some days we don't have the line on the map."
+  }
+}

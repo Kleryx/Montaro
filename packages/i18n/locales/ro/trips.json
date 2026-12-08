@@ -1,0 +1,127 @@
+{
+  "list": {
+    "loading": "Se încarcă…",
+    "loadFailed": "Nu am putut încărca turele.",
+    "retry": "Reîncearcă",
+    "empty": "Nu ai încă nicio tură de mai multe zile.",
+    "new": "Tură nouă",
+    "label": "Turele tale",
+    "days": "{count, plural, one {# zi} few {# zile} other {# de zile}}",
+    "open": "Deschide",
+    "openLabel": "Deschide tura {name}",
+    "loadMore": "Arată mai multe"
+  },
+  "editor": {
+    "newTitle": "Tură nouă",
+    "editTitle": "Editează tura",
+    "loading": "Se încarcă tura…",
+    "loadFailed": "Nu am putut încărca tura.",
+    "notFound": "Tura nu există sau nu e a ta.",
+    "loginRequired": "Intră în cont ca să construiești ture.",
+    "login": "Intră în cont",
+    "back": "Înapoi la Salvate",
+    "name": "Numele turei",
+    "startDate": "Data de start (opțional)",
+    "days": "Zilele turei",
+    "noDays": "Nu ai adăugat încă nicio zi.",
+    "addDay": "Adaugă o zi",
+    "maxDays": "O tură are cel mult 30 de zile.",
+    "save": "Salvează tura",
+    "saving": "Se salvează…",
+    "saved": "Tura a fost salvată.",
+    "gpx": "Descarcă GPX",
+    "gpxFailed": "Nu am putut descărca fișierul GPX. Încearcă din nou.",
+    "gpxHint": "Salvează tura ca să descarci fișierul GPX."
+  },
+  "validation": {
+    "nameRequired": "Scrie un nume pentru tură.",
+    "daysRequired": "Adaugă cel puțin o zi."
+  },
+  "errors": {
+    "validation_error": "Datele turei nu sunt valide. Verifică numele, data și zilele.",
+    "trip_item_not_found": "Un plan, un traseu sau un popas din tură nu mai există. Scoate-l și încearcă din nou.",
+    "unauthorized": "Sesiunea a expirat. Intră din nou în cont.",
+    "not_found": "Tura nu mai există.",
+    "generic": "Nu am putut salva tura. Încearcă din nou."
+  },
+  "day": {
+    "title": "Ziua {day}",
+    "plan": "Plan: {name}",
+    "trail": "Traseu: {name}",
+    "up": "Sus",
+    "down": "Jos",
+    "upLabel": "Mută ziua {day} mai sus",
+    "downLabel": "Mută ziua {day} mai jos",
+    "remove": "Scoate",
+    "removeLabel": "Scoate ziua {day}",
+    "notes": "Note pentru ziua {day} (opțional)",
+    "missing": "Planul sau traseul acestei zile nu mai există. Scoate ziua înainte să salvezi."
+  },
+  "picker": {
+    "title": "Adaugă o zi",
+    "description": "Alege unul dintre planurile sau traseele tale salvate.",
+    "close": "Închide",
+    "search": "Caută în planuri și trasee salvate",
+    "loading": "Se încarcă listele salvate…",
+    "loadFailed": "Nu am putut încărca planurile și traseele salvate.",
+    "retry": "Reîncearcă",
+    "empty": "Nu ai planuri sau trasee salvate. Salvează întâi un traseu sau un plan.",
+    "noResults": "Nimic nu se potrivește căutării.",
+    "results": "Planuri și trasee salvate",
+    "plan": "Plan",
+    "trail": "Traseu"
+  },
+  "overnight": {
+    "title": "Popasul din noaptea {day}",
+    "none": "Fără popas ales",
+    "chosen": "Popas: {name}",
+    "choose": "Alege popasul",
+    "change": "Schimbă popasul",
+    "clear": "Fără popas",
+    "hide": "Ascunde lista",
+    "loading": "Caut cabane, refugii și locuri de campare…",
+    "loadFailed": "Nu am putut căuta locurile de popas.",
+    "retry": "Reîncearcă",
+    "empty": "Nu am găsit cabane, refugii sau locuri de campare la 2 km de finalul zilei.",
+    "noEnd": "Nu știm unde se termină ziua, așa că nu putem căuta locuri de popas.",
+    "listLabel": "Locuri de popas pentru noaptea {day}",
+    "unnamed": "fără nume",
+    "distance": "la {distance} de finalul zilei",
+    "check": "Verifică direct cu cabana dacă e deschisă și are locuri.",
+    "category": {
+      "alpine_hut": "Cabană",
+      "wilderness_hut": "Cabană nepăzită",
+      "shelter": "Refugiu",
+      "camp_site": "Loc de campare",
+      "other": "Alt loc"
+    }
+  },
+  "totals": {
+    "title": "Totaluri",
+    "hint": "Totalurile se calculează când salvezi tura.",
+    "length": "Distanță",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "duration": "Durată estimată",
+    "unknown": "necunoscut",
+    "km": "{value} km",
+    "m": "{value} m",
+    "hours": "{hours} h {minutes} min",
+    "minutes": "{minutes} min"
+  },
+  "warnings": {
+    "title": "Zile care nu se leagă",
+    "dayNotConnected": "Ziua {day} începe la {distance} de finalul zilei {previous}."
+  },
+  "map": {
+    "label": "Harta turei, cu fiecare zi într-un alt stil de linie",
+    "dayLabel": "Ziua {day}",
+    "legend": "Legendă",
+    "solid": "linie continuă",
+    "dashed": "linie întreruptă",
+    "dotted": "linie punctată",
+    "legendItem": "Ziua {day}: {style}",
+    "loading": "Se încarcă liniile zilelor…",
+    "missing": "Pentru unele zile nu avem linia pe hartă."
+  }
+}
