@@ -1,5 +1,5 @@
-import { ComingSoonSection } from '@/features/admin-shell/AdminSection';
+import { AreaRulesAdmin } from '@/features/admin-area-rules/AreaRulesAdmin';
 
 export default function Page() {
-  return <ComingSoonSection path="areas/rules" />;
+  return <AreaRulesAdmin />;
 }

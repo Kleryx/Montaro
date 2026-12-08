@@ -1,0 +1,81 @@
+{
+  "title": "Regulile ariei protejate",
+  "notice": "Regulile pot fi schimbate de administrația ariei. Verifică sursa înainte de plecare.",
+  "unknown": "necunoscut",
+  "loading": "Se încarcă regulile…",
+  "error": "Regulile ariilor protejate nu au putut fi încărcate.",
+  "retry": "Reîncearcă",
+  "source": "Sursa oficială",
+  "verifiedAt": "Verificat la {date}",
+  "noSource": "Nu avem încă o sursă oficială pentru această arie.",
+  "rules": {
+    "dogs": "Câini",
+    "camping": "Camping",
+    "fires": "Foc",
+    "drones": "Drone",
+    "fee": "Taxă"
+  },
+  "values": {
+    "dogs": {
+      "allowed": "Permiși",
+      "leashed": "Permiși, doar în lesă",
+      "forbidden": "Interziși",
+      "unknown": "necunoscut"
+    },
+    "camping": {
+      "designated_only": "Doar în locuri amenajate",
+      "forbidden": "Interzis",
+      "allowed": "Permis",
+      "unknown": "necunoscut"
+    },
+    "fires": {
+      "forbidden": "Interzis",
+      "designated_only": "Doar în locuri amenajate",
+      "allowed": "Permis",
+      "unknown": "necunoscut"
+    },
+    "drones": {
+      "forbidden": "Interzise",
+      "permit_required": "Doar cu aprobare",
+      "allowed": "Permise",
+      "unknown": "necunoscut"
+    },
+    "fee": {
+      "none": "Fără taxă",
+      "required": "Se plătește taxă",
+      "unknown": "necunoscut"
+    }
+  },
+  "other": "Alte reguli",
+  "admin": {
+    "title": "Reguli de zonă",
+    "intro": "Aici editorii și administratorii de parc completează regulile ariilor protejate. Fără sursă oficială, regulile nu se salvează.",
+    "loading": "Se încarcă ariile…",
+    "loadFailed": "Nu am putut încărca ariile.",
+    "empty": "Nu există nicio arie protejată pe care s-o poți edita.",
+    "area": "Aria protejată",
+    "choose": "Alege o arie",
+    "hasRules": "{name} (completată)",
+    "noRules": "{name} (necompletată)",
+    "feeNote": "Nota despre taxă",
+    "otherRo": "Alte reguli (română)",
+    "otherEn": "Alte reguli (engleză)",
+    "sourceUrl": "Linkul sursei oficiale",
+    "sourceHint": "Adresă https de la administrația ariei sau de la o autoritate.",
+    "verifiedAt": "Data verificării",
+    "save": "Salvează regulile",
+    "saving": "Se salvează…",
+    "saved": "Regulile au fost salvate.",
+    "fixErrors": "Corectează câmpurile marcate înainte de salvare.",
+    "errors": {
+      "source_required": "Adaugă un link https către sursa oficială.",
+      "verified_at_required": "Alege data la care ai verificat regulile.",
+      "invalid_verified_at": "Data verificării nu poate fi în viitor.",
+      "forbidden": "Nu ai dreptul să editezi regulile acestei arii.",
+      "not_found": "Aria nu există.",
+      "unauthorized": "Autentifică-te pentru a continua.",
+      "network_error": "Nu m-am putut conecta la server.",
+      "generic": "Regulile nu au putut fi salvate. Încearcă din nou."
+    }
+  }
+}
