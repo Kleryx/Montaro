@@ -14,6 +14,7 @@ const TRAIL_SLOTS = {
   TransitSection,
   AreaRulesSection,
   SendToDeviceButton,
+  MarkingReportButton,
 };
 
 describe('sloturile paginii de traseu', () => {
