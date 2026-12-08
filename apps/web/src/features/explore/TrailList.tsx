@@ -127,6 +127,7 @@ export function TrailList({
               highlighted={trail.id === highlightedId}
               onHighlight={onHighlight}
               glass={glass}
+              compare
               position={{ index, size: items.length }}
               style={
                 virtual

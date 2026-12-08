@@ -7,6 +7,8 @@ import type { CSSProperties } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
+import { CompareToggle } from '../trail-compare/CompareToggle';
+
 import type { TrailSummary } from './api';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
@@ -20,6 +22,8 @@ export interface TrailCardProps {
   position?: { index: number; size: number };
   /** A tile on a clear-glass sheet over the map, instead of a solid card. */
   glass?: boolean;
+  /** Offers the "Compare" option (explore only). */
+  compare?: boolean;
 }
 
 /** One trail of the list. Missing values are written "unknown", never as 0. */
@@ -30,6 +34,7 @@ export function TrailCard({
   style,
   position,
   glass = false,
+  compare = false,
 }: TrailCardProps) {
   const t = useTranslations('explore');
   const tf = useTranslations('explore-filters');
@@ -119,10 +124,13 @@ export function TrailCard({
           <Stat label={t('card.duration')}>{duration}</Stat>
           <Stat label={t('card.effort')}>{effort}</Stat>
         </dl>
-        <p className="truncate text-sm text-text-muted">
-          <span className="font-medium">{t('card.area')}: </span>
-          {areaName ?? unknown}
-        </p>
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <p className="truncate text-sm text-text-muted">
+            <span className="font-medium">{t('card.area')}: </span>
+            {areaName ?? unknown}
+          </p>
+          {compare ? <CompareToggle slug={trail.slug} name={trail.name} /> : null}
+        </div>
       </article>
     </li>
   );

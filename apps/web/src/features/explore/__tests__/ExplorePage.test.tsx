@@ -12,6 +12,7 @@ import exploreFilters from '../../../../../../packages/i18n/locales/ro/explore-f
 import map from '../../../../../../packages/i18n/locales/ro/map.json';
 import mapTerrain from '../../../../../../packages/i18n/locales/ro/map-terrain.json';
 import search from '../../../../../../packages/i18n/locales/ro/search.json';
+import trailCompare from '../../../../../../packages/i18n/locales/ro/trail-compare.json';
 import { API_URL } from '@/lib/api';
 import { server } from '@/test/server';
 
@@ -97,6 +98,7 @@ function mount(config: Record<string, unknown> = CONFIG) {
         explore,
         'explore-filters': exploreFilters,
         search,
+        'trail-compare': trailCompare,
       }}
     >
       <QueryClientProvider

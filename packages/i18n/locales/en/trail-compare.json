@@ -1,0 +1,71 @@
+{
+  "title": "Compare trails",
+  "description": "The same criteria, side by side. The app does not choose for you and gives no scores.",
+  "back": "Back to explore",
+  "toggle": {
+    "label": "Compare",
+    "aria": "Compare the trail {name}",
+    "limit": "You can compare at most 3 trails. Remove one to add another."
+  },
+  "bar": {
+    "region": "Trails to compare",
+    "open": "Compare ({count})",
+    "openAria": "Compare the {count} chosen trails",
+    "clear": "Clear selection"
+  },
+  "invalid": {
+    "title": "Choose 2 or 3 trails",
+    "message": "The address must contain at least 2 and at most 3 different trails. Choose them from explore."
+  },
+  "unknown": "unknown",
+  "loading": "loading…",
+  "columnError": "could not be loaded",
+  "retired": "retired",
+  "notFound": "not found",
+  "error": "Some trails could not be loaded.",
+  "retry": "Try again",
+  "tableCaption": "The chosen trails compared, criterion by criterion",
+  "meters": "{value} m",
+  "duration": "{hours, plural, =0 {} other {# h }}{minutes} min",
+  "effortValue": "{value} of 4",
+  "noneKnown": "none known in OpenStreetMap",
+  "placesCount": "{count, plural, one {# place} other {# places}}",
+  "placesWithNames": "{count, plural, one {# place} other {# places}}: {names}",
+  "loop": {
+    "yes": "yes",
+    "no": "no"
+  },
+  "rows": {
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "duration": "Estimated duration",
+    "effort": "Effort",
+    "sac": "Technical difficulty",
+    "marking": "Marking",
+    "loop": "Loop",
+    "huts": "Huts on the trail",
+    "water": "Water sources on the trail",
+    "areas": "Protected areas",
+    "maxEle": "Maximum elevation"
+  },
+  "sac": {
+    "T1": "hiking",
+    "T2": "mountain hiking",
+    "T3": "demanding mountain hiking",
+    "T4": "alpine hiking",
+    "T5": "demanding alpine hiking",
+    "T6": "difficult alpine hiking"
+  },
+  "profiles": {
+    "title": "Elevation profiles",
+    "chartLabel": "The elevation profiles of the trails on the same distance axis. Each trail has its own line style, described in the legend.",
+    "legend": "Line legend",
+    "unavailable": "profile unknown",
+    "stroke": {
+      "solid": "solid line",
+      "dashed": "dashed line",
+      "dotted": "dotted line"
+    }
+  }
+}
