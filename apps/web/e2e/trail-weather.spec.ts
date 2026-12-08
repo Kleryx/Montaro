@@ -174,6 +174,8 @@ async function mockApi(
   await page.route('**/api/v1/**', (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('/map/config')) return route.fulfill({ json: MAP_CONFIG });
+    // The 7-day overview has its own unit tests; a 404 keeps it out of these scenarios.
+    if (url.pathname.endsWith('/weather/week')) return route.fulfill({ status: 404, json: {} });
     if (url.pathname.endsWith('/weather')) {
       const date = url.searchParams.get('date') ?? '';
       requested.push(date);

@@ -106,11 +106,11 @@ def week_forecast() -> Forecast:
         )
         for i, day in enumerate(days)
     ]
-    # Day 3 has a storm hour; day 4 has no hourly values at all.
+    # Day 3 has a storm hour; day 5 has no hourly values at all.
     hourly = [Hourly(time=datetime(2026, 12, 11, 15, tzinfo=RO_TZ), weather_code=95)]
     hourly += [
         Hourly(time=datetime(2026, 12, 8 + i, 15, tzinfo=RO_TZ), weather_code=1)
-        for i in (0, 1, 2, 4)
+        for i in (0, 1, 2, 4)  # day 5 has no hourly values
     ]
     return Forecast(provider=FakeProvider.info, hourly=hourly, daily=daily)
 
@@ -152,7 +152,7 @@ async def test_week_uses_the_highest_point_and_computes_signals(
         [],
     ]
     assert days[3]["thunderstorm_hours"] == 1
-    assert days[4]["thunderstorm_hours"] is None  # no hourly values: unknown, not 0
+    assert days[5]["thunderstorm_hours"] is None  # no hourly values: unknown, not 0
     assert days[0]["temperature_max_c"] == 4.0
 
 
