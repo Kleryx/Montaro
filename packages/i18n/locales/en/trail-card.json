@@ -1,0 +1,46 @@
+{
+  "unknown": "unknown",
+  "link": "Printable card",
+  "print": "Print",
+  "back": "Back to the trail",
+  "hint": "The card prints on a single A6 page, in landscape.",
+  "loading": "Preparing the card…",
+  "qr": {
+    "label": "QR code to the page of the trail {name}",
+    "caption": "Trail page"
+  },
+  "stats": {
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "duration": "Estimated duration",
+    "durationValue": "{hours} h {minutes} min"
+  },
+  "places": {
+    "title": "Key points",
+    "fromStart": "{distance} from the start",
+    "more": "{count, plural, one {# more place} other {# more places}} on the trail page.",
+    "category": {
+      "alpine_hut": "Mountain hut",
+      "wilderness_hut": "Refuge",
+      "shelter": "Shelter",
+      "spring": "Spring",
+      "drinking_water": "Drinking water"
+    }
+  },
+  "emergency": {
+    "title": "Emergency",
+    "contact": {
+      "112": "Single emergency number",
+      "salvamont": "Salvamont"
+    }
+  },
+  "start": {
+    "title": "Start coordinates",
+    "decimal": "Decimal",
+    "dms": "Degrees-minutes-seconds"
+  },
+  "disclaimer": "Information may be out of date. Check the trail page before you leave.",
+  "generated": "Generated on {date}",
+  "attribution": "© OpenStreetMap contributors"
+}

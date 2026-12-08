@@ -1,0 +1,46 @@
+{
+  "unknown": "necunoscut",
+  "link": "Cartonaș de tipărit",
+  "print": "Tipărește",
+  "back": "Înapoi la traseu",
+  "hint": "Cartonașul se tipărește pe o singură pagină A6, în format peisaj.",
+  "loading": "Se pregătește cartonașul…",
+  "qr": {
+    "label": "Cod QR spre pagina traseului {name}",
+    "caption": "Pagina traseului"
+  },
+  "stats": {
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "duration": "Durată estimată",
+    "durationValue": "{hours} h {minutes} min"
+  },
+  "places": {
+    "title": "Puncte importante",
+    "fromStart": "{distance} de la start",
+    "more": "Încă {count, plural, one {# loc} few {# locuri} other {# de locuri}} pe pagina traseului.",
+    "category": {
+      "alpine_hut": "Cabană",
+      "wilderness_hut": "Refugiu",
+      "shelter": "Adăpost",
+      "spring": "Izvor",
+      "drinking_water": "Apă potabilă"
+    }
+  },
+  "emergency": {
+    "title": "Urgență",
+    "contact": {
+      "112": "Număr unic de urgență",
+      "salvamont": "Salvamont"
+    }
+  },
+  "start": {
+    "title": "Coordonatele startului",
+    "decimal": "Zecimal",
+    "dms": "Grade-minute-secunde"
+  },
+  "disclaimer": "Informațiile pot fi depășite. Verifică pagina traseului înainte de plecare.",
+  "generated": "Generat la {date}",
+  "attribution": "© OpenStreetMap contributors"
+}
