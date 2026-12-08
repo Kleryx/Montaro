@@ -131,7 +131,7 @@ class TestSuggestSplit:
         first = await poi_factory(db, name="Cabana A", **hut_at(22, points))
         second = await poi_factory(db, name="Refugiul B", **hut_at(46, points, category="shelter"))
         await poi_factory(db, name="Vârf", **hut_at(24, points, category="peak"))
-        await poi_factory(db, name="Cabană veche", **hut_at(24, points, status="hidden"))
+        await poi_factory(db, name="Cabană veche", **hut_at(24, points, status="retired"))
         response = await client.post(
             f"{URL}/suggest-split", json={"plan_id": str(plan["_id"]), "target_hours": 6}
         )
@@ -252,7 +252,7 @@ class TestOvernightSuggestions:
         await poi_factory(db, name="Adăpost", **hut_at(9.9, points, category="shelter"))
         await poi_factory(db, name="Prea departe", **hut_at(11.5, points))
         await poi_factory(db, name="Izvor", **hut_at(10.1, points, category="spring"))
-        await poi_factory(db, name="Ascuns", **hut_at(10.1, points, status="hidden"))
+        await poi_factory(db, name="Ascuns", **hut_at(10.1, points, status="retired"))
         response = await client.get(f"{URL}/{trip['id']}/overnight-suggestions", params={"day": 1})
         assert response.status_code == 200
         body = response.json()
