@@ -5,10 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 
+import { EXPLORE_PANEL_OFFSET, useGlassTone } from '@/components/glass';
 import { usePathname, useRouter } from '@/i18n/navigation';
 
 import { ActiveFiltersCount } from '../explore-filters/ActiveFiltersCount';
 import { FiltersPanel } from '../explore-filters/FiltersPanel';
+import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
 import { TerrainToggle } from '../map-terrain';
@@ -16,17 +18,21 @@ import { SearchBox } from '../search/SearchBox';
 import { type Bbox, formatBbox } from './api';
 import { ExploreMap } from './ExploreMap';
 import { TrailList } from './TrailList';
-import { useMediaQuery } from './useMediaQuery';
 import { useTrails } from './useTrails';
 
-/** Panel width on desktop, in px; below 768 px the list is a bottom sheet. */
-export const PANEL_WIDTH = 400;
-
-/** The Explore page: the map, the list, the search and the filters, all on the URL. */
+/**
+ * The Explore page: the map fills the screen, and the search, the filters, the map buttons, the
+ * list and the navigation float over it as clear glass (#315, #461). Everything stays on the URL.
+ *
+ * Vertical rhythm of the floating chrome (16 px margin): the search row (52 px) and the chips
+ * (44 px) end at 122 px; the map buttons and "search this area" start at 134 px; the attribution
+ * and the scale at 190 px. From 768 px the list is a 384 px glass panel on the left
+ * (`EXPLORE_PANEL_OFFSET`), and the rest moves to its right.
+ */
 export function ExplorePage() {
   const t = useTranslations('explore');
   const tf = useTranslations('explore-filters');
-  const desktop = useMediaQuery('(min-width: 768px)', true);
+  const tone = useGlassTone();
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -50,84 +56,89 @@ export function ExplorePage() {
     [pathname, router, searchParams],
   );
 
-  const list = (
-    <TrailList
-      trails={trails}
-      highlightedId={highlightedId}
-      onHighlight={setHighlightedId}
-      onReset={reset}
-    />
-  );
-  const note = clamped ? (
-    <p role="status" className="mb-2 text-sm text-text-muted">
-      {t('searchAreaClamped')}
-    </p>
-  ) : null;
-
   return (
-    <div className="relative left-1/2 -mt-6 -mb-8 flex h-[calc(100dvh-8rem)] w-screen -translate-x-1/2 flex-col md:h-[calc(100dvh-4.5rem)]">
+    <div className="fixed inset-0 z-0 overflow-hidden">
       <h1 className="sr-only">{t('title')}</h1>
-      <div
-        role="search"
-        aria-label={t('toolbar')}
-        className="z-10 flex items-center gap-2 border-b border-border bg-surface p-2"
+      <MapView
+        syncUrl
+        glass
+        controls={<TerrainToggle glass />}
+        controlsClassName="absolute top-[134px] right-4"
+        infoClassName={`absolute top-[190px] left-4 ${EXPLORE_PANEL_OFFSET}`}
       >
-        <div className="min-w-0 flex-1 md:max-w-xl">
-          <SearchBox />
-        </div>
-        <Button variant="secondary" onClick={() => setFiltersOpen(true)}>
-          {tf('open')}
-          <ActiveFiltersCount />
-        </Button>
-      </div>
-      <div className="relative flex min-h-0 flex-1">
-        {desktop ? (
-          <aside
-            aria-label={t('list.title')}
-            style={{ width: PANEL_WIDTH }}
-            className="shrink-0 overflow-y-auto border-r border-border bg-surface p-3"
+        <ExploreMap
+          trails={trails.items}
+          highlightedId={highlightedId}
+          bbox={searchParams.get('bbox')}
+          frameKey={filters.areaId}
+          onSearchArea={searchArea}
+        />
+      </MapView>
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2.5 p-4 ${EXPLORE_PANEL_OFFSET}`}
+      >
+        {/* The right padding keeps the search clear of the floating header actions. */}
+        <div
+          role="search"
+          aria-label={t('toolbar')}
+          className="pointer-events-auto flex items-center gap-2.5 pr-[62px] xl:pr-[340px]"
+        >
+          <div className="min-w-0 flex-1 xl:max-w-xl">
+            <SearchBox glass />
+          </div>
+          <Button
+            variant="glass"
+            tone={tone}
+            className="h-[52px] shrink-0 px-5"
+            onClick={() => setFiltersOpen(true)}
           >
-            {note}
-            {list}
-          </aside>
-        ) : null}
-        <div className="relative min-w-0 flex-1">
-          <MapView syncUrl className="rounded-none">
-            <ExploreMap
-              trails={trails.items}
-              highlightedId={highlightedId}
-              bbox={searchParams.get('bbox')}
-              frameKey={filters.areaId}
-              onSearchArea={searchArea}
-            />
-            <TerrainToggle />
-          </MapView>
+            {tf('open')}
+            <ActiveFiltersCount />
+          </Button>
+        </div>
+        {/* Room below for the chips' shadow (overflow-x also clips vertically); that room lets map
+            clicks through, only the chips take them. */}
+        <div className="pointer-events-none -mx-4 -mt-2 -mb-10 overflow-x-auto px-4 pt-2 pb-10 [scrollbar-width:none] *:pointer-events-auto">
+          <QuickEffortFilters tone={tone} />
         </div>
       </div>
-      {!desktop ? (
-        <>
-          <Sheet
-            title={t('sheet.title')}
-            open={sheetOpen}
-            onOpenChange={setSheetOpen}
-            snap={snap}
-            onSnapChange={setSnap}
-            expandLabel={t('sheet.expand')}
-            collapseLabel={t('sheet.collapse')}
-            closeLabel={t('sheet.close')}
-          >
-            {note}
-            {list}
-          </Sheet>
-          {!sheetOpen ? (
-            <Button
-              className="absolute bottom-20 left-1/2 -translate-x-1/2"
-              onClick={() => setSheetOpen(true)}
-            >
-              {t('sheet.show')}
-            </Button>
+      <Sheet
+        variant="glass"
+        tone={tone}
+        title={t('sheet.title')}
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        snap={snap}
+        onSnapChange={setSnap}
+        expandLabel={t('sheet.expand')}
+        collapseLabel={t('sheet.collapse')}
+        closeLabel={t('sheet.close')}
+      >
+        {/* Below 768 px the navigation floats over the bottom of the sheet: the list scrolls past it. */}
+        <div className="pt-2 pb-[96px] md:pb-0">
+          {clamped ? (
+            <p role="status" className="mb-2 text-sm">
+              {t('searchAreaClamped')}
+            </p>
           ) : null}
-        </>
+          <TrailList
+            trails={trails}
+            highlightedId={highlightedId}
+            onHighlight={setHighlightedId}
+            onReset={reset}
+            glass
+          />
+        </div>
+      </Sheet>
+      {!sheetOpen ? (
+        <Button
+          variant="glass"
+          tone={tone}
+          className={`absolute bottom-[calc(104px+env(safe-area-inset-bottom))] left-1/2 z-10 h-[52px] -translate-x-1/2 px-6 md:bottom-auto md:top-[134px] md:translate-x-0 ${EXPLORE_PANEL_OFFSET}`}
+          onClick={() => setSheetOpen(true)}
+        >
+          {t('sheet.show')}
+        </Button>
       ) : null}
       <FiltersPanel open={filtersOpen} onOpenChange={setFiltersOpen} />
     </div>

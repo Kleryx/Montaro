@@ -4,6 +4,7 @@ import type { MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { glassToneClass, useGlassTone } from '@/components/glass';
 import { Link } from '@/i18n/navigation';
 import { Button, MarkingBadge } from '@montaro/ui';
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
@@ -63,6 +64,7 @@ export function ExploreMap({
   onSearchArea,
 }: ExploreMapProps) {
   const t = useTranslations('explore');
+  const tone = useGlassTone();
   const { map, reducedMotion } = useMap();
   const config = useMapConfig();
   const [moved, setMoved] = useState(false);
@@ -239,8 +241,16 @@ export function ExploreMap({
   return (
     <>
       {moved ? (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2">
-          <Button onClick={searchArea}>{t('searchArea')}</Button>
+        // Centred in the map area that the list panel leaves free (from 768 px it starts at 408 px).
+        <div className="absolute top-[134px] left-1/2 z-10 -translate-x-1/2 md:left-[calc(50%+204px)]">
+          <Button
+            variant="glass"
+            tone={tone}
+            className="h-12 whitespace-nowrap"
+            onClick={searchArea}
+          >
+            {t('searchArea')}
+          </Button>
         </div>
       ) : null}
       {selected && (preview || selected.slug) ? (
@@ -264,12 +274,13 @@ function Preview({
   onClose: () => void;
 }) {
   const t = useTranslations('explore');
+  const tone = useGlassTone();
   const locale = useLocale() as MarkingLocale;
   const marking = trail?.marking ?? null;
   return (
     <section
       aria-label={t('preview.label')}
-      className="absolute bottom-16 left-2 flex max-w-xs flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-text shadow-lg"
+      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-4 top-[190px] z-10 flex flex-col gap-3 rounded-[32px] p-4 md:right-auto md:bottom-[104px] md:left-[408px] md:top-auto md:w-80`}
     >
       <div className="flex items-start gap-2">
         <h2 className="flex-1 text-base font-semibold">{trail?.name ?? t('preview.unnamed')}</h2>
@@ -277,7 +288,7 @@ function Preview({
           type="button"
           aria-label={t('preview.close')}
           onClick={onClose}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
+          className="mt-press mt-glass-tile inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <span aria-hidden="true">✕</span>
         </button>
@@ -285,7 +296,7 @@ function Preview({
       {trail ? (
         <MarkingBadge size="sm" marking={marking} label={markingLabel(marking, locale)} />
       ) : null}
-      <Button asChild>
+      <Button asChild variant="glassPrimary" size="xl">
         <Link href={`/trails/${encodeURIComponent(slug)}`}>{t('preview.open')}</Link>
       </Button>
     </section>

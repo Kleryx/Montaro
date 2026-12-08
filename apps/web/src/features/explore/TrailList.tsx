@@ -21,10 +21,18 @@ export interface TrailListProps {
   onHighlight: (id: string | null) => void;
   onReset: () => void;
   trails: ReturnType<typeof useTrails>;
+  /** The list sits on a clear-glass sheet: the cards are glass tiles. */
+  glass?: boolean;
 }
 
 /** The list: loading, empty, error and offline states; infinite scroll; windowing over 50 cards. */
-export function TrailList({ highlightedId, onHighlight, onReset, trails }: TrailListProps) {
+export function TrailList({
+  highlightedId,
+  onHighlight,
+  onReset,
+  trails,
+  glass = false,
+}: TrailListProps) {
   const t = useTranslations('explore');
   const online = useOnlineStatus();
   const listRef = useRef<HTMLUListElement>(null);
@@ -118,6 +126,7 @@ export function TrailList({ highlightedId, onHighlight, onReset, trails }: Trail
               trail={trail}
               highlighted={trail.id === highlightedId}
               onHighlight={onHighlight}
+              glass={glass}
               position={{ index, size: items.length }}
               style={
                 virtual
@@ -137,7 +146,7 @@ export function TrailList({ highlightedId, onHighlight, onReset, trails }: Trail
       {isFetchingNextPage ? (
         <Skeleton label={t('list.loadingMore')} className="h-12 w-full" />
       ) : hasNextPage && !trails.isError ? (
-        <Button variant="secondary" onClick={() => void fetchNextPage()}>
+        <Button variant={glass ? 'glass' : 'secondary'} onClick={() => void fetchNextPage()}>
           {t('list.more')}
         </Button>
       ) : null}
