@@ -1,0 +1,10 @@
+{
+  "title": "Mobile signal",
+  "classes": {
+    "low": "Under 25% of samples with 3G or better (dotted outline)",
+    "medium": "25–75% of samples with 3G or better (dashed outline)",
+    "high": "Over 75% of samples with 3G or better (solid outline)"
+  },
+  "disclaimer": "Approximate community map. Real signal varies.",
+  "unknown": "unknown"
+}
