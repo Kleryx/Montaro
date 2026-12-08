@@ -1,0 +1,28 @@
+{
+  "heading": "Buclă dintr-un punct",
+  "planName": "Buclă de {km} km",
+  "length": {
+    "label": "Lungimea dorită",
+    "value": "{km} km"
+  },
+  "start": {
+    "legend": "Punctul de start",
+    "first": "Primul punct din plan",
+    "position": "Poziția mea curentă",
+    "noPoint": "Planul nu are încă niciun punct. Adaugă unul sau folosește poziția curentă."
+  },
+  "generate": "Generează o buclă",
+  "another": "Altă variantă",
+  "working": "Se caută o buclă…",
+  "result": "Buclă încărcată în planificator: {km} km, cu o abatere de {pct}% față de lungimea dorită.",
+  "disclaimer": "Bucla e o propunere generată automat. Verific-o pe hartă și în condițiile de pe teren înainte de plecare; punctele pot fi editate.",
+  "errors": {
+    "noLoop": "Nu am găsit o buclă potrivită. Încearcă altă lungime.",
+    "notConfigured": "Serviciul de rutare nu este configurat.",
+    "unavailable": "Serviciul de rutare nu răspunde acum. Încearcă din nou mai târziu.",
+    "startFar": "Punctul de start e prea departe de poteci sau drumuri.",
+    "positionDenied": "Nu am acces la poziția ta. Alege primul punct din plan sau permite accesul la locație.",
+    "positionUnavailable": "Nu am putut afla poziția ta. Alege primul punct din plan.",
+    "failed": "Nu am putut genera bucla. Încearcă din nou."
+  }
+}

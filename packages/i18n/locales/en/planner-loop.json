@@ -1,0 +1,28 @@
+{
+  "heading": "Loop from a point",
+  "planName": "{km} km loop",
+  "length": {
+    "label": "Wanted length",
+    "value": "{km} km"
+  },
+  "start": {
+    "legend": "Start point",
+    "first": "First point of the plan",
+    "position": "My current position",
+    "noPoint": "The plan has no point yet. Add one or use your current position."
+  },
+  "generate": "Generate a loop",
+  "another": "Another variant",
+  "working": "Looking for a loop…",
+  "result": "Loop loaded in the planner: {km} km, {pct}% away from the wanted length.",
+  "disclaimer": "The loop is an automatically generated proposal. Check it on the map and against conditions on the ground before you set out; the points can be edited.",
+  "errors": {
+    "noLoop": "I could not find a suitable loop. Try another length.",
+    "notConfigured": "The routing service is not configured.",
+    "unavailable": "The routing service is not responding right now. Try again later.",
+    "startFar": "The start point is too far from any trail or road.",
+    "positionDenied": "I cannot access your position. Choose the first point of the plan or allow location access.",
+    "positionUnavailable": "I could not find your position. Choose the first point of the plan.",
+    "failed": "I could not generate the loop. Try again."
+  }
+}
