@@ -10,6 +10,7 @@ import { FlagButton } from '@/features/flag-content/FlagButton';
 import { markHelpful, type Review } from './api';
 import { errorKey } from './form';
 import { Stars } from './Stars';
+import { TranslatedText } from './Translate';
 
 /** One review: author, date hiked, rating (stars and text), text, "Helpful" and flag. */
 export function ReviewItem({
@@ -54,7 +55,7 @@ export function ReviewItem({
           </span>
         </header>
         <p className="text-sm text-text-muted">{t('list.hikedOn', { date })}</p>
-        {review.text ? <p className="whitespace-pre-line break-words">{review.text}</p> : null}
+        {review.text ? <TranslatedText reviewId={review.id} text={review.text} /> : null}
         <div className="flex flex-wrap items-center gap-2">
           {isOwn ? (
             <span className="text-sm text-text-muted">

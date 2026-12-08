@@ -76,5 +76,19 @@
     "own_review": "You cannot mark your own review as helpful.",
     "loadFailed": "The reviews could not be loaded.",
     "retry": "Try again"
+  },
+  "translate": {
+    "button": "Translate",
+    "loading": "Translating…",
+    "label": "Machine translation (may contain errors)",
+    "showOriginal": "See the original",
+    "showTranslation": "See the translation",
+    "errors": {
+      "generic": "We could not translate this right now. Try again.",
+      "unavailable": "Translation is not available right now.",
+      "not_needed": "This review is already in your language.",
+      "rate_limited": "You reached the limit of 30 translations an hour. Try again later.",
+      "unauthorized": "Log in to translate reviews."
+    }
   }
 }
