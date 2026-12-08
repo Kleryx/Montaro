@@ -191,6 +191,16 @@ export function AlertList({ onNew, onEdit, onExpired }: Props) {
                   {t(`severity.${alert.severity}`)}
                 </Badge>
                 <Badge>{t(`types.${alert.type}`)}</Badge>
+                {alert.recurrence ? <Badge>{t('recurrence.listBadge')}</Badge> : null}
+                {alert.recurrence ? (
+                  <Badge tone={alert.active_now ? 'warning' : 'neutral'}>
+                    {alert.active_now === undefined
+                      ? t('recurrence.activeUnknown')
+                      : alert.active_now
+                        ? t('recurrence.activeNow')
+                        : t('recurrence.inactiveNow')}
+                  </Badge>
+                ) : null}
               </div>
               <h2 className="mt-1 text-lg font-semibold">{alert.title.ro}</h2>
               <p className="text-sm text-text-muted">

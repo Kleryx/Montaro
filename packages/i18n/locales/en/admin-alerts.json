@@ -71,7 +71,13 @@
     "saving": "Saving…",
     "saved": "The alert was saved.",
     "cancel": "Cancel",
-    "fixErrors": "Fix the marked fields before saving."
+    "fixErrors": "Fix the marked fields before saving.",
+    "recurring": "Repeats every year",
+    "recurringHint": "The alert is active every year in the same period, as long as it is valid (the dates above). It does not need to be created again every year.",
+    "recurrenceFromMonth": "Starts in month (1–12)",
+    "recurrenceFromDay": "Starts on day (1–31)",
+    "recurrenceUntilMonth": "Ends in month (1–12)",
+    "recurrenceUntilDay": "Ends on day (1–31)"
   },
   "errors": {
     "requiredRo": "This field is required.",
@@ -93,7 +99,9 @@
     "not_found": "The alert was not found.",
     "unauthorized": "Your session has expired. Sign in again.",
     "network_error": "We could not reach the server. Check your connection and try again.",
-    "generic": "We could not save the alert. Try again."
+    "generic": "We could not save the alert. Try again.",
+    "recurrenceInvalid": "Choose a date that exists for the start and for the end (for example, 31 April does not exist).",
+    "invalid_recurrence": "The yearly period is not valid: a date does not exist."
   },
   "draw": {
     "legend": "Alert zone",
@@ -117,7 +125,11 @@
     "duplicate": "The points must be distinct.",
     "outsideCoverage": "A point is outside the territory Montaro covers.",
     "valid": "The drawn zone is a valid {kind}.",
-    "kind": { "point": "point", "line": "line", "polygon": "polygon" },
+    "kind": {
+      "point": "point",
+      "line": "line",
+      "polygon": "polygon"
+    },
     "mapUnavailable": "The map is not available. Use the coordinates below.",
     "existingUnsupported": "This alert's zone cannot be edited here. Draw a new zone to replace it."
   },
@@ -162,5 +174,27 @@
     "validUnknownEnd": "end: unknown",
     "published": "Published on {date}",
     "dateUnknown": "unknown"
+  },
+  "recurrence": {
+    "preview": "Active every year between {from} and {until}",
+    "date": "{day} {month}",
+    "listBadge": "Repeats every year",
+    "activeNow": "Active now",
+    "inactiveNow": "Not active now (outside the period)",
+    "activeUnknown": "Current state: unknown",
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    }
   }
 }
