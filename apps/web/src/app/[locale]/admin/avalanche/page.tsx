@@ -1,5 +1,5 @@
-import { ComingSoonSection } from '@/features/admin-shell/AdminSection';
+import { AdminAvalanchePage } from '@/features/admin-avalanche/AdminAvalanchePage';
 
 export default function Page() {
-  return <ComingSoonSection path="avalanche" />;
+  return <AdminAvalanchePage />;
 }
