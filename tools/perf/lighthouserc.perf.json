@@ -1,0 +1,39 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node tools/mock-api/server.mjs & pnpm --filter @montaro/web start",
+      "startServerReadyPattern": "Ready|ready",
+      "startServerReadyTimeout": 60000,
+      "url": ["http://localhost:3000/map", "http://localhost:3000/trails/poiana-cabana-exemplu"],
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--no-sandbox",
+        "onlyCategories": ["performance"],
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "cpuSlowdownMultiplier": 4
+        }
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500, "aggregationMethod": "median" }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/trails/",
+          "assertions": {
+            "resource-summary:script:size": ["error", { "maxNumericValue": 256000 }]
+          }
+        }
+      ]
+    },
+    "upload": { "target": "temporary-public-storage" }
+  }
+}

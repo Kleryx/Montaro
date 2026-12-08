@@ -1,0 +1,21 @@
+# Cache pentru tile-uri (issue #224). Se include cu `import tiles.caddy` în blocul {$TILES_DOMAIN}
+# din Caddyfile (încă neactivat). Activarea și regulile pentru CDN
+# (Cloudflare) sunt în docs/operare/performanta.md.
+#
+# Clienții adaugă `?v=<data_version>` la URL-urile tile-urilor (vezi /api/v1/map/config): o
+# versiune nouă de date are alt URL, deci un tile versionat nu se schimbă niciodată și poate sta
+# în cache o săptămână. Fără versiune, tile-ul poate fi înlocuit la următorul import: 5 minute.
+#
+# `defer` aplică antetul după răspunsul lui Martin, ca să-l înlocuiască pe al lui.
+
+@tile_cu_versiune query v=*
+header @tile_cu_versiune {
+	Cache-Control "public, max-age=604800, immutable"
+	defer
+}
+
+@tile_fara_versiune not query v=*
+header @tile_fara_versiune {
+	Cache-Control "public, max-age=300"
+	defer
+}
