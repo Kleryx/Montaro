@@ -13,7 +13,6 @@ import { ReviewsSection } from '@/features/trail-reviews/ReviewsSection';
 import { RunningSection } from '@/features/trail-running/RunningSection';
 import { SendToDeviceButton } from '@/features/device-send/SendToDeviceButton';
 import { TransitSection } from '@/features/trail-transit/TransitSection';
-import { VerificationBadge } from '@/features/trail-verification/VerificationBadge';
 import { WarningsSection } from '@/features/trail-warnings/WarningsSection';
 
 import { FULL } from './fixtures';
@@ -33,12 +32,11 @@ const TRAIL_SLOTS = {
   SendToDeviceButton,
   ReportButton,
   MarkingReportButton,
-  VerificationBadge,
 };
 
 describe('sloturile paginii de traseu', () => {
-  it('toate cele 15 de sloturi cu traseu întorc null', () => {
-    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(15);
+  it('toate cele 14 de sloturi cu traseu întorc null', () => {
+    expect(Object.keys(TRAIL_SLOTS)).toHaveLength(14);
     for (const [name, slot] of Object.entries(TRAIL_SLOTS)) {
       expect(slot({ trail: FULL }), name).toBeNull();
     }

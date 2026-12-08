@@ -1,5 +1,5 @@
-import { ComingSoonSection } from '@/features/admin-shell/AdminSection';
+import { AdminVerificationPage } from '@/features/admin-verification/AdminVerificationPage';
 
 export default function Page() {
-  return <ComingSoonSection path="trails/verification" />;
+  return <AdminVerificationPage />;
 }
