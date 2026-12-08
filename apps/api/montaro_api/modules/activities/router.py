@@ -58,20 +58,20 @@ async def list_(
     return Page[ActivitySummary](items=items, next_cursor=next_cursor)
 
 
-@router.get("/{activity_id}", response_model=Activity, responses=_NOT_FOUND)
+@router.get("/{activity_id:uuid}", response_model=Activity, responses=_NOT_FOUND)
 async def read(activity_id: uuid.UUID, db: Db, user: User, locale: Locale) -> Activity:
     """Own activities; those of others only when `link` or `public` (else `404`)."""
     return await service.get(db, user.id, activity_id, locale)
 
 
-@router.patch("/{activity_id}", response_model=Activity, responses=_NOT_FOUND)
+@router.patch("/{activity_id:uuid}", response_model=Activity, responses=_NOT_FOUND)
 async def patch(
     activity_id: uuid.UUID, body: ActivityPatch, db: Db, user: User, locale: Locale
 ) -> Activity:
     return await service.update(db, user.id, activity_id, body, locale)
 
 
-@router.delete("/{activity_id}", status_code=204, responses=_NOT_FOUND)
+@router.delete("/{activity_id:uuid}", status_code=204, responses=_NOT_FOUND)
 async def delete(activity_id: uuid.UUID, db: Db, user: User) -> Response:
     await service.delete(db, user.id, activity_id)
     return Response(status_code=204)

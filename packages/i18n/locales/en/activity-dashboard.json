@@ -1,0 +1,44 @@
+{
+  "title": "My statistics",
+  "back": "Back to activities",
+  "private": "Only you can see these statistics.",
+  "loading": "Loading statistics…",
+  "loadFailed": "The statistics could not be loaded.",
+  "retry": "Try again",
+  "redirecting": "Sending you to sign in…",
+  "empty": "You have no activities in this period.",
+  "unknown": "unknown",
+  "filters": {
+    "period": "Group by",
+    "year": "Year",
+    "type": "Type",
+    "allTypes": "All types"
+  },
+  "periods": {
+    "week": "By week",
+    "month": "By month",
+    "year": "By year (last 5)"
+  },
+  "totals": {
+    "year": "Total {year}",
+    "years": "Total {from}–{to}",
+    "count": "Activities",
+    "distance": "Distance",
+    "movingTime": "Moving time",
+    "ascent": "Ascent",
+    "ascentNote": "Activities without a known ascent do not count towards ascent."
+  },
+  "chart": {
+    "title": "Charts",
+    "distance": "Distance",
+    "ascent": "Ascent",
+    "table": "Show the data as a table",
+    "period": "Period"
+  },
+  "map": {
+    "title": "My tracks",
+    "loading": "Loading the map…",
+    "loadFailed": "The map of tracks could not be loaded.",
+    "truncated": "The map shows only the 1000 most recent activities."
+  }
+}
