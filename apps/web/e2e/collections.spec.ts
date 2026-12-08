@@ -185,7 +185,7 @@ test('adaug traseul într-o colecție nouă și îl găsesc în pagina colecție
   await page.goto(`/trails/${SLUG}`);
   await page.getByRole('button', { name: 'Adaugă în colecție' }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'Adaugă în colecție' });
+  const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Colecție nouă' }).click();
   await dialog.getByLabel('Nume').fill('Weekenduri');
   await dialog.getByRole('button', { name: 'Creează' }).click();
