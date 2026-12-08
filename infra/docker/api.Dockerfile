@@ -1,7 +1,7 @@
 # Imaginea de producție pentru API și worker (aceeași imagine, comenzi diferite).
 # Construiește din rădăcina repo-ului: docker build -f infra/docker/api.Dockerfile .
 
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 RUN pip install --no-cache-dir uv==0.11.32
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_LINK_MODE=copy \
@@ -20,7 +20,7 @@ COPY apps/api apps/api
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable --package montaro-api
 
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1

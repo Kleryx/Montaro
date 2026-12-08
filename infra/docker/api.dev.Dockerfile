@@ -1,5 +1,5 @@
 # Imaginea de dezvoltare pentru API și worker. Codul se montează din repo în /app.
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 RUN pip install --no-cache-dir uv==0.11.32
 
