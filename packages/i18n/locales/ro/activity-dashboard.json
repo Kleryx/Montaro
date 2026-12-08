@@ -1,0 +1,44 @@
+{
+  "title": "Statisticile mele",
+  "back": "Înapoi la activități",
+  "private": "Doar tu vezi aceste statistici.",
+  "loading": "Se încarcă statisticile…",
+  "loadFailed": "Statisticile nu s-au putut încărca.",
+  "retry": "Încearcă din nou",
+  "redirecting": "Te trimitem la autentificare…",
+  "empty": "Nu ai activități în această perioadă.",
+  "unknown": "necunoscut",
+  "filters": {
+    "period": "Grupare",
+    "year": "An",
+    "type": "Tip",
+    "allTypes": "Toate tipurile"
+  },
+  "periods": {
+    "week": "Pe săptămâni",
+    "month": "Pe luni",
+    "year": "Pe ani (ultimii 5)"
+  },
+  "totals": {
+    "year": "Total {year}",
+    "years": "Total {from}–{to}",
+    "count": "Activități",
+    "distance": "Distanță",
+    "movingTime": "Timp în mișcare",
+    "ascent": "Urcare",
+    "ascentNote": "Activitățile fără urcare cunoscută nu se adună la urcare."
+  },
+  "chart": {
+    "title": "Grafice",
+    "distance": "Distanță",
+    "ascent": "Urcare",
+    "table": "Vezi datele ca tabel",
+    "period": "Perioadă"
+  },
+  "map": {
+    "title": "Traseele mele",
+    "loading": "Se încarcă harta…",
+    "loadFailed": "Harta traseelor nu s-a putut încărca.",
+    "truncated": "Harta arată doar cele mai recente 1000 de activități."
+  }
+}
