@@ -124,5 +124,14 @@
     "forbidden": "Dogs: not allowed",
     "leashed": "Dogs: on a leash",
     "unknown": "Dogs: unknown"
+  },
+  "quick": {
+    "label": "Quick effort filters",
+    "effort": {
+      "1": "Easy",
+      "2": "Moderate",
+      "3": "Demanding",
+      "4": "Very demanding"
+    }
   }
 }

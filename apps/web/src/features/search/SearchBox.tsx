@@ -1,8 +1,10 @@
 'use client';
 
+import { Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { glassToneClass, useGlassTone } from '@/components/glass';
 import { useRouter } from '@/i18n/navigation';
 
 import { MIN_QUERY, SEARCH_TYPES, type SearchItem, type SearchType, SUGGESTION_LIMIT } from './api';
@@ -41,9 +43,14 @@ function useOnline(): boolean {
 type Option =
   { kind: 'hit'; id: string; item: SearchItem } | { kind: 'recent'; id: string; text: string };
 
-/** Search field with suggestions: an ARIA combobox over trails, places and areas. */
-export function SearchBox() {
+/**
+ * Search field with suggestions: an ARIA combobox over trails, places and areas. `glass`: the
+ * 52 px clear-glass pill of the full-screen map, with the suggestions on a glass sheet.
+ */
+export function SearchBox({ glass = false }: { glass?: boolean }) {
   const t = useTranslations('search');
+  const tone = useGlassTone();
+  const glassClass = glassToneClass(tone);
   const router = useRouter();
   const base = useId();
   const listId = `${base}-list`;
@@ -137,6 +144,25 @@ export function SearchBox() {
           ? t('count', { count: options.length })
           : '';
 
+  // The combobox field, the same in both looks.
+  const field = {
+    id: `${base}-input`,
+    role: 'combobox',
+    'aria-expanded': showPanel,
+    'aria-controls': listId,
+    'aria-autocomplete': 'list',
+    'aria-activedescendant': activeId,
+    autoComplete: 'off',
+    placeholder: t('placeholder'),
+    value: text,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      setText(event.target.value);
+      setOpen(true);
+    },
+    onFocus: () => setOpen(true),
+    onKeyDown,
+  } as const;
+
   return (
     <div
       ref={rootRef}
@@ -145,34 +171,32 @@ export function SearchBox() {
         if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <label htmlFor={`${base}-input`} className="sr-only">
-        {t('label')}
-      </label>
-      <input
-        id={`${base}-input`}
-        type="search"
-        role="combobox"
-        aria-expanded={showPanel}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={activeId}
-        autoComplete="off"
-        placeholder={t('placeholder')}
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={onKeyDown}
-        className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-      />
+      {glass ? (
+        <Input variant="search" tone={tone} label={t('label')} {...field} />
+      ) : (
+        <>
+          <label htmlFor={field.id} className="sr-only">
+            {t('label')}
+          </label>
+          <input
+            type="search"
+            {...field}
+            className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          />
+        </>
+      )}
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
 
       {showPanel ? (
-        <div className="absolute z-30 mt-1 w-full rounded-md border border-border bg-surface shadow-lg">
+        <div
+          className={
+            glass
+              ? `${glassClass} mt-glass-sheet absolute z-30 mt-2 w-full overflow-hidden rounded-3xl py-1`
+              : 'absolute z-30 mt-1 w-full rounded-md border border-border bg-surface shadow-lg'
+          }
+        >
           {long && !online ? (
             <p className="px-3 py-2 text-sm text-text-muted">{t('offline')}</p>
           ) : null}
@@ -217,6 +241,7 @@ export function SearchBox() {
                           key={option.id}
                           id={`${base}-${option.id}`}
                           selected={options[active]?.id === option.id}
+                          glass={glass}
                           onChoose={() => choose(option)}
                         >
                           {option.kind === 'hit' ? <ResultRow item={option.item} /> : null}
@@ -240,6 +265,7 @@ export function SearchBox() {
                           key={option.id}
                           id={`${base}-${option.id}`}
                           selected={options[active]?.id === option.id}
+                          glass={glass}
                           onChoose={() => choose(option)}
                         >
                           {option.kind === 'recent' ? option.text : null}
@@ -258,11 +284,13 @@ export function SearchBox() {
 function OptionItem({
   id,
   selected,
+  glass,
   onChoose,
   children,
 }: {
   id: string;
   selected: boolean;
+  glass: boolean;
   onChoose: () => void;
   children: React.ReactNode;
 }) {
@@ -275,7 +303,15 @@ function OptionItem({
       aria-selected={selected}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className={`min-h-11 cursor-pointer px-3 py-2 ${selected ? 'bg-surface-muted outline outline-2 -outline-offset-2 outline-brand' : 'hover:bg-surface-muted'}`}
+      className={`min-h-11 cursor-pointer px-3 py-2 ${
+        glass
+          ? selected
+            ? 'bg-white/20 outline outline-2 -outline-offset-2 outline-current'
+            : 'hover:bg-white/10'
+          : selected
+            ? 'bg-surface-muted outline outline-2 -outline-offset-2 outline-brand'
+            : 'hover:bg-surface-muted'
+      }`}
     >
       {children}
     </li>

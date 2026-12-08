@@ -10,7 +10,7 @@ import { Link } from '@/i18n/navigation';
 import type { TrailSummary } from './api';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 168;
+export const CARD_HEIGHT = 200;
 
 export interface TrailCardProps {
   trail: TrailSummary;
@@ -18,10 +18,19 @@ export interface TrailCardProps {
   onHighlight?: (id: string | null) => void;
   style?: CSSProperties;
   position?: { index: number; size: number };
+  /** A tile on a clear-glass sheet over the map, instead of a solid card. */
+  glass?: boolean;
 }
 
 /** One trail of the list. Missing values are written "unknown", never as 0. */
-export function TrailCard({ trail, highlighted, onHighlight, style, position }: TrailCardProps) {
+export function TrailCard({
+  trail,
+  highlighted,
+  onHighlight,
+  style,
+  position,
+  glass = false,
+}: TrailCardProps) {
   const t = useTranslations('explore');
   const tf = useTranslations('explore-filters');
   const locale = useLocale() as MarkingLocale;
@@ -77,14 +86,20 @@ export function TrailCard({ trail, highlighted, onHighlight, style, position }: 
       className="list-none"
     >
       <article
-        className={`relative flex h-full flex-col gap-2 overflow-hidden rounded-lg border bg-surface p-3 text-text ${
-          highlighted ? 'border-brand ring-2 ring-brand' : 'border-border'
-        }`}
+        className={
+          glass
+            ? `mt-glass-tile relative flex h-full flex-col gap-2 overflow-hidden rounded-[18px] p-3 ${
+                highlighted ? 'bg-white/10 ring-2 ring-current' : ''
+              }`
+            : `relative flex h-full flex-col gap-2 overflow-hidden rounded-lg border bg-surface p-3 text-text ${
+                highlighted ? 'border-brand ring-2 ring-brand' : 'border-border'
+              }`
+        }
       >
         <h3 className="truncate text-base font-semibold">
           <Link
             href={`/trails/${encodeURIComponent(trail.slug)}`}
-            className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand after:absolute after:inset-0"
+            className={`focus-visible:outline-2 focus-visible:outline-offset-2 after:absolute after:inset-0 ${glass ? 'focus-visible:outline-focus' : 'focus-visible:outline-brand'}`}
           >
             {trail.name}
           </Link>

@@ -44,6 +44,14 @@ export interface MapViewProps {
   controls?: ReactNode;
   /** Feature components that use `useMap`, `useMapLayer`, `useMapClick` or `useMapHover`. */
   children?: ReactNode;
+  /**
+   * Full-screen map with floating clear-glass chrome: `controls` and the map buttons share one
+   * column, placed by `controlsClassName`; the attribution and the scale go where
+   * `infoClassName` says.
+   */
+  glass?: boolean;
+  controlsClassName?: string;
+  infoClassName?: string;
 }
 
 function toLocale(locale: string): MapLocale {
@@ -51,7 +59,15 @@ function toLocale(locale: string): MapLocale {
 }
 
 /** The Montaro map: MapLibre GL with the Outdoor style in the app theme and language. */
-export function MapView({ syncUrl = false, className, controls, children }: MapViewProps) {
+export function MapView({
+  syncUrl = false,
+  className,
+  controls,
+  children,
+  glass = false,
+  controlsClassName = 'absolute top-2 right-2',
+  infoClassName = 'absolute bottom-2 left-2',
+}: MapViewProps) {
   const t = useTranslations('map');
   const locale = toLocale(useLocale());
   const theme = useMapTheme();
@@ -227,7 +243,7 @@ export function MapView({ syncUrl = false, className, controls, children }: MapV
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className={`relative h-full min-h-64 w-full overflow-hidden rounded-md bg-surface-muted ${className ?? ''}`}
+        className={`relative h-full min-h-64 w-full overflow-hidden bg-surface-muted ${glass ? '' : 'rounded-md'} ${className ?? ''}`}
       >
         <p id={hintId} className="sr-only">
           {t('keyboardHint')}
@@ -238,7 +254,19 @@ export function MapView({ syncUrl = false, className, controls, children }: MapV
             <div className="max-w-sm">{overlay}</div>
           </div>
         ) : null}
-        {status === 'ready' ? (
+        {status === 'ready' && glass ? (
+          <>
+            <div className={`flex flex-col items-end gap-2.5 ${controlsClassName}`}>
+              {controls}
+              <MapControls glass />
+            </div>
+            <div className={`flex flex-col items-start gap-2 ${infoClassName}`}>
+              {config.data ? <MapAttribution texts={config.data.attribution} glass /> : null}
+              <ScaleBar />
+            </div>
+            {children}
+          </>
+        ) : status === 'ready' ? (
           <>
             {controls ? (
               <div className="absolute top-2 right-2 flex flex-col items-end gap-2">{controls}</div>

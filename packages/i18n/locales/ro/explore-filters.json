@@ -124,5 +124,14 @@
     "forbidden": "Câini: interzis",
     "leashed": "Câini: în lesă",
     "unknown": "Câini: necunoscut"
+  },
+  "quick": {
+    "label": "Filtre rapide după efort",
+    "effort": {
+      "1": "Ușor",
+      "2": "Mediu",
+      "3": "Solicitant",
+      "4": "Foarte solicitant"
+    }
   }
 }

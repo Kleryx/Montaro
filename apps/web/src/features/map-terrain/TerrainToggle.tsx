@@ -1,7 +1,10 @@
 'use client';
 
+import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
+
+import { glassToneClass, useGlassTone } from '@/components/glass';
 
 import { useMap, useMapConfig } from '../map';
 import { readTerrainPreference, writeTerrainPreference } from './storage';
@@ -13,9 +16,11 @@ export const TERRAIN_PITCH = 60;
 /**
  * The „3D” map control: turns on the terrain (the `terrain` source, with the hillshade layers of
  * the style) and tilts the map; a second press goes back to 2D. Mount it as a child of `MapView`.
+ * `glass`: a 48×48 clear-glass button for the `controls` column of a full-screen `MapView glass`.
  */
-export function TerrainToggle() {
+export function TerrainToggle({ glass = false }: { glass?: boolean }) {
   const t = useTranslations('map-terrain');
+  const tone = useGlassTone();
   const { map, styleVersion, reducedMotion } = useMap();
   const config = useMapConfig();
   const noteId = useId();
@@ -50,6 +55,33 @@ export function TerrainToggle() {
     setEnabled(next);
     writeTerrainPreference(next);
   };
+
+  if (glass) {
+    return (
+      <div className="flex items-center gap-2">
+        {available ? null : (
+          <p
+            id={noteId}
+            className={`${glassToneClass(tone)} mt-glass-sheet max-w-44 rounded-2xl px-3 py-2 text-xs`}
+          >
+            {t('unavailable')}
+          </p>
+        )}
+        <IconButton
+          variant="glass"
+          tone={tone}
+          label={t('toggle')}
+          icon={<span className="text-sm font-bold">{t('label3d')}</span>}
+          disabled={!available}
+          aria-pressed={active}
+          aria-describedby={available ? undefined : noteId}
+          title={available ? t('toggle') : t('unavailable')}
+          onClick={toggle}
+          className="mt-glass-item"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="absolute top-2 right-2 flex items-center gap-2">

@@ -35,7 +35,8 @@ test('pe telefon navigarea e jos, cu ținte de cel puțin 44 px', async ({ page 
   const bottom = page.getByTestId('bottom-nav');
   await expect(bottom).toBeVisible();
   const box = await bottom.boundingBox();
-  expect(box && box.y + box.height).toBeCloseTo(844, -1);
+  // On the map screen the bar floats over the map, 28 px above the bottom edge.
+  expect(box && box.y + box.height).toBeCloseTo(844 - 28, 0);
   for (const link of await bottom.getByRole('link').all()) {
     const size = await link.boundingBox();
     expect(size?.width).toBeGreaterThanOrEqual(44);

@@ -1,8 +1,10 @@
 'use client';
 
-import { IconButton } from '@montaro/ui';
+import { GlassSurface, IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+
+import { glassToneClass, useGlassTone } from '@/components/glass';
 
 import { CompassIcon, LocateIcon, MinusIcon, PlusIcon } from './icons';
 import { useMap } from './MapContext';
@@ -14,9 +16,13 @@ type LocateError = 'denied' | 'unavailable';
 
 const buttonClass = 'bg-surface shadow-sm';
 
-/** Zoom, location and compass, stacked in the bottom-right corner (44×44 px targets). */
-export function MapControls() {
+/**
+ * Zoom, location and compass, stacked in the bottom-right corner (44×44 px targets). `glass`: the
+ * 48×48 clear-glass buttons of the full-screen map, with zoom in and out in one pill.
+ */
+export function MapControls({ glass = false }: { glass?: boolean }) {
   const t = useTranslations('map');
+  const tone = useGlassTone();
   const { map, reducedMotion } = useMap();
   const [bearing, setBearing] = useState(0);
   const [locateError, setLocateError] = useState<LocateError | null>(null);
@@ -55,16 +61,73 @@ export function MapControls() {
     );
   };
 
+  const error = locateError ? (
+    <p
+      role="alert"
+      className={
+        glass
+          ? `${glassToneClass(tone)} mt-glass-sheet max-w-60 rounded-2xl px-3 py-2 text-sm`
+          : 'max-w-60 rounded-md bg-surface px-3 py-2 text-sm text-text shadow-sm'
+      }
+    >
+      {t(locateError === 'denied' ? 'location.denied' : 'location.unavailable')}
+    </p>
+  ) : null;
+
+  if (glass) {
+    const zoomClass =
+      'mt-press inline-flex size-12 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+    return (
+      <div className="flex flex-col items-end gap-2.5">
+        {error}
+        <div role="group" aria-label={t('controls.label')} className="flex flex-col gap-2.5">
+          <GlassSurface tone={tone} className="flex w-12 flex-col rounded-3xl">
+            <button
+              type="button"
+              aria-label={t('controls.zoomIn')}
+              title={t('controls.zoomIn')}
+              className={zoomClass}
+              onClick={() => map.zoomIn({ animate })}
+            >
+              <span aria-hidden="true" className="inline-flex">
+                <PlusIcon />
+              </span>
+            </button>
+            <span aria-hidden="true" className="mt-glass-divider mx-3 h-px" />
+            <button
+              type="button"
+              aria-label={t('controls.zoomOut')}
+              title={t('controls.zoomOut')}
+              className={zoomClass}
+              onClick={() => map.zoomOut({ animate })}
+            >
+              <span aria-hidden="true" className="inline-flex">
+                <MinusIcon />
+              </span>
+            </button>
+          </GlassSurface>
+          <IconButton
+            variant="glass"
+            tone={tone}
+            label={t('controls.compass')}
+            icon={<CompassIcon bearing={bearing} />}
+            onClick={() => map.resetNorthPitch({ animate })}
+          />
+          <IconButton
+            variant="glass"
+            tone={tone}
+            label={t('controls.locate')}
+            icon={<LocateIcon />}
+            onClick={locate}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-end gap-2">
-      {locateError ? (
-        <p
-          role="alert"
-          className="max-w-60 rounded-md bg-surface px-3 py-2 text-sm text-text shadow-sm"
-        >
-          {t(locateError === 'denied' ? 'location.denied' : 'location.unavailable')}
-        </p>
-      ) : null}
+      {error}
       <div role="group" aria-label={t('controls.label')} className="flex flex-col gap-2">
         <IconButton
           label={t('controls.compass')}
