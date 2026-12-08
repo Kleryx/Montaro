@@ -1,7 +1,8 @@
 import type { TrailDetail } from '@/features/trail-page/api';
 
-/** Slot: implemented by its own issue; renders nothing until then. */
+import { TrailAvalanche } from './TrailAvalanche';
+
+/** Slot of the trail page: the active official avalanche bulletin. Hidden when there is none. */
 export function AvalancheSection({ trail }: { trail: TrailDetail }) {
-  void trail;
-  return null;
+  return <TrailAvalanche slug={trail.slug} />;
 }
