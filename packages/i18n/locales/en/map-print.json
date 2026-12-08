@@ -1,0 +1,52 @@
+{
+  "title": "Printable map",
+  "intro": "The map is made in your browser, at 300 DPI, on A4 pages. Every page shows the statistics, the marking, the scale, north and the emergency numbers.",
+  "back": "Back to the trail",
+  "loading": "Loading the map…",
+  "unknown": "unknown",
+  "format": {
+    "legend": "Format",
+    "portrait": "A4 portrait",
+    "landscape": "A4 landscape"
+  },
+  "scale": {
+    "legend": "Scale"
+  },
+  "pages": "{count, plural, one {The map has one page.} other {The map has # pages.}}",
+  "overlap": "Neighbouring pages overlap by 10%.",
+  "tooLong": {
+    "smaller": "The trail is too long to print at this scale. Choose 1:50,000.",
+    "final": "The trail is too long to print."
+  },
+  "noGeometry": "The trail has no known geometry, so the map cannot be made.",
+  "download": "Download PDF",
+  "preparing": "Preparing the PDF…",
+  "progress": "Making page {page} of {total}…",
+  "done": "The PDF is ready and was sent to your downloads.",
+  "errors": {
+    "generic": "The PDF could not be made. Try again.",
+    "noWebgl": "Your browser cannot draw the map (WebGL is missing), so the PDF cannot be made.",
+    "tiles": "Part of the map could not be loaded, so the PDF was not made. Try again.",
+    "config": "The map configuration could not be loaded."
+  },
+  "retry": "Try again",
+  "pdf": {
+    "subtitle": "Scale {scale} · Page {page} of {total}",
+    "stats": {
+      "length": "Length",
+      "ascent": "Ascent",
+      "descent": "Descent",
+      "duration": "Estimated time",
+      "durationValue": "{hours} h {minutes} min"
+    },
+    "marking": "Marking",
+    "emergency": "Emergency",
+    "contact": {
+      "112": "Single emergency number",
+      "salvamont": "Salvamont"
+    },
+    "generated": "Generated on {date}",
+    "attribution": "Map data",
+    "north": "N"
+  }
+}

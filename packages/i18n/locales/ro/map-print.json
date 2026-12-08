@@ -1,0 +1,52 @@
+{
+  "title": "Harta de tipărit",
+  "intro": "Harta se generează în browser, la 300 DPI, pe pagini A4. Pe fiecare pagină apar statisticile, marcajul, scara, nordul și numerele de urgență.",
+  "back": "Înapoi la traseu",
+  "loading": "Se încarcă harta…",
+  "unknown": "necunoscut",
+  "format": {
+    "legend": "Format",
+    "portrait": "A4 portret",
+    "landscape": "A4 peisaj"
+  },
+  "scale": {
+    "legend": "Scara"
+  },
+  "pages": "{count, plural, one {Harta are o pagină.} few {Harta are # pagini.} other {Harta are # de pagini.}}",
+  "overlap": "Paginile alăturate se suprapun cu 10%.",
+  "tooLong": {
+    "smaller": "Traseul e prea lung pentru tipărire la această scară. Alege 1:50.000.",
+    "final": "Traseul e prea lung pentru tipărire."
+  },
+  "noGeometry": "Traseul nu are o geometrie cunoscută, așa că harta nu poate fi generată.",
+  "download": "Descarcă PDF",
+  "preparing": "Se pregătește PDF-ul…",
+  "progress": "Se generează pagina {page} din {total}…",
+  "done": "PDF-ul e gata și a fost trimis spre descărcare.",
+  "errors": {
+    "generic": "PDF-ul nu a putut fi generat. Încearcă din nou.",
+    "noWebgl": "Browserul nu poate desena harta (lipsește WebGL), așa că PDF-ul nu poate fi generat.",
+    "tiles": "O parte din hartă nu s-a putut încărca, așa că PDF-ul nu a fost generat. Încearcă din nou.",
+    "config": "Configurația hărții nu s-a putut încărca."
+  },
+  "retry": "Încearcă din nou",
+  "pdf": {
+    "subtitle": "Scara {scale} · Pagina {page} din {total}",
+    "stats": {
+      "length": "Lungime",
+      "ascent": "Urcare",
+      "descent": "Coborâre",
+      "duration": "Durată estimată",
+      "durationValue": "{hours} h {minutes} min"
+    },
+    "marking": "Marcaj",
+    "emergency": "Urgență",
+    "contact": {
+      "112": "Număr unic de urgență",
+      "salvamont": "Salvamont"
+    },
+    "generated": "Generat la {date}",
+    "attribution": "Date hartă",
+    "north": "N"
+  }
+}
