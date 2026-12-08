@@ -1,0 +1,7 @@
+Hello {{ display_name }},
+
+Someone answered your question about the trail "{{ trail_name }}".
+
+See the answer: {{ trail_url }}
+
+Answers are community opinions, not verified information, except those marked as such.
