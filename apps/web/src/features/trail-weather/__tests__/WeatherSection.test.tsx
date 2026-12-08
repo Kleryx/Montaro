@@ -16,6 +16,7 @@ import { addDays, forecastDays, todayInRomania } from '../time';
 import { WeatherSection } from '../WeatherSection';
 
 const URL_WEATHER = `${API_URL}/api/v1/trails/${FULL.slug}/weather`;
+const URL_WEEK = `${URL_WEATHER}/week`;
 
 function hour(date: string, h: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -77,6 +78,8 @@ function apiError(status: number, code: string, details: Record<string, unknown>
 }
 
 function renderSection(locale: 'ro' | 'en' = 'ro') {
+  // The 7-day overview has its own tests; here it just has to stay quiet.
+  server.use(http.get(URL_WEEK, () => HttpResponse.json({}, { status: 404 })));
   return render(
     <NextIntlClientProvider locale={locale} messages={loadMessages(locale)}>
       <QueryClientProvider client={makeQueryClient()}>
