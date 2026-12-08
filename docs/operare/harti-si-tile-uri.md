@@ -1,0 +1,130 @@
+# Hărți și tile-uri: setup-ul practic
+
+Documentul descrie cum ajunge harta din date brute pe ecran: ce fișiere generăm, unde le ținem, cine
+le servește și ce variabile leagă totul. **Aici nu se pun chei, parole, token-uri sau adrese
+private.** Valorile reale stau doar în panourile serviciilor (Cloudflare, Render, Vercel) și în
+`.env` local, care nu intră în git.
+
+## Pe scurt
+
+```
+date (OSM, Copernicus DEM, MongoDB)
+  → montaro-pipelines                     generează fișiere .pmtiles în data/tiles/
+  → Cloudflare R2, bucket montaro-tiles   le ține; nu sunt citite direct din browser
+  → Martin pe Render                      le citește prin HTTP range și servește tile-uri, sprite, fonturi
+  → API (GET /api/v1/map/config)          spune clienților ce straturi există și la ce adresă
+  → web (MapLibre) și mobil               desenează harta
+```
+
+## Straturile (fișiere PMTiles)
+
+Numele fișierului e id-ul sursei din Martin și din API (`SOURCES` în
+`apps/api/montaro_api/modules/mapconfig/service.py`). Un strat al cărui fișier lipsește apare în API
+ca `null`, iar clienții îl ascund.
+
+| Sursă | Ce conține | Cum se generează | Stare |
+| --- | --- | --- | --- |
+| `basemap` | harta de bază (OSM) | `montaro-pipelines tiles basemap` | în R2 |
+| `trails` | traseele active din MongoDB | `pipelines/montaro_pipelines/tiles/trails.py` (`write_pmtiles`) | în R2 |
+| `trailheads`, `pois` | puncte de plecare și puncte de interes | `pipelines/montaro_pipelines/tiles/points.py` (`write_pmtiles`) | în R2 |
+| `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
+| `slope` | panta | `montaro-pipelines tiles slope` | în R2 |
+| `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | se generează (durează peste 12 ore pe un laptop) |
+| `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
+
+- Comenzile se rulează din rădăcina repo-ului cu `uv run --package montaro-pipelines montaro-pipelines …`.
+  Rezultatul ajunge în `data/tiles/` (folderul `data/` nu intră în git).
+- `terrain`, `slope` și `contours` au nevoie de DEM: `montaro-pipelines dem download` descarcă
+  Copernicus DEM 30 m (bucket public AWS, fără cont) în `data/dem/tiles/`. `contours` mai cere GDAL
+  (`gdal_contour`) instalat local.
+- Straturile citite din MongoDB (`trails`, `trailheads`, `pois`) au nevoie de `MONGODB_URL` în `.env`.
+  Atenție: local și live folosesc aceeași bază Atlas, deci generarea tile-urilor citește din ea, dar
+  importurile o modifică. Un import nu se rulează din laptop fără acordul echipei.
+- Un fișier se scrie mai întâi ca `<nume>.pmtiles.partial` și se redenumește abia la final. Un
+  `.partial` rămas după o oprire se poate șterge.
+- Licențe: datele OSM sunt © contribuitorii OpenStreetMap (ODbL), iar DEM-ul e Copernicus. Atribuirea
+  o trimite API-ul (`attribution` din map config) și o afișează clienții.
+
+## Cloudflare R2
+
+- Bucket: `montaro-tiles`. Fișierele stau în rădăcina lui, cu numele sursei: `basemap.pmtiles`,
+  `trails.pmtiles` etc.
+- Accesul public e pornit prin domeniul `r2.dev` al bucket-ului. Adresa lui e
+  `MONTARO_TILES_BASE_URL` (o găsești în Cloudflare → R2 → `montaro-tiles` → Settings). Bucket-ul
+  nu are nevoie de CORS, pentru că doar Martin citește fișierele.
+- Contul de Cloudflare e al echipei, iar accesul îl dă owner-ul. Nu se pun în repo token-uri, chei
+  S3 de R2 sau ID-ul contului.
+
+### Cum urci un fișier
+
+Ai nevoie de `wrangler` logat în contul echipei (`npx -y wrangler@latest login`).
+
+- **Fișiere sub ~300 MB** (`trails`, `trailheads`, `pois`):
+
+  ```bash
+  npx -y wrangler@latest r2 object put montaro-tiles/trails.pmtiles --file data/tiles/trails.pmtiles --content-type application/octet-stream --remote
+  ```
+
+- **Fișiere mari** (`basemap`, `terrain`, `slope`, `contours`, de la sute de MB la câțiva GB):
+  `r2 object put` refuză fișierele de peste ~300 MB. Le urcăm prin upload multipart, în bucăți de
+  50 MiB, în unul din două moduri:
+  1. cu o cheie S3 pentru R2 (Cloudflare → R2 → Manage API tokens, doar pentru `montaro-tiles`,
+     ținută doar local) și orice client S3 (`aws s3 cp` sau `rclone`) cu endpoint-ul R2 al contului;
+  2. printr-un Worker temporar, cum am făcut la primele urcări: un Worker cu binding R2 pe
+     `montaro-tiles`, care primește bucățile și apelează `createMultipartUpload`, `uploadPart` și
+     `complete`. E protejat de un token generat local și pus ca secret al Worker-ului. După urcare,
+     Worker-ul se șterge (`npx -y wrangler@latest delete --name <nume> --force`), iar token-ul se
+     aruncă. Codul nu stă în repo, pentru că e de unică folosință.
+- Verificare: `curl -sI -H "Range: bytes=0-15" "$MONTARO_TILES_BASE_URL/basemap.pmtiles"` trebuie
+  să răspundă `206`.
+
+## Martin
+
+Martin servește tile-urile, sprite-ul `montaro` și fonturile. Imaginea se construiește din
+`infra/docker/martin.Dockerfile`, care include sprite-urile din `packages/map-style/sprites/svg` și
+fonturile din `packages/map-style/fonts`.
+
+| Unde | Configurare | Ce citește |
+| --- | --- | --- |
+| Render (acum) | `infra/render/martin.yaml` | fișierele din R2, prin `${MONTARO_TILES_BASE_URL}/<sursă>.pmtiles` |
+| Server propriu (mai târziu) | `infra/prod/martin.yaml` | fișierele de pe disc |
+| Local (Docker) | `infra/martin/config.yaml` | `/data/tiles` montat din `data/tiles/` |
+
+- Pașii pentru Render sunt în `infra/render/README.md`.
+- **Un strat nou** se adaugă la `pmtiles.sources` în `infra/render/martin.yaml` abia după ce fișierul
+  lui e în R2. Altfel Martin nu pornește. Urmează deploy-ul serviciului Martin pe Render.
+- Variabilele serviciului Martin pe Render: `MONTARO_TILES_BASE_URL`, `MONTARO_WEB_ORIGIN` (originea
+  web-ului, pentru CORS) și `PORT=3000`.
+- Planul gratuit Render: 512 MB RAM (cache Martin de 128 MB). Serviciul adoarme când nu are trafic,
+  deci prima cerere după pauză e lentă.
+
+## API și web
+
+| Unde | Variabilă | Rol |
+| --- | --- | --- |
+| API (Render) | `MONTARO_MAPCONFIG_TILES_PUBLIC_URL` | adresa publică a lui Martin, trimisă clienților |
+| API (Render) | `MONTARO_MAPCONFIG_MARTIN_INTERNAL_URL` | adresa de unde API-ul citește catalogul lui Martin |
+| Web local | `NEXT_PUBLIC_TILES_URL` | Martin local (`http://localhost:3001`, din `.env.example`) |
+
+- `GET /api/v1/map/config` întoarce `sources` (adresa fiecărui strat sau `null`), `sprite`, `glyphs`,
+  `attribution` și `max_bounds`. Web-ul și mobilul iau de aici tot, deci la un strat nou nu se
+  schimbă nimic în clienți dacă stilul îl cunoaște deja.
+- Stilul hărții (straturi, culori, iconițe) e în `packages/map-style` și îl folosesc atât web-ul, cât
+  și mobilul.
+- Valorile reale ale variabilelor stau doar în panourile Render și Vercel. Modelul local e
+  `.env.example`.
+
+## S3 local (MinIO) și alte bucket-uri
+
+- `.env.example` definește un S3 local (MinIO, `http://localhost:9000`) cu bucket-urile
+  `montaro-data`, `montaro-media`, `montaro-tiles` și `montaro-exports`. Cheile de acolo sunt doar
+  pentru dezvoltare locală și nu funcționează nicăieri altundeva.
+- În producție, media, exporturile și backup-urile folosesc tot un S3 compatibil. Setup-ul backup-ului
+  e în `docs/operare/backup.md` și `infra/backup/` (cu `backup.env.example`).
+
+## Ce e încă de făcut
+
+- `contours` se generează. După ce termină: îl urcăm în R2, adăugăm `terrain`, `slope` și `contours`
+  în `infra/render/martin.yaml` și facem deploy la Martin.
+- Variabilele de pe Render și verificarea finală sunt în issue-ul Human-todo #435.
+- Regula de cache Cloudflare pentru tile-uri e în Human-todo #498.

@@ -8,6 +8,10 @@ Montaro e doar pentru România. Extinderea în Europa a fost scoasă din plan: i
 
 După ce există `AGENTS.md` (creat în #20), citește-l pentru comenzi și convenții de cod. Pentru felul în care preiei, marchezi și predai taskurile, acest fișier are prioritate.
 
+## Hărți, tile-uri, R2 și Martin
+
+Setup-ul practic pentru hărți e în [docs/operare/harti-si-tile-uri.md](docs/operare/harti-si-tile-uri.md): fișierele PMTiles și cum se generează, bucket-ul Cloudflare R2, Martin pe Render, variabilele din API și web, plus S3 local. Când schimbi ceva din setup, actualizezi documentul acela. În el, ca peste tot în repo, nu pui chei, token-uri, parole sau ID-uri de cont.
+
 ## Baza de date: MongoDB
 
 Montaro folosește **MongoDB**, nu PostgreSQL/PostGIS. Decizia e a owner-ului și e finală; motivele sunt în [ADR 0002](docs/adr/0002-mongodb.md). Detaliile tehnice sunt în `AGENTS.md`, la „Baza de date și migrații”.
