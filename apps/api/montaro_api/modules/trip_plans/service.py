@@ -24,6 +24,7 @@ from montaro_api.modules.live_share.schema import LIVE_SHARES
 from montaro_api.modules.live_share.service import effective_status
 from montaro_api.modules.live_share.service import token_hash as live_token_hash
 from montaro_api.modules.plans.schema import PLANS
+from montaro_api.modules.trip_plans.ics import build_ics
 from montaro_api.modules.trip_plans.schema import TRIP_PLANS
 from montaro_api.modules.trip_plans.schemas import ExtendIn, TripPlanCreate, aware
 
@@ -104,6 +105,25 @@ async def _target(db: Database, trip: Document) -> dict[str, str | None]:
         return {"name": None, "url": None}
     plan = await db[PLANS].find_one({"_id": trip["plan_id"]}, {"name": 1})
     return {"name": plan["name"] if plan else None, "url": None}
+
+
+async def calendar_file(db: Database, user_id: uuid.UUID, trip_id: uuid.UUID) -> bytes:
+    """The .ics file of an active plan of the user; someone else's plan is a 404."""
+    trip = await own_plan(db, user_id, trip_id)
+    if trip["status"] != "active":
+        raise AppError("trip_plan_not_active", 409, "Only an active trip plan can be exported.")
+    user = await db[m.USERS].find_one({"_id": user_id}, {"locale": 1})
+    target = await _target(db, trip)
+    return build_ics(
+        trip_id=trip["_id"],
+        name=target["name"],
+        start_at=trip["start_at"],
+        expected_return_at=trip["expected_return_at"],
+        created_at=trip["created_at"],
+        updated_at=trip["updated_at"],
+        plan_url=_web("/safety/trip-plans"),
+        locale=_locale(user) if user else "ro",
+    )
 
 
 # --- create ------------------------------------------------------------------------------------
