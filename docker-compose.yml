@@ -149,6 +149,49 @@ services:
     volumes:
       - ./data/graphhopper:/data
 
+  pipelines:
+    profiles: ["pipelines"]
+    build:
+      context: .
+      dockerfile: infra/docker/pipelines.Dockerfile
+      args:
+        SUPERCRONIC_SHA1: ${SUPERCRONIC_SHA1:-}
+    # La cerere: `docker compose --profile pipelines run --rm pipelines run-weekly`.
+    # Nu pornește niciun import odată cu containerul.
+    command: ["--help"]
+    env_file:
+      - path: .env
+        required: false
+    environment: &pipelines-env
+      MONGODB_URL: mongodb://db:27017/montaro
+      SMTP_HOST: mailpit
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    profiles: ["pipelines"]
+    build:
+      context: .
+      dockerfile: infra/docker/pipelines.Dockerfile
+      args:
+        SUPERCRONIC_SHA1: ${SUPERCRONIC_SHA1:-}
+    # Doar programatorul: reimportul pornește luni la 03:00 (infra/scheduler/crontab).
+    entrypoint: ["supercronic"]
+    command: ["/etc/montaro/crontab"]
+    env_file:
+      - path: .env
+        required: false
+    environment: *pipelines-env
+    volumes:
+      - ./data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
   s3-data:

@@ -1,0 +1,3 @@
+# Citit de supercronic (infra/docker/pipelines.Dockerfile). Luni la 03:00, ora României.
+CRON_TZ=Europe/Bucharest
+0 3 * * 1 montaro-pipelines run-weekly
