@@ -1,0 +1,53 @@
+{
+  "button": {
+    "save": "Save",
+    "saved": "Saved",
+    "error": "We could not update the saved trail. Try again.",
+    "limitReached": "You reached the limit of 2000 saved trails. Remove some to save others.",
+    "notFound": "This trail no longer exists and cannot be saved.",
+    "unavailable": "We could not load whether this trail is saved."
+  },
+  "page": {
+    "title": "Saved",
+    "loading": "Loading…",
+    "loginRequired": "Sign in to save trails.",
+    "login": "Sign in",
+    "loadFailed": "We could not load the Saved page."
+  },
+  "tabs": {
+    "label": "What you saved",
+    "trails": "Trails",
+    "plans": "Plans",
+    "collections": "Collections",
+    "trips": "Trips"
+  },
+  "trails": {
+    "loading": "Loading…",
+    "loadFailed": "We could not load your saved trails.",
+    "retry": "Try again",
+    "empty": "You have not saved any trail yet.",
+    "explore": "Explore trails",
+    "listLabel": "Saved trails",
+    "retired": "retired",
+    "length": "Length",
+    "ascent": "Ascent",
+    "lengthKm": "{value} km",
+    "ascentM": "{value} m",
+    "unknown": "unknown",
+    "savedOn": "Saved on {date}",
+    "remove": "Remove",
+    "removeLabel": "Remove from saved: {name}",
+    "removeFailed": "We could not remove the trail. Try again.",
+    "loadMore": "Show more"
+  },
+  "remove": {
+    "title": "Remove the trail from saved?",
+    "body": "“{name}” will no longer appear in your saved trails.",
+    "cancel": "Cancel",
+    "confirm": "Remove",
+    "close": "Close"
+  },
+  "slot": {
+    "soon": "Coming soon."
+  }
+}

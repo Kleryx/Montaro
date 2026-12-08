@@ -23,6 +23,8 @@ vi.mock('@/i18n/navigation', () => ({
       {children}
     </a>
   ),
+  usePathname: () => '/trails/test',
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
 function renderPage(slug: string, initial: TrailLoad, locale: 'ro' | 'en' = 'ro') {
