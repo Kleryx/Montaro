@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 
+import { AggregateOptIn } from './AggregateOptIn';
 import { createZone, deleteZone, fetchZones, zonesKey } from './client';
 import { CenterPicker, type CenterValue } from './CenterPicker';
 import { privacyErrorKey } from './errors';
@@ -160,6 +161,7 @@ export function PrivacyZones() {
           <AddZone disabled={full} />
         </>
       ) : null}
+      <AggregateOptIn />
     </section>
   );
 }
