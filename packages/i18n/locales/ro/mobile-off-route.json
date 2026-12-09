@@ -1,0 +1,36 @@
+{
+  "notification": {
+    "title": "Montaro",
+    "body": "Ai ieșit de pe traseu ({d} m)"
+  },
+  "band": {
+    "title": "Ai ieșit de pe traseu ({d} m)",
+    "nearest": "Cel mai apropiat punct al traseului este la {d} m, spre {direction}.",
+    "northHint": "Săgeata arată direcția față de nord, nu față de telefon.",
+    "a11y": "Ai ieșit de pe traseu. Cel mai apropiat punct al traseului este la {d} metri, spre {direction}.",
+    "directionUnknown": "o direcție necunoscută",
+    "direction": {
+      "n": "nord",
+      "ne": "nord-est",
+      "e": "est",
+      "se": "sud-est",
+      "s": "sud",
+      "sw": "sud-vest",
+      "w": "vest",
+      "nw": "nord-vest"
+    }
+  },
+  "settings": {
+    "enabled": "Avertizare la abaterea de la traseu",
+    "enabledHint": "Pornește sau oprește avertizarea cât timp navighezi.",
+    "off": "Avertizarea este oprită.",
+    "threshold": "Distanța de la care te avertizăm",
+    "thresholdValue": "{d} m",
+    "thresholdOption": "{d} metri"
+  },
+  "errors": {
+    "saveFailed": "Nu am putut salva setarea pe telefon. Se aplică doar până închizi aplicația.",
+    "notificationFailed": "Nu am putut afișa notificarea. Banda de avertizare rămâne vizibilă."
+  },
+  "disclaimer": "Distanța se calculează față de linia traseului din aplicație și poate fi imprecisă. Ea nu arată dacă un loc este potrivit sau periculos. Verifică harta și împrejurimile."
+}
