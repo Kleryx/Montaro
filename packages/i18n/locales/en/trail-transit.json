@@ -1,0 +1,21 @@
+{
+  "title": "Getting there by train",
+  "dateLabel": "Travel date",
+  "stationStart": "{name} station, {distance} in a straight line from the start",
+  "stationEnd": "{name} station, {distance} in a straight line from the end",
+  "arrivals": "Morning arrivals (05:00–12:00)",
+  "departures": "Afternoon departures (12:00–23:59)",
+  "arrival": "{time}, {train}, from {from}",
+  "departure": "{time}, {train}, to {to}",
+  "noTrains": "No trains in this interval.",
+  "unknown": "unknown",
+  "noStation": "No station within 3 km of the trail ends.",
+  "unavailable": "The train timetable is not available.",
+  "dateOutOfRange": "We do not have the train timetable for this date.",
+  "loading": "Loading the train timetable…",
+  "retry": "Try again",
+  "straightLine": "The distance is in a straight line, not the walking route.",
+  "planned": "Planned timetable, not real-time service: delays and cancellations are not included. Check the operator's official website.",
+  "noBuses": "Local buses are not included.",
+  "osm": "Station positions: © OpenStreetMap contributors."
+}
