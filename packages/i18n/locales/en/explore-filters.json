@@ -147,5 +147,16 @@
       "unknown": "any missing tag excludes the trail"
     },
     "disclaimer": "The data comes from OpenStreetMap and may be incomplete. Check access before you go."
+  },
+  "noneActive": "No active filters",
+  "sections": {
+    "activity": "Activity",
+    "lengthDuration": "Length and duration",
+    "ascent": "Ascent",
+    "effort": "Effort and difficulty",
+    "marking": "Marking",
+    "area": "Area",
+    "other": "More",
+    "sort": "Sort"
   }
 }

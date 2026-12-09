@@ -147,5 +147,16 @@
       "unknown": "orice etichetă lipsă exclude traseul"
     },
     "disclaimer": "Datele vin din OpenStreetMap și pot fi incomplete. Verifică accesul înainte de plecare."
+  },
+  "noneActive": "Niciun filtru activ",
+  "sections": {
+    "activity": "Activitate",
+    "lengthDuration": "Lungime și durată",
+    "ascent": "Urcare",
+    "effort": "Efort și dificultate",
+    "marking": "Marcaj",
+    "area": "Zonă",
+    "other": "Altele",
+    "sort": "Sortare"
   }
 }
