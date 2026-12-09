@@ -1,0 +1,65 @@
+{
+  "title": "Salvate",
+  "loading": "Se încarcă elementele salvate",
+  "loadFailed": "Nu s-au putut încărca elementele salvate. Încearcă mai târziu.",
+  "loadMore": "Arată mai multe",
+  "offlineMode": "Fără internet: sunt afișate doar elementele salvate pe acest telefon.",
+  "signedOut": "Autentifică-te ca să vezi traseele și planurile salvate. Mai jos apar cele deja descărcate pe acest telefon.",
+  "login": "Autentificare",
+  "totalSize": "Date offline pe acest telefon: {size}",
+  "sections": {
+    "trails": "Trasee",
+    "plans": "Planuri"
+  },
+  "emptyTrails": "Nu ai salvat niciun traseu.",
+  "emptyPlans": "Nu ai salvat niciun plan.",
+  "open": {
+    "hint": "Deschide pagina traseului"
+  },
+  "offline": {
+    "label": "Offline"
+  },
+  "status": {
+    "none": "Nu",
+    "queued": "În coadă",
+    "downloading": "Se descarcă",
+    "ready": "Gata",
+    "error": "Eroare"
+  },
+  "size": {
+    "label": "Spațiu ocupat: {size}",
+    "unknown": "necunoscut",
+    "none": "niciunul"
+  },
+  "badges": {
+    "retired": "Retras: traseul nu mai există în datele sursă. Datele lui offline au fost păstrate.",
+    "updateAvailable": "Actualizare disponibilă: datele traseului s-au schimbat de la descărcare."
+  },
+  "actions": {
+    "download": "Disponibil offline",
+    "retry": "Încearcă din nou",
+    "update": "Actualizează datele offline",
+    "deleteOffline": "Șterge datele offline"
+  },
+  "deleteConfirm": {
+    "title": "Ștergi datele offline pentru {name}?",
+    "message": "Traseul sau planul rămâne salvat; se șterg doar datele și harta de pe acest telefon.",
+    "cancel": "Anulează"
+  },
+  "offlineButton": {
+    "save": "Disponibil offline",
+    "ready": "Disponibil offline ✓",
+    "retry": "Încearcă din nou descărcarea offline",
+    "removeHint": "Șterge datele offline ale acestui traseu",
+    "needsInternet": "Ai nevoie de internet ca să descarci acest traseu."
+  },
+  "errors": {
+    "retired": "Traseul a fost retras și nu poate fi descărcat.",
+    "no_geometry": "Traseul nu are date de parcurs, deci harta lui nu poate fi descărcată.",
+    "style_unavailable": "Harta nu a putut fi pregătită. Verifică conexiunea și încearcă din nou.",
+    "landmarks_failed": "Reperele de urgență nu au putut fi descărcate. Încearcă din nou.",
+    "download_failed": "Descărcarea a eșuat. Încearcă din nou.",
+    "network_error": "Nu există conexiune la server. Încearcă din nou când ai internet."
+  },
+  "attribution": "© OpenStreetMap contributors"
+}

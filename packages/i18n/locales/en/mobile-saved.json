@@ -1,0 +1,65 @@
+{
+  "title": "Saved",
+  "loading": "Loading saved items",
+  "loadFailed": "Could not load your saved items. Try again later.",
+  "loadMore": "Show more",
+  "offlineMode": "No internet: only what is saved on this phone is shown.",
+  "signedOut": "Log in to see your saved trails and plans. Items already downloaded to this phone are listed below.",
+  "login": "Log in",
+  "totalSize": "Offline data on this phone: {size}",
+  "sections": {
+    "trails": "Trails",
+    "plans": "Plans"
+  },
+  "emptyTrails": "You have not saved any trails.",
+  "emptyPlans": "You have not saved any plans.",
+  "open": {
+    "hint": "Opens the trail page"
+  },
+  "offline": {
+    "label": "Offline"
+  },
+  "status": {
+    "none": "No",
+    "queued": "Queued",
+    "downloading": "Downloading",
+    "ready": "Ready",
+    "error": "Error"
+  },
+  "size": {
+    "label": "Space used: {size}",
+    "unknown": "unknown",
+    "none": "none"
+  },
+  "badges": {
+    "retired": "Retired: this trail no longer exists in the source data. Its offline data was kept.",
+    "updateAvailable": "Update available: the trail data changed since you downloaded it."
+  },
+  "actions": {
+    "download": "Make available offline",
+    "retry": "Try again",
+    "update": "Update offline data",
+    "deleteOffline": "Delete offline data"
+  },
+  "deleteConfirm": {
+    "title": "Delete the offline data of {name}?",
+    "message": "The trail or plan stays saved; only the data and the map on this phone are removed.",
+    "cancel": "Cancel"
+  },
+  "offlineButton": {
+    "save": "Available offline",
+    "ready": "Available offline ✓",
+    "retry": "Try offline download again",
+    "removeHint": "Deletes the offline data of this trail",
+    "needsInternet": "You need an internet connection to download this trail."
+  },
+  "errors": {
+    "retired": "This trail was retired and cannot be downloaded.",
+    "no_geometry": "This trail has no route data, so its map cannot be downloaded.",
+    "style_unavailable": "The map could not be prepared. Check your connection and try again.",
+    "landmarks_failed": "The emergency landmarks could not be downloaded. Try again.",
+    "download_failed": "The download failed. Try again.",
+    "network_error": "No connection to the server. Try again when you have internet."
+  },
+  "attribution": "© OpenStreetMap contributors"
+}
