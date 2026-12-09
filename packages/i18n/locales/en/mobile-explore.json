@@ -1,0 +1,175 @@
+{
+  "title": "Explore",
+  "search": {
+    "label": "Search trails, places or areas",
+    "placeholder": "Search by name",
+    "clear": "Clear the search text",
+    "submit": "Show all results for “{query}”",
+    "suggestions": "Search suggestions",
+    "noSuggestions": "No suggestions.",
+    "suggestionsError": "Suggestions could not be loaded.",
+    "types": {
+      "trail": "Trail",
+      "poi": "Place",
+      "area": "Area"
+    },
+    "areaKinds": {
+      "county": "County",
+      "protected_area": "Protected area",
+      "massif": "Massif"
+    },
+    "poiCategories": {
+      "alpine_hut": "Mountain hut",
+      "wilderness_hut": "Wilderness hut",
+      "shelter": "Shelter",
+      "spring": "Spring",
+      "drinking_water": "Drinking water",
+      "peak": "Peak",
+      "saddle": "Saddle",
+      "viewpoint": "Viewpoint",
+      "parking": "Parking"
+    }
+  },
+  "filters": {
+    "open": "Filters",
+    "title": "Filters",
+    "close": "Close filters",
+    "reset": "Reset",
+    "show": "Show trails",
+    "activeCount": "{count, plural, one {# active filter} other {# active filters}}",
+    "any": "any",
+    "activity": {
+      "label": "Activity",
+      "hiking": "Hiking",
+      "mtb": "Mountain bike",
+      "bicycle": "Bicycle",
+      "running": "Running",
+      "ski_touring": "Ski touring",
+      "snowshoe": "Snowshoeing",
+      "via_ferrata": "Via ferrata"
+    },
+    "length": {
+      "label": "Length",
+      "upTo5": "up to 5 km",
+      "from5to10": "5 – 10 km",
+      "from10to20": "10 – 20 km",
+      "from20": "over 20 km"
+    },
+    "ascent": {
+      "label": "Maximum ascent",
+      "upTo300": "up to 300 m",
+      "upTo600": "up to 600 m",
+      "upTo1000": "up to 1000 m"
+    },
+    "effort": {
+      "label": "Effort",
+      "1": "easy",
+      "2": "moderate",
+      "3": "demanding",
+      "4": "very demanding"
+    },
+    "marking": {
+      "shapeLabel": "Marking shape",
+      "colorLabel": "Marking colour",
+      "shape": {
+        "stripe": "stripe",
+        "cross": "cross",
+        "triangle": "triangle",
+        "dot": "dot"
+      },
+      "color": {
+        "red": "red",
+        "blue": "blue",
+        "yellow": "yellow"
+      }
+    },
+    "loop": {
+      "label": "Trail type",
+      "any": "All",
+      "yes": "Loop",
+      "no": "Not a loop"
+    },
+    "hut": "With a hut or shelter",
+    "water": "With a spring or drinking water",
+    "area": {
+      "label": "Area",
+      "clear": "Remove area {name}"
+    },
+    "selected": "selected",
+    "notSelected": "not selected"
+  },
+  "sort": {
+    "label": "Sort",
+    "relevance": "Relevance",
+    "length_asc": "Length, ascending",
+    "length_desc": "Length, descending",
+    "ascent_asc": "Ascent, ascending",
+    "ascent_desc": "Ascent, descending",
+    "distance": "Near me"
+  },
+  "near": {
+    "locating": "Finding your location…",
+    "denied": "We do not have access to your location, so results are sorted by relevance. Allow location in the phone settings to see nearby trails.",
+    "unavailable": "Your location is not available right now, so results are sorted by relevance."
+  },
+  "view": {
+    "label": "Display mode",
+    "list": "List",
+    "map": "Map"
+  },
+  "results": {
+    "label": "Results",
+    "count": "{count, plural, one {# trail} other {# trails}}",
+    "countEstimate": "about {count, plural, one {# trail} other {# trails}}",
+    "empty": "No trail matches. Try another name or fewer filters.",
+    "error": "The search failed. Check your internet connection and try again.",
+    "invalidQuery": "Type at least 2 and at most 100 characters.",
+    "retry": "Try again",
+    "loading": "Searching…",
+    "loadMore": "Show more trails",
+    "saved": "Saved on this phone",
+    "lastResults": "Latest results from this phone"
+  },
+  "offline": {
+    "message": "Search needs internet",
+    "cached": "Search needs internet. Below are the latest results and the trails saved on this phone.",
+    "none": "Search needs internet. You have no results or saved trails on this phone yet."
+  },
+  "map": {
+    "label": "Results map",
+    "noPositions": "The results have no known positions on the map.",
+    "partial": "{shown} of {total} trails have a known start point and appear on the map."
+  },
+  "card": {
+    "open": "Open trail {name}",
+    "unknown": "unknown",
+    "km": "{value} km",
+    "m": "{value} m",
+    "minutes": "{value} min",
+    "hours": "{value} h",
+    "hoursMinutes": "{hours} h {minutes} min",
+    "length": "Length",
+    "ascent": "Ascent",
+    "duration": "Duration",
+    "marking": "Marking",
+    "markingUnknown": "marking unknown",
+    "markingColorOnly": "{color} marking",
+    "markingOtherColor": "marking of another colour",
+    "markingShapes": {
+      "stripe": "{color} stripe",
+      "cross": "{color} cross",
+      "triangle": "{color} triangle",
+      "dot": "{color} dot"
+    },
+    "colors": {
+      "red": "red",
+      "blue": "blue",
+      "yellow": "yellow"
+    },
+    "colorsMasculine": {
+      "red": "red",
+      "blue": "blue",
+      "yellow": "yellow"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
+import { ExploreScreen } from '@/features/explore';
 
 export default function Screen(): ReactNode {
-  return <Placeholder screen="explore" />;
+  return <ExploreScreen />;
 }

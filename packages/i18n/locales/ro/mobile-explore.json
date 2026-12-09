@@ -1,0 +1,175 @@
+{
+  "title": "Explorează",
+  "search": {
+    "label": "Caută trasee, locuri sau zone",
+    "placeholder": "Caută după nume",
+    "clear": "Șterge textul căutat",
+    "submit": "Arată toate rezultatele pentru „{query}”",
+    "suggestions": "Sugestii de căutare",
+    "noSuggestions": "Nicio sugestie.",
+    "suggestionsError": "Sugestiile nu s-au putut încărca.",
+    "types": {
+      "trail": "Traseu",
+      "poi": "Loc",
+      "area": "Zonă"
+    },
+    "areaKinds": {
+      "county": "Județ",
+      "protected_area": "Arie protejată",
+      "massif": "Masiv"
+    },
+    "poiCategories": {
+      "alpine_hut": "Cabană",
+      "wilderness_hut": "Refugiu",
+      "shelter": "Adăpost",
+      "spring": "Izvor",
+      "drinking_water": "Apă potabilă",
+      "peak": "Vârf",
+      "saddle": "Șa",
+      "viewpoint": "Punct de belvedere",
+      "parking": "Parcare"
+    }
+  },
+  "filters": {
+    "open": "Filtre",
+    "title": "Filtre",
+    "close": "Închide filtrele",
+    "reset": "Resetează",
+    "show": "Arată traseele",
+    "activeCount": "{count, plural, one {# filtru activ} few {# filtre active} other {# de filtre active}}",
+    "any": "oricare",
+    "activity": {
+      "label": "Activitate",
+      "hiking": "Drumeție",
+      "mtb": "Mountain bike",
+      "bicycle": "Bicicletă",
+      "running": "Alergare",
+      "ski_touring": "Schi de tură",
+      "snowshoe": "Rachete de zăpadă",
+      "via_ferrata": "Via ferrata"
+    },
+    "length": {
+      "label": "Lungime",
+      "upTo5": "până la 5 km",
+      "from5to10": "5 – 10 km",
+      "from10to20": "10 – 20 km",
+      "from20": "peste 20 km"
+    },
+    "ascent": {
+      "label": "Urcare maximă",
+      "upTo300": "până la 300 m",
+      "upTo600": "până la 600 m",
+      "upTo1000": "până la 1000 m"
+    },
+    "effort": {
+      "label": "Efort",
+      "1": "ușor",
+      "2": "mediu",
+      "3": "solicitant",
+      "4": "foarte solicitant"
+    },
+    "marking": {
+      "shapeLabel": "Forma marcajului",
+      "colorLabel": "Culoarea marcajului",
+      "shape": {
+        "stripe": "bandă",
+        "cross": "cruce",
+        "triangle": "triunghi",
+        "dot": "punct"
+      },
+      "color": {
+        "red": "roșu",
+        "blue": "albastru",
+        "yellow": "galben"
+      }
+    },
+    "loop": {
+      "label": "Tip de traseu",
+      "any": "Toate",
+      "yes": "Buclă",
+      "no": "Nu e buclă"
+    },
+    "hut": "Cu cabană sau adăpost",
+    "water": "Cu izvor sau apă potabilă",
+    "area": {
+      "label": "Zonă",
+      "clear": "Șterge zona {name}"
+    },
+    "selected": "ales",
+    "notSelected": "neales"
+  },
+  "sort": {
+    "label": "Sortare",
+    "relevance": "Relevanță",
+    "length_asc": "Lungime, crescător",
+    "length_desc": "Lungime, descrescător",
+    "ascent_asc": "Urcare, crescător",
+    "ascent_desc": "Urcare, descrescător",
+    "distance": "Aproape de mine"
+  },
+  "near": {
+    "locating": "Caut locația ta…",
+    "denied": "Nu avem acces la locația ta, așa că sortăm după relevanță. Permite locația din setările telefonului ca să vezi traseele din apropiere.",
+    "unavailable": "Locația ta nu este disponibilă acum, așa că sortăm după relevanță."
+  },
+  "view": {
+    "label": "Mod de afișare",
+    "list": "Listă",
+    "map": "Hartă"
+  },
+  "results": {
+    "label": "Rezultate",
+    "count": "{count, plural, one {# traseu} few {# trasee} other {# de trasee}}",
+    "countEstimate": "aproximativ {count, plural, one {# traseu} few {# trasee} other {# de trasee}}",
+    "empty": "Niciun traseu nu se potrivește. Încearcă alt nume sau mai puține filtre.",
+    "error": "Căutarea nu a reușit. Verifică conexiunea la internet și încearcă din nou.",
+    "invalidQuery": "Scrie cel puțin 2 și cel mult 100 de caractere.",
+    "retry": "Reîncearcă",
+    "loading": "Se caută…",
+    "loadMore": "Arată mai multe trasee",
+    "saved": "Salvat pe telefon",
+    "lastResults": "Ultimele rezultate de pe telefon"
+  },
+  "offline": {
+    "message": "Căutarea are nevoie de internet",
+    "cached": "Căutarea are nevoie de internet. Vezi mai jos ultimele rezultate și traseele salvate pe telefon.",
+    "none": "Căutarea are nevoie de internet. Nu ai încă rezultate sau trasee salvate pe telefon."
+  },
+  "map": {
+    "label": "Harta rezultatelor",
+    "noPositions": "Rezultatele nu au poziții cunoscute pe hartă.",
+    "partial": "{shown} din {total} trasee au poziția de start cunoscută și apar pe hartă."
+  },
+  "card": {
+    "open": "Deschide traseul {name}",
+    "unknown": "necunoscut",
+    "km": "{value} km",
+    "m": "{value} m",
+    "minutes": "{value} min",
+    "hours": "{value} h",
+    "hoursMinutes": "{hours} h {minutes} min",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "duration": "Durată",
+    "marking": "Marcaj",
+    "markingUnknown": "marcaj necunoscut",
+    "markingColorOnly": "marcaj {color}",
+    "markingOtherColor": "marcaj de altă culoare",
+    "markingShapes": {
+      "stripe": "bandă {color}",
+      "cross": "cruce {color}",
+      "triangle": "triunghi {color}",
+      "dot": "punct {color}"
+    },
+    "colors": {
+      "red": "roșie",
+      "blue": "albastră",
+      "yellow": "galbenă"
+    },
+    "colorsMasculine": {
+      "red": "roșu",
+      "blue": "albastru",
+      "yellow": "galben"
+    }
+  }
+}
