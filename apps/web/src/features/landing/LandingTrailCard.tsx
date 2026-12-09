@@ -24,8 +24,8 @@ export function durationRange(seconds: number): { from: number; to: number } {
 }
 
 /**
- * One card of the trail row (#660): a large 4:3 image (the marking on a neutral background, until
- * the cover photos of #638), "Save" in its corner for signed-in visitors, the name on one line, the
+ * One card of the trail row (#660): a large 4:3 image (the cover photo of #638; without one, the
+ * marking on a neutral background), "Save" in its corner for signed-in visitors, the name on one line, the
  * area, and one line of facts: "Effort 2/4 · 8.9 km · ~2.5–3 h". Every missing value says
  * "unknown"; nothing is shown as 0 and no rating is made up.
  */
@@ -35,6 +35,7 @@ export function LandingTrailCard({ trail }: { trail: TrailSummary }) {
   const locale = useLocale() as MarkingLocale;
   const unknown = t('card.unknown');
   const marking = trail.marking ?? null;
+  const cover = trail.cover ?? null;
   const half = (value: number) =>
     format.number(value, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
 
@@ -76,7 +77,16 @@ export function LandingTrailCard({ trail }: { trail: TrailSummary }) {
         className="group flex h-full flex-col gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <span className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-[repeating-linear-gradient(135deg,#EEF1EC_0_14px,#E4E9E2_14px_28px)]">
-          {marking ? (
+          {cover ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
+            <img
+              src={cover.urls.medium_1024}
+              alt={cover.alt_text ?? ''}
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+            />
+          ) : marking ? (
             <MarkingBadge
               marking={marking}
               size="lg"
