@@ -1,7 +1,7 @@
 'use client';
 
-import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Badge, MarkingBadge, UnknownValue } from '@montaro/ui';
+import { type Marking, markingLabel, type MarkingLocale } from '@montaro/geo';
+import { Badge, MarkingBadge } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 
@@ -12,7 +12,29 @@ import { CompareToggle } from '../trail-compare/CompareToggle';
 import type { TrailSummary } from './api';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 200;
+export const CARD_HEIGHT = 180;
+
+type TitleSource = Pick<TrailSummary, 'name'> &
+  Partial<Pick<TrailSummary, 'from_name' | 'to_name'>> & { marking?: Marking | null };
+
+/**
+ * The card title: the trail's name; without one, "From → To" from OSM; without those either,
+ * "Trail with <marking>". Nothing is made up.
+ */
+export function useTrailTitle(): (trail: TitleSource) => string {
+  const t = useTranslations('explore');
+  const locale = useLocale() as MarkingLocale;
+  return (trail) => {
+    const name = trail.name.trim();
+    if (name) return name;
+    const from = trail.from_name?.trim();
+    const to = trail.to_name?.trim();
+    if (from && to) return t('card.fromTo', { from, to });
+    const marking = trail.marking ?? null;
+    if (marking) return t('card.untitled', { marking: markingLabel(marking, locale) });
+    return t('card.untitledNoMarking');
+  };
+}
 
 export interface TrailCardProps {
   trail: TrailSummary;
@@ -20,31 +42,36 @@ export interface TrailCardProps {
   onHighlight?: (id: string | null) => void;
   style?: CSSProperties;
   position?: { index: number; size: number };
-  /** A tile on a clear-glass sheet over the map, instead of a solid card. */
+  /** Kept for callers on the map sheet; since #604 the card looks the same everywhere. */
   glass?: boolean;
   /** Offers the "Compare" option (explore only). */
   compare?: boolean;
 }
 
-/** One trail of the list. Missing values are written "unknown", never as 0. */
+/**
+ * One trail of the list (#604, C3): the marking plate, the title and the area, the length large on
+ * the right, the known figures on one line and every missing one grouped on a single
+ * "…: unknown" line. Missing values are never shown as 0.
+ */
 export function TrailCard({
   trail,
   highlighted,
   onHighlight,
   style,
   position,
-  glass = false,
   compare = false,
 }: TrailCardProps) {
   const t = useTranslations('explore');
   const tf = useTranslations('explore-filters');
   const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
-  const unknown = <UnknownValue label={t('card.unknown')} />;
+  const marking = trail.marking ?? null;
+  const trailTitle = useTrailTitle();
+  const title = trailTitle(trail);
 
   const length =
     trail.length_m === null
-      ? unknown
+      ? null
       : Math.round(trail.length_m) < 1000
         ? t('card.lengthM', { value: format.number(Math.round(trail.length_m)) })
         : t('card.lengthKm', {
@@ -55,10 +82,10 @@ export function TrailCard({
           });
   const ascent =
     trail.ascent_m === null
-      ? unknown
+      ? null
       : t('card.ascentValue', { value: format.number(Math.round(trail.ascent_m)) });
 
-  let duration: React.ReactNode = unknown;
+  let duration: string | null = null;
   if (trail.duration_s !== null) {
     const minutes = Math.max(1, Math.round(trail.duration_s / 60));
     const hours = Math.floor(minutes / 60);
@@ -70,12 +97,36 @@ export function TrailCard({
 
   const effort =
     trail.effort !== null && trail.effort >= 1 && trail.effort <= 4
-      ? t(`card.effortValue.${trail.effort}` as 'card.effortValue.1')
-      : unknown;
-  const areaName = trail.areas.find((area) => area.name)?.name;
-  const marking = trail.marking ?? null;
+      ? t('card.effortShort', {
+          value: t(`card.effortValue.${trail.effort}` as 'card.effortValue.1'),
+        })
+      : null;
+  const areaName = trail.areas.find((area) => area.name)?.name ?? null;
   // Only the three non-allowed values get a badge; a missing field is not shown as "unknown".
   const dogPolicy = trail.dog_policy && trail.dog_policy !== 'allowed' ? trail.dog_policy : null;
+
+  const known = [
+    ascent ? { key: 'ascent', label: t('card.ascent'), value: `↑ ${ascent}` } : null,
+    duration ? { key: 'duration', label: t('card.duration'), value: duration } : null,
+    effort ? { key: 'effort', label: t('card.effort'), value: effort } : null,
+  ].filter((item) => item !== null);
+  const missing = (
+    [
+      length === null ? 'length' : null,
+      ascent === null ? 'ascent' : null,
+      duration === null ? 'duration' : null,
+      effort === null ? 'effort' : null,
+      areaName === null ? 'area' : null,
+    ] as const
+  ).filter((key) => key !== null);
+  const missingText = missing.length
+    ? capitalize(
+        t('card.unknownGroup', {
+          fields: format.list(missing.map((key) => t(`card.fields.${key}`))),
+        }),
+      )
+    : null;
+  const subtitle = [markingLabel(marking, locale), areaName].filter(Boolean).join(' · ');
 
   return (
     <li
@@ -91,56 +142,61 @@ export function TrailCard({
       className="list-none"
     >
       <article
-        className={
-          glass
-            ? `mt-glass-tile relative flex h-full flex-col gap-2 overflow-hidden rounded-[18px] p-3 ${
-                highlighted ? 'bg-white/10 ring-2 ring-current' : ''
-              }`
-            : `relative flex h-full flex-col gap-2 overflow-hidden rounded-lg border bg-surface p-3 text-text ${
-                highlighted ? 'border-brand ring-2 ring-brand' : 'border-border'
-              }`
-        }
+        className={`relative flex h-full flex-col gap-2 overflow-hidden rounded-md border bg-surface p-3 text-text ${
+          highlighted ? 'border-brand ring-2 ring-brand' : 'border-border'
+        }`}
       >
-        <h3 className="truncate text-base font-semibold">
-          <Link
-            href={`/trails/${encodeURIComponent(trail.slug)}`}
-            className={`focus-visible:outline-2 focus-visible:outline-offset-2 after:absolute after:inset-0 ${glass ? 'focus-visible:outline-focus' : 'focus-visible:outline-brand'}`}
-          >
-            {trail.name}
-          </Link>
-        </h3>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex items-start gap-3">
           <MarkingBadge
-            size="sm"
+            size="lg"
             marking={marking}
             label={markingLabel(marking, locale)}
-            className="min-w-0"
+            showLabel={false}
           />
-          {dogPolicy ? <Badge className="shrink-0">{tf(`dogBadge.${dogPolicy}`)}</Badge> : null}
+          <div className="min-w-0 flex-1">
+            <h3 className="line-clamp-2 text-base leading-snug font-bold">
+              <Link
+                href={`/trails/${encodeURIComponent(trail.slug)}`}
+                className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                {title}
+              </Link>
+            </h3>
+            <p className="truncate text-sm text-text-muted">{subtitle}</p>
+          </div>
+          {length ? (
+            <p className="shrink-0 text-right">
+              <span className="sr-only">{t('card.length')}: </span>
+              <span className="text-[22px] leading-none font-bold whitespace-nowrap tabular-nums [font-stretch:75%]">
+                {length}
+              </span>
+            </p>
+          ) : null}
         </div>
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          <Stat label={t('card.length')}>{length}</Stat>
-          <Stat label={t('card.ascent')}>{ascent}</Stat>
-          <Stat label={t('card.duration')}>{duration}</Stat>
-          <Stat label={t('card.effort')}>{effort}</Stat>
-        </dl>
-        <div className="flex min-w-0 items-center justify-between gap-2">
-          <p className="truncate text-sm text-text-muted">
-            <span className="font-medium">{t('card.area')}: </span>
-            {areaName ?? unknown}
-          </p>
-          {compare ? <CompareToggle slug={trail.slug} name={trail.name} /> : null}
+        {known.length || dogPolicy ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            {known.length ? (
+              <dl className="flex flex-wrap gap-x-3 font-medium tabular-nums">
+                {known.map((item) => (
+                  <div key={item.key}>
+                    <dt className="sr-only">{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            {dogPolicy ? <Badge className="shrink-0">{tf(`dogBadge.${dogPolicy}`)}</Badge> : null}
+          </div>
+        ) : null}
+        <div className="mt-auto flex min-w-0 items-center justify-between gap-2">
+          <p className="line-clamp-2 text-sm text-text-muted">{missingText}</p>
+          {compare ? <CompareToggle slug={trail.slug} name={title} /> : null}
         </div>
       </article>
     </li>
   );
 }
 
-function Stat({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="truncate text-text-muted">{label}</dt>
-      <dd className="truncate font-medium">{children}</dd>
-    </div>
-  );
+function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }

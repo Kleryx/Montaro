@@ -30,7 +30,19 @@
     },
     "ascentValue": "{value} m",
     "lengthKm": "{value} km",
-    "lengthM": "{value} m"
+    "lengthM": "{value} m",
+    "fromTo": "{from} → {to}",
+    "untitled": "Trail with {marking}",
+    "untitledNoMarking": "Unnamed trail",
+    "unknownGroup": "{fields}: unknown",
+    "fields": {
+      "length": "length",
+      "ascent": "ascent",
+      "duration": "duration",
+      "effort": "effort",
+      "area": "area"
+    },
+    "effortShort": "{value} effort"
   },
   "searchArea": "Search this area",
   "searchAreaClamped": "The area is too large: we searched its central part.",

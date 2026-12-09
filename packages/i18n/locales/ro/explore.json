@@ -30,7 +30,19 @@
     },
     "ascentValue": "{value} m",
     "lengthKm": "{value} km",
-    "lengthM": "{value} m"
+    "lengthM": "{value} m",
+    "fromTo": "{from} → {to}",
+    "untitled": "Traseu cu {marking}",
+    "untitledNoMarking": "Traseu fără nume",
+    "unknownGroup": "{fields}: necunoscut",
+    "fields": {
+      "length": "lungime",
+      "ascent": "urcare",
+      "duration": "durată",
+      "effort": "efort",
+      "area": "zonă"
+    },
+    "effortShort": "efort {value}"
   },
   "searchArea": "Caută în această zonă",
   "searchAreaClamped": "Zona e prea mare: am căutat în partea ei centrală.",
