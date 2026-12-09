@@ -1,4 +1,8 @@
-import type { FilterSpecification, LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
+import type {
+  ExpressionSpecification,
+  FilterSpecification,
+  LayerSpecification,
+} from '@maplibre/maplibre-gl-style-spec';
 
 import { GROUP_METADATA_KEY } from '../groups';
 import type { LegendEntry } from '../types';
@@ -26,7 +30,7 @@ const HAS_DIFFICULTY: FilterSpecification = [
 ];
 
 const metadata = { [GROUP_METADATA_KEY]: group };
-const WIDTH = ['interpolate', ['linear'], ['zoom'], 8, 2, 16, 5] as const;
+const WIDTH: ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], 8, 2, 16, 5];
 
 export const layers: LayerSpecification[] = [
   {
@@ -37,7 +41,7 @@ export const layers: LayerSpecification[] = [
     layout: { 'line-join': 'round', 'line-cap': 'round' },
     paint: {
       'line-color': WINTER_COLORS.line,
-      'line-width': [...WIDTH],
+      'line-width': WIDTH,
       'line-dasharray': [0.1, 2],
     },
     metadata,
@@ -50,7 +54,7 @@ export const layers: LayerSpecification[] = [
     layout: { 'line-join': 'round' },
     paint: {
       'line-color': WINTER_COLORS.line,
-      'line-width': [...WIDTH],
+      'line-width': WIDTH,
       'line-dasharray': [6, 3],
     },
     metadata,
