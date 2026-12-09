@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { LandingPage } from '@/features/landing/LandingPage';
-import { loadLandingTrails } from '@/features/landing/load';
+import { loadLanding } from '@/features/landing/load';
 import { localePath, siteUrl, toLocale } from '@/features/seo/site';
 import { routing } from '@/i18n/routing';
 
@@ -23,5 +23,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <LandingPage trails={await loadLandingTrails(locale)} />;
+  return <LandingPage data={await loadLanding(locale)} />;
 }

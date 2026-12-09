@@ -5,40 +5,66 @@
   },
   "hero": {
     "title": "Marked trails across Romania's mountains",
-    "lead": "Search for a trail by name, mountain or place. See its marking, length, ascent and estimated time, then plan your hike.",
-    "openMap": "Open the map",
-    "plan": "Plan a hike"
-  },
-  "markings": {
-    "title": "Follow the marking on the ground",
-    "body": "Every trail has its own marking, as you find it on posts and trees: a stripe, cross, triangle or dot, in red, blue or yellow. When we don't know a trail's marking, it says \"unknown\".",
-    "examples": "Marking examples: red stripe, blue cross, yellow triangle, red dot"
+    "lead": "Search by mountain, hut or trail. See the marking, length and estimated time, then plan your hike.",
+    "shortcuts": "Shortcuts",
+    "plan": "Plan a hike",
+    "explore": "Explore the map",
+    "near": "Trails near you",
+    "nearBusy": "Finding your location…"
   },
   "trails": {
-    "title": "A few trails on the map",
-    "all": "See them all on the map",
+    "title": "Trails to discover",
+    "more": "Show more",
     "empty": "There are no trails to show yet.",
     "unavailable": "The trails could not be loaded right now. Try again later or open the map."
   },
-  "tools": {
-    "title": "What you can do",
-    "explore": {
-      "title": "Explore",
-      "body": "The map with every marked trail, with filters for effort, length and marking."
+  "card": {
+    "unknown": "unknown",
+    "length": "Length",
+    "duration": "Estimated time",
+    "effort": "Effort",
+    "marking": "Marking",
+    "area": "Area",
+    "lengthKm": "{value} km",
+    "lengthM": "{value} m",
+    "hours": "{hours} h",
+    "hoursMinutes": "{hours, plural, =0 {} other {# h }}{minutes} min",
+    "effortValue": "{value} ({level}/4)",
+    "effortLevel": {
+      "1": "easy",
+      "2": "moderate",
+      "3": "demanding",
+      "4": "very demanding"
     },
-    "plan": {
-      "title": "Plan",
-      "body": "Pick a trail, see its profile and leave your plan with someone."
+    "untitled": "Unnamed trail"
+  },
+  "features": {
+    "title": "What you can do with Montaro",
+    "planner": {
+      "title": "Plan your hike",
+      "body": "Pick a trail, see its elevation profile and leave your plan with someone.",
+      "link": "Open the planner"
     },
-    "safety": {
-      "title": "Safety",
-      "body": "The emergency numbers and what to tell them when you call."
+    "times": {
+      "title": "Times between points",
+      "body": "On the trail page you see the estimated time between huts, peaks and junctions.",
+      "link": "Pick a trail"
+    },
+    "offline": {
+      "title": "Offline maps",
+      "body": "In the mobile app you download the trail map and keep it where there is no signal.",
+      "link": "Find the trail on the map"
     }
   },
-  "note": "No trail is guaranteed safe. Check the weather, the trail conditions and the markings before you set out. Trail data comes from OpenStreetMap (© OpenStreetMap contributors).",
-  "mountains": {
-    "title": "Mountains you'll find on the map"
+  "discover": {
+    "title": "Discover",
+    "massifs": "Mountain ranges",
+    "parks": "National and natural parks",
+    "trails": "Trails",
+    "more": "Show more",
+    "massifCount": "{name} ({countText} {count, plural, one {trail} other {trails}})"
   },
+  "note": "No trail is guaranteed safe. Check the weather, the trail conditions and the markings before you set out. Trail data comes from OpenStreetMap (© OpenStreetMap contributors).",
   "photos": {
     "credit": "Photo: {author},",
     "heroAlt": "An alpine meadow with a path towards Toaca Peak in the Ceahlău Mountains",
