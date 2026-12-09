@@ -76,7 +76,7 @@ export function ExplorePage() {
   );
 
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden">
+    <div className="fixed inset-x-0 top-0 bottom-0 z-0 overflow-hidden md:top-14">
       <h1 className="sr-only">{t('title')}</h1>
       <MapView
         syncUrl
@@ -88,7 +88,7 @@ export function ExplorePage() {
           </>
         }
         controlsClassName="absolute top-[134px] right-3"
-        infoClassName="absolute top-[134px] left-3 md:top-auto md:right-4 md:bottom-[96px] md:left-auto md:items-end"
+        infoClassName="absolute top-[134px] left-3 md:top-auto md:right-4 md:bottom-4 md:left-auto md:items-end"
 
       >
         <ExploreMap
@@ -102,7 +102,7 @@ export function ExplorePage() {
       {/* One white block: the search with the Filters button, and under it the effort levels.
           The right margin keeps it clear of the floating header actions. */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 p-3 pr-[76px] xl:pr-[352px] ${EXPLORE_PANEL_OFFSET}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 p-3 pr-[76px] md:pr-3 ${EXPLORE_PANEL_OFFSET}`}
       >
         <div className="pointer-events-auto flex flex-col gap-2 rounded-control bg-surface p-2 text-text shadow-raised xl:max-w-2xl">
           <div role="search" aria-label={t('toolbar')} className="flex items-center gap-2">
