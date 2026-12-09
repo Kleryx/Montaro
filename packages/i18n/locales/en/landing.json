@@ -11,7 +11,8 @@
   },
   "markings": {
     "title": "Follow the marking on the ground",
-    "body": "Every trail has its own marking, as you find it on posts and trees: a stripe, cross, triangle or dot, in red, blue or yellow. When we don't know a trail's marking, it says \"unknown\"."
+    "body": "Every trail has its own marking, as you find it on posts and trees: a stripe, cross, triangle or dot, in red, blue or yellow. When we don't know a trail's marking, it says \"unknown\".",
+    "examples": "Marking examples: red stripe, blue cross, yellow triangle, red dot"
   },
   "trails": {
     "title": "A few trails on the map",
@@ -34,5 +35,17 @@
       "body": "The emergency numbers and what to tell them when you call."
     }
   },
-  "note": "No trail is guaranteed safe. Check the weather, the trail conditions and the markings before you set out. Trail data comes from OpenStreetMap (© OpenStreetMap contributors)."
+  "note": "No trail is guaranteed safe. Check the weather, the trail conditions and the markings before you set out. Trail data comes from OpenStreetMap (© OpenStreetMap contributors).",
+  "mountains": {
+    "title": "Mountains you'll find on the map"
+  },
+  "photos": {
+    "credit": "Photo: {author},",
+    "heroAlt": "An alpine meadow with a path towards Toaca Peak in the Ceahlău Mountains",
+    "alt": "Landscape in {name}",
+    "ceahlau": "Ceahlău",
+    "piatraCraiului": "Piatra Craiului",
+    "retezat": "Retezat",
+    "bucegi": "Bucegi"
+  }
 }
