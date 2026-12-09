@@ -72,3 +72,82 @@ html:has(#landing-hero) {
     translate: 0 -1.5px;
   }
 }
+
+/* The shortcuts under the hero search: each icon comes alive in its colour on hover or focus,
+   like the phone of "Get the app". */
+.mt-sc {
+  overflow: visible;
+  transition: transform 300ms ease-out;
+}
+.mt-sc :is(.mt-sc-dot, .mt-sc-fold) {
+  transition: fill 300ms ease-out, stroke 300ms ease-out;
+}
+.group:is(:hover, :focus-visible) .mt-sc-plan {
+  transform: translateY(-2px) rotate(-8deg) scale(1.2);
+}
+.group:is(:hover, :focus-visible) .mt-sc-plan .mt-sc-route {
+  stroke: #d7263d;
+  stroke-dasharray: 1;
+  animation: mt-sc-draw 600ms ease-out;
+}
+.group:is(:hover, :focus-visible) .mt-sc-plan .mt-sc-dot {
+  fill: #d7263d;
+  stroke: #d7263d;
+}
+.group:is(:hover, :focus-visible) .mt-sc-map {
+  transform: translateY(-2px) rotate(6deg) scale(1.2);
+}
+.group:is(:hover, :focus-visible) .mt-sc-map .mt-sc-fold {
+  fill: #1e5bb8;
+  stroke: #1e5bb8;
+}
+.group:is(:hover, :focus-visible) .mt-sc-pin {
+  animation: mt-sc-hop 600ms ease-out;
+  transform: scale(1.2);
+}
+.group:is(:hover, :focus-visible) .mt-sc-pin .mt-sc-dot {
+  fill: #458134;
+  stroke: #458134;
+}
+.mt-sc-shadow {
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.group:is(:hover, :focus-visible) .mt-sc-shadow {
+  opacity: 0.35;
+}
+@keyframes mt-sc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mt-sc-hop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: translateY(-5px) scale(1.2);
+  }
+  65% {
+    transform: translateY(0) scale(1.2);
+  }
+  80% {
+    transform: translateY(-2px) scale(1.2);
+  }
+  100% {
+    transform: scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-sc,
+  .group:is(:hover, :focus-visible) :is(.mt-sc-plan, .mt-sc-map, .mt-sc-pin) {
+    transform: none;
+    animation: none;
+  }
+  .group:is(:hover, :focus-visible) .mt-sc-route {
+    animation: none;
+  }
+}

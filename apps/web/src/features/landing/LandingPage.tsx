@@ -84,7 +84,7 @@ const OFFLINE_ICON = (
 );
 
 const SHORTCUT =
-  'mt-press inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#F4F5F4] px-5 text-base font-medium text-[#161F13] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-14 md:px-6 md:text-lg';
+  'mt-press group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#F4F5F4] px-5 text-base font-medium text-[#161F13] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-14 md:px-6 md:text-lg';
 
 const ICON = {
   width: 18,
@@ -201,15 +201,16 @@ export async function LandingPage({ data }: { data: LandingData }) {
             </div>
             <nav aria-label={t('hero.shortcuts')} className="flex flex-wrap justify-center gap-3">
               <Link href="/plan" className={SHORTCUT}>
-                <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
-                  <circle cx="6" cy="18" r="2" />
-                  <circle cx="18" cy="6" r="2" />
-                  <path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" />
+                <svg {...ICON} width={22} height={22} strokeWidth={1.75} className="mt-sc mt-sc-plan">
+                  <path className="mt-sc-route" pathLength={1} d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" />
+                  <circle className="mt-sc-dot" cx="6" cy="18" r="2" />
+                  <circle className="mt-sc-dot mt-sc-dot-end" cx="18" cy="6" r="2" />
                 </svg>
                 {t('hero.plan')}
               </Link>
               <Link href="/explore" className={SHORTCUT}>
-                <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
+                <svg {...ICON} width={22} height={22} strokeWidth={1.75} className="mt-sc mt-sc-map">
+                  <path className="mt-sc-fold" d="M9 3l6 3v15l-6-3z" />
                   <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
                   <path d="M9 3v15M15 6v15" />
                 </svg>
@@ -218,9 +219,10 @@ export async function LandingPage({ data }: { data: LandingData }) {
               <NearMeButton
                 className={SHORTCUT}
                 icon={
-                  <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
+                  <svg {...ICON} width={22} height={22} strokeWidth={1.75} className="mt-sc mt-sc-pin">
+                    <ellipse className="mt-sc-shadow" cx="12" cy="21.5" rx="3" ry="0.8" fill="currentColor" stroke="none" />
                     <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-                    <circle cx="12" cy="9.5" r="2.5" />
+                    <circle className="mt-sc-dot" cx="12" cy="9.5" r="2.5" />
                   </svg>
                 }
               />
