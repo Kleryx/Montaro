@@ -62,5 +62,27 @@
     "guidepost": "Indicator de marcaj",
     "place": "Localitate",
     "climbing_crag": "Zonă de escaladă"
+  },
+  "weather": {
+    "title": "Vreme",
+    "loading": "Se încarcă prognoza…",
+    "unavailable": "Prognoza nu e disponibilă acum.",
+    "choose": "Alege stratul de vreme",
+    "none": "Fără vreme",
+    "layers": {
+      "temp": "Temperatură",
+      "wind": "Vânt",
+      "precip": "Precipitații",
+      "clouds": "Nori"
+    },
+    "hour": "Ora prognozei",
+    "run": "Prognoză ECMWF, rularea din {run}",
+    "legend": "{layer} ({unit})",
+    "legendRange": "Culorile merg de la {min} la {max} {unit}.",
+    "unitPeriod": "{unit} în {hours} ore",
+    "layerLoading": "Se încarcă stratul de vreme…",
+    "layerError": "Stratul de vreme nu s-a putut încărca. Încearcă din nou mai târziu.",
+    "precision": "Prognoză generală pe zone de ~{km} km. Pe creste, vremea poate fi foarte diferită.",
+    "precisionNoGrid": "Prognoză generală pe zone mari. Pe creste, vremea poate fi foarte diferită."
   }
 }

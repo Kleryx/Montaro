@@ -6,11 +6,14 @@ import { useState } from 'react';
 
 import { LayersPanel } from './LayersPanel';
 import { useLayerChoices } from './useLayerChoices';
+import { useWeather } from './weather/useWeather';
 
 /** The „Straturi” button and its panel: a bottom sheet on small screens, a side panel on large ones. */
 export function MapLayers() {
   const t = useTranslations('map-layers');
   const layers = useLayerChoices();
+  // Here and not in the panel, so the weather layer stays on the map when the panel closes.
+  const weather = useWeather();
   const [open, setOpen] = useState(false);
   const [snap, setSnap] = useState<SheetSnap>(50);
 
@@ -35,7 +38,7 @@ export function MapLayers() {
         collapseLabel={t('collapse')}
         closeLabel={t('close')}
       >
-        <LayersPanel layers={layers} />
+        <LayersPanel layers={layers} weather={weather} />
       </Sheet>
     </>
   );

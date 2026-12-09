@@ -62,5 +62,27 @@
     "guidepost": "Guidepost",
     "place": "Settlement",
     "climbing_crag": "Climbing area"
+  },
+  "weather": {
+    "title": "Weather",
+    "loading": "Loading the forecast…",
+    "unavailable": "The forecast is not available right now.",
+    "choose": "Choose the weather layer",
+    "none": "No weather",
+    "layers": {
+      "temp": "Temperature",
+      "wind": "Wind",
+      "precip": "Precipitation",
+      "clouds": "Clouds"
+    },
+    "hour": "Forecast time",
+    "run": "ECMWF forecast, run of {run}",
+    "legend": "{layer} ({unit})",
+    "legendRange": "Colours go from {min} to {max} {unit}.",
+    "unitPeriod": "{unit} in {hours} hours",
+    "layerLoading": "Loading the weather layer…",
+    "layerError": "The weather layer could not be loaded. Try again later.",
+    "precision": "General forecast for areas of ~{km} km. On ridges, the weather can be very different.",
+    "precisionNoGrid": "General forecast for large areas. On ridges, the weather can be very different."
   }
 }
