@@ -317,13 +317,17 @@ function NavigationView({
         {progress !== null && etaMs === null ? (
           <Text style={[styles.hint, mutedColor]}>{t('stats.etaUnknown')}</Text>
         ) : null}
-        <OffRouteMonitor offsetM={progress?.offsetM ?? null} alongM={progress?.alongM ?? null} />
+        <OffRouteMonitor
+          offsetM={progress?.offsetM ?? null}
+          alongM={progress?.alongM ?? null}
+          route={target.route}
+        />
         <VoiceGuidance
           remainingM={progress?.remainingM ?? null}
           alongM={progress?.alongM ?? null}
           route={target.route}
         />
-        <BatteryStatus />
+        <BatteryStatus etaMs={etaMs} />
         <CompassPanel />
         <View style={styles.row}>
           {trackingMode === 'free' ? (
