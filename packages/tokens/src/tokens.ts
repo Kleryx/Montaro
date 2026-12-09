@@ -125,10 +125,10 @@ const sun: Palette = {
 export const colors: Record<ThemeName, Palette> = { light, dark, sun };
 
 export const typography = {
-  fontFamily: "Geist, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  /** Font weights used on the web (Geist, OFL, variable in weight). */
+  fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  /** Font weights used on the web (Inter, OFL, variable in weight). */
   fontWeights: [400, 500, 600, 700, 800],
-  /** Width of headings: normal (Geist has no width axis). */
+  /** Width of headings: normal (Inter has no width axis). */
   headingStretch: '100%',
   /** Headings are set slightly tighter. */
   headingLetterSpacing: '-0.02em',

@@ -2,7 +2,7 @@ import '../globals.css';
 
 import { THEME_COOKIE } from '@montaro/tokens';
 import type { Metadata } from 'next';
-import { Geist } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -19,11 +19,11 @@ import { FeedbackButton } from '@/features/feedback-notes/FeedbackButton';
 import { routing } from '@/i18n/routing';
 import { parseTheme } from '@/components/theme';
 
-// Geist (SIL Open Font License 1.1), served from our own domain by next/font; variable in weight.
+// Inter (SIL Open Font License 1.1), served from our own domain by next/font; variable in weight.
 // latin-ext has the Romanian ș and ț.
-const geist = Geist({
+const inter = Inter({
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-geist',
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -47,7 +47,7 @@ export default async function LocaleLayout({
   // The theme is applied on the server from the cookie, so the first paint already has it.
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} data-theme={theme} className={geist.variable}>
+    <html lang={locale} data-theme={theme} className={inter.variable}>
       <body className="min-h-dvh">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
