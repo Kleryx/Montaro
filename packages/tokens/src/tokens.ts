@@ -32,7 +32,8 @@ export type ColorName = (typeof colorNames)[number];
 export type Palette = Record<ColorName, string>;
 
 // "Marcaj și indicator" direction (#604): limestone background, white like the paint of a trail
-// marking, spruce green for text and buttons. The only colour accents are the marking colours.
+// marking, spruce green for text and buttons. #640 made the spruce of buttons and accents greener
+// and more saturated; body text stays the dark spruce. Every pair keeps at least AA contrast.
 const light: Palette = {
   bg: '#EEF0EC',
   surface: '#FFFFFF',
@@ -41,10 +42,10 @@ const light: Palette = {
   'text-muted': '#4E5952',
   border: '#D3D5D1',
   'border-strong': '#8C948F',
-  brand: '#17251E',
+  brand: '#1E5A3F',
   'brand-secondary': '#4E5952',
-  // Accent is only a background, always with `on-accent` text. It is the spruce brand, no extra colour.
-  accent: '#17251E',
+  // Accent is only a background, always with `on-accent` text: a brighter spruce green.
+  accent: '#1F7A52',
   'on-accent': '#FFFFFF',
   'on-brand': '#FFFFFF',
   // Warning is a background with `on-warning` text; `warning-text` is for text on bg.
@@ -56,7 +57,7 @@ const light: Palette = {
   'critical-strong': '#A83232',
   'on-critical-strong': '#FFFFFF',
   'critical-text': '#A83232',
-  focus: '#17251E',
+  focus: '#1E5A3F',
 };
 
 const dark: Palette = {
@@ -68,14 +69,14 @@ const dark: Palette = {
   'text-muted': '#A9B4AD',
   border: '#2C3631',
   'border-strong': '#7D8A82',
-  brand: '#EEF2EF',
+  brand: '#A8DDBF',
   'brand-secondary': '#A9B4AD',
-  accent: '#EEF2EF',
-  'on-accent': '#17251E',
-  'on-brand': '#17251E',
+  accent: '#A8DDBF',
+  'on-accent': '#0F2A1D',
+  'on-brand': '#0F2A1D',
   'warning-text': '#E8A23D',
   'critical-text': '#F08080',
-  focus: '#EEF2EF',
+  focus: '#A8DDBF',
 };
 
 /** Maximum contrast for bright sunlight. */
@@ -115,11 +116,31 @@ export const typography = {
 export const SPACING_UNIT = 4;
 export const spacing = (steps: number): number => steps * SPACING_UNIT;
 
-/** px */
-export const radii = { sm: 6, md: 10, lg: 16, xl: 24, '2xl': 32, full: 9999, control: 6 } as const;
+/**
+ * px. Rounder since #640: buttons and fields (`control`) 12, cards 16, pills `full`.
+ */
+export const radii = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  '2xl': 32,
+  full: 9999,
+  control: 12,
+  card: 16,
+} as const;
 
-/** Shadows. `raised` is for opaque panels over the map (no glass, #604). */
-export const shadows = { raised: '0 2px 8px rgba(23, 37, 30, 0.18)' } as const;
+/**
+ * Soft shadows (#640). `raised` is for opaque panels over the map (no glass, #604); `card` lifts
+ * a card a little off the page.
+ */
+export const shadows = {
+  raised: '0 4px 16px rgba(23, 37, 30, 0.12), 0 1px 3px rgba(23, 37, 30, 0.08)',
+  card: '0 1px 2px rgba(23, 37, 30, 0.05), 0 4px 14px rgba(23, 37, 30, 0.06)',
+} as const;
+
+/** Hover, focus and opening panels (#640); none with `prefers-reduced-motion`. */
+export const motion = { durationMs: 160, easing: 'cubic-bezier(0.2, 0, 0, 1)' } as const;
 
 export const zIndex = { map: 0, overlay: 10, sheet: 20, header: 30, toast: 40, modal: 50 } as const;
 

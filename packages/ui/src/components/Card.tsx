@@ -13,7 +13,7 @@ export interface CardProps {
 export function Card({ title, headingLevel = 3, children, className }: CardProps) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <section className={cn('rounded-lg border border-border bg-surface p-4 text-text', className)}>
+    <section className={cn('rounded-card border border-border bg-surface p-4 text-text shadow-card', className)}>
       {title ? <Heading className="mb-2 text-lg font-semibold">{title}</Heading> : null}
       {children}
     </section>

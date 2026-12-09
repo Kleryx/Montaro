@@ -14,7 +14,7 @@ export function StatTile({ label, value, unit, unknownLabel, className }: StatTi
   return (
     <div
       className={cn(
-        'flex flex-col gap-0.5 rounded-md bg-surface-muted px-3 py-2 text-text',
+        'flex flex-col gap-0.5 rounded-lg bg-surface-muted px-3 py-2 text-text',
         className,
       )}
     >

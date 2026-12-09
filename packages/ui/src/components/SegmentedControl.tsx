@@ -33,7 +33,7 @@ export function SegmentedControl({
         if (next) onValueChange(next);
       }}
       className={cn(
-        'inline-flex rounded-md border border-border-strong bg-surface p-0.5',
+        'inline-flex rounded-full border border-border-strong bg-surface p-0.5',
         className,
       )}
     >
@@ -41,7 +41,7 @@ export function SegmentedControl({
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
-          className={`min-h-11 min-w-11 rounded px-3 text-sm text-text data-[state=on]:bg-brand data-[state=on]:font-semibold data-[state=on]:text-on-brand ${focusRing}`}
+          className={`mt-ease min-h-11 min-w-11 rounded-full px-4 text-sm text-text data-[state=on]:bg-brand data-[state=on]:font-semibold data-[state=on]:text-on-brand ${focusRing}`}
         >
           {option.label}
         </ToggleGroup.Item>

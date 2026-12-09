@@ -4,7 +4,7 @@
  * redesigned; the Sun theme adds a black outline.
  */
 
-import type { ThemeName } from './tokens';
+import { motion, type ThemeName } from './tokens';
 
 export const glassNames = [
   'bg',
@@ -104,6 +104,9 @@ export const glass: Record<ThemeName, GlassPalette> & { opaque: GlassPalette } =
 };
 
 /** Pressing a glass control: a small scale-down, no bounce, no hover growth. */
+/** What changes smoothly on hover and focus (#640). */
+const EASED = ['color', 'background-color', 'border-color', 'box-shadow', 'opacity'];
+
 export const press = { scale: 0.97, durationMs: 150, easing: 'ease' } as const;
 
 function glassVars(palette: GlassPalette, indent: string): string {
@@ -176,19 +179,44 @@ export function buildGlassUtilitiesCss(): string {
     font-weight: 600;
   }
 
+  /* Buttons: a short press, and colours, borders and shadows that change smoothly (#640). */
   .mt-press {
-    transition: transform ${press.durationMs}ms ${press.easing};
+    transition:
+      transform ${press.durationMs}ms ${press.easing},
+      ${EASED.map((p) => `${p} ${motion.durationMs}ms ${motion.easing}`).join(', ')};
   }
 
   .mt-press:active {
     transform: scale(${press.scale});
   }
 
+  /* Fields, chips, tabs and other controls: the same smooth colours, without the press. */
+  .mt-ease {
+    transition: ${EASED.map((p) => `${p} ${motion.durationMs}ms ${motion.easing}`).join(', ')};
+  }
+
+  /* Menus, dialogs and toasts appear with a short fade (#640). */
+  @keyframes mt-pop {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  .mt-pop {
+    animation: mt-pop ${motion.durationMs}ms ${motion.easing};
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mt-press,
-    .mt-press:active {
+    .mt-press:active,
+    .mt-ease {
       transition: none;
       transform: none;
+    }
+
+    .mt-pop {
+      animation: none;
     }
   }
 }`;
