@@ -162,7 +162,7 @@ export function TrailCard({
           {length ? (
             <p className="shrink-0 text-right">
               <span className="sr-only">{t('card.length')}: </span>
-              <span className="text-[22px] leading-none font-bold whitespace-nowrap tabular-nums [font-stretch:75%]">
+              <span className="text-[22px] leading-none font-bold whitespace-nowrap tabular-nums">
                 {length}
               </span>
             </p>

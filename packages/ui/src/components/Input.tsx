@@ -60,7 +60,7 @@ export function Input({
       <input
         {...control}
         className={cn(
-          `mt-ease h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-text placeholder:text-text-muted aria-invalid:border-critical ${focusRing}`,
+          `mt-ease h-11 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus-visible:border-brand text-base text-text placeholder:text-text-muted aria-invalid:border-critical ${focusRing}`,
           className,
         )}
         {...props}

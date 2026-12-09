@@ -50,7 +50,7 @@ export function TrailCard({ item }: { item: PlaceTrail }) {
       ) : (
         <span className="shrink-0 text-right">
           <span className="sr-only">{t('trails.lengthLabel')}: </span>
-          <span className="text-[22px] leading-none font-bold whitespace-nowrap tabular-nums [font-stretch:75%]">
+          <span className="text-[22px] leading-none font-bold whitespace-nowrap tabular-nums">
             {formatLength(trail.length_m, number)}
           </span>
         </span>

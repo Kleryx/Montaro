@@ -7,7 +7,7 @@ import { focusRing } from '../lib/focus';
 import { glassClasses, type GlassTone } from '../lib/glass';
 
 export const buttonVariants = cva(
-  `mt-press inline-flex min-h-11 min-w-11 items-center motion-reduce:transition-none justify-center gap-2 rounded-control px-4 text-base font-medium disabled:pointer-events-none disabled:opacity-50 ${focusRing}`,
+  `mt-press inline-flex min-h-11 min-w-11 items-center motion-reduce:transition-none justify-center gap-2 rounded-control px-4 text-base font-semibold disabled:pointer-events-none disabled:opacity-50 ${focusRing}`,
   {
     variants: {
       variant: {
