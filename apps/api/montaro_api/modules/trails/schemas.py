@@ -80,6 +80,22 @@ class TrailPoi(BaseModel):
     geometry: dict[str, Any]
 
 
+class TrailSegment(BaseModel):
+    """The stretch between two consecutive places of the trail (start, POIs, end), in the trail's
+    direction. `duration_s` walks it forward, `duration_reverse_s` the other way (DIN 33466,
+    scaled to the trail's total). Without elevation data the times are `None` and
+    `unknown_reason` says why."""
+
+    from_m: int
+    to_m: int
+    length_m: int
+    ascent_m: int | None
+    descent_m: int | None
+    duration_s: int | None
+    duration_reverse_s: int | None
+    unknown_reason: Literal["missing_profile", "missing_elevation"] | None
+
+
 class StageRef(BaseModel):
     slug: str
     name: str
@@ -133,6 +149,7 @@ class TrailDetail(TrailSummary):
     accessibility: Accessibility
     geometry: dict[str, Any] | None
     pois: list[TrailPoi]
+    segments: list[TrailSegment]
     stages: list[StageRef]
     parent: ParentRef | None
     source: TrailSource

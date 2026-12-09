@@ -121,6 +121,15 @@
     "timeline": "Punctele de pe traseu, de la start",
     "fromStartShort": "de la start"
   },
+  "segments": {
+    "toNext": "Până la următorul punct:",
+    "duration": "~{hours} h {minutes} min",
+    "durationMinutes": "~{minutes} min",
+    "unknown": {
+      "missing_profile": "timp necunoscut: lipsește profilul de altitudine",
+      "missing_elevation": "timp necunoscut: lipsesc altitudinile pe această porțiune"
+    }
+  },
   "description": {
     "title": "Descriere din OpenStreetMap",
     "more": "Mai mult"
