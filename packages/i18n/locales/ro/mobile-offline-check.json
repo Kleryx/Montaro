@@ -1,0 +1,62 @@
+{
+  "title": "Verifică înainte să pleci",
+  "tagline": "Pe munte semnalul poate lipsi. Verifică înainte să pleci.",
+  "scope": "Verificarea privește doar datele de pe telefon, nu starea traseului sau a vremii.",
+  "state": {
+    "ok": "în regulă",
+    "missing": "lipsește",
+    "warning": "atenție",
+    "unknown": "necunoscut",
+    "checking": "se verifică"
+  },
+  "checks": {
+    "route": {
+      "label": "Traseul sau planul salvat offline",
+      "ok": "Traseul este salvat pe telefon.",
+      "missing": "Traseul nu este salvat pe telefon.",
+      "downloading": "Traseul se descarcă acum.",
+      "error": "Ultima descărcare a traseului a eșuat."
+    },
+    "packs": {
+      "label": "Harta de-a lungul traseului",
+      "ok": "Pachetele de hartă ale coridorului sunt complete.",
+      "missing": "Pachetele de hartă ale coridorului nu sunt complete.",
+      "unknown": "Nu știm dacă harta coridorului este descărcată."
+    },
+    "landmarks": {
+      "label": "Repere de urgență",
+      "ok": "Reperele de urgență sunt salvate pe telefon.",
+      "missing": "Reperele de urgență nu sunt salvate pe telefon."
+    },
+    "background": {
+      "label": "Localizare în fundal",
+      "ok": "Localizarea în fundal este permisă.",
+      "missing": "Localizarea în fundal nu este permisă. Fără ea, urma se poate opri cu ecranul blocat.",
+      "unknown": "Nu am putut citi permisiunea de localizare în fundal."
+    },
+    "battery": {
+      "label": "Baterie",
+      "ok": "Bateria are {percent}%.",
+      "warning": "Bateria are {percent}%. Sub 50%, încarcă telefonul sau ia o baterie externă.",
+      "unknown": "Nu putem citi nivelul bateriei pe acest telefon."
+    }
+  },
+  "actions": {
+    "download": "Descarcă acum",
+    "downloadHint": "Descarcă traseul, harta și reperele care lipsesc",
+    "downloading": "Se descarcă…",
+    "startAnyway": "Pornește oricum",
+    "startAnywayHint": "Continuă fără să remediezi ce lipsește",
+    "openSettings": "Deschide setările"
+  },
+  "notWifi": "Nu ești pe Wi-Fi. Descărcarea poate consuma din traficul de date mobile.",
+  "allGood": "Datele sunt pe telefon. Verificarea se închide în 2 secunde.",
+  "errors": {
+    "retired": "Traseul nu mai este disponibil.",
+    "no_geometry": "Traseul nu are geometrie de descărcat.",
+    "style_unavailable": "Stilul hărții nu este disponibil.",
+    "landmarks_failed": "Nu am putut descărca reperele de urgență.",
+    "download_failed": "Descărcarea a eșuat.",
+    "network_error": "Nu avem conexiune la internet. Încearcă din nou când ai semnal."
+  }
+}
