@@ -123,7 +123,7 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className="transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+          className="opacity-60 group-data-[state=open]:opacity-100"
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
