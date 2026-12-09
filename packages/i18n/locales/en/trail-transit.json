@@ -17,5 +17,6 @@
   "straightLine": "The distance is in a straight line, not the walking route.",
   "planned": "Planned timetable, not real-time service: delays and cancellations are not included. Check the operator's official website.",
   "noBuses": "Local buses are not included.",
-  "osm": "Station positions: © OpenStreetMap contributors."
+  "osm": "Station positions: © OpenStreetMap contributors.",
+  "planDay": "Plan the day by train"
 }
