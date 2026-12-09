@@ -32,7 +32,7 @@ ca `null`, iar clienții îl ascund.
 | `satellite` | harta de satelit: EOX Sentinel-2 cloudless 2016 (CC BY 4.0), raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --confirm-license` | nu există încă: generarea și urcarea în R2 sunt în Human-todo |
 | `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, parțial (989/2800 bucăți, 2026-12-09); restul se generează |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
-| vreme (`weather/…`) | prognoza ECMWF: temperatură, vânt, precipitații, nori, pe 48 de ore | `montaro-pipelines tiles weather` | nu există încă: rularea programată, urcarea în R2 și CORS sunt în Human-todo (vezi „Vremea” mai jos) |
+| vreme (`weather/…`) | prognoza ECMWF: temperatură, vânt, precipitații, nori, pe 48 de ore | `montaro-pipelines tiles weather` | nu există încă: rularea programată, urcarea în R2 și CORS sunt în Human-todo #674 (vezi „Vremea” mai jos) |
 
 - Comenzile se rulează din rădăcina repo-ului cu `uv run --package montaro-pipelines montaro-pipelines …`.
   Rezultatul ajunge în `data/tiles/` (folderul `data/` nu intră în git).
@@ -213,3 +213,5 @@ obligatorie (https://www.ecmwf.int/en/forecasts/datasets/open-data). Nu e nevoie
   altă schimbare în Martin.
 - Variabilele de pe Render și verificarea finală sunt în issue-ul Human-todo #435.
 - Regula de cache Cloudflare pentru tile-uri e în Human-todo #498.
+- Vremea: cron-ul, regula CORS pe `montaro-tiles` și `MONTARO_MAPCONFIG_WEATHER_INDEX_URL` sunt în
+  Human-todo #674.
