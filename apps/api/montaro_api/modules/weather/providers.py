@@ -152,8 +152,12 @@ class OpenMeteoProvider:
         if ele_m is not None:
             params["elevation"] = f"{ele_m:.0f}"
         key = self.settings.open_meteo_api_key
+        own = (self.settings.open_meteo_url or "").strip()
         url = OPEN_METEO_URL
-        if key:
+        if own:
+            # Our own Open-Meteo instance (ADR 0003): same API, no key, no usage limits.
+            url = own.rstrip("/") + "/v1/forecast"
+        elif key:
             url = OPEN_METEO_COMMERCIAL_URL
             params["apikey"] = key
         payload = await _get_json(self.client, url, params, {})
