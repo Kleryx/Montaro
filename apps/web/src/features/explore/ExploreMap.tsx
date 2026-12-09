@@ -10,7 +10,17 @@ import { Button, MarkingBadge } from '@montaro/ui';
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
 import { useLocale } from 'next-intl';
 
-import { useMap, useMapClick, useMapLayer, useMapConfig, withDataVersion } from '../map';
+import { trailColor, trailWidth } from '@montaro/map-style';
+
+import {
+  useMap,
+  useMapClick,
+  useMapConfig,
+  useMapHover,
+  useMapLayer,
+  withDataVersion,
+} from '../map';
+import { usePoiHover } from './usePoiHover';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
 
 export const HIGHLIGHT_SOURCE = 'explore-highlight';
@@ -77,6 +87,8 @@ export function ExploreMap({
   useMapLayer({
     id: HIGHLIGHT_SOURCE,
     group: 'trails',
+    // Under the marking symbols and the points of interest, so the icons stay on top.
+    beforeId: 'trails-marking-symbols',
     source: { type: 'vector', url: trailsUrl ?? '' },
     layers: trailsUrl
       ? [
@@ -86,7 +98,7 @@ export function ExploreMap({
             'source-layer': 'trail_lines',
             filter: NOTHING,
             layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.95 },
+            paint: { 'line-color': '#ffffff', 'line-width': trailWidth(4) as never },
           },
           {
             id: HIGHLIGHT_LINE,
@@ -94,7 +106,9 @@ export function ExploreMap({
             'source-layer': 'trail_lines',
             filter: NOTHING,
             layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': '#101915', 'line-width': 5 },
+            // The trail's own marking colour, opaque and a little wider than the see-through
+            // trails under it (#637).
+            paint: { 'line-color': trailColor() as never, 'line-width': trailWidth(1.5) as never },
           },
         ]
       : [],
@@ -149,15 +163,27 @@ export function ExploreMap({
     source?.setData?.(starts);
   }, [map, starts]);
 
-  // The highlight follows the focused card.
+  // The trail under the pointer, on the map.
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  useMapHover([STARTS_LAYER, ...TRAIL_LINE_LAYERS], (event) => {
+    const id = event?.features?.[0]?.properties?.trail_id as string | undefined;
+    setHoveredId(id ?? null);
+  });
+  usePoiHover();
+
+  // The highlight follows the focused card, the hovered trail and the selected one.
   const { styleVersion } = useMap();
+  const selectedId = selected?.id ?? null;
   useEffect(() => {
     if (!map || styleVersion === 0) return;
-    const filter = highlightedId ? ['==', ['get', 'trail_id'], highlightedId] : NOTHING;
+    const ids = [...new Set([highlightedId, hoveredId, selectedId])].filter((id): id is string =>
+      Boolean(id),
+    );
+    const filter = ids.length > 0 ? ['in', ['get', 'trail_id'], ['literal', ids]] : NOTHING;
     for (const layer of [HIGHLIGHT_CASING, HIGHLIGHT_LINE, STARTS_HIGHLIGHT_LAYER]) {
       if (map.getLayer(layer)) map.setFilter(layer, filter as never);
     }
-  }, [map, styleVersion, highlightedId]);
+  }, [map, styleVersion, highlightedId, hoveredId, selectedId]);
 
   // "Search this area" appears after the user moves the map (drag, keys, zoom buttons), not after
   // the camera moves made here (`ownMove`).

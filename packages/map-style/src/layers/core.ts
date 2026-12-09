@@ -133,6 +133,11 @@ export function protectedAreaLayers(light: MapPalette): Layer[] {
 
 const TRAIL_SOURCE = { source: 'trails', 'source-layer': 'trail_lines' } as const;
 const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const;
+/**
+ * Trails not picked are see-through, so the map and the picked one stand out; the app draws the
+ * hovered or selected trail again at full colour on top (#637).
+ */
+export const TRAIL_OPACITY = 0.5;
 
 export function trailLayers(light: MapPalette): Layer[] {
   // Conturul alb se subțiază odată cu traseul în temele cu linii subțiri (scale < 1).
@@ -145,6 +150,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       layout: LINE_LAYOUT,
       paint: {
         'line-color': light.trailCasing,
+        'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(casingExtra, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),
       },
@@ -157,6 +163,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       layout: LINE_LAYOUT,
       paint: {
         'line-color': trailColor(),
+        'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),
       },
@@ -169,6 +176,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       layout: { 'line-join': 'round' },
       paint: {
         'line-color': trailColor(),
+        'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),
         'line-dasharray': [2, 2],
@@ -182,6 +190,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       layout: { 'line-join': 'round' },
       paint: {
         'line-color': trailColor(),
+        'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),
         'line-dasharray': [3, 2],
