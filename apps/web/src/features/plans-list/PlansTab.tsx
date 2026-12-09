@@ -5,6 +5,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { SendToGarmin } from '@/features/device-send/SendToGarmin';
 import {
   deletePlan,
   fetchPlansPage,
@@ -116,6 +117,7 @@ export function PlansTab() {
 
 function PlanCard({ plan, onRemove }: { plan: PlanSummary; onRemove: () => void }) {
   const t = useTranslations('planner-save');
+  const tDevice = useTranslations('device-send');
   const format = useFormatter();
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -186,6 +188,11 @@ function PlanCard({ plan, onRemove }: { plan: PlanSummary; onRemove: () => void 
               {copied ? t('copied') : t('copyLink')}
             </Button>
           ) : null}
+          <SendToGarmin
+            source={{ plan_id: plan.id }}
+            name={plan.name}
+            label={tDevice('sendLabel', { name: plan.name })}
+          />
           <Button
             type="button"
             variant="secondary"

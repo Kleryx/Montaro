@@ -12,9 +12,11 @@ from fastapi import APIRouter, Depends, Query, Request
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
 from montaro_api.core.logging import get_logger
+from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.integrations.queue import Enqueue, get_enqueue
 from montaro_api.modules.integrations.schema import INTEGRATION_CONNECTIONS
 from montaro_api.modules.integrations.tokens import not_configured
+from montaro_api.modules.integrations_garmin.courses import CourseIn, CourseOut, send_course
 from montaro_api.modules.integrations_garmin.provider import (
     PROVIDER,
     parse_deregistrations,
@@ -27,6 +29,7 @@ log = get_logger("montaro.integrations.garmin")
 
 Db = Annotated[Database, Depends(get_db)]
 EnqueueDep = Annotated[Enqueue, Depends(get_enqueue)]
+User = Annotated[CurrentUser, Depends(get_current_user)]
 
 
 @router.post("/events", responses={401: {"description": "unauthorized"}})
@@ -59,3 +62,18 @@ async def events(
         revoked += result.modified_count
     log.info("garmin_notification", queued=queued, revoked=revoked)
     return {"queued": queued, "revoked": revoked}
+
+
+@router.post(
+    "/courses",
+    response_model=CourseOut,
+    status_code=201,
+    responses={
+        409: {"description": "not_connected or reconnect_required"},
+        502: {"description": "provider_unavailable"},
+        503: {"description": "provider_not_configured"},
+    },
+)
+async def create_course(payload: CourseIn, db: Db, user: User) -> CourseOut:
+    """Sends a trail (`trail_slug`) or one of the user's plans (`plan_id`) to Garmin Connect."""
+    return await send_course(db, user.id, payload)

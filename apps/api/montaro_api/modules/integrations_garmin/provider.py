@@ -36,6 +36,7 @@ from montaro_api.modules.integrations_garmin.settings import GarminSettings, get
 ACTIVITY_FILE_PATH = "/wellness-api/rest/activityFile"
 USER_ID_PATH = "/wellness-api/rest/user/id"
 REGISTRATION_PATH = "/wellness-api/rest/user/registration"
+COURSE_PATH = "/training-api/courses/v1/course"
 
 
 def file_id_from_callback(url: Any, api_url: str) -> str | None:
@@ -238,6 +239,30 @@ class GarminProvider:
             started_at=started,
             points=list(track.points),
         )
+
+    # --- courses -------------------------------------------------------------------------
+
+    async def create_course(self, conn: Connection, body: dict[str, Any]) -> str | None:
+        """Creates a course for the user; returns its id when Garmin answers with one."""
+        try:
+            async with http_client(timeout=30.0) as client:
+                response = await client.post(
+                    f"{self.settings.api_url}{COURSE_PATH}",
+                    json=body,
+                    headers={"Authorization": f"Bearer {conn.tokens.access_token}"},
+                )
+        except httpx.HTTPError as exc:
+            raise ProviderUnavailable from exc
+        if response.status_code == 401:
+            raise ProviderUnauthorized
+        if response.status_code >= 400:
+            raise ProviderUnavailable
+        try:
+            answer = response.json()
+        except ValueError:
+            return None
+        course_id = answer.get("courseId") if isinstance(answer, dict) else None
+        return str(course_id) if course_id is not None else None
 
     # --- webhook -------------------------------------------------------------------------
 

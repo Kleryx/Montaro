@@ -1,7 +1,10 @@
+'use client';
+
 import type { TrailDetail } from '@/features/trail-page/api';
 
-/** Slot: implemented by its own issue; renders nothing until then. */
+import { SendToGarmin } from './SendToGarmin';
+
+/** The trail page slot: "Send to Garmin", visible only with Garmin connected and active. */
 export function SendToDeviceButton({ trail }: { trail: TrailDetail }) {
-  void trail;
-  return null;
+  return <SendToGarmin source={{ trail_slug: trail.slug }} name={trail.name} />;
 }
