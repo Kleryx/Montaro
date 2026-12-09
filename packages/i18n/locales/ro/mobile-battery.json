@@ -1,0 +1,30 @@
+{
+  "level": {
+    "label": "Baterie",
+    "value": "{percent}%",
+    "unknown": "necunoscut",
+    "charging": "(se încarcă)",
+    "failed": "Nu am putut citi nivelul bateriei.",
+    "a11y": "Nivelul bateriei: {value}"
+  },
+  "warning": {
+    "text": "La ritmul actual, bateria ajunge la {percent}% până la final. Activează economia de baterie."
+  },
+  "suggestion": {
+    "text": "Bateria este la {percent}%. Îți sugerăm să activezi economia de baterie."
+  },
+  "estimate": {
+    "unknown": "Estimarea bateriei la sosire apare după câteva măsurători și când ora sosirii este cunoscută."
+  },
+  "badge": {
+    "label": "Economie de baterie",
+    "a11y": "Economia de baterie este activă"
+  },
+  "actions": {
+    "activate": "Activează economia de baterie",
+    "deactivate": "Dezactivează"
+  },
+  "errors": {
+    "saver_failed": "Nu am putut schimba modul economie de baterie. Încearcă din nou."
+  }
+}

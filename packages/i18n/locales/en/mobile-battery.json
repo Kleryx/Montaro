@@ -1,0 +1,30 @@
+{
+  "level": {
+    "label": "Battery",
+    "value": "{percent}%",
+    "unknown": "unknown",
+    "charging": "(charging)",
+    "failed": "Could not read the battery level.",
+    "a11y": "Battery level: {value}"
+  },
+  "warning": {
+    "text": "At the current rate, the battery will be at {percent}% by the end. Turn on battery saver."
+  },
+  "suggestion": {
+    "text": "The battery is at {percent}%. We suggest turning on battery saver."
+  },
+  "estimate": {
+    "unknown": "The battery estimate at arrival appears after a few readings and once the arrival time is known."
+  },
+  "badge": {
+    "label": "Battery saver",
+    "a11y": "Battery saver is on"
+  },
+  "actions": {
+    "activate": "Turn on battery saver",
+    "deactivate": "Turn off"
+  },
+  "errors": {
+    "saver_failed": "Could not change battery saver. Try again."
+  }
+}
