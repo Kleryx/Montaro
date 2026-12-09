@@ -1,0 +1,45 @@
+/* Poziția barei de comparare pe Explorează (#702). Bara rămâne `fixed`, centrată cu
+   `left` + `translate: -50%`; aici îi mutăm centrul în spațiul liber al hărții. Clasa
+   `explore-chrome` e pusă pe <html> doar cât e deschisă pagina Explorează (vezi explore.css),
+   deci pe orice altă pagină bara rămâne cum o dau clasele Tailwind din componentă.
+   Un panou lateral (lista sau filtrele) e un dialog cu `data-snap`, montat doar cât e deschis.
+
+   Telefon: coloana de butoane a hărții ocupă 12 + 48 + 12 px în dreapta, deci spațiul liber
+   merge de la 12 px până la 100vw - 72 px. Bara de jos (57 px + zona sigură) și panoul listei
+   (începe la 69 px + zona sigură, înalt de 25 / 50 / 90 dvh) o împing în sus; butonul „Arată lista”
+   (52 px, la 76 px de jos) la fel. Cu lista la 90 dvh nu mai rămâne loc, deci bara se ascunde.
+   De la 768 px: spațiul liber merge de la 408 px (panoul listei) până la 100vw - 76 px. Cât
+   lista e închisă, bara stă deasupra butonului „Arată lista” (care e la 408 px, jos). */
+html.explore-chrome .compare-bar {
+  left: calc(50% - 30px);
+  bottom: calc(140px + env(safe-area-inset-bottom));
+  max-width: calc(100vw - 84px);
+}
+
+@media (max-width: 767.98px) {
+  html.explore-chrome:has([role='dialog'][data-snap]) .compare-bar {
+    bottom: calc(81px + env(safe-area-inset-bottom) + 50dvh);
+  }
+
+  html.explore-chrome:has([role='dialog'][data-snap='25']) .compare-bar {
+    bottom: calc(81px + env(safe-area-inset-bottom) + 25dvh);
+  }
+
+  html.explore-chrome:has([role='dialog'][data-snap='90']) .compare-bar {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  html.explore-chrome .compare-bar {
+    left: calc(50% - 38px);
+    bottom: 88px;
+    max-width: calc(100vw - 76px - 2rem);
+  }
+
+  html.explore-chrome:has([role='dialog'][data-snap]) .compare-bar {
+    left: calc(408px + (100% - 484px) / 2);
+    bottom: 24px;
+    max-width: calc(100vw - 408px - 76px - 1rem);
+  }
+}
