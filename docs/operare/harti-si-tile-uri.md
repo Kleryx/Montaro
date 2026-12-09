@@ -32,6 +32,7 @@ ca `null`, iar clienții îl ascund.
 | `satellite` | harta de satelit: EOX Sentinel-2 cloudless 2016 (CC BY 4.0), raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --confirm-license` | nu există încă: generarea și urcarea în R2 sunt în Human-todo |
 | `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, parțial (989/2800 bucăți, 2026-12-09); restul se generează |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
+| vreme (`weather/…`) | prognoza ECMWF: temperatură, vânt, precipitații, nori, pe 48 de ore | `montaro-pipelines tiles weather` | nu există încă: rularea programată, urcarea în R2 și CORS sunt în Human-todo #674 (vezi „Vremea” mai jos) |
 
 - Comenzile se rulează din rădăcina repo-ului cu `uv run --package montaro-pipelines montaro-pipelines …`.
   Rezultatul ajunge în `data/tiles/` (folderul `data/` nu intră în git).
@@ -73,6 +74,7 @@ ca `null`, iar clienții îl ascund.
   | Ceahlău | `25.88,46.90,26.05,47.02` |
   | Apuseni (Bihor–Vlădeasa) | `22.55,46.35,23.00,46.85` |
 
+- Vremea are secțiunea ei, „Vremea (prognoza ECMWF)”, mai jos: nu trece prin Martin.
 - Un fișier se scrie mai întâi ca `<nume>.pmtiles.partial` și se redenumește abia la final. Un
   `.partial` rămas după o oprire se poate șterge.
 - Licențe: datele OSM sunt © contribuitorii OpenStreetMap (ODbL), iar DEM-ul e Copernicus. Atribuirea
@@ -83,8 +85,9 @@ ca `null`, iar clienții îl ascund.
 - Bucket: `montaro-tiles`. Fișierele stau în rădăcina lui, cu numele sursei: `basemap.pmtiles`,
   `trails.pmtiles` etc.
 - Accesul public e pornit prin domeniul `r2.dev` al bucket-ului. Adresa lui e
-  `MONTARO_TILES_BASE_URL` (o găsești în Cloudflare → R2 → `montaro-tiles` → Settings). Bucket-ul
-  nu are nevoie de CORS, pentru că doar Martin citește fișierele.
+  `MONTARO_TILES_BASE_URL` (o găsești în Cloudflare → R2 → `montaro-tiles` → Settings). Straturile
+  din rădăcină le citește doar Martin. Excepția sunt fișierele de vreme din `weather/`, pe care
+  browserul le citește direct, deci bucket-ul are nevoie de o regulă CORS (vezi „Vremea”).
 - Contul de Cloudflare e al echipei, iar accesul îl dă owner-ul. Nu se pun în repo token-uri, chei
   S3 de R2 sau ID-ul contului.
 
@@ -131,17 +134,64 @@ fonturile din `packages/map-style/fonts`.
 - Planul gratuit Render: 512 MB RAM (cache Martin de 128 MB). Serviciul adoarme când nu are trafic,
   deci prima cerere după pauză e lentă.
 
+## Vremea (prognoza ECMWF)
+
+Straturile de vreme vin din prognoza deschisă ECMWF (modelul IFS, grilă de 0,25°, cam 25 km),
+licență **CC BY 4.0** plus termenii de utilizare ECMWF, cu uz comercial permis și atribuire
+obligatorie (https://www.ecmwf.int/en/forecasts/datasets/open-data). Nu e nevoie de cont sau cheie.
+
+- **Comanda:** `montaro-pipelines tiles weather` (`--force` refă o rulare deja publicată). Caută
+  ultima rulare ECMWF completă (00, 06, 12 sau 18 UTC) și citește pe bucăți (HTTP range, după
+  fișierele `.index`) doar temperatura la 2 m, vântul la 10 m, precipitațiile și nebulozitatea, la
+  +0, +3, …, +48 de ore. Se descarcă doar câmpurile acestea (≈ 0,3–0,6 MB fiecare, 85 de câmpuri),
+  nu fișierele globale întregi.
+- **Decodarea GRIB2** se face în `tiles/grib.py`, fără bibliotecă nouă: ECMWF împachetează câmpurile
+  cu CCSDS/AEC, pe care GDAL-ul din rasterio nu îl citește. Dacă ECMWF schimbă grila sau
+  împachetarea, comanda se oprește cu o eroare clară.
+- **Rezultatul:** în `data/tiles/weather/`, câte un PMTiles pe strat și oră,
+  `weather-<strat>-<rulare>-<ora>.pmtiles` (de exemplu `weather-temp-2026120906-012.pmtiles`), cu
+  straturile `temp` (°C), `wind` (km/h), `precip` (mm în cele 3 ore de dinainte, fără +0) și
+  `clouds` (%). Tile-urile sunt PNG RGBA, zoom 5–8, cu o paletă fixă. Lângă ele stă
+  `weather-index.json`, cu rularea, orele, numele fișierelor, unitățile, legenda culorilor și
+  atribuirea.
+- **Urcarea:** cu S3 configurat (`S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_TILES`),
+  fișierele urcă în `montaro-tiles/weather/`, iar indexul urcă ultimul, ca să nu arate niciodată
+  spre un fișier lipsă. Apoi se șterg din `weather/` fișierele rulărilor mai vechi decât rularea
+  anterioară (rămân doar rularea nouă și cea dinainte). La fel și local.
+- **Cât de des:** ECMWF publică o rulare nouă de 4 ori pe zi, la câteva ore după ora rulării.
+  Recomandat: cron la 3 ore, de exemplu `30 */3 * * *`. Dacă ultima rulare e deja publicată,
+  comanda se oprește după câteva cereri mici. O rulare nouă durează circa 4–5 minute.
+- **Cât spațiu:** circa 80 MB pe rulare (67 de fișiere, ~1,2 MB fiecare). Cu două rulări păstrate,
+  ~160 MB în R2. Traficul de la ECMWF e de circa 40 MB pe rulare.
+- **Cum ajunge la hartă:** nu prin Martin, pentru că numele fișierelor se schimbă la fiecare rulare.
+  API-ul citește indexul de la `MONTARO_MAPCONFIG_WEATHER_INDEX_URL` (adresa publică a
+  `weather/weather-index.json`), îl ține 2 minute în Redis și întoarce în `GET /api/v1/map/config`,
+  la `weather`, orele încă valabile, cu adresa fiecărui fișier PMTiles. Clienții citesc fișierele
+  direct, prin HTTP range (protocolul `pmtiles://` din MapLibre). Fără variabilă sau fără index,
+  `weather.hours` e o listă goală și clienții ascund straturile.
+- **CORS pe bucket:** fiindcă browserul citește direct din R2, bucket-ul are nevoie de o regulă
+  CORS: `GET` și `HEAD` de la originea web-ului, antetul `Range` permis, iar `ETag` și
+  `Content-Range` expuse. Domeniul `r2.dev` are limite de trafic; pentru producție e mai bun un
+  domeniu propriu pe bucket.
+- **Atribuirea:** `weather.attribution` din `map/config` („Based on data and products of the
+  European Centre for Medium-Range Weather Forecasts (ECMWF), CC BY 4.0; adapted”), cu link la
+  pagina ECMWF. Clienții o afișează cât timp un strat de vreme e activ.
+- **Precizie:** e o prognoză generală pe zone de ~25 km. Pe creste poate diferi mult de realitate,
+  deci nu se prezintă ca valoare exactă pe un traseu. Vremea pe puncte rămâne pe pagina traseului.
+
 ## API și web
 
 | Unde | Variabilă | Rol |
 | --- | --- | --- |
 | API (Render) | `MONTARO_MAPCONFIG_TILES_PUBLIC_URL` | adresa publică a lui Martin, trimisă clienților |
 | API (Render) | `MONTARO_MAPCONFIG_MARTIN_INTERNAL_URL` | adresa de unde API-ul citește catalogul lui Martin |
+| API (Render) | `MONTARO_MAPCONFIG_WEATHER_INDEX_URL` | adresa publică a `weather/weather-index.json`; goală = fără vreme |
 | Web local | `NEXT_PUBLIC_TILES_URL` | Martin local (`http://localhost:3001`, din `.env.example`) |
 | Web | `MONTARO_TILES_BASE_URL` | originea lui Martin permisă în CSP; local, implicit `http://localhost:3001` |
 
 - `GET /api/v1/map/config` întoarce `sources` (adresa fiecărui strat sau `null`), `sprite`, `glyphs`,
-  `attribution` și `max_bounds`. Web-ul și mobilul iau de aici tot, deci la un strat nou nu se
+  `attribution`, `max_bounds` și `weather` (rularea ECMWF, legendele, atribuirea și orele de
+  prognoză cu adresele lor; lista e goală fără date). Web-ul și mobilul iau de aici tot, deci la un strat nou nu se
   schimbă nimic în clienți dacă stilul îl cunoaște deja.
 - Stilul hărții (straturi, culori, iconițe) e în `packages/map-style` și îl folosesc atât web-ul, cât
   și mobilul.
@@ -163,3 +213,5 @@ fonturile din `packages/map-style/fonts`.
   altă schimbare în Martin.
 - Variabilele de pe Render și verificarea finală sunt în issue-ul Human-todo #435.
 - Regula de cache Cloudflare pentru tile-uri e în Human-todo #498.
+- Vremea: cron-ul, regula CORS pe `montaro-tiles` și `MONTARO_MAPCONFIG_WEATHER_INDEX_URL` sunt în
+  Human-todo #674.

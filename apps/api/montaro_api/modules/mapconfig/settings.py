@@ -14,6 +14,9 @@ class MapConfigSettings(BaseSettings):
     tiles_public_url: str = "http://localhost:3001"
     # Internal URL the API uses to read Martin's catalog; never sent to clients.
     martin_internal_url: str = "http://martin:3000"
+    # Public URL of `weather/weather-index.json`, written by `montaro-pipelines tiles weather`;
+    # the weather PMTiles sit next to it. Empty: no weather layers (the list of hours is empty).
+    weather_index_url: str = ""
 
 
 @lru_cache
