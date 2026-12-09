@@ -41,7 +41,7 @@ export function Select({
           aria-describedby={describedBy(id, hint, error)}
           aria-invalid={error ? true : undefined}
           className={cn(
-            `mt-ease inline-flex h-11 items-center justify-between gap-2 rounded-control border border-border-strong bg-surface px-3 text-base text-text ${focusRing}`,
+            `mt-ease inline-flex h-11 items-center justify-between gap-2 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus-visible:border-brand text-base text-text ${focusRing}`,
           )}
         >
           <RadixSelect.Value placeholder={placeholder} />

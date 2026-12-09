@@ -39,21 +39,21 @@ export const colorNames = [
 export type ColorName = (typeof colorNames)[number];
 export type Palette = Record<ColorName, string>;
 
-// "Marcaj și indicator" direction (#604): limestone background, white like the paint of a trail
-// marking, spruce green for text and buttons. #640 made the spruce of buttons and accents greener
-// and more saturated; body text stays the dark spruce. Every pair keeps at least AA contrast.
+// Neutral stone background and near-black text, with one accent: signal orange, like a hi-vis
+// jacket or a rescue marker on the snow. It sits apart from the red, blue and yellow of trail
+// markings. Every pair keeps at least AA contrast (orange with white text 5.0:1).
 const light: Palette = {
-  bg: '#EEF0EC',
+  bg: '#F3F4F1',
   surface: '#FFFFFF',
-  'surface-muted': '#E3E6E2',
-  text: '#17251E',
-  'text-muted': '#4E5952',
-  border: '#D3D5D1',
-  'border-strong': '#8C948F',
-  brand: '#1E5A3F',
-  'brand-secondary': '#4E5952',
-  // Accent is only a background, always with `on-accent` text: a brighter spruce green.
-  accent: '#1F7A52',
+  'surface-muted': '#E9EBE7',
+  text: '#171A19',
+  'text-muted': '#515955',
+  border: '#DADDD8',
+  'border-strong': '#8E9591',
+  brand: '#C93F12',
+  'brand-secondary': '#515955',
+  // Accent is only a background, always with `on-accent` text.
+  accent: '#C93F12',
   'on-accent': '#FFFFFF',
   'on-brand': '#FFFFFF',
   // Warning is a background with `on-warning` text; `warning-text` is for text on bg.
@@ -65,7 +65,7 @@ const light: Palette = {
   'critical-strong': '#A83232',
   'on-critical-strong': '#FFFFFF',
   'critical-text': '#A83232',
-  focus: '#1E5A3F',
+  focus: '#C93F12',
   // Colour accents (#683): the red, blue and yellow of trail markings and a livelier green. Each is
   // a background with its `on-` text; every pair is at least 4.5:1 in both themes.
   'mark-red': '#D7263D',
@@ -80,21 +80,21 @@ const light: Palette = {
 
 const dark: Palette = {
   ...light,
-  bg: '#111915',
-  surface: '#18221D',
-  'surface-muted': '#202B25',
-  text: '#EEF2EF',
-  'text-muted': '#A9B4AD',
-  border: '#2C3631',
-  'border-strong': '#7D8A82',
-  brand: '#A8DDBF',
-  'brand-secondary': '#A9B4AD',
-  accent: '#A8DDBF',
-  'on-accent': '#0F2A1D',
-  'on-brand': '#0F2A1D',
+  bg: '#121413',
+  surface: '#1A1D1C',
+  'surface-muted': '#232726',
+  text: '#F0F2F1',
+  'text-muted': '#AAB2AE',
+  border: '#2E3331',
+  'border-strong': '#7F8884',
+  brand: '#FF8A4C',
+  'brand-secondary': '#AAB2AE',
+  accent: '#FF8A4C',
+  'on-accent': '#1A0B03',
+  'on-brand': '#1A0B03',
   'warning-text': '#E8A23D',
   'critical-text': '#F08080',
-  focus: '#A8DDBF',
+  focus: '#FF8A4C',
   'mark-red': '#F2707F',
   'on-mark-red': '#1A0A0D',
   'mark-blue': '#8DB4F0',
@@ -128,8 +128,8 @@ export const typography = {
   fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   /** Font weights used on the web (Archivo, OFL, variable in weight and width). */
   fontWeights: [400, 500, 600, 700, 800],
-  /** Width of large headings and the trail signpost (Archivo's `wdth` axis). */
-  headingStretch: '75%',
+  /** Width of headings (Archivo's `wdth` axis): normal, the narrow 75% read as stretched. */
+  headingStretch: '100%',
   /** Headings are set slightly tighter. */
   headingLetterSpacing: '-0.02em',
   /** px */

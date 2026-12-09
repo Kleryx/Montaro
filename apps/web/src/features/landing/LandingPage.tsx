@@ -30,6 +30,22 @@ const FEATURES = [
   { key: 'offline', href: '/explore', color: YELLOW, shot: SCREENSHOTS.offline },
 ] as const;
 
+/** Everything Montaro does on the web, each tile linking to its page. */
+const EVERYTHING = [
+  { key: 'explore', href: '/explore', icon: <><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" /><path d="M9 4v13.5M15 6.5V20" /></> },
+  { key: 'ai', href: '/search/ai', icon: <><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></> },
+  { key: 'plan', href: '/plan', icon: <><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" /></> },
+  { key: 'compare', href: '/compare', icon: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></> },
+  { key: 'train', href: '/train-day', icon: <><rect x="5" y="3" width="14" height="13" rx="3" /><path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 16l-2 5M16 16l2 5" /></> },
+  { key: 'saved', href: '/saved', icon: <><path d="M6 3h12v18l-6-4-6 4z" /></> },
+  { key: 'activities', href: '/activities/dashboard', icon: <><path d="M3 12h4l3-8 4 16 3-8h4" /></> },
+  { key: 'peaks', href: '/activities/peaks', icon: <><path d="m3 20 6.5-11 4 6.5L16 12l5 8z" /><path d="M9.5 9V4l3 1.2-3 1.2" /></> },
+  { key: 'tripPlans', href: '/safety/trip-plans', icon: <><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" /><path d="M9.5 10.5l2 2 3.5-4" /></> },
+  { key: 'alerts', href: '/safety/alerts', icon: <><path d="M12 3 2 20h20z" /><path d="M12 10v4.5M12 17.5h.01" /></> },
+  { key: 'gear', href: '/gear', icon: <><path d="M8 7V5a4 4 0 0 1 8 0v2" /><rect x="4" y="7" width="16" height="14" rx="3" /><path d="M9 12h6" /></> },
+  { key: 'learn', href: '/learn', icon: <><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" /><path d="M12 6v13.5" /></> },
+] as const;
+
 /** The AI functions that exist in Montaro (#698): each links to where it is used. */
 const AI_FUNCTIONS = [
   {
@@ -172,7 +188,7 @@ export async function LandingPage({ data }: { data: LandingData }) {
         ) : null}
 
         <Reveal as="section" labelledBy="landing-features" className="flex flex-col gap-10">
-          <h2 id="landing-features" className="text-3xl font-bold tracking-[-0.02em]">
+          <h2 id="landing-features" className="text-3xl font-bold tracking-[-0.025em]">
             {t('features.title')}
           </h2>
           <ul className="flex flex-col gap-12 md:gap-16">
@@ -203,7 +219,7 @@ export async function LandingPage({ data }: { data: LandingData }) {
                   />
                 </div>
                 <div className="flex flex-col items-start gap-3">
-                  <h3 className="text-2xl font-bold tracking-[-0.02em] md:text-3xl">
+                  <h3 className="text-2xl font-bold tracking-[-0.025em] md:text-3xl">
                     {t(`features.${feature.key}.title`)}
                   </h3>
                   <p className="max-w-md text-lg text-text-muted">
@@ -223,7 +239,7 @@ export async function LandingPage({ data }: { data: LandingData }) {
 
         <Reveal as="section" labelledBy="landing-ai" className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h2 id="landing-ai" className="text-3xl font-bold tracking-[-0.02em]">
+            <h2 id="landing-ai" className="text-3xl font-bold tracking-[-0.025em]">
               {t('ai.title')}
             </h2>
             <p className="max-w-2xl text-lg text-text-muted">{t('ai.lead')}</p>
@@ -234,12 +250,12 @@ export async function LandingPage({ data }: { data: LandingData }) {
                 key={item.key}
                 className="flex flex-col items-start gap-3 rounded-xl border border-border p-6"
               >
-                <span className="flex size-11 items-center justify-center rounded-full bg-[#17251E] text-white">
+                <span className="flex size-11 items-center justify-center rounded-full bg-text text-bg">
                   <svg {...ICON} width={22} height={22}>
                     {item.icon}
                   </svg>
                 </span>
-                <h3 className="text-xl font-bold tracking-[-0.02em]">{t(`ai.${item.key}.title`)}</h3>
+                <h3 className="text-xl font-bold tracking-[-0.025em]">{t(`ai.${item.key}.title`)}</h3>
                 <p className="text-text-muted">{t(`ai.${item.key}.body`)}</p>
                 <Link
                   href={item.href}
@@ -252,13 +268,42 @@ export async function LandingPage({ data }: { data: LandingData }) {
           </ul>
         </Reveal>
 
+        <Reveal as="section" labelledBy="landing-all" className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h2 id="landing-all" className="text-3xl font-bold tracking-[-0.025em]">
+              {t('all.title')}
+            </h2>
+            <p className="max-w-2xl text-lg text-text-muted">{t('all.lead')}</p>
+          </div>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {EVERYTHING.map((item) => (
+              <li key={item.key} className="flex">
+                <Link
+                  href={item.href}
+                  className="group flex w-full items-start gap-4 rounded-xl border border-border bg-surface p-5 transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-brand hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] text-brand transition-colors group-hover:bg-brand group-hover:text-on-brand motion-reduce:transition-none">
+                    <svg {...ICON} width={22} height={22}>
+                      {item.icon}
+                    </svg>
+                  </span>
+                  <span className="flex flex-col gap-1">
+                    <span className="font-semibold">{t(`all.items.${item.key}.title`)}</span>
+                    <span className="text-sm text-text-muted">{t(`all.items.${item.key}.body`)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
         {tabs.length > 0 ? (
           <Reveal
             as="section"
             labelledBy="landing-discover"
             className="flex flex-col gap-6 border-t border-border pt-10"
           >
-            <h2 id="landing-discover" className="text-3xl font-bold tracking-[-0.02em]">
+            <h2 id="landing-discover" className="text-3xl font-bold tracking-[-0.025em]">
               {t('discover.title')}
             </h2>
             <DiscoverTabs tabs={tabs} />

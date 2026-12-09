@@ -62,11 +62,11 @@ export function TrailHeader({ trail }: { trail: TrailDetail }) {
       <div className="mr-2 [filter:drop-shadow(0_2px_6px_rgba(23,37,30,0.25))]">
         <div className="flex min-h-20 items-center gap-3 rounded-l-control bg-brand py-3 pr-10 pl-3 text-on-brand [clip-path:polygon(0_0,calc(100%-26px)_0,100%_50%,calc(100%-26px)_100%,0_100%)]">
           <MarkingBadge marking={trail.marking} label={label} size="lg" showLabel={false} />
-          <h1 className="line-clamp-3 min-w-0 flex-1 text-[30px] leading-[1.05] font-bold [font-stretch:75%]">
+          <h1 className="line-clamp-3 min-w-0 flex-1 text-[30px] leading-[1.05] font-bold">
             <span className="sr-only">{trail.name}</span>
             <span aria-hidden="true">{to}</span>
           </h1>
-          <span className="shrink-0 text-xl font-bold whitespace-nowrap tabular-nums [font-stretch:75%]">
+          <span className="shrink-0 text-xl font-bold whitespace-nowrap tabular-nums">
             {length}
           </span>
         </div>
@@ -135,7 +135,7 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
           {known.map((item) => (
             <div key={item.key} className="flex flex-col">
               <dt className="text-sm text-text-muted">{t(`stats.${item.key}`)}</dt>
-              <dd className="text-2xl font-bold tabular-nums [font-stretch:75%]">{item.value}</dd>
+              <dd className="text-2xl font-bold tabular-nums">{item.value}</dd>
             </div>
           ))}
         </dl>

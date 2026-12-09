@@ -126,23 +126,6 @@ export function LandingSearch() {
           {search.isPending ? t('searching') : t('submit')}
         </button>
       </form>
-      <p className="mt-2 text-center text-sm text-white/85">{t('hint')}</p>
-      <ul aria-label={t('examplesLabel')} className="m-0 mt-2 flex list-none flex-wrap justify-center gap-2 p-0">
-        {EXAMPLES.map((key) => (
-          <li key={key}>
-            <button
-              type="button"
-              onClick={() => {
-                setText(t(`examples.${key}`));
-                inputRef.current?.focus();
-              }}
-              className="mt-press min-h-11 rounded-full border border-white/50 bg-white/15 px-4 text-sm text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {t(`examples.${key}`)}
-            </button>
-          </li>
-        ))}
-      </ul>
       <p role="status" aria-live="polite" className="sr-only">
         {search.isPending ? t('searching') : search.isSuccess ? t('count', { count: items.length }) : ''}
       </p>
