@@ -13,7 +13,27 @@
     "account": "Account",
     "admin": "Admin",
     "login": "Log in",
-    "menu": "Menu: language, notifications, theme and account"
+    "menu": "Menu: language, notifications, theme and account",
+    "sub": {
+      "map": "Map",
+      "search": "Search",
+      "compare": "Compare",
+      "planner": "Planner",
+      "train": "Training",
+      "groups": "Groups",
+      "journal": "Journal",
+      "dashboard": "Activity dashboard",
+      "peaks": "Peaks",
+      "savedList": "Saved",
+      "gear": "Gear",
+      "safetyHome": "Safety overview",
+      "alerts": "Alerts",
+      "tripPlans": "Trip plans",
+      "guides": "Guides",
+      "learn": "Learn"
+    },
+    "logo": "Montaro – home",
+    "submenu": "Shortcuts: {name}"
   },
   "pages": {
     "explore": "Explore",
