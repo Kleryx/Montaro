@@ -1,3 +1,5 @@
+'use client';
+
 import { Dialog as RadixDialog } from 'radix-ui';
 import { createContext, useContext, type ReactNode } from 'react';
 
