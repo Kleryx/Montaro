@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Marked trails across Romania's mountains",
-    "lead": "Search by mountain, hut or trail. See the marking, length and estimated time, then plan your hike.",
+    "lead": "Search in your own words, by mountain, hut or trail. See the marking, length and estimated time, then plan the hike.",
     "shortcuts": "Shortcuts",
     "plan": "Plan a hike",
     "explore": "Explore the map",
@@ -132,6 +132,32 @@
       "rateLimited": "Too many searches in a short time. Try again in a moment.",
       "unavailable": "AI search is not responding right now.",
       "network": "Could not connect. Check your internet and try again."
+    },
+    "examples": {
+      "0": "easy trail in Bucegi, under 10 km, with water",
+      "1": "one-day loop from Sinaia with a hut",
+      "2": "short trail in Retezat, no big climb",
+      "3": "two-day trip in Făgăraș, with a hut"
+    },
+    "examplesLabel": "Search examples"
+  },
+  "ai": {
+    "title": "AI in Montaro",
+    "lead": "Three things the AI does in Montaro, all using the data in the app. It does not invent trails and does not call any trail safe.",
+    "search": {
+      "title": "Search in your own words",
+      "body": "You describe the hike and the search turns it into filters. Trails come only from Montaro.",
+      "link": "Try the AI search"
+    },
+    "ask": {
+      "title": "Questions about a trail",
+      "body": "On a trail page, signed in, you ask something about it and get an answer only from the data on the page.",
+      "link": "Pick a trail"
+    },
+    "translate": {
+      "title": "Reviews translated on request",
+      "body": "On trail reviews you can ask for a translation into Romanian or English when you need it.",
+      "link": "See the trails"
     }
   }
 }

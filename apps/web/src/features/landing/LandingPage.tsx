@@ -30,6 +30,40 @@ const FEATURES = [
   { key: 'offline', href: '/explore', color: YELLOW, shot: SCREENSHOTS.offline },
 ] as const;
 
+/** The AI functions that exist in Montaro (#698): each links to where it is used. */
+const AI_FUNCTIONS = [
+  {
+    key: 'search',
+    href: '/search/ai',
+    icon: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5M8.5 11h5M11 8.5v5" />
+      </>
+    ),
+  },
+  {
+    key: 'ask',
+    href: '/explore',
+    icon: (
+      <>
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+        <path d="M9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .9-1 1.6M12 16.5h.01" />
+      </>
+    ),
+  },
+  {
+    key: 'translate',
+    href: '/explore',
+    icon: (
+      <>
+        <path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 6 5.5 7.5M12 5c-.7 3-3 6-7 8" />
+        <path d="m13 20 4-9 4 9M14.5 17h5" />
+      </>
+    ),
+  },
+] as const;
+
 const SHORTCUT =
   'mt-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/50 bg-white/15 px-5 text-base font-semibold text-white backdrop-blur-sm hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70';
 
@@ -183,6 +217,37 @@ export async function LandingPage({ data }: { data: LandingData }) {
                   </Link>
                 </div>
               </Reveal>
+            ))}
+          </ul>
+        </Reveal>
+
+        <Reveal as="section" labelledBy="landing-ai" className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h2 id="landing-ai" className="text-3xl font-bold tracking-[-0.02em]">
+              {t('ai.title')}
+            </h2>
+            <p className="max-w-2xl text-lg text-text-muted">{t('ai.lead')}</p>
+          </div>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {AI_FUNCTIONS.map((item) => (
+              <li
+                key={item.key}
+                className="flex flex-col items-start gap-3 rounded-xl border border-border p-6"
+              >
+                <span className="flex size-11 items-center justify-center rounded-full bg-[#17251E] text-white">
+                  <svg {...ICON} width={22} height={22}>
+                    {item.icon}
+                  </svg>
+                </span>
+                <h3 className="text-xl font-bold tracking-[-0.02em]">{t(`ai.${item.key}.title`)}</h3>
+                <p className="text-text-muted">{t(`ai.${item.key}.body`)}</p>
+                <Link
+                  href={item.href}
+                  className="mt-auto inline-flex min-h-11 items-center font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  {t(`ai.${item.key}.link`)}
+                </Link>
+              </li>
             ))}
           </ul>
         </Reveal>
