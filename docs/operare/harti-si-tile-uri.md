@@ -29,7 +29,7 @@ ca `null`, iar clienții îl ascund.
 | `trailheads`, `pois` | puncte de plecare și puncte de interes | `pipelines/montaro_pipelines/tiles/points.py` (`write_pmtiles`) | în R2 |
 | `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
 | `slope` | panta | `montaro-pipelines tiles slope` | în R2 |
-| `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | se generează (durează peste 12 ore pe un laptop) |
+| `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | se generează (~5,5 ore pe 10 core-uri; vezi mai jos) |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
 
 - Comenzile se rulează din rădăcina repo-ului cu `uv run --package montaro-pipelines montaro-pipelines …`.
@@ -40,6 +40,13 @@ ca `null`, iar clienții îl ascund.
 - Straturile citite din MongoDB (`trails`, `trailheads`, `pois`) au nevoie de `MONGODB_URL` în `.env`.
   Atenție: local și live folosesc aceeași bază Atlas, deci generarea tile-urilor citește din ea, dar
   importurile o modifică. Un import nu se rulează din laptop fără acordul echipei.
+- `contours` e cel mai lung pas, de ordinul orelor. Rulează în paralel (`--workers N`, implicit
+  toate core-urile) și salvează pe parcurs în `data/tiles/contours-work/`: curbele fiecărui tile
+  DEM și tile-urile fiecărei bucăți z11 (un tile z11 cu toți descendenții până la z16). Se poate
+  opri oricând cu Ctrl+C sau `kill`, iar aceeași comandă rulată din nou continuă de unde a rămas
+  și pierde doar bucățile în lucru. `kill -STOP <pid>` / `kill -CONT <pid>` pun pe pauză și
+  reiau fără nicio pierdere, dar nu supraviețuiesc unei reporniri. `--fresh` șterge munca
+  salvată. Pentru un laptop folosibil în timpul rulării: `nice -n 10 … --workers 6`.
 - Un fișier se scrie mai întâi ca `<nume>.pmtiles.partial` și se redenumește abia la final. Un
   `.partial` rămas după o oprire se poate șterge.
 - Licențe: datele OSM sunt © contribuitorii OpenStreetMap (ODbL), iar DEM-ul e Copernicus. Atribuirea
