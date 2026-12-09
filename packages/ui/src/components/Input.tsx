@@ -11,7 +11,7 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'id'> {
   hint?: string;
   error?: string;
   id?: string;
-  /** `search`: a 52 px glass pill with a search icon over the map; the label is for screen readers. */
+  /** `search`: a 52 px opaque field with a search icon over the map; the label is for screen readers. */
   variant?: 'default' | 'search';
   /** For the `search` variant: what the field sits on. */
   tone?: GlassTone;
@@ -40,7 +40,7 @@ export function Input({
         <div
           className={cn(
             glassClasses(tone),
-            'flex h-[52px] items-center gap-2.5 rounded-full px-[18px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
+            'flex h-[52px] items-center gap-2.5 rounded-control px-[18px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
             className,
           )}
         >
@@ -60,7 +60,7 @@ export function Input({
       <input
         {...control}
         className={cn(
-          `h-11 rounded-md border border-border-strong bg-surface px-3 text-base text-text placeholder:text-text-muted aria-invalid:border-critical ${focusRing}`,
+          `h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-text placeholder:text-text-muted aria-invalid:border-critical ${focusRing}`,
           className,
         )}
         {...props}
