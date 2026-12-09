@@ -1,16 +1,21 @@
 'use client';
 
+import { MARKING_FILL } from '@montaro/ui';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 
 import { MapView, useMap, useMapLayer } from '@/features/map';
+import { TerrainToggle } from '@/features/map-terrain';
+import { useRouter } from '@/i18n/navigation';
 
 import type { TrailDetail } from './api';
 import { useTrailPage } from './context';
 import { pointAtDistance } from './format';
 
 const TRAIL_SOURCE = 'trail-page-line';
+/** Spruce (#604): the markers, and the line when the marking colour is not known. */
+const SPRUCE = '#17251E';
 const HIGHLIGHT_SOURCE = 'trail-page-highlight';
 
 type Position = [number, number];
@@ -47,7 +52,7 @@ function useDomMarkers(
         element.style.cssText =
           'display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;' +
           'padding:0 6px;border-radius:14px;border:2px solid #fff;font:600 13px sans-serif;' +
-          `color:#fff;background:${item.variant === 'poi' ? '#1E5BB8' : '#1F3A2B'};`;
+          `color:#fff;background:${SPRUCE};box-shadow:0 1px 4px rgba(23,37,30,.35);`;
         created.push(new MapMarker({ element }).setLngLat(item.position).addTo(map));
       }
     });
@@ -63,6 +68,11 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
   const { map } = useMap();
   const { highlightedDistance } = useTrailPage();
   const parts = useMemo(() => trail.geometry?.coordinates ?? [], [trail.geometry]);
+  const markingColor = trail.marking?.color;
+  const lineColor =
+    markingColor && markingColor !== 'unknown' && markingColor !== 'other'
+      ? MARKING_FILL[markingColor]
+      : SPRUCE;
 
   useMapLayer({
     id: TRAIL_SOURCE,
@@ -86,7 +96,7 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
         id: `${TRAIL_SOURCE}-line`,
         type: 'line',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#C2410C', 'line-width': 4 },
+        paint: { 'line-color': lineColor, 'line-width': 4 },
       },
     ],
   });
@@ -103,7 +113,7 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
           'circle-radius': 8,
           'circle-color': '#ffffff',
           'circle-stroke-width': 4,
-          'circle-stroke-color': '#C2410C',
+          'circle-stroke-color': SPRUCE,
         },
       },
     ],
@@ -174,11 +184,42 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
   return null;
 }
 
-/** The trail map: highlighted line (parts across gaps drawn apart), start/end and numbered POI. */
+/** Back to the previous page, or home when the trail page was opened directly. */
+function BackButton() {
+  const t = useTranslations('trail-page');
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
+      className="mt-press absolute top-2 left-2 inline-flex min-h-11 items-center gap-1 rounded-control bg-surface px-3 text-sm font-semibold text-text shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none"
+        stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+      {t('header.back')}
+    </button>
+  );
+}
+
+/**
+ * The trail map: the line in the marking colour (parts across gaps drawn apart), start/end and
+ * numbered POI, with Back and 3D on top (#604).
+ */
 export function TrailMap({ trail }: { trail: TrailDetail }) {
   return (
-    <MapView className="h-full">
+    // The map buttons in one column at the top and the attribution above the signpost, which
+    // overlaps the bottom edge of the map on phones.
+    <MapView
+      glass
+      className="h-full md:rounded-md"
+      controls={<TerrainToggle glass />}
+      controlsClassName="absolute top-2 right-2"
+      infoClassName="absolute bottom-16 left-2 md:bottom-2"
+    >
       <TrailLayers trail={trail} />
+      <BackButton />
     </MapView>
   );
 }

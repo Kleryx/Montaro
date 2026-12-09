@@ -23,7 +23,11 @@
     "poi": "Place {number}: {name}"
   },
   "header": {
-    "zones": "Areas"
+    "zones": "Areas",
+    "from": "from {from}",
+    "fromVia": "from {from}, via {via}",
+    "via": "via {via}",
+    "back": "Back"
   },
   "stats": {
     "title": "Statistics",
@@ -37,7 +41,18 @@
     "effortValue": "{value} of 4",
     "sac": "Technical difficulty",
     "minEle": "Lowest altitude",
-    "maxEle": "Highest altitude"
+    "maxEle": "Highest altitude",
+    "unknownGroup": "{fields}: unknown",
+    "fields": {
+      "length": "length",
+      "ascent": "ascent",
+      "descent": "descent",
+      "duration": "duration",
+      "effort": "effort",
+      "sac": "technical difficulty",
+      "minEle": "lowest altitude",
+      "maxEle": "highest altitude"
+    }
   },
   "sac": {
     "T1": {
@@ -102,7 +117,9 @@
       "train_station": "Train station",
       "bus_stop": "Bus stop",
       "other": "Other place"
-    }
+    },
+    "timeline": "Points on the trail, from the start",
+    "fromStartShort": "from the start"
   },
   "description": {
     "title": "Description from OpenStreetMap",
