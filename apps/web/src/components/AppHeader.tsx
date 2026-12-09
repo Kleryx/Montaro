@@ -2,9 +2,10 @@
 
 import type { ThemePreference } from '@montaro/tokens';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
+import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
 
 import './app-header.css';
 import { ExploreActions } from './ExploreActions';
@@ -44,6 +45,12 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
   const explore = pathname === '/explore';
+  // A pathname change means in-app navigation: the landing page must not read a leftover `#map=…`.
+  const previousPath = useRef(pathname);
+  if (previousPath.current !== pathname) {
+    previousPath.current = pathname;
+    markInAppNavigation();
+  }
   const clear = useOverLandingHero(pathname === '/');
   // The bar is always on top from 768 px, Explore included: there it is fixed and the full-screen
   // map starts under it (`APP_HEADER_HEIGHT`). On phones Explore keeps only the floating actions.
@@ -58,7 +65,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
       <header
         className={`z-30 h-14 border-b transition-colors duration-200 motion-reduce:transition-none ${
           clear
-            ? 'border-transparent bg-transparent text-white [&_a:hover]:bg-white/15 [&_button:hover]:bg-white/15'
+            ? 'border-transparent bg-transparent text-white [&_nav_a:hover]:bg-white/15 [&_button:hover]:bg-white/15'
             : 'border-border bg-surface text-text'
         } ${explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'}`}
       >
@@ -71,7 +78,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
       <div
         className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
       >
-        <Link href="/" className="flex min-h-11 items-center text-xl font-bold tracking-[-0.02em]">
+        <Link href="/" className="flex min-h-11 items-center rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
           {t('app.name')}
         </Link>
         <nav aria-label={t('nav.main')} className="hidden min-w-0 flex-1 md:block">
