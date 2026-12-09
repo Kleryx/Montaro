@@ -90,7 +90,7 @@ export function LandingSearch() {
           onChange={(event) => setText(event.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`h-16 w-full rounded-full border border-white/35 bg-white/20 pr-6 pl-[4.5rem] text-lg text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors outline-none focus:border-white/80 focus:bg-white/30 motion-reduce:transition-none md:h-[4.5rem] md:pl-20 md:text-2xl [&::-webkit-search-cancel-button]:invert ${
+          className={`h-16 w-full rounded-full border border-white/35 bg-white/20 pr-14 pl-[4.5rem] text-lg text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors outline-none focus:border-white/80 focus:bg-white/30 motion-reduce:transition-none md:h-[4.5rem] md:pl-20 md:pr-16 md:text-2xl [&::-webkit-search-cancel-button]:appearance-none ${
             moving ? 'placeholder:text-transparent' : 'placeholder:text-white/90'
           }`}
         />
@@ -102,6 +102,21 @@ export function LandingSearch() {
           >
             {t(`examples.${EXAMPLES[index]}`)}
           </span>
+        ) : null}
+        {text !== '' ? (
+          <button
+            type="button"
+            aria-label={t('clear')}
+            onClick={() => {
+              setText('');
+              inputRef.current?.focus();
+            }}
+            className="absolute top-1/2 right-4 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white md:right-5"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
         ) : null}
         {/* The white circle on the left is the search button: Enter submits too. */}
         <button

@@ -138,7 +138,8 @@
       "2": "traseu scurt în Retezat, fără urcare mare",
       "3": "tură de două zile în Făgăraș, cu cabană"
     },
-    "agent": "Agentul nostru AI caută traseul perfect pentru oricine. Spune-i ce vrei, cu cuvintele tale."
+    "agent": "Agentul nostru AI caută traseul perfect pentru oricine. Spune-i ce vrei, cu cuvintele tale.",
+    "clear": "Șterge textul"
   },
   "ai": {
     "title": "AI în Montaro",

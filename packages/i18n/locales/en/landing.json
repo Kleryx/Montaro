@@ -138,7 +138,8 @@
       "2": "short trail in Retezat, no big climb",
       "3": "two-day trip in Făgăraș, with a hut"
     },
-    "agent": "Our AI agent finds the perfect trail for anyone. Tell it what you want, in your own words."
+    "agent": "Our AI agent finds the perfect trail for anyone. Tell it what you want, in your own words.",
+    "clear": "Clear text"
   },
   "ai": {
     "title": "AI in Montaro",
