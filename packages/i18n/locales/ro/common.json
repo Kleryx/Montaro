@@ -13,7 +13,27 @@
     "account": "Cont",
     "admin": "Administrare",
     "login": "Intră în cont",
-    "menu": "Meniu: limbă, notificări, temă și cont"
+    "menu": "Meniu: limbă, notificări, temă și cont",
+    "sub": {
+      "map": "Hartă",
+      "search": "Căutare",
+      "compare": "Comparare",
+      "planner": "Planificator",
+      "train": "Antrenament",
+      "groups": "Grupuri",
+      "journal": "Jurnal",
+      "dashboard": "Panou de activitate",
+      "peaks": "Vârfuri",
+      "savedList": "Salvate",
+      "gear": "Echipament",
+      "safetyHome": "Prezentare siguranță",
+      "alerts": "Alerte",
+      "tripPlans": "Planuri de tură",
+      "guides": "Ghiduri",
+      "learn": "Învață"
+    },
+    "logo": "Montaro – pagina principală",
+    "submenu": "Scurtături: {name}"
   },
   "pages": {
     "explore": "Explorează",

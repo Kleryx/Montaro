@@ -2,6 +2,12 @@
 
 import type { ThemePreference } from '@montaro/tokens';
 import { useTranslations } from 'next-intl';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@montaro/ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
@@ -10,7 +16,7 @@ import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
 import './app-header.css';
 import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
-import { isActive, NAV_ITEMS } from './nav-items';
+import { isActive, NAV_ITEMS, type NavItem } from './nav-items';
 
 /** Height of the bar (`h-14`): the landing hero is under it until its bottom passes this line. */
 const BAR_HEIGHT_PX = 56;
@@ -39,6 +45,59 @@ function useOverLandingHero(landing: boolean): boolean {
     };
   }, [landing]);
   return over;
+}
+
+/** Simple mark drawn for Montaro: a peak with a trail-marking band across it. */
+function LogoMark() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M2 27 13 7l5 9 3-4 9 15z" fill="currentColor" />
+      <path d="M8.2 18.2 13 9.6l3.4 6.2L13.5 18z" fill="#fff" fillOpacity="0.9" />
+      <path d="M6 22h20" stroke="#d93a3a" strokeWidth="2.6" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
+  const t = useTranslations('common');
+  const active = isActive(pathname, item.href);
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger
+        aria-current={active ? 'page' : undefined}
+        className="group flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:bg-surface-muted aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand lg:px-3"
+      >
+        {t(`nav.${item.key}`)}
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}>
+        {item.shortcuts.map((shortcut) => (
+          <DropdownMenuItem key={shortcut.href} asChild>
+            <Link
+              href={shortcut.href}
+              aria-current={pathname === shortcut.href ? 'page' : undefined}
+              className="aria-[current=page]:font-semibold"
+            >
+              {t(`nav.sub.${shortcut.key}`)}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 export function AppHeader({ theme }: { theme: ThemePreference }) {
@@ -78,25 +137,24 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
       <div
         className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
       >
-        <Link href="/" className="flex min-h-11 items-center rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+        <Link
+          href="/"
+          aria-label={t('nav.logo')}
+          className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+        >
+          <LogoMark />
           {t('app.name')}
         </Link>
-        <nav aria-label={t('nav.main')} className="hidden min-w-0 flex-1 md:block">
+        <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
           <ul className="flex lg:gap-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.key}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                  className="flex min-h-11 items-center whitespace-nowrap rounded-control px-2 hover:bg-surface-muted lg:px-3 aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand"
-                >
-                  {t(`nav.${item.key}`)}
-                </Link>
+                <NavMenu item={item} pathname={pathname} />
               </li>
             ))}
           </ul>
         </nav>
-        <div className="ml-auto shrink-0">
+        <div className="shrink-0 md:ml-2">
           <HeaderActions theme={theme} />
         </div>
       </div>
