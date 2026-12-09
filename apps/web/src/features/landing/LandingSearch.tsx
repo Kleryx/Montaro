@@ -127,7 +127,7 @@ export function LandingSearch() {
               inputRef.current?.focus();
             }
           }}
-          className="mt-press absolute top-1.5 left-1.5 flex size-[3.25rem] items-center justify-center rounded-full bg-white text-[#161F13] shadow-sm hover:bg-[#E6EAE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-14"
+          className="mt-press mt-ai absolute top-1.5 left-1.5 flex size-[3.25rem] items-center justify-center rounded-full bg-white text-[#161F13] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-14"
         >
           <svg
             aria-hidden="true"
@@ -142,8 +142,9 @@ export function LandingSearch() {
             className={search.isPending ? 'animate-pulse' : undefined}
           >
             {/* AI sparkles: the search understands a description in plain words. */}
-            <path d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3L17.5 11l-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 11l4.6-1.6A2 2 0 0 0 8.4 8z" fill="currentColor" />
-            <path d="M18.5 2.5v4M16.5 4.5h4M19 16v3M17.5 17.5h3" />
+            <path className="mt-ai-star" d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3L17.5 11l-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 11l4.6-1.6A2 2 0 0 0 8.4 8z" fill="currentColor" />
+            <path className="mt-ai-spark mt-ai-spark-a" d="M18.5 2.5v4M16.5 4.5h4" />
+            <path className="mt-ai-spark mt-ai-spark-b" d="M19 16v3M17.5 17.5h3" />
           </svg>
         </button>
       </form>

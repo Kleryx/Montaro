@@ -151,3 +151,53 @@ html:has(#landing-hero) {
     animation: none;
   }
 }
+
+/* The AI button of the hero search: the sparkles twinkle on hover and while the field has focus,
+   and the button turns to the accent. */
+.mt-ai {
+  transition: background-color 250ms ease-out;
+}
+.mt-ai :is(.mt-ai-star, .mt-ai-spark) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+form:focus-within .mt-ai,
+.mt-ai:hover {
+  background-color: #94f477;
+}
+form:focus-within .mt-ai .mt-ai-star,
+.mt-ai:hover .mt-ai-star {
+  animation: mt-ai-star 1.6s ease-in-out infinite;
+}
+form:focus-within .mt-ai .mt-ai-spark,
+.mt-ai:hover .mt-ai-spark {
+  animation: mt-ai-twinkle 1.6s ease-in-out infinite;
+}
+.mt-ai .mt-ai-spark-b {
+  animation-delay: -0.8s !important;
+}
+@keyframes mt-ai-star {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(90deg) scale(0.85);
+  }
+}
+@keyframes mt-ai-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.2;
+    transform: scale(0.4) rotate(45deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-ai :is(.mt-ai-star, .mt-ai-spark) {
+    animation: none !important;
+  }
+}
