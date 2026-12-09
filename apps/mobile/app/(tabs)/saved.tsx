@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
+import { SavedScreen } from '@/features/saved';
 
 export default function Screen(): ReactNode {
-  return <Placeholder screen="saved" />;
+  return <SavedScreen />;
 }
