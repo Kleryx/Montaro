@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Link, usePathname } from '@/i18n/navigation';
 
+import './app-header.css';
 import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
 import { isActive, NAV_ITEMS } from './nav-items';
@@ -12,17 +13,30 @@ import { isActive, NAV_ITEMS } from './nav-items';
 export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
-  // Explore is a full-screen map: no header bar, only the actions floating on an opaque panel.
-  if (pathname === '/') return <ExploreActions theme={theme} />;
+  const explore = pathname === '/';
+  // The bar is always on top from 768 px, Explore included: there it is fixed and the full-screen
+  // map starts under it (`APP_HEADER_HEIGHT`). On phones Explore keeps only the floating actions.
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-surface text-text">
+    <>
+      {explore ? (
+        <div className="md:hidden">
+          <ExploreActions theme={theme} />
+        </div>
+      ) : null}
+      <header
+        className={`z-30 h-14 border-b border-border bg-surface text-text ${
+          explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'
+        }`}
+      >
       <a
         href="#continut"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand"
       >
         {t('app.skipToContent')}
       </a>
-      <div className="mx-auto flex max-w-5xl items-center gap-6 px-4">
+      <div
+        className={`mx-auto flex h-full items-center gap-6 px-4 ${explore ? '' : 'max-w-5xl'}`}
+      >
         <Link href="/" className="flex min-h-11 items-center text-xl font-bold tracking-[-0.02em]">
           {t('app.name')}
         </Link>
@@ -45,6 +59,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
           <HeaderActions theme={theme} />
         </div>
       </div>
-    </header>
+      </header>
+    </>
   );
 }
