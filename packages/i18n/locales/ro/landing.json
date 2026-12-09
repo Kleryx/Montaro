@@ -5,40 +5,66 @@
   },
   "hero": {
     "title": "Trasee marcate prin munții României",
-    "lead": "Caută un traseu după nume, munte sau loc. Vezi marcajul, lungimea, urcarea și durata estimată, apoi planifică tura.",
-    "openMap": "Deschide harta",
-    "plan": "Planifică o tură"
-  },
-  "markings": {
-    "title": "Urmezi marcajul de pe teren",
-    "body": "Fiecare traseu are marcajul lui, așa cum îl găsești pe stâlpi și pe copaci: bandă, cruce, triunghi sau punct, în roșu, albastru sau galben. Când nu știm marcajul unui traseu, scrie „necunoscut”.",
-    "examples": "Exemple de marcaje: bandă roșie, cruce albastră, triunghi galben, punct roșu"
+    "lead": "Caută după munte, cabană sau traseu. Vezi marcajul, lungimea și durata estimată, apoi planifică tura.",
+    "shortcuts": "Scurtături",
+    "plan": "Planifică o tură",
+    "explore": "Explorează harta",
+    "near": "Trasee aproape de tine",
+    "nearBusy": "Se caută locația…"
   },
   "trails": {
-    "title": "Câteva trasee de pe hartă",
-    "all": "Vezi toate pe hartă",
+    "title": "Trasee de descoperit",
+    "more": "Arată mai multe",
     "empty": "Nu există încă trasee de afișat.",
     "unavailable": "Traseele nu s-au putut încărca acum. Încearcă din nou mai târziu sau deschide harta."
   },
-  "tools": {
-    "title": "Ce poți face",
-    "explore": {
-      "title": "Explorează",
-      "body": "Harta cu toate traseele marcate, cu filtre după efort, lungime și marcaj."
+  "card": {
+    "unknown": "necunoscut",
+    "length": "Lungime",
+    "duration": "Durată estimată",
+    "effort": "Efort",
+    "marking": "Marcaj",
+    "area": "Zonă",
+    "lengthKm": "{value} km",
+    "lengthM": "{value} m",
+    "hours": "{hours} h",
+    "hoursMinutes": "{hours, plural, =0 {} other {# h }}{minutes} min",
+    "effortValue": "{value} ({level}/4)",
+    "effortLevel": {
+      "1": "ușor",
+      "2": "mediu",
+      "3": "solicitant",
+      "4": "foarte solicitant"
     },
-    "plan": {
-      "title": "Planifică",
-      "body": "Alege traseul, vezi profilul și lasă cuiva planul turei."
+    "untitled": "Traseu fără nume"
+  },
+  "features": {
+    "title": "Ce poți face cu Montaro",
+    "planner": {
+      "title": "Planifică tura",
+      "body": "Alege traseul, vezi profilul de altitudine și lasă cuiva planul turei.",
+      "link": "Deschide planificatorul"
     },
-    "safety": {
-      "title": "Siguranță",
-      "body": "Numerele de urgență și ce le spui când suni."
+    "times": {
+      "title": "Timpii între puncte",
+      "body": "Pe pagina traseului vezi durata estimată între cabane, vârfuri și răscruci.",
+      "link": "Alege un traseu"
+    },
+    "offline": {
+      "title": "Hărți offline",
+      "body": "În aplicația mobilă descarci harta traseului și o ai și unde nu e semnal.",
+      "link": "Găsește traseul pe hartă"
     }
   },
-  "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și marcajele înainte să pleci. Datele despre trasee vin din OpenStreetMap (© OpenStreetMap contributors).",
-  "mountains": {
-    "title": "Munți pe care îi găsești pe hartă"
+  "discover": {
+    "title": "Descoperă",
+    "massifs": "Grupe montane",
+    "parks": "Parcuri naționale și naturale",
+    "trails": "Trasee",
+    "more": "Arată mai multe",
+    "massifCount": "{name} ({countText} {count, plural, one {traseu} few {trasee} other {de trasee}})"
   },
+  "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și marcajele înainte să pleci. Datele despre trasee vin din OpenStreetMap (© OpenStreetMap contributors).",
   "photos": {
     "credit": "Foto: {author},",
     "heroAlt": "Pajiște alpină cu o potecă spre Vârful Toaca, în Munții Ceahlău",
