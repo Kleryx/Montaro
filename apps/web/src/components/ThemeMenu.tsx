@@ -45,7 +45,7 @@ const ICON_PROPS = {
 };
 
 /** An icon for each theme in the menu. */
-const THEME_ICONS: Record<ThemePreference, ReactNode> = {
+export const THEME_ICONS: Record<ThemePreference, ReactNode> = {
   light: (
     <svg {...ICON_PROPS}>
       <circle cx="12" cy="12" r="4" />
