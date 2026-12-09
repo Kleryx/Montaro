@@ -111,5 +111,27 @@
     "badge": "În curând",
     "title": "Aplicația mobilă vine în curând",
     "body": "Aplicația Montaro pentru telefon nu este publicată încă și nu poate fi descărcată din niciun magazin. Până atunci, poți folosi Montaro direct în browser, de pe telefon sau de pe calculator."
+  },
+  "search": {
+    "label": "Descrie tura pe care o cauți",
+    "placeholder": "Ex.: traseu ușor în Bucegi, sub 10 km, cu apă",
+    "hint": "Descrie tura în cuvintele tale; căutarea AI o transformă în filtre.",
+    "submit": "Caută",
+    "searching": "Se caută…",
+    "results": "Rezultatele căutării",
+    "count": "{count, plural, one {Un traseu găsit} other {# trasee găsite}}",
+    "empty": "Nu am găsit trasee pentru această descriere. Încearcă altfel sau deschide harta.",
+    "untitled": "Traseu fără nume",
+    "unknown": "necunoscut",
+    "seeAll": "Vezi toate rezultatele",
+    "disclaimer": "Traseele vin doar din Montaro; AI-ul doar transformă descrierea în filtre.",
+    "unavailable": "Căutarea AI nu e configurată acum. Te ducem la căutarea obișnuită.",
+    "fallbackLink": "Caută cu căutarea obișnuită",
+    "errors": {
+      "generic": "Căutarea nu a mers. Încearcă din nou.",
+      "rateLimited": "Prea multe căutări într-un timp scurt. Încearcă peste puțin timp.",
+      "unavailable": "Căutarea AI nu răspunde acum.",
+      "network": "Nu m-am putut conecta. Verifică internetul și încearcă din nou."
+    }
   }
 }

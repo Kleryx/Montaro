@@ -111,5 +111,27 @@
     "badge": "Coming soon",
     "title": "The mobile app is coming soon",
     "body": "The Montaro phone app is not published yet and cannot be downloaded from any store. Until then, you can use Montaro right in your browser, on your phone or your computer."
+  },
+  "search": {
+    "label": "Describe the hike you are looking for",
+    "placeholder": "E.g. an easy trail in Bucegi, under 10 km, with water",
+    "hint": "Describe the hike in your own words; AI search turns it into filters.",
+    "submit": "Search",
+    "searching": "Searching…",
+    "results": "Search results",
+    "count": "{count, plural, one {One trail found} other {# trails found}}",
+    "empty": "No trails found for this description. Try different words or open the map.",
+    "untitled": "Unnamed trail",
+    "unknown": "unknown",
+    "seeAll": "See all results",
+    "disclaimer": "Trails come only from Montaro; the AI only turns the description into filters.",
+    "unavailable": "AI search is not set up right now. Taking you to the regular search.",
+    "fallbackLink": "Use the regular search",
+    "errors": {
+      "generic": "The search did not work. Try again.",
+      "rateLimited": "Too many searches in a short time. Try again in a moment.",
+      "unavailable": "AI search is not responding right now.",
+      "network": "Could not connect. Check your internet and try again."
+    }
   }
 }
