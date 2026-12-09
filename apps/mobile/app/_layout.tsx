@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -6,18 +6,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { LiveShareBanner } from '@/features/live-share';
 import { AppProviders } from '@/providers/AppProviders';
 import { usePreferences } from '@/providers/preferences';
+import { AppSync } from '@/sync/context';
 
 function Shell(): ReactNode {
   const t = useTranslations('mobile-common');
   const { palette, theme } = usePreferences();
   const insets = useSafeAreaInsets();
+  // The live-share screen shows its own banner; elsewhere the banner stays visible while sharing.
+  const onLiveShareScreen = usePathname() === '/live-share';
   const title = (key: string): string => t(`screens.${key}`);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg, paddingTop: insets.top }}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <OfflineBanner />
+      {onLiveShareScreen ? null : <LiveShareBanner />}
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: palette.surface },
@@ -45,7 +50,9 @@ function Shell(): ReactNode {
 export default function RootLayout(): ReactNode {
   return (
     <AppProviders>
-      <Shell />
+      <AppSync>
+        <Shell />
+      </AppSync>
     </AppProviders>
   );
 }
