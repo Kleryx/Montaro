@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Montaro: marked trails in Romania's mountains",
+    "description": "Search marked trails in Romania's mountains, see the marking, length, ascent and estimated time, then plan your hike."
+  },
+  "hero": {
+    "title": "Marked trails across Romania's mountains",
+    "lead": "Search for a trail by name, mountain or place. See its marking, length, ascent and estimated time, then plan your hike.",
+    "openMap": "Open the map",
+    "plan": "Plan a hike"
+  },
+  "markings": {
+    "title": "Follow the marking on the ground",
+    "body": "Every trail has its own marking, as you find it on posts and trees: a stripe, cross, triangle or dot, in red, blue or yellow. When we don't know a trail's marking, it says \"unknown\"."
+  },
+  "trails": {
+    "title": "A few trails on the map",
+    "all": "See them all on the map",
+    "empty": "There are no trails to show yet.",
+    "unavailable": "The trails could not be loaded right now. Try again later or open the map."
+  },
+  "tools": {
+    "title": "What you can do",
+    "explore": {
+      "title": "Explore",
+      "body": "The map with every marked trail, with filters for effort, length and marking."
+    },
+    "plan": {
+      "title": "Plan",
+      "body": "Pick a trail, see its profile and leave your plan with someone."
+    },
+    "safety": {
+      "title": "Safety",
+      "body": "The emergency numbers and what to tell them when you call."
+    }
+  },
+  "note": "No trail is guaranteed safe. Check the weather, the trail conditions and the markings before you set out. Trail data comes from OpenStreetMap (© OpenStreetMap contributors)."
+}
