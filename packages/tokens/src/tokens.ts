@@ -125,10 +125,10 @@ const sun: Palette = {
 export const colors: Record<ThemeName, Palette> = { light, dark, sun };
 
 export const typography = {
-  fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  /** Font weights used on the web (Archivo, OFL, variable in weight and width). */
+  fontFamily: "Geist, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  /** Font weights used on the web (Geist, OFL, variable in weight). */
   fontWeights: [400, 500, 600, 700, 800],
-  /** Width of headings (Archivo's `wdth` axis): normal, the narrow 75% read as stretched. */
+  /** Width of headings: normal (Geist has no width axis). */
   headingStretch: '100%',
   /** Headings are set slightly tighter. */
   headingLetterSpacing: '-0.02em',
