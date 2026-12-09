@@ -8,7 +8,7 @@ export interface IconButtonProps extends Omit<ComponentProps<'button'>, 'childre
   /** Accessible name; icon buttons have no visible text. */
   label: string;
   icon: ReactNode;
-  /** `glass`: a 48 × 48 map control. */
+  /** `glass`: a 48 × 48 opaque map control. */
   variant?: 'plain' | 'glass';
   tone?: GlassTone;
 }
@@ -28,7 +28,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        `mt-press inline-flex size-11 items-center justify-center rounded-full disabled:opacity-50 ${focusRing}`,
+        `mt-press inline-flex size-11 items-center justify-center rounded-control disabled:opacity-50 ${focusRing}`,
         variant === 'glass' ? `${glassClasses(tone)} size-12` : 'text-text hover:bg-surface-muted',
         className,
       )}

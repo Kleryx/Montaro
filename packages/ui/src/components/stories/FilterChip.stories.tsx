@@ -14,6 +14,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Selected: Story = { args: { selected: true } };
+export const WithLevel: Story = { args: { label: 'Solicitant', level: 3 } };
+export const WithLevelSelected: Story = { args: { label: 'Ușor', level: 1, selected: true } };
 
 const glassArgs = { variant: 'glass', tone: 'onLight', label: 'Ușor', count: undefined } as const;
 const glassSelectedArgs = { ...glassArgs, label: 'Toate', selected: true } as const;

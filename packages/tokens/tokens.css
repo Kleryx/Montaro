@@ -107,56 +107,56 @@
 
 :root,
 [data-theme='light'] {
-  --mt-glass-bg: rgba(255,255,255,0.06);
-  --mt-glass-bg-onlight: rgba(255,255,255,0.12);
-  --mt-glass-filter: blur(3px) saturate(160%) brightness(1.05);
-  --mt-glass-rim: inset 0 0 0 1px rgba(255,255,255,.20), inset 1px 1px 0 -0.5px rgba(255,255,255,.50), inset -1px -1px 0 -0.5px rgba(255,255,255,.22), inset 0 0 18px rgba(255,255,255,.10);
-  --mt-glass-shadow: 0 8px 24px rgba(0,0,0,.18);
+  --mt-glass-bg: var(--mt-surface);
+  --mt-glass-bg-onlight: var(--mt-surface);
+  --mt-glass-filter: none;
+  --mt-glass-rim: 0 0 0 0 transparent;
+  --mt-glass-shadow: 0 2px 8px rgba(23, 37, 30, 0.18);
   --mt-glass-border: 0 solid transparent;
-  --mt-glass-text: #FFFFFF;
-  --mt-glass-text-shadow: 0 1px 3px rgba(0,0,0,.5);
-  --mt-glass-text-onlight: #0B1215;
-  --mt-glass-text-shadow-onlight: 0 0 6px rgba(255,255,255,.9);
-  --mt-glass-text-ondark: #FFFFFF;
-  --mt-glass-text-shadow-ondark: 0 1px 3px rgba(0,0,0,.5);
-  --mt-glass-text-muted: rgba(255,255,255,.9);
-  --mt-glass-selected-bg: rgba(255,255,255,0.88);
-  --mt-glass-selected-text: #0B1215;
-  --mt-glass-sheet-bg: transparent;
-  --mt-glass-sheet-image: linear-gradient(180deg, rgba(20,40,26,.06), rgba(14,30,20,.22));
-  --mt-glass-sheet-filter: blur(6px) saturate(160%);
-  --mt-glass-divider: rgba(255,255,255,0.3);
-  --mt-glass-tile-rim: inset 0 0 0 1px rgba(255,255,255,.18);
-  --mt-glass-primary-bg: rgba(255,255,255,0.94);
-  --mt-glass-primary-text: #0B1215;
-  --mt-glass-primary-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 6px 18px rgba(0,0,0,.18);
+  --mt-glass-text: var(--mt-text);
+  --mt-glass-text-shadow: none;
+  --mt-glass-text-onlight: var(--mt-text);
+  --mt-glass-text-shadow-onlight: none;
+  --mt-glass-text-ondark: var(--mt-text);
+  --mt-glass-text-shadow-ondark: none;
+  --mt-glass-text-muted: var(--mt-text-muted);
+  --mt-glass-selected-bg: var(--mt-brand);
+  --mt-glass-selected-text: var(--mt-on-brand);
+  --mt-glass-sheet-bg: var(--mt-surface);
+  --mt-glass-sheet-image: none;
+  --mt-glass-sheet-filter: none;
+  --mt-glass-divider: var(--mt-border);
+  --mt-glass-tile-rim: inset 0 0 0 1px var(--mt-border);
+  --mt-glass-primary-bg: var(--mt-brand);
+  --mt-glass-primary-text: var(--mt-on-brand);
+  --mt-glass-primary-shadow: 0 0 0 0 transparent;
   --mt-glass-primary-border: 0 solid transparent;
 }
 
 [data-theme='dark'] {
-  --mt-glass-bg: rgba(255,255,255,0.05);
-  --mt-glass-bg-onlight: rgba(255,255,255,0.12);
-  --mt-glass-filter: blur(3px) saturate(160%) brightness(1.08);
-  --mt-glass-rim: inset 0 0 0 1px rgba(255,255,255,.14), inset 1px 1px 0 -0.5px rgba(255,255,255,.38), inset -1px -1px 0 -0.5px rgba(255,255,255,.15), inset 0 0 18px rgba(255,255,255,.06);
-  --mt-glass-shadow: 0 10px 28px rgba(0,0,0,.4);
+  --mt-glass-bg: var(--mt-surface);
+  --mt-glass-bg-onlight: var(--mt-surface);
+  --mt-glass-filter: none;
+  --mt-glass-rim: 0 0 0 0 transparent;
+  --mt-glass-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   --mt-glass-border: 0 solid transparent;
-  --mt-glass-text: #F2F4F5;
-  --mt-glass-text-shadow: 0 1px 3px rgba(0,0,0,.5);
-  --mt-glass-text-onlight: #0B1215;
-  --mt-glass-text-shadow-onlight: 0 0 6px rgba(255,255,255,.9);
-  --mt-glass-text-ondark: #F2F4F5;
-  --mt-glass-text-shadow-ondark: 0 1px 3px rgba(0,0,0,.5);
-  --mt-glass-text-muted: #B4BEC3;
-  --mt-glass-selected-bg: rgba(255,255,255,0.88);
-  --mt-glass-selected-text: #0B1215;
-  --mt-glass-sheet-bg: transparent;
-  --mt-glass-sheet-image: linear-gradient(180deg, rgba(10,14,16,.12), rgba(10,14,16,.32));
-  --mt-glass-sheet-filter: blur(6px) saturate(160%);
-  --mt-glass-divider: rgba(255,255,255,0.3);
-  --mt-glass-tile-rim: inset 0 0 0 1px rgba(255,255,255,.10), inset 1px 1px 0 -0.5px rgba(255,255,255,.25);
-  --mt-glass-primary-bg: rgba(255,255,255,0.94);
-  --mt-glass-primary-text: #0B1215;
-  --mt-glass-primary-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 6px 18px rgba(0,0,0,.3);
+  --mt-glass-text: var(--mt-text);
+  --mt-glass-text-shadow: none;
+  --mt-glass-text-onlight: var(--mt-text);
+  --mt-glass-text-shadow-onlight: none;
+  --mt-glass-text-ondark: var(--mt-text);
+  --mt-glass-text-shadow-ondark: none;
+  --mt-glass-text-muted: var(--mt-text-muted);
+  --mt-glass-selected-bg: var(--mt-brand);
+  --mt-glass-selected-text: var(--mt-on-brand);
+  --mt-glass-sheet-bg: var(--mt-surface);
+  --mt-glass-sheet-image: none;
+  --mt-glass-sheet-filter: none;
+  --mt-glass-divider: var(--mt-border);
+  --mt-glass-tile-rim: inset 0 0 0 1px var(--mt-border);
+  --mt-glass-primary-bg: var(--mt-brand);
+  --mt-glass-primary-text: var(--mt-on-brand);
+  --mt-glass-primary-shadow: 0 0 0 0 transparent;
   --mt-glass-primary-border: 0 solid transparent;
 }
 
@@ -166,101 +166,53 @@
   --mt-glass-filter: none;
   --mt-glass-rim: 0 0 0 0 transparent;
   --mt-glass-shadow: 0 0 0 0 transparent;
-  --mt-glass-border: 2px solid #0B1215;
-  --mt-glass-text: #0B1215;
+  --mt-glass-border: 2px solid #000000;
+  --mt-glass-text: #000000;
   --mt-glass-text-shadow: none;
-  --mt-glass-text-onlight: #0B1215;
+  --mt-glass-text-onlight: #000000;
   --mt-glass-text-shadow-onlight: none;
-  --mt-glass-text-ondark: #0B1215;
+  --mt-glass-text-ondark: #000000;
   --mt-glass-text-shadow-ondark: none;
   --mt-glass-text-muted: #1F262B;
-  --mt-glass-selected-bg: #0B1215;
+  --mt-glass-selected-bg: #000000;
   --mt-glass-selected-text: #FFFFFF;
   --mt-glass-sheet-bg: #FFFFFF;
   --mt-glass-sheet-image: none;
   --mt-glass-sheet-filter: none;
-  --mt-glass-divider: #0B1215;
-  --mt-glass-tile-rim: inset 0 0 0 2px #0B1215;
-  --mt-glass-primary-bg: #B6F04A;
-  --mt-glass-primary-text: #05231C;
+  --mt-glass-divider: #000000;
+  --mt-glass-tile-rim: inset 0 0 0 2px #000000;
+  --mt-glass-primary-bg: #000000;
+  --mt-glass-primary-text: #FFFFFF;
   --mt-glass-primary-shadow: 0 0 0 0 transparent;
-  --mt-glass-primary-border: 2px solid #05231C;
+  --mt-glass-primary-border: 2px solid #000000;
 }
 
 @media (prefers-color-scheme: dark) {
   [data-theme='system'] {
-    --mt-glass-bg: rgba(255,255,255,0.05);
-    --mt-glass-bg-onlight: rgba(255,255,255,0.12);
-    --mt-glass-filter: blur(3px) saturate(160%) brightness(1.08);
-    --mt-glass-rim: inset 0 0 0 1px rgba(255,255,255,.14), inset 1px 1px 0 -0.5px rgba(255,255,255,.38), inset -1px -1px 0 -0.5px rgba(255,255,255,.15), inset 0 0 18px rgba(255,255,255,.06);
-    --mt-glass-shadow: 0 10px 28px rgba(0,0,0,.4);
-    --mt-glass-border: 0 solid transparent;
-    --mt-glass-text: #F2F4F5;
-    --mt-glass-text-shadow: 0 1px 3px rgba(0,0,0,.5);
-    --mt-glass-text-onlight: #0B1215;
-    --mt-glass-text-shadow-onlight: 0 0 6px rgba(255,255,255,.9);
-    --mt-glass-text-ondark: #F2F4F5;
-    --mt-glass-text-shadow-ondark: 0 1px 3px rgba(0,0,0,.5);
-    --mt-glass-text-muted: #B4BEC3;
-    --mt-glass-selected-bg: rgba(255,255,255,0.88);
-    --mt-glass-selected-text: #0B1215;
-    --mt-glass-sheet-bg: transparent;
-    --mt-glass-sheet-image: linear-gradient(180deg, rgba(10,14,16,.12), rgba(10,14,16,.32));
-    --mt-glass-sheet-filter: blur(6px) saturate(160%);
-    --mt-glass-divider: rgba(255,255,255,0.3);
-    --mt-glass-tile-rim: inset 0 0 0 1px rgba(255,255,255,.10), inset 1px 1px 0 -0.5px rgba(255,255,255,.25);
-    --mt-glass-primary-bg: rgba(255,255,255,0.94);
-    --mt-glass-primary-text: #0B1215;
-    --mt-glass-primary-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 6px 18px rgba(0,0,0,.3);
-    --mt-glass-primary-border: 0 solid transparent;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :root,
-  [data-theme] {
-    --mt-glass-bg: #FFFFFF;
-    --mt-glass-bg-onlight: #FFFFFF;
+    --mt-glass-bg: var(--mt-surface);
+    --mt-glass-bg-onlight: var(--mt-surface);
     --mt-glass-filter: none;
     --mt-glass-rim: 0 0 0 0 transparent;
-    --mt-glass-shadow: 0 0 0 0 transparent;
-    --mt-glass-border: 2px solid #0B1215;
-    --mt-glass-text: #0B1215;
+    --mt-glass-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    --mt-glass-border: 0 solid transparent;
+    --mt-glass-text: var(--mt-text);
     --mt-glass-text-shadow: none;
-    --mt-glass-text-onlight: #0B1215;
+    --mt-glass-text-onlight: var(--mt-text);
     --mt-glass-text-shadow-onlight: none;
-    --mt-glass-text-ondark: #0B1215;
+    --mt-glass-text-ondark: var(--mt-text);
     --mt-glass-text-shadow-ondark: none;
-    --mt-glass-text-muted: #1F262B;
-    --mt-glass-selected-bg: #0B1215;
-    --mt-glass-selected-text: #FFFFFF;
-    --mt-glass-sheet-bg: #FFFFFF;
+    --mt-glass-text-muted: var(--mt-text-muted);
+    --mt-glass-selected-bg: var(--mt-brand);
+    --mt-glass-selected-text: var(--mt-on-brand);
+    --mt-glass-sheet-bg: var(--mt-surface);
     --mt-glass-sheet-image: none;
     --mt-glass-sheet-filter: none;
-    --mt-glass-divider: #0B1215;
-    --mt-glass-tile-rim: inset 0 0 0 2px #0B1215;
-    --mt-glass-primary-bg: #B6F04A;
-    --mt-glass-primary-text: #05231C;
+    --mt-glass-divider: var(--mt-border);
+    --mt-glass-tile-rim: inset 0 0 0 1px var(--mt-border);
+    --mt-glass-primary-bg: var(--mt-brand);
+    --mt-glass-primary-text: var(--mt-on-brand);
     --mt-glass-primary-shadow: 0 0 0 0 transparent;
-    --mt-glass-primary-border: 2px solid #05231C;
-  }
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root,
-  [data-theme] {
-    --mt-glass-bg: color-mix(in srgb, var(--mt-surface) 92%, transparent);
-    --mt-glass-bg-onlight: color-mix(in srgb, var(--mt-surface) 92%, transparent);
-    --mt-glass-sheet-bg: color-mix(in srgb, var(--mt-surface) 92%, transparent);
-    --mt-glass-sheet-image: none;
-    --mt-glass-text: var(--mt-text);
-    --mt-glass-text-onlight: var(--mt-text);
-    --mt-glass-text-ondark: var(--mt-text);
-    --mt-glass-text-muted: var(--mt-text-muted);
-    --mt-glass-text-shadow: none;
-    --mt-glass-text-shadow-onlight: none;
-    --mt-glass-text-shadow-ondark: none;
-    --mt-glass-divider: var(--mt-border-strong);
+    --mt-glass-primary-border: 0 solid transparent;
   }
 }
 
@@ -311,8 +263,6 @@
   .mt-glass {
     background-color: var(--mt-glass-bg);
     background-image: none;
-    -webkit-backdrop-filter: var(--mt-glass-filter);
-    backdrop-filter: var(--mt-glass-filter);
     box-shadow: var(--mt-glass-rim), var(--mt-glass-shadow);
     border: var(--mt-glass-border);
     color: var(--mt-glass-text);
@@ -333,8 +283,6 @@
   .mt-glass-sheet {
     background-color: var(--mt-glass-sheet-bg);
     background-image: var(--mt-glass-sheet-image);
-    -webkit-backdrop-filter: var(--mt-glass-sheet-filter);
-    backdrop-filter: var(--mt-glass-sheet-filter);
   }
 
   .mt-glass-tile {
@@ -358,8 +306,6 @@
   .mt-glass-primary {
     background-color: var(--mt-glass-primary-bg);
     background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     box-shadow: var(--mt-glass-primary-shadow);
     border: var(--mt-glass-primary-border);
     color: var(--mt-glass-primary-text);

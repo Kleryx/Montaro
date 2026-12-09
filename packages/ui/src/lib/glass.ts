@@ -8,8 +8,8 @@ const tones: Record<GlassTone, string> = {
 };
 
 /**
- * Classes for the glass material (variables and utilities come from @montaro/tokens/tokens.css).
- * The Sun theme and `prefers-reduced-transparency: reduce` turn them into opaque panels.
+ * Classes for surfaces that float over the map (variables and utilities come from
+ * @montaro/tokens/tokens.css). They were glass; since #604 they are opaque in every theme.
  */
 export function glassClasses(tone: GlassTone = 'auto'): string {
   return `mt-glass ${tones[tone]}`.trim();

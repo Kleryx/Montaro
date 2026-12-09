@@ -10,10 +10,10 @@ export type { GlassTone } from '../lib/glass';
 const surface = cva('', {
   variants: {
     variant: {
-      // Floating controls (search, buttons, navigation): a pill with no long text on it.
-      control: 'rounded-full',
-      // Sheets and trail cards: a tinted glass that can carry longer text.
-      sheet: 'mt-glass-sheet rounded-2xl',
+      // Floating controls (search, buttons, navigation).
+      control: 'rounded-control',
+      // Sheets and trail cards.
+      sheet: 'mt-glass-sheet rounded-md',
     },
   },
   defaultVariants: { variant: 'control' },
@@ -22,11 +22,11 @@ const surface = cva('', {
 export interface GlassSurfaceProps extends ComponentProps<'div'> {
   tone?: GlassTone;
   variant?: 'control' | 'sheet';
-  /** Render the child element with the glass material. */
+  /** Render the child element with the floating surface. */
   asChild?: boolean;
 }
 
-/** A clear glass sheet that floats over the map. */
+/** An opaque surface that floats over the map (no glass since #604; the name stays). */
 export function GlassSurface({
   tone = 'auto',
   variant = 'control',

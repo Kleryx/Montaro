@@ -23,7 +23,7 @@ export interface SheetProps {
   children?: ReactNode;
   /** Keep the map behind usable (no overlay, no focus trap). */
   modal?: boolean;
-  /** `glass`: a tinted clear-glass card over the map (32 px corners). */
+  /** `glass`: an opaque card that floats over the map, with a soft shadow. */
   variant?: 'solid' | 'glass';
   tone?: GlassTone;
 }
@@ -45,7 +45,7 @@ export function Sheet({
 }: SheetProps) {
   const glass = variant === 'glass';
   const control = cn(
-    `mt-press inline-flex size-11 items-center justify-center rounded-full ${focusRing}`,
+    `mt-press inline-flex size-11 items-center justify-center rounded-control ${focusRing}`,
     glass ? 'mt-glass-tile' : 'hover:bg-surface-muted',
   );
   const index = SHEET_SNAPS.indexOf(snap);
@@ -63,7 +63,7 @@ export function Sheet({
           className={cn(
             'fixed z-20 flex flex-col transition-[height] md:right-auto md:h-auto md:w-96',
             glass
-              ? `${glassClasses(tone)} mt-glass-sheet inset-x-3 bottom-3 rounded-2xl md:top-3 md:left-3`
+              ? `${glassClasses(tone)} mt-glass-sheet inset-x-3 bottom-3 rounded-md md:top-3 md:left-3`
               : 'inset-x-0 bottom-0 rounded-t-lg border-t border-border bg-surface text-text shadow-xl md:top-0 md:rounded-none md:border-t-0 md:border-r',
             heights[snap],
           )}

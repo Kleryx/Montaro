@@ -20,7 +20,7 @@ export interface TabsProps {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   className?: string;
-  /** `floating`: a 62 px glass pill over the map; the active tab is a "selected" pill inside it. */
+  /** `floating`: a 62 px opaque bar over the map; the active tab has a line on top. */
   variant?: 'line' | 'floating';
   tone?: GlassTone;
 }
@@ -42,7 +42,7 @@ export function Tabs({
         data-glass-variant={floating ? 'control' : undefined}
         className={
           floating
-            ? `${glassClasses(tone)} flex h-[62px] items-center justify-between gap-1 rounded-full px-1.5`
+            ? `${glassClasses(tone)} flex h-[62px] items-center justify-between gap-1 rounded-control px-1.5`
             : 'flex gap-1 border-b border-border'
         }
       >
@@ -53,7 +53,7 @@ export function Tabs({
             className={cn(
               focusRing,
               floating
-                ? 'mt-press mt-glass-item flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-3 text-xs font-medium data-[state=active]:font-bold'
+                ? 'mt-press flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 self-stretch px-3 text-xs font-medium text-text-muted data-[state=active]:font-bold data-[state=active]:text-text data-[state=active]:shadow-[inset_0_3px_0_var(--color-brand)]'
                 : 'min-h-11 border-b-2 border-transparent px-4 text-sm text-text-muted data-[state=active]:border-brand data-[state=active]:font-semibold data-[state=active]:text-text',
             )}
           >
