@@ -4,14 +4,14 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Link } from '@/i18n/navigation';
 
-/** The Romanian trail markings, used as the sign of each stop. */
-export type Marking = 'redStripe' | 'blueCross' | 'yellowTriangle' | 'redDot' | 'blueStripe';
+/** What stands at each stop on the trail, as on a hiking map. */
+export type Poi = 'signpost' | 'hut' | 'spring' | 'shelter' | 'viewpoint';
 
 export type JourneyItem = { key: string; href: string; title: string; body: string; icon: ReactNode };
 
 export type JourneyStop = {
   key: string;
-  marking: Marking;
+  poi: Poi;
   label: string;
   title: string;
   body: string;
@@ -19,20 +19,64 @@ export type JourneyStop = {
   shot?: { src: string; width: number; height: number; alt: string };
 };
 
-const MARK_COLORS = { red: '#D7263D', blue: '#1E5BB8', yellow: '#E8B400' };
+const POI_COLORS: Record<Poi, string> = {
+  signpost: '#C0392B',
+  hut: '#8A5A2B',
+  spring: '#1E7FD0',
+  shelter: '#E8A23D',
+  viewpoint: '#458134',
+};
 
-/** A trail marking on a white plate, the way it is painted on trees and rocks. */
-function MarkingSign({ marking }: { marking: Marking }) {
-  const shape = {
-    redStripe: <rect x="4" y="13" width="24" height="6" fill={MARK_COLORS.red} />,
-    blueStripe: <rect x="4" y="13" width="24" height="6" fill={MARK_COLORS.blue} />,
-    blueCross: <path d="M13 5h6v8h8v6h-8v8h-6v-8H5v-6h8z" fill={MARK_COLORS.blue} />,
-    yellowTriangle: <path d="M16 6l11 19H5z" fill={MARK_COLORS.yellow} />,
-    redDot: <circle cx="16" cy="16" r="7" fill={MARK_COLORS.red} />,
-  }[marking];
+const POI_ICONS: Record<Poi, ReactNode> = {
+  signpost: (
+    <>
+      <path d="M12 3v18M8 21h8" />
+      <path d="M12 6h7l2 2.5-2 2.5h-7zM12 13H5l-2 2 2 2h7" />
+    </>
+  ),
+  hut: (
+    <>
+      <path d="M3 11 12 4l9 7" />
+      <path d="M5 10v10h14V10" />
+      <path d="M10 20v-5h4v5" />
+    </>
+  ),
+  spring: (
+    <>
+      <path d="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3z" />
+      <path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5" />
+    </>
+  ),
+  shelter: (
+    <>
+      <path d="M2 20 12 5l10 15z" />
+      <path d="M12 20v-6" />
+    </>
+  ),
+  viewpoint: (
+    <>
+      <circle cx="7" cy="15" r="3.5" />
+      <circle cx="17" cy="15" r="3.5" />
+      <path d="M10.5 15h3M5 11.5 7 5h3l1 4M19 11.5 17 5h-3l-1 4" />
+    </>
+  ),
+};
+
+/** A map pin for a stop: the colour and symbol of what stands there. */
+function PoiPin({ poi, size = 20 }: { poi: Poi; size?: number }) {
   return (
-    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-      {shape}
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {POI_ICONS[poi]}
     </svg>
   );
 }
@@ -88,6 +132,9 @@ export function TrailJourney({
   const baseRef = useRef<SVGPathElement>(null);
   const doneRef = useRef<SVGPathElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const lastLength = useRef(0);
+  const lastX = useRef(0);
+  const stopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const samples = useRef<{ length: number; y: number }[]>([]);
   const markerYs = useRef<number[]>([]);
   const [geometry, setGeometry] = useState<{ d: string; width: number; height: number } | null>(null);
@@ -161,10 +208,24 @@ export function TrailJourney({
         length = a.length + ((y - a.y) / Math.max(b.y - a.y, 0.001)) * (b.length - a.length);
       }
       if (doneRef.current) doneRef.current.style.strokeDashoffset = `${total - length}`;
-      if (pinRef.current) {
+      const hiker = pinRef.current;
+      if (hiker) {
         const p = path.getPointAtLength(length);
-        pinRef.current.style.transform = `translate(${p.x}px, ${p.y}px)`;
-        pinRef.current.style.opacity = length > 0 && length < total ? '1' : '0';
+        hiker.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        hiker.style.opacity = length > 0 ? '1' : '0';
+        // While the trail moves the legs walk; the hiker faces the way the trail turns.
+        const moved = length - lastLength.current;
+        if (Math.abs(moved) > 0.5) {
+          hiker.dataset.walking = 'true';
+          clearTimeout(stopTimer.current);
+          stopTimer.current = setTimeout(() => {
+            hiker.dataset.walking = 'false';
+          }, 180);
+          const dx = p.x - lastX.current;
+          if (Math.abs(dx) > 0.3) hiker.dataset.facing = (dx > 0) === (moved > 0) ? 'right' : 'left';
+        }
+        lastLength.current = length;
+        lastX.current = p.x;
       }
       const index = markerYs.current.filter((m) => m <= y + 1).length - 1;
       setReached(index);
@@ -229,14 +290,30 @@ export function TrailJourney({
             aria-hidden="true"
             className="pointer-events-none absolute top-0 left-0 z-10 opacity-0 transition-opacity duration-200"
           >
-            <div className="-translate-x-1/2 -translate-y-full">
-              <svg width="34" height="44" viewBox="0 0 34 44" className="drop-shadow-[0_6px_8px_rgba(22,31,19,0.35)]">
-                <path
-                  d="M17 43C17 43 3 27.5 3 17a14 14 0 0 1 28 0c0 10.5-14 26-14 26z"
-                  className="fill-brand stroke-bg"
-                  strokeWidth="2"
-                />
-                <circle cx="17" cy="17" r="5.5" fill="#94F477" />
+            <div className="mt-hiker -translate-x-1/2 -translate-y-full">
+              {/* A hiker with a backpack and a pole; the legs swing while you scroll. */}
+              <svg
+                width="62"
+                height="73"
+                viewBox="0 0 44 52"
+                className="overflow-visible text-brand [filter:drop-shadow(0_0_1.5px_var(--color-bg))_drop-shadow(0_0_1.5px_var(--color-bg))_drop-shadow(0_6px_8px_rgba(22,31,19,0.3))]"
+              >
+                <ellipse cx="22" cy="50" rx="11" ry="2.5" className="fill-text/15" />
+                <g className="mt-hiker-body" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+                  <g className="mt-hiker-leg mt-hiker-leg-back" strokeWidth="4.5" opacity="0.7">
+                    <path d="M21 29l1 9-1 9" />
+                  </g>
+                  <rect x="10" y="13" width="9" height="14" rx="3" fill="#94F477" strokeWidth="2.5" />
+                  <path d="M21 15l1 14" strokeWidth="6" />
+                  <g className="mt-hiker-arm" strokeWidth="3.5">
+                    <path d="M22 17l5 6" />
+                    <path d="M27 23l4 25" strokeWidth="2" />
+                  </g>
+                  <g className="mt-hiker-leg mt-hiker-leg-front" strokeWidth="4.5">
+                    <path d="M21 29l1 9-1 9" />
+                  </g>
+                  <circle cx="22.5" cy="8" r="4.5" fill="currentColor" stroke="none" />
+                </g>
               </svg>
             </div>
           </div>
@@ -250,17 +327,18 @@ export function TrailJourney({
                 key={stop.key}
                 className="grid grid-cols-[40px_1fr] gap-x-4 md:grid-cols-[1fr_140px_1fr] md:gap-x-0"
               >
-                {/* The waypoint on the trail: the marking of this part of the tour. */}
+                {/* The waypoint on the trail: a pin for what stands at this part of the tour. */}
                 <span
                   ref={(element) => {
                     markerRefs.current[index] = element;
                   }}
                   aria-hidden="true"
-                  className={`relative z-[1] col-start-1 row-span-2 mt-1 flex size-10 items-center justify-center self-start rounded-xl border-2 bg-white shadow-sm transition-[border-color,transform] duration-300 motion-reduce:transition-none md:col-start-2 md:row-start-1 md:mx-auto ${
-                    done ? 'scale-110 border-brand' : 'border-border'
+                  style={{ backgroundColor: POI_COLORS[stop.poi] }}
+                  className={`relative z-[1] col-start-1 row-span-2 mt-1 flex size-10 items-center justify-center self-start rounded-full text-white shadow-[0_4px_12px_-4px_rgba(22,31,19,0.5)] ring-4 transition-[box-shadow,transform] duration-300 motion-reduce:transition-none md:col-start-2 md:row-start-1 md:mx-auto ${
+                    done ? 'scale-110 ring-bg' : 'ring-bg/0 opacity-90'
                   }`}
                 >
-                  <MarkingSign marking={stop.marking} />
+                  <PoiPin poi={stop.poi} />
                 </span>
 
                 <div
@@ -313,15 +391,16 @@ export function TrailJourney({
           })}
         </ol>
 
-        {/* The end of the trail: a summit with a flag. */}
+        {/* The end of the trail: the peak, with a flag. */}
         <div className="mt-20 grid grid-cols-[40px_1fr] items-center gap-x-4 md:grid-cols-[1fr_140px_1fr] md:gap-x-0">
           <span
             ref={summitRef}
             aria-hidden="true"
-            className="col-start-1 flex size-10 items-center justify-center rounded-full bg-brand text-on-brand md:col-start-2 md:mx-auto"
+            className="col-start-1 flex size-12 items-center justify-center rounded-full bg-brand text-on-brand md:col-start-2 md:mx-auto"
           >
             <svg {...ICON} width={20} height={20}>
-              <path d="M6 21V4M6 4h11l-2.5 4L17 12H6" />
+              <path d="m2 21 7.5-12 4 6 2.5-3.5L22 21z" />
+              <path d="M9.5 9V3l4 1.5-4 1.5" />
             </svg>
           </span>
           <a
@@ -342,8 +421,11 @@ export function TrailJourney({
           }`}
         >
           <span className="flex items-center gap-2">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm">
-              <MarkingSign marking={current.marking} />
+            <span
+              style={{ backgroundColor: POI_COLORS[current.poi] }}
+              className="flex size-7 shrink-0 items-center justify-center rounded-full text-white"
+            >
+              <PoiPin poi={current.poi} size={15} />
             </span>
             <span className="truncate text-sm font-semibold">{current.title}</span>
           </span>

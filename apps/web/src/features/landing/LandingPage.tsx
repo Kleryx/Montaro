@@ -157,9 +157,9 @@ export async function LandingPage({ data }: { data: LandingData }) {
     body: t(`ai.${key}.body`),
   });
   const shot = (key: keyof typeof SCREENSHOTS, alt: string) => ({ ...SCREENSHOTS[key], alt });
-  const stop = (key: string, marking: JourneyStop['marking'], items: JourneyItem[], extra?: Partial<JourneyStop>): JourneyStop => ({
+  const stop = (key: string, poi: JourneyStop['poi'], items: JourneyItem[], extra?: Partial<JourneyStop>): JourneyStop => ({
     key,
-    marking,
+    poi,
     label: t(`journey.stops.${key}.label`),
     title: t(`journey.stops.${key}.title`),
     body: t(`journey.stops.${key}.body`),
@@ -167,15 +167,15 @@ export async function LandingPage({ data }: { data: LandingData }) {
     ...extra,
   });
   const stops: JourneyStop[] = [
-    stop('choose', 'redStripe', [aiItem('search'), feature('explore'), feature('compare')], {
+    stop('choose', 'signpost', [aiItem('search'), feature('explore'), feature('compare')], {
       shot: shot('offline', t('features.offline.alt')),
     }),
-    stop('plan', 'blueCross', [feature('plan'), feature('train'), feature('gear')], {
+    stop('plan', 'hut', [feature('plan'), feature('train'), feature('gear')], {
       shot: shot('planner', t('features.planner.alt')),
     }),
     stop(
       'trail',
-      'yellowTriangle',
+      'spring',
       [
         { key: 'times', href: '/explore', icon: TIME_ICON, title: t('journey.times.title'), body: t('journey.times.body') },
         { key: 'offline', href: '/explore', icon: OFFLINE_ICON, title: t('journey.offline.title'), body: t('journey.offline.body') },
@@ -184,8 +184,8 @@ export async function LandingPage({ data }: { data: LandingData }) {
       ],
       { shot: shot('times', t('features.times.alt')) },
     ),
-    stop('safety', 'redDot', [feature('tripPlans'), feature('alerts'), feature('learn')]),
-    stop('home', 'blueStripe', [feature('activities'), feature('peaks'), feature('saved')]),
+    stop('safety', 'shelter', [feature('tripPlans'), feature('alerts'), feature('learn')]),
+    stop('home', 'viewpoint', [feature('activities'), feature('peaks'), feature('saved')]),
   ];
 
   return (

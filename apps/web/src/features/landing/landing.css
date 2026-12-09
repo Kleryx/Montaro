@@ -23,3 +23,52 @@ html:has(#landing-hero) {
     animation: none;
   }
 }
+
+/* The hiker on the trail of the landing page: the legs swing while the page scrolls. */
+.mt-hiker-leg,
+.mt-hiker-arm {
+  transform-box: view-box;
+  transform-origin: 21.5px 29px;
+}
+.mt-hiker-arm {
+  transform-origin: 22px 17px;
+}
+[data-facing='left'] .mt-hiker {
+  scale: -1 1;
+}
+[data-walking='true'] .mt-hiker-leg-front {
+  animation: mt-hiker-step 0.42s ease-in-out infinite;
+}
+[data-walking='true'] .mt-hiker-leg-back {
+  animation: mt-hiker-step 0.42s ease-in-out infinite;
+  animation-delay: -0.21s;
+}
+[data-walking='true'] .mt-hiker-arm {
+  animation: mt-hiker-swing 0.42s ease-in-out infinite;
+}
+[data-walking='true'] .mt-hiker-body {
+  animation: mt-hiker-bob 0.21s ease-in-out infinite alternate;
+}
+@keyframes mt-hiker-step {
+  0%,
+  100% {
+    rotate: 24deg;
+  }
+  50% {
+    rotate: -24deg;
+  }
+}
+@keyframes mt-hiker-swing {
+  0%,
+  100% {
+    rotate: -10deg;
+  }
+  50% {
+    rotate: 12deg;
+  }
+}
+@keyframes mt-hiker-bob {
+  to {
+    translate: 0 -1.5px;
+  }
+}

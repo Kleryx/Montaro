@@ -218,30 +218,30 @@
   "journey": {
     "title": "A hike through Montaro",
     "lead": "Follow the trail down: every stop is a part of the app, from the first idea to getting home.",
-    "summit": "You made it to the top. Get Montaro on your phone too.",
+    "summit": "You reached the peak. Get Montaro on your phone too.",
     "stops": {
       "choose": {
-        "label": "Stop 1 · Red stripe",
+        "label": "Stop 1 · The signpost",
         "title": "Choose where to go",
         "body": "Describe the hike in your own words or browse the marked trails of Romania's mountains on the map."
       },
       "plan": {
-        "label": "Stop 2 · Blue cross",
+        "label": "Stop 2 · The hut",
         "title": "Get ready",
         "body": "Put points on the map, see the profile and duration, check the train and what goes in your pack."
       },
       "trail": {
-        "label": "Stop 3 · Yellow triangle",
+        "label": "Stop 3 · The spring",
         "title": "On the trail",
         "body": "Know how long it takes between huts, peaks and junctions, and have the map where there is no signal."
       },
       "safety": {
-        "label": "Stop 4 · Red dot",
+        "label": "Stop 4 · The shelter",
         "title": "Take care",
         "body": "Leave your trip plan with someone, see official alerts and learn the markings before you go."
       },
       "home": {
-        "label": "Stop 5 · Blue stripe",
+        "label": "Stop 5 · The viewpoint",
         "title": "Home, after the hike",
         "body": "Your hikes stay in your journal, with stats, the peaks you passed and your saved trails."
       }
