@@ -1,7 +1,7 @@
 'use client';
 
 import type { WeatherLayerName } from '@montaro/map-style';
-import { Slider } from '@montaro/ui';
+import { Button, Slider } from '@montaro/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useMemo } from 'react';
 
@@ -142,6 +142,29 @@ export function WeatherGroup({ weather }: { weather: WeatherState }) {
 
           {layer && hour && layerConfig ? (
             <div className="flex flex-col gap-3">
+              {weather.canPlay ? (
+                <Button
+                  variant="secondary"
+                  className="self-start"
+                  aria-pressed={weather.playing}
+                  onClick={() => weather.setPlaying(!weather.playing)}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    {weather.playing ? (
+                      <path d="M4 3h3v10H4zM9 3h3v10H9z" />
+                    ) : (
+                      <path d="M4 2.5v11l9-5.5z" />
+                    )}
+                  </svg>
+                  {weather.playing ? t('weather.pause') : t('weather.play')}
+                </Button>
+              ) : null}
               {hours.length > 1 ? (
                 <Slider
                   label={t('weather.hour')}
@@ -161,7 +184,8 @@ export function WeatherGroup({ weather }: { weather: WeatherState }) {
                 </p>
               )}
               <WeatherLegend name={layer} layer={layerConfig} locale={locale} />
-              {weather.status === 'loading' ? (
+              {/* While playing, each hour loads in the background: no message on every frame. */}
+              {weather.status === 'loading' && !weather.playing ? (
                 <p role="status" className="text-sm text-text-muted">
                   {t('weather.layerLoading')}
                 </p>

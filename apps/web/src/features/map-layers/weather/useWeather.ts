@@ -4,12 +4,13 @@ import {
   GROUP_METADATA_KEY,
   WEATHER_LAYER_ID,
   WEATHER_LAYERS,
+  WEATHER_OPACITY,
   WEATHER_SOURCE_ID,
   weatherLayer,
   type WeatherLayerName,
 } from '@montaro/map-style';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMap } from '@/features/map';
 import { useWeatherConfig, type WeatherData, type WeatherHour } from './config';
@@ -28,14 +29,40 @@ function beforeId(map: MapLibreMap): string | undefined {
   return undefined;
 }
 
-function removeWeather(map: MapLibreMap): void {
+/**
+ * Each forecast hour gets its own source and layer (`weather-<n>`): the next hour is added hidden,
+ * shown once its tiles are loaded, and only then the previous one is removed, so the map never
+ * flashes between hours (#648, the double buffer of MapLibre's „Animate a series of images”).
+ */
+function frameIds(n: number) {
+  return { source: `${WEATHER_SOURCE_ID}-${n}`, layer: `${WEATHER_LAYER_ID}-${n}` };
+}
+
+function isWeatherSource(id: string | undefined): boolean {
+  return id === WEATHER_SOURCE_ID || Boolean(id?.startsWith(`${WEATHER_SOURCE_ID}-`));
+}
+
+/** Removes every weather frame except `keep`. */
+function removeWeather(map: MapLibreMap, keep?: number): void {
   try {
-    if (map.getLayer(WEATHER_LAYER_ID)) map.removeLayer(WEATHER_LAYER_ID);
-    if (map.getSource(WEATHER_SOURCE_ID)) map.removeSource(WEATHER_SOURCE_ID);
+    const kept = keep === undefined ? null : frameIds(keep);
+    for (const layer of [...map.getStyle().layers]) {
+      if (layer.type === 'raster' && isWeatherSource(layer.source) && layer.id !== kept?.layer) {
+        map.removeLayer(layer.id);
+      }
+    }
+    for (const id of Object.keys(map.getStyle().sources)) {
+      if (isWeatherSource(id) && id !== kept?.source) map.removeSource(id);
+    }
   } catch {
     // The map was already removed together with its style.
   }
 }
+
+/** How long each forecast hour stays on the map while the animation plays. */
+export const FRAME_MS = 1000;
+/** A frame whose tiles never report loaded is shown anyway after this long. */
+const FRAME_TIMEOUT_MS = 8000;
 
 /** The hour closest to now among those that have the layer. */
 function defaultHour(hours: WeatherHour[], now = Date.now()): WeatherHour | undefined {
@@ -62,6 +89,11 @@ export interface WeatherState {
   hour: WeatherHour | null;
   setHour: (validTime: string) => void;
   status: WeatherStatus;
+  /** The forecast animation (#648): hour after hour, then from the start again. */
+  playing: boolean;
+  /** `false` with `prefers-reduced-motion`: only the manual hour slider is offered. */
+  canPlay: boolean;
+  setPlaying: (playing: boolean) => void;
 }
 
 /**
@@ -70,12 +102,14 @@ export interface WeatherState {
  * read shows as an error, never as an empty layer that looks like fair weather.
  */
 export function useWeather(): WeatherState {
-  const { map, styleVersion } = useMap();
+  const { map, styleVersion, reducedMotion } = useMap();
   const query = useWeatherConfig();
   const data = query.data ?? null;
   const [layer, setLayer] = useState<WeatherLayerName | null>(null);
   const [chosenTime, setChosenTime] = useState<string | null>(null);
   const [status, setStatus] = useState<WeatherStatus>('off');
+  const [playing, setPlaying] = useState(false);
+  const frame = useRef(0);
 
   const available = useMemo(
     () =>
@@ -103,14 +137,31 @@ export function useWeather(): WeatherState {
       return;
     }
     let cancelled = false;
+    let revealed = false;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const n = ++frame.current;
+    const ids = frameIds(n);
     setStatus('loading');
-    // The previous hour stays on the map until the new file answers, so the map does not flash.
+    const onData = (event: { sourceId?: string }) => {
+      if (event.sourceId === ids.source && map.isSourceLoaded(ids.source)) reveal();
+    };
+    // The previous hour stays on the map until this one has its tiles, so the map does not flash.
+    function reveal() {
+      if (cancelled || revealed || !map) return;
+      revealed = true;
+      map.off('sourcedata', onData);
+      clearTimeout(timeout);
+      if (map.getLayer(ids.layer)) {
+        map.setPaintProperty(ids.layer, 'raster-opacity', WEATHER_OPACITY);
+      }
+      removeWeather(map, n);
+      setStatus('shown');
+    }
     Promise.all([registerWeatherProtocol(), openArchive(url)])
       .then(([, archive]) => {
         if (cancelled) return;
-        removeWeather(map);
         const { minZoom, maxZoom, bounds } = archive.header;
-        map.addSource(WEATHER_SOURCE_ID, {
+        map.addSource(ids.source, {
           type: 'raster',
           tiles: [weatherTileTemplate(url)],
           tileSize: 256,
@@ -118,8 +169,19 @@ export function useWeather(): WeatherState {
           maxzoom: maxZoom,
           bounds,
         });
-        map.addLayer(weatherLayer(attribution), beforeId(map));
-        setStatus('shown');
+        const spec = weatherLayer(attribution);
+        map.addLayer(
+          {
+            ...spec,
+            id: ids.layer,
+            source: ids.source,
+            paint: { ...spec.paint, 'raster-opacity': 0 },
+          },
+          beforeId(map),
+        );
+        map.on('sourcedata', onData);
+        timeout = setTimeout(reveal, FRAME_TIMEOUT_MS);
+        if (map.isSourceLoaded(ids.source)) reveal();
       })
       .catch(() => {
         if (cancelled) return;
@@ -128,14 +190,43 @@ export function useWeather(): WeatherState {
       });
     return () => {
       cancelled = true;
+      map.off('sourcedata', onData);
+      clearTimeout(timeout);
+      // A frame replaced before it was shown goes away; a shown one stays until the next is ready.
+      if (!revealed) {
+        try {
+          if (map.getLayer(ids.layer)) map.removeLayer(ids.layer);
+          if (map.getSource(ids.source)) map.removeSource(ids.source);
+        } catch {
+          // The map was already removed together with its style.
+        }
+      }
     };
   }, [map, styleVersion, url, attribution]);
+
+  // The animation: once an hour is on the map, the next one follows after `FRAME_MS`. Its file is
+  // opened ahead, so the next frame starts from a warm archive.
+  const canPlay = !reducedMotion && hours.length > 1;
+  const isPlaying = playing && canPlay && activeLayer !== null;
+  const nextHour = hour ? hours[(hours.indexOf(hour) + 1) % hours.length] : undefined;
+  const nextUrl = activeLayer && nextHour ? (nextHour.sources[activeLayer] ?? null) : null;
+  useEffect(() => {
+    if (!isPlaying || status !== 'shown' || !nextHour) return;
+    if (nextUrl) void openArchive(nextUrl).catch(() => undefined);
+    const timer = setTimeout(() => setChosenTime(nextHour.valid_time), FRAME_MS);
+    return () => clearTimeout(timer);
+  }, [isPlaying, status, nextHour, nextUrl]);
+
+  // An error stops the animation, so it does not keep trying hour after hour.
+  useEffect(() => {
+    if (status === 'error') setPlaying(false);
+  }, [status]);
 
   // Tiles that fail later (network, storage) make the layer an error too.
   useEffect(() => {
     if (!map) return;
     const onError = (event: { sourceId?: string }) => {
-      if (event.sourceId === WEATHER_SOURCE_ID) setStatus('error');
+      if (isWeatherSource(event.sourceId)) setStatus('error');
     };
     map.on('error', onError);
     return () => {
@@ -148,17 +239,28 @@ export function useWeather(): WeatherState {
     return () => removeWeather(map);
   }, [map]);
 
-  const setHour = useCallback((validTime: string) => setChosenTime(validTime), []);
+  // Moving the slider by hand pauses the animation at that hour.
+  const setHour = useCallback((validTime: string) => {
+    setPlaying(false);
+    setChosenTime(validTime);
+  }, []);
+  const chooseLayer = useCallback((next: WeatherLayerName | null) => {
+    if (next === null) setPlaying(false);
+    setLayer(next);
+  }, []);
 
   return {
     config: query.isPending ? 'pending' : data ? 'ready' : 'unavailable',
     data,
     available,
     layer: activeLayer,
-    setLayer,
+    setLayer: chooseLayer,
     hours,
     hour,
     setHour,
     status: activeLayer ? status : 'off',
+    playing: isPlaying,
+    canPlay,
+    setPlaying,
   };
 }
