@@ -1,0 +1,36 @@
+{
+  "notification": {
+    "title": "Montaro",
+    "body": "You have left the route ({d} m)"
+  },
+  "band": {
+    "title": "You have left the route ({d} m)",
+    "nearest": "The nearest point of the route is {d} m away, to the {direction}.",
+    "northHint": "The arrow shows the direction relative to north, not to your phone.",
+    "a11y": "You have left the route. The nearest point of the route is {d} metres away, to the {direction}.",
+    "directionUnknown": "an unknown direction",
+    "direction": {
+      "n": "north",
+      "ne": "north-east",
+      "e": "east",
+      "se": "south-east",
+      "s": "south",
+      "sw": "south-west",
+      "w": "west",
+      "nw": "north-west"
+    }
+  },
+  "settings": {
+    "enabled": "Off-route warning",
+    "enabledHint": "Turns the warning on or off while you navigate.",
+    "off": "The warning is off.",
+    "threshold": "Distance at which we warn you",
+    "thresholdValue": "{d} m",
+    "thresholdOption": "{d} metres"
+  },
+  "errors": {
+    "saveFailed": "We could not save the setting on your phone. It only applies until you close the app.",
+    "notificationFailed": "We could not show the notification. The warning band stays visible."
+  },
+  "disclaimer": "The distance is measured to the route line in the app and may be imprecise. It does not say whether a place is suitable or dangerous. Check the map and your surroundings."
+}
