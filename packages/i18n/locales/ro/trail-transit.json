@@ -1,0 +1,21 @@
+{
+  "title": "Cu trenul spre traseu",
+  "dateLabel": "Data călătoriei",
+  "stationStart": "Gara {name}, la {distance} în linie dreaptă de început",
+  "stationEnd": "Gara {name}, la {distance} în linie dreaptă de final",
+  "arrivals": "Sosiri dimineața (05:00–12:00)",
+  "departures": "Plecări după-amiaza (12:00–23:59)",
+  "arrival": "{time}, {train}, de la {from}",
+  "departure": "{time}, {train}, spre {to}",
+  "noTrains": "Niciun tren în acest interval.",
+  "unknown": "necunoscut",
+  "noStation": "Nicio gară sub 3 km de capetele traseului.",
+  "unavailable": "Mersul trenurilor nu e disponibil.",
+  "dateOutOfRange": "Nu avem mersul trenurilor pentru această dată.",
+  "loading": "Se încarcă mersul trenurilor…",
+  "retry": "Încearcă din nou",
+  "straightLine": "Distanța e în linie dreaptă, nu drumul de mers pe jos.",
+  "planned": "Orar planificat, nu circulație în timp real: întârzierile și anulările nu sunt incluse. Verifică pe site-ul oficial al operatorului.",
+  "noBuses": "Autobuzele locale nu sunt incluse.",
+  "osm": "Poziția gărilor: © OpenStreetMap contributors."
+}
