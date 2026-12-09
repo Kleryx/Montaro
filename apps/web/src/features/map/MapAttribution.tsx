@@ -1,6 +1,10 @@
 'use client';
 
-import { SATELLITE_ATTRIBUTION, SATELLITE_LAYER_ID } from '@montaro/map-style';
+import {
+  ATTRIBUTION_METADATA_KEY,
+  SATELLITE_ATTRIBUTION,
+  SATELLITE_LAYER_ID,
+} from '@montaro/map-style';
 import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
@@ -8,17 +12,34 @@ import { useEffect, useId, useState } from 'react';
 import { InfoIcon } from './icons';
 import { useMap } from './MapContext';
 
-/** Whether the satellite base map (#643) is in the style and visible. */
-function useSatelliteShown(): boolean {
+/**
+ * Texts that visible layers require: the satellite base map (#643, EOX) and every layer that carries
+ * its own text in `metadata["montaro:attribution"]`, like the ECMWF weather (#647).
+ */
+function useLayerAttributions(): string[] {
   const { map } = useMap();
-  const [shown, setShown] = useState(false);
+  const [texts, setTexts] = useState<string[]>([]);
   useEffect(() => {
     if (!map) return;
     const update = () => {
-      const visible =
-        map.getLayer(SATELLITE_LAYER_ID) !== undefined &&
-        map.getLayoutProperty(SATELLITE_LAYER_ID, 'visibility') !== 'none';
-      setShown(visible);
+      const next: string[] = [];
+      const layers = (() => {
+        try {
+          return map.getStyle()?.layers ?? [];
+        } catch {
+          return null; // The style is not loaded yet; `styledata` calls again.
+        }
+      })();
+      if (!layers) return;
+      for (const layer of layers) {
+        if (map.getLayoutProperty(layer.id, 'visibility') === 'none') continue;
+        if (layer.id === SATELLITE_LAYER_ID) next.push(SATELLITE_ATTRIBUTION);
+        const text = (layer.metadata as Record<string, unknown> | undefined)?.[
+          ATTRIBUTION_METADATA_KEY
+        ];
+        if (typeof text === 'string' && text && !next.includes(text)) next.push(text);
+      }
+      setTexts((previous) => (previous.join('|') === next.join('|') ? previous : next));
     };
     update();
     map.on('styledata', update);
@@ -26,13 +47,13 @@ function useSatelliteShown(): boolean {
       map.off('styledata', update);
     };
   }, [map]);
-  return shown;
+  return texts;
 }
 
 /**
  * Compact attribution with every text from the configuration (OSM: ODbL). Collapsed, the texts stay
- * on one truncated line; the button shows all of them. While the satellite map is shown, the EOX
- * text it requires (CC BY 4.0) is added.
+ * on one truncated line; the button shows all of them. While the satellite map or the weather is
+ * shown, the text its source requires (EOX, ECMWF; CC BY 4.0) is added.
  */
 export function MapAttribution({
   texts,
@@ -45,8 +66,8 @@ export function MapAttribution({
   const t = useTranslations('map');
   const [expanded, setExpanded] = useState(false);
   const id = useId();
-  const satellite = useSatelliteShown();
-  const all = satellite ? [...texts, SATELLITE_ATTRIBUTION] : texts;
+  const extra = useLayerAttributions();
+  const all = [...texts, ...extra.filter((text) => !texts.includes(text))];
   if (all.length === 0) return null;
   return (
     <div
