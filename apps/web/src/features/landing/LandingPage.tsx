@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 
 import { AppSection } from './AppSection';
+import { HillsDivider } from './MountainRidge';
 import { type DiscoverTab, DiscoverTabs } from './DiscoverTabs';
 import { GetAppButton } from './GetAppButton';
 import { HeroCarousel } from './HeroCarousel';
@@ -300,8 +301,9 @@ export async function LandingPage({ data }: { data: LandingData }) {
           <Reveal
             as="section"
             labelledBy="landing-discover"
-            className="flex flex-col gap-6 border-t border-border pt-10"
+            className="flex flex-col gap-6"
           >
+            <HillsDivider className="mb-4" />
             <h2 id="landing-discover" className="text-3xl font-bold tracking-[-0.025em]">
               {t('discover.title')}
             </h2>

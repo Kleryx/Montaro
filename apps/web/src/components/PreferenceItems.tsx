@@ -17,7 +17,7 @@ const itemClass = '[&>svg]:text-text-muted data-[highlighted]:[&>svg]:text-text'
 
 /** A thin line between groups of a dropdown menu. */
 export function MenuSeparator() {
-  return <div role="separator" className="-mx-1 my-1 h-px bg-border" />;
+  return <div role="separator" className="-mx-1.5 my-1.5 h-px bg-border/70" />;
 }
 
 /** Theme and language, as two radio groups inside the account menu of the header. */
@@ -63,7 +63,7 @@ export function PreferenceItems({ initialTheme }: { initialTheme: ThemePreferenc
           <DropdownMenuRadioItem key={option} value={option} lang={option} className={itemClass}>
             <span
               aria-hidden="true"
-              className="inline-flex w-[18px] justify-center text-xs font-bold text-text-muted"
+              className="inline-flex w-4 justify-center text-[10px] font-bold text-text-muted"
             >
               {option.toUpperCase()}
             </span>
