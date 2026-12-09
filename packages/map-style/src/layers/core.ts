@@ -135,6 +135,8 @@ const TRAIL_SOURCE = { source: 'trails', 'source-layer': 'trail_lines' } as cons
 const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const;
 
 export function trailLayers(light: MapPalette): Layer[] {
+  // Conturul alb se subțiază odată cu traseul în temele cu linii subțiri (scale < 1).
+  const casingExtra = 2 * Math.min(1, light.trailWidthScale);
   return [
     tag('trails', {
       id: 'trails-casing',
@@ -143,7 +145,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       layout: LINE_LAYOUT,
       paint: {
         'line-color': light.trailCasing,
-        'line-width': trailWidth(2, light.trailWidthScale),
+        'line-width': trailWidth(casingExtra, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),
       },
     }),
