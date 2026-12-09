@@ -4,8 +4,6 @@ import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
-import { glassToneClass, useGlassTone } from '@/components/glass';
-
 import { InfoIcon } from './icons';
 
 /**
@@ -17,11 +15,10 @@ export function MapAttribution({
   glass = false,
 }: {
   texts: readonly string[];
-  /** A clear-glass pill over the full-screen map. */
+  /** A small opaque label in a corner of the full-screen map. */
   glass?: boolean;
 }) {
   const t = useTranslations('map');
-  const tone = useGlassTone();
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   if (texts.length === 0) return null;
@@ -29,7 +26,7 @@ export function MapAttribution({
     <div
       className={
         glass
-          ? `${glassToneClass(tone)} mt-glass-sheet flex items-end gap-1 rounded-[22px] pl-3 text-xs`
+          ? 'flex items-center gap-0.5 rounded-control bg-surface/95 pl-2 text-[11px] text-text-muted shadow-raised'
           : 'flex items-end gap-1 rounded-md bg-surface/90 pl-2 text-xs text-text shadow-sm'
       }
     >

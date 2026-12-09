@@ -280,7 +280,7 @@ function Preview({
   return (
     <section
       aria-label={t('preview.label')}
-      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-4 top-[190px] z-10 flex flex-col gap-3 rounded-[32px] p-4 md:right-auto md:bottom-[104px] md:left-[408px] md:top-auto md:w-80`}
+      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-3 top-[134px] z-10 flex flex-col gap-3 rounded-md p-4 mr-[60px] md:mr-0 md:right-auto md:bottom-[104px] md:left-[408px] md:top-auto md:w-80`}
     >
       <div className="flex items-start gap-2">
         <h2 className="flex-1 text-base font-semibold">{trail?.name ?? t('preview.unnamed')}</h2>
@@ -288,7 +288,7 @@ function Preview({
           type="button"
           aria-label={t('preview.close')}
           onClick={onClose}
-          className="mt-press mt-glass-tile inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="mt-press inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <span aria-hidden="true">✕</span>
         </button>

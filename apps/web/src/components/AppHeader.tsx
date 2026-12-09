@@ -12,7 +12,7 @@ import { isActive, NAV_ITEMS } from './nav-items';
 export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
-  // Explore is a full-screen map: no solid header, only the actions floating as clear glass.
+  // Explore is a full-screen map: no header bar, only the actions floating on an opaque panel.
   if (pathname === '/') return <ExploreActions theme={theme} />;
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface text-text">
@@ -33,7 +33,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
                 <Link
                   href={item.href}
                   aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                  className="flex min-h-11 items-center rounded-full px-3 hover:bg-surface-muted aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand"
+                  className="flex min-h-11 items-center rounded-control px-3 hover:bg-surface-muted aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand"
                 >
                   {t(`nav.${item.key}`)}
                 </Link>

@@ -23,12 +23,14 @@ import { useTrails } from './useTrails';
 
 /**
  * The Explore page: the map fills the screen, and the search, the filters, the map buttons, the
- * list and the navigation float over it as clear glass (#315, #461). Everything stays on the URL.
+ * list and the navigation float over it on opaque panels (no glass since #604). Everything stays
+ * on the URL.
  *
- * Vertical rhythm of the floating chrome (16 px margin): the search row (52 px) and the chips
- * (44 px) end at 122 px; the map buttons and "search this area" start at 134 px; the attribution
- * and the scale at 190 px. From 768 px the list is a 384 px glass panel on the left
- * (`EXPLORE_PANEL_OFFSET`), and the rest moves to its right.
+ * Vertical rhythm (12 px margin): the white block with the search row (44 px) and the effort
+ * chips (44 px) ends at ~124 px; the map buttons and "search this area" start at 134 px. The
+ * attribution and the scale sit under the block on phones and in the bottom-right corner from
+ * 768 px. From 768 px the list is a 384 px panel on the left (`EXPLORE_PANEL_OFFSET`), and the
+ * rest moves to its right.
  */
 export function ExplorePage() {
   const t = useTranslations('explore');
@@ -64,8 +66,9 @@ export function ExplorePage() {
         syncUrl
         glass
         controls={<TerrainToggle glass />}
-        controlsClassName="absolute top-[134px] right-4"
-        infoClassName={`absolute top-[190px] left-4 ${EXPLORE_PANEL_OFFSET}`}
+        controlsClassName="absolute top-[134px] right-3"
+        infoClassName="absolute top-[134px] left-3 md:top-auto md:right-4 md:bottom-[96px] md:left-auto md:items-end"
+
       >
         <ExploreMap
           trails={trails.items}
@@ -75,32 +78,28 @@ export function ExplorePage() {
           onSearchArea={searchArea}
         />
       </MapView>
+      {/* One white block: the search with the Filters button, and under it the effort levels.
+          The right margin keeps it clear of the floating header actions. */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2.5 p-4 ${EXPLORE_PANEL_OFFSET}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 p-3 pr-[76px] xl:pr-[352px] ${EXPLORE_PANEL_OFFSET}`}
       >
-        {/* The right padding keeps the search clear of the floating header actions. */}
-        <div
-          role="search"
-          aria-label={t('toolbar')}
-          className="pointer-events-auto flex items-center gap-2.5 pr-[62px] xl:pr-[340px]"
-        >
-          <div className="min-w-0 flex-1 xl:max-w-xl">
-            <SearchBox glass />
+        <div className="pointer-events-auto flex flex-col gap-2 rounded-control bg-surface p-2 text-text shadow-raised xl:max-w-2xl">
+          <div role="search" aria-label={t('toolbar')} className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <SearchBox glass />
+            </div>
+            <Button
+              variant="secondary"
+              className="h-11 shrink-0 px-4"
+              onClick={() => setFiltersOpen(true)}
+            >
+              {tf('open')}
+              <ActiveFiltersCount />
+            </Button>
           </div>
-          <Button
-            variant="glass"
-            tone={tone}
-            className="h-[52px] shrink-0 px-5"
-            onClick={() => setFiltersOpen(true)}
-          >
-            {tf('open')}
-            <ActiveFiltersCount />
-          </Button>
-        </div>
-        {/* Room below for the chips' shadow (overflow-x also clips vertically); that room lets map
-            clicks through, only the chips take them. */}
-        <div className="pointer-events-none -mx-4 -mt-2 -mb-10 overflow-x-auto px-4 pt-2 pb-10 [scrollbar-width:none] *:pointer-events-auto">
-          <QuickEffortFilters tone={tone} />
+          <div className="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]">
+            <QuickEffortFilters />
+          </div>
         </div>
       </div>
       <Sheet

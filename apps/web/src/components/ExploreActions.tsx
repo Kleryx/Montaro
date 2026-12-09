@@ -27,8 +27,8 @@ function MenuIcon() {
 }
 
 /**
- * The header actions on the full-screen Explore map: a clear-glass pill in the top-right corner.
- * Below 1280 px they fold into one glass menu button, so the search keeps its width.
+ * The header actions on the full-screen Explore map: an opaque bar in the top-right corner.
+ * Below 1280 px they fold into one menu button, so the search keeps its width.
  */
 export function ExploreActions({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
@@ -55,7 +55,7 @@ export function ExploreActions({ theme }: { theme: ThemePreference }) {
 
   if (wide) {
     return (
-      <GlassSurface tone={tone} className="fixed top-4 right-4 z-30 h-[52px] px-1.5">
+      <GlassSurface tone={tone} className="fixed top-3 right-3 z-30 h-[60px] px-1.5">
         <div className="flex h-full items-center">
           <HeaderActions theme={theme} />
         </div>
@@ -64,7 +64,7 @@ export function ExploreActions({ theme }: { theme: ThemePreference }) {
   }
 
   return (
-    <div ref={menuRef} className="fixed top-4 right-4 z-30 flex flex-col items-end gap-2">
+    <div ref={menuRef} className="fixed top-3 right-3 z-30 flex flex-col items-end gap-2">
       <IconButton
         variant="glass"
         tone={tone}
@@ -80,7 +80,7 @@ export function ExploreActions({ theme }: { theme: ThemePreference }) {
         tone={tone}
         variant="sheet"
         hidden={!open}
-        className="rounded-3xl p-1.5"
+        className="rounded-md p-1.5"
       >
         <HeaderActions theme={theme} />
       </GlassSurface>

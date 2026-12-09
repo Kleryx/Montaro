@@ -3,7 +3,7 @@
 import './map.css';
 
 import { buildStyle, type MapLocale } from '@montaro/map-style';
-import { Button, Callout } from '@montaro/ui';
+import { Button, Callout, GlassSurface } from '@montaro/ui';
 import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -45,7 +45,7 @@ export interface MapViewProps {
   /** Feature components that use `useMap`, `useMapLayer`, `useMapClick` or `useMapHover`. */
   children?: ReactNode;
   /**
-   * Full-screen map with floating clear-glass chrome: `controls` and the map buttons share one
+   * Full-screen map with floating opaque chrome: `controls` and the map buttons share one
    * column, placed by `controlsClassName`; the attribution and the scale go where
    * `infoClassName` says.
    */
@@ -256,10 +256,17 @@ export function MapView({
         ) : null}
         {status === 'ready' && glass ? (
           <>
-            <div className={`flex flex-col items-end gap-2.5 ${controlsClassName}`}>
-              {controls}
+            {/* All map buttons (the page's own, then zoom, north, my location) in one white
+                column (#604). */}
+            <GlassSurface className={`flex w-12 flex-col ${controlsClassName}`}>
+              {controls ? (
+                <>
+                  {controls}
+                  <span aria-hidden="true" className="mx-2.5 h-px bg-border" />
+                </>
+              ) : null}
               <MapControls glass />
-            </div>
+            </GlassSurface>
             <div className={`flex flex-col items-start gap-2 ${infoClassName}`}>
               {config.data ? <MapAttribution texts={config.data.attribution} glass /> : null}
               <ScaleBar />
