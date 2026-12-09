@@ -1,0 +1,35 @@
+{
+  "title": "Semnal mobil pe traseu",
+  "intro": "Opțional și doar pe Android: poți contribui anonim cu tipul de rețea întâlnit pe traseu, pentru o hartă comunitară a acoperirii. Implicit nu se colectează nimic.",
+  "androidOnly": "Colectarea semnalului există doar pe Android. Pe acest dispozitiv nu se colectează și nu se trimite nimic.",
+  "collected": {
+    "title": "Ce se colectează",
+    "position": "poziția GPS a eșantionului, cel mult la fiecare 200 m sau 2 minute, doar cât timp aplicația urmărește locația, de exemplu când înregistrezi o tură",
+    "network": "tipul rețelei: fără rețea, 2G, 3G, 4G sau 5G",
+    "operator": "operatorul, doar dacă telefonul îl oferă; acum nu se trimite"
+  },
+  "aggregation": {
+    "title": "Cum se folosesc datele",
+    "body": "Pe server, eșantioanele se adună în celule de aproximativ 0,7 km². O celulă apare pe hartă doar dacă are date de la cel puțin 5 utilizatori diferiți. Eșantioanele tale nu sunt arătate nimănui individual."
+  },
+  "stop": {
+    "title": "Cum oprești și ștergi",
+    "body": "Poți opri oricând de pe acest ecran. Oprirea întrerupe colectarea, șterge eșantioanele de pe telefon și anunță serverul, care șterge eșantioanele tale în cel mult 24 de ore."
+  },
+  "status": {
+    "on": "Colectarea este pornită.",
+    "off": "Colectarea este oprită.",
+    "pending": "{count, plural, =0 {Niciun eșantion nu așteaptă pe telefon.} one {Un eșantion așteaptă pe telefon.} other {# eșantioane așteaptă pe telefon.}}"
+  },
+  "actions": {
+    "enable": "Sunt de acord, pornește colectarea",
+    "disable": "Oprește și șterge eșantioanele"
+  },
+  "errors": {
+    "unsupported_platform": "Colectarea semnalului există doar pe Android.",
+    "network_error": "Nu s-a putut contacta serverul. Verifică conexiunea la internet și încearcă din nou.",
+    "unauthorized": "Trebuie să fii autentificat ca să pornești colectarea.",
+    "consent_required": "Serverul nu are acordul tău, așa că colectarea s-a oprit și eșantioanele de pe telefon au fost șterse.",
+    "server_error": "Serverul a răspuns cu o eroare. Încearcă din nou mai târziu."
+  }
+}
