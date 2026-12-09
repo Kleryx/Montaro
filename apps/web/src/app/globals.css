@@ -13,6 +13,12 @@
     color: var(--color-text);
   }
 
+  /* Tailwind 4 leaves buttons with the default arrow; clickable things show the hand. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
   h1,
   h2,
   h3 {
