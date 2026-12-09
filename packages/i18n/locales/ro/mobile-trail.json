@@ -1,0 +1,199 @@
+{
+  "unknown": "necunoscut",
+  "loading": "Se încarcă traseul…",
+  "error": {
+    "title": "Traseul nu a putut fi încărcat.",
+    "retry": "Reîncearcă"
+  },
+  "notFound": {
+    "title": "Acest traseu nu există.",
+    "description": "Linkul poate fi greșit sau traseul nu mai este în Montaro."
+  },
+  "retired": {
+    "title": "Traseu retras",
+    "message": "Acest traseu a fost retras din OpenStreetMap la {date}.",
+    "messageNoDate": "Acest traseu a fost retras din OpenStreetMap la o dată necunoscută."
+  },
+  "offline": {
+    "banner": "Date salvate offline la {date}",
+    "bannerNoDate": "Date salvate offline la o dată necunoscută",
+    "onlineOnly": "Această secțiune are nevoie de internet."
+  },
+  "map": {
+    "label": "Harta traseului",
+    "title": "Hartă",
+    "start": "Start",
+    "end": "Final",
+    "poi": "Locul {number}: {name}",
+    "noGeometry": "Traseul nu are geometrie cunoscută, deci nu îl putem desena pe hartă."
+  },
+  "header": {
+    "zones": "Zone",
+    "ref": "Cod: {ref}"
+  },
+  "stats": {
+    "title": "Statistici",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "duration": "Durată estimată",
+    "durationValue": "{hours} h {minutes} min",
+    "durationNote": "Durata estimată e fără pauze, calculată după DIN 33466.",
+    "effort": "Efort",
+    "effortValue": "{value} din 4",
+    "sac": "Dificultate tehnică",
+    "minEle": "Altitudine minimă",
+    "maxEle": "Altitudine maximă",
+    "meters": "{value} m",
+    "kilometers": "{value} km"
+  },
+  "sac": {
+    "T1": "T1 · drumeție",
+    "T2": "T2 · drumeție montană",
+    "T3": "T3 · drumeție montană dificilă",
+    "T4": "T4 · drumeție alpină",
+    "T5": "T5 · drumeție alpină dificilă",
+    "T6": "T6 · drumeție alpină foarte dificilă"
+  },
+  "marking": {
+    "label": "Marcaj"
+  },
+  "notes": {
+    "title": "Note despre date",
+    "gaps": "În OpenStreetMap, traseul are {count, plural, one {# întrerupere} few {# întreruperi} other {# de întreruperi}} ({length}). Nu le completăm.",
+    "directionUnknown": "Sensul traseului nu a putut fi stabilit din date.",
+    "generatedStage": "Etapă generată automat"
+  },
+  "relations": {
+    "parentTitle": "Parte dintr-un traseu mai lung",
+    "stagesTitle": "Etape",
+    "parentLink": "Traseul întreg: {name}",
+    "stage": "Etapa {number}: {name}"
+  },
+  "pois": {
+    "title": "Locuri pe traseu",
+    "fromStart": "{distance} de la start",
+    "altitude": "Altitudine",
+    "category": {
+      "peak": "Vârf",
+      "saddle": "Șa",
+      "alpine_hut": "Cabană",
+      "wilderness_hut": "Refugiu",
+      "shelter": "Adăpost",
+      "camp_site": "Loc de campare",
+      "spring": "Izvor",
+      "drinking_water": "Apă potabilă",
+      "viewpoint": "Punct de belvedere",
+      "waterfall": "Cascadă",
+      "cave_entrance": "Intrare în peșteră",
+      "lake": "Lac",
+      "parking": "Parcare",
+      "train_station": "Gară",
+      "bus_stop": "Stație de autobuz",
+      "other": "Alt loc"
+    }
+  },
+  "description": {
+    "title": "Descriere din OpenStreetMap",
+    "more": "Mai mult"
+  },
+  "profile": {
+    "title": "Profil de altitudine",
+    "label": "Profil de altitudine al traseului, de la {min} la {max}, pe {length}.",
+    "summary": "Altitudine între {min} și {max}.",
+    "unknownParts": "Unde altitudinea e necunoscută, graficul are spații goale.",
+    "noData": "Profilul de altitudine este necunoscut pentru acest traseu.",
+    "loading": "Se încarcă profilul…",
+    "failed": "Profilul nu a putut fi încărcat.",
+    "onlineOnly": "Profilul nu e salvat offline pentru acest traseu."
+  },
+  "alerts": {
+    "title": "Alerte oficiale",
+    "loading": "Se încarcă alertele oficiale…",
+    "none": "Nu avem alerte oficiale pentru acest traseu. Asta nu înseamnă că traseul e sigur.",
+    "failed": "Nu am putut încărca alertele oficiale pentru acest traseu. Absența lor aici nu înseamnă că nu există.",
+    "offline": "Alertele oficiale au nevoie de internet. Absența lor aici nu înseamnă că nu există.",
+    "retry": "Încearcă din nou",
+    "severity": {
+      "critical": "Critic",
+      "warning": "Atenționare",
+      "info": "Informare"
+    },
+    "types": {
+      "closure": "Închidere",
+      "weather": "Vreme",
+      "avalanche": "Avalanșă",
+      "wildlife": "Faună sălbatică",
+      "rockfall": "Căderi de pietre",
+      "water": "Apă",
+      "infrastructure": "Infrastructură",
+      "other": "Altele"
+    },
+    "source": "Sursa: {name}",
+    "sourceUnknown": "Sursa: necunoscută",
+    "published": "Publicat: {date}",
+    "validFrom": "Valabilă din {date}",
+    "validUntil": "până la {date}",
+    "validNoEnd": "fără dată de încheiere cunoscută",
+    "onlyRomanian": "Text disponibil doar în română"
+  },
+  "weather": {
+    "title": "Vremea azi",
+    "loading": "Se încarcă prognoza…",
+    "pointStart": "Start",
+    "pointHighest": "Punctul cel mai înalt",
+    "pointEnd": "Final",
+    "temperature": "Temperatură",
+    "temperatureValue": "{min} … {max} °C",
+    "precipitation": "Precipitații",
+    "precipitationValue": "{value} mm",
+    "gusts": "Rafale maxime",
+    "gustsValue": "{value} km/h",
+    "freezingLevel": "Limita de îngheț",
+    "metersValue": "{value} m",
+    "source": "Sursa: {provider}. Prognoză generată: {generated}. Preluată: {fetched}.",
+    "openSource": "Deschide sursa prognozei",
+    "stale": "Prognoza poate fi depășită: furnizorul nu a răspuns, afișăm ultima variantă salvată.",
+    "uncertainty": "Prognozele pentru munte au incertitudine mare. Verifică din nou înainte de plecare.",
+    "offline": "Vremea are nevoie de internet.",
+    "errorNotConfigured": "Prognoza nu e disponibilă acum.",
+    "errorUnavailable": "Prognoza nu a putut fi încărcată: furnizorul nu răspunde.",
+    "errorGeneric": "Prognoza nu a putut fi încărcată.",
+    "noPoints": "Prognoza nu are valori pentru acest traseu.",
+    "retry": "Reîncearcă"
+  },
+  "actions": {
+    "label": "Acțiuni pentru traseu",
+    "save": "Salvează",
+    "saved": "Salvat",
+    "unsave": "Șterge din salvate",
+    "saving": "Se salvează…",
+    "queued": "Salvarea e în coadă și se trimite când ai internet.",
+    "unsaveQueued": "Ștergerea e în coadă și se trimite când ai internet.",
+    "loginRequired": "Intră în cont ca să salvezi traseul.",
+    "login": "Intră în cont",
+    "saveFailed": "Traseul nu a putut fi salvat.",
+    "navigate": "Navighează",
+    "share": "Partajează",
+    "shareFailed": "Linkul nu a putut fi partajat.",
+    "shareMessage": "{name} pe Montaro: {url}",
+    "saveOffline": "Salvează offline",
+    "saveOfflineSoon": "Salvarea offline nu e disponibilă încă.",
+    "contribute": "Contribuie",
+    "contributeSoon": "Contribuțiile nu sunt disponibile încă."
+  },
+  "source": {
+    "title": "Sursa datelor",
+    "osmObject": "Obiect OpenStreetMap",
+    "osmTimestamp": "Ultima modificare în OpenStreetMap",
+    "importedAt": "Importat în Montaro",
+    "operator": "Administrator",
+    "viewOnOsm": "Vezi în OpenStreetMap",
+    "attribution": "Atribuire",
+    "osmAttribution": "© OpenStreetMap contributors (ODbL)"
+  },
+  "safety": {
+    "title": "Despre siguranță",
+    "text": "Informațiile pot fi incomplete sau depășite. Verifică vremea și condițiile și spune cuiva unde mergi. Niciun traseu nu este garantat sigur."
+  }
+}
