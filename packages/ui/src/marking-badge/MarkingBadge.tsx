@@ -10,7 +10,8 @@ export const MARKING_FILL: Record<MarkingColor, string> = {
   unknown: '#6B7A70',
 };
 
-const SIZES = { sm: 20, md: 24 } as const;
+/** px. `lg` is the plate at the start of a trail card (#604). */
+const SIZES = { sm: 20, md: 24, lg: 52 } as const;
 
 function Symbol({ marking }: { marking: Marking | null }) {
   const fill = MARKING_FILL[marking?.color ?? 'unknown'];
@@ -69,7 +70,16 @@ export function MarkingBadge({
       {...(showLabel ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
       className="shrink-0"
     >
-      <rect x="0.5" y="0.5" width="23" height="23" rx="2" fill="#FFFFFF" stroke="#101915" />
+      <rect
+        x="0.5"
+        y="0.5"
+        width="23"
+        height="23"
+        rx="2"
+        fill="#FFFFFF"
+        stroke={size === 'lg' ? '#8C948F' : '#101915'}
+        strokeWidth={size === 'lg' ? 0.5 : 1}
+      />
       <Symbol marking={marking} />
     </svg>
   );
@@ -77,7 +87,7 @@ export function MarkingBadge({
     <span
       className={cn(
         'inline-flex items-center gap-2 text-text',
-        size === 'sm' ? 'text-sm' : 'text-base',
+        size === 'md' ? 'text-base' : 'text-sm',
         className,
       )}
     >
