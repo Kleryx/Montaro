@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@montaro/ui';
-import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
@@ -16,6 +16,7 @@ import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
 import './app-header.css';
 import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
+import { useHoverMenu } from './hoverMenu';
 import { isActive, NAV_ITEMS, type NavItem, SHORTCUT_ICONS } from './nav-items';
 
 /** Height of the bar (`h-14`): the landing hero is under it until its bottom passes this line. */
@@ -58,55 +59,20 @@ function LogoMark() {
   );
 }
 
-/** Closes the toolbar menu opened last by hover, so only one is open at a time. */
-let openMenuCloser: (() => void) | null = null;
-
 function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
   const active = isActive(pathname, item.href);
   const router = useRouter();
-  // With a mouse the menu opens on hover and closes a moment after the pointer leaves both the
-  // button and the menu; a click goes to the section's main page. Keyboard and touch keep the
-  // usual open-on-press menu.
-  const [open, setOpen] = useState(false);
-  const byHover = useRef(false);
-  const closeNow = useRef(() => setOpen(false));
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const hoverIn = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(closeTimer.current);
-    // Moving to another menu closes the previous one at once, without waiting for its timer.
-    if (openMenuCloser && openMenuCloser !== closeNow.current) openMenuCloser();
-    openMenuCloser = closeNow.current;
-    byHover.current = true;
-    setOpen(true);
-  };
-  const hoverOut = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setOpen(false), 160);
-  };
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  // With a mouse the menu opens on hover and a click goes to the section's main page.
+  const menu = useHoverMenu();
   return (
-    <DropdownMenu
-      modal={false}
-      open={open}
-      onOpenChange={(next) => {
-        byHover.current = false;
-        setOpen(next);
-      }}
-    >
+    <DropdownMenu {...menu.root}>
       <DropdownMenuTrigger
         aria-current={active ? 'page' : undefined}
-        onPointerEnter={hoverIn}
-        onPointerLeave={hoverOut}
-        onPointerDown={(event) => {
-          // A mouse press must not toggle the menu that the hover already opened.
-          if (event.pointerType === 'mouse') event.preventDefault();
-        }}
+        {...menu.trigger}
         onClick={(event) => {
-          if (event.detail > 0 && byHover.current) {
-            setOpen(false);
+          if (event.detail > 0 && menu.byHover.current) {
+            menu.setOpen(false);
             router.push(item.href);
           }
         }}
@@ -129,19 +95,9 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
         </svg>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        onPointerEnter={hoverIn}
-        onPointerLeave={hoverOut}
-        // Opened by hover, focus stays where it was; the keyboard still moves into the menu.
-        onOpenAutoFocus={(event) => {
-          if (byHover.current) event.preventDefault();
-        }}
-        onCloseAutoFocus={(event) => {
-          if (byHover.current) event.preventDefault();
-        }}
+        {...menu.content}
         align="start"
         aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}
-        // Opened by hover it appears at once, with no pop animation.
-        className={byHover.current ? 'animate-none' : undefined}
       >
         {item.shortcuts.map((shortcut) => (
           <DropdownMenuItem key={shortcut.href} asChild>

@@ -12,6 +12,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { useHoverMenu } from '@/components/hoverMenu';
 import { MenuSeparator, PreferenceItems } from '@/components/PreferenceItems';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -106,7 +107,7 @@ const ICONS = {
 };
 
 const triggerClass =
-  'flex size-11 items-center justify-center rounded-full bg-tint-strong text-sm font-semibold hover:bg-tint data-[state=open]:bg-tint';
+  'flex size-8 items-center justify-center rounded-full bg-tint-strong text-xs font-semibold hover:bg-tint data-[state=open]:bg-tint [&_svg]:size-4';
 
 /**
  * Header slot: one round button with the account menu. Visitors get log in and sign up, signed-in
@@ -119,16 +120,22 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: meQueryKey, queryFn: ({ signal }) => fetchMeOrNull(signal) });
   const user = query.data;
+  // With a mouse the menu opens on hover, like the toolbar menus.
+  const menu = useHoverMenu();
 
-  if (query.isPending) return <span className="min-h-11 min-w-11" aria-hidden="true" />;
+  if (query.isPending) return <span className="size-8" aria-hidden="true" />;
 
   if (!user) {
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger aria-label={a('menu.openGuest')} className={triggerClass}>
+      <DropdownMenu {...menu.root}>
+        <DropdownMenuTrigger
+          aria-label={a('menu.openGuest')}
+          className={triggerClass}
+          {...menu.trigger}
+        >
           {ICONS.account}
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="min-w-56">
+        <DropdownMenuContent {...menu.content} align="end" className={`min-w-56 ${menu.content.className ?? ''}`}>
           <DropdownMenuItem asChild>
             <Link href="/login" className={`${linkClass} font-semibold`}>
               {ICONS.login}
@@ -161,14 +168,15 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu {...menu.root}>
       <DropdownMenuTrigger
         aria-label={a('menu.open', { name: user.display_name })}
         className={triggerClass}
+        {...menu.trigger}
       >
         {initials(user.display_name)}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-56">
+      <DropdownMenuContent {...menu.content} align="end" className={`min-w-56 ${menu.content.className ?? ''}`}>
         <DropdownMenuLabel>{user.display_name}</DropdownMenuLabel>
         <DropdownMenuItem asChild>
           <Link href="/account" className={linkClass}>
