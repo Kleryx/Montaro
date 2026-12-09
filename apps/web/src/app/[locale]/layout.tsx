@@ -15,6 +15,7 @@ import { Footer } from '@/components/Footer';
 import { HiddenOnExplore } from '@/components/HiddenOnExplore';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Providers } from '@/components/Providers';
+import { TitleTooltips } from '@/components/TitleTooltips';
 import { FeedbackButton } from '@/features/feedback-notes/FeedbackButton';
 import { routing } from '@/i18n/routing';
 import { parseTheme } from '@/components/theme';
@@ -51,6 +52,7 @@ export default async function LocaleLayout({
       <body className="min-h-dvh">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
+            <TitleTooltips />
             <AppHeader theme={theme} />
             <OfflineBanner />
             <main id="continut" tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-6 pb-8">
