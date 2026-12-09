@@ -78,7 +78,7 @@ const securityHeaders = [
   { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=()' },
+  { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=(self)' },
 ];
 
 const nextConfig: NextConfig = {
