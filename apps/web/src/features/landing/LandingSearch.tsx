@@ -24,17 +24,16 @@ export function LandingSearch() {
   const router = useRouter();
   const id = useId();
   const [text, setText] = useState('');
-  const [focused, setFocused] = useState(false);
   const [calm, setCalm] = useState(true);
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // The examples move only with motion allowed (`prefers-reduced-motion` keeps the first one),
-  // and stop while the field has focus or text.
+  // and keep going on click, until the visitor types.
   useEffect(() => {
     setCalm(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
-  const moving = !calm && !focused && text === '';
+  const moving = !calm && text === '';
   useEffect(() => {
     if (!moving) return;
     const timer = window.setInterval(() => setIndex((i) => (i + 1) % EXAMPLES.length), ROTATE_MS);
@@ -88,8 +87,6 @@ export function LandingSearch() {
           placeholder={t('placeholder')}
           ref={inputRef}
           onChange={(event) => setText(event.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
           className={`h-16 w-full rounded-full border border-white/35 bg-white/20 pr-14 pl-[4.5rem] text-lg text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors outline-none focus:border-white/80 focus:bg-white/30 motion-reduce:transition-none md:h-[4.5rem] md:pl-20 md:pr-16 md:text-2xl [&::-webkit-search-cancel-button]:appearance-none ${
             moving ? 'placeholder:text-transparent' : 'placeholder:text-white/90'
           }`}
