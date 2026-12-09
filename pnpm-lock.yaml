@@ -19,6 +19,9 @@ importers:
       '@montaro/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@montaro/map-style':
+        specifier: workspace:*
+        version: link:../../packages/map-style
       '@montaro/safety-data':
         specifier: workspace:*
         version: link:../../packages/safety-data
@@ -67,6 +70,9 @@ importers:
       expo-constants:
         specifier: ~58.0.16
         version: 58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(typescript@6.0.3)
+      expo-file-system:
+        specifier: ~58.0.16
+        version: 58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))
       expo-haptics:
         specifier: ~58.0.8
         version: 58.0.8(expo@58.1.1)
