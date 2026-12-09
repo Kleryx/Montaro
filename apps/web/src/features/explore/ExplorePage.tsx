@@ -145,6 +145,12 @@ export function ExplorePage() {
   const [snap, setSnap] = useState<SheetSnap>(50);
   const [clamped, setClamped] = useState(false);
 
+  // Marks <html> while Explore is open; `trail-compare/compare-bar.css` (#702) depends on it.
+  useEffect(() => {
+    document.documentElement.classList.add('explore-chrome');
+    return () => document.documentElement.classList.remove('explore-chrome');
+  }, []);
+
   // Opening one panel closes the ones it would cover.
   const openSearch = () => {
     setLegendOpen(false);
