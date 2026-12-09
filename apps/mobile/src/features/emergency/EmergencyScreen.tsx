@@ -113,7 +113,7 @@ export function EmergencyScreen(): ReactNode {
       </Section>
 
       <View style={styles.group}>
-        <SendSmsButton position={position} />
+        <SendSmsButton position={position} onRetryPosition={locate} />
         <EmergencyCardLink />
         <SosSignalButton />
       </View>
