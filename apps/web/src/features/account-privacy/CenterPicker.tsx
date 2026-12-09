@@ -4,7 +4,8 @@ import { Button, Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import type { FormErrors } from './form';
+import { CenterMap } from './CenterMap';
+import { type FormErrors, parseCoordinate } from './form';
 
 export interface CenterValue {
   lat: string;
@@ -12,19 +13,24 @@ export interface CenterValue {
 }
 
 /**
- * Picks the center of a zone with the coordinates or the device location.
- * Clicking on a map is added when the web map component lands (see the PR notes); the
- * coordinates stay as the keyboard and screen-reader path either way.
+ * Picks the center of a zone with a click on the map, the coordinates or the device location.
+ * The coordinate fields stay as the keyboard and screen-reader path.
  */
 export function CenterPicker({
   value,
   onChange,
   errors,
+  radius,
 }: {
   value: CenterValue;
   onChange: (next: CenterValue) => void;
   errors: FormErrors;
+  radius: number;
 }) {
+  const lat = parseCoordinate(value.lat, -90, 90);
+  const lon = parseCoordinate(value.lon, -180, 180);
+  const center = lat === null || lon === null ? null : { lat, lon };
+
   const t = useTranslations('account-privacy');
   const [locating, setLocating] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -56,6 +62,13 @@ export function CenterPicker({
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-1 text-lg font-semibold">{t('center.title')}</legend>
       <p className="text-sm text-text-muted">{t('center.hint')}</p>
+      <CenterMap
+        center={center}
+        radius={radius}
+        onPick={(point) =>
+          onChange({ lat: point.lat.toFixed(5), lon: point.lon.toFixed(5) })
+        }
+      />
       <div className="grid gap-3 sm:grid-cols-2">
         <Input
           label={t('center.lat')}

@@ -57,7 +57,7 @@ function AddZone({ disabled }: { disabled: boolean }) {
         onChange={(event) => setLabel(event.target.value)}
         error={errors.label ? t(`form.errors.${errors.label}`) : undefined}
       />
-      <CenterPicker value={center} onChange={setCenter} errors={errors} />
+      <CenterPicker value={center} onChange={setCenter} errors={errors} radius={radius} />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-lg font-semibold">{t('form.radius')}</legend>
         {RADII.map((value) => (
