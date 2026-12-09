@@ -357,7 +357,7 @@ export function PlannerMap() {
     <div
       role="dialog"
       aria-label={t('selected.title', { n: selectedIndex + 1 })}
-      className="absolute top-2 left-2 flex items-center gap-2 rounded-md border border-border-strong bg-surface p-2 shadow-sm"
+      className="absolute top-2 left-2 flex items-center gap-2 rounded-lg border border-border bg-surface p-2 text-text shadow-raised"
     >
       <span className="px-2 font-medium">{t('selected.title', { n: selectedIndex + 1 })}</span>
       <Button

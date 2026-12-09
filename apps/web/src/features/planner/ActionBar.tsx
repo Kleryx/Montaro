@@ -5,7 +5,10 @@ import { useTranslations } from 'next-intl';
 
 import { usePlannerStore } from './store';
 
-/** Undo, redo, reverse and clear; below the map, so a thumb reaches them on a phone. */
+/**
+ * Undo, redo, reverse and clear; below the map, so a thumb reaches them on a phone. On a phone
+ * they share the width in two columns; from `sm` they sit on one row, all the same size (#639).
+ */
 export function ActionBar() {
   const t = useTranslations('planner');
   const canUndo = usePlannerStore((state) => state.past.length > 0);
@@ -14,7 +17,7 @@ export function ActionBar() {
   const { undo, redo, reverse, clear } = usePlannerStore.getState();
 
   return (
-    <div role="toolbar" aria-label={t('actions.label')} className="flex flex-wrap gap-2">
+    <div role="toolbar" aria-label={t('actions.label')} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
       <Button
         variant="secondary"
         disabled={!canUndo}
