@@ -87,6 +87,9 @@ const nextConfig: NextConfig = {
   // intră în urmărirea fișierelor ca să ajungă și pachetele `@montaro/*`.
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
+  // `next build` (și deploy-ul Vercel) verifică tipurile doar în codul aplicației, nu și în teste:
+  // testele sunt înghețate până se ridică regula „Fără teste” din CLAUDE.md.
+  typescript: { tsconfigPath: 'tsconfig.build.json' },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
