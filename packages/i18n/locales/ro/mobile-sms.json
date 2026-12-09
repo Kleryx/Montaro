@@ -1,0 +1,24 @@
+{
+  "title": "Trimite poziția prin SMS",
+  "explanation": "SMS-ul merge și fără date mobile, dacă ai semnal GSM. Tu apeși Trimite.",
+  "noPosition": "Nu am poziția GPS. Mesajul de mai jos nu conține coordonate.",
+  "retry": "Încearcă din nou",
+  "messageLabel": "Mesaj",
+  "message": {
+    "withPosition": "Sunt la {lat}, {lon} (±{accuracy} m), ora {time}. {link}",
+    "withoutPosition": "Nu am poziția GPS.",
+    "unknownAccuracy": "necunoscut"
+  },
+  "recipient": "Număr de telefon",
+  "placeholder": "07xx xxx xxx sau +prefix număr",
+  "recent": "Ultimele numere folosite",
+  "useRecent": "Folosește numărul {number}",
+  "send": "Deschide SMS-ul",
+  "copy": "Copiază mesajul",
+  "unavailable": "Acest dispozitiv nu poate trimite SMS. Copiază mesajul și trimite-l altfel.",
+  "invalid": "Numărul nu este valid. Scrie un număr românesc (de exemplu 0712 345 678) sau unul internațional (de exemplu +49 …).",
+  "failed": "Nu am putut deschide SMS-ul sau copia mesajul. Încearcă din nou.",
+  "cancelled": "Nu s-a trimis nimic. Poți încerca din nou.",
+  "opened": "Am deschis aplicația de mesaje. Apasă Trimite acolo.",
+  "copied": "Mesajul a fost copiat."
+}

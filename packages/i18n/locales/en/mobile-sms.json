@@ -1,0 +1,24 @@
+{
+  "title": "Send your position by SMS",
+  "explanation": "SMS works without mobile data if you have GSM signal. You tap Send.",
+  "noPosition": "I do not have a GPS position. The message below has no coordinates.",
+  "retry": "Try again",
+  "messageLabel": "Message",
+  "message": {
+    "withPosition": "I am at {lat}, {lon} (±{accuracy} m), time {time}. {link}",
+    "withoutPosition": "I do not have a GPS position.",
+    "unknownAccuracy": "unknown"
+  },
+  "recipient": "Phone number",
+  "placeholder": "Romanian number or +country code number",
+  "recent": "Recently used numbers",
+  "useRecent": "Use number {number}",
+  "send": "Open SMS",
+  "copy": "Copy message",
+  "unavailable": "This device cannot send SMS. Copy the message and send it another way.",
+  "invalid": "The number is not valid. Enter a Romanian number (for example 0712 345 678) or an international one (for example +49 …).",
+  "failed": "We could not open SMS or copy the message. Try again.",
+  "cancelled": "Nothing was sent. You can try again.",
+  "opened": "The messages app is open. Tap Send there.",
+  "copied": "The message was copied."
+}
