@@ -2,14 +2,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Settings } from '@/components/Settings';
 import { Button, logout, Notice, useMe, useSetMe, webUrl } from '@/features/auth';
 import { AppleHealthSection } from '@/features/health-apple';
 import { HealthConnectSection } from '@/features/health-android';
-import { SignalConsentScreen } from '@/features/signal';
 import { TripPlansSection } from '@/features/trip-plan';
 import { usePreferences } from '@/providers/preferences';
 
@@ -91,7 +90,6 @@ export function ProfileScreen(): ReactNode {
 
   const [unsent, setUnsent] = useState<number | null>(null);
   const [signingOut, setSigningOut] = useState(false);
-  const [signalOpen, setSignalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function openWeb(path: string): Promise<void> {
@@ -189,7 +187,7 @@ export function ProfileScreen(): ReactNode {
         <Button
           variant="secondary"
           label={t('profile.signalEntry')}
-          onPress={() => setSignalOpen(true)}
+          onPress={() => router.push('/signal')}
         />
         <Button
           variant="secondary"
@@ -202,21 +200,6 @@ export function ProfileScreen(): ReactNode {
           onPress={() => router.push('/emergency')}
         />
       </Section>
-
-      <Modal visible={signalOpen} animationType="slide" onRequestClose={() => setSignalOpen(false)}>
-        <View style={[styles.sheet, { backgroundColor: palette.bg }]}>
-          <View style={styles.flex}>
-            <SignalConsentScreen />
-          </View>
-          <View style={styles.sheetClose}>
-            <Button
-              variant="secondary"
-              label={t('profile.closeSheet')}
-              onPress={() => setSignalOpen(false)}
-            />
-          </View>
-        </View>
-      </Modal>
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
@@ -269,6 +252,4 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   switch: { minWidth: 44, minHeight: 44 },
   flex: { flex: 1 },
-  sheet: { flex: 1 },
-  sheetClose: { padding: 16 },
 });
