@@ -1,0 +1,69 @@
+{
+  "intro": "Descarcă din timp zone de hartă pentru a le folosi fără internet. În munți semnalul lipsește des.",
+  "attribution": "© OpenStreetMap contributors",
+  "status": {
+    "queued": "În așteptare",
+    "downloading": "Se descarcă",
+    "paused": "În pauză",
+    "ready": "Gata",
+    "error": "Eroare"
+  },
+  "list": {
+    "new": "Descarcă o zonă nouă",
+    "empty": "Nu ai descărcat nicio zonă de hartă.",
+    "size": "Mărime: {size}",
+    "updated": "Actualizată la {date}",
+    "percent": "{percent}%",
+    "updateAvailable": "Sunt date de hartă mai noi pentru această zonă."
+  },
+  "actions": {
+    "pause": "Pauză",
+    "pauseNamed": "Pune în pauză descărcarea zonei {name}",
+    "resume": "Reia",
+    "retry": "Încearcă din nou",
+    "resumeNamed": "Reia descărcarea zonei {name}",
+    "update": "Actualizează",
+    "updateNamed": "Actualizează zona {name}",
+    "delete": "Șterge",
+    "deleteNamed": "Șterge zona {name}"
+  },
+  "delete": {
+    "title": "Ștergi zona „{name}”?",
+    "message": "Harta acestei zone nu va mai fi disponibilă fără internet.",
+    "cancel": "Anulează"
+  },
+  "limit": {
+    "title": "Spațiu pentru hărți offline",
+    "used": "Folosit: {used} din {limit}",
+    "option": "Limită de {gb} GB"
+  },
+  "new": {
+    "hint": "Mută și mărește harta: zona vizibilă se descarcă. Maximum {max} × {max} km.",
+    "nameLabel": "Numele zonei",
+    "namePlaceholder": "Numele zonei, de exemplu Bucegi",
+    "wifiOnly": "Doar pe Wi-Fi",
+    "extendedZoom": "Detalii mai fine, până la zoom {zoom} (ocupă mai mult spațiu)",
+    "zoomRange": "Zoom {min}–{max}",
+    "areaSize": "zonă de aproximativ {width} × {height} km",
+    "estimate": "Mărime estimată: aproximativ {size}",
+    "start": "Descarcă zona",
+    "starting": "Se pornește descărcarea…",
+    "refresh": "Citește din nou zona vizibilă"
+  },
+  "notification": {
+    "title": "Hartă descărcată",
+    "body": "Zona „{name}” e gata pentru folosire fără internet."
+  },
+  "errors": {
+    "name_required": "Scrie un nume pentru zonă (maximum 60 de caractere).",
+    "invalid_zoom": "Nivelul de zoom ales nu este valid.",
+    "invalid_area": "Zona vizibilă nu este validă. Mută harta și încearcă din nou.",
+    "bounds_unavailable": "Nu am putut citi zona vizibilă a hărții. Încearcă din nou.",
+    "area_too_large": "Zona e prea mare. Mărește harta până când zona vizibilă are cel mult {max} × {max} km.",
+    "outside_coverage": "Zona iese din teritoriul acoperit de hartă sau acoperirea hărții nu este cunoscută. Deschide mai întâi harta cu internet.",
+    "insufficient_space": "Nu e destul spațiu liber pe telefon. Zona are nevoie de mărimea estimată plus 200 MB liberi.",
+    "limit_reached": "Ai atins limita totală pentru hărți offline. Șterge o zonă sau mărește limita.",
+    "style_unavailable": "Harta nu este disponibilă acum. Verifică conexiunea la internet și încearcă din nou.",
+    "download_failed": "Descărcarea nu a putut porni sau continua. Verifică conexiunea și încearcă din nou."
+  }
+}

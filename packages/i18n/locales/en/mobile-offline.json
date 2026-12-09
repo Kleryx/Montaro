@@ -1,0 +1,69 @@
+{
+  "intro": "Download map areas ahead of time to use them without internet. Signal is often missing in the mountains.",
+  "attribution": "© OpenStreetMap contributors",
+  "status": {
+    "queued": "Waiting",
+    "downloading": "Downloading",
+    "paused": "Paused",
+    "ready": "Ready",
+    "error": "Error"
+  },
+  "list": {
+    "new": "Download a new area",
+    "empty": "You have not downloaded any map area.",
+    "size": "Size: {size}",
+    "updated": "Updated on {date}",
+    "percent": "{percent}%",
+    "updateAvailable": "Newer map data is available for this area."
+  },
+  "actions": {
+    "pause": "Pause",
+    "pauseNamed": "Pause the download of {name}",
+    "resume": "Resume",
+    "retry": "Try again",
+    "resumeNamed": "Resume the download of {name}",
+    "update": "Update",
+    "updateNamed": "Update {name}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}"
+  },
+  "delete": {
+    "title": "Delete \"{name}\"?",
+    "message": "The map of this area will no longer be available without internet.",
+    "cancel": "Cancel"
+  },
+  "limit": {
+    "title": "Space for offline maps",
+    "used": "Used: {used} of {limit}",
+    "option": "{gb} GB limit"
+  },
+  "new": {
+    "hint": "Move and zoom the map: the visible area is downloaded. At most {max} × {max} km.",
+    "nameLabel": "Area name",
+    "namePlaceholder": "Area name, for example Bucegi",
+    "wifiOnly": "Wi-Fi only",
+    "extendedZoom": "Finer detail, up to zoom {zoom} (takes more space)",
+    "zoomRange": "Zoom {min}–{max}",
+    "areaSize": "area of about {width} × {height} km",
+    "estimate": "Estimated size: about {size}",
+    "start": "Download area",
+    "starting": "Starting the download…",
+    "refresh": "Read the visible area again"
+  },
+  "notification": {
+    "title": "Map downloaded",
+    "body": "The area \"{name}\" is ready to use without internet."
+  },
+  "errors": {
+    "name_required": "Enter a name for the area (at most 60 characters).",
+    "invalid_zoom": "The chosen zoom level is not valid.",
+    "invalid_area": "The visible area is not valid. Move the map and try again.",
+    "bounds_unavailable": "We could not read the visible area of the map. Try again.",
+    "area_too_large": "The area is too large. Zoom in until the visible area is at most {max} × {max} km.",
+    "outside_coverage": "The area is outside the territory the map covers, or the map coverage is not known. Open the map with internet first.",
+    "insufficient_space": "Not enough free space on the phone. The area needs its estimated size plus 200 MB free.",
+    "limit_reached": "You reached the total limit for offline maps. Delete an area or raise the limit.",
+    "style_unavailable": "The map is not available right now. Check your internet connection and try again.",
+    "download_failed": "The download could not start or continue. Check your connection and try again."
+  }
+}
