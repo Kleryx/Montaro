@@ -15,6 +15,11 @@ class PoiFacts(BaseModel):
     phone: str | None
     capacity: int | None
     drinking_water: bool | None
+    # Climbing areas (`climbing_crag`), from the OSM tags: UIAA grades and number of routes.
+    # `None` means unknown, never 0.
+    climbing_grade_min: str | None = None
+    climbing_grade_max: str | None = None
+    climbing_routes: int | None = None
 
 
 class PoiTrail(BaseModel):

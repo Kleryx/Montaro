@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api';
 import { useOnlineStatus } from '@/lib/online';
 
 import { iconPath, isHut, isPlaceCategory } from './categories';
+import { ClimbingFacts } from './Climbing';
 import { fetchPlace, placeKey } from './client';
 import { PlaceMap } from './PlaceMap';
 import type { Place } from './schemas';
@@ -120,6 +121,7 @@ function Loaded({ place }: { place: Place }) {
       <PlaceMap lon={lon} lat={lat} name={name} />
       {isHut(place.category) ? <Callout variant="info" title={t('hutNotice')} /> : null}
       <Facts place={place} />
+      {place.category === 'climbing_crag' ? <ClimbingFacts place={place} /> : null}
       <HutStatusSection placeId={place.id} />
       <VisiblePeaksSection placeId={place.id} />
       <section aria-labelledby="place-areas" className="flex flex-col gap-2">

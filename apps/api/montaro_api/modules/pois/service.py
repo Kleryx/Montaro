@@ -64,6 +64,20 @@ def _drinking_water(tags: Document) -> bool | None:
     return None
 
 
+_UIAA_GRADE = re.compile(r"^\d{1,2}[+-]?$")
+_ROUTES = re.compile(r"^\s*(\d{1,4})\s*$")
+
+
+def _uiaa_grade(value: Any) -> str | None:
+    text = str(value or "").strip()
+    return text if _UIAA_GRADE.match(text) else None
+
+
+def _climbing_routes(tags: Document) -> int | None:
+    match = _ROUTES.match(str(tags.get("climbing:routes", "")))
+    return int(match.group(1)) if match else None
+
+
 def facts_from_tags(tags: Document | None) -> PoiFacts:
     tags = tags or {}
     return PoiFacts(
@@ -72,6 +86,9 @@ def facts_from_tags(tags: Document | None) -> PoiFacts:
         phone=_first_tag(tags, "phone", "contact:phone"),
         capacity=_capacity(tags),
         drinking_water=_drinking_water(tags),
+        climbing_grade_min=_uiaa_grade(tags.get("climbing:grade:uiaa:min")),
+        climbing_grade_max=_uiaa_grade(tags.get("climbing:grade:uiaa:max")),
+        climbing_routes=_climbing_routes(tags),
     )
 
 
