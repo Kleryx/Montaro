@@ -2,6 +2,7 @@
 
 import type { ThemePreference } from '@montaro/tokens';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
 
@@ -10,10 +11,40 @@ import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
 import { isActive, NAV_ITEMS } from './nav-items';
 
+/** Height of the bar (`h-14`): the landing hero is under it until its bottom passes this line. */
+const BAR_HEIGHT_PX = 56;
+
+/**
+ * On the landing page the bar is transparent, with white text, while it lies over the hero photo
+ * (#660); once the hero is scrolled past it is opaque, as on every other page.
+ */
+function useOverLandingHero(landing: boolean): boolean {
+  const [over, setOver] = useState(landing);
+  useEffect(() => {
+    if (!landing) {
+      setOver(false);
+      return;
+    }
+    const update = () => {
+      const hero = document.getElementById('landing-hero');
+      setOver(hero !== null && hero.getBoundingClientRect().bottom > BAR_HEIGHT_PX);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [landing]);
+  return over;
+}
+
 export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
   const explore = pathname === '/explore';
+  const clear = useOverLandingHero(pathname === '/');
   // The bar is always on top from 768 px, Explore included: there it is fixed and the full-screen
   // map starts under it (`APP_HEADER_HEIGHT`). On phones Explore keeps only the floating actions.
   // Between 768 and 1024 px the gaps and link padding are tighter so the bar fits (#659).
@@ -25,9 +56,11 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
         </div>
       ) : null}
       <header
-        className={`z-30 h-14 border-b border-border bg-surface text-text ${
-          explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'
-        }`}
+        className={`z-30 h-14 border-b transition-colors duration-200 motion-reduce:transition-none ${
+          clear
+            ? 'border-transparent bg-transparent text-white [&_a:hover]:bg-white/15 [&_button:hover]:bg-white/15'
+            : 'border-border bg-surface text-text'
+        } ${explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'}`}
       >
       <a
         href="#continut"

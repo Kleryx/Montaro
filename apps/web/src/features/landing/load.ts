@@ -12,7 +12,7 @@ export interface LandingArea {
   name: string;
 }
 
-/** The link columns at the bottom (#656): only what the database has; an empty list is not shown. */
+/** The discovery tabs at the bottom (#656, #660): only what the database has; an empty list is not shown. */
 export interface LandingLinks {
   massifs: (LandingArea & { trailCount: number })[];
   parks: LandingArea[];
@@ -27,8 +27,8 @@ export interface LandingData {
 const SERVER_TIMEOUT_MS = 5000;
 /** Cards in the row under the hero. */
 const ROW_COUNT = 10;
-/** Entries of a link column. */
-const COLUMN_COUNT = 8;
+/** Links of a discovery tab (#660). */
+const COLUMN_COUNT = 15;
 
 /**
  * The protected areas (national and natural parks, `areas.kind = protected_area`) that the loaded

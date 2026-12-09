@@ -1,52 +1,30 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 
-import { useRouter } from '@/i18n/navigation';
-
-const TIMEOUT_MS = 10_000;
-
-/** Two decimals, about 1 km: enough to sort by distance, no more precise than that. */
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
-}
+import { useNearTrails } from './NearTrails';
 
 /**
- * "Trails near you" (#656). The location is asked for only on click, never on load. With it,
- * Explore opens sorted by distance around it; refused, unavailable or too slow, Explore opens
- * without a location.
+ * "Trails near you" (#660). The location is asked for only on this click, never on load; the
+ * trail row under the hero then shows the closest trails, and the page scrolls to it.
  */
-export function NearMeButton({ className }: { className?: string }) {
+export function NearMeButton({ className, icon }: { className?: string; icon?: ReactNode }) {
   const t = useTranslations('landing');
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-
-  const withoutLocation = () => {
-    setBusy(false);
-    router.push('/explore');
-  };
+  const { state, locate } = useNearTrails();
+  const busy = state.kind === 'locating' || state.kind === 'loading';
 
   const onClick = () => {
-    if (busy) return;
-    if (!('geolocation' in navigator)) {
-      withoutLocation();
-      return;
-    }
-    setBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const lon = round(coords.longitude);
-        const lat = round(coords.latitude);
-        router.push(`/explore?near=${lon},${lat}&sort=distance#map=11/${lat}/${lon}`);
-      },
-      withoutLocation,
-      { enableHighAccuracy: false, timeout: TIMEOUT_MS, maximumAge: 600_000 },
-    );
+    locate();
+    document.getElementById('landing-trails')?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
   };
 
   return (
-    <button type="button" onClick={onClick} aria-busy={busy} className={className}>
+    <button type="button" onClick={onClick} aria-busy={busy} disabled={busy} className={className}>
+      {icon}
       {busy ? t('hero.nearBusy') : t('hero.near')}
     </button>
   );

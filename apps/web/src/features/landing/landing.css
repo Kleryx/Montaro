@@ -1,0 +1,5 @@
+/* The hero is as wide as the window (#660). Until its width is measured it is `100vw`, which on
+   desktops with a scrollbar is a few pixels too wide: the landing page never scrolls sideways. */
+html:has(#landing-hero) {
+  overflow-x: clip;
+}

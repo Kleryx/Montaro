@@ -65,3 +65,19 @@ export const GALLERY: Photo[] = [
     page: 'https://commons.wikimedia.org/wiki/File:RO_PH_Omu_from_Bucura.jpg',
   },
 ];
+
+/** The photos of the hero carousel (#660), the hero photo first. */
+export const SLIDES: Photo[] = [HERO, ...GALLERY];
+
+/** A screenshot of Montaro itself, for the feature blocks (#660). */
+export interface Screenshot {
+  src: string;
+  width: number;
+  height: number;
+}
+
+export const SCREENSHOTS = {
+  planner: { src: '/landing/montaro-planificator.jpg', width: 1200, height: 900 },
+  times: { src: '/landing/montaro-timpi-traseu.jpg', width: 1200, height: 900 },
+  offline: { src: '/landing/montaro-harta.jpg', width: 1200, height: 900 },
+} satisfies Record<string, Screenshot>;
