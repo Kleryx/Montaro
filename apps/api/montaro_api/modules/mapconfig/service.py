@@ -22,6 +22,7 @@ SOURCES = (
     "contours",
     "terrain",
     "slope",
+    "satellite",
     "alerts",
     "hazards",
     "signal",

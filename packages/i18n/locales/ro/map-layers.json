@@ -11,6 +11,7 @@
   },
   "groups": {
     "label": "Straturi afișate pe hartă",
+    "satellite": "Satelit (2016)",
     "trails": "Trasee",
     "pois": "Puncte de interes",
     "relief": "Relief",

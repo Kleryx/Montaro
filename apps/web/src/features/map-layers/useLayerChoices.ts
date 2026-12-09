@@ -7,6 +7,13 @@ import { useMap } from '@/features/map';
 import { LAYER_TOGGLES } from './groups';
 import { type LayerChoices, readChoices, writeChoices } from './storage';
 
+/** The user's choice for a switch, else its default (shown unless `defaultShown: false`). */
+function shownFor(choices: LayerChoices, id: string): boolean {
+  const choice = choices[id];
+  if (choice !== undefined) return choice;
+  return LAYER_TOGGLES.find((toggle) => toggle.id === id)?.defaultShown ?? true;
+}
+
 export interface LayerChoicesState {
   /** Switches that have layers in the current style, in display order. */
   available: string[];
@@ -37,7 +44,7 @@ export function useLayerChoices(): LayerChoicesState {
       groups.add(group);
       const toggle = LAYER_TOGGLES.find((item) => item.groups.includes(group));
       if (!toggle) continue;
-      const wanted = choicesRef.current[toggle.id] === false ? 'none' : 'visible';
+      const wanted = shownFor(choicesRef.current, toggle.id) ? 'visible' : 'none';
       const current =
         (map.getLayoutProperty(layer.id, 'visibility') as string | undefined) ?? 'visible';
       if (current !== wanted) map.setLayoutProperty(layer.id, 'visibility', wanted);
@@ -60,7 +67,7 @@ export function useLayerChoices(): LayerChoicesState {
     };
   }, [map, apply]);
 
-  const isShown = useCallback((id: string) => choices[id] !== false, [choices]);
+  const isShown = useCallback((id: string) => shownFor(choices, id), [choices]);
   const setShown = useCallback((id: string, shown: boolean) => {
     const next = { ...choicesRef.current, [id]: shown };
     choicesRef.current = next;
@@ -72,7 +79,7 @@ export function useLayerChoices(): LayerChoicesState {
     toggle.groups.some((group) => present.includes(group)),
   ).map((toggle) => toggle.id);
   const activeGroups = LAYER_TOGGLES.filter(
-    (toggle) => available.includes(toggle.id) && choices[toggle.id] !== false,
+    (toggle) => available.includes(toggle.id) && shownFor(choices, toggle.id),
   ).flatMap((toggle) => toggle.groups.filter((group) => present.includes(group)));
   // Groups without a switch (basemap, mtb, ...) are always shown.
   const unswitched = present.filter(

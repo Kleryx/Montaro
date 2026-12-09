@@ -20,6 +20,7 @@ import {
 } from './layers/core';
 import * as hazards from './layers/hazards';
 import * as mtb from './layers/mtb';
+import * as satellite from './layers/satellite';
 import * as signal from './layers/signal';
 import * as slope from './layers/slope';
 import * as vertical from './layers/vertical';
@@ -29,13 +30,15 @@ import type { BuildStyleOptions, LayerContext, LayerModule, LegendEntry } from '
 
 const OVERLAYS_BELOW_TRAILS: LayerModule[] = [slope, mtb, winter, vertical, signal];
 const OVERLAYS_ABOVE_TRAILS: LayerModule[] = [alerts, hazards];
-const ALL_MODULES: LayerModule[] = [...OVERLAYS_BELOW_TRAILS, ...OVERLAYS_ABOVE_TRAILS];
+const ALL_MODULES: LayerModule[] = [satellite, ...OVERLAYS_BELOW_TRAILS, ...OVERLAYS_ABOVE_TRAILS];
+const RASTER_SOURCES = new Set(['slope', 'satellite']);
 
 /** Straturile în ordinea cerută: fundal, teren, ape, relief, curbe, drumuri, clădiri, arii, trasee... */
 function orderedLayers(context: LayerContext): LayerSpecification[] {
   const { palette } = context;
   return [
     ...groundLayers(palette),
+    ...satellite.layers,
     ...hillshadeLayers(palette),
     ...contourLayers(palette),
     ...OVERLAYS_BELOW_TRAILS.flatMap((module) => module.layers),
@@ -92,12 +95,13 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
     sources[layer.source] =
       layer.source === 'terrain'
         ? { type: 'raster-dem', url, encoding: 'terrarium', tileSize: 256 }
-        : layer.source === 'slope'
+        : RASTER_SOURCES.has(layer.source)
           ? { type: 'raster', url, tileSize: 256 }
           : { type: 'vector', url };
   }
-  // Atribuirea apare o singură dată, pe prima sursă (OSM: ODbL).
-  const first = Object.values(sources)[0];
+  // Atribuirea apare o singură dată, pe prima sursă (OSM: ODbL). Nu pe satelit: acela e ascuns
+  // implicit, iar atribuirea lui (EOX) se arată doar când e vizibil.
+  const first = Object.entries(sources).find(([id]) => id !== 'satellite')?.[1];
   if (first && attribution) (first as { attribution?: string }).attribution = attribution;
 
   return {
