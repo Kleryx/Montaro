@@ -2,7 +2,7 @@ import '../globals.css';
 
 import { THEME_COOKIE } from '@montaro/tokens';
 import type { Metadata } from 'next';
-import { Geist } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -19,11 +19,12 @@ import { FeedbackButton } from '@/features/feedback-notes/FeedbackButton';
 import { routing } from '@/i18n/routing';
 import { parseTheme } from '@/components/theme';
 
-// Geist (SIL Open Font License 1.1), served from our own domain by next/font.
-const geist = Geist({
+// Archivo (SIL Open Font License 1.1), served from our own domain by next/font. Variable in weight
+// and width: headings and the trail signpost use the narrow width (#604).
+const archivo = Archivo({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-geist',
+  axes: ['wdth'],
+  variable: '--font-archivo',
   display: 'swap',
 });
 
@@ -47,7 +48,7 @@ export default async function LocaleLayout({
   // The theme is applied on the server from the cookie, so the first paint already has it.
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} data-theme={theme} className={geist.variable}>
+    <html lang={locale} data-theme={theme} className={archivo.variable}>
       <body className="min-h-dvh">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
