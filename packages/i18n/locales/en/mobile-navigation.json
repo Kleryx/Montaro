@@ -1,0 +1,75 @@
+{
+  "loading": "Loading the route…",
+  "retry": "Try again",
+  "arrived": "You reached the end of the route.",
+  "waitingForPosition": "Waiting for your position. Progress appears after the first location fix.",
+  "recordingPaused": "The recording is paused.",
+  "notification": {
+    "title": "Montaro is guiding you along the route",
+    "body": "Navigation continues with the screen locked."
+  },
+  "map": {
+    "a11y": "Map with the route {name}"
+  },
+  "units": {
+    "km": "{value} km",
+    "m": "{value} m"
+  },
+  "ready": {
+    "length": "Route length: {value}",
+    "privacy": "Your position stays on your phone during navigation. The recording is private unless you choose otherwise."
+  },
+  "options": {
+    "keepAwake": "Keep the screen on",
+    "keepAwakeHint": "Uses more battery. Off by default.",
+    "record": "Record the tour",
+    "recordHint": "Saves your track as a private activity when you finish."
+  },
+  "permission": {
+    "foreground": "Without location access we cannot follow your progress. You can allow access in your phone settings.",
+    "background": "To follow your progress with the screen locked, we need location access in the background too. Choose \"Allow all the time\" in your phone settings.",
+    "openSettings": "Open settings"
+  },
+  "actions": {
+    "start": "Start navigation",
+    "finish": "Finish",
+    "recenter": "Follow my position"
+  },
+  "stats": {
+    "covered": "Covered",
+    "remaining": "Remaining",
+    "ascentRemaining": "Ascent left",
+    "eta": "Estimated arrival",
+    "altitude": "Altitude",
+    "unknown": "unknown",
+    "etaUnknown": "The duration of this route is unknown, so the arrival time cannot be estimated."
+  },
+  "summary": {
+    "title": "Navigation finished",
+    "defaultName": "Navigation",
+    "distance": "Distance",
+    "movingTime": "Moving time",
+    "elapsed": "Time",
+    "ascent": "Ascent",
+    "saved": "The activity is saved on your phone and is sent when there is a connection.",
+    "notRecorded": "This tour was not recorded. The values come from your position along the route.",
+    "keptInRecord": "The recording is kept in the Record tab.",
+    "openActivity": "View the activity",
+    "openRecord": "Open the Record tab",
+    "close": "Close"
+  },
+  "errors": {
+    "no_target": "No route selected. Open the navigation from a trail or a plan.",
+    "no_geometry": "This route has no geometry, so it cannot be followed.",
+    "not_found": "This trail does not exist.",
+    "retired": "This trail was removed and can no longer be followed.",
+    "unavailable": "We could not load the route. Save it offline or check your connection.",
+    "location_failed": "We could not start location. Check that GPS is on and try again.",
+    "location_error": "Location reported an error. Your progress may be out of date.",
+    "storage_failed": "We could not write to your phone. The recording may be incomplete.",
+    "recorder_busy": "There is an unfinished recording. Finish or discard it in the Record tab, or turn off \"Record the tour\".",
+    "keep_awake_failed": "We could not keep the screen on.",
+    "save_failed": "We could not save the activity.",
+    "too_few_points": "The recording has too few points to be saved."
+  }
+}

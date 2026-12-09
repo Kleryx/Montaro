@@ -1,0 +1,75 @@
+{
+  "loading": "Se încarcă ruta…",
+  "retry": "Încearcă din nou",
+  "arrived": "Ai ajuns la capătul rutei.",
+  "waitingForPosition": "Se așteaptă poziția ta. Progresul apare după prima poziție primită.",
+  "recordingPaused": "Înregistrarea este în pauză.",
+  "notification": {
+    "title": "Montaro te ghidează pe traseu",
+    "body": "Navigarea continuă cu ecranul blocat."
+  },
+  "map": {
+    "a11y": "Harta cu ruta {name}"
+  },
+  "units": {
+    "km": "{value} km",
+    "m": "{value} m"
+  },
+  "ready": {
+    "length": "Lungimea rutei: {value}",
+    "privacy": "Poziția ta rămâne pe telefon în timpul navigării. Înregistrarea este privată, dacă nu alegi altfel."
+  },
+  "options": {
+    "keepAwake": "Ține ecranul aprins",
+    "keepAwakeHint": "Consumă mai multă baterie. Implicit dezactivat.",
+    "record": "Înregistrează tura",
+    "recordHint": "Salvează traseul parcurs ca activitate privată la final."
+  },
+  "permission": {
+    "foreground": "Fără acces la locație nu putem urmări progresul tău. Poți permite accesul din setările telefonului.",
+    "background": "Ca să urmărim progresul cu ecranul blocat, avem nevoie de acces la locație și în fundal. Alege „Permite tot timpul” în setările telefonului.",
+    "openSettings": "Deschide setările"
+  },
+  "actions": {
+    "start": "Pornește navigarea",
+    "finish": "Termină",
+    "recenter": "Urmărește poziția mea"
+  },
+  "stats": {
+    "covered": "Parcurs",
+    "remaining": "Rămas",
+    "ascentRemaining": "Urcare rămasă",
+    "eta": "Ora estimată de sosire",
+    "altitude": "Altitudine",
+    "unknown": "necunoscut",
+    "etaUnknown": "Durata acestei rute este necunoscută, deci ora de sosire nu poate fi estimată."
+  },
+  "summary": {
+    "title": "Navigare încheiată",
+    "defaultName": "Navigare",
+    "distance": "Distanță",
+    "movingTime": "Timp în mișcare",
+    "elapsed": "Timp",
+    "ascent": "Urcare",
+    "saved": "Activitatea este salvată pe telefon și se trimite când există conexiune.",
+    "notRecorded": "Tura nu a fost înregistrată. Valorile vin din poziția ta pe rută.",
+    "keptInRecord": "Înregistrarea rămâne în fila Înregistrează.",
+    "openActivity": "Vezi activitatea",
+    "openRecord": "Deschide fila Înregistrează",
+    "close": "Închide"
+  },
+  "errors": {
+    "no_target": "Nu e aleasă nicio rută. Deschide navigarea dintr-un traseu sau dintr-un plan.",
+    "no_geometry": "Această rută nu are geometrie, deci nu poate fi urmată.",
+    "not_found": "Acest traseu nu există.",
+    "retired": "Acest traseu a fost scos și nu mai poate fi urmat.",
+    "unavailable": "Nu am putut încărca ruta. Salvează-o offline sau verifică conexiunea.",
+    "location_failed": "Nu am putut porni locația. Verifică dacă GPS-ul e pornit și încearcă din nou.",
+    "location_error": "Locația a raportat o eroare. Progresul poate fi depășit.",
+    "storage_failed": "Nu am putut scrie pe telefon. Înregistrarea poate fi incompletă.",
+    "recorder_busy": "Există o înregistrare nefinalizată. Termină-o sau șterge-o în fila Înregistrează, sau dezactivează „Înregistrează tura”.",
+    "keep_awake_failed": "Nu am putut ține ecranul aprins.",
+    "save_failed": "Nu am putut salva activitatea.",
+    "too_few_points": "Înregistrarea are prea puține puncte ca să fie salvată."
+  }
+}
