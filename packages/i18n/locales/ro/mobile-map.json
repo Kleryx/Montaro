@@ -1,0 +1,83 @@
+{
+  "screenLabel": "Hartă",
+  "loading": "Se încarcă harta…",
+  "retry": "Reîncearcă",
+  "offlineCached": "Ești offline. Harta folosește ultima configurație salvată pe telefon.",
+  "errors": {
+    "unavailable": "Harta nu s-a putut încărca. Verifică conexiunea la internet și încearcă din nou.",
+    "notConfigured": "Serviciul de hartă nu este configurat.",
+    "style": "Stilul hărții nu a putut fi salvat pe telefon."
+  },
+  "controls": {
+    "label": "Controale hartă",
+    "locate": "Arată locația mea",
+    "locateFollow": "Urmărește locația mea",
+    "locateHeading": "Urmărește locația și direcția",
+    "locateFree": "Oprește urmărirea locației",
+    "compass": "Orientează harta spre nord",
+    "layers": "Straturi hartă"
+  },
+  "tracking": {
+    "free": "Hartă liberă",
+    "follow": "Urmărești locația",
+    "heading": "Urmărești locația și direcția",
+    "denied": "Nu avem acces la locația ta. Permite locația din setările telefonului.",
+    "unavailable": "Locația ta nu este disponibilă acum."
+  },
+  "scale": {
+    "label": "Scara hărții"
+  },
+  "attribution": {
+    "show": "Arată atribuirea hărții",
+    "hide": "Ascunde atribuirea hărții",
+    "label": "Atribuirea hărții",
+    "unknown": "Atribuire necunoscută"
+  },
+  "layers": {
+    "title": "Straturi",
+    "close": "Închide panoul de straturi",
+    "on": "afișat",
+    "off": "ascuns",
+    "groups": {
+      "hillshade": "Relief umbrit",
+      "contours": "Curbe de nivel",
+      "protected_areas": "Arii protejate",
+      "trails": "Trasee marcate",
+      "trail_labels": "Numele traseelor",
+      "trailheads": "Începuturi de traseu",
+      "pois": "Puncte de interes"
+    }
+  },
+  "trail": {
+    "sheetLabel": "Detalii traseu",
+    "unnamed": "Traseu fără nume",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "unknown": "necunoscut",
+    "km": "{value} km",
+    "m": "{value} m",
+    "open": "Deschide traseul",
+    "close": "Închide fișa traseului",
+    "marking": "Marcaj",
+    "markingNone": "fără informații despre marcaj",
+    "markingUnknown": "marcaj necunoscut",
+    "markingColorOnly": "marcaj {color}",
+    "markingOtherColor": "marcaj de altă culoare",
+    "markingShapes": {
+      "stripe": "bandă {color}",
+      "cross": "cruce {color}",
+      "triangle": "triunghi {color}",
+      "dot": "punct {color}"
+    },
+    "colors": {
+      "red": "roșie",
+      "blue": "albastră",
+      "yellow": "galbenă"
+    },
+    "colorsMasculine": {
+      "red": "roșu",
+      "blue": "albastru",
+      "yellow": "galben"
+    }
+  }
+}

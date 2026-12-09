@@ -1,0 +1,83 @@
+{
+  "screenLabel": "Map",
+  "loading": "Loading the map…",
+  "retry": "Try again",
+  "offlineCached": "You are offline. The map uses the last configuration saved on your phone.",
+  "errors": {
+    "unavailable": "The map could not be loaded. Check your internet connection and try again.",
+    "notConfigured": "The map service is not configured.",
+    "style": "The map style could not be saved on your phone."
+  },
+  "controls": {
+    "label": "Map controls",
+    "locate": "Show my location",
+    "locateFollow": "Follow my location",
+    "locateHeading": "Follow my location and direction",
+    "locateFree": "Stop following my location",
+    "compass": "Orient the map to north",
+    "layers": "Map layers"
+  },
+  "tracking": {
+    "free": "Free map",
+    "follow": "Following your location",
+    "heading": "Following your location and direction",
+    "denied": "We do not have access to your location. Allow location in the phone settings.",
+    "unavailable": "Your location is not available right now."
+  },
+  "scale": {
+    "label": "Map scale"
+  },
+  "attribution": {
+    "show": "Show map attribution",
+    "hide": "Hide map attribution",
+    "label": "Map attribution",
+    "unknown": "Attribution unknown"
+  },
+  "layers": {
+    "title": "Layers",
+    "close": "Close the layers panel",
+    "on": "shown",
+    "off": "hidden",
+    "groups": {
+      "hillshade": "Hillshade",
+      "contours": "Contour lines",
+      "protected_areas": "Protected areas",
+      "trails": "Marked trails",
+      "trail_labels": "Trail names",
+      "trailheads": "Trailheads",
+      "pois": "Points of interest"
+    }
+  },
+  "trail": {
+    "sheetLabel": "Trail details",
+    "unnamed": "Unnamed trail",
+    "length": "Length",
+    "ascent": "Ascent",
+    "unknown": "unknown",
+    "km": "{value} km",
+    "m": "{value} m",
+    "open": "Open the trail",
+    "close": "Close the trail card",
+    "marking": "Marking",
+    "markingNone": "no marking information",
+    "markingUnknown": "unknown marking",
+    "markingColorOnly": "{color} marking",
+    "markingOtherColor": "marking of another color",
+    "markingShapes": {
+      "stripe": "{color} stripe",
+      "cross": "{color} cross",
+      "triangle": "{color} triangle",
+      "dot": "{color} dot"
+    },
+    "colors": {
+      "red": "red",
+      "blue": "blue",
+      "yellow": "yellow"
+    },
+    "colorsMasculine": {
+      "red": "red",
+      "blue": "blue",
+      "yellow": "yellow"
+    }
+  }
+}
