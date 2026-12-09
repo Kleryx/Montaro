@@ -28,6 +28,7 @@ function Shell(): ReactNode {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="trail/[slug]" options={{ title: title('trail') }} />
         <Stack.Screen name="navigate" options={{ title: title('navigate') }} />
+        <Stack.Screen name="group" options={{ headerShown: false }} />
         <Stack.Screen
           name="emergency"
           options={{ title: title('emergency'), presentation: 'modal' }}
