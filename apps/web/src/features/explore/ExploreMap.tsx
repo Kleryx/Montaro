@@ -63,6 +63,10 @@ interface ExploreMapProps {
   bbox: string | null;
   frameKey: string | null;
   onSearchArea: (bbox: Bbox, clamped: boolean) => void;
+  /** The search bar is open and uses the top of the map: "search this area" waits. */
+  hideSearchArea?: boolean;
+  /** Called when the short summary of a trail opens or closes. */
+  onPreviewChange?: (open: boolean) => void;
 }
 
 /** What goes on the map: start points with clusters, the highlight, "search this area", the summary. */
@@ -72,6 +76,8 @@ export function ExploreMap({
   bbox,
   frameKey,
   onSearchArea,
+  hideSearchArea = false,
+  onPreviewChange,
 }: ExploreMapProps) {
   const t = useTranslations('explore');
   const tone = useGlassTone();
@@ -258,6 +264,11 @@ export function ExploreMap({
     setSelected({ id: props.trail_id ?? null, slug: props.slug ?? null });
   });
 
+  const previewOpen = Boolean(selected);
+  useEffect(() => {
+    onPreviewChange?.(previewOpen);
+  }, [previewOpen, onPreviewChange]);
+
   const preview = selected
     ? (trails.find((trail) => trail.id === selected.id || trail.slug === selected.slug) ?? null)
     : null;
@@ -272,9 +283,10 @@ export function ExploreMap({
 
   return (
     <>
-      {moved ? (
-        // Centred in the map area that the list panel leaves free (from 768 px it starts at 408 px).
-        <div className="absolute top-[134px] left-1/2 z-10 -translate-x-1/2 md:left-[calc(50%+204px)]">
+      {moved && !hideSearchArea && !selected ? (
+        // At the top, under the phone attribution; centred in the map area that the list panel and
+        // the button column leave free (from 768 px: 408 px on the left, 76 px on the right).
+        <div className="absolute top-[88px] left-1/2 z-10 -translate-x-1/2 md:top-3 md:left-[calc(408px+(100%-484px)/2)]">
           <Button
             variant="glass"
             tone={tone}
@@ -312,7 +324,7 @@ function Preview({
   return (
     <section
       aria-label={t('preview.label')}
-      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-3 top-[134px] z-10 flex flex-col gap-3 rounded-md p-4 mr-[60px] md:mr-0 md:right-auto md:bottom-[104px] md:left-[408px] md:top-auto md:w-80`}
+      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-3 top-[100px] z-10 flex flex-col gap-3 rounded-md p-4 mr-[60px] md:mr-0 md:right-auto md:bottom-[88px] md:left-[408px] md:top-auto md:w-80`}
     >
       <div className="flex items-start gap-2">
         <h2 className="flex-1 text-base font-semibold">{trail?.name ?? t('preview.unnamed')}</h2>

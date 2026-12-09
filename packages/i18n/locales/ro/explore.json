@@ -80,5 +80,11 @@
     "showAll": "Arată toate traseele",
     "allAreas": "Toate zonele",
     "unknownName": "Zonă necunoscută"
+  },
+  "search": {
+    "open": "Caută pe hartă",
+    "close": "Închide căutarea",
+    "active": "Căutare activă",
+    "toolbar": "Căutare și filtre rapide"
   }
 }

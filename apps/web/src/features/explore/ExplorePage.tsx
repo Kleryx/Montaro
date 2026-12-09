@@ -3,36 +3,109 @@
 import { Button, Sheet, type SheetSnap } from '@montaro/ui';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { EXPLORE_PANEL_OFFSET, useGlassTone } from '@/components/glass';
 import { usePathname, useRouter } from '@/i18n/navigation';
 
-import { ActiveFiltersCount } from '../explore-filters/ActiveFiltersCount';
 import { FiltersPanel } from '../explore-filters/FiltersPanel';
 import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
-import { CompareBar } from '../trail-compare/CompareBar';
 import { LegendButton } from '../map-layers';
 import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
+import { CompareBar } from '../trail-compare/CompareBar';
 import { type Bbox, formatBbox } from './api';
 import { AreaStep } from './AreaStep';
 import { ExploreMap } from './ExploreMap';
+import './explore.css';
 import { TrailList } from './TrailList';
+import { useMediaQuery } from './useMediaQuery';
 import { useTrails } from './useTrails';
 
+const buttonClass =
+  'mt-press relative inline-flex size-12 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus';
+
+function MapButton({
+  label,
+  pressed,
+  badge,
+  onClick,
+  buttonRef,
+  children,
+}: {
+  label: string;
+  pressed: boolean;
+  badge?: ReactNode;
+  onClick: () => void;
+  buttonRef?: React.Ref<HTMLButtonElement>;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`${buttonClass} ${pressed ? 'bg-brand text-on-brand' : 'text-text hover:bg-surface-muted'}`}
+    >
+      <span aria-hidden="true" className="inline-flex">
+        {children}
+      </span>
+      {badge}
+    </button>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+  );
+}
+
+function FiltersIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </svg>
+  );
+}
+
+/** A small dot or number on a map button. */
+function Badge({ children }: { children?: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute top-1 right-1 inline-flex items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-on-brand ring-2 ring-surface ${children ? 'h-5 min-w-5 px-1' : 'size-3'}`}
+    >
+      {children}
+    </span>
+  );
+}
+
 /**
- * The Explore page: the map fills the screen, and the search, the filters, the map buttons, the
- * list and the navigation float over it on opaque panels (no glass since #604). Everything stays
- * on the URL.
+ * The Explore page: the map fills the screen, and the map buttons, the list and the navigation
+ * float over it on opaque panels (no glass since #604). Everything stays on the URL.
  *
- * Vertical rhythm (12 px margin): the white block with the search row (44 px) and the effort
- * chips (44 px) ends at ~124 px; the map buttons and "search this area" start at 134 px. The
- * attribution and the scale sit under the block on phones and in the bottom-right corner from
- * 768 px. From 768 px the list is a 384 px panel on the left (`EXPLORE_PANEL_OFFSET`), and the
- * rest moves to its right.
+ * Layout (#696), 12 px margin. One column of equal 48 px buttons on the right edge: search,
+ * filters, 3D, legend, then zoom, north and my location. On phones it starts at 76 px, under the
+ * floating header menu. The search bar is a panel that opens from its button (top of the map;
+ * on phones over the whole width, from 768 px right of the list). The attribution and the scale
+ * sit at the top-left on phones and bottom-right from 768 px. From 768 px the list is a 384 px
+ * panel on the left (`EXPLORE_PANEL_OFFSET`), under the top bar; the rest moves to its right.
+ *
+ * Only one of these is open at a time where they would cover each other: the search bar, the
+ * legend, the filters and (on phones) the list. Stacking order: map < map buttons and cards
+ * (z-10) < search bar and side panels (z-20) < compare bar (z-30) < legend and bottom
+ * navigation (z-40).
  */
 export function ExplorePage() {
   const t = useTranslations('explore');
@@ -41,14 +114,93 @@ export function ExplorePage() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const { filters, reset } = useTrailFilters();
+  const { filters, reset, activeCount } = useTrailFilters();
   const trails = useTrails();
+  const desktop = useMediaQuery('(min-width: 768px)', true);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [hasQuery, setHasQuery] = useState(false);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const searchPanelRef = useRef<HTMLDivElement>(null);
+  // Escape closes the search bar; the list (a non-modal dialog) must not close with it.
+  const escapeForSearch = useRef(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [snap, setSnap] = useState<SheetSnap>(50);
   const [clamped, setClamped] = useState(false);
+
+  // Marks <html> while Explore is open, so `explore.css` moves the side panels (list, filters).
+  useEffect(() => {
+    document.documentElement.classList.add('explore-chrome');
+    return () => document.documentElement.classList.remove('explore-chrome');
+  }, []);
+
+  // Opening one panel closes the ones it would cover.
+  const openSearch = () => {
+    setLegendOpen(false);
+    if (!desktop) setFiltersOpen(false);
+    setSearchOpen(true);
+  };
+  const closeSearch = useCallback((restoreFocus: boolean) => {
+    setSearchOpen(false);
+    if (restoreFocus) searchButtonRef.current?.focus();
+  }, []);
+  const openFilters = () => {
+    setSearchOpen(false);
+    setLegendOpen(false);
+    setFiltersOpen(true);
+  };
+  const changeLegend = (open: boolean) => {
+    setLegendOpen(open);
+    if (open) {
+      setSearchOpen(false);
+      if (!desktop) setFiltersOpen(false);
+    }
+  };
+  // On phones a trail's short summary sits at the top: the list steps down to its smallest height.
+  const onPreviewChange = useCallback(
+    (open: boolean) => {
+      if (open && !desktop) setSnap(25);
+    },
+    [desktop],
+  );
+
+  // The search bar: focus on open; Escape (after the suggestions) and a click outside close it.
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchPanelRef.current?.querySelector('input')?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) closeSearch(true);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (searchPanelRef.current?.contains(target) || searchButtonRef.current?.contains(target)) {
+        return;
+      }
+      closeSearch(false);
+    };
+    const markEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      escapeForSearch.current = true;
+      setTimeout(() => {
+        escapeForSearch.current = false;
+      }, 0);
+    };
+    window.addEventListener('keydown', markEscape, true);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', markEscape, true);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [searchOpen, closeSearch]);
+
+  // The list steps aside while the filters are open (same place) and, on phones, while the search
+  // bar is (it would cover the suggestions).
+  const sheetVisible = sheetOpen && !filtersOpen && (desktop || !searchOpen);
 
   const searchArea = useCallback(
     (bbox: Bbox, wasClamped: boolean) => {
@@ -75,6 +227,8 @@ export function ExplorePage() {
     [pathname, router, searchParams],
   );
 
+  const separator = <span aria-hidden="true" className="mx-2.5 h-px bg-border" />;
+
   return (
     <div className="fixed inset-x-0 top-0 bottom-0 z-0 overflow-hidden md:top-14">
       <h1 className="sr-only">{t('title')}</h1>
@@ -83,13 +237,32 @@ export function ExplorePage() {
         glass
         controls={
           <>
+            <MapButton
+              buttonRef={searchButtonRef}
+              label={hasQuery && !searchOpen ? t('search.active') : t('search.open')}
+              pressed={searchOpen}
+              badge={hasQuery && !searchOpen ? <Badge /> : null}
+              onClick={() => (searchOpen ? closeSearch(true) : openSearch())}
+            >
+              <SearchIcon />
+            </MapButton>
+            <MapButton
+              label={
+                activeCount > 0 ? `${tf('open')}: ${tf('activeCount', { count: activeCount })}` : tf('open')
+              }
+              pressed={filtersOpen}
+              badge={activeCount > 0 ? <Badge>{activeCount}</Badge> : null}
+              onClick={openFilters}
+            >
+              <FiltersIcon />
+            </MapButton>
+            {separator}
             <TerrainToggle glass />
-            <LegendButton />
+            <LegendButton open={legendOpen} onOpenChange={changeLegend} />
           </>
         }
-        controlsClassName="absolute top-[134px] right-3"
-        infoClassName="absolute top-[134px] left-3 md:top-auto md:right-4 md:bottom-4 md:left-auto md:items-end"
-
+        controlsClassName="absolute top-[76px] right-3 md:top-3"
+        infoClassName="absolute top-3 left-3 md:top-auto md:right-4 md:bottom-4 md:left-auto md:items-end"
       >
         <ExploreMap
           trails={trails.items}
@@ -97,46 +270,53 @@ export function ExplorePage() {
           bbox={searchParams.get('bbox')}
           frameKey={filters.areaId}
           onSearchArea={searchArea}
+          hideSearchArea={searchOpen}
+          onPreviewChange={onPreviewChange}
         />
       </MapView>
-      {/* One white block: the search with the Filters button, and under it the effort levels.
-          The right margin keeps it clear of the floating header actions. */}
+      {/* The search bar, opened from the button of the column. It stays mounted so the typed text
+          is kept when it closes; the button then shows that a search is active. */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 p-3 pr-[76px] md:pr-3 ${EXPLORE_PANEL_OFFSET}`}
+        ref={searchPanelRef}
+        role="search"
+        aria-label={t('toolbar')}
+        onInput={(event) => setHasQuery((event.target as HTMLInputElement).value.trim() !== '')}
+        className={`${searchOpen ? 'flex' : 'hidden'} absolute top-3 right-[76px] left-3 z-20 flex-col gap-2 rounded-control bg-surface p-2 text-text shadow-raised xl:max-w-2xl ${EXPLORE_PANEL_OFFSET}`}
       >
-        <div className="pointer-events-auto flex flex-col gap-2 rounded-control bg-surface p-2 text-text shadow-raised xl:max-w-2xl">
-          <div role="search" aria-label={t('toolbar')} className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <SearchBox glass />
-            </div>
-            <Button
-              variant="secondary"
-              className="h-11 shrink-0 px-4"
-              onClick={() => setFiltersOpen(true)}
-            >
-              {tf('open')}
-              <ActiveFiltersCount />
-            </Button>
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <SearchBox glass />
           </div>
-          <div className="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]">
-            <QuickEffortFilters />
-          </div>
+          <button
+            type="button"
+            aria-label={t('search.close')}
+            title={t('search.close')}
+            onClick={() => closeSearch(true)}
+            className="mt-press inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <div className="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]">
+          <QuickEffortFilters />
         </div>
       </div>
       <Sheet
         variant="glass"
         tone={tone}
         title={t('sheet.title')}
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
+        open={sheetVisible}
+        onOpenChange={(open) => {
+          if (!open && escapeForSearch.current) return;
+          setSheetOpen(open);
+        }}
         snap={snap}
         onSnapChange={setSnap}
         expandLabel={t('sheet.expand')}
         collapseLabel={t('sheet.collapse')}
         closeLabel={t('sheet.close')}
       >
-        {/* Below 768 px the navigation floats over the bottom of the sheet: the list scrolls past it. */}
-        <div className="pt-2 pb-[96px] md:pb-0">
+        <div className="pt-2">
           {clamped ? (
             <p role="status" className="mb-2 text-sm">
               {t('searchAreaClamped')}
@@ -154,11 +334,11 @@ export function ExplorePage() {
         </div>
       </Sheet>
       <CompareBar />
-      {!sheetOpen ? (
+      {!sheetOpen && !filtersOpen ? (
         <Button
           variant="glass"
           tone={tone}
-          className={`absolute bottom-[calc(104px+env(safe-area-inset-bottom))] left-1/2 z-10 h-[52px] -translate-x-1/2 px-6 md:bottom-auto md:top-[134px] md:translate-x-0 ${EXPLORE_PANEL_OFFSET}`}
+          className={`absolute bottom-[calc(76px+env(safe-area-inset-bottom))] left-1/2 z-10 h-[52px] -translate-x-1/2 px-6 md:bottom-6 md:translate-x-0 ${EXPLORE_PANEL_OFFSET}`}
           onClick={() => setSheetOpen(true)}
         >
           {t('sheet.show')}
