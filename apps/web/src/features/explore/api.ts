@@ -104,3 +104,13 @@ export function fetchTrailPage(
   if (cursor) params.set('cursor', cursor);
   return apiFetch(`/api/v1/trails?${params.toString()}`, { schema: trailPageSchema, signal });
 }
+
+/** A massif of `GET /api/v1/trails/areas` with the number of its active trails. */
+export const massifListSchema = z.object({
+  items: z.array(z.object({ id: z.string(), name: z.string(), trail_count: z.number() })),
+});
+export type MassifList = z.infer<typeof massifListSchema>;
+
+export function fetchMassifs(signal?: AbortSignal): Promise<MassifList> {
+  return apiFetch('/api/v1/trails/areas', { schema: massifListSchema, signal });
+}

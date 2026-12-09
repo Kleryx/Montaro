@@ -17,6 +17,7 @@ import { CompareBar } from '../trail-compare/CompareBar';
 import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
 import { type Bbox, formatBbox } from './api';
+import { AreaStep } from './AreaStep';
 import { ExploreMap } from './ExploreMap';
 import { TrailList } from './TrailList';
 import { useTrails } from './useTrails';
@@ -44,7 +45,7 @@ export function ExplorePage() {
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(true);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [snap, setSnap] = useState<SheetSnap>(50);
   const [clamped, setClamped] = useState(false);
 
@@ -54,6 +55,20 @@ export function ExplorePage() {
       next.set('bbox', formatBbox(bbox));
       next.delete('cursor');
       setClamped(wasClamped);
+      router.replace(`${pathname}?${next.toString()}${window.location.hash}`, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
+  // The area step of the list: a massif is `area_id` in the URL; the bbox of a search is dropped.
+  const pickArea = useCallback(
+    (id: string | null) => {
+      const next = new URLSearchParams(searchParams.toString());
+      if (id) next.set('area_id', id);
+      else next.delete('area_id');
+      next.delete('bbox');
+      next.delete('cursor');
+      setClamped(false);
       router.replace(`${pathname}?${next.toString()}${window.location.hash}`, { scroll: false });
     },
     [pathname, router, searchParams],
@@ -121,13 +136,15 @@ export function ExplorePage() {
               {t('searchAreaClamped')}
             </p>
           ) : null}
-          <TrailList
-            trails={trails}
-            highlightedId={highlightedId}
-            onHighlight={setHighlightedId}
-            onReset={reset}
-            glass
-          />
+          <AreaStep areaId={filters.areaId} hasBbox={searchParams.has('bbox')} onPick={pickArea}>
+            <TrailList
+              trails={trails}
+              highlightedId={highlightedId}
+              onHighlight={setHighlightedId}
+              onReset={reset}
+              glass
+            />
+          </AreaStep>
         </div>
       </Sheet>
       <CompareBar />

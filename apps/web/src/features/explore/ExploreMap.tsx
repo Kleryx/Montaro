@@ -182,7 +182,12 @@ export function ExploreMap({
   const framed = useRef<string | null>(null);
   const framing = bbox ?? frameKey;
   useEffect(() => {
-    if (!map || !framing || framed.current === framing) return;
+    if (!framing) {
+      // Clearing the area lets the same area be framed again when it is picked once more.
+      framed.current = null;
+      return;
+    }
+    if (!map || framed.current === framing) return;
     const box = parseBbox(bbox);
     const fromTrails = trails.flatMap((trail) => (trail.bbox?.length === 4 ? [trail.bbox] : []));
     let target: Bbox | null = box;

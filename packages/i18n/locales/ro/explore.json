@@ -69,5 +69,16 @@
     "unnamed": "Traseu fără nume",
     "open": "Deschide traseul",
     "close": "Închide fișa"
+  },
+  "massifs": {
+    "title": "Alege grupa montană",
+    "hint": "Alege zona în care vrei să cauți trasee. Vezi apoi doar traseele ei, iar harta se încadrează pe ea.",
+    "label": "Grupe montane",
+    "loading": "Se încarcă grupele montane…",
+    "error": "Grupele montane nu s-au putut încărca",
+    "none": "Grupele montane nu sunt încă definite. Vezi lista obișnuită de trasee.",
+    "showAll": "Arată toate traseele",
+    "allAreas": "Toate zonele",
+    "unknownName": "Zonă necunoscută"
   }
 }

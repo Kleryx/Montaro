@@ -69,5 +69,16 @@
     "unnamed": "Unnamed trail",
     "open": "Open the trail",
     "close": "Close the summary"
+  },
+  "massifs": {
+    "title": "Choose a mountain group",
+    "hint": "Choose the area where you want to look for trails. You then see only its trails, and the map frames it.",
+    "label": "Mountain groups",
+    "loading": "Loading the mountain groups…",
+    "error": "The mountain groups could not be loaded",
+    "none": "The mountain groups are not defined yet. Here is the usual trail list.",
+    "showAll": "Show all trails",
+    "allAreas": "All areas",
+    "unknownName": "Unknown area"
   }
 }
