@@ -38,6 +38,7 @@
     "contacts": "Anunță pe",
     "unnamed": "Contact fără nume",
     "call": "Sună {name}, {phone}",
+    "awakeFailed": "Nu am putut ține ecranul aprins. Atinge din când în când ecranul.",
     "callFailed": "Nu am putut deschide apelul. Formează numărul manual.",
     "close": "Înapoi la fișă"
   }

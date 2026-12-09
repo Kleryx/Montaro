@@ -1,6 +1,6 @@
 import { TOUCH_TARGET } from '@montaro/tokens';
-import { useKeepAwake } from 'expo-keep-awake';
-import { useState, type ReactNode } from 'react';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -8,12 +8,24 @@ import { isCardEmpty, type EmergencyCard } from './card';
 
 const BLACK = '#000000';
 const WHITE = '#FFFFFF';
+const KEEP_AWAKE_TAG = 'montaro-emergency-card';
 
 /** Big text, maximum contrast; the screen stays on while this view is open. Empty fields are not shown. */
 export function RescuerView({ card, onClose }: { card: EmergencyCard; onClose(): void }): ReactNode {
   const t = useTranslations('mobile-emergency-card');
-  useKeepAwake('montaro-emergency-card');
   const [callFailed, setCallFailed] = useState(false);
+  const [awakeFailed, setAwakeFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {
+      if (!cancelled) setAwakeFailed(true);
+    });
+    return () => {
+      cancelled = true;
+      void deactivateKeepAwake(KEEP_AWAKE_TAG);
+    };
+  }, []);
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
@@ -48,6 +60,12 @@ export function RescuerView({ card, onClose }: { card: EmergencyCard; onClose():
             </Pressable>
           ))}
         </View>
+      ) : null}
+      {awakeFailed ? (
+        <Text accessibilityRole="alert" style={styles.label}>
+          {'⚠ '}
+          {t('rescuer.awakeFailed')}
+        </Text>
       ) : null}
       {callFailed ? (
         <Text accessibilityRole="alert" style={styles.value}>

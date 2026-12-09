@@ -38,6 +38,7 @@
     "contacts": "Please notify",
     "unnamed": "Unnamed contact",
     "call": "Call {name}, {phone}",
+    "awakeFailed": "We could not keep the screen on. Touch the screen from time to time.",
     "callFailed": "We could not open the call. Dial the number manually.",
     "close": "Back to the card"
   }
