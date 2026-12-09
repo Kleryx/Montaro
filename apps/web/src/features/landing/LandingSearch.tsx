@@ -87,7 +87,7 @@ export function LandingSearch() {
           placeholder={t('placeholder')}
           ref={inputRef}
           onChange={(event) => setText(event.target.value)}
-          className={`h-16 w-full rounded-full border border-white/35 bg-white/20 pr-14 pl-[4.5rem] text-lg text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors outline-none focus:border-white/80 focus:bg-white/30 motion-reduce:transition-none md:h-[4.5rem] md:pl-20 md:pr-16 md:text-2xl [&::-webkit-search-cancel-button]:appearance-none ${
+          className={`h-14 w-full rounded-full border border-white/35 bg-white/20 pr-14 pl-16 text-base text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors outline-none focus:border-white/80 focus:bg-white/30 motion-reduce:transition-none md:h-16 md:pr-16 md:pl-[4.5rem] md:text-lg [&::-webkit-search-cancel-button]:appearance-none ${
             moving ? 'placeholder:text-transparent' : 'placeholder:text-white/90'
           }`}
         />
@@ -95,7 +95,7 @@ export function LandingSearch() {
           <span
             key={index}
             aria-hidden="true"
-            className="mt-example pointer-events-none absolute top-0 right-6 left-[4.5rem] flex h-16 items-center truncate text-lg text-white/90 md:left-20 md:h-[4.5rem] md:text-2xl"
+            className="mt-example pointer-events-none absolute top-0 right-14 left-16 flex h-14 items-center truncate text-base text-white/90 md:right-16 md:left-[4.5rem] md:h-16 md:text-lg"
           >
             {t(`examples.${EXAMPLES[index]}`)}
           </span>
@@ -127,13 +127,13 @@ export function LandingSearch() {
               inputRef.current?.focus();
             }
           }}
-          className="mt-press absolute top-1.5 left-1.5 flex size-[3.25rem] items-center justify-center rounded-full bg-white text-[#161F13] shadow-sm hover:bg-[#E6EAE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-14"
+          className="mt-press mt-ai absolute top-1.5 left-1.5 flex size-11 items-center justify-center rounded-full bg-white text-[#161F13] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-12"
         >
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
-            width="26"
-            height="26"
+            width="22"
+            height="22"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -142,12 +142,13 @@ export function LandingSearch() {
             className={search.isPending ? 'animate-pulse' : undefined}
           >
             {/* AI sparkles: the search understands a description in plain words. */}
-            <path d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3L17.5 11l-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 11l4.6-1.6A2 2 0 0 0 8.4 8z" fill="currentColor" />
-            <path d="M18.5 2.5v4M16.5 4.5h4M19 16v3M17.5 17.5h3" />
+            <path className="mt-ai-star" d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3L17.5 11l-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 11l4.6-1.6A2 2 0 0 0 8.4 8z" fill="currentColor" />
+            <path className="mt-ai-spark mt-ai-spark-a" d="M18.5 2.5v4M16.5 4.5h4" />
+            <path className="mt-ai-spark mt-ai-spark-b" d="M19 16v3M17.5 17.5h3" />
           </svg>
         </button>
       </form>
-      <p className="mt-3 text-center text-sm font-medium text-balance text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] md:text-base">
+      <p className="mt-3 text-center text-sm font-medium text-balance text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
         {t('agent')}
       </p>
       <p role="status" aria-live="polite" className="sr-only">

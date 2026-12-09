@@ -26,7 +26,7 @@ export function HeroTitle() {
   return (
     <h1
       id="landing-title"
-      className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance md:text-6xl"
+      className="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance md:text-5xl"
     >
       {name ? t('hero.greeting', { name }) : t('hero.title')}
     </h1>

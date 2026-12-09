@@ -38,7 +38,7 @@
   "colGusts": "Rafale",
   "colCondition": "Condiții",
   "valueProbability": "{value}%",
-  "source": "Sursa: {provider}. Prognoză generată: {generated}. Preluată: {fetched}.",
+  "source": "Sursa: {provider}. Prognoză generată: {generated}.",
   "attributionLink": "{provider}",
   "stale": "Prognoza poate fi depășită: furnizorul nu a răspuns, afișăm ultima variantă salvată.",
   "staleTitle": "Prognoză posibil depășită",

@@ -38,15 +38,20 @@ const pointSchema = z.object({
 });
 export type WeatherPoint = z.infer<typeof pointSchema>;
 
+const sourceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  attribution: z.string(),
+  url: z.string(),
+});
+
+/** Who gave the forecast; `sources` lists each provider when values come from several. */
+const providerSchema = sourceSchema.extend({ sources: z.array(sourceSchema).nullish() });
+
 /** `GET /api/v1/trails/{slug}/weather?date=YYYY-MM-DD`: every missing value is `null`. */
 export const weatherSchema = z.object({
   date: z.string(),
-  provider: z.object({
-    id: z.string(),
-    name: z.string(),
-    attribution: z.string(),
-    url: z.string(),
-  }),
+  provider: providerSchema,
   generated_at: z.string().nullable(),
   fetched_at: z.string(),
   stale: z.boolean(),
@@ -85,12 +90,7 @@ export type WeekFlag = WeekDay['flags'][number];
 
 /** `GET /api/v1/trails/{slug}/weather/week`: seven days at the highest point (or the start). */
 export const weekSchema = z.object({
-  provider: z.object({
-    id: z.string(),
-    name: z.string(),
-    attribution: z.string(),
-    url: z.string(),
-  }),
+  provider: providerSchema,
   generated_at: z.string().nullable(),
   fetched_at: z.string(),
   stale: z.boolean(),

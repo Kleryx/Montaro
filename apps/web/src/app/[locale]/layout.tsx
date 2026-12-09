@@ -2,7 +2,7 @@ import '../globals.css';
 
 import { THEME_COOKIE } from '@montaro/tokens';
 import type { Metadata } from 'next';
-import { Geist } from 'next/font/google';
+import { Quicksand } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -15,15 +15,16 @@ import { Footer } from '@/components/Footer';
 import { HiddenOnExplore } from '@/components/HiddenOnExplore';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Providers } from '@/components/Providers';
+import { TitleTooltips } from '@/components/TitleTooltips';
 import { FeedbackButton } from '@/features/feedback-notes/FeedbackButton';
 import { routing } from '@/i18n/routing';
 import { parseTheme } from '@/components/theme';
 
-// Geist (SIL Open Font License 1.1), served from our own domain by next/font; variable in weight.
+// Quicksand (SIL Open Font License 1.1), served from our own domain by next/font; variable in weight.
 // latin-ext has the Romanian ș and ț.
-const geist = Geist({
+const quicksand = Quicksand({
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-geist',
+  variable: '--font-quicksand',
   display: 'swap',
 });
 
@@ -47,10 +48,11 @@ export default async function LocaleLayout({
   // The theme is applied on the server from the cookie, so the first paint already has it.
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} data-theme={theme} className={geist.variable}>
+    <html lang={locale} data-theme={theme} className={quicksand.variable}>
       <body className="min-h-dvh">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
+            <TitleTooltips />
             <AppHeader theme={theme} />
             <OfflineBanner />
             <main id="continut" tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-6 pb-8">

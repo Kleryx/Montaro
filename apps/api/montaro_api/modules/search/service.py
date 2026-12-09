@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from pymongo import ReplaceOne
+from shapely import STRtree, make_valid, prepare
+from shapely.geometry import shape
 
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
@@ -131,15 +133,43 @@ async def _trail_rows(db: Database, generation: str) -> AsyncIterator[list[Docum
         yield _rows("trail", trail["_id"], texts, base, generation)
 
 
-async def _county_of(db: Database, point: Document) -> str | None:
-    county = await db[m.AREAS].find_one(
-        {"kind": "county", "status": "active", "geom": {"$geoIntersects": {"$geometry": point}}},
-        {"name": 1},
-    )
-    return county["name"] if county else None
+class _Counties:
+    """The active counties, loaded once, so each place finds its county locally instead of one
+    database query per place (~80k round trips to Atlas made the refresh take hours)."""
+
+    def __init__(self, rows: list[tuple[str, Any]]) -> None:
+        self.names = [name for name, _ in rows]
+        self.shapes = [shape for _, shape in rows]
+        for item in self.shapes:
+            prepare(item)
+        self.tree = STRtree(self.shapes)
+
+    @classmethod
+    async def load(cls, db: Database) -> "_Counties":
+        rows: list[tuple[str, Any]] = []
+        cursor = db[m.AREAS].find({"kind": "county", "status": "active"}, {"name": 1, "geom": 1})
+        async for area in cursor:
+            if area.get("name") and area.get("geom"):
+                try:
+                    rows.append((area["name"], make_valid(shape(area["geom"]))))
+                except (ValueError, TypeError, AttributeError):
+                    continue
+        return cls(rows)
+
+    def name_of(self, point: Document | None) -> str | None:
+        if not point or not self.shapes:
+            return None
+        try:
+            geom = shape(point)
+        except (ValueError, TypeError, AttributeError):
+            return None
+        for index in self.tree.query(geom, predicate="intersects"):
+            return self.names[int(index)]
+        return None
 
 
 async def _poi_rows(db: Database, generation: str) -> AsyncIterator[list[Document]]:
+    counties = await _Counties.load(db)
     cursor = db[m.POIS].find(
         {"status": "active", "name": {"$type": "string"}},
         {"name": 1, "category": 1, "geom": 1, "tags": 1},
@@ -156,7 +186,7 @@ async def _poi_rows(db: Database, generation: str) -> AsyncIterator[list[Documen
             "center": center,
             "boost": POI_TOP_BOOST if poi["category"] in POI_TOP_CATEGORIES else POI_BOOST,
             "category": poi["category"],
-            "subtitle": await _county_of(db, poi["geom"]),
+            "subtitle": counties.name_of(poi.get("geom")),
             "marking": None,
             "length_m": None,
         }

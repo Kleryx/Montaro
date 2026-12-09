@@ -30,8 +30,8 @@ function PlayIcon() {
 /**
  * The hero of the landing page (#660): the full width of the window, under the transparent header,
  * with Romanian mountain photos that fade into each other every 6 seconds. Under it, in the middle,
- * a Pause/Play button and one dot per photo; the author and licence of the current photo sit in the
- * corner. With `prefers-reduced-motion` the photos do not change by themselves.
+ * a Pause/Play button and one dot per photo. The photos are temporary (no credit shown, at the
+ * owner's request); they must be replaced before launch. With `prefers-reduced-motion` the photos do not change by themselves.
  */
 export function HeroCarousel({
   children,
@@ -70,7 +70,6 @@ export function HeroCarousel({
     return () => window.removeEventListener('resize', fit);
   }, []);
 
-  const current = SLIDES[index] ?? SLIDES[0]!;
 
   return (
     <section
@@ -165,16 +164,6 @@ export function HeroCarousel({
         </div>
       </div>
 
-      <p className="absolute inset-x-4 bottom-[4.25rem] text-center text-[11px] leading-tight text-white/80 md:right-5 md:bottom-[7.25rem] md:text-right">
-        {t(`photos.${current.key}`)} · {t('photos.credit', { author: current.author })}{' '}
-        <a href={current.licenseUrl} rel="license noreferrer" className="underline">
-          {current.license}
-        </a>
-        {', '}
-        <a href={current.page} rel="noreferrer" className="underline">
-          Wikimedia Commons
-        </a>
-      </p>
     </section>
   );
 }

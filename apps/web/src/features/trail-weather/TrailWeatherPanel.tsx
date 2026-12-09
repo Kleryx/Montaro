@@ -173,7 +173,10 @@ function Forecast({ weather, maxEleM }: { weather: TrailWeather; maxEleM: number
           <strong>{t('staleTitle')}.</strong> {t('stale')}
         </p>
       ) : null}
-      <ul aria-label={t('pointsLabel')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul
+        aria-label={t('pointsLabel')}
+        className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]"
+      >
         {weather.points.map((point) => (
           <PointCard key={point.kind} point={point} />
         ))}
@@ -187,15 +190,17 @@ function Forecast({ weather, maxEleM }: { weather: TrailWeather; maxEleM: number
           {t('source', {
             provider: weather.provider.name,
             generated: weather.generated_at ? dateTime(weather.generated_at) : t('unknown'),
-            fetched: dateTime(weather.fetched_at),
           })}
         </p>
-        <p>
-          {weather.provider.attribution}{' '}
-          <a href={weather.provider.url} rel="noreferrer" className="underline">
-            {t('attributionLink', { provider: weather.provider.name })}
-          </a>
-        </p>
+        {/* Each provider whose values are shown keeps its own attribution and link. */}
+        {(weather.provider.sources ?? [weather.provider]).map((source) => (
+          <p key={source.id}>
+            {source.attribution}{' '}
+            <a href={source.url} rel="noreferrer" className="underline">
+              {t('attributionLink', { provider: source.name })}
+            </a>
+          </p>
+        ))}
       </div>
     </div>
   );
@@ -242,7 +247,7 @@ function PointCard({ point }: { point: WeatherPoint }) {
   const code = describeCode(noon?.weather_code ?? null);
   return (
     <li className="list-none">
-      <article className="flex h-full flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-text">
+      <article className="flex h-full min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-text">
         <h3 className="text-base font-semibold">{label(point)}</h3>
         <p className="text-sm text-text-muted">
           {t('elevationLabel')}: {v.meters(point.ele_m)}
@@ -265,7 +270,7 @@ function PointCard({ point }: { point: WeatherPoint }) {
             </span>
           )}
         </p>
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+        <dl className="flex flex-col divide-y divide-border text-sm">
           <Stat label={t('temperatureMin')}>{v.temperature(point.daily.temperature_min_c)}</Stat>
           <Stat label={t('temperatureMax')}>{v.temperature(point.daily.temperature_max_c)}</Stat>
           <Stat label={t('precipitation')}>
@@ -281,9 +286,10 @@ function PointCard({ point }: { point: WeatherPoint }) {
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-text-muted">{label}</dt>
-      <dd className="font-medium">{children}</dd>
+    // One row per value, the label left and the value right, so long labels never overlap.
+    <div className="flex min-w-0 items-baseline justify-between gap-3 py-1.5">
+      <dt className="min-w-0 text-text-muted [overflow-wrap:anywhere]">{label}</dt>
+      <dd className="shrink-0 text-right font-medium">{children}</dd>
     </div>
   );
 }

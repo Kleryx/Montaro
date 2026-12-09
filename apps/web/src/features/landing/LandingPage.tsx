@@ -1,4 +1,5 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
@@ -84,7 +85,7 @@ const OFFLINE_ICON = (
 );
 
 const SHORTCUT =
-  'mt-press inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#F4F5F4] px-5 text-base font-medium text-[#161F13] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-14 md:px-6 md:text-lg';
+  'mt-press group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F4F5F4] px-4 text-sm font-medium text-[#161F13] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-12 md:px-5 md:text-base';
 
 const ICON = {
   width: 18,
@@ -104,41 +105,9 @@ const ICON = {
  * the three features beside screenshots of Montaro; and discovery tabs. Everything comes from the
  * Montaro API; nothing is invented or called safe.
  */
-export async function LandingPage({ data }: { data: LandingData }) {
+export async function LandingPage({ data }: { data: Promise<LandingData> }) {
   const t = await getTranslations('landing');
-  const format = await getFormatter();
-  const { trails, links, longest, route } = data;
 
-  const tabs: DiscoverTab[] = [
-    {
-      key: 'massifs' as const,
-      links: links.massifs.map((area) => ({
-        key: area.id,
-        href: { pathname: '/explore' as const, query: { area_id: area.id } },
-        label: t('discover.massifCount', {
-          name: area.name,
-          count: area.trailCount,
-          countText: format.number(area.trailCount),
-        }),
-      })),
-    },
-    {
-      key: 'parks' as const,
-      links: links.parks.map((area) => ({
-        key: area.id,
-        href: { pathname: '/explore' as const, query: { area_id: area.id } },
-        label: area.name,
-      })),
-    },
-    {
-      key: 'trails' as const,
-      links: links.trails.map((trail) => ({
-        key: trail.id,
-        href: `/trails/${encodeURIComponent(trail.slug)}`,
-        label: trail.name.trim() || t('card.untitled'),
-      })),
-    },
-  ].filter((tab) => tab.links.length > 0);
 
   const all = Object.fromEntries(ICONS_ALL.map((item) => [item.key, item]));
   const ai = Object.fromEntries(AI_FUNCTIONS.map((item) => [item.key, item]));
@@ -193,23 +162,30 @@ export async function LandingPage({ data }: { data: LandingData }) {
       <div className="flex flex-col gap-16 pb-6">
         <LegacyMapHash />
 
-        <HeroCarousel background={route ? <HeroRoute points={route} /> : null}>
-          <div className="flex w-full max-w-6xl flex-col items-center gap-8 md:gap-10">
+        <HeroCarousel
+          background={
+            <Suspense fallback={null}>
+              <HeroBackground data={data} />
+            </Suspense>
+          }
+        >
+          <div className="flex w-full max-w-5xl flex-col items-center gap-6 md:gap-8">
             <HeroTitle />
-            <div className="w-full max-w-[680px]">
+            <div className="w-full max-w-[600px]">
               <LandingSearch />
             </div>
             <nav aria-label={t('hero.shortcuts')} className="flex flex-wrap justify-center gap-3">
               <Link href="/plan" className={SHORTCUT}>
-                <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
-                  <circle cx="6" cy="18" r="2" />
-                  <circle cx="18" cy="6" r="2" />
-                  <path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" />
+                <svg {...ICON} width={19} height={19} strokeWidth={1.85} className="mt-sc mt-sc-plan">
+                  <path className="mt-sc-route" pathLength={1} d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" />
+                  <circle className="mt-sc-dot" cx="6" cy="18" r="2" />
+                  <circle className="mt-sc-dot mt-sc-dot-end" cx="18" cy="6" r="2" />
                 </svg>
                 {t('hero.plan')}
               </Link>
               <Link href="/explore" className={SHORTCUT}>
-                <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
+                <svg {...ICON} width={19} height={19} strokeWidth={1.85} className="mt-sc mt-sc-map">
+                  <path className="mt-sc-fold" d="M9 3l6 3v15l-6-3z" />
                   <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
                   <path d="M9 3v15M15 6v15" />
                 </svg>
@@ -218,9 +194,10 @@ export async function LandingPage({ data }: { data: LandingData }) {
               <NearMeButton
                 className={SHORTCUT}
                 icon={
-                  <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
+                  <svg {...ICON} width={19} height={19} strokeWidth={1.85} className="mt-sc mt-sc-pin">
+                    <ellipse className="mt-sc-shadow" cx="12" cy="21.5" rx="3" ry="0.8" fill="currentColor" stroke="none" />
                     <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-                    <circle cx="12" cy="9.5" r="2.5" />
+                    <circle className="mt-sc-dot" cx="12" cy="9.5" r="2.5" />
                   </svg>
                 }
               />
@@ -229,13 +206,10 @@ export async function LandingPage({ data }: { data: LandingData }) {
           </div>
         </HeroCarousel>
 
-        <TrailRow initial={trails} />
-
-        {longest.length > 0 ? (
-          <Reveal>
-            <TrailCarousel trails={longest} />
-          </Reveal>
-        ) : null}
+        {/* The trails come from the API; the rest of the page does not wait for them. */}
+        <Suspense fallback={<div aria-hidden="true" className="h-[22rem] rounded-xl bg-surface-muted/60" />}>
+          <TrailSections data={data} />
+        </Suspense>
 
         <TrailJourney
           title={t('journey.title')}
@@ -244,19 +218,9 @@ export async function LandingPage({ data }: { data: LandingData }) {
           stops={stops}
         />
 
-        {tabs.length > 0 ? (
-          <Reveal
-            as="section"
-            labelledBy="landing-discover"
-            className="flex flex-col gap-6"
-          >
-            <HillsDivider className="mb-4" />
-            <h2 id="landing-discover" className="text-3xl font-bold tracking-[-0.025em]">
-              {t('discover.title')}
-            </h2>
-            <DiscoverTabs tabs={tabs} />
-          </Reveal>
-        ) : null}
+        <Suspense fallback={null}>
+          <DiscoverSection data={data} />
+        </Suspense>
 
         <Reveal>
           <AppSection />
@@ -265,5 +229,70 @@ export async function LandingPage({ data }: { data: LandingData }) {
         <p className="max-w-3xl text-sm text-text-muted">{t('note')}</p>
       </div>
     </NearTrailsProvider>
+  );
+}
+
+async function HeroBackground({ data }: { data: Promise<LandingData> }) {
+  const { route } = await data;
+  return route ? <HeroRoute points={route} /> : null;
+}
+
+async function TrailSections({ data }: { data: Promise<LandingData> }) {
+  const { trails, longest } = await data;
+  return (
+    <>
+      <TrailRow initial={trails} />
+      {longest.length > 0 ? (
+        <Reveal>
+          <TrailCarousel trails={longest} />
+        </Reveal>
+      ) : null}
+    </>
+  );
+}
+
+async function DiscoverSection({ data }: { data: Promise<LandingData> }) {
+  const t = await getTranslations('landing');
+  const format = await getFormatter();
+  const { links } = await data;
+  const tabs: DiscoverTab[] = [
+    {
+      key: 'massifs' as const,
+      links: links.massifs.map((area) => ({
+        key: area.id,
+        href: { pathname: '/explore' as const, query: { area_id: area.id } },
+        label: t('discover.massifCount', {
+          name: area.name,
+          count: area.trailCount,
+          countText: format.number(area.trailCount),
+        }),
+      })),
+    },
+    {
+      key: 'parks' as const,
+      links: links.parks.map((area) => ({
+        key: area.id,
+        href: { pathname: '/explore' as const, query: { area_id: area.id } },
+        label: area.name,
+      })),
+    },
+    {
+      key: 'trails' as const,
+      links: links.trails.map((trail) => ({
+        key: trail.id,
+        href: `/trails/${encodeURIComponent(trail.slug)}`,
+        label: trail.name.trim() || t('card.untitled'),
+      })),
+    },
+  ].filter((tab) => tab.links.length > 0);
+  if (tabs.length === 0) return null;
+  return (
+    <Reveal as="section" labelledBy="landing-discover" className="flex flex-col gap-6">
+      <HillsDivider className="mb-4" />
+      <h2 id="landing-discover" className="text-3xl font-bold tracking-[-0.025em]">
+        {t('discover.title')}
+      </h2>
+      <DiscoverTabs tabs={tabs} />
+    </Reveal>
   );
 }

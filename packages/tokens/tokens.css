@@ -277,7 +277,7 @@
   --color-on-mark-yellow: var(--mt-on-mark-yellow);
   --color-mark-green: var(--mt-mark-green);
   --color-on-mark-green: var(--mt-on-mark-green);
-  --font-sans: var(--font-geist, Geist, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  --font-sans: var(--font-quicksand, Quicksand, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;

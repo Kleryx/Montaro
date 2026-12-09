@@ -31,7 +31,7 @@ function staticTheme(): string {
 export function buildTokensCss(): string {
   const theme = [
     ...colorNames.map((name) => `  --color-${name}: var(--mt-${name});`),
-    `  --font-sans: var(--font-geist, ${typography.fontFamily});`,
+    `  --font-sans: var(--font-quicksand, ${typography.fontFamily});`,
     ...Object.entries(typography.fontSize).map(([k, v]) => `  --text-${k}: ${v / 16}rem;`),
     '  --spacing: 0.25rem;',
     ...Object.entries(radii)
