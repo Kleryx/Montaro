@@ -14,6 +14,16 @@
     top: 0;
   }
 
+  /* Markerii DOM (`new Marker`) sunt poziționați de MapLibre prin `transform`; fără regula asta intră
+     în fluxul paginii și se întind pe toată lățimea hărții (#607). */
+  .maplibregl-marker {
+    left: 0;
+    position: absolute;
+    top: 0;
+    transition: opacity 0.2s;
+    will-change: transform;
+  }
+
   .maplibregl-canvas-container.maplibregl-interactive {
     cursor: grab;
     user-select: none;
