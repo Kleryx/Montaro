@@ -27,7 +27,17 @@
     "poi": "Puncte de interes",
     "parallel": "Linii paralele",
     "parallelText": "Liniile paralele arată trasee care împart aceeași potecă",
-    "layers": "Straturi active"
+    "layers": "Straturi active",
+    "open": "Legendă",
+    "close": "Închide legenda",
+    "title": "Legenda hărții",
+    "trails": "Trasee",
+    "trailSolid": "Traseu marcat, în culoarea marcajului",
+    "trailOther": "Traseu cu marcaj de culoare necunoscută",
+    "trailAlternative": "Variantă a traseului",
+    "starts": "Puncte de plecare",
+    "startsGroup": "Grup de puncte de plecare; cifra arată câte sunt",
+    "startPoint": "Punct de plecare al unui traseu"
   },
   "poi": {
     "peak": "Vârf",
