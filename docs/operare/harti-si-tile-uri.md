@@ -29,7 +29,7 @@ ca `null`, iar clienții îl ascund.
 | `trailheads`, `pois` | puncte de plecare și puncte de interes | `pipelines/montaro_pipelines/tiles/points.py` (`write_pmtiles`) | în R2 |
 | `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
 | `slope` | panta | `montaro-pipelines tiles slope` | în R2 |
-| `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | se generează (~5,5 ore pe 10 core-uri; vezi mai jos) |
+| `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, parțial (989/2800 bucăți, 2026-12-09); restul se generează |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
 
 - Comenzile se rulează din rădăcina repo-ului cu `uv run --package montaro-pipelines montaro-pipelines …`.
@@ -148,7 +148,8 @@ fonturile din `packages/map-style/fonts`.
 
 ## Ce e încă de făcut
 
-- `contours` se generează. După ce termină: îl urcăm în R2, adăugăm `terrain`, `slope` și `contours`
-  în `infra/render/martin.yaml` și facem deploy la Martin.
+- `terrain`, `slope` și `contours` sunt în `infra/render/martin.yaml`. `contours` e încă parțial: după ce
+  se generează restul bucăților, fișierul complet se urcă în R2 peste cel vechi (același nume), fără
+  altă schimbare în Martin.
 - Variabilele de pe Render și verificarea finală sunt în issue-ul Human-todo #435.
 - Regula de cache Cloudflare pentru tile-uri e în Human-todo #498.

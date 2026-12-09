@@ -21,6 +21,11 @@ pmtiles:
     trails: ${MONTARO_TILES_BASE_URL}/trails.pmtiles
     trailheads: ${MONTARO_TILES_BASE_URL}/trailheads.pmtiles
     pois: ${MONTARO_TILES_BASE_URL}/pois.pmtiles
+    # Relieful 3D (raster DEM), panta și curbele de nivel. `contours` poate fi parțial cât timp se
+    # generează: curbele apar doar în zonele terminate, iar fișierul complet se urcă peste el.
+    terrain: ${MONTARO_TILES_BASE_URL}/terrain.pmtiles
+    slope: ${MONTARO_TILES_BASE_URL}/slope.pmtiles
+    contours: ${MONTARO_TILES_BASE_URL}/contours.pmtiles
 
 sprites:
   sources:
