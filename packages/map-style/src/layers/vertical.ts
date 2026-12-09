@@ -1,4 +1,4 @@
-import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
+import type { FilterSpecification, LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 
 import { GROUP_METADATA_KEY } from '../groups';
 import type { LegendEntry } from '../types';
@@ -25,7 +25,7 @@ export const layers: LayerSpecification[] = [
     source: 'trails',
     'source-layer': 'trail_lines',
     minzoom: 9,
-    filter: IS_VIA_FERRATA as unknown as LayerSpecification['filter'],
+    filter: IS_VIA_FERRATA as unknown as FilterSpecification,
     layout: { 'line-cap': 'butt', 'line-join': 'round' },
     paint: {
       'line-color': VIA_FERRATA_COLOR,
@@ -40,7 +40,7 @@ export const layers: LayerSpecification[] = [
     source: 'trails',
     'source-layer': 'trail_lines',
     minzoom: 12,
-    filter: IS_VIA_FERRATA as unknown as LayerSpecification['filter'],
+    filter: IS_VIA_FERRATA as unknown as FilterSpecification,
     layout: {
       'symbol-placement': 'line',
       'text-field': ['coalesce', ['get', 'name'], 'Via ferrata'],
@@ -62,7 +62,7 @@ export const layers: LayerSpecification[] = [
     source: 'pois',
     'source-layer': 'pois',
     minzoom: 9,
-    filter: IS_CRAG as unknown as LayerSpecification['filter'],
+    filter: IS_CRAG as unknown as FilterSpecification,
     layout: {
       'icon-image': 'poi-climbing_crag',
       'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 14, 1],
