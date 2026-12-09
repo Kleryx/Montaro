@@ -8,9 +8,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@montaro/ui';
-import { useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
 
 import './app-header.css';
@@ -61,10 +61,48 @@ function LogoMark() {
 function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
   const active = isActive(pathname, item.href);
+  const router = useRouter();
+  // With a mouse the menu opens on hover and closes a moment after the pointer leaves both the
+  // button and the menu; a click goes to the section's main page. Keyboard and touch keep the
+  // usual open-on-press menu.
+  const [open, setOpen] = useState(false);
+  const byHover = useRef(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hoverIn = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(closeTimer.current);
+    byHover.current = true;
+    setOpen(true);
+  };
+  const hoverOut = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 160);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu
+      modal={false}
+      open={open}
+      onOpenChange={(next) => {
+        byHover.current = false;
+        setOpen(next);
+      }}
+    >
       <DropdownMenuTrigger
         aria-current={active ? 'page' : undefined}
+        onPointerEnter={hoverIn}
+        onPointerLeave={hoverOut}
+        onPointerDown={(event) => {
+          // A mouse press must not toggle the menu that the hover already opened.
+          if (event.pointerType === 'mouse') event.preventDefault();
+        }}
+        onClick={(event) => {
+          if (event.detail > 0 && byHover.current) {
+            setOpen(false);
+            router.push(item.href);
+          }
+        }}
         className="group flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:bg-tint aria-[current=page]:bg-tint-strong aria-[current=page]:font-semibold lg:px-3"
       >
         {t(`nav.${item.key}`)}
@@ -84,6 +122,15 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
         </svg>
       </DropdownMenuTrigger>
       <DropdownMenuContent
+        onPointerEnter={hoverIn}
+        onPointerLeave={hoverOut}
+        // Opened by hover, focus stays where it was; the keyboard still moves into the menu.
+        onOpenAutoFocus={(event) => {
+          if (byHover.current) event.preventDefault();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (byHover.current) event.preventDefault();
+        }}
         align="start"
         aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}
       >
