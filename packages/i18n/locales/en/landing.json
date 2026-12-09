@@ -115,7 +115,6 @@
   "search": {
     "label": "Describe the hike you are looking for",
     "placeholder": "E.g. an easy trail in Bucegi, under 10 km, with water",
-    "hint": "Describe the hike in your own words; AI search turns it into filters.",
     "submit": "Search",
     "searching": "Searching…",
     "results": "Search results",
@@ -138,8 +137,7 @@
       "1": "one-day loop from Sinaia with a hut",
       "2": "short trail in Retezat, no big climb",
       "3": "two-day trip in Făgăraș, with a hut"
-    },
-    "examplesLabel": "Search examples"
+    }
   },
   "ai": {
     "title": "AI in Montaro",
@@ -158,6 +156,60 @@
       "title": "Reviews translated on request",
       "body": "On trail reviews you can ask for a translation into Romanian or English when you need it.",
       "link": "See the trails"
+    }
+  },
+  "all": {
+    "title": "Everything you can do in Montaro",
+    "lead": "From the first search to getting back home.",
+    "items": {
+      "explore": {
+        "title": "Map of marked trails",
+        "body": "The marked trails of Romania's mountains, on a relief map."
+      },
+      "ai": {
+        "title": "Search in your own words",
+        "body": "Describe the hike and AI search turns it into filters."
+      },
+      "plan": {
+        "title": "Plan a hike",
+        "body": "Drop points on the map; the route follows the paths, with profile and time."
+      },
+      "compare": {
+        "title": "Compare trails",
+        "body": "Two or three trails, side by side, on the same criteria."
+      },
+      "train": {
+        "title": "Day by train",
+        "body": "Reach the trail by train and see when the train back leaves."
+      },
+      "saved": {
+        "title": "Save trails",
+        "body": "The trails you care about, kept in your account."
+      },
+      "activities": {
+        "title": "My stats",
+        "body": "Your hikes, with charts and your routes on the map."
+      },
+      "peaks": {
+        "title": "My peaks",
+        "body": "The peaks you passed, worked out from your activities."
+      },
+      "tripPlans": {
+        "title": "Leave a trip plan",
+        "body": "Tell someone where you are going and when you will be back."
+      },
+      "alerts": {
+        "title": "Official alerts",
+        "body": "Active alerts, with their source and publication date."
+      },
+      "gear": {
+        "title": "Gear",
+        "body": "Advice from duration, altitude, season and forecast, plus packing lists."
+      },
+      "learn": {
+        "title": "Learn",
+        "body": "Markings, a glossary and getting ready for your first hike."
+      }
     }
   }
 }
