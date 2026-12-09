@@ -491,7 +491,8 @@ def _run_pool(
     def request_stop(signum: int, frame: Any) -> None:
         stop["flag"] = True
 
-    previous = signal.signal(signal.SIGTERM, request_stop)
+    # Both handled explicitly: a process started in the background inherits SIGINT ignored.
+    previous = {sig: signal.signal(sig, request_stop) for sig in (signal.SIGINT, signal.SIGTERM)}
     context = multiprocessing.get_context("spawn")
     pool = ProcessPoolExecutor(
         workers, mp_context=context, initializer=initializer, initargs=initargs
@@ -530,7 +531,8 @@ def _run_pool(
             pool.shutdown(wait=False, cancel_futures=True)
         else:
             pool.shutdown(wait=True, cancel_futures=True)
-        signal.signal(signal.SIGTERM, previous)
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
 
 
 def build_contours(
