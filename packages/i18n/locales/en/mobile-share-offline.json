@@ -1,0 +1,34 @@
+{
+  "gpx": {
+    "button": "Send as GPX file",
+    "dialogTitle": "Send the trail"
+  },
+  "qr": {
+    "show": "Show QR code",
+    "label": "QR code for the trail {name}",
+    "hint": "Your friend opens Montaro, goes to Saved, taps \"Scan QR code\" and points the camera at this code. It works without internet."
+  },
+  "scan": {
+    "button": "Scan QR code",
+    "title": "Scan a trail",
+    "hint": "Point the camera at the QR code of a trail sent from Montaro.",
+    "cameraLabel": "Camera view for scanning the QR code",
+    "permission": "Montaro needs the camera to read the QR code. Images are not saved and never leave the phone.",
+    "permissionDenied": "Camera access is off. Turn it on in the phone settings to scan QR codes.",
+    "allow": "Allow camera",
+    "saved": "The trail was saved on this phone as a received plan.",
+    "length": "Length (computed on the phone): {value}",
+    "ascentUnknown": "Ascent: unknown (the QR code has no elevation profile)",
+    "noWarranty": "This trail comes from another person and was not checked by Montaro. It is not declared safe.",
+    "mapLabel": "Map of the received trail"
+  },
+  "errors": {
+    "no_geometry": "The trail is not fully saved on this phone. Download it offline from Saved and try again.",
+    "share_unavailable": "This phone has no share sheet available.",
+    "share_failed": "The file could not be sent. Try again.",
+    "qr_too_long": "The trail is too long for a QR code. Send it as a file.",
+    "invalid": "This is not a Montaro trail QR code. Try another code.",
+    "save_failed": "The trail could not be saved on the phone. Try again."
+  },
+  "close": "Close"
+}

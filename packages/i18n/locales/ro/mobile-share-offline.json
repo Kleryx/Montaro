@@ -1,0 +1,34 @@
+{
+  "gpx": {
+    "button": "Trimite ca fișier GPX",
+    "dialogTitle": "Trimite traseul"
+  },
+  "qr": {
+    "show": "Arată cod QR",
+    "label": "Cod QR pentru traseul {name}",
+    "hint": "Prietenul tău deschide Montaro, intră la Salvate, apasă „Scanează cod QR” și îndreaptă camera spre acest cod. Funcționează fără internet."
+  },
+  "scan": {
+    "button": "Scanează cod QR",
+    "title": "Scanează un traseu",
+    "hint": "Îndreaptă camera spre codul QR al unui traseu trimis din Montaro.",
+    "cameraLabel": "Imagine de la cameră pentru scanarea codului QR",
+    "permission": "Montaro are nevoie de cameră ca să citească codul QR. Imaginile nu sunt salvate și nu pleacă de pe telefon.",
+    "permissionDenied": "Accesul la cameră e oprit. Pornește-l din setările telefonului ca să poți scana coduri QR.",
+    "allow": "Permite camera",
+    "saved": "Traseul a fost salvat pe telefon ca plan primit.",
+    "length": "Lungime (calculată pe telefon): {value}",
+    "ascentUnknown": "Urcare: necunoscut (codul QR nu conține profilul de altitudine)",
+    "noWarranty": "Traseul vine de la altă persoană și nu a fost verificat de Montaro. Nu e declarat sigur.",
+    "mapLabel": "Harta traseului primit"
+  },
+  "errors": {
+    "no_geometry": "Traseul nu e salvat complet pe acest telefon. Descarcă-l offline din Salvate și încearcă din nou.",
+    "share_unavailable": "Telefonul nu are meniu de partajare disponibil.",
+    "share_failed": "Nu s-a putut trimite fișierul. Încearcă din nou.",
+    "qr_too_long": "Traseul e prea lung pentru un cod QR. Trimite-l ca fișier.",
+    "invalid": "Acesta nu e un cod QR de traseu Montaro. Încearcă alt cod.",
+    "save_failed": "Nu s-a putut salva traseul pe telefon. Încearcă din nou."
+  },
+  "close": "Închide"
+}
