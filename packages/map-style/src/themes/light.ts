@@ -16,6 +16,7 @@ export const light: MapPalette = {
   textHaloWidth: 1.5,
   cluster: '#26332B',
   clusterText: '#FFFFFF',
-  hillshade: { shadow: '#4A5A4E', highlight: '#FFFFFF', exaggeration: 0.35 },
-  trailWidthScale: 1,
+  hillshade: { shadow: '#33433A', highlight: '#FFFFFF', exaggeration: 0.55 },
+  // Trasee subțiri în culoarea marcajului; relieful duce harta (direcția A, #604).
+  trailWidthScale: 0.7,
 };
