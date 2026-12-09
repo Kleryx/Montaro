@@ -39,4 +39,6 @@ export const SPRITE_NAMES: readonly string[] = [
   ...POI_NAMES,
   'cluster',
   'mtb-bicycle',
+  'winter-ski',
+  'winter-snowshoe',
 ];

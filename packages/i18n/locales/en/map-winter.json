@@ -1,0 +1,7 @@
+{
+  "title": "Winter trails",
+  "snowshoe": "Snowshoe trail (dotted line, with a snowshoe icon)",
+  "skiTouring": "Ski touring trail (dashed line, with a ski icon)",
+  "difficulty": "The label on the trail is the difficulty from OpenStreetMap (piste:difficulty); without a label the difficulty is unknown",
+  "note": "Winter trails from OSM may be incomplete. Check the avalanche risk in the official avalanche bulletin."
+}
