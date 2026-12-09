@@ -190,7 +190,6 @@ function Forecast({ weather, maxEleM }: { weather: TrailWeather; maxEleM: number
           {t('source', {
             provider: weather.provider.name,
             generated: weather.generated_at ? dateTime(weather.generated_at) : t('unknown'),
-            fetched: dateTime(weather.fetched_at),
           })}
         </p>
         <p>

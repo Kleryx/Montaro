@@ -38,7 +38,7 @@
   "colGusts": "Gusts",
   "colCondition": "Conditions",
   "valueProbability": "{value}%",
-  "source": "Source: {provider}. Forecast generated: {generated}. Fetched: {fetched}.",
+  "source": "Source: {provider}. Forecast generated: {generated}.",
   "attributionLink": "{provider}",
   "stale": "The forecast may be out of date: the provider did not answer, so we show the last saved version.",
   "staleTitle": "Forecast possibly out of date",
