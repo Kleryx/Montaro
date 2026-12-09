@@ -32,7 +32,14 @@ function PlayIcon() {
  * a Pause/Play button and one dot per photo; the author and licence of the current photo sit in the
  * corner. With `prefers-reduced-motion` the photos do not change by themselves.
  */
-export function HeroCarousel({ children }: { children: ReactNode }) {
+export function HeroCarousel({
+  children,
+  background,
+}: {
+  children: ReactNode;
+  /** Decoration between the photos and the content, e.g. the trail line (#685). */
+  background?: ReactNode;
+}) {
   const t = useTranslations('landing');
   const ref = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
@@ -120,6 +127,8 @@ export function HeroCarousel({ children }: { children: ReactNode }) {
         aria-hidden="true"
         className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-[rgba(10,18,14,0.55)] to-transparent"
       />
+
+      {background}
 
       {children}
 

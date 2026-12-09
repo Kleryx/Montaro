@@ -1,13 +1,14 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
 
-import { SearchBox } from '@/features/search/SearchBox';
 import { Link } from '@/i18n/navigation';
 
 import { AppSection } from './AppSection';
 import { type DiscoverTab, DiscoverTabs } from './DiscoverTabs';
 import { GetAppButton } from './GetAppButton';
 import { HeroCarousel } from './HeroCarousel';
+import { HeroRoute } from './HeroRoute';
 import { HeroTitle } from './HeroTitle';
+import { LandingSearch } from './LandingSearch';
 import { LegacyMapHash } from './LegacyMapHash';
 import type { LandingData } from './load';
 import { NearMeButton } from './NearMeButton';
@@ -53,7 +54,7 @@ const ICON = {
 export async function LandingPage({ data }: { data: LandingData }) {
   const t = await getTranslations('landing');
   const format = await getFormatter();
-  const { trails, links, longest } = data;
+  const { trails, links, longest, route } = data;
 
   const tabs: DiscoverTab[] = [
     {
@@ -91,21 +92,12 @@ export async function LandingPage({ data }: { data: LandingData }) {
       <div className="flex flex-col gap-16 pb-6">
         <LegacyMapHash />
 
-        <HeroCarousel>
+        <HeroCarousel background={route ? <HeroRoute points={route} /> : null}>
           <div className="flex w-full max-w-3xl flex-col items-center gap-6">
             <HeroTitle />
             <p className="max-w-xl text-lg text-white/90">{t('hero.lead')}</p>
-            <div className="relative w-full max-w-[640px] text-left text-text [&_input]:h-14 [&_input]:rounded-full [&_input]:border-0 [&_input]:bg-white [&_input]:pr-6 [&_input]:pl-13 [&_input]:text-base md:[&_input]:text-lg [&_input]:text-[#17251E] [&_input]:shadow-[0_6px_24px_rgba(10,18,14,0.28)] [&_input]:placeholder:text-[#5B6B62]">
-              <svg
-                {...ICON}
-                width={22}
-                height={22}
-                className="pointer-events-none absolute top-[17px] left-5 z-10 text-[#17251E]"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-              <SearchBox />
+            <div className="w-full max-w-[640px]">
+              <LandingSearch />
             </div>
             <nav aria-label={t('hero.shortcuts')} className="flex flex-wrap justify-center gap-2">
               <Link href="/plan" className={SHORTCUT}>

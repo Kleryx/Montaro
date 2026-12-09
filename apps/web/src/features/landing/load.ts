@@ -1,3 +1,4 @@
+import { fetchTrail } from '@/features/trail-page/api';
 import {
   fetchMassifs,
   fetchTrailPage,
@@ -24,6 +25,28 @@ export interface LandingData {
   links: LandingLinks;
   /** The longest trails, for the carousel (#680); empty when they could not load. */
   longest: TrailSummary[];
+  /** The line of a real trail (the longest), `[lon, lat]` points, for the hero animation (#685); null when unknown. */
+  route: [number, number][] | null;
+}
+
+/** Points kept of the route: enough for the shape, light for the page. */
+const ROUTE_POINTS = 240;
+
+/** The geometry of the trail as one thinned line; null when the API has none. */
+async function loadRoute(slug: string | undefined): Promise<[number, number][] | null> {
+  if (!slug) return null;
+  try {
+    const trail = await fetchTrail(slug, AbortSignal.timeout(SERVER_TIMEOUT_MS));
+    const points = (trail.geometry?.coordinates ?? []).flat().map((c): [number, number] => [c[0], c[1]]);
+    if (points.length < 2) return null;
+    const step = Math.max(1, Math.ceil(points.length / ROUTE_POINTS));
+    const kept = points.filter((_, i) => i % step === 0);
+    const last = points[points.length - 1]!;
+    if (kept[kept.length - 1] !== last) kept.push(last);
+    return kept;
+  } catch {
+    return null;
+  }
 }
 
 const SERVER_TIMEOUT_MS = 5000;
@@ -80,8 +103,11 @@ export async function loadLanding(locale: string): Promise<LandingData> {
       AbortSignal.timeout(SERVER_TIMEOUT_MS),
     ),
   ]);
+  const longestItems = longestPage.status === 'fulfilled' ? longestPage.value.items : [];
+  const route = await loadRoute(longestItems[0]?.slug);
   const all = page.status === 'fulfilled' ? page.value.items : [];
   return {
+    route,
     longest: longestPage.status === 'fulfilled' ? longestPage.value.items.slice(0, LONGEST_COUNT) : [],
     trails:
       page.status === 'fulfilled'
