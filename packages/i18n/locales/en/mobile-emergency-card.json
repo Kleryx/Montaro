@@ -1,0 +1,45 @@
+{
+  "open": "My emergency card",
+  "title": "Emergency card",
+  "privacy": "The data stays only on this phone. We do not send it anywhere.",
+  "loading": "Loading the card…",
+  "loadFailed": "We could not read the saved card. The form is empty; if you save, the old card is replaced.",
+  "fields": {
+    "name": "Name",
+    "bloodType": "Blood type",
+    "notes": "Medical notes (allergies, medication)"
+  },
+  "notesPlaceholder": "For example allergies or medication",
+  "notesCount": "{count} of {max} characters",
+  "notesTooLong": "Notes can have at most {max} characters.",
+  "bloodTypeOption": "Blood type {type}",
+  "contacts": {
+    "title": "Contact people",
+    "name": "Contact name",
+    "phone": "Phone number",
+    "nameLabel": "Name of contact {number}",
+    "phoneLabel": "Phone of contact {number}",
+    "invalidPhone": "The number is not valid. Enter a Romanian number (for example 0712 345 678) or an international one (for example +49 …).",
+    "add": "Add a contact",
+    "remove": "Remove contact {number}",
+    "max": "You can add at most {max} contacts."
+  },
+  "save": "Save the card",
+  "saved": "The card was saved on this phone.",
+  "saveFailed": "We could not save the card. Try again.",
+  "tooLarge": "The card is too large (the limit is 2 KB). Shorten the notes or names and try again.",
+  "show": "Show the rescuer",
+  "delete": "Delete the card from this phone",
+  "deleteFailed": "We could not delete the card. Try again.",
+  "close": "Close",
+  "rescuer": {
+    "title": "Emergency card",
+    "empty": "The card has no data filled in.",
+    "contacts": "Please notify",
+    "unnamed": "Unnamed contact",
+    "call": "Call {name}, {phone}",
+    "awakeFailed": "We could not keep the screen on. Touch the screen from time to time.",
+    "callFailed": "We could not open the call. Dial the number manually.",
+    "close": "Back to the card"
+  }
+}
