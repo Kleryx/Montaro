@@ -89,6 +89,7 @@ export function LandingTrailCard({ trail }: { trail: TrailSummary }) {
           ) : marking ? (
             <MarkingBadge
               marking={marking}
+              label={markingText}
               size="lg"
               showLabel={false}
               className="rounded-md bg-white p-2 shadow-[0_1px_0_rgba(23,37,30,0.15)] transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
