@@ -12,6 +12,7 @@ export const MAP_LAYER_GROUPS = [
 
 /** Grupurile modulelor stub, completate de alte issues. */
 export const EXTRA_LAYER_GROUPS = [
+  'satellite',
   'slope',
   'mtb',
   'winter',

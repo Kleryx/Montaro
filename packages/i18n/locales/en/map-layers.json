@@ -11,6 +11,7 @@
   },
   "groups": {
     "label": "Layers shown on the map",
+    "satellite": "Satellite (2016)",
     "trails": "Trails",
     "pois": "Points of interest",
     "relief": "Relief",

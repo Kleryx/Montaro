@@ -29,6 +29,7 @@ ca `null`, iar clienții îl ascund.
 | `trailheads`, `pois` | puncte de plecare și puncte de interes | `pipelines/montaro_pipelines/tiles/points.py` (`write_pmtiles`) | în R2 |
 | `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
 | `slope` | panta | `montaro-pipelines tiles slope` | în R2 |
+| `satellite` | harta de satelit: EOX Sentinel-2 cloudless 2016 (CC BY 4.0), raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --confirm-license` | nu există încă: generarea și urcarea în R2 sunt în Human-todo |
 | `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, parțial (989/2800 bucăți, 2026-12-09); restul se generează |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
 
@@ -37,6 +38,15 @@ ca `null`, iar clienții îl ascund.
 - `terrain`, `slope` și `contours` au nevoie de DEM: `montaro-pipelines dem download` descarcă
   Copernicus DEM 30 m (bucket public AWS, fără cont) în `data/dem/tiles/`. `contours` mai cere GDAL
   (`gdal_contour`) instalat local.
+- `satellite` e o copie unică a stratului EOX Sentinel-2 cloudless **2016** pentru România (#643).
+  Doar anul 2016 are licența CC BY 4.0; straturile EOX din 2018 încoace sunt CC BY-NC-SA (necomerciale)
+  și nu se folosesc. Comanda descarcă tile-urile pe rând, cu pauză (`--delay`, implicit 0,1 s), într-un
+  cache local (`data/tiles/satellite-cache/`), deci o rulare întreruptă continuă de unde a rămas.
+  Până la zoom 14 sunt circa 234 000 de tile-uri. Fără `--confirm-license` comanda refuză să pornească:
+  un om confirmă întâi cu EOX licența și copierea (vezi issue-ul Human-todo). Browserul nu cere niciodată
+  tile-uri de la EOX; fișierul se servește din R2 prin Martin. Atribuirea apare pe hartă cât timp stratul
+  e activ: „EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus
+  Sentinel data 2016 & 2017)”.
 - Straturile citite din MongoDB (`trails`, `trailheads`, `pois`) au nevoie de `MONGODB_URL` în `.env`.
   Atenție: local și live folosesc aceeași bază Atlas, deci generarea tile-urilor citește din ea, dar
   importurile o modifică. Un import nu se rulează din laptop fără acordul echipei.
