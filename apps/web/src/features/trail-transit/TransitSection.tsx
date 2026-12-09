@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { Link } from '@/i18n/navigation';
 import type { TrailDetail } from '@/features/trail-page/api';
 import { ApiError } from '@/lib/api';
 
@@ -154,6 +155,12 @@ export function TransitSection({ trail }: { trail: TrailDetail }) {
       </h2>
       {selector}
       {body}
+      <Link
+        href={`/train-day?trail=${encodeURIComponent(trail.slug)}&date=${date}`}
+        className="inline-flex min-h-11 items-center self-start underline underline-offset-4"
+      >
+        {t('planDay')}
+      </Link>
       <p className="text-sm text-text-muted">{t('planned')}</p>
       <p className="text-sm text-text-muted">{t('noBuses')}</p>
       <p className="text-sm text-text-muted">{t('osm')}</p>

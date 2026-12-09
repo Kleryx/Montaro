@@ -17,5 +17,6 @@
   "straightLine": "Distanța e în linie dreaptă, nu drumul de mers pe jos.",
   "planned": "Orar planificat, nu circulație în timp real: întârzierile și anulările nu sunt incluse. Verifică pe site-ul oficial al operatorului.",
   "noBuses": "Autobuzele locale nu sunt incluse.",
-  "osm": "Poziția gărilor: © OpenStreetMap contributors."
+  "osm": "Poziția gărilor: © OpenStreetMap contributors.",
+  "planDay": "Planifică ziua cu trenul"
 }
