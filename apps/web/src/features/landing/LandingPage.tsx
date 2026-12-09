@@ -81,7 +81,7 @@ const AI_FUNCTIONS = [
 ] as const;
 
 const SHORTCUT =
-  'mt-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/50 bg-white/15 px-5 text-base font-semibold text-white backdrop-blur-sm hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70';
+  'mt-press inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#F4F4F2] px-5 text-base font-medium text-[#171A19] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-14 md:px-6 md:text-lg';
 
 const ICON = {
   width: 18,
@@ -143,15 +143,14 @@ export async function LandingPage({ data }: { data: LandingData }) {
         <LegacyMapHash />
 
         <HeroCarousel background={route ? <HeroRoute points={route} /> : null}>
-          <div className="flex w-full max-w-3xl flex-col items-center gap-6">
+          <div className="flex w-full max-w-6xl flex-col items-center gap-8 md:gap-10">
             <HeroTitle />
-            <p className="max-w-xl text-lg text-white/90">{t('hero.lead')}</p>
-            <div className="w-full max-w-[640px]">
+            <div className="w-full max-w-[680px]">
               <LandingSearch />
             </div>
-            <nav aria-label={t('hero.shortcuts')} className="flex flex-wrap justify-center gap-2">
+            <nav aria-label={t('hero.shortcuts')} className="flex flex-wrap justify-center gap-3">
               <Link href="/plan" className={SHORTCUT}>
-                <svg {...ICON}>
+                <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
                   <circle cx="6" cy="18" r="2" />
                   <circle cx="18" cy="6" r="2" />
                   <path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" />
@@ -159,7 +158,7 @@ export async function LandingPage({ data }: { data: LandingData }) {
                 {t('hero.plan')}
               </Link>
               <Link href="/explore" className={SHORTCUT}>
-                <svg {...ICON}>
+                <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
                   <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
                   <path d="M9 3v15M15 6v15" />
                 </svg>
@@ -168,7 +167,7 @@ export async function LandingPage({ data }: { data: LandingData }) {
               <NearMeButton
                 className={SHORTCUT}
                 icon={
-                  <svg {...ICON}>
+                  <svg {...ICON} width={22} height={22} strokeWidth={1.75}>
                     <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
                     <circle cx="12" cy="9.5" r="2.5" />
                   </svg>
