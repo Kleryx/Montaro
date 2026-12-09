@@ -17,7 +17,7 @@ import { Link } from '@/i18n/navigation';
 import type { TrailDetail } from './api';
 import { useTrailPage } from './context';
 
-/** Fixed at the bottom on small screens, above the navigation bar. */
+/** In the page flow, under the numbers: "Plan from here" first, then save, GPX and print (#604). */
 export function TrailActions({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const { direction } = useTrailPage();
@@ -26,12 +26,15 @@ export function TrailActions({ trail }: { trail: TrailDetail }) {
   return (
     <nav
       aria-label={t('actions.label')}
-      className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-border bg-surface px-3 py-2 [&>*]:shrink-0 md:static md:z-auto md:flex-wrap md:justify-start md:overflow-visible md:border-0 md:bg-transparent md:px-0"
+      className="flex flex-wrap items-center gap-2"
     >
-      <SaveTrailButton trail={trail} />
-      <Link href={`/plan?from_trail=${slug}`} className={buttonVariants({ variant: 'primary' })}>
+      <Link
+        href={`/plan?from_trail=${slug}`}
+        className={`${buttonVariants({ variant: 'primary' })} w-full sm:w-auto`}
+      >
         {t('actions.plan')}
       </Link>
+      <SaveTrailButton trail={trail} />
       <a href={`${API_URL}/api/v1/trails/${slug}/gpx?direction=${direction}`} className={button}>
         {t('actions.gpx')}
       </a>

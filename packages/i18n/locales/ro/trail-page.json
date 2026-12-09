@@ -23,7 +23,11 @@
     "poi": "Locul {number}: {name}"
   },
   "header": {
-    "zones": "Zone"
+    "zones": "Zone",
+    "from": "din {from}",
+    "fromVia": "din {from}, prin {via}",
+    "via": "prin {via}",
+    "back": "Înapoi"
   },
   "stats": {
     "title": "Statistici",
@@ -37,7 +41,18 @@
     "effortValue": "{value} din 4",
     "sac": "Dificultate tehnică",
     "minEle": "Altitudine minimă",
-    "maxEle": "Altitudine maximă"
+    "maxEle": "Altitudine maximă",
+    "unknownGroup": "{fields}: necunoscut",
+    "fields": {
+      "length": "lungime",
+      "ascent": "urcare",
+      "descent": "coborâre",
+      "duration": "durată",
+      "effort": "efort",
+      "sac": "dificultate tehnică",
+      "minEle": "altitudine minimă",
+      "maxEle": "altitudine maximă"
+    }
   },
   "sac": {
     "T1": {
@@ -102,7 +117,9 @@
       "train_station": "Gară",
       "bus_stop": "Stație de autobuz",
       "other": "Alt loc"
-    }
+    },
+    "timeline": "Punctele de pe traseu, de la start",
+    "fromStartShort": "de la start"
   },
   "description": {
     "title": "Descriere din OpenStreetMap",

@@ -1,5 +1,6 @@
 'use client';
 
+import { MARKING_FILL } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
@@ -46,7 +47,16 @@ export function TrailRelations({ trail }: { trail: TrailDetail }) {
   );
 }
 
-/** Places along the trail, in order of distance from the start, numbered like the map markers. */
+/** The line of the timeline: the marking colour, spruce when the colour is not known. */
+function timelineColor(trail: TrailDetail): string {
+  const color = trail.marking?.color;
+  return color && color !== 'unknown' && color !== 'other' ? MARKING_FILL[color] : 'var(--mt-brand)';
+}
+
+/**
+ * The places along the trail as a vertical timeline (#604): distance from the start on the left,
+ * a line in the marking colour with the number of the map marker, then name and altitude.
+ */
 export function PoiList({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
@@ -55,44 +65,83 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
   const pois = [...trail.pois].sort((a, b) => a.distance_along_m - b.distance_along_m);
   const length = (meters: number) =>
     formatLength(meters, (value, options) => format.number(value, options));
+  const color = timelineColor(trail);
+  const rows = [
+    { key: 'start', distance: 0, mark: t('map.startShort'), poi: null, name: trail.from_name ?? t('map.start') },
+    ...pois.map((poi, index) => ({
+      key: poi.id,
+      distance: poi.distance_along_m,
+      mark: String(index + 1),
+      poi,
+      name: poi.name ?? t('unknown'),
+    })),
+    {
+      key: 'end',
+      distance: trail.length_m,
+      mark: t('map.endShort'),
+      poi: null,
+      name: trail.to_name ?? t('map.end'),
+    },
+  ];
   return (
     <section aria-labelledby="trail-pois-title" className="flex flex-col gap-2">
       <h2 id="trail-pois-title" className="text-xl font-semibold">
         {t('pois.title')}
       </h2>
-      <ol className="flex flex-col divide-y divide-border">
-        {pois.map((poi, index) => (
-          <li
-            key={poi.id}
-            className="flex flex-col gap-0.5 py-2"
-            onMouseEnter={() => highlightDistance(poi.distance_along_m)}
-            onMouseLeave={() => highlightDistance(null)}
-            onFocus={() => highlightDistance(poi.distance_along_m)}
-            onBlur={() => highlightDistance(null)}
-          >
-            <Link
-              href={`/places/${encodeURIComponent(poi.id)}`}
-              className="inline-flex min-h-11 items-center gap-2 font-medium underline"
+      <ol aria-label={t('pois.timeline')} className="flex flex-col">
+        {rows.map((row, index) => {
+          const first = index === 0;
+          const last = index === rows.length - 1;
+          const poi = row.poi;
+          const distance = row.distance === null ? t('unknown') : length(row.distance);
+          return (
+            <li
+              key={row.key}
+              className="grid grid-cols-[4.5rem_2rem_minmax(0,1fr)] gap-x-3"
+              onMouseEnter={poi ? () => highlightDistance(poi.distance_along_m) : undefined}
+              onMouseLeave={poi ? () => highlightDistance(null) : undefined}
+              onFocus={poi ? () => highlightDistance(poi.distance_along_m) : undefined}
+              onBlur={poi ? () => highlightDistance(null) : undefined}
             >
-              <span aria-hidden="true" className="no-underline">
-                {index + 1}.
+              <span className="pt-3 text-right text-sm font-semibold tabular-nums">
+                {distance}
+                <span className="sr-only"> {t('pois.fromStartShort')}</span>
               </span>
-              <span aria-hidden="true" className="no-underline">
-                {poiIcon(poi.category)}
+              <span aria-hidden="true" className="relative flex justify-center">
+                <span
+                  className={`absolute left-1/2 w-1 -translate-x-1/2 ${first ? 'top-5' : 'top-0'} ${last ? 'h-5' : 'bottom-0'}`}
+                  style={{ backgroundColor: color }}
+                />
+                <span className="relative mt-2 flex size-7 items-center justify-center rounded-full border-2 border-surface bg-brand text-xs font-bold text-on-brand">
+                  {row.mark}
+                </span>
               </span>
-              <span>{poi.name ?? t('unknown')}</span>
-            </Link>
-            <span className="text-sm text-text-muted">
-              {t(`pois.category.${poiCategory(poi.category)}`)}
-              {' · '}
-              {t('pois.fromStart', { distance: length(poi.distance_along_m) })}
-              {' · '}
-              {poi.ele_m === null
-                ? `${t('pois.altitude')}: ${t('unknown')}`
-                : `${t('pois.altitude')}: ${format.number(Math.round(poi.ele_m))} m`}
-            </span>
-          </li>
-        ))}
+              <div className="flex min-w-0 flex-col pb-3">
+                {poi ? (
+                  <Link
+                    href={`/places/${encodeURIComponent(poi.id)}`}
+                    className="inline-flex min-h-11 items-center gap-2 font-medium underline"
+                  >
+                    <span aria-hidden="true" className="no-underline">
+                      {poiIcon(poi.category)}
+                    </span>
+                    <span>{row.name}</span>
+                  </Link>
+                ) : (
+                  <span className="inline-flex min-h-11 items-center font-medium">{row.name}</span>
+                )}
+                {poi ? (
+                  <span className="text-sm text-text-muted">
+                    {t(`pois.category.${poiCategory(poi.category)}`)}
+                    {poi.ele_m === null
+                      ? null
+                      : ` · ${format.number(Math.round(poi.ele_m))} m`}
+                  </span>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

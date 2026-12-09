@@ -31,21 +31,25 @@ import { TrailDescription, TrailSource } from './TrailInfo';
 import { TrailMap } from './TrailMap';
 import { TrailNotes } from './TrailNotes';
 
-/** The trail page: map on top (left on desktop), content and sections in the given order. */
+/**
+ * The trail page (#604). Phone: the map across the width, the signpost header overlapping its
+ * edge, the numbers, notes, actions and the timeline of places. Desktop: the map large on the
+ * right, the rest in a column on the left.
+ */
 export function TrailView({ trail }: { trail: TrailDetail }) {
   return (
-    <div className="flex flex-col gap-4 pb-40 md:grid md:grid-cols-2 md:items-start md:gap-6 md:pb-0">
-      <div className="h-[40dvh] min-h-64 md:sticky md:top-4 md:order-2 md:h-[calc(100dvh-6rem)]">
+    <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] md:items-start md:gap-8">
+      <div className="-mx-4 -mt-6 h-[340px] md:sticky md:top-4 md:order-2 md:mx-0 md:mt-0 md:h-[calc(100dvh-6rem)]">
         <TrailMap trail={trail} />
       </div>
       <div className="flex min-w-0 flex-col gap-6 md:order-1">
-        <AlertsBanner trail={trail} />
         <TrailHeader trail={trail} />
         <TrailStats trail={trail} />
         <TrailNotes trail={trail} />
+        <AlertsBanner trail={trail} />
         <TrailActions trail={trail} />
-        <TrailRelations trail={trail} />
         <PoiList trail={trail} />
+        <TrailRelations trail={trail} />
         <TrailDescription trail={trail} />
         <PreDepartureCard trail={trail} />
         <ProfileSection trail={trail} />

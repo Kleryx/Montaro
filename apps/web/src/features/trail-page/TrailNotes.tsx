@@ -1,12 +1,11 @@
 'use client';
 
-import { Callout } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import type { TrailDetail } from './api';
 import { formatLength } from './format';
 
-/** Notes about the data: gaps in OpenStreetMap, unknown direction, generated stages. */
+/** Notes about the data, in a plain box (#604): gaps in OpenStreetMap, unknown direction, generated stages. */
 export function TrailNotes({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
@@ -34,7 +33,13 @@ export function TrailNotes({ trail }: { trail: TrailDetail }) {
   return (
     <div className="flex flex-col gap-2">
       {notes.map((note) => (
-        <Callout key={note.id} variant="info" title={note.text} />
+        <p
+          key={note.id}
+          role="note"
+          className="rounded-control border border-border-strong bg-surface p-3 text-sm"
+        >
+          {note.text}
+        </p>
       ))}
     </div>
   );
