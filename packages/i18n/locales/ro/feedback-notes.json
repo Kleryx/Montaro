@@ -1,0 +1,45 @@
+{
+  "open": "Notează un bug sau o idee",
+  "title": "Notă de testare",
+  "saved": "Notă salvată",
+  "types": { "bug": "Bug", "idea": "Idee", "other": "Altceva" },
+  "statuses": { "nou": "Nouă", "preluat": "Preluată", "rezolvat": "Rezolvată", "respins": "Respinsă" },
+  "form": {
+    "type": "Tipul notei",
+    "text": "Ce ai observat?",
+    "placeholder": "De exemplu: apăs pe „Salvează” și nu se întâmplă nimic.",
+    "page": "Pagina",
+    "submit": "Trimite",
+    "saving": "Se salvează…",
+    "cancel": "Anulează",
+    "close": "Închide",
+    "seeAll": "Vezi toate notele"
+  },
+  "dictation": {
+    "start": "Dictează",
+    "stop": "Oprește dictarea",
+    "listening": "Ascult… vorbește acum.",
+    "denied": "Browserul nu are acces la microfon. Permite-l din setările site-ului sau scrie nota.",
+    "failed": "Dictarea nu a mers. Poți scrie nota de mână."
+  },
+  "errors": {
+    "saveFailed": "Nota nu a putut fi salvată. Textul a rămas aici, încearcă din nou.",
+    "rateLimited": "Prea multe note într-un minut. Așteaptă puțin și trimite din nou.",
+    "forbidden": "Doar administratorii pot salva note.",
+    "updateFailed": "Statusul nu a putut fi schimbat."
+  },
+  "admin": {
+    "title": "Note de testare",
+    "intro": "Bug-urile și ideile notate de echipă din aplicație, cu pagina pe care au fost scrise.",
+    "filter": "Status",
+    "all": "Toate",
+    "status": "Status",
+    "issue": "Issue",
+    "unknownAuthor": "Autor necunoscut",
+    "loading": "Se încarcă notele…",
+    "loadFailed": "Notele nu au putut fi încărcate.",
+    "retry": "Încearcă din nou",
+    "empty": "Nicio notă cu acest status.",
+    "loadMore": "Încarcă mai multe"
+  }
+}

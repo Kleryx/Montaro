@@ -1,0 +1,45 @@
+{
+  "open": "Note a bug or an idea",
+  "title": "Testing note",
+  "saved": "Note saved",
+  "types": { "bug": "Bug", "idea": "Idea", "other": "Other" },
+  "statuses": { "nou": "New", "preluat": "Taken", "rezolvat": "Resolved", "respins": "Rejected" },
+  "form": {
+    "type": "Kind of note",
+    "text": "What did you notice?",
+    "placeholder": "For example: I press “Save” and nothing happens.",
+    "page": "Page",
+    "submit": "Send",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "seeAll": "See all notes"
+  },
+  "dictation": {
+    "start": "Dictate",
+    "stop": "Stop dictating",
+    "listening": "Listening… speak now.",
+    "denied": "The browser has no access to the microphone. Allow it in the site settings or type the note.",
+    "failed": "Dictation did not work. You can type the note."
+  },
+  "errors": {
+    "saveFailed": "The note could not be saved. Your text is still here; try again.",
+    "rateLimited": "Too many notes in a minute. Wait a moment and send again.",
+    "forbidden": "Only administrators can save notes.",
+    "updateFailed": "The status could not be changed."
+  },
+  "admin": {
+    "title": "Testing notes",
+    "intro": "Bugs and ideas the team noted in the app, with the page they were written on.",
+    "filter": "Status",
+    "all": "All",
+    "status": "Status",
+    "issue": "Issue",
+    "unknownAuthor": "Unknown author",
+    "loading": "Loading notes…",
+    "loadFailed": "The notes could not be loaded.",
+    "retry": "Try again",
+    "empty": "No notes with this status.",
+    "loadMore": "Load more"
+  }
+}

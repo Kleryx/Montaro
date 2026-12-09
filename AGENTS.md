@@ -140,6 +140,24 @@ Nu înregistrezi nimic manual: aplicația găsește singură aceste fișiere.
 - Comenzile pipeline: fișiere `cmd_*.py`.
 - „Sloturile” web și mobile: componente stub create de un issue anterior și implementate de alt issue. Nu le muta și nu le redenumi.
 
+## Note de testare (bug-uri și idei)
+
+Echipa notează bug-uri și idei din aplicația web cu butonul flotant (gândăcelul din colțul din dreapta jos, vizibil doar pentru rolul `admin`). Fiecare notă are textul, tipul (`bug`, `idea`, `other`), URL-ul paginii și contextul interfeței. Notele sunt în colecția `feedback_notes`, cu statusul `nou`, `preluat`, `rezolvat` sau `respins`. Se văd și în `/admin/feedback`.
+
+Un agent le citește fără browser, din `apps/api`:
+
+```bash
+uv run python -m montaro_api.cli feedback_notes list --status nou --format markdown
+```
+
+Pentru fiecare notă pe care o transformă în issue, o marchează, ca să nu fie luată de două ori:
+
+```bash
+uv run python -m montaro_api.cli feedback_notes mark <id> --status preluat --issue <url-issue>
+```
+
+Comenzile scriu în baza din `MONGODB_URL`. `--format json` dă aceleași note ca JSON.
+
 ## Traduceri
 
 - Câte un namespace pe feature. `common.json` se schimbă doar în issues de fundație.
