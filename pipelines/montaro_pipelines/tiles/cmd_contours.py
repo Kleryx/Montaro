@@ -27,6 +27,12 @@ def contours_command(
     workers: Annotated[
         int | None, typer.Option(help="Procese în paralel (implicit: toate core-urile).")
     ] = None,
+    bbox: Annotated[
+        str | None,
+        typer.Option(
+            help="Doar zona vest,sud,est,nord (grade), de ex. 25.33,45.30,25.62,45.53 pentru Bucegi."
+        ),
+    ] = None,
     fresh: Annotated[
         bool, typer.Option("--fresh", help="Șterge munca salvată și începe de la zero.")
     ] = False,
@@ -48,11 +54,13 @@ def contours_command(
         db = database_of(client)
         run_id = start_run(db, "tiles", None)
         try:
+            area = _parse_bbox(bbox) if bbox else None
             lines, tiles = build_contours(
                 source,
                 output,
                 workers=workers,
                 fresh=fresh,
+                bbox=area,
                 progress=lambda message: typer.echo(message),
             )
         except (ContoursError, NoTilesError) as exc:
@@ -74,3 +82,13 @@ def contours_command(
     finally:
         client.close()
     typer.echo(f"{output} ({lines} curbe, {tiles} tile-uri)")
+
+
+def _parse_bbox(text: str) -> tuple[float, float, float, float]:
+    try:
+        west, south, east, north = (float(part) for part in text.split(","))
+    except ValueError as exc:
+        raise ContoursError("--bbox trebuie să fie vest,sud,est,nord, de ex. 25.33,45.30,25.62,45.53") from exc
+    if west >= east or south >= north:
+        raise ContoursError("--bbox: vest < est și sud < nord")
+    return west, south, east, north

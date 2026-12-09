@@ -43,10 +43,26 @@ ca `null`, iar clienții îl ascund.
 - `contours` e cel mai lung pas, de ordinul orelor. Rulează în paralel (`--workers N`, implicit
   toate core-urile) și salvează pe parcurs în `data/tiles/contours-work/`: curbele fiecărui tile
   DEM și tile-urile fiecărei bucăți z11 (un tile z11 cu toți descendenții până la z16). Se poate
-  opri oricând cu Ctrl+C sau `kill`, iar aceeași comandă rulată din nou continuă de unde a rămas
-  și pierde doar bucățile în lucru. `kill -STOP <pid>` / `kill -CONT <pid>` pun pe pauză și
+  opri oricând cu Ctrl+C sau `kill` (procesele se opresc imediat), iar aceeași comandă rulată
+  din nou continuă de unde a rămas și pierde doar bucățile în lucru. `kill -STOP <pid>` / `kill -CONT <pid>` pun pe pauză și
   reiau fără nicio pierdere, dar nu supraviețuiesc unei reporniri. `--fresh` șterge munca
   salvată. Pentru un laptop folosibil în timpul rulării: `nice -n 10 … --workers 6`.
+- `contours` se poate genera pe zone, câte o grupă montană: `--bbox vest,sud,est,nord`. La
+  fiecare rulare, `contours.pmtiles` se asamblează din toate bucățile terminate până atunci, deci
+  acoperirea crește de la o zonă la alta. Bucățile salvate se șterg abia când e gata toată țara.
+  Zone aproximative (bucățile z11 au ~15 × 14 km, deci zona iese puțin mai mare):
+
+  | Grupă | `--bbox` |
+  | --- | --- |
+  | Bucegi | `25.33,45.30,25.62,45.53` |
+  | Piatra Craiului | `25.15,45.47,25.30,45.60` |
+  | Făgăraș | `24.30,45.45,25.10,45.72` |
+  | Retezat | `22.70,45.28,23.05,45.45` |
+  | Parâng | `23.35,45.28,23.80,45.45` |
+  | Rodnei | `24.40,47.45,25.15,47.65` |
+  | Ceahlău | `25.88,46.90,26.05,47.02` |
+  | Apuseni (Bihor–Vlădeasa) | `22.55,46.35,23.00,46.85` |
+
 - Un fișier se scrie mai întâi ca `<nume>.pmtiles.partial` și se redenumește abia la final. Un
   `.partial` rămas după o oprire se poate șterge.
 - Licențe: datele OSM sunt © contribuitorii OpenStreetMap (ODbL), iar DEM-ul e Copernicus. Atribuirea
