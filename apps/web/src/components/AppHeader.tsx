@@ -65,7 +65,7 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         aria-current={active ? 'page' : undefined}
-        className="group flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:bg-surface-muted aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand lg:px-3"
+        className="group flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:bg-tint aria-[current=page]:bg-tint-strong aria-[current=page]:font-semibold lg:px-3"
       >
         {t(`nav.${item.key}`)}
         <svg
@@ -124,7 +124,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
       <header
         className={`z-30 h-14 border-b transition-colors duration-200 motion-reduce:transition-none ${
           clear
-            ? 'border-transparent bg-transparent text-white [&_nav_a:hover]:bg-white/15 [&_button:hover]:bg-white/15'
+            ? 'border-transparent bg-transparent text-white'
             : 'border-border bg-surface text-text'
         } ${explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'}`}
       >

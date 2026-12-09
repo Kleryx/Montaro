@@ -103,7 +103,7 @@ export function UserMenu() {
 
   if (!user) {
     return (
-      <Link href="/login" className="flex min-h-11 items-center rounded px-3 hover:bg-white/10">
+      <Link href="/login" className="flex min-h-11 items-center rounded-control px-3 font-medium hover:bg-tint">
         {t('nav.login')}
       </Link>
     );
@@ -125,7 +125,7 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={a('menu.open', { name: user.display_name })}
-        className="flex size-11 items-center justify-center rounded-full bg-white/15 text-sm font-semibold hover:bg-white/25"
+        className="flex size-11 items-center justify-center rounded-full bg-tint-strong text-sm font-semibold hover:bg-tint"
       >
         {initials(user.display_name)}
       </DropdownMenuTrigger>

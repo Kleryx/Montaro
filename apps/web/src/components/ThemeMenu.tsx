@@ -41,6 +41,8 @@ export function ThemeMenu({ initialTheme }: { initialTheme: ThemePreference }) {
         <IconButton
           label={t('theme.label')}
           icon={<ThemeIcon />}
+          // Follows the header's text colour, white over the landing photo included.
+          className="text-current hover:bg-tint!"
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent>

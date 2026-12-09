@@ -29,7 +29,7 @@ export function LanguageSwitcher() {
                 lang={other}
                 aria-label={NATIVE_NAMES[other]}
                 aria-current="true"
-                className={`${itemClass} bg-surface-muted font-bold underline decoration-2 underline-offset-4`}
+                className={`${itemClass} bg-tint-strong font-bold`}
               >
                 {SHORT_NAMES[other]}
               </span>
@@ -43,7 +43,7 @@ export function LanguageSwitcher() {
                 onClick={() => {
                   document.cookie = `${LOCALE_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`;
                 }}
-                className={`${itemClass} font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current`}
+                className={`${itemClass} font-medium opacity-80 hover:bg-tint hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current`}
               >
                 {SHORT_NAMES[other]}
               </Link>
