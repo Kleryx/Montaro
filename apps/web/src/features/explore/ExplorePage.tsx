@@ -1,6 +1,12 @@
 'use client';
 
-import { Button, Sheet, type SheetSnap } from '@montaro/ui';
+import {
+  Button,
+  Sheet,
+  SheetPlacementProvider,
+  type SheetPlacement,
+  type SheetSnap,
+} from '@montaro/ui';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
@@ -19,7 +25,6 @@ import { CompareBar } from '../trail-compare/CompareBar';
 import { type Bbox, formatBbox } from './api';
 import { AreaStep } from './AreaStep';
 import { ExploreMap } from './ExploreMap';
-import './explore.css';
 import { TrailList } from './TrailList';
 import { useMediaQuery } from './useMediaQuery';
 import { useTrails } from './useTrails';
@@ -91,6 +96,15 @@ function Badge({ children }: { children?: ReactNode }) {
   );
 }
 
+// Where the side panels sit on Explore (#696, #703): on a phone above the bottom bar (57 px) and,
+// for the list, clear of the map's button column (12 + 48 + 12 px); from 768 px below the fixed
+// top bar (56 px). Same numbers as before in `explore.css`.
+const FILTERS_PLACEMENT =
+  'bottom-[calc(57px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_57px_-_env(safe-area-inset-bottom)_-_76px)] md:top-[56px] md:bottom-0 md:max-h-none';
+const LIST_PLACEMENT =
+  'bottom-[calc(69px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_69px_-_env(safe-area-inset-bottom)_-_76px)] right-[72px] md:top-[68px] md:bottom-3 md:max-h-none';
+const EXPLORE_SHEET_PLACEMENT: SheetPlacement = { solid: FILTERS_PLACEMENT };
+
 /**
  * The Explore page: the map fills the screen, and the map buttons, the list and the navigation
  * float over it on opaque panels (no glass since #604). Everything stays on the URL.
@@ -131,7 +145,7 @@ export function ExplorePage() {
   const [snap, setSnap] = useState<SheetSnap>(50);
   const [clamped, setClamped] = useState(false);
 
-  // Marks <html> while Explore is open, so `explore.css` moves the side panels (list, filters).
+  // Marks <html> while Explore is open; `trail-compare/compare-bar.css` (#702) depends on it.
   useEffect(() => {
     document.documentElement.classList.add('explore-chrome');
     return () => document.documentElement.classList.remove('explore-chrome');
@@ -315,6 +329,7 @@ export function ExplorePage() {
         expandLabel={t('sheet.expand')}
         collapseLabel={t('sheet.collapse')}
         closeLabel={t('sheet.close')}
+        placementClassName={LIST_PLACEMENT}
       >
         <div className="pt-2">
           {clamped ? (
@@ -344,7 +359,9 @@ export function ExplorePage() {
           {t('sheet.show')}
         </Button>
       ) : null}
-      <FiltersPanel open={filtersOpen} onOpenChange={setFiltersOpen} />
+      <SheetPlacementProvider value={EXPLORE_SHEET_PLACEMENT}>
+        <FiltersPanel open={filtersOpen} onOpenChange={setFiltersOpen} />
+      </SheetPlacementProvider>
     </div>
   );
 }
