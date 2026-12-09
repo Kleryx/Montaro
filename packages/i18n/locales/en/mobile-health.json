@@ -1,0 +1,14 @@
+{
+  "title": "Apple Health",
+  "toggle": {
+    "label": "Save activities in Apple Health",
+    "hint": "When you turn it on, the phone asks for permission to write workouts and routes to Apple Health."
+  },
+  "description": "Montaro saves your activities as workouts in Apple Health, only if you turn this option on. We do not read anything from Apple Health.",
+  "errors": {
+    "unavailable": "Apple Health is not available on this phone.",
+    "permissionDenied": "You did not allow writing to Apple Health, so the option stays off. You can allow it in Settings > Health > Data Access & Devices > Montaro.",
+    "writeFailed": "We could not save the activity in Apple Health. It stays saved in Montaro; we do not retry automatically.",
+    "noData": "The activity has no valid data for Apple Health (duration or distance), so it was not saved there."
+  }
+}

@@ -85,6 +85,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-localization',
       'expo-brightness',
       '@maplibre/maplibre-react-native',
+      [
+        // Apple Health: write only (workouts and routes), nothing is read; no background delivery.
+        '@kingstinct/react-native-healthkit',
+        {
+          NSHealthShareUsageDescription:
+            'Montaro salvează turele tale ca antrenamente în Apple Health, doar dacă activezi opțiunea.',
+          NSHealthUpdateUsageDescription:
+            'Montaro salvează turele tale ca antrenamente în Apple Health, doar dacă activezi opțiunea.',
+          background: false,
+        },
+      ],
     ],
     experiments: { typedRoutes: true },
     extra: {
