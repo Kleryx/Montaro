@@ -1,0 +1,65 @@
+{
+  "title": "Busolă și altitudine",
+  "disclaimer": "Busola este o indicație, nu o garanție: metalul, clădirile și husa telefonului o pot abate. Senzorii nu sunt calibrați automat. În ceață sau pe zăpadă, verifică în continuare harta și terenul.",
+  "unknown": "necunoscut",
+  "heading": {
+    "label": "Direcția telefonului",
+    "value": "{deg}° {direction}",
+    "a11y": "Direcția telefonului: {deg} de grade, {direction}",
+    "unavailable": "Nu am putut citi busola. Telefonul poate să nu aibă senzor de busolă sau accesul la locație e oprit.",
+    "waiting": "Se așteaptă busola…",
+    "calibrate": "Direcția nu e sigură. Mișcă telefonul în forma cifrei 8.",
+    "reference": "Referință: {reference}",
+    "true": "nordul geografic",
+    "magnetic": "nordul magnetic"
+  },
+  "direction": {
+    "n": "nord",
+    "ne": "nord-est",
+    "e": "est",
+    "se": "sud-est",
+    "s": "sud",
+    "sw": "sud-vest",
+    "w": "vest",
+    "nw": "nord-vest"
+  },
+  "target": {
+    "label": "Direcția spre",
+    "turn": "Următoarea cotitură bruscă",
+    "end": "Sfârșitul traseului",
+    "poi": "Loc salvat",
+    "turnHint": "Se deduce din forma liniei traseului, nu dintr-o intersecție marcată.",
+    "noTurn": "Nu mai e nicio cotitură bruscă pe traseu.",
+    "noRoute": "Traseul nu e încărcat, deci această țintă e necunoscută.",
+    "noPosition": "Se așteaptă poziția ta. Direcția și distanța sunt necunoscute până la prima poziție.",
+    "noPois": "Nu sunt locuri salvate pe acest telefon. Salvează traseul offline ca să păstrezi locurile din apropiere.",
+    "poiUnnamed": "Loc fără nume",
+    "poiChoose": "Alege un loc",
+    "straight": "În linie dreaptă: {distance}, azimut {deg}° ({direction})",
+    "alongRoute": "Pe traseu: {distance}",
+    "relativeRight": "{deg}° la dreapta față de direcția telefonului",
+    "relativeLeft": "{deg}° la stânga față de direcția telefonului",
+    "relativeAhead": "Chiar în față",
+    "relativeBehind": "În spatele tău",
+    "relativeUnknown": "Direcția față de telefon e necunoscută până când busola funcționează.",
+    "a11y": "{target}: la {distance}, azimut {deg} de grade"
+  },
+  "units": {
+    "m": "{value} m",
+    "km": "{value} km"
+  },
+  "altitude": {
+    "label": "Altitudine",
+    "gps": "GPS: {altitude} m (±{precision} m)",
+    "gpsNoPrecision": "GPS: {altitude} m (precizie necunoscută)",
+    "gpsUnknown": "GPS: necunoscut",
+    "route": "Traseul aici: {altitude} m (din profil)",
+    "routeUnknown": "Traseul aici: necunoscut",
+    "offRoute": "Ești departe de traseu, deci altitudinea traseului aici e necunoscută.",
+    "hint": "Altitudinea GPS e mai puțin precisă decât profilul traseului. Compară-le pe amândouă înainte să te bazezi pe una."
+  },
+  "errors": {
+    "position": "Localizarea a raportat o eroare. Valorile afișate pot fi vechi.",
+    "permission": "Fără acces la locație nu putem arăta distanța sau altitudinea GPS."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "title": "Compass and altitude",
+  "disclaimer": "The compass is a hint, not a guarantee: metal, buildings and the phone case can throw it off. The sensors are not calibrated automatically. In fog or snow, keep checking the map and the terrain.",
+  "unknown": "unknown",
+  "heading": {
+    "label": "Phone direction",
+    "value": "{deg}° {direction}",
+    "a11y": "Phone direction: {deg} degrees, {direction}",
+    "unavailable": "We could not read the compass. This phone may have no compass sensor, or location access is off.",
+    "waiting": "Waiting for the compass…",
+    "calibrate": "The direction is not reliable. Move the phone in the shape of a figure 8.",
+    "reference": "Reference: {reference}",
+    "true": "true north",
+    "magnetic": "magnetic north"
+  },
+  "direction": {
+    "n": "north",
+    "ne": "north-east",
+    "e": "east",
+    "se": "south-east",
+    "s": "south",
+    "sw": "south-west",
+    "w": "west",
+    "nw": "north-west"
+  },
+  "target": {
+    "label": "Direction to",
+    "turn": "Next sharp turn",
+    "end": "End of the route",
+    "poi": "Saved place",
+    "turnHint": "Taken from the shape of the route line, not from a marked junction.",
+    "noTurn": "No sharp turn is left on the route.",
+    "noRoute": "The route is not loaded, so this target is unknown.",
+    "noPosition": "Waiting for your position. Direction and distance are unknown until the first fix.",
+    "noPois": "No places are saved on this phone. Save the trail offline to keep nearby places.",
+    "poiUnnamed": "Place without a name",
+    "poiChoose": "Choose a place",
+    "straight": "Straight line: {distance}, bearing {deg}° ({direction})",
+    "alongRoute": "Along the route: {distance}",
+    "relativeRight": "{deg}° to the right of where the phone points",
+    "relativeLeft": "{deg}° to the left of where the phone points",
+    "relativeAhead": "Straight ahead",
+    "relativeBehind": "Behind you",
+    "relativeUnknown": "Direction relative to the phone is unknown until the compass works.",
+    "a11y": "{target}: {distance} away, bearing {deg} degrees"
+  },
+  "units": {
+    "m": "{value} m",
+    "km": "{value} km"
+  },
+  "altitude": {
+    "label": "Altitude",
+    "gps": "GPS: {altitude} m (±{precision} m)",
+    "gpsNoPrecision": "GPS: {altitude} m (precision unknown)",
+    "gpsUnknown": "GPS: unknown",
+    "route": "Route here: {altitude} m (from the profile)",
+    "routeUnknown": "Route here: unknown",
+    "offRoute": "You are far from the route, so the route altitude here is unknown.",
+    "hint": "GPS altitude is less precise than the route profile. Compare the two before relying on either."
+  },
+  "errors": {
+    "position": "Location reported an error. The values shown may be out of date.",
+    "permission": "Without location access we cannot show the distance or the GPS altitude."
+  }
+}
