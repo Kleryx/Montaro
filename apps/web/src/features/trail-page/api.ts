@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { coverSchema } from '@/features/explore/api';
 import { apiFetch } from '@/lib/api';
 
 const markingSchema = z.object({
@@ -86,6 +87,8 @@ export const trailDetailSchema = z.object({
   bbox: z.array(z.number()).nullable(),
   areas: z.array(areaSchema),
   status: z.enum(['active', 'retired']),
+  // Optional so a page still renders against an API without #638.
+  cover: coverSchema.nullable().optional(),
   description: z.string().nullable(),
   website: z.string().nullable(),
   operator: z.string().nullable(),
@@ -124,5 +127,22 @@ export function fetchTrail(slug: string, signal?: AbortSignal): Promise<TrailDet
   return apiFetch(`/api/v1/trails/${encodeURIComponent(slug)}`, {
     schema: trailDetailSchema,
     signal,
+  });
+}
+
+/** An editor makes one of the trail's visible photos its cover (#638). */
+export function setTrailCover(slug: string, photoId: string) {
+  return apiFetch(`/api/v1/trails/${encodeURIComponent(slug)}/cover`, {
+    method: 'PUT',
+    body: { photo_id: photoId },
+    schema: coverSchema,
+  });
+}
+
+/** Back to the automatic cover: the most recent visible photo, or none. */
+export function clearTrailCover(slug: string) {
+  return apiFetch(`/api/v1/trails/${encodeURIComponent(slug)}/cover`, {
+    method: 'DELETE',
+    schema: coverSchema.nullable(),
   });
 }

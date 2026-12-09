@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from montaro_api.modules.photos.schemas import Cover
+
 Activity = Literal["hiking", "mtb", "bicycle", "running", "ski_touring", "snowshoe", "via_ferrata"]
 SacScale = Literal["T1", "T2", "T3", "T4", "T5", "T6"]
 MarkingShape = Literal["stripe", "cross", "triangle", "dot", "unknown"]
@@ -47,6 +49,8 @@ class TrailSummary(BaseModel):
     bbox: list[float] | None
     areas: list[AreaRef]
     status: Literal["active", "retired"]
+    # The cover photo (#638); `None` when the trail has no visible photo.
+    cover: Cover | None = None
 
 
 class TrailPage(BaseModel):

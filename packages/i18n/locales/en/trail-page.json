@@ -153,5 +153,19 @@
   "safety": {
     "title": "About safety",
     "text": "Information may be incomplete or out of date. Check the weather and conditions, and tell someone where you are going. No trail is guaranteed safe."
+  },
+  "cover": {
+    "label": "Cover photo",
+    "alt": "Photo from the trail {name}",
+    "author": "Photo: {name}",
+    "authorUnknown": "Photo: unknown author",
+    "change": "Change the cover",
+    "automatic": "Automatic cover (the most recent photo)",
+    "pick": "Pick the cover photo",
+    "photoBy": "Photo by {name}",
+    "loading": "Loading the photos…",
+    "loadError": "The photos could not be loaded. Try again.",
+    "none": "The trail has no approved photos yet.",
+    "error": "The cover could not be changed. Try again."
   }
 }

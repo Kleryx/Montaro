@@ -147,12 +147,7 @@ export function TrailCard({
         }`}
       >
         <div className="flex items-start gap-3">
-          <MarkingBadge
-            size="lg"
-            marking={marking}
-            label={markingLabel(marking, locale)}
-            showLabel={false}
-          />
+          <TrailThumb trail={trail} />
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-base leading-snug font-bold">
               <Link
@@ -194,6 +189,37 @@ export function TrailCard({
         </div>
       </article>
     </li>
+  );
+}
+
+/**
+ * The cover photo (#638) in a small square; without one, the marking on a neutral background,
+ * never a generic mountain photo.
+ */
+function TrailThumb({ trail }: { trail: TrailSummary }) {
+  const locale = useLocale() as MarkingLocale;
+  const marking = trail.marking ?? null;
+  const cover = trail.cover ?? null;
+  return (
+    <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
+        <img
+          src={cover.urls.thumb_400}
+          alt={cover.alt_text ?? ''}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
+      ) : (
+        <MarkingBadge
+          size="lg"
+          marking={marking}
+          label={markingLabel(marking, locale)}
+          showLabel={false}
+        />
+      )}
+    </div>
   );
 }
 

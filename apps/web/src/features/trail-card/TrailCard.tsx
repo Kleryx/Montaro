@@ -44,7 +44,22 @@ export function TrailCard({ trail, trailUrl, generatedAt }: TrailCardProps) {
       className="trail-card box-border flex h-[105mm] w-[148mm] flex-col gap-[1.5mm] overflow-hidden border border-border bg-white p-[4mm] text-[8pt] leading-tight text-black"
     >
       <header className="flex items-start justify-between gap-[3mm]">
-        <div className="min-w-0">
+        {trail.cover ? (
+          <figure className="m-0 flex w-[24mm] shrink-0 flex-col gap-[0.5mm]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage */}
+            <img
+              src={trail.cover.urls.thumb_400}
+              alt={trail.cover.alt_text ?? ''}
+              className="h-[24mm] w-[24mm] object-cover"
+            />
+            {trail.cover.author.display_name ? (
+              <figcaption className="truncate text-[6pt] leading-none">
+                © {trail.cover.author.display_name}
+              </figcaption>
+            ) : null}
+          </figure>
+        ) : null}
+        <div className="min-w-0 flex-1">
           <h1 id="trail-card-title" className="text-[13pt] leading-tight font-bold">
             {trail.name}
           </h1>
