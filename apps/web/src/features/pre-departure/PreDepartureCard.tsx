@@ -108,7 +108,10 @@ export function PreDepartureCard({ trail }: { trail: TrailDetail }) {
                 />
                 <span className={isChecked ? 'line-through' : undefined}>{t(`items.${item.id}`)}</span>
               </label>
-              <ItemLink target={item.target(trail.slug)} label={t(`links.${item.id}`)} />
+              {/* Only the items with a target have a link text. */}
+              {item.target(trail.slug) ? (
+                <ItemLink target={item.target(trail.slug)} label={t(`links.${item.id}`)} />
+              ) : null}
             </li>
           );
         })}
