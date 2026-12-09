@@ -214,5 +214,45 @@
         "body": "Marcaje, glosar și pregătirea primei ture."
       }
     }
+  },
+  "journey": {
+    "title": "O tură prin Montaro",
+    "lead": "Coboară pe potecă: fiecare oprire e o parte din aplicație, de la prima idee până acasă.",
+    "summit": "Ai ajuns sus. Ia Montaro și pe telefon.",
+    "stops": {
+      "choose": {
+        "label": "Oprirea 1 · Bandă roșie",
+        "title": "Alegi unde mergi",
+        "body": "Descrii tura în cuvintele tale sau cauți pe hartă printre traseele marcate din munții României."
+      },
+      "plan": {
+        "label": "Oprirea 2 · Cruce albastră",
+        "title": "Pregătești tura",
+        "body": "Pui punctele pe hartă, vezi profilul și durata, verifici trenul și ce iei în rucsac."
+      },
+      "trail": {
+        "label": "Oprirea 3 · Triunghi galben",
+        "title": "Pe traseu",
+        "body": "Știi cât faci între cabane, vârfuri și răscruci și ai harta și unde nu e semnal."
+      },
+      "safety": {
+        "label": "Oprirea 4 · Punct roșu",
+        "title": "Cu grijă",
+        "body": "Lași cuiva planul turei, vezi alertele oficiale și înveți marcajele înainte să pleci."
+      },
+      "home": {
+        "label": "Oprirea 5 · Bandă albastră",
+        "title": "Acasă, după tură",
+        "body": "Turele tale rămân în jurnal, cu statistici, vârfurile pe lângă care ai trecut și traseele salvate."
+      }
+    },
+    "times": {
+      "title": "Timpii între puncte",
+      "body": "Durata estimată între cabane, vârfuri și răscruci."
+    },
+    "offline": {
+      "title": "Hărți offline",
+      "body": "În aplicația mobilă descarci harta traseului."
+    }
   }
 }
