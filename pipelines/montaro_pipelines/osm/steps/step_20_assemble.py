@@ -8,6 +8,7 @@ from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
 from montaro_pipelines.osm.assemble import AssembleError, Coord, assemble
+from montaro_pipelines.osm.border import extract_romania_border, starts_in_romania
 from montaro_pipelines.osm.direction import (
     PLACE_CATEGORIES,
     apply_direction,
@@ -68,6 +69,8 @@ class PlaceIndex:
 
 def run(ctx: "ImportContext") -> None:
     places = PlaceIndex(ctx.data["pois"])
+    # Raises `romania_border_missing` (the run is aborted) instead of importing everything.
+    border = extract_romania_border(ctx.pbf_path)
     prepared: list[PreparedTrail] = []
     skipped: dict[str, int] = defaultdict(int)
     for relation in ctx.data["relations"]:
@@ -97,9 +100,15 @@ def run(ctx: "ImportContext") -> None:
             )
         nearby = places.near(route.parts[0][0], route.parts[-1][-1])
         direction = decide_direction(route, relation.tags, nearby)
-        prepared.append(
-            PreparedTrail(relation, apply_direction(route, direction), activity, direction)
-        )
+        oriented = apply_direction(route, direction)
+        # Only trails whose start (as stored, after the direction is decided) is in Romania are
+        # kept; the geometry of cross-border trails that start here stays whole. The ones
+        # skipped here are not "seen", so step 40 retires the ones already imported.
+        if not starts_in_romania(border, oriented.parts[0][0]):
+            skipped["start_outside_romania"] += 1
+            ctx.issue("info", "start_outside_romania", osm_type="r", osm_id=relation.id)
+            continue
+        prepared.append(PreparedTrail(relation, oriented, activity, direction))
     ctx.data["trails"] = prepared
     ctx.stats["trails_assembled"] = len(prepared)
     ctx.stats["relations_skipped"] = dict(skipped)
