@@ -15,7 +15,8 @@
     "slide": "Photo {n} of {total}: {name}",
     "slides": "Choose a photo",
     "pause": "Stop changing photos",
-    "play": "Start changing photos"
+    "play": "Start changing photos",
+    "greeting": "Hi, {name}! Where to today?"
   },
   "trails": {
     "title": "Trails to discover",
@@ -99,5 +100,16 @@
     "piatraCraiului": "Piatra Craiului",
     "retezat": "Retezat",
     "bucegi": "Bucegi"
+  },
+  "longest": {
+    "title": "The longest trails",
+    "lead": "From the trails in Montaro, the ones with the greatest length.",
+    "more": "See all trails"
+  },
+  "app": {
+    "button": "Get the app",
+    "badge": "Coming soon",
+    "title": "The mobile app is coming soon",
+    "body": "The Montaro phone app is not published yet and cannot be downloaded from any store. Until then, you can use Montaro right in your browser, on your phone or your computer."
   }
 }

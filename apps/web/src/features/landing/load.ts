@@ -22,6 +22,8 @@ export interface LandingLinks {
 export interface LandingData {
   trails: LandingTrails;
   links: LandingLinks;
+  /** The longest trails, for the carousel (#680); empty when they could not load. */
+  longest: TrailSummary[];
 }
 
 const SERVER_TIMEOUT_MS = 5000;
@@ -29,6 +31,8 @@ const SERVER_TIMEOUT_MS = 5000;
 const ROW_COUNT = 10;
 /** Links of a discovery tab (#660). */
 const COLUMN_COUNT = 15;
+/** Cards in the carousel of the longest trails (#680). */
+const LONGEST_COUNT = 8;
 
 /**
  * The protected areas (national and natural parks, `areas.kind = protected_area`) that the loaded
@@ -63,16 +67,22 @@ function massifsOf(list: MassifList): LandingLinks['massifs'] {
  * row says it could not load, and a column that could not load is left out.
  */
 export async function loadLanding(locale: string): Promise<LandingData> {
-  const [page, massifs] = await Promise.allSettled([
+  const [page, massifs, longestPage] = await Promise.allSettled([
     fetchTrailPage(
       new URLSearchParams({ locale }).toString(),
       null,
       AbortSignal.timeout(SERVER_TIMEOUT_MS),
     ),
     fetchMassifs(AbortSignal.timeout(SERVER_TIMEOUT_MS)),
+    fetchTrailPage(
+      new URLSearchParams({ locale, sort: 'length_desc' }).toString(),
+      null,
+      AbortSignal.timeout(SERVER_TIMEOUT_MS),
+    ),
   ]);
   const all = page.status === 'fulfilled' ? page.value.items : [];
   return {
+    longest: longestPage.status === 'fulfilled' ? longestPage.value.items.slice(0, LONGEST_COUNT) : [],
     trails:
       page.status === 'fulfilled'
         ? { kind: 'ok', trails: all.slice(0, ROW_COUNT) }

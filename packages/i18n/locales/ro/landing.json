@@ -15,7 +15,8 @@
     "slide": "Fotografia {n} din {total}: {name}",
     "slides": "Alege fotografia",
     "pause": "Oprește schimbarea fotografiilor",
-    "play": "Pornește schimbarea fotografiilor"
+    "play": "Pornește schimbarea fotografiilor",
+    "greeting": "Salut, {name}! Unde mergem azi?"
   },
   "trails": {
     "title": "Trasee de descoperit",
@@ -99,5 +100,16 @@
     "piatraCraiului": "Piatra Craiului",
     "retezat": "Retezat",
     "bucegi": "Bucegi"
+  },
+  "longest": {
+    "title": "Cele mai lungi trasee",
+    "lead": "Din traseele aflate în Montaro, cele cu lungimea cea mai mare.",
+    "more": "Vezi toate traseele"
+  },
+  "app": {
+    "button": "Ia aplicația",
+    "badge": "În curând",
+    "title": "Aplicația mobilă vine în curând",
+    "body": "Aplicația Montaro pentru telefon nu este publicată încă și nu poate fi descărcată din niciun magazin. Până atunci, poți folosi Montaro direct în browser, de pe telefon sau de pe calculator."
   }
 }
