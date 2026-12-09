@@ -1,5 +1,14 @@
 {
   "toggle": "Relief 3D",
   "label3d": "3D",
-  "unavailable": "Relieful 3D nu e disponibil acum"
+  "unavailable": "Relieful 3D nu e disponibil acum",
+  "daylight": {
+    "toggle": "Lumina zilei",
+    "title": "Lumina zilei pe relief",
+    "hour": "Ora",
+    "close": "Închide lumina zilei",
+    "sunrise": "Răsărit {time}",
+    "sunset": "Apus {time}",
+    "note": "Arată doar cum cade lumina pe relief la ora aleasă, azi. Nu arată unde e soare sau umbră pe un traseu."
+  }
 }

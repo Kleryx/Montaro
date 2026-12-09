@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { useMap, useMapConfig } from '../map';
+import { DaylightControl } from './DaylightControl';
 import { readTerrainPreference, writeTerrainPreference } from './storage';
 
 export const TERRAIN_SOURCE = 'terrain';
@@ -13,6 +14,7 @@ export const TERRAIN_PITCH = 60;
 /**
  * The „3D” map control: turns on the terrain (the `terrain` source, with the hillshade layers of
  * the style) and tilts the map; a second press goes back to 2D. Mount it as a child of `MapView`.
+ * Under it sits the „Lumina zilei” control (#649), which moves the light on the relief.
  * `glass`: a 48×48 button for the white map-button column of a full-screen `MapView glass`.
  */
 export function TerrainToggle({ glass = false }: { glass?: boolean }) {
@@ -56,33 +58,36 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
     // Only the button: MapView puts it at the top of the white map-button column (#604). The
     // "unavailable" note opens to the left of the column.
     return (
-      <div className="relative">
-        {available ? null : (
-          <p
-            id={noteId}
-            className="absolute top-0 right-full mr-2 w-44 rounded-control bg-surface px-3 py-2 text-xs text-text shadow-raised"
+      <>
+        <div className="relative">
+          {available ? null : (
+            <p
+              id={noteId}
+              className="absolute top-0 right-full mr-2 w-44 rounded-control bg-surface px-3 py-2 text-xs text-text shadow-raised"
+            >
+              {t('unavailable')}
+            </p>
+          )}
+          <button
+            type="button"
+            aria-label={t('toggle')}
+            disabled={!available}
+            aria-pressed={active}
+            aria-describedby={available ? undefined : noteId}
+            title={available ? t('toggle') : t('unavailable')}
+            onClick={toggle}
+            className="mt-press inline-flex size-12 items-center justify-center rounded-control text-sm font-bold hover:bg-surface-muted disabled:opacity-50 aria-pressed:bg-brand aria-pressed:text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            {t('unavailable')}
-          </p>
-        )}
-        <button
-          type="button"
-          aria-label={t('toggle')}
-          disabled={!available}
-          aria-pressed={active}
-          aria-describedby={available ? undefined : noteId}
-          title={available ? t('toggle') : t('unavailable')}
-          onClick={toggle}
-          className="mt-press inline-flex size-12 items-center justify-center rounded-control text-sm font-bold hover:bg-surface-muted disabled:opacity-50 aria-pressed:bg-brand aria-pressed:text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <span aria-hidden="true">{t('label3d')}</span>
-        </button>
-      </div>
+            <span aria-hidden="true">{t('label3d')}</span>
+          </button>
+        </div>
+        <DaylightControl glass />
+      </>
     );
   }
 
   return (
-    <div className="absolute top-2 right-2 flex items-center gap-2">
+    <div className="absolute top-2 right-2 flex items-start gap-2">
       {available ? null : (
         <p
           id={noteId}
@@ -107,6 +112,7 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
       >
         <span aria-hidden="true">{t('label3d')}</span>
       </button>
+      <DaylightControl />
     </div>
   );
 }

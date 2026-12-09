@@ -1,5 +1,14 @@
 {
   "toggle": "3D terrain",
   "label3d": "3D",
-  "unavailable": "3D terrain is not available right now"
+  "unavailable": "3D terrain is not available right now",
+  "daylight": {
+    "toggle": "Daylight",
+    "title": "Daylight on the relief",
+    "hour": "Time",
+    "close": "Close daylight",
+    "sunrise": "Sunrise {time}",
+    "sunset": "Sunset {time}",
+    "note": "Only shows how light falls on the relief at the chosen time today. It does not show where a trail is in sun or shade."
+  }
 }
