@@ -3,13 +3,18 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { SearchBox } from '@/features/search/SearchBox';
 import { Link } from '@/i18n/navigation';
 
+import { AppSection } from './AppSection';
 import { type DiscoverTab, DiscoverTabs } from './DiscoverTabs';
+import { GetAppButton } from './GetAppButton';
 import { HeroCarousel } from './HeroCarousel';
+import { HeroTitle } from './HeroTitle';
 import { LegacyMapHash } from './LegacyMapHash';
 import type { LandingData } from './load';
 import { NearMeButton } from './NearMeButton';
 import { NearTrailsProvider } from './NearTrails';
+import { Reveal } from './Reveal';
 import { SCREENSHOTS } from './photos';
+import { TrailCarousel } from './TrailCarousel';
 import { TrailRow } from './TrailRow';
 
 /** The marking colours (`MARKING_FILL` in @montaro/ui): the accents of the page (#653). */
@@ -48,7 +53,7 @@ const ICON = {
 export async function LandingPage({ data }: { data: LandingData }) {
   const t = await getTranslations('landing');
   const format = await getFormatter();
-  const { trails, links } = data;
+  const { trails, links, longest } = data;
 
   const tabs: DiscoverTab[] = [
     {
@@ -88,12 +93,7 @@ export async function LandingPage({ data }: { data: LandingData }) {
 
         <HeroCarousel>
           <div className="flex w-full max-w-3xl flex-col items-center gap-6">
-            <h1
-              id="landing-title"
-              className="text-4xl leading-[1.05] font-bold tracking-[-0.03em] text-balance md:text-6xl"
-            >
-              {t('hero.title')}
-            </h1>
+            <HeroTitle />
             <p className="max-w-xl text-lg text-white/90">{t('hero.lead')}</p>
             <div className="relative w-full max-w-[640px] text-left text-text [&_input]:h-14 [&_input]:rounded-full [&_input]:border-0 [&_input]:bg-white [&_input]:pr-6 [&_input]:pl-13 [&_input]:text-base md:[&_input]:text-lg [&_input]:text-[#17251E] [&_input]:shadow-[0_6px_24px_rgba(10,18,14,0.28)] [&_input]:placeholder:text-[#5B6B62]">
               <svg
@@ -132,19 +132,27 @@ export async function LandingPage({ data }: { data: LandingData }) {
                   </svg>
                 }
               />
+              <GetAppButton className={SHORTCUT} />
             </nav>
           </div>
         </HeroCarousel>
 
         <TrailRow initial={trails} />
 
-        <section aria-labelledby="landing-features" className="flex flex-col gap-10">
+        {longest.length > 0 ? (
+          <Reveal>
+            <TrailCarousel trails={longest} />
+          </Reveal>
+        ) : null}
+
+        <Reveal as="section" labelledBy="landing-features" className="flex flex-col gap-10">
           <h2 id="landing-features" className="text-3xl font-bold tracking-[-0.02em]">
             {t('features.title')}
           </h2>
           <ul className="flex flex-col gap-12 md:gap-16">
             {FEATURES.map((feature, index) => (
-              <li
+              <Reveal
+                as="li"
                 key={feature.key}
                 className="grid items-center gap-6 md:grid-cols-2 md:gap-12"
               >
@@ -182,22 +190,27 @@ export async function LandingPage({ data }: { data: LandingData }) {
                     {t(`features.${feature.key}.link`)}
                   </Link>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ul>
-        </section>
+        </Reveal>
 
         {tabs.length > 0 ? (
-          <section
-            aria-labelledby="landing-discover"
+          <Reveal
+            as="section"
+            labelledBy="landing-discover"
             className="flex flex-col gap-6 border-t border-border pt-10"
           >
             <h2 id="landing-discover" className="text-3xl font-bold tracking-[-0.02em]">
               {t('discover.title')}
             </h2>
             <DiscoverTabs tabs={tabs} />
-          </section>
+          </Reveal>
         ) : null}
+
+        <Reveal>
+          <AppSection />
+        </Reveal>
 
         <p className="max-w-3xl text-sm text-text-muted">{t('note')}</p>
       </div>
