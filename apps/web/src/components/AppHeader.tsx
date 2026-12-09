@@ -58,6 +58,9 @@ function LogoMark() {
   );
 }
 
+/** Closes the toolbar menu opened last by hover, so only one is open at a time. */
+let openMenuCloser: (() => void) | null = null;
+
 function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
   const active = isActive(pathname, item.href);
@@ -67,10 +70,14 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   // usual open-on-press menu.
   const [open, setOpen] = useState(false);
   const byHover = useRef(false);
+  const closeNow = useRef(() => setOpen(false));
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const hoverIn = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return;
     clearTimeout(closeTimer.current);
+    // Moving to another menu closes the previous one at once, without waiting for its timer.
+    if (openMenuCloser && openMenuCloser !== closeNow.current) openMenuCloser();
+    openMenuCloser = closeNow.current;
     byHover.current = true;
     setOpen(true);
   };
@@ -133,6 +140,8 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
         }}
         align="start"
         aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}
+        // Opened by hover it appears at once, with no pop animation.
+        className={byHover.current ? 'animate-none' : undefined}
       >
         {item.shortcuts.map((shortcut) => (
           <DropdownMenuItem key={shortcut.href} asChild>
