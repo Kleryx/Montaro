@@ -10,5 +10,23 @@
     "permissionDenied": "You did not allow writing to Apple Health, so the option stays off. You can allow it in Settings > Health > Data Access & Devices > Montaro.",
     "writeFailed": "We could not save the activity in Apple Health. It stays saved in Montaro; we do not retry automatically.",
     "noData": "The activity has no valid data for Apple Health (duration or distance), so it was not saved there."
+  },
+  "healthConnect": {
+    "title": "Health Connect",
+    "toggle": {
+      "label": "Save activities in Health Connect",
+      "hint": "When you turn it on, the phone asks for permission to write exercise sessions and their routes to Health Connect."
+    },
+    "description": "Montaro saves your activities as exercise sessions in Health Connect, only if you turn this option on. We do not read anything from Health Connect.",
+    "rationale": "Why we ask for permissions: to write the type, duration and route of each finished activity to Health Connect. You can withdraw the permissions at any time in the Health Connect settings.",
+    "privacyLink": "Privacy policy",
+    "installLink": "Install Health Connect",
+    "errors": {
+      "unavailable": "Health Connect is not installed or not available on this phone. Install it from Google Play, then turn the option on again.",
+      "permissionDenied": "You did not allow writing to Health Connect, so the option stays off. You can allow it in the Health Connect settings.",
+      "writeFailed": "We could not save the activity in Health Connect. It stays saved in Montaro; we do not retry automatically.",
+      "noData": "The activity has no valid data for Health Connect (duration or distance), so it was not saved there.",
+      "linkFailed": "We could not open the link."
+    }
   }
 }

@@ -10,5 +10,23 @@
     "permissionDenied": "Nu ai dat permisiunea de scriere în Apple Health, așa că opțiunea rămâne oprită. O poți permite din Setări > Sănătate > Acces la date și dispozitive > Montaro.",
     "writeFailed": "Nu am putut salva tura în Apple Health. Tura rămâne salvată în Montaro; nu reîncercăm automat.",
     "noData": "Tura nu are date valide pentru Apple Health (durată sau distanță), așa că nu a fost salvată acolo."
+  },
+  "healthConnect": {
+    "title": "Health Connect",
+    "toggle": {
+      "label": "Salvează turele în Health Connect",
+      "hint": "La activare, telefonul cere permisiunea de a scrie sesiuni de exerciții și traseele lor în Health Connect."
+    },
+    "description": "Montaro salvează turele tale ca sesiuni de exerciții în Health Connect, doar dacă activezi opțiunea. Nu citim nimic din Health Connect.",
+    "rationale": "De ce cerem permisiunile: ca să scriem în Health Connect tipul, durata și traseul fiecărei ture încheiate. Poți retrage permisiunile oricând din setările Health Connect.",
+    "privacyLink": "Politica de confidențialitate",
+    "installLink": "Instalează Health Connect",
+    "errors": {
+      "unavailable": "Health Connect nu este instalat sau nu este disponibil pe acest telefon. Instalează-l din Google Play, apoi activează opțiunea din nou.",
+      "permissionDenied": "Nu ai dat permisiunea de scriere în Health Connect, așa că opțiunea rămâne oprită. O poți permite din setările Health Connect.",
+      "writeFailed": "Nu am putut salva tura în Health Connect. Tura rămâne salvată în Montaro; nu reîncercăm automat.",
+      "noData": "Tura nu are date valide pentru Health Connect (durată sau distanță), așa că nu a fost salvată acolo.",
+      "linkFailed": "Nu am putut deschide linkul."
+    }
   }
 }
