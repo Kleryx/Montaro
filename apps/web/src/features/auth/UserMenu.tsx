@@ -9,6 +9,7 @@ import {
 } from '@montaro/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -36,7 +37,58 @@ export function initials(name: string): string {
   return letters.join('').toUpperCase() || '?';
 }
 
-const linkClass = 'flex min-h-11 w-full items-center';
+const linkClass = 'flex min-h-11 w-full items-center gap-2.5';
+
+function MenuIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const ICONS = {
+  account: (
+    <MenuIcon>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </MenuIcon>
+  ),
+  activities: (
+    <MenuIcon>
+      <path d="M3 17l6-8 4 5 3-4 5 7z" />
+    </MenuIcon>
+  ),
+  saved: (
+    <MenuIcon>
+      <path d="M6 3h12v18l-6-4-6 4z" />
+    </MenuIcon>
+  ),
+  admin: (
+    <MenuIcon>
+      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+      <path d="m9 12 2 2 4-4" />
+    </MenuIcon>
+  ),
+  logout: (
+    <MenuIcon>
+      <path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4" />
+      <path d="M16 8l4 4-4 4" />
+      <path d="M20 12H9" />
+    </MenuIcon>
+  ),
+};
 
 /** Header slot: "Log in" for anonymous visitors, initials and the account menu otherwise. */
 export function UserMenu() {
@@ -81,27 +133,34 @@ export function UserMenu() {
         <DropdownMenuLabel>{user.display_name}</DropdownMenuLabel>
         <DropdownMenuItem asChild>
           <Link href="/account" className={linkClass}>
+            {ICONS.account}
             {a('menu.account')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/activities" className={linkClass}>
+            {ICONS.activities}
             {a('menu.activities')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/saved" className={linkClass}>
+            {ICONS.saved}
             {a('menu.saved')}
           </Link>
         </DropdownMenuItem>
         {isAdmin ? (
           <DropdownMenuItem asChild>
             <Link href="/admin" className={linkClass}>
-              {a('menu.admin')}
+              {ICONS.admin}
+            {a('menu.admin')}
             </Link>
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem onSelect={() => void signOut()}>{a('menu.logout')}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void signOut()} className="gap-2.5">
+          {ICONS.logout}
+          {a('menu.logout')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
