@@ -1,0 +1,98 @@
+{
+  "intro": "Turele tale înregistrate, de pe telefon și de pe server. Sunt private, în afară de cazul în care alegi tu altfel.",
+  "loading": "Se încarcă activitățile...",
+  "empty": "Nu ai nicio activitate încă. Înregistrează prima ta tură din tabul Înregistrează.",
+  "unnamed": "Activitate fără nume",
+  "unknown": "necunoscut",
+  "units": {
+    "km": "{value} km",
+    "m": "{value} m",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
+  },
+  "types": {
+    "hiking": "Drumeție",
+    "mtb": "Mountain bike",
+    "bicycle": "Bicicletă",
+    "running": "Alergare",
+    "ski_touring": "Schi de tură",
+    "snowshoe": "Rachete de zăpadă",
+    "via_ferrata": "Via ferrata",
+    "other": "Altele"
+  },
+  "visibility": {
+    "label": "Vizibilitate",
+    "private": "Privată",
+    "link": "Cu link",
+    "public": "Publică"
+  },
+  "state": {
+    "pending": "În așteptare",
+    "synced": "Sincronizată",
+    "error": "Eroare"
+  },
+  "offline": {
+    "message": "Unele activități vor fi trimise când ai internet."
+  },
+  "stats": {
+    "distance": "Distanță",
+    "movingTime": "Timp în mișcare",
+    "elapsedTime": "Timp total",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "maxEle": "Altitudine maximă"
+  },
+  "list": {
+    "open": "Deschide activitatea {name}"
+  },
+  "map": {
+    "label": "Harta activității",
+    "noGeometry": "Traseul acestei activități nu e disponibil pe hartă."
+  },
+  "profile": {
+    "unknown": "Profilul de altitudine este necunoscut.",
+    "a11y": "Profil de altitudine, de la {min} la {max}",
+    "min": "Min. {value}",
+    "max": "Max. {value}"
+  },
+  "detail": {
+    "title": "Activitate",
+    "notFound": "Activitatea nu a fost găsită.",
+    "stats": "Statistici",
+    "profile": "Profil de altitudine",
+    "manage": "Administrează"
+  },
+  "rename": {
+    "label": "Numele activității (1–120 de caractere)"
+  },
+  "delete": {
+    "title": "Ștergi „{name}”?",
+    "messageServer": "Activitatea se șterge de pe telefon și de pe server. Dacă nu ai internet, ștergerea de pe server se trimite când ai internet.",
+    "messageLocal": "Activitatea se șterge de pe telefon și nu va mai fi trimisă pe server.",
+    "cancel": "Renunță"
+  },
+  "actions": {
+    "retry": "Reîncearcă trimiterea",
+    "retryNamed": "Reîncearcă trimiterea pentru {name}",
+    "reload": "Reîncarcă lista",
+    "rename": "Editează numele",
+    "save": "Salvează",
+    "cancel": "Renunță",
+    "delete": "Șterge"
+  },
+  "errors": {
+    "send": "Activitatea nu a putut fi trimisă.",
+    "edit": "Modificarea numelui nu a putut fi trimisă.",
+    "delete": "Ștergerea de pe server nu a putut fi trimisă.",
+    "missing": "Activitatea nu e în coada de trimitere și nu apare pe server.",
+    "unauthorized": "Intră în cont ca să vezi activitățile de pe server.",
+    "load": "Lista de pe server nu a putut fi încărcată. Se arată doar ce e pe telefon.",
+    "detail": "Detaliile de pe server nu au putut fi încărcate.",
+    "action": {
+      "invalid_name": "Numele trebuie să aibă între 1 și 120 de caractere.",
+      "not_synced_yet": "Activitatea nu e încă recunoscută pe server. Încearcă din nou când lista de pe server s-a încărcat.",
+      "sending": "Activitatea se trimite chiar acum. Încearcă din nou peste câteva secunde.",
+      "save_failed": "Modificarea nu a putut fi salvată."
+    }
+  }
+}

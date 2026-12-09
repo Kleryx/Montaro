@@ -1,0 +1,98 @@
+{
+  "intro": "Your recorded tours, from this phone and from the server. They are private unless you choose otherwise.",
+  "loading": "Loading activities...",
+  "empty": "You have no activities yet. Record your first tour from the Record tab.",
+  "unnamed": "Unnamed activity",
+  "unknown": "unknown",
+  "units": {
+    "km": "{value} km",
+    "m": "{value} m",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
+  },
+  "types": {
+    "hiking": "Hiking",
+    "mtb": "Mountain bike",
+    "bicycle": "Bicycle",
+    "running": "Running",
+    "ski_touring": "Ski touring",
+    "snowshoe": "Snowshoeing",
+    "via_ferrata": "Via ferrata",
+    "other": "Other"
+  },
+  "visibility": {
+    "label": "Visibility",
+    "private": "Private",
+    "link": "Link only",
+    "public": "Public"
+  },
+  "state": {
+    "pending": "Pending",
+    "synced": "Synced",
+    "error": "Error"
+  },
+  "offline": {
+    "message": "Some activities will be sent when you have internet."
+  },
+  "stats": {
+    "distance": "Distance",
+    "movingTime": "Moving time",
+    "elapsedTime": "Total time",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "maxEle": "Highest point"
+  },
+  "list": {
+    "open": "Open activity {name}"
+  },
+  "map": {
+    "label": "Activity map",
+    "noGeometry": "The route of this activity is not available on the map."
+  },
+  "profile": {
+    "unknown": "The elevation profile is unknown.",
+    "a11y": "Elevation profile, from {min} to {max}",
+    "min": "Min. {value}",
+    "max": "Max. {value}"
+  },
+  "detail": {
+    "title": "Activity",
+    "notFound": "The activity was not found.",
+    "stats": "Statistics",
+    "profile": "Elevation profile",
+    "manage": "Manage"
+  },
+  "rename": {
+    "label": "Activity name (1–120 characters)"
+  },
+  "delete": {
+    "title": "Delete \"{name}\"?",
+    "messageServer": "The activity is deleted from this phone and from the server. Without internet, the deletion on the server is sent when you are online.",
+    "messageLocal": "The activity is deleted from this phone and will not be sent to the server.",
+    "cancel": "Cancel"
+  },
+  "actions": {
+    "retry": "Retry sending",
+    "retryNamed": "Retry sending {name}",
+    "reload": "Reload the list",
+    "rename": "Edit name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "errors": {
+    "send": "The activity could not be sent.",
+    "edit": "The name change could not be sent.",
+    "delete": "The deletion on the server could not be sent.",
+    "missing": "The activity is not in the send queue and is not on the server.",
+    "unauthorized": "Sign in to see your activities from the server.",
+    "load": "The list from the server could not be loaded. Only what is on this phone is shown.",
+    "detail": "The details from the server could not be loaded.",
+    "action": {
+      "invalid_name": "The name must have 1 to 120 characters.",
+      "not_synced_yet": "The activity is not yet known on the server. Try again when the server list has loaded.",
+      "sending": "The activity is being sent right now. Try again in a few seconds.",
+      "save_failed": "The change could not be saved."
+    }
+  }
+}
