@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import './landing.css';
 import { SLIDES } from './photos';
@@ -43,6 +43,8 @@ export function HeroCarousel({
 }) {
   const t = useTranslations('landing');
   const ref = useRef<HTMLElement>(null);
+  const [creditOpen, setCreditOpen] = useState(false);
+  const creditId = useId();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const total = SLIDES.length;
@@ -165,16 +167,37 @@ export function HeroCarousel({
         </div>
       </div>
 
-      <p className="absolute inset-x-4 bottom-[4.25rem] text-center text-[11px] leading-tight text-white/80 md:right-5 md:bottom-[7.25rem] md:text-right">
-        {t(`photos.${current.key}`)} · {t('photos.credit', { author: current.author })}{' '}
-        <a href={current.licenseUrl} rel="license noreferrer" className="underline">
-          {current.license}
-        </a>
-        {', '}
-        <a href={current.page} rel="noreferrer" className="underline">
-          Wikimedia Commons
-        </a>
-      </p>
+      {/* The photo credit the licence asks for, kept out of sight behind a small "i". */}
+      <div className="absolute right-3 bottom-[4.25rem] flex flex-col items-end gap-2 md:right-5 md:bottom-[7.25rem]">
+        {creditOpen ? (
+          <p
+            id={creditId}
+            className="max-w-72 rounded-xl bg-black/60 px-3 py-2 text-right text-[11px] leading-snug text-white backdrop-blur"
+          >
+            {t(`photos.${current.key}`)} · {t('photos.credit', { author: current.author })}{' '}
+            <a href={current.licenseUrl} rel="license noreferrer" className="underline">
+              {current.license}
+            </a>
+            {', '}
+            <a href={current.page} rel="noreferrer" className="underline">
+              Wikimedia Commons
+            </a>
+          </p>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setCreditOpen((value) => !value)}
+          aria-expanded={creditOpen}
+          aria-controls={creditId}
+          aria-label={t('photos.about')}
+          className="flex size-8 items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 8h.01" />
+          </svg>
+        </button>
+      </div>
     </section>
   );
 }
