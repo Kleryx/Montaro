@@ -16,6 +16,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
   const explore = pathname === '/explore';
   // The bar is always on top from 768 px, Explore included: there it is fixed and the full-screen
   // map starts under it (`APP_HEADER_HEIGHT`). On phones Explore keeps only the floating actions.
+  // Between 768 and 1024 px the gaps and link padding are tighter so the bar fits (#659).
   return (
     <>
       {explore ? (
@@ -35,19 +36,19 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
         {t('app.skipToContent')}
       </a>
       <div
-        className={`mx-auto flex h-full items-center gap-6 px-4 ${explore ? '' : 'max-w-7xl'}`}
+        className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
       >
         <Link href="/" className="flex min-h-11 items-center text-xl font-bold tracking-[-0.02em]">
           {t('app.name')}
         </Link>
-        <nav aria-label={t('nav.main')} className="hidden flex-1 md:block">
-          <ul className="flex gap-1">
+        <nav aria-label={t('nav.main')} className="hidden min-w-0 flex-1 md:block">
+          <ul className="flex lg:gap-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.key}>
                 <Link
                   href={item.href}
                   aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                  className="flex min-h-11 items-center rounded-control px-3 hover:bg-surface-muted aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand"
+                  className="flex min-h-11 items-center whitespace-nowrap rounded-control px-2 hover:bg-surface-muted lg:px-3 aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-on-brand"
                 >
                   {t(`nav.${item.key}`)}
                 </Link>
@@ -55,7 +56,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto">
+        <div className="ml-auto shrink-0">
           <HeaderActions theme={theme} />
         </div>
       </div>
