@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@maplibre/maplibre-react-native": "^11.5.2",
+    "@montaro/geo": "workspace:*",
     "@montaro/i18n": "workspace:*",
+    "@montaro/safety-data": "workspace:*",
     "@montaro/tokens": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/netinfo": "12.0.1",
@@ -30,6 +32,7 @@
     "expo-auth-session": "~58.0.20",
     "expo-brightness": "~58.0.3",
     "expo-camera": "~58.0.14",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.17",

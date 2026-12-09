@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
+import { EmergencyScreen } from '@/features/emergency';
 
 export default function Screen(): ReactNode {
-  return <Placeholder screen="emergency" />;
+  return <EmergencyScreen />;
 }
