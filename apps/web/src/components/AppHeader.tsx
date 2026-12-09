@@ -13,7 +13,7 @@ import { isActive, NAV_ITEMS } from './nav-items';
 export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
-  const explore = pathname === '/';
+  const explore = pathname === '/explore';
   // The bar is always on top from 768 px, Explore included: there it is fixed and the full-screen
   // map starts under it (`APP_HEADER_HEIGHT`). On phones Explore keeps only the floating actions.
   return (

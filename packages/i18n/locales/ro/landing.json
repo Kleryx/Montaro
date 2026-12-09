@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Montaro: trasee marcate în munții României",
+    "description": "Caută trasee marcate în munții României, vezi marcajul, lungimea, urcarea și durata estimată, apoi planifică tura."
+  },
+  "hero": {
+    "title": "Trasee marcate prin munții României",
+    "lead": "Caută un traseu după nume, munte sau loc. Vezi marcajul, lungimea, urcarea și durata estimată, apoi planifică tura.",
+    "openMap": "Deschide harta",
+    "plan": "Planifică o tură"
+  },
+  "markings": {
+    "title": "Urmezi marcajul de pe teren",
+    "body": "Fiecare traseu are marcajul lui, așa cum îl găsești pe stâlpi și pe copaci: bandă, cruce, triunghi sau punct, în roșu, albastru sau galben. Când nu știm marcajul unui traseu, scrie „necunoscut”."
+  },
+  "trails": {
+    "title": "Câteva trasee de pe hartă",
+    "all": "Vezi toate pe hartă",
+    "empty": "Nu există încă trasee de afișat.",
+    "unavailable": "Traseele nu s-au putut încărca acum. Încearcă din nou mai târziu sau deschide harta."
+  },
+  "tools": {
+    "title": "Ce poți face",
+    "explore": {
+      "title": "Explorează",
+      "body": "Harta cu toate traseele marcate, cu filtre după efort, lungime și marcaj."
+    },
+    "plan": {
+      "title": "Planifică",
+      "body": "Alege traseul, vezi profilul și lasă cuiva planul turei."
+    },
+    "safety": {
+      "title": "Siguranță",
+      "body": "Numerele de urgență și ce le spui când suni."
+    }
+  },
+  "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și marcajele înainte să pleci. Datele despre trasee vin din OpenStreetMap (© OpenStreetMap contributors)."
+}

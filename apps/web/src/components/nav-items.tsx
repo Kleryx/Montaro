@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export interface NavItem {
-  href: '/' | '/plan' | '/activities' | '/saved' | '/safety';
+  href: '/explore' | '/plan' | '/activities' | '/saved' | '/safety';
   key: 'explore' | 'plan' | 'activities' | 'saved' | 'safety';
   icon: ReactNode;
 }
@@ -20,7 +20,7 @@ const iconProps = {
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    href: '/',
+    href: '/explore',
     key: 'explore',
     icon: (
       <svg {...iconProps}>
@@ -70,5 +70,5 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export function isActive(pathname: string, href: string): boolean {
-  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
