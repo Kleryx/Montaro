@@ -40,8 +40,19 @@ export interface RecorderDeps {
   /** Puts the body in the send queue as `POST /api/v1/activities`. */
   enqueue(body: ActivityBody): void;
   requestPermissions(): Promise<PermissionOutcome>;
+  /** Called once when a finished activity is saved (e.g. to write it in Apple Health). Must not throw. */
+  onSaved?(activity: SavedActivity): void;
   now?: () => number;
   newId?: () => string;
+}
+
+export interface SavedActivity {
+  type: ActivityType;
+  startedAt: number;
+  finishedAt: number;
+  movingMs: number;
+  distanceM: number;
+  points: readonly TrackPoint[];
 }
 
 export type StartResult = PermissionOutcome | { status: 'error'; code: RecorderErrorCode };
@@ -315,6 +326,18 @@ export class Recorder {
       visibility,
     });
     this.deps.enqueue(body);
+    try {
+      this.deps.onSaved?.({
+        type: input.type,
+        startedAt,
+        finishedAt: finishedAt ?? this.now(),
+        movingMs: stats.movingMs,
+        distanceM: stats.distanceM,
+        points: this.deps.store.points(clientId),
+      });
+    } catch {
+      // A failure of an extra destination never stops the activity from being saved.
+    }
     this.deps.store.markQueued(clientId, {
       name: body.name,
       type: input.type,
