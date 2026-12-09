@@ -20,12 +20,14 @@ function originOf(value: string | undefined): string | null {
 
 // Surse externe permise în CSP. Fiecare vine din configurare; ce lipsește nu se adaugă.
 // - API: `NEXT_PUBLIC_API_URL` (gol când `MONTARO_API_ORIGIN` trimite `/api/*` pe același domeniu);
-// - tile-uri, sprite și fonturi de hartă: `MONTARO_TILES_BASE_URL`;
+// - tile-uri, sprite și fonturi de hartă: `MONTARO_TILES_BASE_URL` (local implicit Martin, `:3001`);
 // - fotografii: `MONTARO_MEDIA_PUBLIC_URL` (aceeași adresă ca `public_url` din API);
 // - GlitchTip: originea din `NEXT_PUBLIC_SENTRY_DSN`.
 const isDev = process.env.NODE_ENV !== 'production';
 const apiSource = originOf(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000');
-const tilesSource = originOf(process.env.MONTARO_TILES_BASE_URL);
+const tilesSource = originOf(
+  process.env.MONTARO_TILES_BASE_URL ?? (isDev ? 'http://localhost:3001' : ''),
+);
 const mediaSource = originOf(
   process.env.MONTARO_MEDIA_PUBLIC_URL ?? (isDev ? 'http://localhost:9000' : ''),
 );
