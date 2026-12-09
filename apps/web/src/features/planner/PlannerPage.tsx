@@ -14,6 +14,7 @@ import { PlannerStatsMarker } from '@/features/planner-stats/PlannerStatsMarker'
 
 import { ActionBar } from './ActionBar';
 import { CoordinateForm } from './CoordinateForm';
+import { PlannerGuide } from './PlannerGuide';
 import { PlannerMap } from './PlannerMap';
 import { ProfileOptions } from './ProfileOptions';
 import { RouteStatus } from './RouteStatus';
@@ -58,7 +59,10 @@ export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null })
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <PlannerGuide />
+      </div>
       {trail.isLoading ? <p role="status">{t('fromTrail.loading')}</p> : null}
       {trail.isError ? <Callout variant="critical" title={t('fromTrail.error')} /> : null}
       {trail.noGeometry ? <Callout variant="warning" title={t('fromTrail.noGeometry')} /> : null}

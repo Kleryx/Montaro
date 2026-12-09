@@ -64,5 +64,39 @@
     "error": "The trail could not be loaded",
     "noGeometry": "The trail geometry is unknown, so the points cannot be preloaded"
   },
-  "attribution": "Routing data: {text}"
+  "attribution": "Routing data: {text}",
+  "guide": {
+    "open": "How it works",
+    "progress": "Step {n} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "done": "Close the guide",
+    "steps": {
+      "1": {
+        "title": "Put points on the map",
+        "body": "Tap or click the map to add points; the route is calculated on trails between them. You can also add a point by coordinates (latitude, longitude) from the form on the right. A plan can have a limited number of points."
+      },
+      "2": {
+        "title": "Adjust the route",
+        "body": "Drag a marker to move it, or tap it to delete it. Dragging the route line adds a new point there. The „Route points” list lets you move points Up and Down without the map. Below the map you also have Undo, Redo, Reverse and Clear all."
+      },
+      "3": {
+        "title": "Pick the profile",
+        "body": "Choose Hiking, MTB, Bicycle or Running, then, if you want, tick „Prefer marked trails” or „Avoid roads”. The route is recalculated after your choice."
+      },
+      "4": {
+        "title": "Read the statistics",
+        "body": "Once you have at least two points you see the length, ascent, descent, estimated time and the elevation profile. Whatever is not known shows as „unknown”. Below the statistics you also find daylight: sunrise and sunset for the departure time you pick."
+      },
+      "5": {
+        "title": "A loop or a GPX file",
+        "body": "„Loop from a point” suggests a loop of the length you want, starting from the first point or from your position; check it on the map before you leave. „Import GPX” loads a route from a file, and „Export GPX” downloads it once the plan has a route."
+      },
+      "6": {
+        "title": "Save and share the plan",
+        "body": "Press „Save”, give it a name and choose who sees it: only you or anyone with the link. Saving needs you to be signed in. If the plan is visible by link, a „Copy link” button appears that you can send to someone."
+      }
+    }
+  }
 }

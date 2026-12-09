@@ -64,5 +64,39 @@
     "error": "Traseul nu s-a putut încărca",
     "noGeometry": "Geometria traseului este necunoscută, deci nu putem preîncărca punctele"
   },
-  "attribution": "Date de rutare: {text}"
+  "attribution": "Date de rutare: {text}",
+  "guide": {
+    "open": "Cum funcționează",
+    "progress": "Pasul {n} din {total}",
+    "back": "Înapoi",
+    "next": "Următorul",
+    "close": "Închide",
+    "done": "Închide ghidul",
+    "steps": {
+      "1": {
+        "title": "Pune punctele pe hartă",
+        "body": "Atinge sau dă clic pe hartă ca să adaugi puncte; ruta se calculează pe poteci între ele. Poți adăuga și un punct după coordonate (latitudine, longitudine), din formularul din dreapta. Un plan poate avea un număr limitat de puncte."
+      },
+      "2": {
+        "title": "Ajustează ruta",
+        "body": "Trage un marcaj ca să-l muți sau atinge-l ca să-l ștergi. Dacă tragi de linia rutei, adaugi un punct nou acolo. Lista „Punctele rutei” te lasă să muți punctele Sus și Jos fără hartă. Mai ai Anulează, Refă, Inversează și Șterge tot sub hartă."
+      },
+      "3": {
+        "title": "Alege profilul",
+        "body": "Alege Drumeție, MTB, Bicicletă sau Alergare, apoi, dacă vrei, bifează „Preferă traseele marcate” sau „Evită drumurile”. Ruta se recalculează după alegere."
+      },
+      "4": {
+        "title": "Citește statisticile",
+        "body": "După ce ai cel puțin două puncte, vezi lungimea, urcarea, coborârea, durata estimată și profilul de altitudine. Ce nu se știe apare ca „necunoscut”. Sub statistici găsești și lumina zilei: răsăritul și apusul pentru ora de plecare aleasă."
+      },
+      "5": {
+        "title": "Buclă sau fișier GPX",
+        "body": "„Buclă dintr-un punct” propune o buclă de lungimea dorită, pornind din primul punct sau din poziția ta; verific-o pe hartă înainte de plecare. Cu „Importă GPX” încarci un traseu dintr-un fișier, iar cu „Exportă GPX” îl descarci după ce planul are o rută."
+      },
+      "6": {
+        "title": "Salvează și dă planul mai departe",
+        "body": "Apasă „Salvează”, dă-i un nume și alege cine îl vede: doar tu sau oricine are linkul. Salvarea cere să fii în cont. Dacă planul e vizibil prin link, apare butonul „Copiază linkul”, pe care îl poți trimite cuiva."
+      }
+    }
+  }
 }
