@@ -5,9 +5,17 @@ import { useTranslations } from 'next-intl';
 
 import { Legend } from './Legend';
 import type { LayerChoicesState } from './useLayerChoices';
+import type { WeatherState } from './weather/useWeather';
+import { WeatherGroup } from './weather/WeatherGroup';
 
-/** The two tabs of the panel: the switches and the legend. */
-export function LayersPanel({ layers }: { layers: LayerChoicesState }) {
+/** The two tabs of the panel: the switches (with the weather group) and the legend. */
+export function LayersPanel({
+  layers,
+  weather,
+}: {
+  layers: LayerChoicesState;
+  weather: WeatherState;
+}) {
   const t = useTranslations('map-layers');
   return (
     <Tabs
@@ -17,17 +25,20 @@ export function LayersPanel({ layers }: { layers: LayerChoicesState }) {
           value: 'layers',
           label: t('tabs.layers'),
           content: (
-            <ul aria-label={t('groups.label')} className="flex flex-col">
-              {layers.available.map((id) => (
-                <li key={id}>
-                  <Switch
-                    label={t(`groups.${id}`)}
-                    checked={layers.isShown(id)}
-                    onCheckedChange={(checked) => layers.setShown(id, checked)}
-                  />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul aria-label={t('groups.label')} className="flex flex-col">
+                {layers.available.map((id) => (
+                  <li key={id}>
+                    <Switch
+                      label={t(`groups.${id}`)}
+                      checked={layers.isShown(id)}
+                      onCheckedChange={(checked) => layers.setShown(id, checked)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              <WeatherGroup weather={weather} />
+            </>
           ),
         },
         {
