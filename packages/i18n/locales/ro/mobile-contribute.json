@@ -1,0 +1,97 @@
+{
+  "sheet": {
+    "title": "Contribuie la acest traseu",
+    "close": "Închide",
+    "back": "Înapoi",
+    "options": {
+      "review": "Recenzie",
+      "report": "Raport de condiții",
+      "photo": "Fotografie"
+    },
+    "optionsHint": {
+      "review": "Nota, data și un text",
+      "report": "Cum e traseul acum",
+      "photo": "Din cameră sau din galerie"
+    },
+    "signIn": "Autentifică-te ca să contribui.",
+    "login": "Autentifică-te"
+  },
+  "fields": {
+    "rating": "Nota",
+    "ratingOption": "{value} din 5",
+    "hikedOn": "Data parcurgerii (AAAA-LL-ZZ)",
+    "text": "Text",
+    "textOptional": "Text (opțional)",
+    "conditions": "Condiții",
+    "photos": "Fotografii",
+    "caption": "Descriere (opțional)",
+    "altText": "Text alternativ (opțional)",
+    "attachLocation": "Atașează locația",
+    "attachLocationHint": "Locația fotografiei se trimite doar dacă bifezi și doar dacă fotografia o conține.",
+    "charCount": "{count} din {max}"
+  },
+  "conditions": {
+    "good": "Bun",
+    "snow": "Zăpadă",
+    "ice": "Gheață",
+    "mud": "Noroi",
+    "fallen_trees": "Copaci căzuți",
+    "damaged_marking": "Marcaj deteriorat",
+    "water_source_dry": "Sursă de apă uscată",
+    "water_source_ok": "Sursă de apă cu apă",
+    "high_water": "Apă mare",
+    "rockfall": "Căderi de pietre",
+    "closed": "Închis"
+  },
+  "photo": {
+    "camera": "Fă o fotografie",
+    "gallery": "Alege din galerie",
+    "remove": "Scoate fotografia {index}",
+    "count": "{count} din {max} fotografii",
+    "preview": "Fotografia {index}",
+    "permissionDenied": "Nu avem permisiunea de a folosi camera sau galeria. O poți da din setările telefonului.",
+    "tooMany": "Poți adăuga cel mult {max} fotografii.",
+    "tooLarge": "Fotografia depășește 20 MB.",
+    "unsupported": "Formatul fotografiei nu e acceptat. Folosește JPEG, PNG, WebP sau HEIC.",
+    "pickFailed": "Nu am putut citi fotografia."
+  },
+  "actions": {
+    "submitReview": "Trimite recenzia",
+    "submitReport": "Trimite raportul",
+    "submitPhoto": "Trimite fotografia",
+    "sending": "Se trimite…"
+  },
+  "validation": {
+    "ratingRequired": "Alege o notă de la 1 la 5.",
+    "dateInvalid": "Data nu e validă. Folosește formatul AAAA-LL-ZZ.",
+    "dateFuture": "Data nu poate fi în viitor.",
+    "dateTooOld": "Raportul poate acoperi cel mult ultimele 30 de zile.",
+    "textTooLong": "Textul e prea lung (cel mult {max} de caractere).",
+    "conditionsRequired": "Alege cel puțin o condiție.",
+    "conditionsTooMany": "Poți alege cel mult 6 condiții.",
+    "photoRequired": "Adaugă o fotografie."
+  },
+  "result": {
+    "reviewSent": "Recenzia a fost trimisă.",
+    "reportSent": "Raportul a fost trimis.",
+    "photoSent": "Fotografia a fost trimisă și se procesează.",
+    "photosPartial": "Raportul a fost trimis. Fotografiile se trimit când ai semnal.",
+    "queued": "Se trimite când ai semnal.",
+    "queuedHint": "Am păstrat contribuția pe telefon. O trimitem automat când ai din nou conexiune.",
+    "pending": "{count} fotografii așteaptă să fie trimise.",
+    "pendingTasks": "{count} contribuții cu fotografii se trimit când ai semnal."
+  },
+  "errors": {
+    "unauthorized": "Sesiunea a expirat. Autentifică-te din nou.",
+    "email_not_verified": "Confirmă-ți adresa de email ca să poți contribui.",
+    "rate_limited": "Ai atins limita zilnică de contribuții. Încearcă mâine.",
+    "validation_error": "Serverul a respins datele. Verifică câmpurile și încearcă din nou.",
+    "file_too_large": "Fotografia e prea mare (cel mult 20 MB).",
+    "unsupported_media_type": "Formatul fotografiei nu e acceptat.",
+    "upload_not_found": "Încărcarea a expirat. Încearcă din nou.",
+    "unknown": "Nu am putut trimite contribuția. Încearcă din nou.",
+    "taskFailed": "O fotografie nu a putut fi trimisă: {message}",
+    "discard": "Renunță",
+    "retry": "Reîncearcă"
+  }
+}
