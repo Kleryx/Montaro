@@ -8,14 +8,6 @@
   --font-sans: var(--font-archivo), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Always emitted, also for code that reads them with var(): the corner of buttons, fields and
-   filters (`rounded-control`, same as radii.control) and the shadow of opaque panels over the
-   map (`shadow-raised`, same as shadows.raised). */
-@theme static {
-  --radius-control: 6px;
-  --shadow-raised: 0 2px 8px rgba(23, 37, 30, 0.18);
-}
-
 @layer base {
   html {
     font-family: var(--font-sans);

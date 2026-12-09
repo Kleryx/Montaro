@@ -41,7 +41,7 @@ export function Select({
           aria-describedby={describedBy(id, hint, error)}
           aria-invalid={error ? true : undefined}
           className={cn(
-            `inline-flex h-11 items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 text-base text-text ${focusRing}`,
+            `mt-ease inline-flex h-11 items-center justify-between gap-2 rounded-control border border-border-strong bg-surface px-3 text-base text-text ${focusRing}`,
           )}
         >
           <RadixSelect.Value placeholder={placeholder} />
@@ -51,14 +51,14 @@ export function Select({
           <RadixSelect.Content
             position="popper"
             sideOffset={4}
-            className="z-50 min-w-[var(--radix-select-trigger-width)] rounded-md border border-border bg-surface p-1 text-text shadow-lg"
+            className="z-50 min-w-[var(--radix-select-trigger-width)] mt-pop rounded-lg border border-border bg-surface p-1 text-text shadow-raised"
           >
             <RadixSelect.Viewport>
               {options.map((option) => (
                 <RadixSelect.Item
                   key={option.value}
                   value={option.value}
-                  className="flex min-h-11 cursor-pointer items-center rounded px-3 outline-none data-[highlighted]:bg-surface-muted"
+                  className="flex min-h-11 cursor-pointer items-center rounded-md px-3 outline-none data-[highlighted]:bg-surface-muted"
                 >
                   <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
                 </RadixSelect.Item>

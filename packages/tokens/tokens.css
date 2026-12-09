@@ -10,9 +10,9 @@
   --mt-text-muted: #4E5952;
   --mt-border: #D3D5D1;
   --mt-border-strong: #8C948F;
-  --mt-brand: #17251E;
+  --mt-brand: #1E5A3F;
   --mt-brand-secondary: #4E5952;
-  --mt-accent: #17251E;
+  --mt-accent: #1F7A52;
   --mt-on-accent: #FFFFFF;
   --mt-on-brand: #FFFFFF;
   --mt-warning: #E8A23D;
@@ -22,7 +22,7 @@
   --mt-critical-strong: #A83232;
   --mt-on-critical-strong: #FFFFFF;
   --mt-critical-text: #A83232;
-  --mt-focus: #17251E;
+  --mt-focus: #1E5A3F;
   --mt-z-map: 0;
   --mt-z-overlay: 10;
   --mt-z-sheet: 20;
@@ -40,11 +40,11 @@
   --mt-text-muted: #A9B4AD;
   --mt-border: #2C3631;
   --mt-border-strong: #7D8A82;
-  --mt-brand: #EEF2EF;
+  --mt-brand: #A8DDBF;
   --mt-brand-secondary: #A9B4AD;
-  --mt-accent: #EEF2EF;
-  --mt-on-accent: #17251E;
-  --mt-on-brand: #17251E;
+  --mt-accent: #A8DDBF;
+  --mt-on-accent: #0F2A1D;
+  --mt-on-brand: #0F2A1D;
   --mt-warning: #E8A23D;
   --mt-on-warning: #101915;
   --mt-warning-text: #E8A23D;
@@ -52,7 +52,7 @@
   --mt-critical-strong: #A83232;
   --mt-on-critical-strong: #FFFFFF;
   --mt-critical-text: #F08080;
-  --mt-focus: #EEF2EF;
+  --mt-focus: #A8DDBF;
 }
 
 [data-theme='sun'] {
@@ -89,11 +89,11 @@
     --mt-text-muted: #A9B4AD;
     --mt-border: #2C3631;
     --mt-border-strong: #7D8A82;
-    --mt-brand: #EEF2EF;
+    --mt-brand: #A8DDBF;
     --mt-brand-secondary: #A9B4AD;
-    --mt-accent: #EEF2EF;
-    --mt-on-accent: #17251E;
-    --mt-on-brand: #17251E;
+    --mt-accent: #A8DDBF;
+    --mt-on-accent: #0F2A1D;
+    --mt-on-brand: #0F2A1D;
     --mt-warning: #E8A23D;
     --mt-on-warning: #101915;
     --mt-warning-text: #E8A23D;
@@ -101,7 +101,7 @@
     --mt-critical-strong: #A83232;
     --mt-on-critical-strong: #FFFFFF;
     --mt-critical-text: #F08080;
-    --mt-focus: #EEF2EF;
+    --mt-focus: #A8DDBF;
   }
 }
 
@@ -246,17 +246,23 @@
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
   --spacing: 0.25rem;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-2xl: 32px;
   --radius-full: 9999px;
-  --radius-control: 6px;
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
+}
+
+@theme static {
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --shadow-raised: 0 4px 16px rgba(23, 37, 30, 0.12), 0 1px 3px rgba(23, 37, 30, 0.08);
+  --shadow-card: 0 1px 2px rgba(23, 37, 30, 0.05), 0 4px 14px rgba(23, 37, 30, 0.06);
 }
 
 @layer components {
@@ -313,19 +319,44 @@
     font-weight: 600;
   }
 
+  /* Buttons: a short press, and colours, borders and shadows that change smoothly (#640). */
   .mt-press {
-    transition: transform 150ms ease;
+    transition:
+      transform 150ms ease,
+      color 160ms cubic-bezier(0.2, 0, 0, 1), background-color 160ms cubic-bezier(0.2, 0, 0, 1), border-color 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .mt-press:active {
     transform: scale(0.97);
   }
 
+  /* Fields, chips, tabs and other controls: the same smooth colours, without the press. */
+  .mt-ease {
+    transition: color 160ms cubic-bezier(0.2, 0, 0, 1), background-color 160ms cubic-bezier(0.2, 0, 0, 1), border-color 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Menus, dialogs and toasts appear with a short fade (#640). */
+  @keyframes mt-pop {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  .mt-pop {
+    animation: mt-pop 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mt-press,
-    .mt-press:active {
+    .mt-press:active,
+    .mt-ease {
       transition: none;
       transform: none;
+    }
+
+    .mt-pop {
+      animation: none;
     }
   }
 }

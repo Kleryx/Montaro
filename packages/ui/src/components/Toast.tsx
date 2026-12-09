@@ -36,7 +36,7 @@ export function Toast({
       onOpenChange={onOpenChange}
       type={variant === 'critical' ? 'foreground' : 'background'}
       className={cn(
-        'flex items-start gap-3 rounded-md border bg-surface p-4 text-text shadow-lg',
+        'mt-pop flex items-start gap-3 rounded-card border bg-surface p-4 text-text shadow-raised',
         variant === 'critical' ? 'border-critical' : 'border-border-strong',
       )}
     >
@@ -48,7 +48,7 @@ export function Toast({
       </div>
       <RadixToast.Close
         aria-label={closeLabel}
-        className={`inline-flex size-11 items-center justify-center rounded-md hover:bg-surface-muted ${focusRing}`}
+        className={`mt-ease inline-flex size-11 items-center justify-center rounded-full hover:bg-surface-muted ${focusRing}`}
       >
         <span aria-hidden="true">✕</span>
       </RadixToast.Close>

@@ -14,7 +14,7 @@ export function Checkbox({ label, className, ...props }: CheckboxProps) {
     <div className={cn('flex min-h-11 items-center gap-3', className)}>
       <RadixCheckbox.Root
         id={id}
-        className={`flex size-6 items-center justify-center rounded-sm border-2 border-border-strong bg-surface data-[state=checked]:border-brand data-[state=checked]:bg-brand ${focusRing}`}
+        className={`mt-ease flex size-6 items-center justify-center rounded-sm border-2 border-border-strong bg-surface data-[state=checked]:border-brand data-[state=checked]:bg-brand ${focusRing}`}
         {...props}
       >
         <RadixCheckbox.Indicator className="text-on-brand" aria-hidden="true">

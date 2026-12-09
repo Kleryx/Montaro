@@ -1,8 +1,30 @@
 import { buildGlassUtilitiesCss, buildGlassVarsCss } from './glass';
-import { breakpoints, colorNames, colors, type Palette, radii, typography, zIndex } from './tokens';
+import {
+  breakpoints,
+  colorNames,
+  colors,
+  type Palette,
+  radii,
+  shadows,
+  typography,
+  zIndex,
+} from './tokens';
 
 function vars(palette: Palette, indent = '  '): string {
   return colorNames.map((name) => `${indent}--mt-${name}: ${palette[name]};`).join('\n');
+}
+
+/**
+ * Always emitted, also for code that reads them with var(): the corner of buttons, fields and
+ * cards (`rounded-control`, `rounded-card`) and the shadows (`shadow-raised`, `shadow-card`).
+ */
+const STATIC_RADII: string[] = ['control', 'card'];
+
+function staticTheme(): string {
+  return [
+    ...STATIC_RADII.map((k) => `  --radius-${k}: ${radii[k as keyof typeof radii]}px;`),
+    ...Object.entries(shadows).map(([k, v]) => `  --shadow-${k}: ${v};`),
+  ].join('\n');
 }
 
 /** The content of tokens.css: runtime variables per theme plus the Tailwind 4 `@theme` block. */
@@ -12,7 +34,9 @@ export function buildTokensCss(): string {
     `  --font-sans: var(--font-geist, ${typography.fontFamily});`,
     ...Object.entries(typography.fontSize).map(([k, v]) => `  --text-${k}: ${v / 16}rem;`),
     '  --spacing: 0.25rem;',
-    ...Object.entries(radii).map(([k, v]) => `  --radius-${k}: ${v}px;`),
+    ...Object.entries(radii)
+      .filter(([k]) => !STATIC_RADII.includes(k))
+      .map(([k, v]) => `  --radius-${k}: ${v}px;`),
     ...Object.entries(breakpoints).map(([k, v]) => `  --breakpoint-${k}: ${v / 16}rem;`),
   ].join('\n');
   const z = Object.entries(zIndex)
@@ -26,6 +50,7 @@ export function buildTokensCss(): string {
     `@media (prefers-color-scheme: dark) {\n  [data-theme='system'] {\n    color-scheme: dark;\n${vars(colors.dark, '    ')}\n  }\n}`,
     buildGlassVarsCss(),
     `@theme inline {\n${theme}\n}`,
+    `@theme static {\n${staticTheme()}\n}`,
     buildGlassUtilitiesCss(),
   ].join('\n\n')}\n`;
 }

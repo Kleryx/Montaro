@@ -36,7 +36,7 @@ export function FilterChip({
       aria-pressed={selected}
       onClick={() => onSelectedChange(!selected)}
       className={cn(
-        `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-sm ${focusRing}`,
+        `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm ${focusRing}`,
         variant === 'glass'
           ? `${glassClasses(tone)} mt-glass-item font-semibold`
           : selected
