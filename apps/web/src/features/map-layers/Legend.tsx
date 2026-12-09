@@ -15,6 +15,13 @@ const MARKINGS: Array<Marking | null> = [
   { shape: 'unknown', color: 'unknown' },
 ];
 
+/** The trail lines as the map draws them (`trailLayers` in `@montaro/map-style`). */
+const LINES = [
+  { key: 'trailSolid', color: '#D7263D', dash: undefined },
+  { key: 'trailOther', color: '#6B7A70', dash: '4 4' },
+  { key: 'trailAlternative', color: '#1E5BB8', dash: '6 4' },
+] as const;
+
 function svgUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -63,6 +70,52 @@ export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
               </li>
             );
           })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="legend-trails">
+        <h3 id="legend-trails" className="mb-2 text-sm font-semibold text-text">
+          {t('legend.trails')}
+        </h3>
+        <ul className="flex flex-col gap-1">
+          {LINES.map((line) => (
+            <li key={line.key} className="flex min-h-8 items-center gap-3 text-sm text-text">
+              <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true" className="shrink-0">
+                <path d="M2 6 H38" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
+                <path
+                  d="M2 6 H38"
+                  stroke={line.color}
+                  strokeWidth="3"
+                  strokeLinecap={line.dash ? 'butt' : 'round'}
+                  strokeDasharray={line.dash}
+                />
+              </svg>
+              <span>{t(`legend.${line.key}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="legend-starts">
+        <h3 id="legend-starts" className="mb-2 text-sm font-semibold text-text">
+          {t('legend.starts')}
+        </h3>
+        <ul className="flex flex-col gap-1">
+          <li className="flex min-h-8 items-center gap-3 text-sm text-text">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
+              <circle cx="14" cy="14" r="12" fill="#26332B" stroke="#FFFFFF" strokeWidth="2" />
+              <text x="14" y="18" textAnchor="middle" fontSize="11" fontWeight="700" fill="#FFFFFF">
+                12
+              </text>
+            </svg>
+            <span>{t('legend.startsGroup')}</span>
+          </li>
+          <li className="flex min-h-8 items-center gap-3 text-sm text-text">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
+              <circle cx="14" cy="14" r="6" fill="#1E5BB8" stroke="#FFFFFF" strokeWidth="2" />
+            </svg>
+            <span>{t('legend.startPoint')}</span>
+          </li>
         </ul>
       </section>
 

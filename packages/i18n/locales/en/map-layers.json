@@ -27,7 +27,17 @@
     "poi": "Points of interest",
     "parallel": "Parallel lines",
     "parallelText": "Parallel lines show trails that share the same path",
-    "layers": "Active layers"
+    "layers": "Active layers",
+    "open": "Legend",
+    "close": "Close the legend",
+    "title": "Map legend",
+    "trails": "Trails",
+    "trailSolid": "Marked trail, in the colour of its marking",
+    "trailOther": "Trail with a marking of unknown colour",
+    "trailAlternative": "Trail variant",
+    "starts": "Starting points",
+    "startsGroup": "Group of starting points; the number says how many",
+    "startPoint": "Starting point of a trail"
   },
   "poi": {
     "peak": "Peak",

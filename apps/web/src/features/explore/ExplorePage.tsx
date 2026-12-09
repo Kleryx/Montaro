@@ -14,6 +14,7 @@ import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
 import { CompareBar } from '../trail-compare/CompareBar';
+import { LegendButton } from '../map-layers';
 import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
 import { type Bbox, formatBbox } from './api';
@@ -80,7 +81,12 @@ export function ExplorePage() {
       <MapView
         syncUrl
         glass
-        controls={<TerrainToggle glass />}
+        controls={
+          <>
+            <TerrainToggle glass />
+            <LegendButton />
+          </>
+        }
         controlsClassName="absolute top-[134px] right-3"
         infoClassName="absolute top-[134px] left-3 md:top-auto md:right-4 md:bottom-[96px] md:left-auto md:items-end"
 
