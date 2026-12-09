@@ -10,6 +10,7 @@ import { fetchPlanPage, fetchSavedPage } from '@/features/offline-trails/api';
 import { createOfflineDeps } from '@/features/offline-trails/runtime';
 import { checkTrailUpdates, reattachOffline } from '@/features/offline-trails/service';
 import { useOfflineActions, useOfflineItems } from '@/features/offline-trails/useOfflineItems';
+import { ScanQrButton } from '@/features/share-offline';
 import { ShareOfflineButton } from '@/features/share-offline/ShareOfflineButton';
 import { ActionButton, Notice, Section } from '@/features/trail/ui';
 import { useIsOffline } from '@/lib/network';
@@ -208,6 +209,9 @@ export function SavedScreen(): ReactNode {
           <Notice alert>{t(`errors.${message}`)}</Notice>
         </View>
       ) : null}
+      <View style={styles.row}>
+        <ScanQrButton />
+      </View>
       <Text style={{ color: palette.text }}>
         {t('totalSize', { size: `${total.value} ${total.unit}` })}
       </Text>
