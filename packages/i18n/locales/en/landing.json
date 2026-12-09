@@ -10,13 +10,25 @@
     "plan": "Plan a hike",
     "explore": "Explore the map",
     "near": "Trails near you",
-    "nearBusy": "Finding your location…"
+    "nearBusy": "Finding your location…",
+    "carousel": "Photos of Romania's mountains",
+    "slide": "Photo {n} of {total}: {name}",
+    "slides": "Choose a photo",
+    "pause": "Stop changing photos",
+    "play": "Start changing photos"
   },
   "trails": {
     "title": "Trails to discover",
     "more": "Show more",
     "empty": "There are no trails to show yet.",
-    "unavailable": "The trails could not be loaded right now. Try again later or open the map."
+    "unavailable": "The trails could not be loaded right now. Try again later or open the map.",
+    "near": "Trails near you",
+    "previous": "Previous trails",
+    "next": "Next trails",
+    "nearLoading": "Looking for trails nearby…",
+    "nearDenied": "We could not get your location. Showing trails to discover.",
+    "nearError": "The trails nearby could not be loaded. Showing trails to discover.",
+    "nearEmpty": "We found no trails nearby. Showing trails to discover."
   },
   "card": {
     "unknown": "unknown",
@@ -36,33 +48,47 @@
       "3": "demanding",
       "4": "very demanding"
     },
-    "untitled": "Unnamed trail"
+    "untitled": "Unnamed trail",
+    "effortShort": "Effort {level}/4",
+    "effortUnknown": "Effort unknown",
+    "lengthUnknown": "length unknown",
+    "durationUnknown": "time unknown",
+    "durationRange": "~{from}–{to} h",
+    "durationOne": "~{value} h",
+    "markingValue": "Marking: {value}",
+    "save": "Save the trail {name}",
+    "saved": "The trail {name} is saved. Press to remove it from saved.",
+    "saveError": "Could not save"
   },
   "features": {
     "title": "What you can do with Montaro",
     "planner": {
       "title": "Plan your hike",
       "body": "Pick a trail, see its elevation profile and leave your plan with someone.",
-      "link": "Open the planner"
+      "link": "Open the planner",
+      "alt": "Montaro screenshot: the hike planner"
     },
     "times": {
       "title": "Times between points",
       "body": "On the trail page you see the estimated time between huts, peaks and junctions.",
-      "link": "Pick a trail"
+      "link": "Pick a trail",
+      "alt": "Montaro screenshot: a trail page with the times between points"
     },
     "offline": {
       "title": "Offline maps",
       "body": "In the mobile app you download the trail map and keep it where there is no signal.",
-      "link": "Find the trail on the map"
+      "link": "Find the trail on the map",
+      "alt": "Montaro screenshot: a trail page with its map and facts"
     }
   },
   "discover": {
-    "title": "Discover",
+    "title": "Discover Romania's mountains",
     "massifs": "Mountain ranges",
     "parks": "National and natural parks",
     "trails": "Trails",
     "more": "Show more",
-    "massifCount": "{name} ({countText} {count, plural, one {trail} other {trails}})"
+    "massifCount": "{name} ({countText} {count, plural, one {trail} other {trails}})",
+    "tabs": "What to discover"
   },
   "note": "No trail is guaranteed safe. Check the weather, the trail conditions and the markings before you set out. Trail data comes from OpenStreetMap (© OpenStreetMap contributors).",
   "photos": {

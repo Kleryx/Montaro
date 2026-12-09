@@ -10,13 +10,25 @@
     "plan": "Planifică o tură",
     "explore": "Explorează harta",
     "near": "Trasee aproape de tine",
-    "nearBusy": "Se caută locația…"
+    "nearBusy": "Se caută locația…",
+    "carousel": "Fotografii din munții României",
+    "slide": "Fotografia {n} din {total}: {name}",
+    "slides": "Alege fotografia",
+    "pause": "Oprește schimbarea fotografiilor",
+    "play": "Pornește schimbarea fotografiilor"
   },
   "trails": {
     "title": "Trasee de descoperit",
     "more": "Arată mai multe",
     "empty": "Nu există încă trasee de afișat.",
-    "unavailable": "Traseele nu s-au putut încărca acum. Încearcă din nou mai târziu sau deschide harta."
+    "unavailable": "Traseele nu s-au putut încărca acum. Încearcă din nou mai târziu sau deschide harta.",
+    "near": "Trasee aproape de tine",
+    "previous": "Trasee anterioare",
+    "next": "Trasee următoare",
+    "nearLoading": "Se caută traseele din apropiere…",
+    "nearDenied": "Nu am putut afla locația ta. Rămân traseele de descoperit.",
+    "nearError": "Traseele din apropiere nu s-au putut încărca. Rămân traseele de descoperit.",
+    "nearEmpty": "Nu am găsit trasee în apropiere. Rămân traseele de descoperit."
   },
   "card": {
     "unknown": "necunoscut",
@@ -36,33 +48,47 @@
       "3": "solicitant",
       "4": "foarte solicitant"
     },
-    "untitled": "Traseu fără nume"
+    "untitled": "Traseu fără nume",
+    "effortShort": "Efort {level}/4",
+    "effortUnknown": "Efort necunoscut",
+    "lengthUnknown": "lungime necunoscută",
+    "durationUnknown": "durată necunoscută",
+    "durationRange": "~{from}–{to} h",
+    "durationOne": "~{value} h",
+    "markingValue": "Marcaj: {value}",
+    "save": "Salvează traseul {name}",
+    "saved": "Traseul {name} e salvat. Apasă ca să-l scoți din salvate.",
+    "saveError": "Nu s-a putut salva"
   },
   "features": {
     "title": "Ce poți face cu Montaro",
     "planner": {
       "title": "Planifică tura",
       "body": "Alege traseul, vezi profilul de altitudine și lasă cuiva planul turei.",
-      "link": "Deschide planificatorul"
+      "link": "Deschide planificatorul",
+      "alt": "Captură din Montaro: planificatorul de ture"
     },
     "times": {
       "title": "Timpii între puncte",
       "body": "Pe pagina traseului vezi durata estimată între cabane, vârfuri și răscruci.",
-      "link": "Alege un traseu"
+      "link": "Alege un traseu",
+      "alt": "Captură din Montaro: pagina unui traseu cu timpii între puncte"
     },
     "offline": {
       "title": "Hărți offline",
       "body": "În aplicația mobilă descarci harta traseului și o ai și unde nu e semnal.",
-      "link": "Găsește traseul pe hartă"
+      "link": "Găsește traseul pe hartă",
+      "alt": "Captură din Montaro: pagina unui traseu, cu harta și datele lui"
     }
   },
   "discover": {
-    "title": "Descoperă",
+    "title": "Descoperă munții României",
     "massifs": "Grupe montane",
     "parks": "Parcuri naționale și naturale",
     "trails": "Trasee",
     "more": "Arată mai multe",
-    "massifCount": "{name} ({countText} {count, plural, one {traseu} few {trasee} other {de trasee}})"
+    "massifCount": "{name} ({countText} {count, plural, one {traseu} few {trasee} other {de trasee}})",
+    "tabs": "Ce vrei să descoperi"
   },
   "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și marcajele înainte să pleci. Datele despre trasee vin din OpenStreetMap (© OpenStreetMap contributors).",
   "photos": {
