@@ -24,12 +24,21 @@ def contours_command(
     dem_dir: Annotated[
         Path | None, typer.Option(help="Folderul cu tile-uri DEM (implicit: data/dem/tiles).")
     ] = None,
+    workers: Annotated[
+        int | None, typer.Option(help="Procese în paralel (implicit: toate core-urile).")
+    ] = None,
+    fresh: Annotated[
+        bool, typer.Option("--fresh", help="Șterge munca salvată și începe de la zero.")
+    ] = False,
 ) -> None:
     """Generează curbele de nivel (la 20 m) din Copernicus DEM ca PMTiles.
 
     Rulează `gdal_contour` pentru fiecare tile DEM, simplifică liniile cu 5 m și înlocuiește
     atomic `data/tiles/contours.pmtiles` (scriere într-un fișier nou, apoi redenumire).
     Necesită `dem download` rulat înainte.
+
+    Lucrează în paralel și salvează pe parcurs în `data/tiles/contours-work/`. Se poate opri
+    oricând (Ctrl+C sau `kill`); aceeași comandă rulată din nou continuă de unde a rămas.
     """
     settings = get_settings()
     source = dem_dir or settings.data_dir / "dem" / "tiles"
@@ -39,7 +48,13 @@ def contours_command(
         db = database_of(client)
         run_id = start_run(db, "tiles", None)
         try:
-            lines, tiles = build_contours(source, output)
+            lines, tiles = build_contours(
+                source,
+                output,
+                workers=workers,
+                fresh=fresh,
+                progress=lambda message: typer.echo(message),
+            )
         except (ContoursError, NoTilesError) as exc:
             finish_run(db, run_id, "failed", error=str(exc))
             typer.echo(f"Eroare: {exc}", err=True)
