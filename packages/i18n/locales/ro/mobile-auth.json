@@ -81,6 +81,11 @@
     "unsentTitle": "Elemente netrimise",
     "unsentWarning": "Ai {n, plural, one {# element netrimis. Dacă ieși acum, se pierde.} few {# elemente netrimise. Dacă ieși acum, se pierd.} other {# de elemente netrimise. Dacă ieși acum, se pierd.}}",
     "unsentConfirm": "Ieși oricum",
-    "cancel": "Anulează"
+    "cancel": "Anulează",
+    "safety": "Siguranță și grupuri",
+    "signalEntry": "Semnal mobil pe traseu",
+    "groups": "Grupurile mele",
+    "emergencyEntry": "Ecran de urgență și fișa de urgență",
+    "closeSheet": "Închide"
   }
 }

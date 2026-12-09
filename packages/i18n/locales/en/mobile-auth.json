@@ -81,6 +81,11 @@
     "unsentTitle": "Unsent items",
     "unsentWarning": "You have {n, plural, one {# unsent item. If you sign out now, it will be lost.} other {# unsent items. If you sign out now, they will be lost.}}",
     "unsentConfirm": "Sign out anyway",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "safety": "Safety and groups",
+    "signalEntry": "Mobile signal on the trail",
+    "groups": "My groups",
+    "emergencyEntry": "Emergency screen and emergency card",
+    "closeSheet": "Close"
   }
 }
