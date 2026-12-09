@@ -1,0 +1,19 @@
+{
+  "button": "Send to Garmin",
+  "sendLabel": "Send to Garmin: {name}",
+  "sending": "Sending…",
+  "success": "The trail was sent to Garmin Connect. Sync your watch.",
+  "errors": {
+    "generic": "The trail could not be sent. Try again.",
+    "not_connected": "Garmin is not connected. Connect it in Account, under Connections.",
+    "reconnect_required": "The Garmin connection has expired. Connect it again in Account, under Connections.",
+    "provider_not_configured": "The Garmin integration is not configured on this server.",
+    "provider_unavailable": "Garmin did not answer. Try again later.",
+    "unsupported_activity": "Garmin has no course type for this activity.",
+    "invalid_course": "The route has too few points to be sent.",
+    "not_found": "The trail or plan was not found.",
+    "trail_retired": "This trail was retired and can no longer be sent.",
+    "network_error": "Could not reach the server. Check your internet connection.",
+    "rate_limited": "Too many requests. Try again in a moment."
+  }
+}

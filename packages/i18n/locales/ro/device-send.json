@@ -1,0 +1,19 @@
+{
+  "button": "Trimite pe Garmin",
+  "sendLabel": "Trimite pe Garmin: {name}",
+  "sending": "Se trimite…",
+  "success": "Traseul a fost trimis în Garmin Connect. Sincronizează ceasul.",
+  "errors": {
+    "generic": "Nu am putut trimite traseul. Încearcă din nou.",
+    "not_connected": "Garmin nu este conectat. Conectează-l din Cont, la Conexiuni.",
+    "reconnect_required": "Conexiunea cu Garmin a expirat. Conectează-l din nou din Cont, la Conexiuni.",
+    "provider_not_configured": "Integrarea cu Garmin nu este configurată pe acest server.",
+    "provider_unavailable": "Garmin nu a răspuns. Încearcă din nou mai târziu.",
+    "unsupported_activity": "Garmin nu are un tip de traseu pentru această activitate.",
+    "invalid_course": "Traseul are prea puține puncte ca să fie trimis.",
+    "not_found": "Traseul sau planul nu a fost găsit.",
+    "trail_retired": "Acest traseu a fost retras și nu mai poate fi trimis.",
+    "network_error": "Nu am putut contacta serverul. Verifică conexiunea la internet.",
+    "rate_limited": "Prea multe cereri. Încearcă din nou peste puțin timp."
+  }
+}
