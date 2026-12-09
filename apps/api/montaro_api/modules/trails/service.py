@@ -14,6 +14,7 @@ from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, encode_cursor
 from montaro_api.core.text import normalize
 from montaro_api.modules.trails.accessibility import trail_accessibility, wheelchair_condition
+from montaro_api.modules.trails.segments import trail_segments
 from montaro_api.modules.trails.schemas import (
     AreaRef,
     DogPolicy,
@@ -580,6 +581,7 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
     elevations = (trail.get("min_ele_m"), trail.get("max_ele_m"), trail.get("ascent_m"))
     network = trail.get("network")
     raw_tags = trail.get("tags") or {}
+    pois = await _trail_pois(db, trail["_id"])
     return TrailDetail(
         **summary.model_dump(),
         description=trail.get("description"),
@@ -597,7 +599,8 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
         gaps=Gaps(count=trail.get("gap_count") or 0, length_m=trail.get("gap_length_m") or 0),
         accessibility=await trail_accessibility(db, trail),
         geometry=trail.get("geom"),
-        pois=await _trail_pois(db, trail["_id"]),
+        pois=pois,
+        segments=await trail_segments(db, trail, pois),
         stages=await _stages(db, trail, locale),
         parent=await _parent(db, trail, locale),
         source=TrailSource(

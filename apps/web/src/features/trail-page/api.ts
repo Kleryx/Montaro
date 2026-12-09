@@ -35,6 +35,19 @@ export const poiSchema = z.object({
 });
 export type TrailPoi = z.infer<typeof poiSchema>;
 
+/** The stretch between two consecutive places (start, POIs, end), in the trail's direction. */
+export const segmentSchema = z.object({
+  from_m: z.number(),
+  to_m: z.number(),
+  length_m: z.number(),
+  ascent_m: z.number().nullable(),
+  descent_m: z.number().nullable(),
+  duration_s: z.number().nullable(),
+  duration_reverse_s: z.number().nullable(),
+  unknown_reason: z.enum(['missing_profile', 'missing_elevation']).nullable(),
+});
+export type TrailSegment = z.infer<typeof segmentSchema>;
+
 const stageSchema = z.object({
   slug: z.string(),
   name: z.string(),
@@ -85,6 +98,8 @@ export const trailDetailSchema = z.object({
   gaps: z.object({ count: z.number(), length_m: z.number() }),
   geometry: multiLineStringSchema.nullable(),
   pois: z.array(poiSchema),
+  // Optional so a page still renders against an API without #634.
+  segments: z.array(segmentSchema).optional().default([]),
   stages: z.array(stageSchema),
   parent: z.object({ slug: z.string(), name: z.string() }).nullable(),
   source: sourceSchema,

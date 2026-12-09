@@ -5,9 +5,9 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 
-import type { TrailDetail } from './api';
+import type { TrailDetail, TrailSegment } from './api';
 import { useTrailPage } from './context';
-import { formatLength } from './format';
+import { formatLength, splitDuration } from './format';
 
 const linkClass = 'inline-flex min-h-11 items-center underline';
 
@@ -60,12 +60,14 @@ function timelineColor(trail: TrailDetail): string {
 export function PoiList({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
-  const { highlightDistance } = useTrailPage();
+  const { highlightDistance, direction } = useTrailPage();
   if (trail.pois.length === 0) return null;
   const pois = [...trail.pois].sort((a, b) => a.distance_along_m - b.distance_along_m);
   const length = (meters: number) =>
     formatLength(meters, (value, options) => format.number(value, options));
   const color = timelineColor(trail);
+  // One stretch per pair of consecutive rows, in the same order (start, POIs by distance, end).
+  const segments = trail.segments.length === pois.length + 1 ? trail.segments : [];
   const rows = [
     { key: 'start', distance: 0, mark: t('map.startShort'), poi: null, name: trail.from_name ?? t('map.start') },
     ...pois.map((poi, index) => ({
@@ -138,12 +140,54 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
                       : ` · ${format.number(Math.round(poi.ele_m))} m`}
                   </span>
                 ) : null}
+                {last ? null : (
+                  <SegmentInfo segment={segments[index]} reversed={direction === 'reverse'} />
+                )}
               </div>
             </li>
           );
         })}
       </ol>
     </section>
+  );
+}
+
+/**
+ * The stretch to the next place (#634): estimated walking time, length, ascent and descent. The
+ * time is an estimate (DIN 33466), never a promise; without elevation data it says so.
+ */
+function SegmentInfo({
+  segment,
+  reversed,
+}: {
+  segment: TrailSegment | undefined;
+  reversed: boolean;
+}) {
+  const t = useTranslations('trail-page');
+  const format = useFormatter();
+  if (!segment || segment.length_m <= 0) return null;
+  const number = (value: number, options?: Intl.NumberFormatOptions) =>
+    format.number(value, options);
+  const seconds = reversed ? segment.duration_reverse_s : segment.duration_s;
+  const ascent = reversed ? segment.descent_m : segment.ascent_m;
+  const descent = reversed ? segment.ascent_m : segment.descent_m;
+  const parts = [formatLength(segment.length_m, number)];
+  if (ascent !== null) parts.push(`↗ ${number(ascent)} m`);
+  if (descent !== null) parts.push(`↘ ${number(descent)} m`);
+  const split = seconds === null ? null : splitDuration(seconds);
+  const time =
+    split === null
+      ? t(`segments.unknown.${segment.unknown_reason ?? 'missing_profile'}`)
+      : split.hours === 0
+        ? t('segments.durationMinutes', { minutes: split.minutes })
+        : t('segments.duration', split);
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-2 rounded-md bg-surface-muted px-2 py-1 text-sm text-text-muted">
+      <span className="sr-only">{t('segments.toNext')} </span>
+      <span className={split === null ? 'italic' : 'font-semibold text-text'}>{time}</span>
+      <span aria-hidden="true">·</span>
+      <span className="tabular-nums">{parts.join(' · ')}</span>
+    </p>
   );
 }
 

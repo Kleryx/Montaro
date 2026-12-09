@@ -121,6 +121,15 @@
     "timeline": "Points on the trail, from the start",
     "fromStartShort": "from the start"
   },
+  "segments": {
+    "toNext": "To the next point:",
+    "duration": "~{hours} h {minutes} min",
+    "durationMinutes": "~{minutes} min",
+    "unknown": {
+      "missing_profile": "time unknown: no elevation profile",
+      "missing_elevation": "time unknown: no elevations on this stretch"
+    }
+  },
   "description": {
     "title": "Description from OpenStreetMap",
     "more": "More"
