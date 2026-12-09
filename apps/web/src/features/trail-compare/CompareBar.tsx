@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 
+import './compare-bar.css';
 import { clearCompare, MIN_COMPARE, useCompareSelection, useLimitNotice } from './selection';
 
 /** The floating "Compare (n)" button: shown with two or more trails chosen. */
@@ -16,7 +17,7 @@ export function CompareBar() {
     <div
       role="region"
       aria-label={t('bar.region')}
-      className="pointer-events-auto fixed bottom-24 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2 md:bottom-6"
+      className="compare-bar pointer-events-auto fixed bottom-24 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2 md:bottom-6"
     >
       {limit ? (
         <p role="status" className="rounded-md bg-surface px-3 py-2 text-sm text-text shadow-lg">
