@@ -1,0 +1,18 @@
+{
+  "title": "Via ferrata și cățărare",
+  "viaFerrata": "Via ferrata (linie cu hașuri)",
+  "crag": "Zonă de cățărare",
+  "disclaimer": "Date din OpenStreetMap. Montaro nu oferă instrucțiuni tehnice. Fără experiență, mergi cu un ghid autorizat.",
+  "unknown": "necunoscut",
+  "climbing": {
+    "title": "Cățărare și via ferrata",
+    "grades": "Grade UIAA (din OSM)",
+    "gradesRange": "{min} – {max}",
+    "gradesSingle": "{grade}",
+    "routes": "Număr de trasee de cățărare (din OSM)",
+    "routesValue": "{count, plural, one {# traseu} few {# trasee} other {# de trasee}}",
+    "scale": "Scara OSM via_ferrata_scale",
+    "scaleValue": "{scale} din 6",
+    "notice": "Montaro nu oferă instrucțiuni tehnice. Fără experiență, mergi cu un ghid autorizat."
+  }
+}
