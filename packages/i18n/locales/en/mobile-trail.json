@@ -1,0 +1,199 @@
+{
+  "unknown": "unknown",
+  "loading": "Loading trail…",
+  "error": {
+    "title": "The trail could not be loaded.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "This trail does not exist.",
+    "description": "The link may be wrong or the trail is no longer in Montaro."
+  },
+  "retired": {
+    "title": "Retired trail",
+    "message": "This trail was retired from OpenStreetMap on {date}.",
+    "messageNoDate": "This trail was retired from OpenStreetMap on an unknown date."
+  },
+  "offline": {
+    "banner": "Data saved offline on {date}",
+    "bannerNoDate": "Data saved offline on an unknown date",
+    "onlineOnly": "This section needs internet."
+  },
+  "map": {
+    "label": "Trail map",
+    "title": "Map",
+    "start": "Start",
+    "end": "End",
+    "poi": "Place {number}: {name}",
+    "noGeometry": "The trail has no known geometry, so we cannot draw it on the map."
+  },
+  "header": {
+    "zones": "Areas",
+    "ref": "Code: {ref}"
+  },
+  "stats": {
+    "title": "Statistics",
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "duration": "Estimated duration",
+    "durationValue": "{hours} h {minutes} min",
+    "durationNote": "The estimated duration excludes breaks and follows DIN 33466.",
+    "effort": "Effort",
+    "effortValue": "{value} of 4",
+    "sac": "Technical difficulty",
+    "minEle": "Minimum elevation",
+    "maxEle": "Maximum elevation",
+    "meters": "{value} m",
+    "kilometers": "{value} km"
+  },
+  "sac": {
+    "T1": "T1 · hiking",
+    "T2": "T2 · mountain hiking",
+    "T3": "T3 · demanding mountain hiking",
+    "T4": "T4 · alpine hiking",
+    "T5": "T5 · demanding alpine hiking",
+    "T6": "T6 · difficult alpine hiking"
+  },
+  "marking": {
+    "label": "Marking"
+  },
+  "notes": {
+    "title": "Notes about the data",
+    "gaps": "In OpenStreetMap, the trail has {count, plural, one {# gap} other {# gaps}} ({length}). We do not fill them in.",
+    "directionUnknown": "The direction of the trail could not be determined from the data.",
+    "generatedStage": "Automatically generated stage"
+  },
+  "relations": {
+    "parentTitle": "Part of a longer trail",
+    "stagesTitle": "Stages",
+    "parentLink": "Whole trail: {name}",
+    "stage": "Stage {number}: {name}"
+  },
+  "pois": {
+    "title": "Places on the trail",
+    "fromStart": "{distance} from the start",
+    "altitude": "Elevation",
+    "category": {
+      "peak": "Peak",
+      "saddle": "Saddle",
+      "alpine_hut": "Mountain hut",
+      "wilderness_hut": "Wilderness hut",
+      "shelter": "Shelter",
+      "camp_site": "Campsite",
+      "spring": "Spring",
+      "drinking_water": "Drinking water",
+      "viewpoint": "Viewpoint",
+      "waterfall": "Waterfall",
+      "cave_entrance": "Cave entrance",
+      "lake": "Lake",
+      "parking": "Parking",
+      "train_station": "Train station",
+      "bus_stop": "Bus stop",
+      "other": "Other place"
+    }
+  },
+  "description": {
+    "title": "Description from OpenStreetMap",
+    "more": "More"
+  },
+  "profile": {
+    "title": "Elevation profile",
+    "label": "Elevation profile of the trail, from {min} to {max}, over {length}.",
+    "summary": "Elevation between {min} and {max}.",
+    "unknownParts": "Where the elevation is unknown, the chart has gaps.",
+    "noData": "The elevation profile is unknown for this trail.",
+    "loading": "Loading profile…",
+    "failed": "The profile could not be loaded.",
+    "onlineOnly": "The profile is not saved offline for this trail."
+  },
+  "alerts": {
+    "title": "Official alerts",
+    "loading": "Loading official alerts…",
+    "none": "We have no official alerts for this trail. This does not mean the trail is safe.",
+    "failed": "We could not load the official alerts for this trail. Their absence here does not mean there are none.",
+    "offline": "Official alerts need internet. Their absence here does not mean there are none.",
+    "retry": "Try again",
+    "severity": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Information"
+    },
+    "types": {
+      "closure": "Closure",
+      "weather": "Weather",
+      "avalanche": "Avalanche",
+      "wildlife": "Wildlife",
+      "rockfall": "Rockfall",
+      "water": "Water",
+      "infrastructure": "Infrastructure",
+      "other": "Other"
+    },
+    "source": "Source: {name}",
+    "sourceUnknown": "Source: unknown",
+    "published": "Published: {date}",
+    "validFrom": "Valid from {date}",
+    "validUntil": "until {date}",
+    "validNoEnd": "no known end date",
+    "onlyRomanian": "Text available only in Romanian"
+  },
+  "weather": {
+    "title": "Weather today",
+    "loading": "Loading forecast…",
+    "pointStart": "Start",
+    "pointHighest": "Highest point",
+    "pointEnd": "End",
+    "temperature": "Temperature",
+    "temperatureValue": "{min} … {max} °C",
+    "precipitation": "Precipitation",
+    "precipitationValue": "{value} mm",
+    "gusts": "Maximum gusts",
+    "gustsValue": "{value} km/h",
+    "freezingLevel": "Freezing level",
+    "metersValue": "{value} m",
+    "source": "Source: {provider}. Forecast generated: {generated}. Fetched: {fetched}.",
+    "openSource": "Open the forecast source",
+    "stale": "The forecast may be out of date: the provider did not respond, so we show the last saved version.",
+    "uncertainty": "Mountain forecasts are highly uncertain. Check again before you leave.",
+    "offline": "Weather needs internet.",
+    "errorNotConfigured": "The forecast is not available right now.",
+    "errorUnavailable": "The forecast could not be loaded: the provider is not responding.",
+    "errorGeneric": "The forecast could not be loaded.",
+    "noPoints": "The forecast has no values for this trail.",
+    "retry": "Try again"
+  },
+  "actions": {
+    "label": "Trail actions",
+    "save": "Save",
+    "saved": "Saved",
+    "unsave": "Remove from saved",
+    "saving": "Saving…",
+    "queued": "The save is queued and will be sent when you have internet.",
+    "unsaveQueued": "The removal is queued and will be sent when you have internet.",
+    "loginRequired": "Sign in to save the trail.",
+    "login": "Sign in",
+    "saveFailed": "The trail could not be saved.",
+    "navigate": "Navigate",
+    "share": "Share",
+    "shareFailed": "The link could not be shared.",
+    "shareMessage": "{name} on Montaro: {url}",
+    "saveOffline": "Save offline",
+    "saveOfflineSoon": "Saving offline is not available yet.",
+    "contribute": "Contribute",
+    "contributeSoon": "Contributions are not available yet."
+  },
+  "source": {
+    "title": "Data source",
+    "osmObject": "OpenStreetMap object",
+    "osmTimestamp": "Last change in OpenStreetMap",
+    "importedAt": "Imported into Montaro",
+    "operator": "Operator",
+    "viewOnOsm": "View on OpenStreetMap",
+    "attribution": "Attribution",
+    "osmAttribution": "© OpenStreetMap contributors (ODbL)"
+  },
+  "safety": {
+    "title": "About safety",
+    "text": "Information may be incomplete or out of date. Check the weather and conditions and tell someone where you are going. No trail is guaranteed safe."
+  }
+}

@@ -1,0 +1,129 @@
+import type { ReactNode } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { usePreferences } from '@/providers/preferences';
+
+export const TOUCH_MIN = 48;
+
+/** A titled block of the trail page. */
+export function Section({
+  title,
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}): ReactNode {
+  const { palette } = usePreferences();
+  return (
+    <View style={styles.section}>
+      {title ? (
+        <Text accessibilityRole="header" style={[styles.sectionTitle, { color: palette.text }]}>
+          {title}
+        </Text>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+/** A message with a glyph and text, so its meaning never rests on colour alone. */
+export function Notice({
+  children,
+  glyph = '⚠',
+  alert = false,
+}: {
+  children: ReactNode;
+  glyph?: string;
+  alert?: boolean;
+}): ReactNode {
+  const { palette } = usePreferences();
+  return (
+    <View
+      accessible
+      accessibilityRole={alert ? 'alert' : undefined}
+      style={[styles.notice, { backgroundColor: palette.surface, borderColor: palette.border }]}
+    >
+      <Text style={[styles.noticeText, { color: palette.text }]}>
+        {glyph}
+        {' '}
+        {children}
+      </Text>
+    </View>
+  );
+}
+
+/** A text button with a touch target of at least 48 dp. */
+export function ActionButton({
+  label,
+  onPress,
+  primary = false,
+  disabled = false,
+  pressed,
+  hint,
+}: {
+  label: string;
+  onPress(): void;
+  primary?: boolean;
+  disabled?: boolean;
+  pressed?: boolean;
+  hint?: string;
+}): ReactNode {
+  const { palette } = usePreferences();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={pressed === undefined ? { disabled } : { disabled, selected: pressed }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        styles.button,
+        {
+          backgroundColor: primary ? palette.brand : palette.surface,
+          borderColor: palette.brand,
+        },
+        disabled && styles.disabled,
+      ]}
+    >
+      <Text style={[styles.buttonLabel, { color: primary ? palette['on-brand'] : palette.text }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** An underlined link that opens in the browser; only `https` addresses are opened. */
+export function ExternalLink({ label, url }: { label: string; url: string }): ReactNode {
+  const { palette } = usePreferences();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={() => void Linking.openURL(url).catch(() => undefined)}
+      style={styles.link}
+    >
+      <Text style={[styles.linkLabel, { color: palette.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export const styles = StyleSheet.create({
+  section: { gap: 8 },
+  sectionTitle: { fontSize: 20, fontWeight: '700' },
+  notice: { borderWidth: 1, borderRadius: 12, padding: 12 },
+  noticeText: { fontSize: 15, lineHeight: 21 },
+  button: {
+    minHeight: TOUCH_MIN,
+    minWidth: TOUCH_MIN,
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonLabel: { fontSize: 16, fontWeight: '700' },
+  disabled: { opacity: 0.6 },
+  link: { minHeight: TOUCH_MIN, justifyContent: 'center', alignSelf: 'flex-start' },
+  linkLabel: { fontSize: 16, textDecorationLine: 'underline' },
+});

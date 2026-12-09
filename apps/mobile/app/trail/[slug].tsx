@@ -1,7 +1,9 @@
+import { useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
+import { TrailScreen } from '@/features/trail';
 
-export default function TrailScreen(): ReactNode {
-  return <Placeholder screen="trail" />;
+export default function TrailRoute(): ReactNode {
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  return <TrailScreen slug={Array.isArray(slug) ? (slug[0] ?? '') : (slug ?? '')} />;
 }
