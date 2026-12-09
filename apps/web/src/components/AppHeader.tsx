@@ -35,7 +35,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
         {t('app.skipToContent')}
       </a>
       <div
-        className={`mx-auto flex h-full items-center gap-6 px-4 ${explore ? '' : 'max-w-5xl'}`}
+        className={`mx-auto flex h-full items-center gap-6 px-4 ${explore ? '' : 'max-w-7xl'}`}
       >
         <Link href="/" className="flex min-h-11 items-center text-xl font-bold tracking-[-0.02em]">
           {t('app.name')}

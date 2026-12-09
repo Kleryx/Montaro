@@ -13,7 +13,7 @@ export function Footer() {
   const t = useTranslations('legal');
   return (
     <footer className="border-t border-border bg-surface pb-24 text-sm text-text md:pb-6">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4">
         <nav aria-label={t('footer.nav')}>
           <ul className="flex flex-wrap gap-x-2">
             {LINKS.map((link) => (

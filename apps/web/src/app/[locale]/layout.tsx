@@ -54,7 +54,7 @@ export default async function LocaleLayout({
           <Providers>
             <AppHeader theme={theme} />
             <OfflineBanner />
-            <main id="continut" tabIndex={-1} className="mx-auto max-w-5xl px-4 pt-6 pb-8">
+            <main id="continut" tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-6 pb-8">
               {children}
             </main>
             <HiddenOnExplore>

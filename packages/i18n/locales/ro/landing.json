@@ -11,7 +11,8 @@
   },
   "markings": {
     "title": "Urmezi marcajul de pe teren",
-    "body": "Fiecare traseu are marcajul lui, așa cum îl găsești pe stâlpi și pe copaci: bandă, cruce, triunghi sau punct, în roșu, albastru sau galben. Când nu știm marcajul unui traseu, scrie „necunoscut”."
+    "body": "Fiecare traseu are marcajul lui, așa cum îl găsești pe stâlpi și pe copaci: bandă, cruce, triunghi sau punct, în roșu, albastru sau galben. Când nu știm marcajul unui traseu, scrie „necunoscut”.",
+    "examples": "Exemple de marcaje: bandă roșie, cruce albastră, triunghi galben, punct roșu"
   },
   "trails": {
     "title": "Câteva trasee de pe hartă",
@@ -34,5 +35,17 @@
       "body": "Numerele de urgență și ce le spui când suni."
     }
   },
-  "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și marcajele înainte să pleci. Datele despre trasee vin din OpenStreetMap (© OpenStreetMap contributors)."
+  "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și marcajele înainte să pleci. Datele despre trasee vin din OpenStreetMap (© OpenStreetMap contributors).",
+  "mountains": {
+    "title": "Munți pe care îi găsești pe hartă"
+  },
+  "photos": {
+    "credit": "Foto: {author},",
+    "heroAlt": "Pajiște alpină cu o potecă spre Vârful Toaca, în Munții Ceahlău",
+    "alt": "Peisaj din {name}",
+    "ceahlau": "Ceahlău",
+    "piatraCraiului": "Piatra Craiului",
+    "retezat": "Retezat",
+    "bucegi": "Bucegi"
+  }
 }
