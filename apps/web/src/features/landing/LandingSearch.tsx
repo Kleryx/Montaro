@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { fetchAiSearch, MAX_QUERY, MIN_QUERY } from '@/features/ai-search/api';
 import { filtersToQuery } from '@/features/ai-search/filters';
@@ -10,6 +10,8 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 const SHOWN = 5;
+const EXAMPLES = ['0', '1', '2', '3'] as const;
+const ROTATE_MS = 3500;
 
 /**
  * The search of the landing page (#685): the visitor describes the hike and the AI search (#98)
@@ -22,6 +24,22 @@ export function LandingSearch() {
   const router = useRouter();
   const id = useId();
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [calm, setCalm] = useState(true);
+  const [index, setIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // The examples move only with motion allowed (`prefers-reduced-motion` keeps the first one),
+  // and stop while the field has focus or text.
+  useEffect(() => {
+    setCalm(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, []);
+  const moving = !calm && !focused && text === '';
+  useEffect(() => {
+    if (!moving) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % EXAMPLES.length), ROTATE_MS);
+    return () => window.clearInterval(timer);
+  }, [moving]);
 
   const query = text.trim().replace(/\s+/g, ' ');
   const tooShort = query.length < MIN_QUERY;
@@ -83,9 +101,23 @@ export function LandingSearch() {
           maxLength={MAX_QUERY}
           autoComplete="off"
           placeholder={t('placeholder')}
+          ref={inputRef}
           onChange={(event) => setText(event.target.value)}
-          className="h-14 w-full rounded-full border-0 bg-white pr-28 pl-13 text-base text-[#17251E] shadow-[0_6px_24px_rgba(10,18,14,0.28)] placeholder:text-[#5B6B62] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-lg"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          className={`h-14 w-full rounded-full border-0 bg-white pr-28 pl-13 text-base text-[#17251E] shadow-[0_6px_24px_rgba(10,18,14,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-lg ${
+            moving ? 'placeholder:text-transparent' : 'placeholder:text-[#5B6B62]'
+          }`}
         />
+        {moving ? (
+          <span
+            key={index}
+            aria-hidden="true"
+            className="mt-example pointer-events-none absolute top-0 right-28 left-13 flex h-14 items-center truncate text-base text-[#5B6B62] md:text-lg"
+          >
+            {t(`examples.${EXAMPLES[index]}`)}
+          </span>
+        ) : null}
         <button
           type="submit"
           disabled={tooShort || search.isPending}
@@ -95,6 +127,22 @@ export function LandingSearch() {
         </button>
       </form>
       <p className="mt-2 text-center text-sm text-white/85">{t('hint')}</p>
+      <ul aria-label={t('examplesLabel')} className="m-0 mt-2 flex list-none flex-wrap justify-center gap-2 p-0">
+        {EXAMPLES.map((key) => (
+          <li key={key}>
+            <button
+              type="button"
+              onClick={() => {
+                setText(t(`examples.${key}`));
+                inputRef.current?.focus();
+              }}
+              className="mt-press min-h-11 rounded-full border border-white/50 bg-white/15 px-4 text-sm text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {t(`examples.${key}`)}
+            </button>
+          </li>
+        ))}
+      </ul>
       <p role="status" aria-live="polite" className="sr-only">
         {search.isPending ? t('searching') : search.isSuccess ? t('count', { count: items.length }) : ''}
       </p>
