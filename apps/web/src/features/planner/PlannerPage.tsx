@@ -63,8 +63,9 @@ export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null })
       {trail.isError ? <Callout variant="critical" title={t('fromTrail.error')} /> : null}
       {trail.noGeometry ? <Callout variant="warning" title={t('fromTrail.noGeometry')} /> : null}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-3">
-          <div className="h-[60vh] min-h-96">
+        {/* The map in a card (#639): rounded corners, a border and the raised shadow of the tokens. */}
+        <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-2 shadow-raised sm:p-3">
+          <div className="h-[60vh] min-h-96 overflow-hidden rounded-md border border-border">
             <MapView>
               <PlannerMap />
               <PlannerStatsMarker />
