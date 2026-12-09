@@ -90,7 +90,7 @@ export function LandingSearch() {
           onChange={(event) => setText(event.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`h-16 w-full rounded-full border border-white/35 bg-white/20 pr-6 pl-[4.5rem] text-lg text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors focus:bg-white/28 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none md:h-[4.5rem] md:pl-20 md:text-2xl [&::-webkit-search-cancel-button]:invert ${
+          className={`h-16 w-full rounded-full border border-white/35 bg-white/20 pr-6 pl-[4.5rem] text-lg text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors outline-none focus:border-white/80 focus:bg-white/30 motion-reduce:transition-none md:h-[4.5rem] md:pl-20 md:text-2xl [&::-webkit-search-cancel-button]:invert ${
             moving ? 'placeholder:text-transparent' : 'placeholder:text-white/90'
           }`}
         />
@@ -115,7 +115,7 @@ export function LandingSearch() {
               inputRef.current?.focus();
             }
           }}
-          className="mt-press absolute top-1.5 left-1.5 flex size-[3.25rem] items-center justify-center rounded-full bg-white text-[#171A19] shadow-sm hover:bg-[#F1F1EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-14"
+          className="mt-press absolute top-1.5 left-1.5 flex size-[3.25rem] items-center justify-center rounded-full bg-white text-[#161F13] shadow-sm hover:bg-[#E6EAE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-14"
         >
           <svg
             aria-hidden="true"
@@ -139,7 +139,7 @@ export function LandingSearch() {
       </p>
 
       {search.isError && !redirecting ? (
-        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#17251E] shadow-lg">
+        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
           <p>{message}</p>
           <Link
             href={`/search?q=${encodeURIComponent(query)}`}
@@ -156,7 +156,7 @@ export function LandingSearch() {
       ) : null}
 
       {search.isSuccess ? (
-        <section aria-label={t('results')} className="mt-3 rounded-xl bg-white p-4 text-[#17251E] shadow-lg">
+        <section aria-label={t('results')} className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
           {items.length === 0 ? (
             <p>{t('empty')}</p>
           ) : (
@@ -169,7 +169,7 @@ export function LandingSearch() {
                       className="flex min-h-11 items-center justify-between gap-3 rounded-md px-2 py-1 hover:bg-[#EEF2EF] focus-visible:outline-2 focus-visible:outline-[#1E5BB8]"
                     >
                       <span className="font-medium">{trail.name.trim() || t('untitled')}</span>
-                      <span className="text-sm text-[#5B6B62]">
+                      <span className="text-sm text-[#535B52]">
                         {trail.length_m === null
                           ? t('unknown')
                           : `${(trail.length_m / 1000).toFixed(1)} km`}
@@ -186,7 +186,7 @@ export function LandingSearch() {
               </Link>
             </>
           )}
-          <p className="mt-2 text-xs text-[#5B6B62]">{t('disclaimer')}</p>
+          <p className="mt-2 text-xs text-[#535B52]">{t('disclaimer')}</p>
         </section>
       ) : null}
     </div>

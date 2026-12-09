@@ -81,7 +81,7 @@ const AI_FUNCTIONS = [
 ] as const;
 
 const SHORTCUT =
-  'mt-press inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#F4F4F2] px-5 text-base font-medium text-[#171A19] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-14 md:px-6 md:text-lg';
+  'mt-press inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#F4F5F4] px-5 text-base font-medium text-[#161F13] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-14 md:px-6 md:text-lg';
 
 const ICON = {
   width: 18,

@@ -26,7 +26,7 @@ export function CardSaveButton({ trailId, name }: { trailId: string; name: strin
         aria-label={saved ? t('card.saved', { name }) : t('card.save', { name })}
         disabled={toggle.isPending && toggle.variables?.trailId === trailId}
         onClick={() => toggle.mutate({ trailId, saved: !saved })}
-        className="flex size-11 items-center justify-center rounded-full bg-white text-[#17251E] shadow-md hover:bg-[#EEF1EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex size-11 items-center justify-center rounded-full bg-white text-[#161F13] shadow-md hover:bg-[#EEF1EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <svg
           aria-hidden="true"

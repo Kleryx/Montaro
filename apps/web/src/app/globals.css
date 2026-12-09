@@ -53,4 +53,10 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+
+  /* Text fields show focus by their border, not by an outline around them on every click. */
+  input:not([type='checkbox'], [type='radio'], [type='range']):focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
 }

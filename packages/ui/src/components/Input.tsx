@@ -1,7 +1,6 @@
 import { type ComponentProps, useId } from 'react';
 
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/focus';
 import { glassClasses, type GlassTone } from '../lib/glass';
 import { describedBy, Field } from './Field';
 import { SearchIcon } from './icons';
@@ -40,7 +39,7 @@ export function Input({
         <div
           className={cn(
             glassClasses(tone),
-            'flex h-[52px] items-center gap-2.5 rounded-control px-[18px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
+            'flex h-[52px] items-center gap-2.5 rounded-control px-[18px] ring-brand focus-within:ring-[1.5px]',
             className,
           )}
         >
@@ -60,7 +59,7 @@ export function Input({
       <input
         {...control}
         className={cn(
-          `mt-ease h-11 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus-visible:border-brand text-base text-text placeholder:text-text-muted aria-invalid:border-critical ${focusRing}`,
+          `mt-ease h-11 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:border-brand focus:outline-none text-base text-text placeholder:text-text-muted aria-invalid:border-critical`,
           className,
         )}
         {...props}
