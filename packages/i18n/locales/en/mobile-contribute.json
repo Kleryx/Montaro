@@ -1,0 +1,97 @@
+{
+  "sheet": {
+    "title": "Contribute to this trail",
+    "close": "Close",
+    "back": "Back",
+    "options": {
+      "review": "Review",
+      "report": "Conditions report",
+      "photo": "Photo"
+    },
+    "optionsHint": {
+      "review": "A rating, the date and some text",
+      "report": "How the trail is right now",
+      "photo": "From the camera or the gallery"
+    },
+    "signIn": "Sign in to contribute.",
+    "login": "Sign in"
+  },
+  "fields": {
+    "rating": "Rating",
+    "ratingOption": "{value} out of 5",
+    "hikedOn": "Date hiked (YYYY-MM-DD)",
+    "text": "Text",
+    "textOptional": "Text (optional)",
+    "conditions": "Conditions",
+    "photos": "Photos",
+    "caption": "Caption (optional)",
+    "altText": "Alt text (optional)",
+    "attachLocation": "Attach location",
+    "attachLocationHint": "The photo location is sent only if you tick this and only if the photo has one.",
+    "charCount": "{count} of {max}"
+  },
+  "conditions": {
+    "good": "Good",
+    "snow": "Snow",
+    "ice": "Ice",
+    "mud": "Mud",
+    "fallen_trees": "Fallen trees",
+    "damaged_marking": "Damaged marking",
+    "water_source_dry": "Water source dry",
+    "water_source_ok": "Water source flowing",
+    "high_water": "High water",
+    "rockfall": "Rockfall",
+    "closed": "Closed"
+  },
+  "photo": {
+    "camera": "Take a photo",
+    "gallery": "Choose from gallery",
+    "remove": "Remove photo {index}",
+    "count": "{count} of {max} photos",
+    "preview": "Photo {index}",
+    "permissionDenied": "We do not have permission to use the camera or the gallery. You can grant it in the phone settings.",
+    "tooMany": "You can add at most {max} photos.",
+    "tooLarge": "The photo is larger than 20 MB.",
+    "unsupported": "This photo format is not supported. Use JPEG, PNG, WebP or HEIC.",
+    "pickFailed": "We could not read the photo."
+  },
+  "actions": {
+    "submitReview": "Send review",
+    "submitReport": "Send report",
+    "submitPhoto": "Send photo",
+    "sending": "Sending…"
+  },
+  "validation": {
+    "ratingRequired": "Pick a rating from 1 to 5.",
+    "dateInvalid": "The date is not valid. Use the format YYYY-MM-DD.",
+    "dateFuture": "The date cannot be in the future.",
+    "dateTooOld": "A report can cover the last 30 days at most.",
+    "textTooLong": "The text is too long (at most {max} characters).",
+    "conditionsRequired": "Pick at least one condition.",
+    "conditionsTooMany": "You can pick at most 6 conditions.",
+    "photoRequired": "Add a photo."
+  },
+  "result": {
+    "reviewSent": "Your review was sent.",
+    "reportSent": "Your report was sent.",
+    "photoSent": "Your photo was sent and is being processed.",
+    "photosPartial": "Your report was sent. The photos are sent when you have a signal.",
+    "queued": "Sends when you have a signal.",
+    "queuedHint": "We kept your contribution on the phone. It is sent automatically when you are back online.",
+    "pending": "{count} photos are waiting to be sent.",
+    "pendingTasks": "{count} contributions with photos send when you have a signal."
+  },
+  "errors": {
+    "unauthorized": "Your session has expired. Sign in again.",
+    "email_not_verified": "Verify your email address to contribute.",
+    "rate_limited": "You reached the daily limit of contributions. Try again tomorrow.",
+    "validation_error": "The server rejected the data. Check the fields and try again.",
+    "file_too_large": "The photo is too large (20 MB at most).",
+    "unsupported_media_type": "This photo format is not supported.",
+    "upload_not_found": "The upload expired. Try again.",
+    "unknown": "We could not send your contribution. Try again.",
+    "taskFailed": "A photo could not be sent: {message}",
+    "discard": "Discard",
+    "retry": "Retry"
+  }
+}
