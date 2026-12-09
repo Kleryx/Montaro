@@ -109,10 +109,10 @@ const ICONS = {
 // The button keeps the toolbar's 44 px height, so its menu opens at the same height as the
 // toolbar menus; only the round avatar inside is small.
 const avatarClass =
-  'flex size-8 items-center justify-center rounded-full bg-tint-strong group-hover:bg-tint group-data-[state=open]:bg-tint';
+  'flex size-8 items-center justify-center rounded-full bg-tint-strong group-hover:bg-tint group-data-[state=open]:bg-tint group-focus-visible:ring-2 group-focus-visible:ring-current';
 
 const triggerClass =
-  'group flex size-11 items-center justify-center rounded-full text-xs font-semibold [&_svg]:size-4';
+  'group flex size-11 items-center justify-center rounded-full text-xs font-semibold outline-none focus:outline-none focus-visible:outline-none [&_svg]:size-4';
 
 /**
  * Header slot: one round button with the account menu. Visitors get log in and sign up, signed-in
