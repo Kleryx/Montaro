@@ -1,0 +1,40 @@
+{
+  "title": "Urgență",
+  "contacts": {
+    "112": { "action": "Sună la 112" },
+    "salvamont": { "action": "Sună la Salvamont" }
+  },
+  "call": {
+    "failed": "Nu am putut porni apelul. Formează numărul manual."
+  },
+  "position": {
+    "title": "Poziția ta",
+    "current": "Poziție GPS curentă.",
+    "lastKnown": "GPS-ul nu a răspuns. Ultima poziție cunoscută, de {age, plural, =0 {mai puțin de un minut} one {acum # minut} few {acum # minute} other {acum # de minute}}.",
+    "locating": "Se caută poziția…",
+    "denied": "Nu avem acces la locație și nu avem o poziție salvată. Poți suna oricum; dispecerul te va întreba unde ești.",
+    "unavailable": "Nu am putut afla poziția acum și nu avem o poziție salvată. Poți suna oricum; dispecerul te va întreba unde ești.",
+    "retry": "Încearcă din nou",
+    "decimal": "Grade zecimale",
+    "dms": "Grade, minute, secunde",
+    "utm": "UTM",
+    "accuracy": "Precizie",
+    "meters": "±{value} m",
+    "unknown": "necunoscută",
+    "time": "Ora"
+  },
+  "landmarks": {
+    "title": "Repere în apropiere",
+    "loading": "Se caută repere în apropiere…",
+    "none": "Nu am găsit repere în apropiere. Folosește coordonatele."
+  },
+  "guide": {
+    "title": "Ce spui dispecerului",
+    "text": "Spune dispecerului: unde ești (coordonatele), ce s-a întâmplat, câte persoane sunteți și cum vă simțiți."
+  },
+  "share": {
+    "copy": "Copiază",
+    "copied": "Copiat.",
+    "copyFailed": "Nu am putut copia. Scrie coordonatele manual."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Emergency",
+  "contacts": {
+    "112": { "action": "Call 112" },
+    "salvamont": { "action": "Call Salvamont" }
+  },
+  "call": {
+    "failed": "Could not start the call. Dial the number manually."
+  },
+  "position": {
+    "title": "Your position",
+    "current": "Current GPS position.",
+    "lastKnown": "GPS did not respond. Last known position, from {age, plural, =0 {less than a minute ago} one {# minute ago} other {# minutes ago}}.",
+    "locating": "Finding your position…",
+    "denied": "We have no access to your location and no saved position. You can still call; the dispatcher will ask where you are.",
+    "unavailable": "We could not find your position now and have no saved position. You can still call; the dispatcher will ask where you are.",
+    "retry": "Try again",
+    "decimal": "Decimal degrees",
+    "dms": "Degrees, minutes, seconds",
+    "utm": "UTM",
+    "accuracy": "Accuracy",
+    "meters": "±{value} m",
+    "unknown": "unknown",
+    "time": "Time"
+  },
+  "landmarks": {
+    "title": "Nearby landmarks",
+    "loading": "Looking for nearby landmarks…",
+    "none": "No landmarks found nearby. Use the coordinates."
+  },
+  "guide": {
+    "title": "What to tell the dispatcher",
+    "text": "Tell the dispatcher: where you are (the coordinates), what happened, how many people you are and how you feel."
+  },
+  "share": {
+    "copy": "Copy",
+    "copied": "Copied.",
+    "copyFailed": "Could not copy. Write the coordinates down manually."
+  }
+}
