@@ -110,7 +110,7 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
             router.push(item.href);
           }
         }}
-        className="group flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:bg-tint aria-[current=page]:bg-tint-strong aria-[current=page]:font-semibold lg:px-3"
+        className="group relative flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-opacity after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:opacity-100 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:opacity-100 data-[state=open]:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-[#94F477] motion-reduce:after:transition-none lg:px-3"
       >
         {t(`nav.${item.key}`)}
         <svg
@@ -185,7 +185,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
         className={`z-30 h-14 border-b transition-colors duration-200 motion-reduce:transition-none ${
           clear
             ? 'border-transparent bg-transparent text-white'
-            : 'border-border bg-surface text-text'
+            : 'border-transparent bg-[#1B2818] text-white'
         } ${explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'}`}
       >
         <a
