@@ -2,5 +2,7 @@
   "NSLocationWhenInUseUsageDescription": "Montaro uses your location to show your position on the map.",
   "NSLocationAlwaysAndWhenInUseUsageDescription": "Montaro uses your location in the background only while you record an activity.",
   "NSCameraUsageDescription": "Montaro uses the camera for the flashlight, QR codes and photos.",
-  "NSPhotoLibraryUsageDescription": "Montaro shows the photos you choose to attach."
+  "NSPhotoLibraryUsageDescription": "Montaro shows the photos you choose to attach.",
+  "NSHealthUpdateUsageDescription": "Montaro saves your activities as workouts in Apple Health, only if you turn this option on.",
+  "NSHealthShareUsageDescription": "Montaro saves your activities as workouts in Apple Health, only if you turn this option on."
 }
