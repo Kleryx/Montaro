@@ -150,7 +150,7 @@ export function LandingSearch() {
           </svg>
         </button>
       </form>
-      <p className="mt-3 text-center text-sm font-medium text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] md:text-base">
+      <p className="mt-3 text-center text-sm font-medium text-balance text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] md:text-base">
         {t('agent')}
       </p>
       <p role="status" aria-live="polite" className="sr-only">
