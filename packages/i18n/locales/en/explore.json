@@ -80,5 +80,11 @@
     "showAll": "Show all trails",
     "allAreas": "All areas",
     "unknownName": "Unknown area"
+  },
+  "search": {
+    "open": "Search the map",
+    "close": "Close search",
+    "active": "Search in progress",
+    "toolbar": "Search and quick filters"
   }
 }

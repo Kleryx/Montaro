@@ -12,10 +12,22 @@ import { useLayerChoices } from './useLayerChoices';
  * opaque panel: to the left of the column from 768 px, at the bottom above the navigation on
  * phones, in a portal so it sits above the trail list. Escape and the close button shut it; the focus goes back to the button.
  */
-export function LegendButton() {
+export function LegendButton({
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  /** The page can own the state, to close the legend when another panel opens (#696). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+} = {}) {
   const t = useTranslations('map-layers');
   const layers = useLayerChoices();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (value: boolean) => {
+    setOwnOpen(value);
+    onOpenChange?.(value);
+  };
   const panelId = useId();
   const titleId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -31,6 +43,8 @@ export function LegendButton() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+    // `setOpen` only calls state setters, so it does not need to be a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const close = () => {
@@ -75,7 +89,7 @@ export function LegendButton() {
               id={panelId}
               role="dialog"
               aria-labelledby={titleId}
-              className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 flex max-h-[60dvh] flex-col rounded-control bg-surface text-text shadow-raised md:inset-x-auto md:top-[134px] md:right-[76px] md:bottom-auto md:max-h-[calc(100dvh-250px)] md:w-80"
+              className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 flex max-h-[60dvh] flex-col rounded-control bg-surface text-text shadow-raised md:inset-x-auto md:top-[68px] md:right-[76px] md:bottom-auto md:max-h-[calc(100dvh-144px)] md:w-80"
             >
               <div className="flex items-center justify-between gap-2 border-b border-border py-1 pr-1 pl-4">
                 <h2
