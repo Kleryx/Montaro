@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
+import { MapScreen } from '@/features/map';
 
 export default function Screen(): ReactNode {
-  return <Placeholder screen="map" />;
+  return <MapScreen />;
 }
