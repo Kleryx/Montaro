@@ -1,0 +1,96 @@
+{
+  "title": "Înregistrează",
+  "types": {
+    "hiking": "Drumeție",
+    "mtb": "Mountain bike",
+    "bicycle": "Bicicletă",
+    "running": "Alergare",
+    "ski_touring": "Schi de tură",
+    "snowshoe": "Rachete de zăpadă",
+    "via_ferrata": "Via ferrata",
+    "other": "Altele"
+  },
+  "visibility": {
+    "label": "Vizibilitate",
+    "private": "Privat",
+    "link": "Cu link",
+    "public": "Public",
+    "hint": "Implicit, tura rămâne privată. Nimeni altcineva nu o vede fără o alegere de-a ta."
+  },
+  "idle": {
+    "typeLabel": "Tipul activității",
+    "profileLabel": "Consum de baterie",
+    "profile": {
+      "normal": "Normal",
+      "normalHint": "Un punct la 2 s sau 5 m, precizie mare.",
+      "battery_saver": "Economie de baterie",
+      "battery_saverHint": "Un punct la 10 s sau 25 m, precizie medie."
+    },
+    "autoPause": "Pauză automată",
+    "autoPauseHint": "Pune pauză singură după 60 de secunde sub 0,3 m/s și reia când te miști.",
+    "permissionNote": "Ca să înregistrăm tura cu ecranul blocat, Montaro îți cere accesul la locație și în fundal. Pozițiile rămân pe telefon până salvezi tura.",
+    "start": "Începe înregistrarea"
+  },
+  "permission": {
+    "foreground": "Fără acces la locație nu putem înregistra tura. Poți permite accesul din setările telefonului.",
+    "background": "Ca să înregistrăm tura cu ecranul blocat, avem nevoie de locația și în fundal. Alege „Permite tot timpul” în setările telefonului.",
+    "openSettings": "Deschide setările",
+    "retry": "Încearcă din nou"
+  },
+  "status": {
+    "recording": "Înregistrare în curs",
+    "paused": "Pauză",
+    "autoPaused": "Pauză automată: nu te-ai mișcat. Se reia când te miști."
+  },
+  "stats": {
+    "distance": "Distanță",
+    "movingTime": "Timp în mișcare",
+    "elapsed": "Timp total",
+    "ascent": "Urcare",
+    "elevation": "Altitudine",
+    "pace": "Ritm",
+    "unknown": "necunoscut",
+    "km": "{value} km",
+    "m": "{value} m",
+    "pace_per_km": "{value} /km"
+  },
+  "actions": {
+    "pause": "Pauză",
+    "resume": "Reia",
+    "finish": "Termină"
+  },
+  "finished": {
+    "title": "Tura e gata",
+    "name": "Nume",
+    "type": "Tipul activității",
+    "save": "Salvează tura",
+    "discard": "Renunță",
+    "discardTitle": "Renunți la tură?",
+    "discardMessage": "Punctele înregistrate se șterg de pe telefon și nu se mai pot recupera.",
+    "discardConfirm": "Șterge tura",
+    "cancel": "Înapoi",
+    "saved": "Tura e salvată pe telefon și se trimite când ai internet."
+  },
+  "interrupted": {
+    "title": "Ai o înregistrare întreruptă",
+    "message": "Aplicația s-a închis în timpul unei ture. Punctele de până acum sunt păstrate pe telefon.",
+    "continue": "Continuă înregistrarea",
+    "save": "Salvează",
+    "discard": "Renunță"
+  },
+  "errors": {
+    "too_few_points": "Tura are prea puține puncte ca să fie salvată. Renunță la ea sau înregistrează mai mult.",
+    "validation_error": "Numele trebuie să aibă între 1 și 120 de caractere.",
+    "save_failed": "Nu am putut salva tura. Încearcă din nou.",
+    "location_failed": "Nu am putut porni localizarea. Verifică dacă GPS-ul e pornit și încearcă din nou.",
+    "location_error": "Localizarea a întâmpinat o eroare. Punctele noi pot lipsi.",
+    "storage_failed": "Nu am putut scrie pe telefon. Tura poate fi incompletă."
+  },
+  "notification": {
+    "title": "Montaro înregistrează tura",
+    "body": "Înregistrarea continuă și cu ecranul blocat."
+  },
+  "map": {
+    "trackA11y": "Harta cu traseul înregistrat"
+  }
+}

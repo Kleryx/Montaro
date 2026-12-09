@@ -1,0 +1,96 @@
+{
+  "title": "Record",
+  "types": {
+    "hiking": "Hiking",
+    "mtb": "Mountain bike",
+    "bicycle": "Bicycle",
+    "running": "Running",
+    "ski_touring": "Ski touring",
+    "snowshoe": "Snowshoeing",
+    "via_ferrata": "Via ferrata",
+    "other": "Other"
+  },
+  "visibility": {
+    "label": "Visibility",
+    "private": "Private",
+    "link": "Link only",
+    "public": "Public",
+    "hint": "By default, your activity stays private. Nobody else sees it unless you choose so."
+  },
+  "idle": {
+    "typeLabel": "Activity type",
+    "profileLabel": "Battery use",
+    "profile": {
+      "normal": "Normal",
+      "normalHint": "A point every 2 s or 5 m, high precision.",
+      "battery_saver": "Battery saver",
+      "battery_saverHint": "A point every 10 s or 25 m, medium precision."
+    },
+    "autoPause": "Auto-pause",
+    "autoPauseHint": "Pauses by itself after 60 seconds under 0.3 m/s and resumes when you move.",
+    "permissionNote": "To record your activity with the screen locked, Montaro asks for location access in the background too. Positions stay on your phone until you save the activity.",
+    "start": "Start recording"
+  },
+  "permission": {
+    "foreground": "Without location access we cannot record your activity. You can allow access in your phone settings.",
+    "background": "To record your activity with the screen locked, we need location access in the background too. Choose \"Allow all the time\" in your phone settings.",
+    "openSettings": "Open settings",
+    "retry": "Try again"
+  },
+  "status": {
+    "recording": "Recording",
+    "paused": "Paused",
+    "autoPaused": "Auto-paused: you have not moved. It resumes when you move."
+  },
+  "stats": {
+    "distance": "Distance",
+    "movingTime": "Moving time",
+    "elapsed": "Total time",
+    "ascent": "Ascent",
+    "elevation": "Elevation",
+    "pace": "Pace",
+    "unknown": "unknown",
+    "km": "{value} km",
+    "m": "{value} m",
+    "pace_per_km": "{value} /km"
+  },
+  "actions": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "finish": "Finish"
+  },
+  "finished": {
+    "title": "Activity complete",
+    "name": "Name",
+    "type": "Activity type",
+    "save": "Save activity",
+    "discard": "Discard",
+    "discardTitle": "Discard this activity?",
+    "discardMessage": "The recorded points are deleted from your phone and cannot be recovered.",
+    "discardConfirm": "Delete activity",
+    "cancel": "Back",
+    "saved": "The activity is saved on your phone and will be sent when you are online."
+  },
+  "interrupted": {
+    "title": "You have an interrupted recording",
+    "message": "The app closed during an activity. The points recorded so far are kept on your phone.",
+    "continue": "Continue recording",
+    "save": "Save",
+    "discard": "Discard"
+  },
+  "errors": {
+    "too_few_points": "The activity has too few points to be saved. Discard it or record more.",
+    "validation_error": "The name must have between 1 and 120 characters.",
+    "save_failed": "We could not save the activity. Try again.",
+    "location_failed": "We could not start location. Check that GPS is on and try again.",
+    "location_error": "Location reported an error. New points may be missing.",
+    "storage_failed": "We could not write to your phone. The activity may be incomplete."
+  },
+  "notification": {
+    "title": "Montaro is recording your activity",
+    "body": "Recording continues with the screen locked."
+  },
+  "map": {
+    "trackA11y": "Map with the recorded track"
+  }
+}

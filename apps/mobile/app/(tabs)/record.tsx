@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Placeholder } from '@/components/Placeholder';
+import { RecordScreen } from '@/features/recording';
 
 export default function Screen(): ReactNode {
-  return <Placeholder screen="record" />;
+  return <RecordScreen />;
 }
