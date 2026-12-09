@@ -114,7 +114,7 @@
   },
   "search": {
     "label": "Describe the hike you are looking for",
-    "placeholder": "E.g. an easy trail in Bucegi, under 10 km, with water",
+    "placeholder": "E.g. an easy trail in Bucegi, under 10 km, with a spring",
     "submit": "Search",
     "searching": "Searching…",
     "results": "Search results",
@@ -133,10 +133,11 @@
       "network": "Could not connect. Check your internet and try again."
     },
     "examples": {
-      "0": "easy trail in Bucegi, under 10 km, with water",
-      "1": "one-day loop from Sinaia with a hut",
-      "2": "short trail in Retezat, no big climb",
-      "3": "two-day trip in Făgăraș, with a hut"
+      "0": "easy trail in Bucegi, under 10 km, with a spring",
+      "1": "trail above 2000 m with good weather this weekend",
+      "2": "one-day loop from Sinaia with a hut",
+      "3": "short trail in Retezat, no big climb",
+      "4": "two-day trip in Făgăraș, with a hut"
     },
     "agent": "Our AI agent finds the perfect trail for anyone. Tell it what you want, in your own words.",
     "clear": "Clear text"

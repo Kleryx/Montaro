@@ -10,7 +10,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 const SHOWN = 5;
-const EXAMPLES = ['0', '1', '2', '3'] as const;
+const EXAMPLES = ['0', '1', '2', '3', '4'] as const;
 const ROTATE_MS = 3500;
 
 /**
