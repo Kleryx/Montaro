@@ -33,6 +33,8 @@ WAY_TAGS = frozenset(
         "mtb:scale",
         "mtb:scale:uphill",
         "piste:type",
+        "piste:difficulty",
+        "piste:grooming",
         "via_ferrata_scale",
         "name",
     }

@@ -1,0 +1,7 @@
+{
+  "title": "Trasee de iarnă",
+  "snowshoe": "Traseu de rachete de zăpadă (linie punctată, cu icon de rachetă)",
+  "skiTouring": "Traseu de schi de tură (linie întreruptă, cu icon de schi)",
+  "difficulty": "Eticheta de pe traseu e dificultatea din OpenStreetMap (piste:difficulty); fără etichetă, dificultatea e necunoscută",
+  "note": "Traseele de iarnă din OSM pot fi incomplete. Riscul de avalanșă se verifică în buletinul nivometeorologic oficial."
+}
