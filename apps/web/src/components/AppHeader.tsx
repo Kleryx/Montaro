@@ -16,7 +16,7 @@ import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
 import './app-header.css';
 import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
-import { isActive, NAV_ITEMS, type NavItem } from './nav-items';
+import { isActive, NAV_ITEMS, type NavItem, SHORTCUT_ICONS } from './nav-items';
 
 /** Height of the bar (`h-14`): the landing hero is under it until its bottom passes this line. */
 const BAR_HEIGHT_PX = 56;
@@ -83,14 +83,18 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
           <path d="m6 9 6 6 6-6" />
         </svg>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}>
+      <DropdownMenuContent
+        align="start"
+        aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}
+      >
         {item.shortcuts.map((shortcut) => (
           <DropdownMenuItem key={shortcut.href} asChild>
             <Link
               href={shortcut.href}
               aria-current={pathname === shortcut.href ? 'page' : undefined}
-              className="aria-[current=page]:font-semibold"
+              className="aria-[current=page]:font-semibold [&_svg]:text-text-muted data-[highlighted]:[&_svg]:text-brand"
             >
+              {SHORTCUT_ICONS[shortcut.key]}
               {t(`nav.sub.${shortcut.key}`)}
             </Link>
           </DropdownMenuItem>
@@ -128,36 +132,36 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             : 'border-border bg-surface text-text'
         } ${explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'}`}
       >
-      <a
-        href="#continut"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand"
-      >
-        {t('app.skipToContent')}
-      </a>
-      <div
-        className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
-      >
-        <Link
-          href="/"
-          aria-label={t('nav.logo')}
-          className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+        <a
+          href="#continut"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand"
         >
-          <LogoMark />
-          {t('app.name')}
-        </Link>
-        <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
-          <ul className="flex lg:gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.key}>
-                <NavMenu item={item} pathname={pathname} />
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="shrink-0 md:ml-2">
-          <HeaderActions theme={theme} />
+          {t('app.skipToContent')}
+        </a>
+        <div
+          className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
+        >
+          <Link
+            href="/"
+            aria-label={t('nav.logo')}
+            className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          >
+            <LogoMark />
+            {t('app.name')}
+          </Link>
+          <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
+            <ul className="flex lg:gap-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.key}>
+                  <NavMenu item={item} pathname={pathname} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="shrink-0 md:ml-2">
+            <HeaderActions theme={theme} />
+          </div>
         </div>
-      </div>
       </header>
     </>
   );
