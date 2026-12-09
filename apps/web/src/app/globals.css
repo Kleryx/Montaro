@@ -3,9 +3,9 @@
 
 @source '../../../../packages/ui/src';
 
-/* Inter, loaded by next/font in the layout. */
+/* Quicksand, loaded by next/font in the layout. */
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-quicksand), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* A see-through tint of the current text colour: hover and selected states that read on any
