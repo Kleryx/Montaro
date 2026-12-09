@@ -1,0 +1,139 @@
+{
+  "screens": {
+    "list": "Grupuri",
+    "new": "Grup nou",
+    "join": "Intră într-un grup",
+    "detail": "Grup",
+    "rollCall": "Apel la punct de control"
+  },
+  "common": {
+    "unknown": "necunoscut",
+    "back": "Înapoi",
+    "retry": "Reîncearcă",
+    "loading": "Se încarcă…"
+  },
+  "notice": {
+    "device": "Ești fără conexiune sau serverul nu răspunde. Vezi datele salvate pe telefon; pot fi vechi.",
+    "signIn": "Intră în cont ca să vezi grupurile.",
+    "signInAction": "Intră în cont"
+  },
+  "errors": {
+    "unauthorized": "Intră în cont ca să continui.",
+    "not_a_member": "Nu faci parte din acest grup.",
+    "not_found": "Grupul nu a fost găsit.",
+    "invite_expired": "Invitația a expirat. Cere o invitație nouă.",
+    "group_full": "Grupul are deja 50 de membri.",
+    "failed": "Nu a mers. Încearcă din nou.",
+    "nameRequired": "Scrie un nume de 1–80 de caractere.",
+    "dateInvalid": "Scrie data de start ca AAAA-LL-ZZ HH:MM.",
+    "tokenRequired": "Scrie codul invitației.",
+    "position": "Nu am putut citi poziția. Verifică permisiunea de locație."
+  },
+  "list": {
+    "title": "Grupurile mele",
+    "empty": "Nu ești în niciun grup.",
+    "create": "Creează un grup",
+    "join": "Intră cu o invitație",
+    "starts": "Start: {time}",
+    "members": "{count, plural, one {# membru} few {# membri} other {# de membri}}"
+  },
+  "create": {
+    "name": "Numele grupului",
+    "start": "Începe la (AAAA-LL-ZZ HH:MM)",
+    "meeting": "Punct de întâlnire",
+    "meetingLabel": "Descriere punct de întâlnire",
+    "useMyPosition": "Folosește poziția mea",
+    "positionSet": "Poziție salvată pentru punctul de întâlnire",
+    "plan": "Planul tău curent e legat de grup",
+    "trail": "Traseul ales e legat de grup",
+    "notes": "Notițe (opțional)",
+    "submit": "Creează grupul",
+    "hint": "Doar membrii invitați văd grupul. Locația ta nu se partajează."
+  },
+  "join": {
+    "intro": "Lipește codul din invitație.",
+    "token": "Codul invitației",
+    "submit": "Intră în grup"
+  },
+  "group": {
+    "starts": "Start: {time}",
+    "meeting": "Întâlnire: {label}",
+    "plan": "Plan: {title}",
+    "trail": "Traseu: {title}",
+    "notes": "Notițe",
+    "members": "Membri ({count})",
+    "role": {
+      "organizer": "organizator",
+      "guide": "ghid",
+      "member": "membru"
+    },
+    "rsvp": {
+      "title": "Vii?",
+      "going": "Vin",
+      "maybe": "Poate",
+      "not_going": "Nu vin",
+      "none": "fără răspuns",
+      "sent": "Răspuns trimis."
+    },
+    "removeMember": "Scoate pe {name}",
+    "leave": "Părăsesc grupul",
+    "removeConfirmTitle": "Părăsești grupul?",
+    "removeConfirmBody": "Nu vei mai vedea grupul și punctele lui de control.",
+    "cancel": "Anulează",
+    "invite": "Creează invitație",
+    "inviteShare": "Cod invitație (valabil până la {time}):",
+    "inviteMessage": "Intră în grupul meu pe Montaro: {url}",
+    "send": "Trimite invitația",
+    "checkpoints": "Puncte de control ({count})",
+    "noCheckpoints": "Nu există puncte de control.",
+    "doRollCall": "Fă apelul",
+    "lastCall": "Ultimul apel: {time}, {absent, plural, =0 {nimeni absent} one {# absent} few {# absenți} other {# de absenți}}",
+    "edit": "Puncte de control (organizator)",
+    "pointName": "Numele punctului",
+    "addHere": "Adaugă la poziția mea",
+    "remove": "Scoate {name}",
+    "saveCheckpoints": "Salvează punctele",
+    "saved": "Puncte de control salvate.",
+    "maxCheckpoints": "Cel mult 20 de puncte de control.",
+    "deleteGroup": "Șterge grupul",
+    "deleteConfirmTitle": "Ștergi grupul?",
+    "deleteConfirmBody": "Grupul se șterge pentru toți membrii."
+  },
+  "proximity": {
+    "title": "Notificare la punctele de control",
+    "body": "Primești o notificare la cel mult 100 m de un punct. Poziția rămâne pe telefon.",
+    "start": "Pornește notificările",
+    "stop": "Oprește notificările",
+    "on": "Notificările pentru puncte sunt pornite.",
+    "notifications_off": "Notificările sunt oprite pentru Montaro. Pornește-le din setările telefonului.",
+    "location_denied": "Fără permisiunea de locație nu pot anunța punctele de control.",
+    "failed": "Nu am putut porni urmărirea poziției.",
+    "settings": "Deschide setările",
+    "serviceTitle": "Puncte de control",
+    "serviceBody": "Montaro te anunță la apropierea de un punct de control.",
+    "notification": "Ai ajuns la {point}. Fă apelul."
+  },
+  "rollCall": {
+    "title": "Apel la {point}",
+    "present": "Prezent",
+    "absent": "Absent",
+    "markedPresent": "{name}: prezent",
+    "markedAbsent": "{name}: absent",
+    "notMarked": "{name}: nemarcat",
+    "remaining": "{count, plural, one {Mai ai # persoană de marcat.} few {Mai ai # persoane de marcat.} other {Mai ai # de persoane de marcat.}}",
+    "submit": "Salvează apelul",
+    "empty": "Grupul nu are membri.",
+    "saving": "Se salvează…",
+    "result": {
+      "sent": "Apelul a fost trimis.",
+      "queued": "Apelul e salvat pe telefon și se trimite când ai semnal.",
+      "unauthorized": "Apelul e salvat pe telefon. Intră în cont ca să se trimită.",
+      "failed": "Apelul e salvat pe telefon, dar trimiterea a eșuat. Vezi coada de trimitere."
+    },
+    "missing": "{count, plural, one {# persoană lipsește} few {# persoane lipsesc} other {# de persoane lipsesc}}",
+    "missingHint": "Verifică din nou grupul. Dacă cineva e în pericol, deschide ecranul de urgență.",
+    "emergency": "Deschide ecranul de urgență",
+    "complete": "Toți membrii sunt prezenți.",
+    "done": "Gata"
+  }
+}

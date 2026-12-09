@@ -1,0 +1,139 @@
+{
+  "screens": {
+    "list": "Groups",
+    "new": "New group",
+    "join": "Join a group",
+    "detail": "Group",
+    "rollCall": "Checkpoint roll call"
+  },
+  "common": {
+    "unknown": "unknown",
+    "back": "Back",
+    "retry": "Try again",
+    "loading": "Loading…"
+  },
+  "notice": {
+    "device": "You are offline or the server is not answering. This is the data saved on your phone; it may be out of date.",
+    "signIn": "Sign in to see your groups.",
+    "signInAction": "Sign in"
+  },
+  "errors": {
+    "unauthorized": "Sign in to continue.",
+    "not_a_member": "You are not a member of this group.",
+    "not_found": "Group not found.",
+    "invite_expired": "The invitation has expired. Ask for a new one.",
+    "group_full": "The group already has 50 members.",
+    "failed": "That did not work. Try again.",
+    "nameRequired": "Enter a name of 1 to 80 characters.",
+    "dateInvalid": "Enter the start as YYYY-MM-DD HH:MM.",
+    "tokenRequired": "Enter the invitation code.",
+    "position": "Could not read your position. Check the location permission."
+  },
+  "list": {
+    "title": "My groups",
+    "empty": "You are not in any group.",
+    "create": "Create a group",
+    "join": "Join with an invitation",
+    "starts": "Start: {time}",
+    "members": "{count, plural, one {# member} other {# members}}"
+  },
+  "create": {
+    "name": "Group name",
+    "start": "Starts at (YYYY-MM-DD HH:MM)",
+    "meeting": "Meeting point",
+    "meetingLabel": "Meeting point description",
+    "useMyPosition": "Use my position",
+    "positionSet": "Position saved for the meeting point",
+    "plan": "Your current plan is linked to the group",
+    "trail": "The chosen trail is linked to the group",
+    "notes": "Notes (optional)",
+    "submit": "Create group",
+    "hint": "Only invited members see the group. Your location is not shared."
+  },
+  "join": {
+    "intro": "Paste the code from the invitation.",
+    "token": "Invitation code",
+    "submit": "Join group"
+  },
+  "group": {
+    "starts": "Start: {time}",
+    "meeting": "Meeting: {label}",
+    "plan": "Plan: {title}",
+    "trail": "Trail: {title}",
+    "notes": "Notes",
+    "members": "Members ({count})",
+    "role": {
+      "organizer": "organizer",
+      "guide": "guide",
+      "member": "member"
+    },
+    "rsvp": {
+      "title": "Are you coming?",
+      "going": "Going",
+      "maybe": "Maybe",
+      "not_going": "Not going",
+      "none": "no answer",
+      "sent": "Answer sent."
+    },
+    "removeMember": "Remove {name}",
+    "leave": "Leave group",
+    "removeConfirmTitle": "Leave the group?",
+    "removeConfirmBody": "You will no longer see the group or its checkpoints.",
+    "cancel": "Cancel",
+    "invite": "Create invitation",
+    "inviteShare": "Invitation code (valid until {time}):",
+    "inviteMessage": "Join my group on Montaro: {url}",
+    "send": "Send invitation",
+    "checkpoints": "Checkpoints ({count})",
+    "noCheckpoints": "There are no checkpoints.",
+    "doRollCall": "Take the roll call",
+    "lastCall": "Last roll call: {time}, {absent, plural, =0 {nobody absent} one {# absent} other {# absent}}",
+    "edit": "Checkpoints (organizer)",
+    "pointName": "Checkpoint name",
+    "addHere": "Add at my position",
+    "remove": "Remove {name}",
+    "saveCheckpoints": "Save checkpoints",
+    "saved": "Checkpoints saved.",
+    "maxCheckpoints": "At most 20 checkpoints.",
+    "deleteGroup": "Delete group",
+    "deleteConfirmTitle": "Delete the group?",
+    "deleteConfirmBody": "The group is deleted for all members."
+  },
+  "proximity": {
+    "title": "Checkpoint notification",
+    "body": "You get a notification within 100 m of a checkpoint. Your position stays on the phone.",
+    "start": "Turn on notifications",
+    "stop": "Turn off notifications",
+    "on": "Checkpoint notifications are on.",
+    "notifications_off": "Notifications are off for Montaro. Turn them on in the phone settings.",
+    "location_denied": "Without the location permission I cannot announce checkpoints.",
+    "failed": "Could not start following your position.",
+    "settings": "Open settings",
+    "serviceTitle": "Checkpoints",
+    "serviceBody": "Montaro tells you when you get near a checkpoint.",
+    "notification": "You have arrived at {point}. Take the roll call."
+  },
+  "rollCall": {
+    "title": "Roll call at {point}",
+    "present": "Present",
+    "absent": "Absent",
+    "markedPresent": "{name}: present",
+    "markedAbsent": "{name}: absent",
+    "notMarked": "{name}: not marked",
+    "remaining": "{count, plural, one {# person left to mark.} other {# people left to mark.}}",
+    "submit": "Save roll call",
+    "empty": "The group has no members.",
+    "saving": "Saving…",
+    "result": {
+      "sent": "The roll call was sent.",
+      "queued": "The roll call is saved on your phone and is sent when you have signal.",
+      "unauthorized": "The roll call is saved on your phone. Sign in so it can be sent.",
+      "failed": "The roll call is saved on your phone, but sending failed. Check the send queue."
+    },
+    "missing": "{count, plural, one {# person is missing} other {# people are missing}}",
+    "missingHint": "Check the group again. If someone may be in danger, open the emergency screen.",
+    "emergency": "Open the emergency screen",
+    "complete": "All members are present.",
+    "done": "Done"
+  }
+}
