@@ -28,7 +28,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        `mt-press inline-flex size-11 items-center justify-center rounded-control disabled:opacity-50 ${focusRing}`,
+        `mt-press inline-flex size-11 items-center justify-center rounded-control hover:shadow-card active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-50 ${focusRing}`,
         variant === 'glass' ? `${glassClasses(tone)} size-12` : 'text-text hover:bg-surface-muted',
         className,
       )}

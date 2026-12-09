@@ -23,6 +23,14 @@
   --mt-on-critical-strong: #FFFFFF;
   --mt-critical-text: #A83232;
   --mt-focus: #1E5A3F;
+  --mt-mark-red: #D7263D;
+  --mt-on-mark-red: #FFFFFF;
+  --mt-mark-blue: #1E5BB8;
+  --mt-on-mark-blue: #FFFFFF;
+  --mt-mark-yellow: #E8B400;
+  --mt-on-mark-yellow: #101915;
+  --mt-mark-green: #1A7F3C;
+  --mt-on-mark-green: #FFFFFF;
   --mt-z-map: 0;
   --mt-z-overlay: 10;
   --mt-z-sheet: 20;
@@ -53,6 +61,14 @@
   --mt-on-critical-strong: #FFFFFF;
   --mt-critical-text: #F08080;
   --mt-focus: #A8DDBF;
+  --mt-mark-red: #F2707F;
+  --mt-on-mark-red: #1A0A0D;
+  --mt-mark-blue: #8DB4F0;
+  --mt-on-mark-blue: #0A1A33;
+  --mt-mark-yellow: #F2C94C;
+  --mt-on-mark-yellow: #101915;
+  --mt-mark-green: #5FD08A;
+  --mt-on-mark-green: #07210F;
 }
 
 [data-theme='sun'] {
@@ -77,6 +93,14 @@
   --mt-on-critical-strong: #FFFFFF;
   --mt-critical-text: #A83232;
   --mt-focus: #000000;
+  --mt-mark-red: #D7263D;
+  --mt-on-mark-red: #FFFFFF;
+  --mt-mark-blue: #1E5BB8;
+  --mt-on-mark-blue: #FFFFFF;
+  --mt-mark-yellow: #E8B400;
+  --mt-on-mark-yellow: #101915;
+  --mt-mark-green: #1A7F3C;
+  --mt-on-mark-green: #FFFFFF;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -102,6 +126,14 @@
     --mt-on-critical-strong: #FFFFFF;
     --mt-critical-text: #F08080;
     --mt-focus: #A8DDBF;
+    --mt-mark-red: #F2707F;
+    --mt-on-mark-red: #1A0A0D;
+    --mt-mark-blue: #8DB4F0;
+    --mt-on-mark-blue: #0A1A33;
+    --mt-mark-yellow: #F2C94C;
+    --mt-on-mark-yellow: #101915;
+    --mt-mark-green: #5FD08A;
+    --mt-on-mark-green: #07210F;
   }
 }
 
@@ -237,6 +269,14 @@
   --color-on-critical-strong: var(--mt-on-critical-strong);
   --color-critical-text: var(--mt-critical-text);
   --color-focus: var(--mt-focus);
+  --color-mark-red: var(--mt-mark-red);
+  --color-on-mark-red: var(--mt-on-mark-red);
+  --color-mark-blue: var(--mt-mark-blue);
+  --color-on-mark-blue: var(--mt-on-mark-blue);
+  --color-mark-yellow: var(--mt-mark-yellow);
+  --color-on-mark-yellow: var(--mt-on-mark-yellow);
+  --color-mark-green: var(--mt-mark-green);
+  --color-on-mark-green: var(--mt-on-mark-green);
   --font-sans: var(--font-geist, Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;

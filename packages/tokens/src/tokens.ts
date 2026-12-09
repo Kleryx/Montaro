@@ -27,6 +27,14 @@ export const colorNames = [
   'on-critical-strong',
   'critical-text',
   'focus',
+  'mark-red',
+  'on-mark-red',
+  'mark-blue',
+  'on-mark-blue',
+  'mark-yellow',
+  'on-mark-yellow',
+  'mark-green',
+  'on-mark-green',
 ] as const;
 export type ColorName = (typeof colorNames)[number];
 export type Palette = Record<ColorName, string>;
@@ -58,6 +66,16 @@ const light: Palette = {
   'on-critical-strong': '#FFFFFF',
   'critical-text': '#A83232',
   focus: '#1E5A3F',
+  // Colour accents (#683): the red, blue and yellow of trail markings and a livelier green. Each is
+  // a background with its `on-` text; every pair is at least 4.5:1 in both themes.
+  'mark-red': '#D7263D',
+  'on-mark-red': '#FFFFFF',
+  'mark-blue': '#1E5BB8',
+  'on-mark-blue': '#FFFFFF',
+  'mark-yellow': '#E8B400',
+  'on-mark-yellow': '#101915',
+  'mark-green': '#1A7F3C',
+  'on-mark-green': '#FFFFFF',
 };
 
 const dark: Palette = {
@@ -77,6 +95,14 @@ const dark: Palette = {
   'warning-text': '#E8A23D',
   'critical-text': '#F08080',
   focus: '#A8DDBF',
+  'mark-red': '#F2707F',
+  'on-mark-red': '#1A0A0D',
+  'mark-blue': '#8DB4F0',
+  'on-mark-blue': '#0A1A33',
+  'mark-yellow': '#F2C94C',
+  'on-mark-yellow': '#101915',
+  'mark-green': '#5FD08A',
+  'on-mark-green': '#07210F',
 };
 
 /** Maximum contrast for bright sunlight. */
