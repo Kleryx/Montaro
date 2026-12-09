@@ -1,10 +1,8 @@
 'use client';
 
-import { GlassSurface, IconButton } from '@montaro/ui';
+import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-
-import { glassToneClass, useGlassTone } from '@/components/glass';
+import { Fragment, useEffect, useState } from 'react';
 
 import { CompassIcon, LocateIcon, MinusIcon, PlusIcon } from './icons';
 import { useMap } from './MapContext';
@@ -18,11 +16,10 @@ const buttonClass = 'bg-surface shadow-sm';
 
 /**
  * Zoom, location and compass, stacked in the bottom-right corner (44×44 px targets). `glass`: the
- * 48×48 clear-glass buttons of the full-screen map, with zoom in and out in one pill.
+ * 48×48 buttons of the full-screen map, without their own surface (MapView groups them).
  */
 export function MapControls({ glass = false }: { glass?: boolean }) {
   const t = useTranslations('map');
-  const tone = useGlassTone();
   const { map, reducedMotion } = useMap();
   const [bearing, setBearing] = useState(0);
   const [locateError, setLocateError] = useState<LocateError | null>(null);
@@ -66,7 +63,7 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
       role="alert"
       className={
         glass
-          ? `${glassToneClass(tone)} mt-glass-sheet max-w-60 rounded-2xl px-3 py-2 text-sm`
+          ? 'rounded-control bg-surface px-3 py-2 text-sm text-text shadow-raised'
           : 'max-w-60 rounded-md bg-surface px-3 py-2 text-sm text-text shadow-sm'
       }
     >
@@ -75,52 +72,37 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
   ) : null;
 
   if (glass) {
-    const zoomClass =
-      'mt-press inline-flex size-12 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+    // The buttons only: MapView puts them in one white column with the other map buttons (#604).
+    // A location error opens to the left of the column.
+    const buttons = [
+      { label: t('controls.zoomIn'), icon: <PlusIcon />, onClick: () => map.zoomIn({ animate }) },
+      { label: t('controls.zoomOut'), icon: <MinusIcon />, onClick: () => map.zoomOut({ animate }) },
+      {
+        label: t('controls.compass'),
+        icon: <CompassIcon bearing={bearing} />,
+        onClick: () => map.resetNorthPitch({ animate }),
+      },
+      { label: t('controls.locate'), icon: <LocateIcon />, onClick: locate },
+    ];
     return (
-      <div className="flex flex-col items-end gap-2.5">
-        {error}
-        <div role="group" aria-label={t('controls.label')} className="flex flex-col gap-2.5">
-          <GlassSurface tone={tone} className="flex w-12 flex-col rounded-3xl">
+      <div role="group" aria-label={t('controls.label')} className="relative flex flex-col">
+        {error ? <div className="absolute top-0 right-full mr-2 w-60">{error}</div> : null}
+        {buttons.map((button, index) => (
+          <Fragment key={button.label}>
+            {index > 0 ? <span aria-hidden="true" className="mx-2.5 h-px bg-border" /> : null}
             <button
               type="button"
-              aria-label={t('controls.zoomIn')}
-              title={t('controls.zoomIn')}
-              className={zoomClass}
-              onClick={() => map.zoomIn({ animate })}
+              aria-label={button.label}
+              title={button.label}
+              className="mt-press inline-flex size-12 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              onClick={button.onClick}
             >
               <span aria-hidden="true" className="inline-flex">
-                <PlusIcon />
+                {button.icon}
               </span>
             </button>
-            <span aria-hidden="true" className="mt-glass-divider mx-3 h-px" />
-            <button
-              type="button"
-              aria-label={t('controls.zoomOut')}
-              title={t('controls.zoomOut')}
-              className={zoomClass}
-              onClick={() => map.zoomOut({ animate })}
-            >
-              <span aria-hidden="true" className="inline-flex">
-                <MinusIcon />
-              </span>
-            </button>
-          </GlassSurface>
-          <IconButton
-            variant="glass"
-            tone={tone}
-            label={t('controls.compass')}
-            icon={<CompassIcon bearing={bearing} />}
-            onClick={() => map.resetNorthPitch({ animate })}
-          />
-          <IconButton
-            variant="glass"
-            tone={tone}
-            label={t('controls.locate')}
-            icon={<LocateIcon />}
-            onClick={locate}
-          />
-        </div>
+          </Fragment>
+        ))}
       </div>
     );
   }

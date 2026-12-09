@@ -45,7 +45,7 @@ type Option =
 
 /**
  * Search field with suggestions: an ARIA combobox over trails, places and areas. `glass`: the
- * 52 px clear-glass pill of the full-screen map, with the suggestions on a glass sheet.
+ * field inside the white search block of the full-screen map, with the suggestions on an opaque panel.
  */
 export function SearchBox({ glass = false }: { glass?: boolean }) {
   const t = useTranslations('search');
@@ -172,7 +172,13 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
       }}
     >
       {glass ? (
-        <Input variant="search" tone={tone} label={t('label')} {...field} />
+        <Input
+          variant="search"
+          tone={tone}
+          label={t('label')}
+          className="h-11 bg-surface-muted px-3 shadow-none"
+          {...field}
+        />
       ) : (
         <>
           <label htmlFor={field.id} className="sr-only">
@@ -193,7 +199,7 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
         <div
           className={
             glass
-              ? `${glassClass} mt-glass-sheet absolute z-30 mt-2 w-full overflow-hidden rounded-3xl py-1`
+              ? `${glassClass} mt-glass-sheet absolute z-30 mt-2 w-full overflow-hidden rounded-md border border-border py-1`
               : 'absolute z-30 mt-1 w-full rounded-md border border-border bg-surface shadow-lg'
           }
         >
@@ -306,8 +312,8 @@ function OptionItem({
       className={`min-h-11 cursor-pointer px-3 py-2 ${
         glass
           ? selected
-            ? 'bg-white/20 outline outline-2 -outline-offset-2 outline-current'
-            : 'hover:bg-white/10'
+            ? 'bg-surface-muted outline outline-2 -outline-offset-2 outline-brand'
+            : 'hover:bg-surface-muted'
           : selected
             ? 'bg-surface-muted outline outline-2 -outline-offset-2 outline-brand'
             : 'hover:bg-surface-muted'
