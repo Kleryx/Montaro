@@ -366,6 +366,12 @@ def _shards_for(cells: dict[str, list[float]]) -> list[tuple[int, int]]:
     return ordered
 
 
+def _in_bbox(shard: tuple[int, int], bbox: tuple[float, float, float, float]) -> bool:
+    west, south, east, north = tile_bounds(SHARD_ZOOM, *shard)
+    b_west, b_south, b_east, b_north = bbox
+    return west < b_east and east > b_west and south < b_north and north > b_south
+
+
 # --- Stage 3: merge ------------------------------------------------------------------------------
 
 
@@ -485,13 +491,15 @@ def _run_pool(
     def request_stop(signum: int, frame: Any) -> None:
         stop["flag"] = True
 
-    previous = signal.signal(signal.SIGTERM, request_stop)
+    # Both handled explicitly: a process started in the background inherits SIGINT ignored.
+    previous = {sig: signal.signal(sig, request_stop) for sig in (signal.SIGINT, signal.SIGTERM)}
     context = multiprocessing.get_context("spawn")
     pool = ProcessPoolExecutor(
         workers, mp_context=context, initializer=initializer, initargs=initargs
     )
     pending: set[Future[Any]] = set()
     queue = iter(jobs)
+    interrupted = False
     try:
         while True:
             while not stop["flag"] and len(pending) < workers * 2:
@@ -504,15 +512,27 @@ def _run_pool(
             done, pending = wait(pending, timeout=1.0, return_when=FIRST_COMPLETED)
             for future in done:
                 on_done(future.result())
+            if stop["flag"]:
+                interrupted = True
+                raise Interrupted(STOPPED)
         if stop["flag"]:
+            interrupted = True
             raise Interrupted(STOPPED)
     except KeyboardInterrupt as exc:
+        interrupted = True
         raise Interrupted(STOPPED) from exc
     finally:
         for future in pending:
             future.cancel()
-        pool.shutdown(wait=True, cancel_futures=True)
-        signal.signal(signal.SIGTERM, previous)
+        if interrupted:
+            # Stop now: the unfinished shards only left `.tmp` files, removed on the next run.
+            for process in list(getattr(pool, "_processes", {}).values()):
+                process.terminate()
+            pool.shutdown(wait=False, cancel_futures=True)
+        else:
+            pool.shutdown(wait=True, cancel_futures=True)
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
 
 
 def build_contours(
@@ -522,9 +542,15 @@ def build_contours(
     workers: int | None = None,
     fresh: bool = False,
     keep_work: bool = False,
+    bbox: tuple[float, float, float, float] | None = None,
     progress: Progress | None = None,
 ) -> tuple[int, int]:
-    """DEM tiles → `contours.pmtiles`, resumable; returns (lines, tiles)."""
+    """DEM tiles → `contours.pmtiles`, resumable; returns (lines, tiles).
+
+    With `bbox` (west, south, east, north) only the shards of that area are rendered. The archive
+    is always assembled from every finished shard, so coverage grows from one run to the next; the
+    shards are deleted only once the whole country is done.
+    """
 
     def say(message: str) -> None:
         if progress is not None:
@@ -562,10 +588,15 @@ def build_contours(
     say(f"Curbe gata: {totals['lines']} linii, în {_duration(time.monotonic() - started)}.")
 
     # Stage 2: tiles, one shard per process
-    shards = _shards_for(cells)
+    all_shards = _shards_for(cells)
+    shards = all_shards if bbox is None else [s for s in all_shards if _in_bbox(s, bbox)]
     shard_dir = work / "shards"
     todo = [s for s in shards if not (shard_dir / f"{s[0]}_{s[1]}.bin").exists()]
-    say(f"Tile-uri: {len(shards) - len(todo)}/{len(shards)} bucăți deja gata, {len(todo)} rămase.")
+    area = "" if bbox is None else " în zona cerută"
+    say(
+        f"Tile-uri{area}: {len(shards) - len(todo)}/{len(shards)} bucăți deja gata, "
+        f"{len(todo)} rămase."
+    )
     started = time.monotonic()
     state = {"done": 0, "last": 0.0}
 
@@ -590,7 +621,8 @@ def build_contours(
     )
 
     # Stage 3: one archive
-    say("Asamblez contours.pmtiles…")
+    finished = sorted(shard_dir.glob("*.bin"))
+    say(f"Asamblez contours.pmtiles din {len(finished)}/{len(all_shards)} bucăți ale țării…")
     boxes = list(cells.values())
     bounds = [
         min(b[0] for b in boxes),
@@ -598,8 +630,8 @@ def build_contours(
         max(b[2] for b in boxes),
         max(b[3] for b in boxes),
     ]
-    count = _merge(sorted(shard_dir.glob("*.bin")), output, bounds)
-    if not keep_work:
+    count = _merge(finished, output, bounds)
+    if not keep_work and len(finished) >= len(all_shards):
         shutil.rmtree(shard_dir, ignore_errors=True)
     return totals["lines"], count
 
