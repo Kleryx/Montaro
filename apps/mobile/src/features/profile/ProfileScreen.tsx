@@ -8,6 +8,7 @@ import { useTranslations } from 'use-intl';
 import { Settings } from '@/components/Settings';
 import { Button, logout, Notice, useMe, useSetMe, webUrl } from '@/features/auth';
 import { AppleHealthSection } from '@/features/health-apple';
+import { HealthConnectSection } from '@/features/health-android';
 import { usePreferences } from '@/providers/preferences';
 
 import { useLocalAccountStore } from './localStore';
@@ -176,6 +177,8 @@ export function ProfileScreen(): ReactNode {
       </Section>
 
       <AppleHealthSection />
+
+      <HealthConnectSection />
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 

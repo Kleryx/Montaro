@@ -2,6 +2,7 @@
 import { openAppDatabase } from '@/db/client';
 import { Outbox, ACTIVITY_KIND, type SyncDatabase } from '@/sync/outbox';
 
+import { getHealthConnect } from '../health-android';
 import { getAppleHealth } from '../health-apple';
 import { locationService, requestRecordingPermissions } from '../location';
 import { Recorder } from './recorder';
@@ -20,7 +21,11 @@ export function getRecorder(): Recorder {
     location: locationService,
     requestPermissions: requestRecordingPermissions,
     // Writes to Apple Health only if the user turned the option on; a failure is shown in the profile.
-    onSaved: (activity) => void getAppleHealth().saveActivity(activity),
+    // Same for Health Connect (Android): each service writes only on its own platform.
+    onSaved: (activity) => {
+      void getAppleHealth().saveActivity(activity);
+      void getHealthConnect().saveActivity(activity);
+    },
     enqueue: (body) =>
       void outbox.enqueue({
         kind: ACTIVITY_KIND,
