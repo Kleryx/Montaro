@@ -1,0 +1,44 @@
+{
+  "open": "Fișa mea de urgență",
+  "title": "Fișa de urgență",
+  "privacy": "Datele stau doar pe acest telefon. Nu le trimitem nicăieri.",
+  "loading": "Se încarcă fișa…",
+  "loadFailed": "Nu am putut citi fișa salvată. Formularul e gol; dacă salvezi, fișa veche se înlocuiește.",
+  "fields": {
+    "name": "Nume",
+    "bloodType": "Grupa sanguină",
+    "notes": "Note medicale (alergii, medicație)"
+  },
+  "notesPlaceholder": "De exemplu alergii sau medicație",
+  "notesCount": "{count} din {max} caractere",
+  "notesTooLong": "Notele pot avea cel mult {max} de caractere.",
+  "bloodTypeOption": "Grupa sanguină {type}",
+  "contacts": {
+    "title": "Persoane de contact",
+    "name": "Nume contact",
+    "phone": "Număr de telefon",
+    "nameLabel": "Numele contactului {number}",
+    "phoneLabel": "Telefonul contactului {number}",
+    "invalidPhone": "Numărul nu este valid. Scrie un număr românesc (de exemplu 0712 345 678) sau unul internațional (de exemplu +49 …).",
+    "add": "Adaugă un contact",
+    "remove": "Șterge contactul {number}",
+    "max": "Poți adăuga cel mult {max} contacte."
+  },
+  "save": "Salvează fișa",
+  "saved": "Fișa a fost salvată pe acest telefon.",
+  "saveFailed": "Nu am putut salva fișa. Încearcă din nou.",
+  "tooLarge": "Fișa e prea mare (limita este 2 KB). Scurtează notele sau numele și încearcă din nou.",
+  "show": "Arată salvatorului",
+  "delete": "Șterge fișa de pe telefon",
+  "deleteFailed": "Nu am putut șterge fișa. Încearcă din nou.",
+  "close": "Închide",
+  "rescuer": {
+    "title": "Fișa de urgență",
+    "empty": "Fișa nu are date completate.",
+    "contacts": "Anunță pe",
+    "unnamed": "Contact fără nume",
+    "call": "Sună {name}, {phone}",
+    "callFailed": "Nu am putut deschide apelul. Formează numărul manual.",
+    "close": "Înapoi la fișă"
+  }
+}
