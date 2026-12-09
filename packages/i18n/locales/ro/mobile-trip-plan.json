@@ -1,0 +1,46 @@
+{
+  "section": {
+    "title": "Planuri de tură",
+    "hint": "Planurile se creează pe web. Aici confirmi întoarcerea sau prelungești ora estimată."
+  },
+  "list": {
+    "loading": "Se încarcă planurile…",
+    "loadFailed": "Nu am putut încărca planurile de tură.",
+    "retry": "Încearcă din nou",
+    "empty": "Nu ai niciun plan de tură activ.",
+    "unnamed": "Plan de tură",
+    "expectedReturn": "Întoarcere estimată: {time}",
+    "contact": "Persoană de contact: {name}",
+    "unknown": "necunoscut"
+  },
+  "status": {
+    "pending_contact_confirmation": "Se așteaptă răspunsul persoanei de contact",
+    "active": "Activ",
+    "contact_declined": "Persoana de contact a refuzat",
+    "completed": "Încheiat",
+    "cancelled": "Anulat",
+    "overdue_notified": "Persoana de contact a fost anunțată"
+  },
+  "checkIn": {
+    "title": "Planul tău de tură"
+  },
+  "actions": {
+    "arrived": "Am ajuns cu bine",
+    "extend": "Prelungește",
+    "extendBy": "+{count} h",
+    "extendHint": "Noua oră estimată de întoarcere: {time}",
+    "cancel": "Anulează planul"
+  },
+  "queued": {
+    "message": "Se trimite când ai semnal.",
+    "warning": "Dacă nu ajunge la timp, persoana de contact va fi anunțată."
+  },
+  "errors": {
+    "generic": "Nu am putut trimite acțiunea. Încearcă din nou.",
+    "rejected": "Serverul nu a acceptat acțiunea. Verifică planul și încearcă din nou."
+  },
+  "reminder": {
+    "title": "Se apropie ora estimată de întoarcere",
+    "body": "Deschide Montaro și confirmă când ai ajuns, sau prelungește ora dacă îți trebuie mai mult timp."
+  }
+}

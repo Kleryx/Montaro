@@ -1,0 +1,46 @@
+{
+  "section": {
+    "title": "Trip plans",
+    "hint": "Plans are created on the web. Here you confirm your return or extend the expected time."
+  },
+  "list": {
+    "loading": "Loading plans…",
+    "loadFailed": "Could not load your trip plans.",
+    "retry": "Try again",
+    "empty": "You have no active trip plan.",
+    "unnamed": "Trip plan",
+    "expectedReturn": "Expected return: {time}",
+    "contact": "Contact person: {name}",
+    "unknown": "unknown"
+  },
+  "status": {
+    "pending_contact_confirmation": "Waiting for the contact person to answer",
+    "active": "Active",
+    "contact_declined": "The contact person declined",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "overdue_notified": "The contact person has been notified"
+  },
+  "checkIn": {
+    "title": "Your trip plan"
+  },
+  "actions": {
+    "arrived": "I arrived",
+    "extend": "Extend",
+    "extendBy": "+{count} h",
+    "extendHint": "New expected return time: {time}",
+    "cancel": "Cancel the plan"
+  },
+  "queued": {
+    "message": "Sending when you have signal.",
+    "warning": "If you do not arrive in time, your contact person will be notified."
+  },
+  "errors": {
+    "generic": "Could not send the action. Try again.",
+    "rejected": "The server did not accept the action. Check the plan and try again."
+  },
+  "reminder": {
+    "title": "Your expected return time is coming up",
+    "body": "Open Montaro and confirm when you arrive, or extend the time if you need more."
+  }
+}
