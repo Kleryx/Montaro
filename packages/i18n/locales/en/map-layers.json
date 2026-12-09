@@ -83,6 +83,8 @@
     "layerLoading": "Loading the weather layer…",
     "layerError": "The weather layer could not be loaded. Try again later.",
     "precision": "General forecast for areas of ~{km} km. On ridges, the weather can be very different.",
-    "precisionNoGrid": "General forecast for large areas. On ridges, the weather can be very different."
+    "precisionNoGrid": "General forecast for large areas. On ridges, the weather can be very different.",
+    "play": "Play the forecast",
+    "pause": "Pause"
   }
 }

@@ -83,6 +83,8 @@
     "layerLoading": "Se încarcă stratul de vreme…",
     "layerError": "Stratul de vreme nu s-a putut încărca. Încearcă din nou mai târziu.",
     "precision": "Prognoză generală pe zone de ~{km} km. Pe creste, vremea poate fi foarte diferită.",
-    "precisionNoGrid": "Prognoză generală pe zone mari. Pe creste, vremea poate fi foarte diferită."
+    "precisionNoGrid": "Prognoză generală pe zone mari. Pe creste, vremea poate fi foarte diferită.",
+    "play": "Pornește animația",
+    "pause": "Pauză"
   }
 }
