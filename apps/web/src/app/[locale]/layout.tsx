@@ -15,6 +15,7 @@ import { Footer } from '@/components/Footer';
 import { HiddenOnExplore } from '@/components/HiddenOnExplore';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Providers } from '@/components/Providers';
+import { FeedbackButton } from '@/features/feedback-notes/FeedbackButton';
 import { routing } from '@/i18n/routing';
 import { parseTheme } from '@/components/theme';
 
@@ -59,6 +60,7 @@ export default async function LocaleLayout({
               <Footer />
             </HiddenOnExplore>
             <BottomNav />
+            <FeedbackButton />
           </Providers>
         </NextIntlClientProvider>
       </body>
