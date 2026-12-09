@@ -54,6 +54,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'VIBRATE',
         'CAMERA',
         'READ_MEDIA_IMAGES',
+        // Health Connect: write only (exercise sessions and their routes), nothing is read.
+        'android.permission.health.WRITE_EXERCISE',
+        'android.permission.health.WRITE_EXERCISE_ROUTE',
       ],
     },
     plugins: [
@@ -96,6 +99,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           background: false,
         },
       ],
+      // Health Connect (Android): the plugin adds the permissions rationale entries that Health
+      // Connect requires (intent filter up to Android 13, activity alias from Android 14).
+      'react-native-health-connect',
     ],
     experiments: { typedRoutes: true },
     extra: {
