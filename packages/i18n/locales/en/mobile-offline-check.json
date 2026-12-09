@@ -1,0 +1,62 @@
+{
+  "title": "Check before you go",
+  "tagline": "Signal can be missing in the mountains. Check before you go.",
+  "scope": "This check only covers the data on your phone, not the condition of the trail or the weather.",
+  "state": {
+    "ok": "ready",
+    "missing": "missing",
+    "warning": "attention",
+    "unknown": "unknown",
+    "checking": "checking"
+  },
+  "checks": {
+    "route": {
+      "label": "Trail or plan saved offline",
+      "ok": "The trail is saved on your phone.",
+      "missing": "The trail is not saved on your phone.",
+      "downloading": "The trail is downloading now.",
+      "error": "The last download of the trail failed."
+    },
+    "packs": {
+      "label": "Map along the trail",
+      "ok": "The map packs of the corridor are complete.",
+      "missing": "The map packs of the corridor are not complete.",
+      "unknown": "We do not know if the corridor map is downloaded."
+    },
+    "landmarks": {
+      "label": "Emergency landmarks",
+      "ok": "Emergency landmarks are saved on your phone.",
+      "missing": "Emergency landmarks are not saved on your phone."
+    },
+    "background": {
+      "label": "Background location",
+      "ok": "Background location is allowed.",
+      "missing": "Background location is not allowed. Without it, the track may stop when the screen is locked.",
+      "unknown": "We could not read the background location permission."
+    },
+    "battery": {
+      "label": "Battery",
+      "ok": "The battery is at {percent}%.",
+      "warning": "The battery is at {percent}%. Below 50%, charge your phone or bring a power bank.",
+      "unknown": "We cannot read the battery level on this phone."
+    }
+  },
+  "actions": {
+    "download": "Download now",
+    "downloadHint": "Downloads the missing trail, map and landmarks",
+    "downloading": "Downloading…",
+    "startAnyway": "Start anyway",
+    "startAnywayHint": "Continue without fixing what is missing",
+    "openSettings": "Open settings"
+  },
+  "notWifi": "You are not on Wi-Fi. The download may use your mobile data.",
+  "allGood": "The data is on your phone. This check closes in 2 seconds.",
+  "errors": {
+    "retired": "The trail is no longer available.",
+    "no_geometry": "The trail has no geometry to download.",
+    "style_unavailable": "The map style is not available.",
+    "landmarks_failed": "We could not download the emergency landmarks.",
+    "download_failed": "The download failed.",
+    "network_error": "No internet connection. Try again when you have signal."
+  }
+}
