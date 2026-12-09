@@ -137,7 +137,8 @@
       "1": "one-day loop from Sinaia with a hut",
       "2": "short trail in Retezat, no big climb",
       "3": "two-day trip in Făgăraș, with a hut"
-    }
+    },
+    "agent": "Our AI agent finds the perfect trail for anyone. Tell it what you want, in your own words."
   },
   "ai": {
     "title": "AI in Montaro",

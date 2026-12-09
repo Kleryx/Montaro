@@ -129,11 +129,15 @@ export function LandingSearch() {
             strokeLinejoin="round"
             className={search.isPending ? 'animate-pulse' : undefined}
           >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
+            {/* AI sparkles: the search understands a description in plain words. */}
+            <path d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3L17.5 11l-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 11l4.6-1.6A2 2 0 0 0 8.4 8z" fill="currentColor" />
+            <path d="M18.5 2.5v4M16.5 4.5h4M19 16v3M17.5 17.5h3" />
           </svg>
         </button>
       </form>
+      <p className="mt-3 text-center text-sm font-medium text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] md:text-base">
+        {t('agent')}
+      </p>
       <p role="status" aria-live="polite" className="sr-only">
         {search.isPending ? t('searching') : search.isSuccess ? t('count', { count: items.length }) : ''}
       </p>
