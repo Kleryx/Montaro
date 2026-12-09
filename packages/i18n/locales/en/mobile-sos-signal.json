@@ -1,0 +1,16 @@
+{
+  "title": "Light SOS signal",
+  "explanation": "The phone sends SOS in Morse code (··· −−− ···) with the torch and the screen, so rescuers or other hikers can see you.",
+  "notReplacement": "The signal does not replace calling 112. Call first if you can.",
+  "start": "Start the SOS signal",
+  "warning": "The screen will flash rapidly. Do not start if you are sensitive to flashing lights.",
+  "confirm": "I understand, start",
+  "cancel": "Cancel",
+  "active": "SOS signal active",
+  "stop": "Stop",
+  "reducedMotion": "Reduce motion is on: the screen does not flash, only the torch sends the signal.",
+  "noTorch": "We have no access to the torch (camera). Without it, the signal shows only on the screen.",
+  "brightnessFailed": "We could not change the screen brightness.",
+  "call112": "Call 112",
+  "callFailed": "Could not start the call. Dial the number manually."
+}

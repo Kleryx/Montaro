@@ -1,0 +1,16 @@
+{
+  "title": "Semnal SOS luminos",
+  "explanation": "Telefonul transmite SOS în cod Morse (··· −−− ···) cu lanterna și cu ecranul, ca să fii văzut de salvatori sau de alți drumeți.",
+  "notReplacement": "Semnalul nu înlocuiește apelul la 112. Sună întâi, dacă poți.",
+  "start": "Pornește semnalul SOS",
+  "warning": "Ecranul va clipi rapid. Nu porni dacă ești sensibil la lumini intermitente.",
+  "confirm": "Am înțeles, pornește",
+  "cancel": "Renunță",
+  "active": "Semnal SOS activ",
+  "stop": "Oprește",
+  "reducedMotion": "Mișcarea redusă este activă: ecranul nu clipește, doar lanterna transmite semnalul.",
+  "noTorch": "Nu avem acces la lanternă (camera). Fără acces, semnalul se vede doar pe ecran.",
+  "brightnessFailed": "Nu am putut schimba luminozitatea ecranului.",
+  "call112": "Sună 112",
+  "callFailed": "Nu am putut porni apelul. Formează numărul manual."
+}
