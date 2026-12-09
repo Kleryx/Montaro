@@ -318,7 +318,11 @@ function NavigationView({
           <Text style={[styles.hint, mutedColor]}>{t('stats.etaUnknown')}</Text>
         ) : null}
         <OffRouteMonitor offsetM={progress?.offsetM ?? null} alongM={progress?.alongM ?? null} />
-        <VoiceGuidance remainingM={progress?.remainingM ?? null} alongM={progress?.alongM ?? null} />
+        <VoiceGuidance
+          remainingM={progress?.remainingM ?? null}
+          alongM={progress?.alongM ?? null}
+          route={target.route}
+        />
         <BatteryStatus />
         <CompassPanel />
         <View style={styles.row}>

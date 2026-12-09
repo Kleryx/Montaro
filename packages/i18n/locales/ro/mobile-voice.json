@@ -1,0 +1,64 @@
+{
+  "title": "Indicații vocale",
+  "mode": {
+    "label": "Cum primești indicațiile",
+    "voiceAndHaptics": "Voce și vibrații",
+    "hapticsOnly": "Doar vibrații",
+    "off": "Oprit"
+  },
+  "kilometres": {
+    "label": "Spune distanța la fiecare kilometru"
+  },
+  "off": "Indicațiile vocale și vibrațiile sunt oprite.",
+  "last": "Ultima indicație: {message}",
+  "continue": "În 100 de metri, continuă pe {marking}",
+  "turn": {
+    "left": "În 100 de metri, virează la stânga",
+    "right": "În 100 de metri, virează la dreapta"
+  },
+  "km": "Ai parcurs {n, plural, one {# kilometru} few {# kilometri} other {# de kilometri}}. Mai ai {m}.",
+  "units": {
+    "km": "{value} km"
+  },
+  "marking": {
+    "stripe": {
+      "red": "marcajul dungă roșie",
+      "blue": "marcajul dungă albastră",
+      "yellow": "marcajul dungă galbenă",
+      "other": "marcajul dungă de altă culoare",
+      "unknown": "marcajul dungă de culoare necunoscută"
+    },
+    "cross": {
+      "red": "marcajul cruce roșie",
+      "blue": "marcajul cruce albastră",
+      "yellow": "marcajul cruce galbenă",
+      "other": "marcajul cruce de altă culoare",
+      "unknown": "marcajul cruce de culoare necunoscută"
+    },
+    "triangle": {
+      "red": "marcajul triunghi roșu",
+      "blue": "marcajul triunghi albastru",
+      "yellow": "marcajul triunghi galben",
+      "other": "marcajul triunghi de altă culoare",
+      "unknown": "marcajul triunghi de culoare necunoscută"
+    },
+    "dot": {
+      "red": "marcajul punct roșu",
+      "blue": "marcajul punct albastru",
+      "yellow": "marcajul punct galben",
+      "other": "marcajul punct de altă culoare",
+      "unknown": "marcajul punct de culoare necunoscută"
+    },
+    "unknown": {
+      "red": "marcajul roșu",
+      "blue": "marcajul albastru",
+      "yellow": "marcajul galben",
+      "other": "marcajul de altă culoare"
+    }
+  },
+  "errors": {
+    "saveFailed": "Setarea nu a putut fi salvată pe telefon.",
+    "speechFailed": "Vocea telefonului nu a putut citi indicația. Vibrațiile rămân active."
+  },
+  "disclaimer": "Indicațiile sunt un ajutor, nu garantează că drumul este ușor sau lipsit de riscuri. Verifică marcajele și condițiile din teren."
+}
