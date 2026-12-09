@@ -7,17 +7,25 @@ from fastapi import APIRouter, Depends, Query, Response
 
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.pagination import PageParams, page_params
-from montaro_api.core.security import CurrentUser, get_current_user, get_current_user_optional
-from montaro_api.modules.photos import service
+from montaro_api.core.security import (
+    CurrentUser,
+    get_current_user,
+    get_current_user_optional,
+    require_roles,
+)
+from montaro_api.modules.photos import covers, service
 from montaro_api.modules.photos.queue import get_enqueue
 from montaro_api.modules.photos.schemas import (
     CompleteIn,
     CompleteOut,
+    Cover,
+    CoverIn,
     PhotoPage,
     TargetType,
     UploadIn,
     UploadOut,
 )
+from montaro_api.modules.trails.service import get_active_trail_by_slug
 from montaro_api.modules.trust.dependencies import require_trust_quota
 from montaro_api.modules.trust.service import TrustQuota
 
@@ -27,6 +35,7 @@ Db = Annotated[Database, Depends(get_db)]
 User = Annotated[CurrentUser, Depends(get_current_user)]
 Quota = Annotated[TrustQuota, Depends(require_trust_quota("photo"))]
 Enqueue = Annotated[service.Enqueue, Depends(get_enqueue)]
+Editor = Annotated[CurrentUser, Depends(require_roles("editor", "admin"))]
 
 
 @router.post("/photos/uploads", response_model=UploadOut, status_code=201)
@@ -68,3 +77,17 @@ async def list_photos(
 async def delete_photo(photo_id: uuid.UUID, db: Db, current: User) -> Response:
     await service.delete_photo(db, current.id, photo_id)
     return Response(status_code=204)
+
+
+@router.put("/trails/{slug}/cover", response_model=Cover)
+async def set_trail_cover(slug: str, payload: CoverIn, db: Db, editor: Editor) -> Cover:
+    """An editor makes one of the trail's visible photos its cover (#638)."""
+    trail = await get_active_trail_by_slug(db, slug)
+    return await covers.set_cover(db, trail["_id"], payload.photo_id, editor.id)
+
+
+@router.delete("/trails/{slug}/cover", response_model=Cover | None)
+async def clear_trail_cover(slug: str, db: Db, editor: Editor) -> Cover | None:
+    """Back to the automatic cover: the most recent visible photo, or none."""
+    trail = await get_active_trail_by_slug(db, slug)
+    return await covers.clear_cover(db, trail["_id"])

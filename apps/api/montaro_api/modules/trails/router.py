@@ -8,6 +8,7 @@ from pydantic import Field
 
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.pagination import PageParams, page_params
+from montaro_api.modules.photos.covers import cover_for
 from montaro_api.modules.trails.schemas import (
     Activity,
     DogFilter,
@@ -124,7 +125,7 @@ async def trail_get(
 ) -> TrailDetail | Response:
     """Everything the trail page needs. Public: the same with or without a session."""
     trail = await get_active_trail_by_slug(db, slug)
-    etag = trail_etag(trail, locale)
+    etag = trail_etag(trail, locale, await cover_for(db, trail["_id"]))
     headers = {"ETag": etag, "Vary": "Accept-Language"}
     if etag_matches(if_none_match, etag):
         return Response(status_code=304, headers=headers)

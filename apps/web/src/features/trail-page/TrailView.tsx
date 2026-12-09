@@ -25,6 +25,7 @@ import { WeatherSection } from '@/features/trail-weather/WeatherSection';
 import type { TrailDetail } from './api';
 import { SafetyNote } from './States';
 import { TrailActions } from './TrailActions';
+import { TrailCover } from './TrailCover';
 import { TrailHeader, TrailStats } from './TrailHeader';
 import { PoiList, TrailRelations } from './TrailLists';
 import { TrailDescription, TrailSource } from './TrailInfo';
@@ -44,6 +45,7 @@ export function TrailView({ trail }: { trail: TrailDetail }) {
       </div>
       <div className="flex min-w-0 flex-col gap-6 md:order-1">
         <TrailHeader trail={trail} />
+        <TrailCover trail={trail} />
         <TrailStats trail={trail} />
         <TrailNotes trail={trail} />
         <AlertsBanner trail={trail} />

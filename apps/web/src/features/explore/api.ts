@@ -11,6 +11,16 @@ export const MAX_BBOX_SIDE_DEG = 2;
 const shape = z.enum(['stripe', 'cross', 'triangle', 'dot', 'unknown']).catch('unknown');
 const color = z.enum(['red', 'blue', 'yellow', 'other', 'unknown']).catch('unknown');
 
+/** The cover photo of a trail (#638): an editor's choice or its most recent visible photo. */
+export const coverSchema = z.object({
+  photo_id: z.string(),
+  urls: z.object({ thumb_400: z.string(), medium_1024: z.string(), large_2048: z.string() }),
+  alt_text: z.string().nullable(),
+  author: z.object({ id: z.string(), display_name: z.string() }),
+  chosen: z.boolean(),
+});
+export type Cover = z.infer<typeof coverSchema>;
+
 /** A trail of `GET /api/v1/trails`. `null` means "unknown"; it is never shown as 0. */
 export const trailSummarySchema = z.object({
   id: z.string(),
@@ -36,6 +46,7 @@ export const trailSummarySchema = z.object({
   bbox: z.array(z.number()).nullable().optional(),
   areas: z.array(z.object({ id: z.string(), kind: z.string(), name: z.string().nullable() })),
   status: z.string().optional(),
+  cover: coverSchema.nullable().optional(),
 });
 export type TrailSummary = z.infer<typeof trailSummarySchema>;
 

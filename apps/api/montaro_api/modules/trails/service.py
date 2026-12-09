@@ -13,6 +13,8 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, encode_cursor
 from montaro_api.core.text import normalize
+from montaro_api.modules.photos.covers import covers_for
+from montaro_api.modules.photos.schemas import Cover
 from montaro_api.modules.trails.accessibility import trail_accessibility, wheelchair_condition
 from montaro_api.modules.trails.segments import trail_segments
 from montaro_api.modules.trails.schemas import (
@@ -447,12 +449,15 @@ async def summaries(db: Database, trails: list[Document], locale: str) -> list[T
     for link in links:
         if link["area_id"] in areas:
             by_trail.setdefault(link["trail_id"], []).append(areas[link["area_id"]])
+    covers = await covers_for(db, ids)
     result = []
     for trail in trails:
         trail_areas = sorted(by_trail.get(trail["_id"], []), key=lambda a: a.get("name") or "")
         extra = extras.get(trail["_id"], {})
         full = {**trail, "geom": extra.get("geom"), "tags": extra.get("tags") or trail.get("tags")}
-        result.append(to_summary(full, trail_areas, locale, trail["_id"] in forbidden))
+        summary = to_summary(full, trail_areas, locale, trail["_id"] in forbidden)
+        summary.cover = covers.get(trail["_id"])
+        result.append(summary)
     return result
 
 
@@ -506,11 +511,12 @@ def osm_url(trail: Document) -> str:
     return f"https://www.openstreetmap.org/{osm_type}/{trail['osm_id']}"
 
 
-def trail_etag(trail: Document, locale: str) -> str:
-    """Changes with `updated_at` (and the locale, which picks the fallback name)."""
+def trail_etag(trail: Document, locale: str, cover: Cover | None = None) -> str:
+    """Changes with `updated_at`, the locale (which picks the fallback name) and the cover."""
     stamp = trail.get("updated_at")
     millis = int(stamp.timestamp() * 1000) if stamp else 0
-    return f'W/"{trail["_id"].hex}-{millis}-{locale}"'
+    photo = cover.photo_id.hex[:12] if cover else "none"
+    return f'W/"{trail["_id"].hex}-{millis}-{locale}-{photo}"'
 
 
 def etag_matches(header: str | None, etag: str) -> bool:

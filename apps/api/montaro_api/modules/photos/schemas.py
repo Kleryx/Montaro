@@ -78,3 +78,19 @@ class Photo(BaseModel):
 
 
 PhotoPage = Page[Photo]
+
+
+class Cover(BaseModel):
+    """The cover photo of a trail (#638): chosen by an editor, or the most recent visible one."""
+
+    photo_id: uuid.UUID
+    urls: Urls
+    alt_text: str | None
+    author: Author
+    chosen: bool
+
+
+class CoverIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    photo_id: uuid.UUID

@@ -153,5 +153,19 @@
   "safety": {
     "title": "Despre siguranță",
     "text": "Informațiile pot fi incomplete sau depășite. Verifică vremea și condițiile și spune cuiva unde mergi. Niciun traseu nu este garantat sigur."
+  },
+  "cover": {
+    "label": "Fotografia de copertă",
+    "alt": "Fotografie de pe traseul {name}",
+    "author": "Foto: {name}",
+    "authorUnknown": "Foto: autor necunoscut",
+    "change": "Schimbă coperta",
+    "automatic": "Copertă automată (cea mai recentă fotografie)",
+    "pick": "Alege fotografia de copertă",
+    "photoBy": "Fotografie de {name}",
+    "loading": "Se încarcă fotografiile…",
+    "loadError": "Fotografiile nu s-au putut încărca. Încearcă din nou.",
+    "none": "Traseul nu are încă fotografii aprobate.",
+    "error": "Coperta nu s-a putut schimba. Încearcă din nou."
   }
 }

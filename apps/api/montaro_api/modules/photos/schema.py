@@ -6,6 +6,9 @@ from pymongo import ASCENDING, DESCENDING, GEOSPHERE, IndexModel
 
 PHOTOS = "photos"
 PHOTO_UPLOADS = "photo_uploads"
+# The cover an editor chose for a trail (#638); `_id` is the trail id. Without one, the cover is
+# the most recent visible photo of the trail.
+TRAIL_COVERS = "trail_covers"
 
 CONTENT_TYPES = ("image/jpeg", "image/png", "image/webp", "image/heic")
 TARGET_TYPES = ("trail", "poi", "report", "hazard", "marking_report")
@@ -73,6 +76,18 @@ VALIDATORS: dict[str, Any] = {
                 "status": {"enum": list(UPLOAD_STATUSES)},
                 "created_at": {"bsonType": "date"},
                 "expires_at": {"bsonType": "date"},
+            },
+        }
+    },
+    TRAIL_COVERS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "photo_id", "set_by", "set_at"],
+            "properties": {
+                "_id": _UUID,
+                "photo_id": _UUID,
+                "set_by": _UUID,
+                "set_at": {"bsonType": "date"},
             },
         }
     },
