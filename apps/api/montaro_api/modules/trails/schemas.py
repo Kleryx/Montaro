@@ -55,6 +55,16 @@ class TrailPage(BaseModel):
     total_estimate: int
 
 
+class MassifCount(BaseModel):
+    id: str
+    name: str
+    trail_count: int
+
+
+class MassifList(BaseModel):
+    items: list[MassifCount]
+
+
 class Gaps(BaseModel):
     count: int
     length_m: int

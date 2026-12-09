@@ -455,6 +455,31 @@ async def summaries(db: Database, trails: list[Document], locale: str) -> list[T
     return result
 
 
+async def massif_counts(db: Database, activity: str = "hiking") -> list[tuple[Document, int]]:
+    """Active massifs with their number of active trails of the activity (the count of the list)."""
+    massifs = await db[m.AREAS].find({"kind": "massif", "status": "active"}).to_list(None)
+    if not massifs:
+        return []
+    rows = await db[m.TRAIL_AREAS].aggregate(
+        [
+            {"$match": {"area_id": {"$in": [a["_id"] for a in massifs]}}},
+            {
+                "$lookup": {
+                    "from": m.TRAILS,
+                    "localField": "trail_id",
+                    "foreignField": "_id",
+                    "as": "t",
+                }
+            },
+            {"$match": {"t": {"$elemMatch": {"status": "active", "activity": activity}}}},
+            {"$group": {"_id": "$area_id", "n": {"$sum": 1}}},
+        ]
+    )
+    counts = {row["_id"]: row["n"] async for row in rows}
+    massifs.sort(key=lambda a: a["name_normalized"])
+    return [(a, counts.get(a["_id"], 0)) for a in massifs]
+
+
 async def get_active_trail_by_slug(db: Database, slug: str) -> Document:
     """The trail, or `404 not_found` (missing or hidden), or `410 trail_retired`."""
     trail = await db[m.TRAILS].find_one({"slug": slug})

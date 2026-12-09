@@ -13,6 +13,8 @@ from montaro_api.modules.trails.schemas import (
     DogFilter,
     MarkingColor,
     MarkingShape,
+    MassifCount,
+    MassifList,
     SacScale,
     Sort,
     TrailDetail,
@@ -23,6 +25,7 @@ from montaro_api.modules.trails.service import (
     etag_matches,
     get_active_trail_by_slug,
     list_trails,
+    massif_counts,
     parse_bbox,
     parse_near,
     summaries,
@@ -97,6 +100,17 @@ async def trail_list(  # noqa: PLR0913 - one argument per documented filter
         items=await summaries(db, result.trails, locale),
         next_cursor=result.next_cursor,
         total_estimate=result.total_estimate,
+    )
+
+
+@router.get("/areas", response_model=MassifList)
+async def massif_list(
+    db: Annotated[Database, Depends(get_db)], activity: Activity = "hiking"
+) -> MassifList:
+    """The editorial massifs (`areas.kind = massif`) with their trail counts; empty if none exist."""
+    rows = await massif_counts(db, activity)
+    return MassifList(
+        items=[MassifCount(id=str(a["_id"]), name=a["name"], trail_count=n) for a, n in rows]
     )
 
 
