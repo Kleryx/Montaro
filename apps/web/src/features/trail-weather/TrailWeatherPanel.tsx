@@ -192,12 +192,15 @@ function Forecast({ weather, maxEleM }: { weather: TrailWeather; maxEleM: number
             generated: weather.generated_at ? dateTime(weather.generated_at) : t('unknown'),
           })}
         </p>
-        <p>
-          {weather.provider.attribution}{' '}
-          <a href={weather.provider.url} rel="noreferrer" className="underline">
-            {t('attributionLink', { provider: weather.provider.name })}
-          </a>
-        </p>
+        {/* Each provider whose values are shown keeps its own attribution and link. */}
+        {(weather.provider.sources ?? [weather.provider]).map((source) => (
+          <p key={source.id}>
+            {source.attribution}{' '}
+            <a href={source.url} rel="noreferrer" className="underline">
+              {t('attributionLink', { provider: source.name })}
+            </a>
+          </p>
+        ))}
       </div>
     </div>
   );

@@ -12,6 +12,10 @@ class WeatherSettings(BaseSettings):
     model_config = module_settings_config("weather")
 
     provider: Literal["open_meteo", "met_norway", "none"] = "none"
+    # A second provider that fills what the first one lacks (MET Norway has no gusts, chance of
+    # rain or freezing level for Romania). Open-Meteo's free API is for non-commercial use only:
+    # in production it needs `open_meteo_api_key` (paid plan) or a self-hosted instance.
+    fill_from: Literal["open_meteo", "none"] = "none"
     open_meteo_api_key: str | None = None
     # Required by MET Norway's terms: it goes into the User-Agent.
     met_contact: str | None = None

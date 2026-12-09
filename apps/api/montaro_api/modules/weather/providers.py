@@ -4,6 +4,7 @@ Nothing is invented: a value a provider does not give stays `None`, and values a
 interpolated between providers.
 """
 
+import asyncio
 import re
 from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -14,6 +15,8 @@ import httpx
 from montaro_geo.sun import sun_times  # type: ignore[import-untyped,unused-ignore]
 
 from montaro_api.core.errors import AppError
+from pydantic import BaseModel
+
 from montaro_api.modules.weather.models import Daily, Forecast, Hourly, ProviderInfo
 from montaro_api.modules.weather.settings import WeatherSettings
 
@@ -432,10 +435,102 @@ async def _get_json(
     return _json(await _get(client, url, params, headers))
 
 
-def get_provider(settings: WeatherSettings) -> WeatherProvider:
-    """The configured provider, or `503 provider_not_configured`."""
+class CombinedProvider:
+    """A main provider, with each value it lacks taken from a second one.
+
+    Value by value: an hour or a day keeps the main provider's value when it has one and takes the
+    other's only where the main one is `None`. Nothing is averaged or estimated. When one provider
+    fails the other one alone answers; when both fail, the main provider's error is raised.
+    """
+
+    def __init__(self, main: WeatherProvider, fill: WeatherProvider) -> None:
+        self.main = main
+        self.fill = fill
+        self.info = ProviderInfo(
+            id=f"{main.info.id}+{fill.info.id}",
+            name=f"{main.info.name} + {fill.info.name}",
+            attribution=f"{main.info.attribution}; {fill.info.attribution}",
+            url=main.info.url,
+            sources=[main.info, fill.info],
+        )
+
+    async def forecast(
+        self,
+        lat: float,
+        lon: float,
+        ele_m: float | None,
+        start_date: date,
+        days: int,
+        *,
+        if_modified_since: str | None = None,
+    ) -> Forecast:
+        # No conditional request: a 304 from one provider says nothing about the other.
+        main, fill = await asyncio.gather(
+            self.main.forecast(lat, lon, ele_m, start_date, days),
+            self.fill.forecast(lat, lon, ele_m, start_date, days),
+            return_exceptions=True,
+        )
+        if isinstance(main, BaseException) and isinstance(fill, BaseException):
+            raise main
+        if isinstance(main, BaseException):
+            assert isinstance(fill, Forecast)
+            return fill.model_copy(update={"provider": self._info_of([fill.provider])})
+        if isinstance(fill, BaseException):
+            return main.model_copy(update={"provider": self._info_of([main.provider])})
+        return merge_forecasts(main, fill, self._info_of([main.provider, fill.provider]))
+
+    def _info_of(self, used: list[ProviderInfo]) -> ProviderInfo:
+        """The combined info when both answered, else the info of the one that did."""
+        if len(used) == 1:
+            return used[0]
+        return self.info
+
+
+def _fill(main: BaseModel, extra: BaseModel | None) -> BaseModel:
+    if extra is None:
+        return main
+    updates = {
+        name: getattr(extra, name)
+        for name in type(main).model_fields
+        if getattr(main, name) is None and getattr(extra, name, None) is not None
+    }
+    return main.model_copy(update=updates) if updates else main
+
+
+def merge_forecasts(main: Forecast, fill: Forecast, info: ProviderInfo) -> Forecast:
+    """`main` with its missing values taken from `fill`, matched by hour and by day."""
+    fill_hours = {row.time.astimezone(UTC): row for row in fill.hourly}
+    fill_days = {row.date: row for row in fill.daily}
+    hourly = [_fill(row, fill_hours.get(row.time.astimezone(UTC))) for row in main.hourly]
+    daily = [_fill(row, fill_days.get(row.date)) for row in main.daily]
+    return main.model_copy(
+        update={
+            "provider": info,
+            "hourly": hourly,
+            "daily": daily,
+            "freezing_level_m": main.freezing_level_m
+            if main.freezing_level_m is not None
+            else fill.freezing_level_m,
+            "generated_at": main.generated_at or fill.generated_at,
+            # The fill provider has no cache validators: keep none for the combination.
+            "last_modified": None,
+        }
+    )
+
+
+def _single_provider(settings: WeatherSettings) -> WeatherProvider | None:
     if settings.provider == "open_meteo":
         return OpenMeteoProvider(settings)
     if settings.provider == "met_norway" and settings.met_contact and settings.met_contact.strip():
         return MetNorwayProvider(settings)
+    return None
+
+
+def get_provider(settings: WeatherSettings) -> WeatherProvider:
+    """The configured provider, or `503 provider_not_configured`."""
+    main = _single_provider(settings)
+    if main is not None and settings.fill_from == "open_meteo" and settings.provider != "open_meteo":
+        return CombinedProvider(main, OpenMeteoProvider(settings))
+    if main is not None:
+        return main
     raise AppError("provider_not_configured", 503, "No weather provider is configured.")

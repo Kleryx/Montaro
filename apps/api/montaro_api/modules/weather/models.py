@@ -10,6 +10,8 @@ class ProviderInfo(BaseModel):
     name: str
     attribution: str
     url: str
+    # For a combined forecast: every provider whose data is in it, each with its own attribution.
+    sources: list["ProviderInfo"] | None = None
 
 
 class Hourly(BaseModel):
