@@ -1,0 +1,52 @@
+{
+  "title": "Share your live location",
+  "intro": "People with the link see your position on the map while sharing is on. Your location stays private by default: nothing is sent until you tap \"Share\".",
+  "form": {
+    "duration": "How long to share",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "endsAt": "It stops by itself at {time}.",
+    "label": "Label (optional)",
+    "labelPlaceholder": "For example: Bucegi hike",
+    "plan": "Also show the trip plan",
+    "planHint": "People with the link see the name and route of the current plan.",
+    "start": "Start sharing"
+  },
+  "consent": {
+    "title": "Share your location?",
+    "message": "People with the link will see your position until {time}. You can stop at any time.",
+    "accept": "Share",
+    "cancel": "Cancel"
+  },
+  "active": {
+    "title": "You are sharing your location",
+    "until": "Until {time}",
+    "send": "Send the link",
+    "stop": "Stop sharing"
+  },
+  "banner": {
+    "text": "You are sharing your location until {time}",
+    "stop": "Stop"
+  },
+  "ended": {
+    "title": "Sharing has stopped",
+    "stopped": "You stopped sharing. The link no longer shows your position.",
+    "expired": "Sharing has expired. The link no longer shows your position.",
+    "server": "The server ended the sharing (it was stopped or it expired). The app no longer sends your position.",
+    "again": "Start a new share"
+  },
+  "share": {
+    "message": "Follow my live position on Montaro: {url}"
+  },
+  "notification": {
+    "title": "You are sharing your location",
+    "body": "People with the link can see your position. Open Montaro to stop."
+  },
+  "errors": {
+    "permission_denied": "Sharing cannot start without location access, including in the background.",
+    "create_failed": "The sharing link could not be created. Check your connection and that you are signed in, then try again.",
+    "location_failed": "The location service did not start or has stopped. Your position is no longer sent.",
+    "stop_failed": "The app stopped sending your position, but the server did not confirm it. The link may stay active until it expires.",
+    "network": "No connection. Positions from the last 30 minutes are kept on your phone and sent when you are back online.",
+    "send_failed": "Positions could not be sent. The app tries again with the next position."
+  }
+}

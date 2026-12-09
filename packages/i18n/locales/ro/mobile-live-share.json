@@ -1,0 +1,52 @@
+{
+  "title": "Distribuie locația live",
+  "intro": "Persoanele cu linkul îți văd poziția pe hartă cât timp partajarea e pornită. Implicit, locația ta rămâne privată: nu se trimite nimic până nu apeși „Partajez”.",
+  "form": {
+    "duration": "Cât timp partajezi",
+    "hours": "{count, plural, one {# oră} other {# ore}}",
+    "endsAt": "Se oprește singură la {time}.",
+    "label": "Etichetă (opțional)",
+    "labelPlaceholder": "De exemplu: Tură Bucegi",
+    "plan": "Arată și planul turei",
+    "planHint": "Cei cu linkul văd numele și traseul planului curent.",
+    "start": "Pornește partajarea"
+  },
+  "consent": {
+    "title": "Partajezi locația ta?",
+    "message": "Persoanele cu linkul îți vor vedea poziția până la {time}. Poți opri oricând.",
+    "accept": "Partajez",
+    "cancel": "Anulează"
+  },
+  "active": {
+    "title": "Îți partajezi locația",
+    "until": "Până la {time}",
+    "send": "Trimite linkul",
+    "stop": "Oprește partajarea"
+  },
+  "banner": {
+    "text": "Îți partajezi locația până la {time}",
+    "stop": "Oprește"
+  },
+  "ended": {
+    "title": "Partajarea s-a oprit",
+    "stopped": "Ai oprit partajarea. Linkul nu mai arată poziția ta.",
+    "expired": "Partajarea a expirat. Linkul nu mai arată poziția ta.",
+    "server": "Serverul a încheiat partajarea (a fost oprită sau a expirat). Aplicația nu mai trimite poziția.",
+    "again": "Pornește o nouă partajare"
+  },
+  "share": {
+    "message": "Urmărește-mi poziția live pe Montaro: {url}"
+  },
+  "notification": {
+    "title": "Îți partajezi locația",
+    "body": "Persoanele cu linkul îți văd poziția. Deschide Montaro ca să oprești."
+  },
+  "errors": {
+    "permission_denied": "Fără acces la locație, inclusiv în fundal, partajarea nu poate porni.",
+    "create_failed": "Nu s-a putut crea linkul de partajare. Verifică conexiunea și că ești autentificat, apoi încearcă din nou.",
+    "location_failed": "Serviciul de localizare nu a pornit sau s-a oprit. Poziția nu se mai trimite.",
+    "stop_failed": "Aplicația a oprit trimiterea poziției, dar serverul nu a confirmat oprirea. Linkul poate rămâne activ până la expirare.",
+    "network": "Fără conexiune. Pozițiile din ultimele 30 de minute se păstrează pe telefon și se trimit la revenire.",
+    "send_failed": "Pozițiile nu au putut fi trimise. Aplicația încearcă din nou la următoarea poziție."
+  }
+}
