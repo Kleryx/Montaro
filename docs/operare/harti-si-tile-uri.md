@@ -128,6 +128,7 @@ fonturile din `packages/map-style/fonts`.
 | API (Render) | `MONTARO_MAPCONFIG_TILES_PUBLIC_URL` | adresa publică a lui Martin, trimisă clienților |
 | API (Render) | `MONTARO_MAPCONFIG_MARTIN_INTERNAL_URL` | adresa de unde API-ul citește catalogul lui Martin |
 | Web local | `NEXT_PUBLIC_TILES_URL` | Martin local (`http://localhost:3001`, din `.env.example`) |
+| Web | `MONTARO_TILES_BASE_URL` | originea lui Martin permisă în CSP; local, implicit `http://localhost:3001` |
 
 - `GET /api/v1/map/config` întoarce `sources` (adresa fiecărui strat sau `null`), `sprite`, `glyphs`,
   `attribution` și `max_bounds`. Web-ul și mobilul iau de aici tot, deci la un strat nou nu se
