@@ -1,0 +1,64 @@
+{
+  "title": "Voice guidance",
+  "mode": {
+    "label": "How you get directions",
+    "voiceAndHaptics": "Voice and vibration",
+    "hapticsOnly": "Vibration only",
+    "off": "Off"
+  },
+  "kilometres": {
+    "label": "Say the distance at every kilometre"
+  },
+  "off": "Voice guidance and vibration are off.",
+  "last": "Last instruction: {message}",
+  "continue": "In 100 metres, continue on {marking}",
+  "turn": {
+    "left": "In 100 metres, turn left",
+    "right": "In 100 metres, turn right"
+  },
+  "km": "You have covered {n, plural, one {# kilometre} other {# kilometres}}. {m} to go.",
+  "units": {
+    "km": "{value} km"
+  },
+  "marking": {
+    "stripe": {
+      "red": "the red stripe marking",
+      "blue": "the blue stripe marking",
+      "yellow": "the yellow stripe marking",
+      "other": "the stripe marking of another colour",
+      "unknown": "the stripe marking of unknown colour"
+    },
+    "cross": {
+      "red": "the red cross marking",
+      "blue": "the blue cross marking",
+      "yellow": "the yellow cross marking",
+      "other": "the cross marking of another colour",
+      "unknown": "the cross marking of unknown colour"
+    },
+    "triangle": {
+      "red": "the red triangle marking",
+      "blue": "the blue triangle marking",
+      "yellow": "the yellow triangle marking",
+      "other": "the triangle marking of another colour",
+      "unknown": "the triangle marking of unknown colour"
+    },
+    "dot": {
+      "red": "the red dot marking",
+      "blue": "the blue dot marking",
+      "yellow": "the yellow dot marking",
+      "other": "the dot marking of another colour",
+      "unknown": "the dot marking of unknown colour"
+    },
+    "unknown": {
+      "red": "the red marking",
+      "blue": "the blue marking",
+      "yellow": "the yellow marking",
+      "other": "the marking of another colour"
+    }
+  },
+  "errors": {
+    "saveFailed": "The setting could not be saved on the phone.",
+    "speechFailed": "The phone voice could not read the instruction. Vibration stays on."
+  },
+  "disclaimer": "Directions are an aid and do not guarantee that the way is easy or free of risk. Check the markings and the conditions on the ground."
+}
