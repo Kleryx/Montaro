@@ -8,15 +8,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@montaro/ui';
-import { useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
 
 import './app-header.css';
 import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
-import { isActive, NAV_ITEMS, type NavItem } from './nav-items';
+import { isActive, NAV_ITEMS, type NavItem, SHORTCUT_ICONS } from './nav-items';
 
 /** Height of the bar (`h-14`): the landing hero is under it until its bottom passes this line. */
 const BAR_HEIGHT_PX = 56;
@@ -58,13 +58,58 @@ function LogoMark() {
   );
 }
 
+/** Closes the toolbar menu opened last by hover, so only one is open at a time. */
+let openMenuCloser: (() => void) | null = null;
+
 function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
   const active = isActive(pathname, item.href);
+  const router = useRouter();
+  // With a mouse the menu opens on hover and closes a moment after the pointer leaves both the
+  // button and the menu; a click goes to the section's main page. Keyboard and touch keep the
+  // usual open-on-press menu.
+  const [open, setOpen] = useState(false);
+  const byHover = useRef(false);
+  const closeNow = useRef(() => setOpen(false));
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hoverIn = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(closeTimer.current);
+    // Moving to another menu closes the previous one at once, without waiting for its timer.
+    if (openMenuCloser && openMenuCloser !== closeNow.current) openMenuCloser();
+    openMenuCloser = closeNow.current;
+    byHover.current = true;
+    setOpen(true);
+  };
+  const hoverOut = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 160);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu
+      modal={false}
+      open={open}
+      onOpenChange={(next) => {
+        byHover.current = false;
+        setOpen(next);
+      }}
+    >
       <DropdownMenuTrigger
         aria-current={active ? 'page' : undefined}
+        onPointerEnter={hoverIn}
+        onPointerLeave={hoverOut}
+        onPointerDown={(event) => {
+          // A mouse press must not toggle the menu that the hover already opened.
+          if (event.pointerType === 'mouse') event.preventDefault();
+        }}
+        onClick={(event) => {
+          if (event.detail > 0 && byHover.current) {
+            setOpen(false);
+            router.push(item.href);
+          }
+        }}
         className="group flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:bg-tint aria-[current=page]:bg-tint-strong aria-[current=page]:font-semibold lg:px-3"
       >
         {t(`nav.${item.key}`)}
@@ -83,14 +128,29 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
           <path d="m6 9 6 6 6-6" />
         </svg>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}>
+      <DropdownMenuContent
+        onPointerEnter={hoverIn}
+        onPointerLeave={hoverOut}
+        // Opened by hover, focus stays where it was; the keyboard still moves into the menu.
+        onOpenAutoFocus={(event) => {
+          if (byHover.current) event.preventDefault();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (byHover.current) event.preventDefault();
+        }}
+        align="start"
+        aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}
+        // Opened by hover it appears at once, with no pop animation.
+        className={byHover.current ? 'animate-none' : undefined}
+      >
         {item.shortcuts.map((shortcut) => (
           <DropdownMenuItem key={shortcut.href} asChild>
             <Link
               href={shortcut.href}
               aria-current={pathname === shortcut.href ? 'page' : undefined}
-              className="aria-[current=page]:font-semibold"
+              className="aria-[current=page]:font-semibold [&_svg]:text-text-muted data-[highlighted]:[&_svg]:text-brand"
             >
+              {SHORTCUT_ICONS[shortcut.key]}
               {t(`nav.sub.${shortcut.key}`)}
             </Link>
           </DropdownMenuItem>
@@ -128,36 +188,36 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             : 'border-border bg-surface text-text'
         } ${explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'}`}
       >
-      <a
-        href="#continut"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand"
-      >
-        {t('app.skipToContent')}
-      </a>
-      <div
-        className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
-      >
-        <Link
-          href="/"
-          aria-label={t('nav.logo')}
-          className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+        <a
+          href="#continut"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand"
         >
-          <LogoMark />
-          {t('app.name')}
-        </Link>
-        <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
-          <ul className="flex lg:gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.key}>
-                <NavMenu item={item} pathname={pathname} />
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="shrink-0 md:ml-2">
-          <HeaderActions theme={theme} />
+          {t('app.skipToContent')}
+        </a>
+        <div
+          className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
+        >
+          <Link
+            href="/"
+            aria-label={t('nav.logo')}
+            className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          >
+            <LogoMark />
+            {t('app.name')}
+          </Link>
+          <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
+            <ul className="flex lg:gap-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.key}>
+                  <NavMenu item={item} pathname={pathname} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="shrink-0 md:ml-2">
+            <HeaderActions theme={theme} />
+          </div>
         </div>
-      </div>
       </header>
     </>
   );

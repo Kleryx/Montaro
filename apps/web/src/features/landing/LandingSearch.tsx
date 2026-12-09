@@ -10,7 +10,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 const SHOWN = 5;
-const EXAMPLES = ['0', '1', '2', '3'] as const;
+const EXAMPLES = ['0', '1', '2', '3', '4'] as const;
 const ROTATE_MS = 3500;
 
 /**
@@ -24,17 +24,16 @@ export function LandingSearch() {
   const router = useRouter();
   const id = useId();
   const [text, setText] = useState('');
-  const [focused, setFocused] = useState(false);
   const [calm, setCalm] = useState(true);
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // The examples move only with motion allowed (`prefers-reduced-motion` keeps the first one),
-  // and stop while the field has focus or text.
+  // and keep going on click, until the visitor types.
   useEffect(() => {
     setCalm(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
-  const moving = !calm && !focused && text === '';
+  const moving = !calm && text === '';
   useEffect(() => {
     if (!moving) return;
     const timer = window.setInterval(() => setIndex((i) => (i + 1) % EXAMPLES.length), ROTATE_MS);
@@ -79,21 +78,6 @@ export function LandingSearch() {
         <label htmlFor={`${id}-q`} className="sr-only">
           {t('label')}
         </label>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          width="22"
-          height="22"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="pointer-events-none absolute top-[17px] left-5 text-[#17251E]"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
         <input
           id={`${id}-q`}
           type="search"
@@ -103,35 +87,75 @@ export function LandingSearch() {
           placeholder={t('placeholder')}
           ref={inputRef}
           onChange={(event) => setText(event.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          className={`h-14 w-full rounded-full border-0 bg-white pr-28 pl-13 text-base text-[#17251E] shadow-[0_6px_24px_rgba(10,18,14,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-lg ${
-            moving ? 'placeholder:text-transparent' : 'placeholder:text-[#5B6B62]'
+          className={`h-16 w-full rounded-full border border-white/35 bg-white/20 pr-14 pl-[4.5rem] text-lg text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors outline-none focus:border-white/80 focus:bg-white/30 motion-reduce:transition-none md:h-[4.5rem] md:pl-20 md:pr-16 md:text-2xl [&::-webkit-search-cancel-button]:appearance-none ${
+            moving ? 'placeholder:text-transparent' : 'placeholder:text-white/90'
           }`}
         />
         {moving ? (
           <span
             key={index}
             aria-hidden="true"
-            className="mt-example pointer-events-none absolute top-0 right-28 left-13 flex h-14 items-center truncate text-base text-[#5B6B62] md:text-lg"
+            className="mt-example pointer-events-none absolute top-0 right-6 left-[4.5rem] flex h-16 items-center truncate text-lg text-white/90 md:left-20 md:h-[4.5rem] md:text-2xl"
           >
             {t(`examples.${EXAMPLES[index]}`)}
           </span>
         ) : null}
+        {text !== '' ? (
+          <button
+            type="button"
+            aria-label={t('clear')}
+            onClick={() => {
+              setText('');
+              inputRef.current?.focus();
+            }}
+            className="absolute top-1/2 right-4 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white md:right-5"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        ) : null}
+        {/* The white circle on the left is the search button: Enter submits too. */}
         <button
           type="submit"
-          disabled={tooShort || search.isPending}
-          className="mt-press absolute top-2 right-2 h-10 rounded-full bg-[#17251E] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+          aria-label={search.isPending ? t('searching') : t('submit')}
+          aria-busy={search.isPending}
+          disabled={search.isPending}
+          onClick={(event) => {
+            if (tooShort) {
+              event.preventDefault();
+              inputRef.current?.focus();
+            }
+          }}
+          className="mt-press absolute top-1.5 left-1.5 flex size-[3.25rem] items-center justify-center rounded-full bg-white text-[#161F13] shadow-sm hover:bg-[#E6EAE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-14"
         >
-          {search.isPending ? t('searching') : t('submit')}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="26"
+            height="26"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={search.isPending ? 'animate-pulse' : undefined}
+          >
+            {/* AI sparkles: the search understands a description in plain words. */}
+            <path d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3L17.5 11l-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 11l4.6-1.6A2 2 0 0 0 8.4 8z" fill="currentColor" />
+            <path d="M18.5 2.5v4M16.5 4.5h4M19 16v3M17.5 17.5h3" />
+          </svg>
         </button>
       </form>
+      <p className="mt-3 text-center text-sm font-medium text-balance text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] md:text-base">
+        {t('agent')}
+      </p>
       <p role="status" aria-live="polite" className="sr-only">
         {search.isPending ? t('searching') : search.isSuccess ? t('count', { count: items.length }) : ''}
       </p>
 
       {search.isError && !redirecting ? (
-        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#17251E] shadow-lg">
+        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
           <p>{message}</p>
           <Link
             href={`/search?q=${encodeURIComponent(query)}`}
@@ -148,7 +172,7 @@ export function LandingSearch() {
       ) : null}
 
       {search.isSuccess ? (
-        <section aria-label={t('results')} className="mt-3 rounded-xl bg-white p-4 text-[#17251E] shadow-lg">
+        <section aria-label={t('results')} className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
           {items.length === 0 ? (
             <p>{t('empty')}</p>
           ) : (
@@ -161,7 +185,7 @@ export function LandingSearch() {
                       className="flex min-h-11 items-center justify-between gap-3 rounded-md px-2 py-1 hover:bg-[#EEF2EF] focus-visible:outline-2 focus-visible:outline-[#1E5BB8]"
                     >
                       <span className="font-medium">{trail.name.trim() || t('untitled')}</span>
-                      <span className="text-sm text-[#5B6B62]">
+                      <span className="text-sm text-[#535B52]">
                         {trail.length_m === null
                           ? t('unknown')
                           : `${(trail.length_m / 1000).toFixed(1)} km`}
@@ -178,7 +202,7 @@ export function LandingSearch() {
               </Link>
             </>
           )}
-          <p className="mt-2 text-xs text-[#5B6B62]">{t('disclaimer')}</p>
+          <p className="mt-2 text-xs text-[#535B52]">{t('disclaimer')}</p>
         </section>
       ) : null}
     </div>

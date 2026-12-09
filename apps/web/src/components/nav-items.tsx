@@ -25,6 +25,106 @@ const iconProps = {
   'aria-hidden': true,
 };
 
+/** The icon of each dropdown shortcut, by its key; same stroke style as the bar. */
+export const SHORTCUT_ICONS: Record<string, ReactNode> = {
+  map: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+      <path d="M9 4v13.5M15 6.5V20" />
+    </svg>
+  ),
+  search: (
+    <svg {...iconProps} width={16} height={16}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  ),
+  compare: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </svg>
+  ),
+  planner: (
+    <svg {...iconProps} width={16} height={16}>
+      <circle cx="6" cy="18" r="2.5" />
+      <circle cx="18" cy="6" r="2.5" />
+      <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+    </svg>
+  ),
+  train: (
+    <svg {...iconProps} width={16} height={16}>
+      <rect x="5" y="3" width="14" height="13" rx="3" />
+      <path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 16l-2 5M16 16l2 5" />
+    </svg>
+  ),
+  groups: (
+    <svg {...iconProps} width={16} height={16}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5a6.5 6.5 0 0 1 3 5.5" />
+    </svg>
+  ),
+  journal: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" />
+      <path d="M5 17a2 2 0 0 1 2-2h12M9 7h6M9 11h4" />
+    </svg>
+  ),
+  dashboard: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M3 12h4l3-8 4 16 3-8h4" />
+    </svg>
+  ),
+  peaks: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="m3 20 6.5-11 4 6.5L16 12l5 8z" />
+      <path d="M9.5 9V4l3 1.2-3 1.2" />
+    </svg>
+  ),
+  savedList: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M6 3h12v18l-6-4-6 4z" />
+    </svg>
+  ),
+  gear: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M8 7V5a4 4 0 0 1 8 0v2" />
+      <rect x="4" y="7" width="16" height="14" rx="3" />
+      <path d="M9 12h6" />
+    </svg>
+  ),
+  safetyHome: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" />
+    </svg>
+  ),
+  alerts: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M12 3 2 20h20z" />
+      <path d="M12 10v4.5M12 17.5h.01" />
+    </svg>
+  ),
+  tripPlans: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" />
+      <path d="M9.5 10.5l2 2 3.5-4" />
+    </svg>
+  ),
+  guides: (
+    <svg {...iconProps} width={16} height={16}>
+      <circle cx="12" cy="7" r="3.5" />
+      <path d="M5 21a7 7 0 0 1 14 0" />
+      <path d="m12 14 1 2-1 3-1-3z" />
+    </svg>
+  ),
+  learn: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" />
+      <path d="M12 6v13.5" />
+    </svg>
+  ),
+};
+
 export const NAV_ITEMS: NavItem[] = [
   {
     href: '/explore',

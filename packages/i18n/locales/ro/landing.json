@@ -114,7 +114,7 @@
   },
   "search": {
     "label": "Descrie tura pe care o cauți",
-    "placeholder": "Ex.: traseu ușor în Bucegi, sub 10 km, cu apă",
+    "placeholder": "Ex.: traseu ușor în Bucegi, sub 10 km, cu izvor pe drum",
     "submit": "Caută",
     "searching": "Se caută…",
     "results": "Rezultatele căutării",
@@ -133,11 +133,14 @@
       "network": "Nu m-am putut conecta. Verifică internetul și încearcă din nou."
     },
     "examples": {
-      "0": "traseu ușor în Bucegi, sub 10 km, cu apă",
-      "1": "buclă de o zi din Sinaia, cu cabană",
-      "2": "traseu scurt în Retezat, fără urcare mare",
-      "3": "tură de două zile în Făgăraș, cu cabană"
-    }
+      "0": "traseu ușor în Bucegi, sub 10 km, cu izvor pe drum",
+      "1": "tură peste 2000 m, cu vreme bună în weekend",
+      "2": "buclă de o zi din Sinaia, cu oprire la cabană",
+      "3": "traseu scurt în Retezat, fără urcușuri mari",
+      "4": "tură de două zile în Făgăraș, cu noaptea la cabană"
+    },
+    "agent": "Agentul nostru AI găsește traseul potrivit pentru tine. Descrie tura cum i-ai spune unui prieten.",
+    "clear": "Șterge textul"
   },
   "ai": {
     "title": "AI în Montaro",
@@ -210,6 +213,46 @@
         "title": "Învață",
         "body": "Marcaje, glosar și pregătirea primei ture."
       }
+    }
+  },
+  "journey": {
+    "title": "O tură prin Montaro",
+    "lead": "Coboară pe potecă: fiecare oprire e o parte din aplicație, de la prima idee până acasă.",
+    "summit": "Ai ajuns pe vârf. Ia Montaro și pe telefon.",
+    "stops": {
+      "choose": {
+        "label": "Oprirea 1 · Stâlpul indicator",
+        "title": "Alegi unde mergi",
+        "body": "Descrii tura în cuvintele tale sau cauți pe hartă printre traseele marcate din munții României."
+      },
+      "plan": {
+        "label": "Oprirea 2 · Cabana",
+        "title": "Pregătești tura",
+        "body": "Pui punctele pe hartă, vezi profilul și durata, verifici trenul și ce iei în rucsac."
+      },
+      "trail": {
+        "label": "Oprirea 3 · Izvorul",
+        "title": "Pe traseu",
+        "body": "Știi cât faci între cabane, vârfuri și răscruci și ai harta și unde nu e semnal."
+      },
+      "safety": {
+        "label": "Oprirea 4 · Refugiul",
+        "title": "Cu grijă",
+        "body": "Lași cuiva planul turei, vezi alertele oficiale și înveți marcajele înainte să pleci."
+      },
+      "home": {
+        "label": "Oprirea 5 · Belvedere",
+        "title": "Acasă, după tură",
+        "body": "Turele tale rămân în jurnal, cu statistici, vârfurile pe lângă care ai trecut și traseele salvate."
+      }
+    },
+    "times": {
+      "title": "Timpii între puncte",
+      "body": "Durata estimată între cabane, vârfuri și răscruci."
+    },
+    "offline": {
+      "title": "Hărți offline",
+      "body": "În aplicația mobilă descarci harta traseului."
     }
   }
 }

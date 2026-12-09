@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import './landing.css';
 import { SLIDES } from './photos';
+import { MountainRidge } from './MountainRidge';
 
 /** How long one photo stays before the next one fades in. */
 const INTERVAL_MS = 6000;
@@ -80,7 +81,7 @@ export function HeroCarousel({
         width: 'var(--landing-vw, 100vw)',
         marginLeft: 'calc(50% - var(--landing-vw, 100vw) / 2)',
       }}
-      className="relative isolate -mt-20 flex min-h-[max(560px,60svh)] flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-28 text-center text-white md:min-h-[max(600px,70svh)]"
+      className="relative isolate -mt-20 flex min-h-[max(560px,60svh)] flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-40 text-center text-white md:min-h-[max(600px,70svh)]"
     >
       <div
         role="group"
@@ -130,9 +131,11 @@ export function HeroCarousel({
 
       {background}
 
+      <MountainRidge className="absolute inset-x-0 -bottom-1 h-20 transform-gpu md:h-32" />
+
       {children}
 
-      <div className="absolute inset-x-0 bottom-9 flex items-center justify-center gap-1">
+      <div className="absolute inset-x-0 bottom-20 flex md:bottom-28 items-center justify-center gap-1">
         <button
           type="button"
           onClick={() => setPlaying((value) => !value)}
@@ -162,7 +165,7 @@ export function HeroCarousel({
         </div>
       </div>
 
-      <p className="absolute inset-x-4 bottom-2 text-center text-[11px] leading-tight text-white/80 md:right-5 md:bottom-3 md:text-right">
+      <p className="absolute inset-x-4 bottom-[4.25rem] text-center text-[11px] leading-tight text-white/80 md:right-5 md:bottom-[7.25rem] md:text-right">
         {t(`photos.${current.key}`)} · {t('photos.credit', { author: current.author })}{' '}
         <a href={current.licenseUrl} rel="license noreferrer" className="underline">
           {current.license}

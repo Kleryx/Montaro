@@ -3,9 +3,9 @@
 
 @source '../../../../packages/ui/src';
 
-/* Archivo, loaded by next/font in the layout (#604). */
+/* Geist, loaded by next/font in the layout. */
 @theme inline {
-  --font-sans: var(--font-archivo), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-geist), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* A see-through tint of the current text colour: hover and selected states that read on any
@@ -33,7 +33,7 @@
     cursor: pointer;
   }
 
-  /* Headings in Archivo's normal width, set a little tighter. */
+  /* Headings set a little tighter. */
   h1,
   h2 {
     letter-spacing: -0.025em;
@@ -52,5 +52,11 @@
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  /* Text fields show focus by their border, not by an outline around them on every click. */
+  input:not([type='checkbox'], [type='radio'], [type='range']):focus-visible,
+  textarea:focus-visible {
+    outline: none;
   }
 }

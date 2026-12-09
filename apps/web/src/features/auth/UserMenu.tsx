@@ -7,10 +7,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@montaro/ui';
+import type { ThemePreference } from '@montaro/tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { MenuSeparator, PreferenceItems } from '@/components/PreferenceItems';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
@@ -37,13 +39,13 @@ export function initials(name: string): string {
   return letters.join('').toUpperCase() || '?';
 }
 
-const linkClass = 'flex min-h-11 w-full items-center gap-2.5';
+const linkClass = 'flex w-full items-center gap-2.5';
 
 function MenuIcon({ children }: { children: ReactNode }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -81,6 +83,19 @@ const ICONS = {
       <path d="m9 12 2 2 4-4" />
     </MenuIcon>
   ),
+  login: (
+    <MenuIcon>
+      <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" />
+      <path d="M10 8l4 4-4 4" />
+      <path d="M14 12H3" />
+    </MenuIcon>
+  ),
+  register: (
+    <MenuIcon>
+      <circle cx="10" cy="8" r="4" />
+      <path d="M2 21a8 8 0 0 1 13.3-6M19 15v6M16 18h6" />
+    </MenuIcon>
+  ),
   logout: (
     <MenuIcon>
       <path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4" />
@@ -90,8 +105,14 @@ const ICONS = {
   ),
 };
 
-/** Header slot: "Log in" for anonymous visitors, initials and the account menu otherwise. */
-export function UserMenu() {
+const triggerClass =
+  'flex size-11 items-center justify-center rounded-full bg-tint-strong text-sm font-semibold hover:bg-tint data-[state=open]:bg-tint';
+
+/**
+ * Header slot: one round button with the account menu. Visitors get log in and sign up, signed-in
+ * users their pages; both get the theme and the language at the end.
+ */
+export function UserMenu({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const a = useTranslations('auth');
   const router = useRouter();
@@ -103,9 +124,27 @@ export function UserMenu() {
 
   if (!user) {
     return (
-      <Link href="/login" className="flex min-h-11 items-center rounded-control px-3 font-medium hover:bg-tint">
-        {t('nav.login')}
-      </Link>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label={a('menu.openGuest')} className={triggerClass}>
+          {ICONS.account}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="min-w-56">
+          <DropdownMenuItem asChild>
+            <Link href="/login" className={`${linkClass} font-semibold`}>
+              {ICONS.login}
+              {t('nav.login')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/register" className={linkClass}>
+              {ICONS.register}
+              {a('login.register')}
+            </Link>
+          </DropdownMenuItem>
+          <MenuSeparator />
+          <PreferenceItems initialTheme={theme} />
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   }
 
@@ -125,11 +164,11 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={a('menu.open', { name: user.display_name })}
-        className="flex size-11 items-center justify-center rounded-full bg-tint-strong text-sm font-semibold hover:bg-tint"
+        className={triggerClass}
       >
         {initials(user.display_name)}
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <DropdownMenuContent className="min-w-56">
         <DropdownMenuLabel>{user.display_name}</DropdownMenuLabel>
         <DropdownMenuItem asChild>
           <Link href="/account" className={linkClass}>
@@ -153,10 +192,13 @@ export function UserMenu() {
           <DropdownMenuItem asChild>
             <Link href="/admin" className={linkClass}>
               {ICONS.admin}
-            {a('menu.admin')}
+              {a('menu.admin')}
             </Link>
           </DropdownMenuItem>
         ) : null}
+        <MenuSeparator />
+        <PreferenceItems initialTheme={theme} />
+        <MenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()} className="gap-2.5">
           {ICONS.logout}
           {a('menu.logout')}

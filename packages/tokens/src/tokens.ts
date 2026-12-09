@@ -39,33 +39,32 @@ export const colorNames = [
 export type ColorName = (typeof colorNames)[number];
 export type Palette = Record<ColorName, string>;
 
-// Neutral stone background and near-black text, with one accent: signal orange, like a hi-vis
-// jacket or a rescue marker on the snow. It sits apart from the red, blue and yellow of trail
-// markings. Every pair keeps at least AA contrast (orange with white text 5.0:1).
+// Palette taken from AllTrails at the owner's request (2026-12-09): onyx text, cool green-grey
+// neutrals and neon green as the accent. Neon is only a background, always with onyx text (13:1).
 const light: Palette = {
-  bg: '#F3F4F1',
+  bg: '#F4F5F4',
   surface: '#FFFFFF',
-  'surface-muted': '#E9EBE7',
-  text: '#171A19',
-  'text-muted': '#515955',
-  border: '#DADDD8',
-  'border-strong': '#8E9591',
-  brand: '#C93F12',
-  'brand-secondary': '#515955',
+  'surface-muted': '#E6EAE6',
+  text: '#161F13',
+  'text-muted': '#535B52',
+  border: '#D0D6CE',
+  'border-strong': '#8B958A',
+  brand: '#161F13',
+  'brand-secondary': '#535B52',
   // Accent is only a background, always with `on-accent` text.
-  accent: '#C93F12',
-  'on-accent': '#FFFFFF',
+  accent: '#94F477',
+  'on-accent': '#161F13',
   'on-brand': '#FFFFFF',
   // Warning is a background with `on-warning` text; `warning-text` is for text on bg.
   warning: '#E8A23D',
   'on-warning': '#101915',
   'warning-text': '#8A5A00',
   // Critical is for icons and outlines; `critical-strong` is a background with white text.
-  critical: '#D64545',
-  'critical-strong': '#A83232',
+  critical: '#E9653A',
+  'critical-strong': '#BA4C21',
   'on-critical-strong': '#FFFFFF',
-  'critical-text': '#A83232',
-  focus: '#C93F12',
+  'critical-text': '#BA4C21',
+  focus: '#458134',
   // Colour accents (#683): the red, blue and yellow of trail markings and a livelier green. Each is
   // a background with its `on-` text; every pair is at least 4.5:1 in both themes.
   'mark-red': '#D7263D',
@@ -80,21 +79,22 @@ const light: Palette = {
 
 const dark: Palette = {
   ...light,
-  bg: '#121413',
-  surface: '#1A1D1C',
-  'surface-muted': '#232726',
-  text: '#F0F2F1',
-  'text-muted': '#AAB2AE',
-  border: '#2E3331',
-  'border-strong': '#7F8884',
-  brand: '#FF8A4C',
-  'brand-secondary': '#AAB2AE',
-  accent: '#FF8A4C',
-  'on-accent': '#1A0B03',
-  'on-brand': '#1A0B03',
+  bg: '#0E110E',
+  surface: '#151915',
+  'surface-muted': '#222621',
+  text: '#F4F5F4',
+  'text-muted': '#AAB3A9',
+  border: '#343933',
+  'border-strong': '#6B746A',
+  brand: '#94F477',
+  'brand-secondary': '#AAB3A9',
+  accent: '#94F477',
+  'on-accent': '#161F13',
+  'on-brand': '#161F13',
   'warning-text': '#E8A23D',
-  'critical-text': '#F08080',
-  focus: '#FF8A4C',
+  critical: '#F29379',
+  'critical-text': '#FDAA9B',
+  focus: '#94F477',
   'mark-red': '#F2707F',
   'on-mark-red': '#1A0A0D',
   'mark-blue': '#8DB4F0',
@@ -125,10 +125,10 @@ const sun: Palette = {
 export const colors: Record<ThemeName, Palette> = { light, dark, sun };
 
 export const typography = {
-  fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  /** Font weights used on the web (Archivo, OFL, variable in weight and width). */
+  fontFamily: "Geist, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  /** Font weights used on the web (Geist, OFL, variable in weight). */
   fontWeights: [400, 500, 600, 700, 800],
-  /** Width of headings (Archivo's `wdth` axis): normal, the narrow 75% read as stretched. */
+  /** Width of headings: normal (Geist has no width axis). */
   headingStretch: '100%',
   /** Headings are set slightly tighter. */
   headingLetterSpacing: '-0.02em',
