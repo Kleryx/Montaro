@@ -103,7 +103,8 @@ export function ExploreMap({
   useMapLayer({
     id: STARTS_SOURCE,
     group: 'trailheads',
-    source: { type: 'geojson', data: starts, cluster: true, clusterRadius: 48, clusterMaxZoom: 13 },
+    // Fewer, larger groups that open into start points from zoom 10 (#626).
+    source: { type: 'geojson', data: starts, cluster: true, clusterRadius: 80, clusterMaxZoom: 9 },
     layers: [
       {
         id: CLUSTERS_LAYER,

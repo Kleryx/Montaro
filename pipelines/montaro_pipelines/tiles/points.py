@@ -4,9 +4,9 @@ Montaro keeps its data in MongoDB (ADR 0002), which Martin cannot read, so the t
 here in Python and written to `trailheads.pmtiles` and `pois.pmtiles`; Martin serves each file
 under its own name. The former SQL functions `tiles.trailheads` and `tiles.pois` became:
 
-- `trailheads` (layer `trailheads`), zoom 6-16. Below zoom 11 the start points of active trails
-  are grouped on a grid of 60 px cells (Web Mercator, 256 px tiles): each cell is one feature
-  with `cluster=true`, `point_count` and the centroid of its points. From zoom 11 every start
+- `trailheads` (layer `trailheads`), zoom 6-16. Below zoom 10 the start points of active trails
+  are grouped on a grid of 100 px cells (#626) (Web Mercator, 256 px tiles): each cell is one feature
+  with `cluster=true`, `point_count` and the centroid of its points. From zoom 10 every start
   is a feature with `trail_id`, `slug`, `name`, `marking_shape`, `marking_color` and
   `cluster=false`. Unknown values are omitted.
 - `pois` (layer `pois`), zoom 10-16, active POIs only, never grouped. Each has `id`,
@@ -35,8 +35,8 @@ POIS_ID = "pois"
 TRAILHEADS_MIN_ZOOM = 6
 POIS_MIN_ZOOM = 10
 MAX_ZOOM = 16
-CLUSTER_BELOW_ZOOM = 11
-CLUSTER_CELL_PX = 60
+CLUSTER_BELOW_ZOOM = 10
+CLUSTER_CELL_PX = 100
 HIGH_PEAK_M = 2000
 
 RANK_1 = frozenset({"alpine_hut", "mountain_rescue"})
@@ -74,7 +74,7 @@ def _mercator(lon: float, lat: float) -> tuple[float, float]:
 
 
 def cluster_points(points: list[Point], z: int) -> list[Point]:
-    """Groups points on a 60 px grid at zoom `z`; one feature per occupied cell."""
+    """Groups points on a 100 px grid at zoom `z`; one feature per occupied cell."""
     step = CLUSTER_CELL_PX * EARTH_METERS / (256 * (1 << z))
     cells: dict[tuple[int, int], list[Point]] = defaultdict(list)
     for point in points:
