@@ -1,0 +1,35 @@
+{
+  "title": "Mobile signal on the trail",
+  "intro": "Optional and Android only: you can anonymously share the type of network you met on the trail, for a community coverage map. By default nothing is collected.",
+  "androidOnly": "Signal collection exists on Android only. Nothing is collected or sent on this device.",
+  "collected": {
+    "title": "What is collected",
+    "position": "the GPS position of the sample, at most every 200 m or 2 minutes, only while the app is tracking your location, for example when you record an activity",
+    "network": "the network type: none, 2G, 3G, 4G or 5G",
+    "operator": "the operator, only if the phone provides it; it is not sent for now"
+  },
+  "aggregation": {
+    "title": "How the data is used",
+    "body": "On the server, samples are grouped into cells of about 0.7 km². A cell appears on the map only if it has data from at least 5 different users. Your samples are not shown to anyone individually."
+  },
+  "stop": {
+    "title": "How to stop and delete",
+    "body": "You can stop at any time from this screen. Stopping ends the collection, deletes the samples on your phone and tells the server, which deletes your samples within 24 hours."
+  },
+  "status": {
+    "on": "Collection is on.",
+    "off": "Collection is off.",
+    "pending": "{count, plural, =0 {No samples are waiting on the phone.} one {One sample is waiting on the phone.} other {# samples are waiting on the phone.}}"
+  },
+  "actions": {
+    "enable": "I agree, start collecting",
+    "disable": "Stop and delete samples"
+  },
+  "errors": {
+    "unsupported_platform": "Signal collection exists on Android only.",
+    "network_error": "The server could not be reached. Check your internet connection and try again.",
+    "unauthorized": "You must be signed in to start collecting.",
+    "consent_required": "The server has no consent from you, so collection stopped and the samples on your phone were deleted.",
+    "server_error": "The server answered with an error. Try again later."
+  }
+}
