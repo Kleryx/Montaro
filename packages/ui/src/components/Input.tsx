@@ -1,4 +1,4 @@
-import { type ComponentProps, useId } from 'react';
+import { type ComponentProps, type ReactNode, useId } from 'react';
 
 import { cn } from '../lib/cn';
 import { glassClasses, type GlassTone } from '../lib/glass';
@@ -14,6 +14,8 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'id'> {
   variant?: 'default' | 'search';
   /** For the `search` variant: what the field sits on. */
   tone?: GlassTone;
+  /** For the `search` variant: a control at the end of the field, e.g. a clear button. */
+  endAdornment?: ReactNode;
 }
 
 export function Input({
@@ -24,6 +26,7 @@ export function Input({
   className,
   variant = 'default',
   tone = 'onLight',
+  endAdornment,
   ...props
 }: InputProps) {
   const generated = useId();
@@ -47,9 +50,10 @@ export function Input({
           <input
             type="search"
             {...control}
-            className="h-full min-w-0 flex-1 bg-transparent text-base text-inherit outline-none placeholder:text-current placeholder:opacity-80"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-inherit outline-none focus-visible:outline-none placeholder:text-current placeholder:opacity-80 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:hidden"
             {...props}
           />
+          {endAdornment}
         </div>
       </Field>
     );
@@ -59,7 +63,7 @@ export function Input({
       <input
         {...control}
         className={cn(
-          `mt-ease h-11 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:border-brand focus:outline-none text-base text-text placeholder:text-text-muted aria-invalid:border-critical`,
+          `mt-ease h-11 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:border-brand focus:outline-none focus-visible:outline-none text-base text-text placeholder:text-text-muted aria-invalid:border-critical`,
           className,
         )}
         {...props}
