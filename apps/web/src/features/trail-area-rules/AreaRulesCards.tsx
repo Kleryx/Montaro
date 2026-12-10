@@ -51,7 +51,7 @@ export function AreaRulesCards({ slug }: { slug: string }) {
         {t('title')}
       </h2>
       <p className="text-sm text-text-muted">{t('notice')}</p>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {query.data.items.map((area) => (
           <AreaCard key={area.area_id} area={area} />
         ))}
@@ -69,22 +69,23 @@ function AreaCard({ area }: { area: AreaRules }) {
   const titleId = `area-rules-${area.area_id}`;
 
   return (
-    <li>
+    <li className="min-w-0">
+      {/* Long words wrap inside the card instead of running out of it. */}
       <article
         aria-labelledby={titleId}
-        className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-4"
+        className="flex h-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-4 [overflow-wrap:anywhere]"
       >
         <h3 id={titleId} className="text-lg font-semibold">
           {area.name}
         </h3>
         <dl className="flex flex-col gap-2">
           {RULES.map((rule) => (
-            <div key={rule} className="flex items-start gap-3">
+            <div key={rule} className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <span aria-hidden="true" className="w-6 text-center text-xl">
                 {ICONS[rule]}
               </span>
               <dt className="w-20 shrink-0 font-medium">{t(`rules.${rule}`)}</dt>
-              <dd>
+              <dd className="min-w-0 flex-1 basis-24">
                 {rules[rule] === 'unknown' ? (
                   <UnknownValue label={t('unknown')} />
                 ) : (

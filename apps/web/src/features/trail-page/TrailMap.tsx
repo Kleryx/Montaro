@@ -77,6 +77,8 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
   useMapLayer({
     id: TRAIL_SOURCE,
     group: 'trail-page',
+    // Below the marking symbols of the style, so the markings stay on top of the line.
+    beforeId: 'trails-marking-symbols',
     source: {
       type: 'geojson',
       data: {

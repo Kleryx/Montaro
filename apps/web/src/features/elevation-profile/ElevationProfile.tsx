@@ -13,6 +13,7 @@ import {
   linePath,
   localGrade,
   nearestIndex,
+  placeLabels,
   type ProfilePart,
   type SteepSection,
   tableRows,
@@ -31,6 +32,10 @@ export interface ElevationProfileProps {
 const WIDTH = 640;
 const HEIGHT = 240;
 const MARGIN = { top: 14, right: 14, bottom: 30, left: 56 };
+/** Grade labels: rows below the top of the plot and an estimated width per character (text-xs). */
+const LABEL_ROWS = 2;
+const LABEL_ROW_HEIGHT = 14;
+const LABEL_CHAR_WIDTH = 7;
 
 /** A generic elevation profile: SVG line with gaps, steepest sections, cursor and a table. */
 export function ElevationProfile({
@@ -130,6 +135,23 @@ export function ElevationProfile({
     onCursorChange(clamp(plot.xInverse(svgX)));
   };
 
+  // Grade labels that would touch move to a second row or are left out (the band stays).
+  const gradeLabels = steepest.map(
+    (section) =>
+      `${number(section.grade_pct, { maximumFractionDigits: 1, signDisplay: 'exceptZero' })}%`,
+  );
+  const gradeSlots = new Map(
+    placeLabels(
+      steepest.map((section, i) => ({
+        x: (plot.x(section.start_m) + plot.x(section.end_m)) / 2,
+        width: (gradeLabels[i]?.length ?? 0) * LABEL_CHAR_WIDTH,
+        priority: Math.abs(section.grade_pct),
+      })),
+      { minX: MARGIN.left, maxX: WIDTH - MARGIN.right },
+      LABEL_ROWS,
+    ).map((slot) => [slot.index, slot]),
+  );
+
   const cursorX = cursor === null ? null : plot.x(cursor);
   const yTicks = [plot.min, plot.max];
 
@@ -152,10 +174,10 @@ export function ElevationProfile({
         onPointerLeave={() => onCursorChange(null)}
         data-testid="elevation-chart"
       >
-        {steepest.map((section) => {
+        {steepest.map((section, sectionIndex) => {
           const x0 = plot.x(section.start_m);
           const x1 = plot.x(section.end_m);
-          const label = `${number(section.grade_pct, { maximumFractionDigits: 1, signDisplay: 'exceptZero' })}%`;
+          const slot = gradeSlots.get(sectionIndex);
           return (
             <g key={`${section.start_m}-${section.end_m}`} data-testid="steepest-section">
               <rect
@@ -165,14 +187,16 @@ export function ElevationProfile({
                 height={HEIGHT - MARGIN.top - MARGIN.bottom}
                 className="fill-current text-warning/25"
               />
-              <text
-                x={(x0 + x1) / 2}
-                y={MARGIN.top + 12}
-                textAnchor="middle"
-                className="fill-current text-xs font-semibold"
-              >
-                {label}
-              </text>
+              {slot ? (
+                <text
+                  x={slot.x}
+                  y={MARGIN.top + 12 + slot.row * LABEL_ROW_HEIGHT}
+                  textAnchor="middle"
+                  className="fill-current text-xs font-semibold"
+                >
+                  {gradeLabels[sectionIndex]}
+                </text>
+              ) : null}
             </g>
           );
         })}
