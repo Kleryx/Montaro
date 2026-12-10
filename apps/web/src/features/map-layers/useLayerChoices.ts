@@ -4,7 +4,13 @@ import { GROUP_METADATA_KEY } from '@montaro/map-style';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMap } from '@/features/map';
-import { type Basemap, LAYER_TOGGLES, SATELLITE_BASEMAPS } from './groups';
+import {
+  type Basemap,
+  LAYER_TOGGLES,
+  POI_CATEGORY_GROUPS,
+  poiChoiceId,
+  SATELLITE_BASEMAPS,
+} from './groups';
 import {
   type LayerChoices,
   readBasemap,
@@ -52,6 +58,10 @@ export interface LayerChoicesState {
   /** Style groups present in the style and shown (for the legend). */
   activeGroups: string[];
   isShown: (id: string) => boolean;
+  /** Categories of the points of interest the user switched off (#716). */
+  hiddenPoiCategories: string[];
+  /** Categories of the points of interest that are switched on (for the legend). */
+  shownPoiCategories: string[];
   setShown: (id: string, shown: boolean) => void;
   /** Whether the style has the satellite image (its source is configured). */
   hasSatellite: boolean;
@@ -190,10 +200,20 @@ export function useLayerChoices(): LayerChoicesState {
       (!WINTER_ONLY_GROUPS.has(group) || shownBasemap === 'winter'),
   );
 
+  const hiddenPoiCategories = POI_CATEGORY_GROUPS.filter(
+    (group) => choices[poiChoiceId(group.id)] === false,
+  ).flatMap((group) => group.categories);
+
+  const shownPoiCategories = POI_CATEGORY_GROUPS.filter(
+    (group) => choices[poiChoiceId(group.id)] !== false,
+  ).flatMap((group) => group.categories);
+
   return {
     available,
     activeGroups: legendGroups,
     isShown,
+    hiddenPoiCategories,
+    shownPoiCategories,
     setShown,
     hasSatellite,
     basemap: shownBasemap,

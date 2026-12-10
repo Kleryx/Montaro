@@ -61,7 +61,14 @@ const NOT_A_HUT = ['!', ['in', ['get', 'category'], ['literal', [...HUT_CATEGORI
  * unknown) and the status with its date on click. Without a recent status a hut is „unknown”, never
  * open. While the statuses load or when they fail, the huts stay as plain points of interest.
  */
-export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
+export function HutStatusLayer({
+  onlyOpen,
+  hiddenCategories = [],
+}: {
+  onlyOpen: boolean;
+  /** Categories switched off in the layers panel (#716); huts of those categories are not drawn. */
+  hiddenCategories?: readonly string[];
+}) {
   const t = useTranslations('map-layers');
   const locale = useLocale();
   const { map, styleVersion } = useMap();
@@ -73,12 +80,15 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
     staleTime: 5 * 60 * 1000,
   });
 
+  const hiddenKey = hiddenCategories.join(',');
+
   const data = useMemo<FeatureCollection>(() => {
     if (!query.data) return EMPTY;
     return {
       type: 'FeatureCollection',
       features: query.data.items
         .filter((hut) => !onlyOpen || hut.status === 'open')
+        .filter((hut) => !hiddenKey.split(',').includes(hut.category))
         .map((hut) => ({
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [hut.lon, hut.lat] },
@@ -90,7 +100,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
           },
         })),
     };
-  }, [query.data, onlyOpen]);
+  }, [query.data, onlyOpen, hiddenKey]);
 
   useMapLayer({
     id: SOURCE_ID,
@@ -151,11 +161,20 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
   useEffect(() => {
     if (!map || styleVersion === 0) return;
     (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data as never);
-    // Once the statuses are here, the huts are drawn only by this layer.
+    // Once the statuses are here, the huts are drawn only by this layer. The categories the user
+    // switched off are left out of the points layer too (#716).
     if (map.getLayer(POI_LAYER)) {
-      map.setFilter(POI_LAYER, query.data ? (NOT_A_HUT as never) : null);
+      const clauses: unknown[] = [];
+      if (query.data) clauses.push(NOT_A_HUT);
+      if (hiddenKey) {
+        clauses.push(['!', ['in', ['get', 'category'], ['literal', hiddenKey.split(',')]]]);
+      }
+      map.setFilter(
+        POI_LAYER,
+        clauses.length === 0 ? null : ((clauses.length === 1 ? clauses[0] : ['all', ...clauses]) as never),
+      );
     }
-  }, [map, styleVersion, data, query.data]);
+  }, [map, styleVersion, data, query.data, hiddenKey]);
 
   useEffect(
     () => () => {

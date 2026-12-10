@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
-import { HUT_STATUS_COLORS } from './huts/HutStatusLayer';
+import { HUT_CATEGORIES, HUT_STATUS_COLORS } from './huts/HutStatusLayer';
 import { POI_ICON_SVG } from './poiIcons';
 
 const SHAPES = ['stripe', 'cross', 'triangle', 'dot'] as const;
@@ -53,14 +53,21 @@ function EntryRow({ entry }: { entry: LegendEntry }) {
 }
 
 /** Every marking, every POI icon, the parallel-lines note and the entries of the active groups. */
-export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
+export function Legend({
+  activeGroups,
+  poiCategories,
+}: {
+  activeGroups: readonly string[];
+  /** Categories of points of interest that are switched on; only these are listed (#716). */
+  poiCategories: readonly string[];
+}) {
   const t = useTranslations('map-layers');
   const locale = useLocale() === 'en' ? 'en' : 'ro';
   const entries: LegendEntry[] = [
     ...getLegendEntries(activeGroups),
     ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
     // The status badge of the huts, drawn by `HutStatusLayer` (#715).
-    ...(activeGroups.includes('pois')
+    ...(activeGroups.includes('pois') && HUT_CATEGORIES.some((c) => poiCategories.includes(c))
       ? (['open', 'closed', 'unknown'] as const).map((status) => ({
           color: HUT_STATUS_COLORS[status],
           labelKey: `map-layers.huts.legend.${status}`,
@@ -71,6 +78,11 @@ export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
       ? [{ color: '#18264A', labelKey: 'map-terrain.shadow.legend' }]
       : []),
   ];
+
+  // Only the categories that are on, and none while the whole points layer is off.
+  const shownPois = activeGroups.includes('pois')
+    ? Object.entries(POI_ICON_SVG).filter(([category]) => poiCategories.includes(category))
+    : [];
 
   return (
     <div className="flex flex-col gap-5">
@@ -142,19 +154,21 @@ export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
         </ul>
       </section>
 
-      <section aria-labelledby="legend-poi">
-        <h3 id="legend-poi" className="mb-2 text-sm font-semibold text-text">
-          {t('legend.poi')}
-        </h3>
-        <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-          {Object.entries(POI_ICON_SVG).map(([category, svg]) => (
-            <li key={category} className="flex min-h-8 items-center gap-2 text-sm text-text">
-              <img src={svgUrl(svg)} alt="" width={24} height={24} className="shrink-0" />
-              <span>{t(`poi.${category}`)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {shownPois.length > 0 ? (
+        <section aria-labelledby="legend-poi">
+          <h3 id="legend-poi" className="mb-2 text-sm font-semibold text-text">
+            {t('legend.poi')}
+          </h3>
+          <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            {shownPois.map(([category, svg]) => (
+              <li key={category} className="flex min-h-8 items-center gap-2 text-sm text-text">
+                <img src={svgUrl(svg)} alt="" width={24} height={24} className="shrink-0" />
+                <span>{t(`poi.${category}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="legend-parallel">
         <h3 id="legend-parallel" className="mb-2 text-sm font-semibold text-text">

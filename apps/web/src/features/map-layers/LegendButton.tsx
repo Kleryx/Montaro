@@ -134,7 +134,7 @@ export function LegendButton({
                 </button>
               </div>
               <div className="overflow-y-auto p-4">
-                <Legend activeGroups={layers.activeGroups} />
+                <Legend activeGroups={layers.activeGroups} poiCategories={layers.shownPoiCategories} />
               </div>
             </div>,
             document.body,

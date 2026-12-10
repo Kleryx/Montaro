@@ -122,5 +122,21 @@
     },
     "fromProgram": "Based on the schedule found online, not on a confirmation from today.",
     "fromKeeper": "Status given by the keeper."
+  },
+  "poiCategories": {
+    "label": "Points of interest categories",
+    "water": "Water (springs, drinking water)",
+    "huts": "Huts",
+    "refuges": "Refuges and shelters",
+    "peaks": "Peaks and saddles",
+    "viewpoints": "Viewpoints",
+    "access": "Parking and trailheads",
+    "other": "Other"
+  },
+  "water": {
+    "selected": "Water source",
+    "close": "Close",
+    "notVerified": "Montaro does not check whether the water is safe to drink. Check the source and treat the water before you drink.",
+    "source": "The place comes from OpenStreetMap; the state of the source may have changed."
   }
 }

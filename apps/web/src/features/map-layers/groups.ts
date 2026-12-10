@@ -30,3 +30,46 @@ export const BASEMAPS = ['map', 'winter', 'satellite', 'hybrid'] as const;
 /** The base maps that need the satellite source. */
 export const SATELLITE_BASEMAPS: readonly Basemap[] = ['satellite', 'hybrid'];
 export type Basemap = (typeof BASEMAPS)[number];
+
+/**
+ * The categories of the points of interest layer (`category` in `pois.pmtiles`), grouped into the
+ * switches shown under „Puncte de interes” (#716). Every category of `poiIcons.ts` is in exactly
+ * one group; `other` takes what the others do not name.
+ */
+export interface PoiCategoryGroup {
+  id: string;
+  /** Values of `category` the switch shows or hides. */
+  categories: readonly string[];
+}
+
+export const POI_CATEGORY_GROUPS: readonly PoiCategoryGroup[] = [
+  { id: 'water', categories: ['spring', 'drinking_water'] },
+  { id: 'huts', categories: ['alpine_hut'] },
+  { id: 'refuges', categories: ['wilderness_hut', 'shelter'] },
+  { id: 'peaks', categories: ['peak', 'saddle'] },
+  { id: 'viewpoints', categories: ['viewpoint'] },
+  { id: 'access', categories: ['parking', 'train_station', 'bus_stop'] },
+  {
+    id: 'other',
+    categories: [
+      'camp_site',
+      'waterfall',
+      'cave_entrance',
+      'lake',
+      'mountain_rescue',
+      'picnic_site',
+      'information',
+      'guidepost',
+      'place',
+      'climbing_crag',
+    ],
+  },
+];
+
+/** Where the choice for a category group is kept, next to the layer switches. */
+export function poiChoiceId(id: string): string {
+  return `poi:${id}`;
+}
+
+/** Water points: OSM does not tell Montaro whether the water can be drunk. */
+export const WATER_CATEGORIES: readonly string[] = ['spring', 'drinking_water'];
