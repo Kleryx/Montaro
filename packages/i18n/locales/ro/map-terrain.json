@@ -10,5 +10,14 @@
     "sunrise": "Răsărit {time}",
     "sunset": "Apus {time}",
     "note": "Arată doar cum cade lumina pe relief la ora aleasă, azi. Nu arată unde e soare sau umbră pe un traseu."
+  },
+  "shadow": {
+    "title": "Soare și umbră",
+    "date": "Data",
+    "hour": "Ora",
+    "zoomIn": "Mărește harta pe un munte ca să vezi umbrele.",
+    "failed": "Relieful nu s-a putut încărca, așa că umbrele nu se pot calcula.",
+    "note": "Umbra e calculată doar din relief, la ora aleasă. Nu ține cont de pădure, clădiri sau nori.",
+    "legend": "Umbră aruncată de relief la ora aleasă (fără pădure, clădiri sau nori)"
   }
 }

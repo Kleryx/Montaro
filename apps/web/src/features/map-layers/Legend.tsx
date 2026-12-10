@@ -6,6 +6,7 @@ import { MarkingBadge } from '@montaro/ui';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
+import { SHADOW_GROUP } from '@/features/map-terrain';
 import { POI_ICON_SVG } from './poiIcons';
 
 const SHAPES = ['stripe', 'cross', 'triangle', 'dot'] as const;
@@ -54,9 +55,13 @@ function EntryRow({ entry }: { entry: LegendEntry }) {
 export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
   const t = useTranslations('map-layers');
   const locale = useLocale() === 'en' ? 'en' : 'ro';
-  const entries = [
+  const entries: LegendEntry[] = [
     ...getLegendEntries(activeGroups),
     ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
+    // The shade is drawn by `SunShadowLayer`, not by the style (#713).
+    ...(activeGroups.includes(SHADOW_GROUP)
+      ? [{ color: '#18264A', labelKey: 'map-terrain.shadow.legend' }]
+      : []),
   ];
 
   return (
@@ -84,7 +89,13 @@ export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
         <ul className="flex flex-col gap-1">
           {LINES.map((line) => (
             <li key={line.key} className="flex min-h-8 items-center gap-3 text-sm text-text">
-              <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true" className="shrink-0">
+              <svg
+                width="40"
+                height="12"
+                viewBox="0 0 40 12"
+                aria-hidden="true"
+                className="shrink-0"
+              >
                 <path d="M2 6 H38" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
                 <path
                   d="M2 6 H38"

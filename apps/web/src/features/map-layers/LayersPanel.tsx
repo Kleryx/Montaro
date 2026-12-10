@@ -5,7 +5,9 @@ import { useTranslations } from 'next-intl';
 
 import { BASEMAPS, type Basemap, SATELLITE_BASEMAPS } from './groups';
 import { Legend } from './Legend';
+import { SunShadowGroup } from './SunShadowGroup';
 import type { LayerChoicesState } from './useLayerChoices';
+import { SHADOW_GROUP, type SunShadowState } from '@/features/map-terrain';
 import type { WeatherState } from './weather/useWeather';
 import { WeatherGroup } from './weather/WeatherGroup';
 
@@ -13,9 +15,11 @@ import { WeatherGroup } from './weather/WeatherGroup';
 export function LayersPanel({
   layers,
   weather,
+  shadow,
 }: {
   layers: LayerChoicesState;
   weather: WeatherState;
+  shadow: SunShadowState;
 }) {
   const t = useTranslations('map-layers');
   return (
@@ -49,13 +53,20 @@ export function LayersPanel({
                 ))}
               </ul>
               <WeatherGroup weather={weather} />
+              <SunShadowGroup shadow={shadow} />
             </>
           ),
         },
         {
           value: 'legend',
           label: t('tabs.legend'),
-          content: <Legend activeGroups={layers.activeGroups} />,
+          content: (
+            <Legend
+              activeGroups={
+                shadow.enabled ? [...layers.activeGroups, SHADOW_GROUP] : layers.activeGroups
+              }
+            />
+          ),
         },
       ]}
     />
