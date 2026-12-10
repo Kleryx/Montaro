@@ -1,4 +1,7 @@
+import { BASEMAPS, type Basemap } from './groups';
+
 export const LAYERS_STORAGE_KEY = 'montaro.map.layers';
+export const BASEMAP_STORAGE_KEY = 'montaro.map.basemap';
 
 /** Switch id → shown. A missing id means shown. */
 export type LayerChoices = Record<string, boolean>;
@@ -26,5 +29,28 @@ export function writeChoices(choices: LayerChoices): void {
     window.localStorage.setItem(LAYERS_STORAGE_KEY, JSON.stringify(choices));
   } catch {
     // Not persisted; the choices still apply to this visit.
+  }
+}
+
+/**
+ * The saved base map. Before #711 the satellite was a switch that kept the names over the image,
+ * so a saved `satellite: true` becomes the hybrid map.
+ */
+export function readBasemap(): Basemap {
+  try {
+    const raw = window.localStorage.getItem(BASEMAP_STORAGE_KEY);
+    if (raw && (BASEMAPS as readonly string[]).includes(raw)) return raw as Basemap;
+    return readChoices().satellite === true ? 'hybrid' : 'map';
+  } catch {
+    return 'map';
+  }
+}
+
+/** Saves the base map; without storage it only applies to this visit. */
+export function writeBasemap(basemap: Basemap): void {
+  try {
+    window.localStorage.setItem(BASEMAP_STORAGE_KEY, basemap);
+  } catch {
+    // Not persisted.
   }
 }

@@ -9,9 +9,14 @@
     "layers": "Layers",
     "legend": "Legend"
   },
+  "basemap": {
+    "label": "Base map",
+    "map": "Map",
+    "satellite": "Satellite",
+    "hybrid": "Satellite with names"
+  },
   "groups": {
     "label": "Layers shown on the map",
-    "satellite": "Satellite (2016)",
     "trails": "Trails",
     "pois": "Points of interest",
     "relief": "Relief",

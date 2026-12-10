@@ -4,8 +4,33 @@ import { GROUP_METADATA_KEY } from '@montaro/map-style';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMap } from '@/features/map';
-import { LAYER_TOGGLES } from './groups';
-import { type LayerChoices, readChoices, writeChoices } from './storage';
+import { type Basemap, LAYER_TOGGLES } from './groups';
+import {
+  type LayerChoices,
+  readBasemap,
+  readChoices,
+  writeBasemap,
+  writeChoices,
+} from './storage';
+
+/** Basemap layers that only make sense on the drawn map; hidden over the satellite image. */
+const MAP_ONLY_LAYERS = new Set(['buildings']);
+/** Names and roads, hidden on the plain satellite image and kept on the hybrid one. */
+const NAME_LAYERS = new Set(['roads', 'places']);
+/** The image already has its own light and shadow. */
+const HIDDEN_ON_SATELLITE_GROUPS = new Set(['hillshade']);
+/** Labels that get light text on a dark halo over the image, so they read on light and dark ground. */
+const HYBRID_LABELS = new Set(['places', 'pois', 'trails-labels']);
+const HYBRID_TEXT = { 'text-color': '#FFFFFF', 'text-halo-color': '#1B1F1C', 'text-halo-width': 1.8 };
+type LabelPaint = keyof typeof HYBRID_TEXT;
+
+/** What the base map asks of a layer: hidden, or no say (the switches decide). */
+function hiddenByBasemap(basemap: Basemap, id: string, group: string): boolean {
+  if (group === 'satellite') return basemap === 'map';
+  if (basemap === 'map') return false;
+  if (MAP_ONLY_LAYERS.has(id) || HIDDEN_ON_SATELLITE_GROUPS.has(group)) return true;
+  return basemap === 'satellite' && NAME_LAYERS.has(id);
+}
 
 /** The user's choice for a switch, else its default (shown unless `defaultShown: false`). */
 function shownFor(choices: LayerChoices, id: string): boolean {
@@ -21,6 +46,10 @@ export interface LayerChoicesState {
   activeGroups: string[];
   isShown: (id: string) => boolean;
   setShown: (id: string, shown: boolean) => void;
+  /** Whether the style has the satellite image (its source is configured). */
+  hasSatellite: boolean;
+  basemap: Basemap;
+  setBasemap: (basemap: Basemap) => void;
 }
 
 /**
@@ -30,33 +59,77 @@ export interface LayerChoicesState {
 export function useLayerChoices(): LayerChoicesState {
   const { map, styleVersion } = useMap();
   const [choices, setChoices] = useState<LayerChoices>(readChoices);
+  const [basemap, setBasemapState] = useState<Basemap>(readBasemap);
   const [present, setPresent] = useState<string[]>([]);
   const choicesRef = useRef(choices);
   choicesRef.current = choices;
+  const basemapRef = useRef(basemap);
+  basemapRef.current = basemap;
+  // The theme's own label colours, kept while the hybrid map overrides them; a new style starts over.
+  const labelPaint = useRef<{ style: number; paint: Map<string, Record<LabelPaint, unknown>> }>({
+    style: -1,
+    paint: new Map(),
+  });
 
   const apply = useCallback(() => {
     if (!map) return;
+    // Without the satellite source (not configured) every choice shows the drawn map.
+    const basemap: Basemap = map.getLayer('satellite') ? basemapRef.current : 'map';
+    const saved = labelPaint.current;
+    if (saved.style !== styleVersion) {
+      saved.style = styleVersion;
+      saved.paint = new Map();
+    }
+    const applyLabelPaint = (id: string) => {
+      const hybrid = basemap === 'hybrid';
+      let original = saved.paint.get(id);
+      if (!original) {
+        original = {
+          'text-color': map.getPaintProperty(id, 'text-color'),
+          'text-halo-color': map.getPaintProperty(id, 'text-halo-color'),
+          'text-halo-width': map.getPaintProperty(id, 'text-halo-width'),
+        };
+        saved.paint.set(id, original);
+      }
+      for (const key of Object.keys(HYBRID_TEXT) as LabelPaint[]) {
+        const wanted = hybrid ? HYBRID_TEXT[key] : original[key];
+        if (JSON.stringify(map.getPaintProperty(id, key)) !== JSON.stringify(wanted)) {
+          map.setPaintProperty(id, key, wanted as never);
+        }
+      }
+    };
     const layers = map.getStyle().layers;
     const groups = new Set<string>();
     for (const layer of layers) {
       const group = (layer.metadata as Record<string, unknown> | undefined)?.[GROUP_METADATA_KEY];
       if (typeof group !== 'string') continue;
       groups.add(group);
+      if (HYBRID_LABELS.has(layer.id)) applyLabelPaint(layer.id);
       const toggle = LAYER_TOGGLES.find((item) => item.groups.includes(group));
-      if (!toggle) continue;
-      const wanted = shownFor(choicesRef.current, toggle.id) ? 'visible' : 'none';
+      const hidden =
+        hiddenByBasemap(basemap, layer.id, group) ||
+        (toggle !== undefined && !shownFor(choicesRef.current, toggle.id));
+      // Layers with neither a switch nor a base map rule keep the style's own visibility.
+      const ruled =
+        toggle !== undefined ||
+        group === 'satellite' ||
+        MAP_ONLY_LAYERS.has(layer.id) ||
+        NAME_LAYERS.has(layer.id) ||
+        HIDDEN_ON_SATELLITE_GROUPS.has(group);
+      if (!ruled) continue;
+      const wanted = hidden ? 'none' : 'visible';
       const current =
         (map.getLayoutProperty(layer.id, 'visibility') as string | undefined) ?? 'visible';
       if (current !== wanted) map.setLayoutProperty(layer.id, 'visibility', wanted);
     }
     const next = [...groups].sort();
     setPresent((previous) => (previous.join('|') === next.join('|') ? previous : next));
-  }, [map]);
+  }, [map, styleVersion]);
 
   useEffect(() => {
     if (!map || styleVersion === 0) return;
     apply();
-  }, [map, styleVersion, choices, apply]);
+  }, [map, styleVersion, choices, basemap, apply]);
 
   // Layers that features add after the style loaded (`useMapLayer`).
   useEffect(() => {
@@ -74,6 +147,11 @@ export function useLayerChoices(): LayerChoicesState {
     setChoices(next);
     writeChoices(next);
   }, []);
+  const setBasemap = useCallback((next: Basemap) => {
+    basemapRef.current = next;
+    setBasemapState(next);
+    writeBasemap(next);
+  }, []);
 
   const available = LAYER_TOGGLES.filter((toggle) =>
     toggle.groups.some((group) => present.includes(group)),
@@ -86,5 +164,22 @@ export function useLayerChoices(): LayerChoicesState {
     (group) => !LAYER_TOGGLES.some((toggle) => toggle.groups.includes(group)),
   );
 
-  return { available, activeGroups: [...activeGroups, ...unswitched], isShown, setShown };
+  const hasSatellite = present.includes('satellite');
+  const shownBasemap: Basemap = hasSatellite ? basemap : 'map';
+  // Over the image the relief is hidden, so it leaves the legend too.
+  const legendGroups = [...activeGroups, ...unswitched].filter(
+    (group) =>
+      (group !== 'satellite' || shownBasemap !== 'map') &&
+      (shownBasemap === 'map' || !HIDDEN_ON_SATELLITE_GROUPS.has(group)),
+  );
+
+  return {
+    available,
+    activeGroups: legendGroups,
+    isShown,
+    setShown,
+    hasSatellite,
+    basemap: shownBasemap,
+    setBasemap,
+  };
 }
