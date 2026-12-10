@@ -59,7 +59,7 @@
     "via_ferrata_set": "Set de via ferrata",
     "helmet": "Cască"
   },
-  "itemFallback": "Echipament ({key})",
+  "itemFallback": "Echipament necunoscut",
   "reasons": {
     "duration_hours": "durata estimată a turei e de {hours} h",
     "long_duration": "tură de 6 ore sau mai lungă",
@@ -79,9 +79,19 @@
     "sheepdogs_and_park_rules": "câinii de stână și regulile parcurilor impun ținerea câinelui în lesă",
     "via_ferrata": "activitatea este via ferrata",
     "always_essential": "se recomandă la orice tură",
-    "forecast_unavailable": "fără prognoză: am presupus condiții de munte schimbătoare"
+    "forecast_unavailable": "fără prognoză: am presupus condiții de munte schimbătoare",
+    "long_day": "tură de 6 ore sau mai lungă",
+    "spare_light": "o sursă de lumină de rezervă ajută dacă tura se prelungește",
+    "rain_likely": "probabilitatea de precipitații e de cel puțin 30%",
+    "weather_can_change": "vremea se poate schimba repede la munte",
+    "winter": "tura e iarna",
+    "feels_like_cold": "temperatura resimțită prognozată e de 3 °C sau mai mică",
+    "always_carry": "se ia la orice tură",
+    "phone_for_emergency": "telefonul trebuie să aibă baterie pentru apeluri de urgență",
+    "signal_can_drop": "semnalul la telefon poate lipsi pe munte",
+    "summer": "tura e vara"
   },
-  "reasonFallback": "Motiv din regulile de recomandare ({code}).",
+  "reasonFallback": "motiv necunoscut",
   "page": {
     "title": "Echipament",
     "listsTitle": "Liste de bagaj",
