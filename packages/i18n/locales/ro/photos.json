@@ -46,13 +46,29 @@
     "processing": "Se procesează",
     "pendingReview": "În verificare",
     "rejected": "Respinsă",
-    "unavailable": "Imaginea nu e disponibilă încă"
+    "unavailable": "Imaginea nu e disponibilă încă",
+    "placeAlt": "Fotografie de la {name}"
   },
   "lightbox": {
     "title": "Fotografia {index, number} din {total, number}",
     "close": "Închide fotografia",
     "previous": "Fotografia anterioară",
-    "next": "Fotografia următoare",
-    "author": "De {name}"
+    "next": "Fotografia următoare"
+  },
+  "credit": {
+    "label": "Autor și licență",
+    "title": "Despre fotografie",
+    "author": "Autor",
+    "license": "Licență",
+    "source": "Sursă",
+    "sourceLink": "Vezi fotografia originală",
+    "uploadedBy": "Încărcată de {name}",
+    "unknown": "necunoscut",
+    "provider": {
+      "commons": "Wikimedia Commons",
+      "flickr": "Flickr",
+      "mapillary": "Mapillary",
+      "openverse": "Openverse"
+    }
   }
 }

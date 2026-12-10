@@ -177,8 +177,6 @@
   "cover": {
     "label": "Fotografia de copertă",
     "alt": "Fotografie de pe traseul {name}",
-    "author": "Foto: {name}",
-    "authorUnknown": "Foto: autor necunoscut",
     "change": "Schimbă coperta",
     "automatic": "Copertă automată (cea mai recentă fotografie)",
     "pick": "Alege fotografia de copertă",

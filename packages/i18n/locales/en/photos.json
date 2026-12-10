@@ -46,13 +46,29 @@
     "processing": "Processing",
     "pendingReview": "Under review",
     "rejected": "Rejected",
-    "unavailable": "The image is not available yet"
+    "unavailable": "The image is not available yet",
+    "placeAlt": "Photo from {name}"
   },
   "lightbox": {
     "title": "Photo {index, number} of {total, number}",
     "close": "Close photo",
     "previous": "Previous photo",
-    "next": "Next photo",
-    "author": "By {name}"
+    "next": "Next photo"
+  },
+  "credit": {
+    "label": "Author and licence",
+    "title": "About the photo",
+    "author": "Author",
+    "license": "Licence",
+    "source": "Source",
+    "sourceLink": "See the original photo",
+    "uploadedBy": "Uploaded by {name}",
+    "unknown": "unknown",
+    "provider": {
+      "commons": "Wikimedia Commons",
+      "flickr": "Flickr",
+      "mapillary": "Mapillary",
+      "openverse": "Openverse"
+    }
   }
 }
