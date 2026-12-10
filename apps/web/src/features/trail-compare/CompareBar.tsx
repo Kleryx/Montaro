@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 
 import './compare-bar.css';
 import { clearCompare, MIN_COMPARE, useCompareSelection, useLimitNotice } from './selection';
@@ -10,6 +10,8 @@ import { clearCompare, MIN_COMPARE, useCompareSelection, useLimitNotice } from '
 /** The floating "Compare (n)" button: shown with two or more trails chosen. */
 export function CompareBar() {
   const t = useTranslations('trail-compare');
+  const router = useRouter();
+  const pathname = usePathname();
   const slugs = useCompareSelection();
   const limit = useLimitNotice();
   if (slugs.length < MIN_COMPARE && !limit) return null;
@@ -29,6 +31,17 @@ export function CompareBar() {
           <Link
             href={`/compare?slugs=${slugs.map(encodeURIComponent).join(',')}`}
             aria-label={t('bar.openAria', { count: slugs.length })}
+            onClick={(event) => {
+              // Plain clicks carry the Explore query and map hash along, so "Back to explore"
+              // can restore the same map and filters (#826); modified clicks keep the plain link.
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              if (event.button !== 0 || pathname !== '/explore') return;
+              event.preventDefault();
+              const from = `${pathname}${window.location.search}${window.location.hash}`;
+              router.push(
+                `/compare?slugs=${slugs.map(encodeURIComponent).join(',')}&from=${encodeURIComponent(from)}`,
+              );
+            }}
             className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-semibold text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {t('bar.open', { count: slugs.length })}
