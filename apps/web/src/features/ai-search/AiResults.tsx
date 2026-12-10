@@ -3,12 +3,11 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Button, Callout, EmptyState, Skeleton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import type { CSSProperties } from 'react';
 
 import './ai-search.css';
 
 import { fetchTrailPage, type TrailSummary } from '../explore/api';
-import { TrailCard } from '../explore/TrailCard';
+import { AiTrailList } from './AiTrailCard';
 
 export interface AiResultsProps {
   /** Query string of `GET /api/v1/trails` for the current filters. */
@@ -16,10 +15,6 @@ export interface AiResultsProps {
   /** The first page of the AI answer; it is used as is while the filters are not changed. */
   initial: { query: string; items: TrailSummary[]; nextCursor: string | null; searchId: number };
 }
-
-const GAP = 8;
-const STAGGER_MS = 90;
-const MAX_STAGGER = 8;
 
 /** The trails of the AI answer; after a filter is edited, the regular trail list API is used. */
 export function AiResults({ query, initial }: AiResultsProps) {
@@ -50,9 +45,11 @@ export function AiResults({ query, initial }: AiResultsProps) {
     return (
       <div className="flex flex-col gap-2" aria-busy="true">
         <Skeleton label={t('results.loading')} className="h-6 w-40" />
-        {[0, 1, 2].map((n) => (
-          <Skeleton key={n} className="w-full" />
-        ))}
+        <div className="grid gap-3 mt-ai-results">
+          {[0, 1, 2].map((n) => (
+            <Skeleton key={n} className="h-56 w-full rounded-2xl" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -82,20 +79,7 @@ export function AiResults({ query, initial }: AiResultsProps) {
       <p role="status" className="text-sm text-text-muted">
         {t('results.count', { count: items.length })}
       </p>
-      <ul aria-label={t('results.list')} className="mt-ai-results m-0 p-0">
-        {items.map((trail, index) => (
-          <TrailCard
-            key={trail.id}
-            trail={trail}
-            style={
-              {
-                marginBottom: GAP,
-                '--mt-ai-delay': `${Math.min(index, MAX_STAGGER) * STAGGER_MS}ms`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </ul>
+      <AiTrailList items={items} />
       {trails.isError ? <Callout variant="critical" title={t('results.moreError')} /> : null}
       {trails.hasNextPage ? (
         <Button

@@ -116,5 +116,10 @@
     "goPlus": "Go to Plus",
     "orRegular": "The regular search stays free and unlimited."
   },
-  "fallbackBudget": "The app’s daily AI search cost limit is reached for today; we used the regular search."
+  "fallbackBudget": "The app’s daily AI search cost limit is reached for today; we used the regular search.",
+  "badge": "AI search",
+  "hero": {
+    "alt": "Toaca peak in the Ceahlău mountains",
+    "credit": "Photo: {author}, {license}"
+  }
 }

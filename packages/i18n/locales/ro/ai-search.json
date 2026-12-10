@@ -116,5 +116,10 @@
     "goPlus": "Treci la Plus",
     "orRegular": "Căutarea obișnuită rămâne gratuită și fără limită."
   },
-  "fallbackBudget": "Limita zilnică de cost a căutării AI a aplicației e atinsă pentru azi; am folosit căutarea obișnuită."
+  "fallbackBudget": "Limita zilnică de cost a căutării AI a aplicației e atinsă pentru azi; am folosit căutarea obișnuită.",
+  "badge": "Căutare cu AI",
+  "hero": {
+    "alt": "Vârful Toaca din Munții Ceahlău",
+    "credit": "Foto: {author}, {license}"
+  }
 }

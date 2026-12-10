@@ -1,10 +1,95 @@
-/* The AI search page (#735): a soft glow around the field while the AI thinks, results that rise
-   one after another. Every animation is switched off with `prefers-reduced-motion`. */
+/* The AI search page (#735, redone in #830): a mountain photo with a glass panel, a soft glow around
+   the field while the AI thinks, results that rise one after another. Every animation is switched
+   off with `prefers-reduced-motion`. */
+
+/* The photo is darkened so the white title stays readable on any part of it. */
+.mt-ai-hero {
+  background: #1d2a24;
+}
+.mt-ai-scrim {
+  background:
+    linear-gradient(to bottom, rgba(10, 18, 14, 0.55), rgba(10, 18, 14, 0.35) 45%, rgba(10, 18, 14, 0.7)),
+    rgba(10, 18, 14, 0.2);
+}
+.mt-ai-badge {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+.mt-ai-sparkle {
+  animation: mt-ai-twinkle 3.6s ease-in-out infinite;
+}
+@keyframes mt-ai-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.85) rotate(12deg);
+  }
+}
+
+/* The glass panel: a see-through surface with blur. The surface tokens keep the text readable in
+   every theme; without `backdrop-filter` the panel is simply opaque. */
+.mt-ai-glass {
+  background: var(--mt-surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--mt-border, #ccd3cc) 70%, transparent);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mt-ai-glass {
+    background: color-mix(in srgb, var(--mt-surface, #fff) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mt-ai-glass {
+    background: var(--mt-surface, #fff);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The result cards: one column on a phone, two on a tablet, three on a desktop. */
+.mt-ai-results {
+  grid-template-columns: 1fr;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .mt-ai-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .mt-ai-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.mt-ai-card {
+  transition: transform 200ms ease-out;
+}
+.mt-ai-card:hover {
+  transform: translateY(-2px);
+}
 
 .mt-ai-field {
   position: relative;
   border-radius: 1rem;
   isolation: isolate;
+}
+
+/* A slow accent while the person writes (the field is focused). */
+.mt-ai-field:focus-within:not([data-thinking='true']) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mt-brand) 40%, transparent);
+  animation: mt-ai-breathe 3s ease-in-out infinite;
+}
+@keyframes mt-ai-breathe {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-brand) 22%, transparent);
+  }
 }
 
 /* The glow sits behind the field; it is only visible while the AI is thinking. */
@@ -95,6 +180,16 @@
   .mt-ai-field[data-thinking='true']::before {
     animation: none;
     transition: none;
+  }
+  .mt-ai-field:focus-within:not([data-thinking='true']),
+  .mt-ai-sparkle {
+    animation: none;
+  }
+  .mt-ai-card {
+    transition: none;
+  }
+  .mt-ai-card:hover {
+    transform: none;
   }
   .mt-ai-dot,
   .mt-ai-answer,
