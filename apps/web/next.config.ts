@@ -31,6 +31,8 @@ const tilesSource = originOf(
 const mediaSource = originOf(
   process.env.MONTARO_MEDIA_PUBLIC_URL ?? (isDev ? 'http://localhost:9000' : ''),
 );
+// Cloudflare Turnstile (căutarea AI fără cont, #742): scriptul și iframe-ul vin de aici.
+const turnstileSource = 'https://challenges.cloudflare.com';
 const glitchtipSource = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN);
 // Photos are uploaded with a presigned PUT straight to the S3 endpoint, a separate origin.
 // `MONTARO_UPLOAD_ORIGINS` (comma-separated URLs) lists it. When it is not set, any https origin is
@@ -67,7 +69,14 @@ export function contentSecurityPolicy(): string {
     // Next.js pune scripturi inline pentru hidratare; un nonce ar cere un proxy care rescrie
     // fiecare răspuns, deci rămâne `'unsafe-inline'` doar pentru scripturi. În dezvoltare,
     // React are nevoie și de `'unsafe-eval'`.
-    'script-src': sources("'self'", "'unsafe-inline'", isDev ? "'unsafe-eval'" : null),
+    'script-src': sources(
+      "'self'",
+      "'unsafe-inline'",
+      isDev ? "'unsafe-eval'" : null,
+      turnstileSource,
+    ),
+    // Widget-ul Cloudflare Turnstile (#742) rulează într-un iframe de pe această origine.
+    'frame-src': sources("'self'", turnstileSource),
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': sources("'self'", 'data:', 'blob:', mediaSource, tilesSource),
     'font-src': ["'self'", 'data:'],
