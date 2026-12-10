@@ -2,9 +2,10 @@
 
 import { Callout, Input } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 
 import { assessDaylight, dayFromNow, TIME_ZONE } from './daylight';
+import { SunArc } from './SunArc';
 
 export interface DaylightPanelProps {
   /** Days from today for the initial date: 1 in the planner, 0 on the trail page. */
@@ -22,6 +23,9 @@ export function DaylightPanel({ defaultOffsetDays, lat, lon, durationS }: Daylig
   const headingId = useId();
   const [day, setDay] = useState(() => dayFromNow(defaultOffsetDays));
   const [time, setTime] = useState('08:00');
+  // Today is known only on the client, so the current time is not marked in the server HTML.
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => setToday(dayFromNow(0)), []);
 
   const daylight = useMemo(
     () => assessDaylight({ day, time, lat, lon, durationS }),
@@ -61,6 +65,12 @@ export function DaylightPanel({ defaultOffsetDays, lat, lon, durationS }: Daylig
           className="min-h-11"
         />
       </div>
+      <SunArc
+        sunrise={daylight?.sun.sunrise ?? null}
+        sunset={daylight?.sun.sunset ?? null}
+        day={day}
+        today={today}
+      />
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
         <dt className="text-text-muted">{t('sunrise')}</dt>
         <dd>{show(daylight?.sun.sunrise)}</dd>

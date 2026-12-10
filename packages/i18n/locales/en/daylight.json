@@ -11,5 +11,12 @@
   "noEstimate": "We cannot estimate when the hike ends.",
   "afterSunset": "The estimated finish ({final}) is after sunset ({sunset}). Leave earlier or choose a shorter hike.",
   "nearSunset": "You finish close to sunset. Bring a headlamp.",
-  "plannerEmpty": "Add a start point to see the sunset time."
+  "plannerEmpty": "Add a start point to see the sunset time.",
+  "arc": {
+    "label": "Sun path: sunrise at {sunrise}, sunset at {sunset}.",
+    "unknown": "The sun path cannot be drawn: sunrise or sunset is unknown.",
+    "day": "Now: {now}",
+    "beforeSunrise": "Now: {now}, before sunrise",
+    "afterSunset": "Now: {now}, after sunset"
+  }
 }

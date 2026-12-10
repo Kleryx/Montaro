@@ -1,5 +1,7 @@
 'use client';
 
+import { markingLabel, type MarkingLocale } from '@montaro/geo';
+import { MarkingBadge } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -75,7 +77,22 @@ export function NarrativeSection({ trail }: { trail: TrailDetail }) {
       ) : (
         <ol className="flex list-decimal flex-col gap-2 ps-6">
           {items.map((item, index) => (
-            <li key={index}>{text(item)}</li>
+            <li key={index}>
+              {item.kind === 'marking' && item.marking !== null ? (
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  {/* The sentence names the marking in words; the badge only repeats it. */}
+                  <MarkingBadge
+                    marking={trail.marking}
+                    label={markingLabel(trail.marking, locale as MarkingLocale)}
+                    size="sm"
+                    showLabel={false}
+                  />
+                  <span>{text(item)}</span>
+                </span>
+              ) : (
+                text(item)
+              )}
+            </li>
           ))}
         </ol>
       )}
