@@ -42,5 +42,37 @@
     "alerts": "Official alerts",
     "tripPlans": "Trip plans"
   },
-  "offlineNote": "To use it without signal, install the mobile app or print the trail card."
+  "offlineNote": "To use it without signal, install the mobile app or print the trail card.",
+  "savedAlerts": {
+    "title": "Active alerts on your saved trails",
+    "loading": "Loading alerts…",
+    "failed": "We could not load alerts for your saved trails. Not seeing any here does not mean there are none.",
+    "retry": "Try again",
+    "noSaved": "You have no saved trails. Save a trail to see the official alerts that affect it here.",
+    "none": "We have no active official alerts for your saved trails. That does not mean the trails are safe.",
+    "all": "{count, plural, one {See the alert} other {See all # alerts}}"
+  },
+  "sections": {
+    "alerts": {
+      "title": "Official alerts",
+      "text": "Active alerts, with their source and publication date."
+    },
+    "tripPlans": {
+      "title": "Trip plans",
+      "text": "Tell someone where you are going and when you will be back."
+    },
+    "guides": {
+      "title": "Mountain guides",
+      "text": "Guides whose identity and certification are verified."
+    },
+    "learn": {
+      "title": "Learn",
+      "text": "Short guides: markings, glossary, your first hike."
+    },
+    "avalanche": {
+      "title": "Avalanches",
+      "text": "Avalanche alerts; each trail's bulletin is on the trail page."
+    },
+    "disclaimer": "No trail is safe. The information here does not replace the guidance of the authorities and Salvamont."
+  }
 }

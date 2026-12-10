@@ -6,9 +6,9 @@ import { CONTACTS } from '@montaro/safety-data';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { Link } from '@/i18n/navigation';
-
 import { fetchLandmarks } from './landmarks';
+import { SavedAreaAlerts } from './SavedAreaAlerts';
+import { SafetySections } from './SafetySections';
 import { formats, formatTime, type Position, shareText } from './share';
 
 type Status = 'idle' | 'locating' | 'denied' | 'unavailable';
@@ -93,10 +93,13 @@ export function EmergencyPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('title')}</h1>
 
-      <section aria-label={t('call.title')} className="flex flex-col gap-3">
+      <section
+        aria-label={t('call.title')}
+        className="grid gap-3 rounded-card border-2 border-critical-strong p-4 sm:grid-cols-2"
+      >
         {CONTACTS.map((contact) => (
           <a
             key={contact.id}
@@ -104,7 +107,7 @@ export function EmergencyPage() {
             className={`${buttonVariants({ variant: 'danger', size: 'lg' })} ${bigButton} flex-col`}
           >
             <span>{t(`contacts.${contact.id}.action`)}</span>
-            <span className="text-base font-medium">{contact.phone}</span>
+            <span className="text-3xl font-extrabold">{contact.phone}</span>
           </a>
         ))}
       </section>
@@ -142,14 +145,9 @@ export function EmergencyPage() {
         </p>
       </section>
 
-      <nav aria-label={t('links.nav')} className="flex flex-col gap-1">
-        <Link href="/safety/alerts" className="flex min-h-11 items-center underline">
-          {t('links.alerts')}
-        </Link>
-        <Link href="/safety/trip-plans" className="flex min-h-11 items-center underline">
-          {t('links.tripPlans')}
-        </Link>
-      </nav>
+      <SavedAreaAlerts />
+
+      <SafetySections />
 
       <p className="text-sm text-text-muted">{t('offlineNote')}</p>
     </div>
