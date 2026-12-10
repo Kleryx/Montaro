@@ -5,14 +5,12 @@ import { useMemo, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
-import { GUIDE_CATEGORIES, type Guide, type GuideCategory } from './content';
+import { GUIDE_CATEGORIES, type GuideCategory } from './categories';
+import type { Guide } from './content';
 
 /** Lowercases and drops diacritics so "ursi" finds "urși". */
 function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 export function LearnIndex({ guides }: { guides: Guide[] }) {

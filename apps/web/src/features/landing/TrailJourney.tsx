@@ -10,7 +10,13 @@ import { blurOf } from './photos';
 /** What stands at each stop on the trail, as on a hiking map. */
 export type Poi = 'signpost' | 'hut' | 'spring' | 'shelter' | 'viewpoint';
 
-export type JourneyItem = { key: string; href: string; title: string; body: string; icon: ReactNode };
+export type JourneyItem = {
+  key: string;
+  href: string;
+  title: string;
+  body: string;
+  icon: ReactNode;
+};
 
 export type JourneyStop = {
   key: string;
@@ -101,10 +107,10 @@ type Point = { x: number; y: number };
 /** An S-shaped trail through the points, swinging left and right between them. */
 function trailPath(points: Point[], swing: number): string {
   if (points.length < 2) return '';
-  let d = `M${points[0].x} ${points[0].y}`;
+  let d = `M${points[0]!.x} ${points[0]!.y}`;
   for (let i = 1; i < points.length; i += 1) {
-    const a = points[i - 1];
-    const b = points[i];
+    const a = points[i - 1]!;
+    const b = points[i]!;
     const dy = b.y - a.y;
     const side = i % 2 === 0 ? 1 : -1;
     d += ` C${a.x + swing * side} ${a.y + dy * 0.35} ${b.x - swing * side} ${a.y + dy * 0.65} ${b.x} ${b.y}`;
@@ -140,7 +146,9 @@ export function TrailJourney({
   const stopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const samples = useRef<{ length: number; y: number }[]>([]);
   const markerYs = useRef<number[]>([]);
-  const [geometry, setGeometry] = useState<{ d: string; width: number; height: number } | null>(null);
+  const [geometry, setGeometry] = useState<{ d: string; width: number; height: number } | null>(
+    null,
+  );
   const [reached, setReached] = useState(-1);
   const [calm, setCalm] = useState(false);
   const [inView, setInView] = useState(false);
@@ -196,18 +204,18 @@ export function TrailJourney({
       const path = baseRef.current;
       const table = samples.current;
       if (!container || !path || table.length === 0) return;
-      const total = table[table.length - 1].length;
+      const total = table[table.length - 1]!.length;
       const top = container.getBoundingClientRect().top;
       const visible = top < window.innerHeight && top + geometry.height > 0;
       setInView(visible);
       // The pin walks to the height at 60% of the screen.
       const y = calm ? geometry.height : window.innerHeight * 0.6 - top;
       let length = 0;
-      if (y >= table[table.length - 1].y) length = total;
-      else if (y > table[0].y) {
+      if (y >= table[table.length - 1]!.y) length = total;
+      else if (y > table[0]!.y) {
         const i = table.findIndex((s) => s.y >= y);
-        const a = table[i - 1];
-        const b = table[i];
+        const a = table[i - 1]!;
+        const b = table[i]!;
         length = a.length + ((y - a.y) / Math.max(b.y - a.y, 0.001)) * (b.length - a.length);
       }
       if (doneRef.current) doneRef.current.style.strokeDashoffset = `${total - length}`;
@@ -225,7 +233,7 @@ export function TrailJourney({
             hiker.dataset.walking = 'false';
           }, 180);
           const dx = p.x - lastX.current;
-          if (Math.abs(dx) > 0.3) hiker.dataset.facing = (dx > 0) === (moved > 0) ? 'right' : 'left';
+          if (Math.abs(dx) > 0.3) hiker.dataset.facing = dx > 0 === moved > 0 ? 'right' : 'left';
         }
         lastLength.current = length;
         lastX.current = p.x;
@@ -302,11 +310,25 @@ export function TrailJourney({
                 className="overflow-visible text-brand [filter:drop-shadow(0_0_1.5px_var(--color-bg))_drop-shadow(0_0_1.5px_var(--color-bg))_drop-shadow(0_6px_8px_rgba(22,31,19,0.3))]"
               >
                 <ellipse cx="22" cy="50" rx="11" ry="2.5" className="fill-text/15" />
-                <g className="mt-hiker-body" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+                <g
+                  className="mt-hiker-body"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <g className="mt-hiker-leg mt-hiker-leg-back" strokeWidth="4.5" opacity="0.7">
                     <path d="M21 29l1 9-1 9" />
                   </g>
-                  <rect x="10" y="13" width="9" height="14" rx="3" fill="#94F477" strokeWidth="2.5" />
+                  <rect
+                    x="10"
+                    y="13"
+                    width="9"
+                    height="14"
+                    rx="3"
+                    fill="#94F477"
+                    strokeWidth="2.5"
+                  />
                   <path d="M21 15l1 14" strokeWidth="6" />
                   <g className="mt-hiker-arm" strokeWidth="3.5">
                     <path d="M22 17l5 6" />
@@ -350,7 +372,9 @@ export function TrailJourney({
                   }`}
                 >
                   <p className="text-sm font-medium text-text-muted">{stop.label}</p>
-                  <h3 className="text-2xl font-bold tracking-[-0.025em] md:text-3xl">{stop.title}</h3>
+                  <h3 className="text-2xl font-bold tracking-[-0.025em] md:text-3xl">
+                    {stop.title}
+                  </h3>
                   <p className="max-w-md text-lg text-text-muted">{stop.body}</p>
                   <ul className="mt-2 flex flex-col gap-1">
                     {stop.items.map((item) => (

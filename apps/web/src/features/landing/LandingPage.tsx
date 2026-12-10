@@ -23,18 +23,125 @@ import { TrailRow } from './TrailRow';
 
 /** Icons of everything Montaro does on the web, by feature. */
 const ICONS_ALL = [
-  { key: 'explore', href: '/explore', icon: <><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" /><path d="M9 4v13.5M15 6.5V20" /></> },
-  { key: 'ai', href: '/search/ai', icon: <><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></> },
-  { key: 'plan', href: '/plan', icon: <><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" /></> },
-  { key: 'compare', href: '/compare', icon: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></> },
-  { key: 'train', href: '/train-day', icon: <><rect x="5" y="3" width="14" height="13" rx="3" /><path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 16l-2 5M16 16l2 5" /></> },
-  { key: 'saved', href: '/saved', icon: <><path d="M6 3h12v18l-6-4-6 4z" /></> },
-  { key: 'activities', href: '/activities/dashboard', icon: <><path d="M3 12h4l3-8 4 16 3-8h4" /></> },
-  { key: 'peaks', href: '/activities/peaks', icon: <><path d="m3 20 6.5-11 4 6.5L16 12l5 8z" /><path d="M9.5 9V4l3 1.2-3 1.2" /></> },
-  { key: 'tripPlans', href: '/safety/trip-plans', icon: <><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" /><path d="M9.5 10.5l2 2 3.5-4" /></> },
-  { key: 'alerts', href: '/safety/alerts', icon: <><path d="M12 3 2 20h20z" /><path d="M12 10v4.5M12 17.5h.01" /></> },
-  { key: 'gear', href: '/gear', icon: <><path d="M8 7V5a4 4 0 0 1 8 0v2" /><rect x="4" y="7" width="16" height="14" rx="3" /><path d="M9 12h6" /></> },
-  { key: 'learn', href: '/learn', icon: <><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" /><path d="M12 6v13.5" /></> },
+  {
+    key: 'explore',
+    href: '/explore',
+    icon: (
+      <>
+        <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+        <path d="M9 4v13.5M15 6.5V20" />
+      </>
+    ),
+  },
+  {
+    key: 'ai',
+    href: '/search/ai',
+    icon: (
+      <>
+        <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
+        <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+      </>
+    ),
+  },
+  {
+    key: 'plan',
+    href: '/plan',
+    icon: (
+      <>
+        <circle cx="6" cy="18" r="2.5" />
+        <circle cx="18" cy="6" r="2.5" />
+        <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+      </>
+    ),
+  },
+  {
+    key: 'compare',
+    href: '/compare',
+    icon: (
+      <>
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+      </>
+    ),
+  },
+  {
+    key: 'train',
+    href: '/train-day',
+    icon: (
+      <>
+        <rect x="5" y="3" width="14" height="13" rx="3" />
+        <path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 16l-2 5M16 16l2 5" />
+      </>
+    ),
+  },
+  {
+    key: 'saved',
+    href: '/saved',
+    icon: (
+      <>
+        <path d="M6 3h12v18l-6-4-6 4z" />
+      </>
+    ),
+  },
+  {
+    key: 'activities',
+    href: '/activities/dashboard',
+    icon: (
+      <>
+        <path d="M3 12h4l3-8 4 16 3-8h4" />
+      </>
+    ),
+  },
+  {
+    key: 'peaks',
+    href: '/activities/peaks',
+    icon: (
+      <>
+        <path d="m3 20 6.5-11 4 6.5L16 12l5 8z" />
+        <path d="M9.5 9V4l3 1.2-3 1.2" />
+      </>
+    ),
+  },
+  {
+    key: 'tripPlans',
+    href: '/safety/trip-plans',
+    icon: (
+      <>
+        <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" />
+        <path d="M9.5 10.5l2 2 3.5-4" />
+      </>
+    ),
+  },
+  {
+    key: 'alerts',
+    href: '/safety/alerts',
+    icon: (
+      <>
+        <path d="M12 3 2 20h20z" />
+        <path d="M12 10v4.5M12 17.5h.01" />
+      </>
+    ),
+  },
+  {
+    key: 'gear',
+    href: '/gear',
+    icon: (
+      <>
+        <path d="M8 7V5a4 4 0 0 1 8 0v2" />
+        <rect x="4" y="7" width="16" height="14" rx="3" />
+        <path d="M9 12h6" />
+      </>
+    ),
+  },
+  {
+    key: 'learn',
+    href: '/learn',
+    icon: (
+      <>
+        <path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" />
+        <path d="M12 6v13.5" />
+      </>
+    ),
+  },
 ] as const;
 
 /** The AI functions that exist in Montaro (#698). */
@@ -108,25 +215,29 @@ const ICON = {
 export async function LandingPage({ data }: { data: Promise<LandingData> }) {
   const t = await getTranslations('landing');
 
-
   const all = Object.fromEntries(ICONS_ALL.map((item) => [item.key, item]));
   const ai = Object.fromEntries(AI_FUNCTIONS.map((item) => [item.key, item]));
-  const feature = (key: keyof typeof all): JourneyItem => ({
+  const feature = (key: string): JourneyItem => ({
     key,
-    href: all[key].href,
-    icon: all[key].icon,
+    href: all[key]!.href,
+    icon: all[key]!.icon,
     title: t(`all.items.${key}.title`),
     body: t(`all.items.${key}.body`),
   });
-  const aiItem = (key: keyof typeof ai): JourneyItem => ({
+  const aiItem = (key: string): JourneyItem => ({
     key: `ai-${key}`,
-    href: ai[key].href,
-    icon: ai[key].icon,
+    href: ai[key]!.href,
+    icon: ai[key]!.icon,
     title: t(`ai.${key}.title`),
     body: t(`ai.${key}.body`),
   });
   const shot = (key: keyof typeof SCREENSHOTS, alt: string) => ({ ...SCREENSHOTS[key], alt });
-  const stop = (key: string, poi: JourneyStop['poi'], items: JourneyItem[], extra?: Partial<JourneyStop>): JourneyStop => ({
+  const stop = (
+    key: string,
+    poi: JourneyStop['poi'],
+    items: JourneyItem[],
+    extra?: Partial<JourneyStop>,
+  ): JourneyStop => ({
     key,
     poi,
     label: t(`journey.stops.${key}.label`),
@@ -146,8 +257,20 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
       'trail',
       'spring',
       [
-        { key: 'times', href: '/explore', icon: TIME_ICON, title: t('journey.times.title'), body: t('journey.times.body') },
-        { key: 'offline', href: '/explore', icon: OFFLINE_ICON, title: t('journey.offline.title'), body: t('journey.offline.body') },
+        {
+          key: 'times',
+          href: '/explore',
+          icon: TIME_ICON,
+          title: t('journey.times.title'),
+          body: t('journey.times.body'),
+        },
+        {
+          key: 'offline',
+          href: '/explore',
+          icon: OFFLINE_ICON,
+          title: t('journey.offline.title'),
+          body: t('journey.offline.body'),
+        },
         aiItem('ask'),
         aiItem('translate'),
       ],
@@ -176,15 +299,31 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
             </div>
             <nav aria-label={t('hero.shortcuts')} className="flex flex-wrap justify-center gap-3">
               <Link href="/plan" className={SHORTCUT}>
-                <svg {...ICON} width={19} height={19} strokeWidth={1.85} className="mt-sc mt-sc-plan">
-                  <path className="mt-sc-route" pathLength={1} d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" />
+                <svg
+                  {...ICON}
+                  width={19}
+                  height={19}
+                  strokeWidth={1.85}
+                  className="mt-sc mt-sc-plan"
+                >
+                  <path
+                    className="mt-sc-route"
+                    pathLength={1}
+                    d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5"
+                  />
                   <circle className="mt-sc-dot" cx="6" cy="18" r="2" />
                   <circle className="mt-sc-dot mt-sc-dot-end" cx="18" cy="6" r="2" />
                 </svg>
                 {t('hero.plan')}
               </Link>
               <Link href="/explore" className={SHORTCUT}>
-                <svg {...ICON} width={19} height={19} strokeWidth={1.85} className="mt-sc mt-sc-map">
+                <svg
+                  {...ICON}
+                  width={19}
+                  height={19}
+                  strokeWidth={1.85}
+                  className="mt-sc mt-sc-map"
+                >
                   <path className="mt-sc-fold" d="M9 3l6 3v15l-6-3z" />
                   <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
                   <path d="M9 3v15M15 6v15" />
@@ -194,8 +333,22 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
               <NearMeButton
                 className={SHORTCUT}
                 icon={
-                  <svg {...ICON} width={19} height={19} strokeWidth={1.85} className="mt-sc mt-sc-pin">
-                    <ellipse className="mt-sc-shadow" cx="12" cy="21.5" rx="3" ry="0.8" fill="currentColor" stroke="none" />
+                  <svg
+                    {...ICON}
+                    width={19}
+                    height={19}
+                    strokeWidth={1.85}
+                    className="mt-sc mt-sc-pin"
+                  >
+                    <ellipse
+                      className="mt-sc-shadow"
+                      cx="12"
+                      cy="21.5"
+                      rx="3"
+                      ry="0.8"
+                      fill="currentColor"
+                      stroke="none"
+                    />
                     <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
                     <circle className="mt-sc-dot" cx="12" cy="9.5" r="2.5" />
                   </svg>
@@ -207,7 +360,9 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
         </HeroCarousel>
 
         {/* The trails come from the API; the rest of the page does not wait for them. */}
-        <Suspense fallback={<div aria-hidden="true" className="h-[22rem] rounded-xl bg-surface-muted/60" />}>
+        <Suspense
+          fallback={<div aria-hidden="true" className="h-[22rem] rounded-xl bg-surface-muted/60" />}
+        >
           <TrailSections data={data} />
         </Suspense>
 

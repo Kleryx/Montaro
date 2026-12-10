@@ -42,7 +42,18 @@ const hutsSchema = z.object({
 });
 type Hut = z.infer<typeof hutsSchema>['items'][number];
 
-const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+/** The GeoJSON this layer draws (MapLibre reads it as plain JSON). */
+interface FeatureCollection {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    id?: number;
+    geometry: unknown;
+    properties: Record<string, unknown>;
+  }[];
+}
+
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const NOT_A_HUT = ['!', ['in', ['get', 'category'], ['literal', [...HUT_CATEGORIES]]]];
 
 /**
@@ -62,7 +73,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
     staleTime: 5 * 60 * 1000,
   });
 
-  const data = useMemo<GeoJSON.FeatureCollection>(() => {
+  const data = useMemo<FeatureCollection>(() => {
     if (!query.data) return EMPTY;
     return {
       type: 'FeatureCollection',
@@ -83,7 +94,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
 
   useMapLayer({
     id: SOURCE_ID,
-    source: { type: 'geojson', data: EMPTY },
+    source: { type: 'geojson', data: EMPTY as never },
     group: 'pois',
     layers: [
       {
@@ -139,7 +150,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
 
   useEffect(() => {
     if (!map || styleVersion === 0) return;
-    (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data);
+    (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data as never);
     // Once the statuses are here, the huts are drawn only by this layer.
     if (map.getLayer(POI_LAYER)) {
       map.setFilter(POI_LAYER, query.data ? (NOT_A_HUT as never) : null);

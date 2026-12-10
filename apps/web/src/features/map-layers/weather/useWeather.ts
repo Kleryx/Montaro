@@ -176,7 +176,7 @@ export function useWeather(): WeatherState {
             id: ids.layer,
             source: ids.source,
             paint: { ...spec.paint, 'raster-opacity': 0 },
-          },
+          } as never,
           beforeId(map),
         );
         map.on('sourcedata', onData);
