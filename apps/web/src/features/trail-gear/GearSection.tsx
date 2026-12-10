@@ -3,7 +3,7 @@
 import { Button, Callout, Checkbox, Input } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import {
   createListFromRecommendations,
@@ -12,10 +12,48 @@ import {
   recommendationsKey,
 } from '@/features/gear/client';
 import { itemName, reasonText } from '@/features/gear/reasons';
-import { CATEGORIES, type Recommendations } from '@/features/gear/schemas';
+import {
+  CATEGORIES,
+  type RecommendationCategory,
+  type Recommendations,
+} from '@/features/gear/schemas';
 import type { TrailDetail } from '@/features/trail-page/api';
 import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
+
+const GROUP_ICONS: Record<RecommendationCategory, ReactNode> = {
+  // an exclamation mark in a circle: take it on every such trip
+  essential: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6M12 16.5v.5" />
+    </>
+  ),
+  // a check mark: worth taking
+  recommended: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  // a plus: add it if you want
+  optional: <path d="M12 5v14M5 12h14" />,
+};
+
+/** Decorative icon of a recommendation group; the heading text carries the meaning. */
+function GroupIcon({ category }: { category: RecommendationCategory }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      {GROUP_ICONS[category]}
+    </svg>
+  );
+}
 
 /** Today in the browser's time zone, as `YYYY-MM-DD`. */
 function today(): string {
@@ -119,8 +157,9 @@ function Recommended({ data }: { data: Recommendations }) {
         const headingId = `gear-group-${category}`;
         return (
           <section key={category} aria-labelledby={headingId} className="flex flex-col gap-2">
-            <h3 id={headingId} className="text-lg font-semibold">
-              {t(`groups.${category}`)}{' '}
+            <h3 id={headingId} className="flex items-center gap-2 text-lg font-semibold">
+              <GroupIcon category={category} />
+              {t(`groups.${category}`)}
               <span className="text-sm font-normal text-text-muted">
                 ({t('section.groupCount', { count: items.length })})
               </span>

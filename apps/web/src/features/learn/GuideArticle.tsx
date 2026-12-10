@@ -18,7 +18,10 @@ export function GuideArticle({ guide }: { guide: Guide }) {
           {t('draftBannerText')}
         </Callout>
       )}
-      <div className="mt-4">{renderGuide(guide.body, guide.lang)}</div>
+      <div className="mt-4">{renderGuide(guide.body, guide.lang, {
+          also: t('glossary.also'),
+          translation: t('glossary.translation'),
+        })}</div>
       <section aria-labelledby="guide-sources" className="mt-10">
         <h2 id="guide-sources" className="text-xl font-semibold">
           {t('sources')}

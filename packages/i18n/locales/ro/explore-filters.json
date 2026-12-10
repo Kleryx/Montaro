@@ -49,7 +49,16 @@
     "label": "Dificultate tehnică maximă",
     "any": "fără limită",
     "includeUnknown": "Include traseele cu grad necunoscut",
-    "info": "Scara T1–T6 vine din OpenStreetMap (sac_scale), unde e completată. Efortul e calculat din lungime și urcare."
+    "info": "Scara de dificultate tehnică SAC (T1–T6) vine din OpenStreetMap, unde e completată. Efortul e calculat din lungime și urcare.",
+    "option": "{scale} · {name}",
+    "levels": {
+      "T1": "drumeție",
+      "T2": "drumeție montană",
+      "T3": "drumeție montană dificilă",
+      "T4": "drumeție alpină",
+      "T5": "drumeție alpină dificilă",
+      "T6": "drumeție alpină foarte dificilă"
+    }
   },
   "marking": {
     "shapeLabel": "Forma marcajului",

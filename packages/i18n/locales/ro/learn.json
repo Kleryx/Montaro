@@ -5,5 +5,9 @@
   "draftBannerText": "Conținutul nu a fost încă verificat de un om din echipă. Nu înlocuiește informațiile locale și nu face niciun traseu sigur.",
   "reviewed": "Verificat de {by} la {date}",
   "unknownDate": "necunoscut",
-  "sources": "Surse"
+  "sources": "Surse",
+  "glossary": {
+    "also": "sau",
+    "translation": "în engleză"
+  }
 }

@@ -254,7 +254,10 @@ export function FiltersPanel({
               }
               options={[
                 { value: NO_LIMIT, label: t('sac.any') },
-                ...SAC_SCALES.map((value) => ({ value, label: value })),
+                ...SAC_SCALES.map((value) => ({
+                  value,
+                  label: t('sac.option', { scale: value, name: t(`sac.levels.${value}`) }),
+                })),
               ]}
               hint={t('sac.info')}
             />

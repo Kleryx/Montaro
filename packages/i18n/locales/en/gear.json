@@ -59,7 +59,7 @@
     "via_ferrata_set": "Via ferrata set",
     "helmet": "Helmet"
   },
-  "itemFallback": "Gear ({key})",
+  "itemFallback": "Unknown gear",
   "reasons": {
     "duration_hours": "estimated trip duration is {hours} h",
     "long_duration": "a trip of 6 hours or more",
@@ -79,9 +79,19 @@
     "sheepdogs_and_park_rules": "sheepdogs and park rules require keeping the dog on a leash",
     "via_ferrata": "the activity is via ferrata",
     "always_essential": "recommended on any trip",
-    "forecast_unavailable": "no forecast: we assumed changeable mountain conditions"
+    "forecast_unavailable": "no forecast: we assumed changeable mountain conditions",
+    "long_day": "a trip of 6 hours or more",
+    "spare_light": "a spare light helps if the trip runs late",
+    "rain_likely": "the chance of precipitation is at least 30%",
+    "weather_can_change": "mountain weather can change quickly",
+    "winter": "the trip is in winter",
+    "feels_like_cold": "the forecast feels-like temperature is 3 °C or lower",
+    "always_carry": "carry it on every trip",
+    "phone_for_emergency": "your phone needs battery for emergency calls",
+    "signal_can_drop": "phone signal can drop in the mountains",
+    "summer": "the trip is in summer"
   },
-  "reasonFallback": "Reason from the recommendation rules ({code}).",
+  "reasonFallback": "unknown reason",
   "page": {
     "title": "Gear",
     "listsTitle": "Packing lists",
