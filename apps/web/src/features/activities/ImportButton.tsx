@@ -3,12 +3,13 @@
 import { Button, Callout } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type ChangeEvent, useId, useRef } from 'react';
+import { type ChangeEvent, useId, useRef, useState } from 'react';
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
-import { activityKey, importActivity } from './api';
+import { type Activity, activityKey, importActivity } from './api';
+import { PhotoInvite } from './PhotoInvite';
 
 const KNOWN_ERRORS = ['invalid_file', 'missing_timestamps', 'file_too_large'] as const;
 
@@ -27,13 +28,16 @@ export function ImportButton() {
   const queryClient = useQueryClient();
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const [invited, setInvited] = useState<Activity | null>(null);
 
   const mutation = useMutation({
     mutationFn: importActivity,
     onSuccess: (activity) => {
       queryClient.setQueryData(activityKey(activity.id), activity);
       void queryClient.invalidateQueries({ queryKey: ['activities', 'list'] });
-      router.push(`/activities/${activity.id}`);
+      // On a known trail, stay a moment to invite a photo; otherwise open the activity.
+      if (activity.trail) setInvited(activity);
+      else router.push(`/activities/${activity.id}`);
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
@@ -77,6 +81,13 @@ export function ImportButton() {
         {mutation.isPending ? t('import.uploading') : t('import.button')}
       </Button>
       <p className="text-sm text-text-muted">{t('import.hint')}</p>
+      {invited?.trail ? (
+        <PhotoInvite
+          activityId={invited.id}
+          trail={invited.trail}
+          onDismiss={() => router.push(`/activities/${invited.id}`)}
+        />
+      ) : null}
       {error && !(error instanceof ApiError && error.status === 401) ? (
         <Callout variant="critical" title={t('import.failed')}>
           {error instanceof ApiError && error.status === 409 ? (

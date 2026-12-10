@@ -152,5 +152,14 @@
     "cancel": "Cancel",
     "failed": "We couldn't delete the activity.",
     "close": "Close"
+  },
+  "photoInvite": {
+    "saved": "Your activity on the trail \"{trail}\" was saved.",
+    "add": "Add a photo from the trail",
+    "dismiss": "Not now",
+    "open": "Open the activity",
+    "loading": "Loading the trail…",
+    "failed": "Could not open photo upload",
+    "failedBody": "The trail could not be loaded. Try again later."
   }
 }

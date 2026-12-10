@@ -152,5 +152,14 @@
     "cancel": "Renunță",
     "failed": "Nu am putut șterge activitatea.",
     "close": "Închide"
+  },
+  "photoInvite": {
+    "saved": "Activitatea pe traseul „{trail}” a fost salvată.",
+    "add": "Adaugă o poză de pe traseu",
+    "dismiss": "Nu acum",
+    "open": "Deschide activitatea",
+    "loading": "Se încarcă traseul…",
+    "failed": "Nu am putut deschide încărcarea pozelor",
+    "failedBody": "Traseul nu a putut fi încărcat. Încearcă din nou mai târziu."
   }
 }
