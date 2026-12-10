@@ -10,17 +10,46 @@ Category = Literal["essential", "recommended", "optional"]
 InventoryCategory = Literal["clothing", "shelter", "navigation", "safety", "food_water", "other"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Weight = Annotated[int, Field(ge=0, le=50_000)]
+Pace = Literal["slow", "normal", "fast", "personal"]
+Group = Literal["solo", "group"]
+KidsAge = Literal["under_6", "6_12", "over_12"]
+Departure = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+
+
+class ReasonRef(BaseModel):
+    """The report or hazard a reason comes from."""
+
+    kind: Literal["hazard", "report"]
+    id: str
 
 
 class Reason(BaseModel):
     code: str
     params: dict[str, Any]
+    refs: list[ReasonRef] = []
 
 
 class RecommendedItem(BaseModel):
     item_key: str
     category: Category
     reasons: list[Reason]
+
+
+class SourceStatus(BaseModel):
+    available: bool
+    # How many hazards, reports, warnings, water points, open huts or areas with rules the source
+    # gave; `null` when the source is unavailable or has no meaningful count.
+    count: int | None = None
+
+
+class RecommendationSources(BaseModel):
+    hazards: SourceStatus
+    reports: SourceStatus
+    warnings: SourceStatus
+    signal: SourceStatus
+    water: SourceStatus
+    huts: SourceStatus
+    area_rules: SourceStatus
 
 
 class RecommendationInputs(BaseModel):
@@ -31,6 +60,19 @@ class RecommendationInputs(BaseModel):
     activity: str | None
     season: Literal["winter", "spring", "summer", "autumn"]
     forecast_available: bool
+    # Departure time used (Romania time, `HH:MM`).
+    departure: str
+    # Estimated arrival (departure + duration x pace x 1.2) and sunset, Romania time; `null` when
+    # the duration or the start of the route is unknown.
+    estimated_arrival: str | None
+    sunset: str | None
+    # The pace that was used. A requested `personal` pace falls back to `normal` when the user is
+    # not logged in or has too few activities.
+    pace: Literal["slow", "normal", "fast", "personal"]
+    pace_factor: float
+    group: Group | None
+    kids_age: KidsAge | None
+    sources: "RecommendationSources"
 
 
 class Recommendations(BaseModel):
@@ -160,6 +202,10 @@ class FromRecommendations(BaseModel):
     name: Name
     with_kids: bool = False
     with_dog: bool = False
+    departure: Departure | None = None
+    pace: Pace = "normal"
+    group: Group | None = None
+    kids_age: KidsAge | None = None
 
     @model_validator(mode="after")
     def _one_source(self) -> Self:

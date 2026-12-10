@@ -9,10 +9,11 @@ and the weather rules are replaced by `forecast_unavailable`. Missing data is ne
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from montaro_geo.sun import sun_times  # type: ignore[import-untyped,unused-ignore]
+from pymongo.errors import PyMongoError
 from redis.asyncio import Redis
 
 from montaro_api.core import models as m
@@ -20,7 +21,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.text import normalize
 from montaro_api.modules.gear import rules
-from montaro_api.modules.gear.rules import GearInputs, WeatherFacts
+from montaro_api.modules.gear.rules import GearInputs, Sources, WeatherFacts
 from montaro_api.modules.gear.schema import GEAR_EXPIRY_NOTIFICATIONS, GEAR_INVENTORY, GEAR_LISTS
 from montaro_api.modules.gear.schemas import (
     FromRecommendations,
@@ -33,12 +34,27 @@ from montaro_api.modules.gear.schemas import (
     InventoryItem,
     InventoryPatch,
     RecommendationInputs,
+    RecommendationSources,
     Recommendations,
     RecommendedItem,
+    SourceStatus,
 )
 from montaro_api.modules.gear.schemas import Reason as ReasonOut
+from montaro_api.modules.gear.schemas import ReasonRef
+from montaro_api.modules.area_rules.service import rules_for_trail
+from montaro_api.modules.hazards.schema import HAZARD_CONFIRMATIONS
+from montaro_api.modules.hazards.service import list_hazards
+from montaro_api.modules.hut_status.schema import HUT_STATUS
+from montaro_api.modules.hut_status.service import HUT_CATEGORIES
+from montaro_api.modules.hut_status.service import to_out as hut_status_out
+from montaro_api.modules.pace.service import personal_pace
+from montaro_api.modules.pois.service import facts_from_tags
+from montaro_api.modules.trail_reports.schema import TRAIL_REPORTS
+from montaro_api.modules.signal_coverage.schema import SIGNAL_CELLS
+from montaro_api.modules.weather_warnings.schema import WEATHER_WARNING_FEED
+from montaro_api.modules.weather_warnings.service import FEED_ID, active_for_trail
 from montaro_api.modules.plans.schema import PLANS
-from montaro_api.modules.trails.service import get_active_trail_by_slug
+from montaro_api.modules.trails.service import NEARBY_POI_M, get_active_trail_by_slug
 from montaro_api.modules.weather import router as weather_router
 from montaro_api.modules.weather import service as weather_service
 from montaro_api.modules.weather import trail_service
@@ -49,6 +65,12 @@ from montaro_api.modules.weather.settings import get_weather_settings
 MAX_LISTS = 50
 MAX_INVENTORY = 500
 MAX_LIST_ITEMS = 200
+RECENT_REPORT_DAYS = 7
+# A signal cell whose share of samples with a data network is below this has no usable signal.
+NO_SIGNAL_MAX_SHARE_PCT = 20.0
+PERSONAL_PACE_ACTIVITIES = frozenset(
+    {"hiking", "mtb", "bicycle", "running", "ski_touring", "snowshoe", "via_ferrata", "other"}
+)
 
 
 def _now() -> datetime:
@@ -91,6 +113,9 @@ class Context:
     start: tuple[float, float] | None
     trail_id: uuid.UUID | None = None
     plan_id: uuid.UUID | None = None
+    # Only a trail has the data the new sources need (hazards, reports, warnings, huts, ...).
+    trail_slug: str | None = None
+    geometry: dict[str, Any] | None = None
 
 
 async def trail_context(db: Database, slug: str) -> Context:
@@ -105,6 +130,8 @@ async def trail_context(db: Database, slug: str) -> Context:
         forecast_point=None if chosen is None else (chosen.lon, chosen.lat, chosen.ele_m),
         start=None if not points else (points[0].lon, points[0].lat),
         trail_id=trail["_id"],
+        trail_slug=slug,
+        geometry=trail.get("geom"),
     )
 
 
@@ -136,17 +163,25 @@ async def plan_context(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID) -> 
     )
 
 
-def _window_hours(day: date, duration_s: int | None) -> tuple[datetime, datetime]:
+def _window_hours(
+    day: date, duration_s: int | None, departure: time, pace_factor: float
+) -> tuple[datetime, datetime]:
     """The part of the day that is spent on the route: departure to the estimated finish."""
-    departure = datetime.combine(day, rules.DEPARTURE, tzinfo=RO_TZ)
+    begin = datetime.combine(day, departure, tzinfo=RO_TZ)
     if duration_s is None:
-        return departure, datetime.combine(day + timedelta(days=1), datetime.min.time(), RO_TZ)
-    return departure, departure + timedelta(seconds=duration_s * rules.DURATION_MARGIN)
+        return begin, datetime.combine(day + timedelta(days=1), datetime.min.time(), RO_TZ)
+    return begin, rules.finish_time(day, departure, duration_s, pace_factor)
 
 
-def weather_facts_of(forecast: Forecast, day: date, duration_s: int | None) -> WeatherFacts | None:
+def weather_facts_of(
+    forecast: Forecast,
+    day: date,
+    duration_s: int | None,
+    departure: time = rules.DEPARTURE,
+    pace_factor: float = 1.0,
+) -> WeatherFacts | None:
     """The values the rules need, or `None` when the forecast has none of them."""
-    begin, end = _window_hours(day, duration_s)
+    begin, end = _window_hours(day, duration_s, departure, pace_factor)
     hours = [h for h in forecast.hourly if begin <= h.time.astimezone(RO_TZ) <= end]
     # The estimated finish may fall between two hourly samples: keep the hour that covers it.
     hours = hours or [h for h in forecast.hourly if h.time.astimezone(RO_TZ).date() == day]
@@ -175,8 +210,13 @@ def weather_facts_of(forecast: Forecast, day: date, duration_s: int | None) -> W
     return facts if any(v is not None for v in vars(facts).values()) else None
 
 
-async def forecast_facts(
-    redis: Redis, context: Context, day: date, now: datetime
+async def forecast_facts(  # noqa: PLR0913 - the route, the day and the way it is walked
+    redis: Redis,
+    context: Context,
+    day: date,
+    now: datetime,
+    departure: time = rules.DEPARTURE,
+    pace_factor: float = 1.0,
 ) -> WeatherFacts | None:
     """The forecast values at the highest point (or the start), or `None` if there is no usable
     forecast for any reason."""
@@ -198,7 +238,7 @@ async def forecast_facts(
         )
     except AppError:
         return None
-    return weather_facts_of(result.forecast, day, context.duration_s)
+    return weather_facts_of(result.forecast, day, context.duration_s, departure, pace_factor)
 
 
 def sunset_at(context: Context, day: date) -> datetime | None:
@@ -208,25 +248,194 @@ def sunset_at(context: Context, day: date) -> datetime | None:
     return sunset
 
 
+@dataclass(frozen=True)
+class Options:
+    """How the person walks the route; nothing here is read from the route itself."""
+
+    departure: time = rules.DEPARTURE
+    pace: str = "normal"
+    group: str | None = None
+    kids_age: str | None = None
+    with_kids: bool = False
+    with_dog: bool = False
+    user_id: uuid.UUID | None = None
+
+
+async def resolve_pace(db: Database, context: Context, options: Options) -> tuple[str, float]:
+    """The pace used and its factor. `personal` needs a logged-in user with enough activities of
+    the route's activity type; otherwise it falls back to `normal`."""
+    if options.pace in rules.PACE_FACTORS:
+        return options.pace, rules.PACE_FACTORS[options.pace]
+    activity = context.activity
+    if options.user_id is not None and activity in PERSONAL_PACE_ACTIVITIES:
+        try:
+            pace = await personal_pace(db, options.user_id, activity)
+        except PyMongoError:
+            return "normal", 1.0
+        if pace.factor is not None:
+            return "personal", pace.factor
+    return "normal", 1.0
+
+
+async def load_sources(db: Database, context: Context, now: datetime) -> Sources:
+    """What the other modules know about the trail. A source that cannot be read stays `None`
+    (unavailable) and changes nothing. Plans have no such data: all the sources are unavailable."""
+    if context.trail_id is None or context.trail_slug is None:
+        return Sources()
+    trail_id, slug = context.trail_id, context.trail_slug
+    counts: dict[str, int] = {}
+    hazards = reports = warnings = None
+    signal_gap = potable = huts_open = huts_none = dogs = fires = None
+
+    try:
+        docs = await list_hazards(db, bbox=None, trail_slug=slug)
+        confirmed: set[uuid.UUID] = set()
+        if docs:
+            confirmed = set(
+                await db[HAZARD_CONFIRMATIONS].distinct(
+                    "hazard_id", {"hazard_id": {"$in": [d["_id"] for d in docs]}}
+                )
+            )
+        hazards = {}
+        for doc in docs:
+            if doc["_id"] in confirmed:
+                hazards.setdefault(doc["type"], []).append(str(doc["_id"]))
+        counts["hazards"] = sum(len(ids) for ids in hazards.values())
+    except (PyMongoError, AppError):
+        hazards = None
+
+    try:
+        today = now.astimezone(RO_TZ).date()
+        since = datetime.combine(today - timedelta(days=RECENT_REPORT_DAYS), time(), tzinfo=UTC)
+        rows = await db[TRAIL_REPORTS].find(
+            {"trail_id": trail_id, "status": "visible", "hiked_on": {"$gte": since}}
+        ).sort([("hiked_on", -1), ("_id", 1)]).to_list(None)
+        reports = {}
+        for row in rows:
+            for condition in row["conditions"]:
+                reports.setdefault(condition, []).append(str(row["_id"]))
+        counts["reports"] = len(rows)
+    except PyMongoError:
+        reports = None
+
+    try:
+        county_ids = await _county_ids(db, trail_id)
+        feed = await db[WEATHER_WARNING_FEED].find_one({"_id": FEED_ID})
+        if county_ids and feed is not None and feed.get("fetched_at") is not None:
+            active = await active_for_trail(db, trail_id, now)
+            warnings = sorted({d["level"] for d in active})
+            counts["warnings"] = len(active)
+    except PyMongoError:
+        warnings = None
+
+    if context.geometry is not None:
+        try:
+            cells = await db[SIGNAL_CELLS].find(
+                {"geom": {"$geoIntersects": {"$geometry": context.geometry}}},
+                {"has_data_share": 1},
+            ).to_list(None)
+            if cells:
+                signal_gap = any(c["has_data_share"] < NO_SIGNAL_MAX_SHARE_PCT for c in cells)
+        except PyMongoError:
+            signal_gap = None
+
+    try:
+        links = await db[m.TRAIL_POIS].find(
+            {"trail_id": trail_id, "distance_from_trail_m": {"$lte": NEARBY_POI_M}}
+        ).to_list(None)
+        if links:
+            pois = await db[m.POIS].find(
+                {"_id": {"$in": [x["poi_id"] for x in links]}, "status": "active"}
+            ).to_list(None)
+            # A route with mapped places has water data: no drinking-water point then means none.
+            points = [
+                p
+                for p in pois
+                if p["category"] == "drinking_water"
+                or facts_from_tags(p.get("tags")).drinking_water is True
+            ]
+            potable = bool(points)
+            counts["water"] = len(points)
+            huts = [p for p in pois if p["category"] in HUT_CATEGORIES]
+            statuses = []
+            for hut in huts:
+                doc = await db[HUT_STATUS].find_one({"_id": hut["_id"]})
+                statuses.append(hut_status_out(doc, "ro").status)
+            if any(x != "unknown" for x in statuses):
+                huts_open = statuses.count("open")
+                huts_none = all(x == "closed" for x in statuses)
+                counts["huts"] = huts_open
+    except PyMongoError:
+        potable = huts_open = huts_none = None
+
+    try:
+        areas = [a for a in await rules_for_trail(db, trail_id) if a.rules.source_url is not None]
+        if areas:
+            dogs = any(a.rules.dogs == "forbidden" for a in areas)
+            fires = any(a.rules.fires == "forbidden" for a in areas)
+            counts["area_rules"] = len(areas)
+    except PyMongoError:
+        dogs = fires = None
+
+    return Sources(
+        hazards=hazards,
+        reports=reports,
+        warnings=warnings,
+        signal_gap=signal_gap,
+        potable_water=potable,
+        huts_open=huts_open,
+        huts_none_open=huts_none,
+        dogs_forbidden=dogs,
+        fires_forbidden=fires,
+        counts=counts,
+    )
+
+
+async def _county_ids(db: Database, trail_id: uuid.UUID) -> list[uuid.UUID]:
+    link_ids = await db[m.TRAIL_AREAS].distinct("area_id", {"trail_id": trail_id})
+    if not link_ids:
+        return []
+    ids: list[uuid.UUID] = await db[m.AREAS].distinct(
+        "_id", {"_id": {"$in": link_ids}, "kind": "county"}
+    )
+    return ids
+
+
+def _status(sources: Sources, name: str, available: bool, *, counted: bool = True) -> SourceStatus:
+    return SourceStatus(
+        available=available, count=sources.counts.get(name) if available and counted else None
+    )
+
+
 async def recommend(  # noqa: PLR0913 - one argument per documented parameter
+    db: Database,
     redis: Redis,
     context: Context,
     day: date,
-    *,
-    with_kids: bool,
-    with_dog: bool,
+    options: Options | None = None,
     now: datetime | None = None,
 ) -> Recommendations:
+    options = options or Options()
+    now = now or datetime.now(UTC)
+    pace, pace_factor = await resolve_pace(db, context, options)
+    sources = await load_sources(db, context, now)
+    kids_age = options.kids_age
     inputs = GearInputs(
         day=day,
         duration_s=context.duration_s,
         max_ele_m=context.max_ele_m,
         descent_m=context.descent_m,
         activity=context.activity,
-        with_kids=with_kids,
-        with_dog=with_dog,
-        weather=await forecast_facts(redis, context, day, now or datetime.now(UTC)),
+        with_kids=options.with_kids or kids_age is not None,
+        with_dog=options.with_dog,
+        weather=await forecast_facts(
+            redis, context, day, now, options.departure, pace_factor
+        ),
         sunset=sunset_at(context, day),
+        departure=options.departure,
+        pace_factor=pace_factor,
+        kids_age=kids_age,
+        sources=sources,
     )
     evaluation = rules.evaluate(inputs)
     facts = evaluation.facts
@@ -235,7 +444,14 @@ async def recommend(  # noqa: PLR0913 - one argument per documented parameter
             RecommendedItem(
                 item_key=r.item_key,
                 category=r.category,  # type: ignore[arg-type]
-                reasons=[ReasonOut(code=x.code, params=x.params) for x in r.reasons],
+                reasons=[
+                    ReasonOut(
+                        code=x.code,
+                        params=x.params,
+                        refs=[ReasonRef(kind=ref["kind"], id=ref["id"]) for ref in x.refs],  # type: ignore[arg-type]
+                    )
+                    for x in r.reasons
+                ],
             )
             for r in evaluation.items
         ],
@@ -246,6 +462,22 @@ async def recommend(  # noqa: PLR0913 - one argument per documented parameter
             activity=context.activity,
             season=inputs.season,  # type: ignore[arg-type]
             forecast_available=facts["forecast_available"],
+            departure=options.departure.strftime("%H:%M"),
+            estimated_arrival=facts["end_local"],
+            sunset=facts["sunset_local"],
+            pace=pace,  # type: ignore[arg-type]
+            pace_factor=pace_factor,
+            group=options.group,  # type: ignore[arg-type]
+            kids_age=kids_age,  # type: ignore[arg-type]
+            sources=RecommendationSources(
+                hazards=_status(sources, "hazards", sources.hazards is not None),
+                reports=_status(sources, "reports", sources.reports is not None),
+                warnings=_status(sources, "warnings", sources.warnings is not None),
+                signal=_status(sources, "signal", sources.signal_gap is not None, counted=False),
+                water=_status(sources, "water", sources.potable_water is not None),
+                huts=_status(sources, "huts", sources.huts_open is not None),
+                area_rules=_status(sources, "area_rules", sources.dogs_forbidden is not None),
+            ),
         ),
         rules_version=evaluation.rules_version,
     )
@@ -438,6 +670,8 @@ async def create_list_from_recommendations(  # noqa: PLR0913 - the context and t
         owned.setdefault(normalize(doc["name"]), doc)
     items = []
     for r in recommendations.items:
+        if not rules.is_listable(r.item_key):
+            continue
         item_name = rules.item_names(r.item_key)[locale]
         match = owned.get(normalize(item_name))
         items.append(

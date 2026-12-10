@@ -4,7 +4,7 @@ Nothing here touches the database or the network. The same inputs always give th
 and an input that is unknown (`None`) never satisfies a condition: it is not read as 0.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -16,7 +16,10 @@ from montaro_api.modules.weather.providers import RO_TZ
 
 RULES_FILE = Path(__file__).with_name("rules.yaml")
 DEPARTURE = time(8, 0)  # Romania time
-DURATION_MARGIN = 1.2  # the estimated finish is departure + duration x 1.2
+DURATION_MARGIN = 1.2  # the estimated finish is departure + duration x pace factor x 1.2
+PACE_FACTORS = {"slow": 1.25, "normal": 1.0, "fast": 0.85}  # `personal` comes from the user's pace
+PACES = ("slow", "normal", "fast", "personal")
+LEVEL_ORDER = ("red", "orange", "yellow")  # strongest first
 CATEGORIES = ("essential", "recommended", "optional")  # strongest first
 SEASONS = {12: "winter", 1: "winter", 2: "winter"}
 for _month in (3, 4, 5):
@@ -32,6 +35,7 @@ CONDITIONS: dict[str, type] = {
     "duration_hours_gte": float,
     "finish_after_sunset_minus_min": float,
     "max_ele_m_gte": float,
+    "max_ele_m_lt": float,
     "descent_m_gte": float,
     "max_temp_c_gte": float,
     "min_temp_c_lte": float,
@@ -43,6 +47,16 @@ CONDITIONS: dict[str, type] = {
     "activities": list,
     "with_kids": bool,
     "with_dog": bool,
+    "kids_age": list,
+    "hazard_any": list,
+    "report_any": list,
+    "warning_any": list,
+    "no_drinking_water": bool,
+    "no_signal_part": bool,
+    "huts_open_gte": float,
+    "huts_none_open": bool,
+    "dogs_forbidden": bool,
+    "fires_forbidden": bool,
 }
 
 
@@ -62,6 +76,31 @@ class WeatherFacts:
 
 
 @dataclass(frozen=True)
+class Sources:
+    """What the other modules know about the route. `None` means the source is unavailable: its
+    conditions never hold. An empty value (no hazards, no reports) is a known "nothing"."""
+
+    # Active confirmed hazards by type, as lists of hazard ids.
+    hazards: dict[str, list[str]] | None = None
+    # Recent (up to 7 days) trail report conditions, as lists of report ids.
+    reports: dict[str, list[str]] | None = None
+    # Levels of the weather warnings in force for the counties of the route.
+    warnings: list[str] | None = None
+    # `True` when part of the route is covered by cells with (almost) no data signal.
+    signal_gap: bool | None = None
+    # `True` when at least one drinking-water point is on the route, `False` when none is.
+    potable_water: bool | None = None
+    # Number of open huts on the route, and whether every hut on it is known to be closed.
+    huts_open: int | None = None
+    huts_none_open: bool | None = None
+    # Rules of the protected areas the route crosses.
+    dogs_forbidden: bool | None = None
+    fires_forbidden: bool | None = None
+    # How many items each source gave, for display only.
+    counts: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class GearInputs:
     day: date
     duration_s: int | None
@@ -74,6 +113,11 @@ class GearInputs:
     weather: WeatherFacts | None
     # Sunset of the day at the start of the route, in UTC; `None` when unknown.
     sunset: datetime | None
+    departure: time = DEPARTURE
+    # Multiplier of the duration for the pace in use (1 for `normal`).
+    pace_factor: float = 1.0
+    kids_age: str | None = None
+    sources: Sources = field(default_factory=Sources)
 
     @property
     def season(self) -> str:
@@ -84,6 +128,8 @@ class GearInputs:
 class Reason:
     code: str
     params: dict[str, Any]
+    # The reports or hazards the reason comes from, as `{"kind": "hazard"|"report", "id": ...}`.
+    refs: list[dict[str, str]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -126,6 +172,12 @@ def load_rules() -> dict[str, Any]:
     return _validate(yaml.safe_load(RULES_FILE.read_text(encoding="utf-8")))
 
 
+def finish_time(day: date, departure: time, duration_s: int, pace_factor: float) -> datetime:
+    """The estimated finish: departure + duration x pace factor x 1.2 (Romania time)."""
+    start = datetime.combine(day, departure, tzinfo=RO_TZ)
+    return start + timedelta(seconds=duration_s * pace_factor * DURATION_MARGIN)
+
+
 def _local(value: datetime) -> datetime:
     return value.astimezone(RO_TZ)
 
@@ -139,13 +191,18 @@ def facts_of(inputs: GearInputs) -> dict[str, Any]:
     hours = None if inputs.duration_s is None else inputs.duration_s / 3600
     end = sunset_local = margin = None
     if inputs.duration_s is not None:
-        departure = datetime.combine(inputs.day, DEPARTURE, tzinfo=RO_TZ)
-        end = departure + timedelta(seconds=inputs.duration_s * DURATION_MARGIN)
+        end = finish_time(inputs.day, inputs.departure, inputs.duration_s, inputs.pace_factor)
     if inputs.sunset is not None:
         sunset_local = _clock(inputs.sunset)
         if end is not None:
             margin = (inputs.sunset - end).total_seconds() / 60
     weather = inputs.weather
+    sources = inputs.sources
+    hazards = sources.hazards or {}
+    reports = sources.reports or {}
+    refs = {f"hazard:{kind}": ids for kind, ids in hazards.items()}
+    refs.update({f"report:{kind}": ids for kind, ids in reports.items()})
+    warnings = sources.warnings or []
     return {
         "forecast_available": weather is not None,
         "duration_hours": hours,
@@ -164,6 +221,18 @@ def facts_of(inputs: GearInputs) -> dict[str, Any]:
         "activity": inputs.activity,
         "with_kids": inputs.with_kids,
         "with_dog": inputs.with_dog,
+        "kids_age": inputs.kids_age,
+        "hazard_types": sorted(hazards),
+        "report_conditions": sorted(reports),
+        "warning_levels": sorted(warnings),
+        "warning_level": next((x for x in LEVEL_ORDER if x in warnings), None),
+        "potable_water": sources.potable_water,
+        "huts_open": sources.huts_open,
+        "huts_none_open": sources.huts_none_open,
+        "signal_gap": sources.signal_gap,
+        "dogs_forbidden": sources.dogs_forbidden is True,
+        "fires_forbidden": sources.fires_forbidden is True,
+        "refs": refs,
     }
 
 
@@ -178,6 +247,10 @@ def _holds(condition: str, expected: Any, facts: dict[str, Any]) -> bool:  # noq
         value = number(name)
         return value is not None and bool(value >= expected)
 
+    def below(name: str) -> bool:
+        value = number(name)
+        return value is not None and bool(value < expected)
+
     def at_most(name: str) -> bool:
         value = number(name)
         return value is not None and bool(value <= expected)
@@ -188,6 +261,24 @@ def _holds(condition: str, expected: Any, facts: dict[str, Any]) -> bool:  # noq
         return bool(bool(facts["with_kids"]) == expected)
     if condition == "with_dog":
         return bool(bool(facts["with_dog"]) == expected)
+    if condition == "dogs_forbidden":
+        return bool(facts["dogs_forbidden"] == expected)
+    if condition == "fires_forbidden":
+        return bool(facts["fires_forbidden"] == expected)
+    if condition == "no_drinking_water":
+        return bool(facts["potable_water"] is False) == expected
+    if condition == "no_signal_part":
+        return bool(facts["signal_gap"] is True) == expected
+    if condition == "huts_none_open":
+        return bool(facts["huts_none_open"] is True) == expected
+    if condition == "kids_age":
+        return facts["kids_age"] in expected
+    if condition == "hazard_any":
+        return any(kind in facts["hazard_types"] for kind in expected)
+    if condition == "report_any":
+        return any(kind in facts["report_conditions"] for kind in expected)
+    if condition == "warning_any":
+        return any(level in facts["warning_levels"] for level in expected)
     if condition == "seasons":
         return facts["season"] in expected
     if condition == "months":
@@ -200,6 +291,8 @@ def _holds(condition: str, expected: Any, facts: dict[str, Any]) -> bool:  # noq
     names = {
         "duration_hours_gte": ("duration_hours", at_least),
         "max_ele_m_gte": ("max_ele_m", at_least),
+        "max_ele_m_lt": ("max_ele_m", below),
+        "huts_open_gte": ("huts_open", at_least),
         "descent_m_gte": ("descent_m", at_least),
         "max_temp_c_gte": ("max_temp_c", at_least),
         "min_temp_c_lte": ("min_temp_c", at_most),
@@ -214,6 +307,19 @@ def _holds(condition: str, expected: Any, facts: dict[str, Any]) -> bool:  # noq
 def _shown(value: Any) -> Any:
     """A fact as a reason parameter: decimals are rounded for display only."""
     return round(value, 1) if isinstance(value, float) else value
+
+
+def _refs_of(reason: dict[str, Any], facts: dict[str, Any]) -> list[dict[str, str]]:
+    """The hazards and reports a reason lists in `refs` (`hazard:bear`, `report:snow`), without
+    repeats and in a stable order."""
+    seen: list[dict[str, str]] = []
+    for key in reason.get("refs") or []:
+        kind = key.split(":", 1)[0]
+        for ref_id in facts["refs"].get(key, []):
+            ref = {"kind": kind, "id": ref_id}
+            if ref not in seen:
+                seen.append(ref)
+    return seen
 
 
 def evaluate(inputs: GearInputs) -> Evaluation:
@@ -235,7 +341,9 @@ def evaluate(inputs: GearInputs) -> Evaluation:
                 category=category,
                 reasons=[
                     Reason(
-                        r["code"], {p: _shown(facts[f]) for p, f in (r.get("params") or {}).items()}
+                        r["code"],
+                        {p: _shown(facts[f]) for p, f in (r.get("params") or {}).items()},
+                        _refs_of(r, facts),
                     )
                     for r in fired
                 ],
@@ -248,3 +356,8 @@ def item_names(item_key: str) -> dict[str, str]:
     """The Romanian and English display names of an item."""
     names: dict[str, str] = load_rules()["items"][item_key]["name"]
     return names
+
+
+def is_listable(item_key: str) -> bool:
+    """`False` for an item that is a prohibition (for example the stove where fires are banned)."""
+    return not load_rules()["items"][item_key].get("not_for_list", False)

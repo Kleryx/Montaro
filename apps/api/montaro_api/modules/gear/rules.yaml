@@ -3,8 +3,11 @@
 # Every item has reasons; an item is recommended when at least one reason holds. Its category is
 # the strongest category (essential > recommended > optional) among the reasons that hold.
 # `when` lists conditions that must all hold; an unknown input (null) never satisfies a condition.
-# `params` maps a reason parameter to an input name. No brands, no commercial links.
-version: "2026-12"
+# `params` maps a reason parameter to an input name. `refs` lists the hazards (`hazard:<type>`) or
+# the trail reports (`report:<condition>`) a reason comes from, so the page can link to them.
+# `not_for_list: true` marks an item that is a prohibition, not something to pack.
+# No brands, no commercial links.
+version: "2026-12.2"
 
 items:
   water:
@@ -13,6 +16,8 @@ items:
       - {code: duration_hours, category: essential, params: {hours: duration_hours}}
       - {code: heat, category: essential, when: {max_temp_c_gte: 25}, params: {max_temp_c: max_temp_c}}
       - {code: forecast_unavailable, category: essential, when: {forecast_available: false}}
+      - {code: water_source_dry, category: essential, when: {report_any: [water_source_dry]}, refs: ["report:water_source_dry"]}
+      - {code: no_drinking_water, category: essential, when: {no_drinking_water: true}}
 
   headlamp:
     name: {ro: Lanternă frontală, en: Headlamp}
@@ -32,6 +37,7 @@ items:
       - {code: high_altitude, category: essential, when: {max_ele_m_gte: 1500}, params: {max_ele_m: max_ele_m}}
       - {code: forecast_unavailable, category: essential, when: {forecast_available: false}}
       - {code: weather_can_change, category: optional}
+      - {code: weather_warning, category: essential, when: {warning_any: [yellow, orange, red]}, params: {level: warning_level}}
 
   warm_layer:
     name: {ro: Strat gros, en: Warm layer}
@@ -39,6 +45,7 @@ items:
       - {code: cold_at_altitude, category: essential, when: {min_temp_c_lte: 10}, params: {min_temp_c: min_temp_c}}
       - {code: high_altitude, category: essential, when: {max_ele_m_gte: 1800}, params: {max_ele_m: max_ele_m}}
       - {code: forecast_unavailable, category: recommended, when: {forecast_available: false}}
+      - {code: weather_warning, category: essential, when: {warning_any: [yellow, orange, red]}, params: {level: warning_level}}
 
   hat_gloves:
     name: {ro: Căciulă și mănuși, en: Hat and gloves}
@@ -61,11 +68,13 @@ items:
     name: {ro: Baterie externă, en: Power bank}
     reasons:
       - {code: phone_for_emergency, category: essential}
+      - {code: no_signal_part, category: essential, when: {no_signal_part: true}}
 
   offline_map:
     name: {ro: Hartă offline, en: Offline map}
     reasons:
       - {code: signal_can_drop, category: essential}
+      - {code: no_signal_part, category: essential, when: {no_signal_part: true}}
 
   sun_protection:
     name: {ro: Protecție solară, en: Sun protection}
@@ -77,21 +86,26 @@ items:
     name: {ro: Bețe de trekking, en: Trekking poles}
     reasons:
       - {code: long_descent, category: recommended, when: {descent_m_gte: 800}, params: {descent_m: descent_m}}
+      - {code: sheepdogs_reported, category: recommended, when: {hazard_any: [sheepdog]}, refs: ["hazard:sheepdog"]}
 
   microspikes:
     name: {ro: Microcrampoane, en: Microspikes}
     reasons:
       - {code: possible_ice, category: recommended, when: {months: [11, 12, 1, 2, 3, 4], max_ele_m_gte: 1200}, params: {max_ele_m: max_ele_m}}
+      - {code: recent_snow_ice, category: essential, when: {report_any: [snow, ice]}, refs: ["report:snow", "report:ice"]}
 
   kids_spare_clothes:
     name: {ro: Haine de schimb pentru copii, en: Spare clothes for kids}
     reasons:
       - {code: with_kids, category: recommended, when: {with_kids: true}}
+      - {code: kids_under_6, category: essential, when: {kids_age: [under_6]}}
 
   snacks:
     name: {ro: Gustări, en: Snacks}
     reasons:
       - {code: with_kids, category: recommended, when: {with_kids: true}}
+      - {code: hut_open, category: recommended, when: {huts_open_gte: 1}}
+      - {code: no_open_hut, category: essential, when: {huts_none_open: true}}
 
   dog_water:
     name: {ro: Apă pentru câine, en: Water for the dog}
@@ -101,7 +115,8 @@ items:
   leash:
     name: {ro: Lesă, en: Leash}
     reasons:
-      - {code: sheepdogs_and_park_rules, category: recommended, when: {with_dog: true}}
+      - {code: sheepdogs_and_park_rules, category: recommended, when: {with_dog: true, dogs_forbidden: false}}
+      - {code: dogs_forbidden, category: recommended, when: {with_dog: true, dogs_forbidden: true}}
 
   via_ferrata_set:
     name: {ro: Set de via ferrata, en: Via ferrata set}
@@ -112,3 +127,40 @@ items:
     name: {ro: Cască, en: Helmet}
     reasons:
       - {code: via_ferrata, category: essential, when: {activities: [via_ferrata]}}
+      - {code: rockfall_reported, category: recommended, when: {hazard_any: [rockfall]}, refs: ["hazard:rockfall"]}
+
+  bear_spray:
+    name: {ro: Spray pentru urși, en: Bear spray}
+    reasons:
+      - {code: bears_reported, category: recommended, when: {hazard_any: [bear]}, refs: ["hazard:bear"]}
+
+  whistle:
+    name: {ro: Fluier, en: Whistle}
+    reasons:
+      - {code: bears_reported, category: recommended, when: {hazard_any: [bear]}, refs: ["hazard:bear"]}
+
+  gaiters:
+    name: {ro: Parazăpezi, en: Gaiters}
+    reasons:
+      - {code: recent_mud, category: recommended, when: {report_any: [mud]}, refs: ["report:mud"]}
+
+  child_carrier:
+    name: {ro: Marsupiu sau rucsac pentru purtat copilul, en: Child carrier}
+    reasons:
+      - {code: kids_under_6, category: recommended, when: {kids_age: [under_6]}}
+
+  water_filter:
+    name: {ro: Filtru de apă, en: Water filter}
+    reasons:
+      - {code: no_drinking_water, category: optional, when: {no_drinking_water: true}}
+
+  cooking_stove:
+    name: {ro: Arzător de gătit (interzis în zonă), en: Cooking stove (not allowed in the area)}
+    not_for_list: true
+    reasons:
+      - {code: fires_forbidden, category: optional, when: {fires_forbidden: true}}
+
+  insect_repellent:
+    name: {ro: Repelent pentru insecte, en: Insect repellent}
+    reasons:
+      - {code: summer_low, category: optional, when: {seasons: [summer], max_ele_m_lt: 1500}, params: {max_ele_m: max_ele_m}}
