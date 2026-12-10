@@ -13,7 +13,7 @@ import { CompareToggle } from '../trail-compare/CompareToggle';
 import type { TrailSummary } from './api';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 116;
+export const CARD_HEIGHT = 154;
 
 type TitleSource = Pick<TrailSummary, 'name'> &
   Partial<Pick<TrailSummary, 'from_name' | 'to_name'>> & { marking?: Marking | null };
@@ -99,9 +99,8 @@ export function TrailCard({
 
   const effort =
     trail.effort !== null && trail.effort >= 1 && trail.effort <= 4
-      ? t('card.effortShort', {
-          value: t(`card.effortValue.${trail.effort}` as 'card.effortValue.1'),
-        })
+      ? // Only the level ("ușor", "solicitant"): the coloured dot and the hidden label say it is the effort.
+        t(`card.effortValue.${trail.effort}` as 'card.effortValue.1')
       : null;
   const areaName = trail.areas.find((area) => area.name)?.name ?? null;
   // Only the three non-allowed values get a badge; a missing field is not shown as "unknown".
@@ -159,7 +158,7 @@ export function TrailCard({
           animationDelay: position ? `${(position.index % 8) * 30}ms` : undefined,
           animationFillMode: 'backwards',
         }}
-        className={`mt-pop mt-ease relative flex h-full flex-col justify-between gap-1 overflow-hidden rounded-md border bg-surface p-2.5 text-text hover:bg-surface-muted hover:shadow-raised motion-safe:hover:-translate-y-px ${
+        className={`mt-pop mt-ease relative flex h-full flex-col justify-start gap-1 overflow-hidden rounded-md border bg-surface p-2.5 text-text hover:bg-surface-muted hover:shadow-raised motion-safe:hover:-translate-y-px ${
           highlighted ? 'border-brand ring-2 ring-brand' : 'border-border hover:border-border-strong'
         }`}
       >
@@ -176,17 +175,20 @@ export function TrailCard({
             </h3>
             <p className="truncate text-sm text-text-muted">{subtitle}</p>
           </div>
-          {length ? (
-            <p className="shrink-0 text-right">
-              <span className="sr-only">{t('card.length')}: </span>
-              <span className="inline-flex items-center gap-1 text-lg leading-none font-bold whitespace-nowrap tabular-nums">
-                <RouteIcon />
-                {length}
-              </span>
-            </p>
-          ) : null}
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            {length ? (
+              <p className="text-right">
+                <span className="sr-only">{t('card.length')}: </span>
+                <span className="inline-flex items-center gap-1 text-lg leading-none font-bold whitespace-nowrap tabular-nums">
+                  <RouteIcon />
+                  {length}
+                </span>
+              </p>
+            ) : null}
+            {compare ? <CompareToggle slug={trail.slug} name={title} /> : null}
+          </div>
         </div>
-        <div className="flex min-w-0 items-center justify-between gap-2">
+        <div className="min-w-0">
           <div className="min-w-0">
             {known.length || dogPolicy ? (
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
@@ -212,7 +214,6 @@ export function TrailCard({
               <p className="line-clamp-1 text-sm text-text-muted">{missingText}</p>
             ) : null}
           </div>
-          {compare ? <CompareToggle slug={trail.slug} name={title} /> : null}
         </div>
       </article>
     </li>

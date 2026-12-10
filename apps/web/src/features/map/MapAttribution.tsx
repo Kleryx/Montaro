@@ -5,7 +5,6 @@ import {
   SATELLITE_LAYER_ID,
   satelliteAttribution,
 } from '@montaro/map-style';
-import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 
@@ -78,17 +77,13 @@ export function MapAttribution({
   if (all.length === 0) return null;
   return (
     <div
-      className={
-        glass
-          ? 'flex items-center gap-0.5 rounded-control bg-surface/95 pl-2 text-[11px] text-text-muted shadow-raised'
-          : 'flex items-end gap-1 rounded-md bg-surface/90 pl-2 text-xs text-text shadow-sm'
-      }
+      className={`flex items-center gap-0.5 rounded bg-surface/85 pl-1.5 text-[10px] leading-none text-text-muted ${
+        glass ? 'shadow-sm' : ''
+      }`}
     >
       <p
         id={id}
-        className={
-          expanded ? 'max-w-80 py-2 whitespace-normal' : 'max-w-48 truncate py-3 sm:max-w-80'
-        }
+        className={expanded ? 'max-w-72 py-1 leading-snug whitespace-normal' : 'max-w-40 truncate py-1 sm:max-w-60'}
       >
         {all.map((text, index) => (
           <span key={text}>
@@ -97,13 +92,17 @@ export function MapAttribution({
           </span>
         ))}
       </p>
-      <IconButton
-        label={t(expanded ? 'attribution.hide' : 'attribution.show')}
-        icon={<InfoIcon />}
+      <button
+        type="button"
+        aria-label={t(expanded ? 'attribution.hide' : 'attribution.show')}
+        title={t(expanded ? 'attribution.hide' : 'attribution.show')}
         aria-expanded={expanded}
         aria-controls={id}
+        className="inline-flex size-5 shrink-0 items-center justify-center rounded text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus [&_svg]:size-3"
         onClick={() => setExpanded((value) => !value)}
-      />
+      >
+        <InfoIcon />
+      </button>
     </div>
   );
 }

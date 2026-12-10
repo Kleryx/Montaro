@@ -16,8 +16,9 @@ import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
 import './app-header.css';
 import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
+import { BoldSafeLabel } from './BoldSafeLabel';
 import { useHoverMenu } from './hoverMenu';
-import { isActive, NAV_ITEMS, type NavItem, SHORTCUT_ICONS } from './nav-items';
+import { activeShortcut, NAV_ITEMS, type NavItem, SHORTCUT_ICONS } from './nav-items';
 
 /** Height of the bar (`h-14`): the landing hero is under it until its bottom passes this line. */
 const BAR_HEIGHT_PX = 56;
@@ -61,7 +62,8 @@ function LogoMark() {
 
 function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
-  const active = isActive(pathname, item.href);
+  const current = activeShortcut(pathname, item);
+  const active = current !== null;
   const router = useRouter();
   // With a mouse the menu opens on hover and a click goes to the section's main page.
   const menu = useHoverMenu();
@@ -86,9 +88,9 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
             router.push(item.href);
           }
         }}
-        className="group relative flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-opacity after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:opacity-100 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 data-[state=open]:opacity-100 data-[state=open]:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-[#94F477] motion-reduce:after:transition-none lg:px-3"
+        className="group relative flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-[opacity,color] duration-150 after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:text-[#94F477] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 data-[state=open]:text-[#94F477] data-[state=open]:opacity-100 aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-[#94F477] motion-reduce:after:transition-none lg:px-3"
       >
-        {t(`nav.${item.key}`)}
+        <BoldSafeLabel>{t(`nav.${item.key}`)}</BoldSafeLabel>
         <svg
           width="14"
           height="14"
@@ -123,8 +125,8 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
           <DropdownMenuItem key={shortcut.href} asChild>
             <Link
               href={shortcut.href}
-              aria-current={pathname === shortcut.href ? 'page' : undefined}
-              className="aria-[current=page]:font-semibold [&_svg]:text-text-muted data-[highlighted]:[&_svg]:text-brand"
+              aria-current={current === shortcut.href ? 'page' : undefined}
+              className="[&_svg]:text-text-muted data-[highlighted]:[&_svg]:text-brand aria-[current=page]:bg-[#E6F9DD] aria-[current=page]:font-semibold aria-[current=page]:text-[#1F5A27] aria-[current=page]:[&_svg]:text-[#2F8A3C] data-[highlighted]:aria-[current=page]:bg-[#D8F5CB] in-data-[theme=dark]:aria-[current=page]:bg-[#22381D] in-data-[theme=dark]:aria-[current=page]:text-[#C4F7B2] in-data-[theme=dark]:aria-[current=page]:[&_svg]:text-[#94F477]"
             >
               {SHORTCUT_ICONS[shortcut.key]}
               {t(`nav.sub.${shortcut.key}`)}
@@ -171,7 +173,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
           {t('app.skipToContent')}
         </a>
         <div
-          className={`mx-auto flex h-full items-center gap-3 px-4 lg:gap-6 ${explore ? '' : 'max-w-7xl'}`}
+          className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4 lg:gap-6"
         >
           <Link
             href="/"

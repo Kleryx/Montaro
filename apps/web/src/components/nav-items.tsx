@@ -205,3 +205,10 @@ export const NAV_ITEMS: NavItem[] = [
 export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** The shortcut of a menu the page belongs to: the longest matching address, so `/safety/alerts` wins over `/safety`. */
+export function activeShortcut(pathname: string, item: NavItem): string | null {
+  const hrefs = [item.href, ...item.shortcuts.map((shortcut) => shortcut.href)];
+  const matches = hrefs.filter((href) => isActive(pathname, href));
+  return matches.sort((a, b) => b.length - a.length)[0] ?? null;
+}
