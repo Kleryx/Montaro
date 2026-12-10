@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -88,23 +89,18 @@ export function TransitSection({ trail }: { trail: TrailDetail }) {
   });
 
   const selector = (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium">{t('dateLabel')}</span>
-      <select
-        value={date}
-        onChange={(event) => setDate(event.target.value)}
-        className="min-h-11 rounded-md border border-border bg-surface px-3"
-      >
-        {days.map((day) => (
-          <option key={day} value={day}>
-            {format.dateTime(new Date(`${day}T12:00:00Z`), {
-              dateStyle: 'full',
-              timeZone: 'UTC',
-            })}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      label={t('dateLabel')}
+      value={date}
+      onValueChange={setDate}
+      options={days.map((day) => ({
+        value: day,
+        label: format.dateTime(new Date(`${day}T12:00:00Z`), {
+          dateStyle: 'full',
+          timeZone: 'UTC',
+        }),
+      }))}
+    />
   );
 
   let body: React.ReactNode = null;
