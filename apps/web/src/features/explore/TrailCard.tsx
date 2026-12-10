@@ -12,7 +12,7 @@ import { CompareToggle } from '../trail-compare/CompareToggle';
 import type { TrailSummary } from './api';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 180;
+export const CARD_HEIGHT = 116;
 
 type TitleSource = Pick<TrailSummary, 'name'> &
   Partial<Pick<TrailSummary, 'from_name' | 'to_name'>> & { marking?: Marking | null };
@@ -49,9 +49,10 @@ export interface TrailCardProps {
 }
 
 /**
- * One trail of the list (#604, C3): the marking plate, the title and the area, the length large on
- * the right, the known figures on one line and every missing one grouped on a single
- * "…: unknown" line. Missing values are never shown as 0.
+ * One trail of the list (#604, C3; compact since #728): the marking plate, the title and the area,
+ * the length on the right, the known figures with small icons, and every missing one grouped on a
+ * single "…: unknown" line. Missing values are never shown as 0. The card lifts on hover and
+ * fades in when it appears; both are off with `prefers-reduced-motion` (`mt-pop`, `motion-safe`).
  */
 export function TrailCard({
   trail,
@@ -106,9 +107,20 @@ export function TrailCard({
   const dogPolicy = trail.dog_policy && trail.dog_policy !== 'allowed' ? trail.dog_policy : null;
 
   const known = [
-    ascent ? { key: 'ascent', label: t('card.ascent'), value: `↑ ${ascent}` } : null,
-    duration ? { key: 'duration', label: t('card.duration'), value: duration } : null,
-    effort ? { key: 'effort', label: t('card.effort'), value: effort } : null,
+    ascent
+      ? { key: 'ascent', label: t('card.ascent'), value: ascent, icon: <AscentIcon /> }
+      : null,
+    duration
+      ? { key: 'duration', label: t('card.duration'), value: duration, icon: <ClockIcon /> }
+      : null,
+    effort
+      ? {
+          key: 'effort',
+          label: t('card.effort'),
+          value: effort,
+          icon: <EffortDot level={trail.effort ?? 1} />,
+        }
+      : null,
   ].filter((item) => item !== null);
   const missing = (
     [
@@ -142,11 +154,15 @@ export function TrailCard({
       className="list-none"
     >
       <article
-        className={`relative flex h-full flex-col gap-2 overflow-hidden rounded-md border bg-surface p-3 text-text ${
-          highlighted ? 'border-brand ring-2 ring-brand' : 'border-border'
+        style={{
+          animationDelay: position ? `${(position.index % 8) * 30}ms` : undefined,
+          animationFillMode: 'backwards',
+        }}
+        className={`mt-pop mt-ease relative flex h-full flex-col justify-between gap-1 overflow-hidden rounded-md border bg-surface p-2.5 text-text hover:bg-surface-muted hover:shadow-raised motion-safe:hover:-translate-y-px ${
+          highlighted ? 'border-brand ring-2 ring-brand' : 'border-border hover:border-border-strong'
         }`}
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-2.5">
           <TrailThumb trail={trail} />
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-base leading-snug font-bold">
@@ -162,29 +178,39 @@ export function TrailCard({
           {length ? (
             <p className="shrink-0 text-right">
               <span className="sr-only">{t('card.length')}: </span>
-              <span className="text-[22px] leading-none font-bold whitespace-nowrap tabular-nums">
+              <span className="inline-flex items-center gap-1 text-lg leading-none font-bold whitespace-nowrap tabular-nums">
+                <RouteIcon />
                 {length}
               </span>
             </p>
           ) : null}
         </div>
-        {known.length || dogPolicy ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            {known.length ? (
-              <dl className="flex flex-wrap gap-x-3 font-medium tabular-nums">
-                {known.map((item) => (
-                  <div key={item.key}>
-                    <dt className="sr-only">{item.label}</dt>
-                    <dd>{item.value}</dd>
-                  </div>
-                ))}
-              </dl>
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <div className="min-w-0">
+            {known.length || dogPolicy ? (
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+                {known.length ? (
+                  <dl className="flex flex-wrap gap-x-3 font-medium tabular-nums">
+                    {known.map((item) => (
+                      <div key={item.key} className="inline-flex items-center gap-1">
+                        <dt className="sr-only">{item.label}</dt>
+                        <span aria-hidden="true" className="inline-flex text-text-muted">
+                          {item.icon}
+                        </span>
+                        <dd>{item.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+                {dogPolicy ? (
+                  <Badge className="shrink-0">{tf(`dogBadge.${dogPolicy}`)}</Badge>
+                ) : null}
+              </div>
             ) : null}
-            {dogPolicy ? <Badge className="shrink-0">{tf(`dogBadge.${dogPolicy}`)}</Badge> : null}
+            {missingText ? (
+              <p className="line-clamp-1 text-sm text-text-muted">{missingText}</p>
+            ) : null}
           </div>
-        ) : null}
-        <div className="mt-auto flex min-w-0 items-center justify-between gap-2">
-          <p className="line-clamp-2 text-sm text-text-muted">{missingText}</p>
           {compare ? <CompareToggle slug={trail.slug} name={title} /> : null}
         </div>
       </article>
@@ -201,7 +227,7 @@ function TrailThumb({ trail }: { trail: TrailSummary }) {
   const marking = trail.marking ?? null;
   const cover = trail.cover ?? null;
   return (
-    <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
+    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
       {cover ? (
         // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
         <img
@@ -221,6 +247,57 @@ function TrailThumb({ trail }: { trail: TrailSummary }) {
       )}
     </div>
   );
+}
+
+const iconProps = {
+  viewBox: '0 0 24 24',
+  width: 16,
+  height: 16,
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+function RouteIcon() {
+  return (
+    <svg {...iconProps} aria-hidden="true">
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="5" r="2" />
+      <path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6" />
+    </svg>
+  );
+}
+
+function AscentIcon() {
+  return (
+    <svg {...iconProps} aria-hidden="true">
+      <path d="M3 20l6-11 4 7 3-5 5 9z" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg {...iconProps} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
+/** The effort as a coloured dot: green, amber, orange, red. The words say the same. */
+function EffortDot({ level }: { level: number }) {
+  const color =
+    level <= 1
+      ? 'bg-accent'
+      : level === 2
+        ? 'bg-warning'
+        : level === 3
+          ? 'bg-critical'
+          : 'bg-critical-strong';
+  return <span className={`inline-block size-3 rounded-full border border-text/30 ${color}`} />;
 }
 
 function capitalize(text: string): string {
