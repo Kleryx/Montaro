@@ -91,7 +91,7 @@ export function Select({
           aria-describedby={describedBy(selectId, hint, error)}
           aria-invalid={error ? true : undefined}
           className={cn(
-            `mt-ease inline-flex h-11 items-center justify-between gap-2 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:border-brand focus:outline-none text-base text-text data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50`,
+            `mt-ease inline-flex h-11 items-center justify-between gap-2 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:border-brand focus:outline-none data-[state=open]:border-brand text-base text-text data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50`,
           )}
         >
           <span className="min-w-0 truncate text-left">
