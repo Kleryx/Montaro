@@ -1,32 +1,19 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 
-/** Degrees of rotation or tilt per pixel of a Shift + drag. */
+/** Degrees of rotation or tilt per pixel of drag. */
 const DEGREES_PER_PIXEL = 0.4;
 
 /**
- * Like Google Earth:
- * - two fingers on a trackpad move the map, and a pinch (a wheel event with `ctrlKey`) zooms;
- *   a mouse wheel still zooms. MapLibre alone zooms on every two-finger swipe;
- * - Shift + drag with one finger (or the mouse) turns the map sideways and tilts it up and down.
- *   That replaces MapLibre's Shift + drag box zoom.
+ * Turning and tilting the map like in Google Earth, with the directions Earth uses:
+ * - a drag with the right button (a two-finger click on a trackpad), or
+ * - Shift + drag with one finger or the mouse.
+ * Sideways turns the map, up and down tilts it. This replaces MapLibre's own right-button drag
+ * (which turns the other way) and its Shift + drag box zoom.
  * Returns the function that removes the listeners.
  */
 export function enableTrackpadPan(map: MapLibreMap): () => void {
   const container = map.getCanvasContainer();
   map.boxZoom.disable();
-
-  const onWheel = (event: WheelEvent) => {
-    if (event.ctrlKey || event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL) return; // Pinch or mouse.
-    // A mouse wheel moves only up and down, in coarse whole steps; a trackpad sends small,
-    // often fractional deltas and sideways movement too.
-    const trackpad =
-      event.deltaX !== 0 || !Number.isInteger(event.deltaY) || Math.abs(event.deltaY) < 40;
-    if (!trackpad) return;
-    event.preventDefault();
-    event.stopPropagation();
-    // The map follows the fingers, as in Google Earth.
-    map.panBy([event.deltaX, event.deltaY], { animate: false });
-  };
 
   let last: { x: number; y: number } | null = null;
   const onMove = (event: MouseEvent) => {
@@ -45,19 +32,21 @@ export function enableTrackpadPan(map: MapLibreMap): () => void {
     window.removeEventListener('mouseup', onUp);
   };
   const onDown = (event: MouseEvent) => {
-    if (!event.shiftKey || event.button !== 0) return;
+    const rightButton = event.button === 2 || (event.button === 0 && event.ctrlKey);
+    if (!rightButton && !(event.button === 0 && event.shiftKey)) return;
     event.preventDefault();
-    event.stopPropagation(); // Not a pan for MapLibre.
+    event.stopPropagation(); // MapLibre does not see it: no pan, no rotation of its own.
     last = { x: event.clientX, y: event.clientY };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   };
+  const onContextMenu = (event: MouseEvent) => event.preventDefault();
 
-  container.addEventListener('wheel', onWheel, { capture: true, passive: false });
   container.addEventListener('mousedown', onDown, { capture: true });
+  container.addEventListener('contextmenu', onContextMenu);
   return () => {
-    container.removeEventListener('wheel', onWheel, { capture: true });
     container.removeEventListener('mousedown', onDown, { capture: true });
+    container.removeEventListener('contextmenu', onContextMenu);
     onUp();
   };
 }
