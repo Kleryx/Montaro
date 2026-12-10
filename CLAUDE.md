@@ -124,6 +124,7 @@ Ce cere o cheie API, un cont, o conectare la un serviciu extern, o plată, o apr
 
 - Nu inventa trasee, condiții sau alerte. Datele lipsă se afișează „necunoscut”.
 - Niciun traseu nu e declarat sigur. Nimic nu încurajează riscul sau competiția periculoasă.
-- Fără scraping din platforme proprietare și fără API-uri neoficiale. Respectă licențele și atribuirea OpenStreetMap.
+- Respectă licențele și atribuirea OpenStreetMap.
+- Informațiile strânse din surse publice (de exemplu programul unei cabane) se salvează cu linkul sursei și data verificării și apar în aplicație cu un avertisment că nu sunt garantate.
 - Locația și activitățile sunt private implicit.
 - Fără instrucțiuni tehnice de cățărare sau de salvare din avalanșă.
