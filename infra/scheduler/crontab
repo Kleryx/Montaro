@@ -1,3 +1,6 @@
 # Citit de supercronic (infra/docker/pipelines.Dockerfile). Luni la 03:00, ora României.
 CRON_TZ=Europe/Bucharest
 0 3 * * 1 montaro-pipelines run-weekly
+# Zăpada din satelit (Copernicus HR-S&I, #714): zilnic la 06:30. Are nevoie de CDSE_CLIENT_ID,
+# CDSE_CLIENT_SECRET și MONTARO_SNOW_COLLECTION; fără ele comanda iese cu eroare (cod 4).
+30 6 * * * montaro-pipelines snow update
