@@ -13,7 +13,7 @@ from montaro_api.core.security import (
     get_current_user_optional,
     require_roles,
 )
-from montaro_api.modules.photos import covers, service
+from montaro_api.modules.photos import covers, service, storage_stats
 from montaro_api.modules.photos.queue import get_enqueue
 from montaro_api.modules.photos.schemas import (
     CompleteIn,
@@ -21,6 +21,7 @@ from montaro_api.modules.photos.schemas import (
     Cover,
     CoverIn,
     PhotoPage,
+    StorageStats,
     TargetType,
     UploadIn,
     UploadOut,
@@ -36,6 +37,7 @@ User = Annotated[CurrentUser, Depends(get_current_user)]
 Quota = Annotated[TrustQuota, Depends(require_trust_quota("photo"))]
 Enqueue = Annotated[service.Enqueue, Depends(get_enqueue)]
 Editor = Annotated[CurrentUser, Depends(require_roles("editor", "admin"))]
+Admin = Annotated[CurrentUser, Depends(require_roles("admin"))]
 
 
 @router.post("/photos/uploads", response_model=UploadOut, status_code=201)
@@ -91,3 +93,9 @@ async def clear_trail_cover(slug: str, db: Db, editor: Editor) -> Cover | None:
     """Back to the automatic cover: the most recent visible photo, or none."""
     trail = await get_active_trail_by_slug(db, slug)
     return await covers.clear_cover(db, trail["_id"])
+
+
+@router.get("/admin/photos/storage", response_model=StorageStats)
+async def photo_storage(db: Db, _: Admin) -> StorageStats:
+    """Space taken by photos per source, the number of photos and the growth over 30 days."""
+    return await storage_stats.storage_stats(db)

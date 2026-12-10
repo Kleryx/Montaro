@@ -43,6 +43,7 @@ class PhotoModeration:
             {
                 "_id": target_id,
                 "status": {"$in": ["pending_review", "rejected"]},
+                "files_deleted_at": None,  # once the cleanup removed the files, it is final
                 "$or": [{"status": "pending_review"}, {"rejected_reason": HIDDEN}],
             },
             {"$set": {"status": "visible", "rejected_reason": None, "updated_at": m.now()}},

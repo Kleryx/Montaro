@@ -12,6 +12,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
 from montaro_api.core.storage import Storage, storage
+from montaro_api.modules.entitlements.service import ensure_below_cap, entitlements_of
 from montaro_api.modules.photos import processing
 from montaro_api.modules.photos.schema import (
     CONTENT_TYPES,
@@ -95,6 +96,25 @@ def _day_start(now: datetime) -> datetime:
     return local.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
+async def check_plan_limits(db: Database, user_id: uuid.UUID, today: int, retry_s: int) -> None:
+    """The limits of the user's plan (#752): uploads per day and photos kept in total. A limit that
+    is `None` (not yet set by the owner) throttles nothing."""
+    ent = await entitlements_of(db, user_id)
+    per_day = ent.limits["photo_uploads_per_day"]
+    if per_day is not None and today >= per_day:
+        raise AppError(
+            "plan_limit_reached", 429, "You reached the daily photo upload limit of your plan.",
+            {"limit": "photo_uploads_per_day", "value": per_day, "plan": ent.plan,
+             "retry_after_s": retry_s},
+            headers={"Retry-After": str(retry_s)},
+        )  # fmt: skip
+    if ent.limits["photo_uploads_max"] is not None:
+        kept = await db[PHOTOS].count_documents(
+            {"author_id": user_id, "status": {"$ne": "rejected"}}
+        )
+        ensure_below_cap(ent, "photo_uploads_max", kept)
+
+
 async def create_upload(
     db: Database, user_id: uuid.UUID, payload: UploadIn, quota: TrustQuota | None = None
 ) -> tuple[Document, str]:
@@ -113,12 +133,13 @@ async def create_upload(
     today = await db[PHOTO_UPLOADS].count_documents(
         {"user_id": user_id, "created_at": {"$gte": start}}
     )
+    retry = int((start + timedelta(days=1) - now).total_seconds())
     if today >= settings.daily_limit:
-        retry = int((start + timedelta(days=1) - now).total_seconds())
         raise AppError(
             "rate_limited", 429, "You reached the daily photo limit.",
             {"retry_after_s": retry}, headers={"Retry-After": str(retry)},
         )  # fmt: skip
+    await check_plan_limits(db, user_id, today, retry)
 
     upload: Document = {
         "_id": uuid.uuid4(),
@@ -158,6 +179,8 @@ async def complete_upload(
         "target_type": claimed["target_type"],
         "target_id": claimed["target_id"],
         "status": "processing",
+        "source": "user",
+        "size_bytes": None,
         "rejected_reason": None,
         "caption": payload.caption,
         "alt_text": payload.alt_text,
@@ -227,8 +250,10 @@ async def process_photo(db: Database, photo_id: uuid.UUID, store: Storage | None
         {"author_id": photo["author_id"], "status": "visible"}
     )
     status = "visible" if visible >= settings.visible_after else "pending_review"
+    size = sum(len(data) for data in done.variants.values())
     await db[PHOTOS].update_one(
-        {"_id": photo_id}, {"$set": {"status": status, "updated_at": m.now()}}
+        {"_id": photo_id},
+        {"$set": {"status": status, "size_bytes": size, "updated_at": m.now()}},
     )
     return status
 

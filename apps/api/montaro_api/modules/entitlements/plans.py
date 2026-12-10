@@ -43,6 +43,11 @@ LIMITS: Final[dict[str, dict[str, int | None]]] = {
     "ai_assistant_per_day": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
     "collections_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
     "exports_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+    # Photos a user may upload per (Romanian) day and keep in total (#752). The numbers are for
+    # the owner to set; Plus gets more than Free. Until then only `MONTARO_PHOTOS_DAILY_LIMIT`
+    # applies.
+    "photo_uploads_per_day": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+    "photo_uploads_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
 }
 
 # Billing plan id (see `billing.schemas.PlanId`) -> plan. The `supporter_*` ids are the old names.
