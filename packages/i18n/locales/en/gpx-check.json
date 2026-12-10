@@ -1,0 +1,83 @@
+{
+  "title": "Check a GPX",
+  "description": "Upload a GPX file and see what it holds: tracks, routes, points, distance and climb.",
+  "unknown": "unknown",
+  "upload": {
+    "choose": "Choose a GPX file or drop it here",
+    "parsing": "Reading the file…",
+    "hint": ".gpx files up to 10 MB",
+    "privacy": "The file is only read, it is not saved anywhere."
+  },
+  "summary": {
+    "title": "What “{file}” holds",
+    "tracks": "Recorded tracks",
+    "routes": "Planned routes",
+    "waypoints": "Points"
+  },
+  "usage": {
+    "activity": {
+      "title": "It has a recorded track",
+      "body": "You can import it as an activity in your journal or open it in the planner."
+    },
+    "plan": {
+      "title": "It has a planned route",
+      "body": "The file only has routes, no recorded track. You can open it in the planner, but not as an activity."
+    },
+    "pointsOnly": {
+      "title": "Only points, no track",
+      "body": "The file only holds saved locations, not a trail line. It cannot be imported in the planner or as an activity."
+    },
+    "toActivities": "Go to Activities",
+    "toPlanner": "Go to the planner"
+  },
+  "coverage": {
+    "partly": "Part of the file is outside Romania. Montaro has maps and trails for Romania only.",
+    "outside": "The file is outside Romania. Montaro has maps and trails for Romania only."
+  },
+  "warnings": {
+    "lineTooShort": "“{name}” has a single point and cannot be drawn as a line.",
+    "elevationIncomplete": "“{name}” lacks elevation on some points, so the climb cannot be computed.",
+    "trackSimplified": "The track was simplified from {from, number} to {to, plural, one {# point} other {# points}}.",
+    "other": "Reading warning: {code}"
+  },
+  "map": {
+    "label": "Map with the file's contents"
+  },
+  "line": {
+    "title": "Tracks and routes",
+    "kind": {
+      "track": "Recorded track",
+      "route": "Planned route"
+    },
+    "unnamedTrack": "Track {n}",
+    "unnamedRoute": "Route {n}",
+    "length": "Distance",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "elevation": "Elevation",
+    "points": "{count, plural, one {# point} other {# points}}"
+  },
+  "points": {
+    "title": "Points",
+    "unnamed": "Point {n}",
+    "noElevation": "no elevation"
+  },
+  "errors": {
+    "tooLarge": {
+      "title": "The file is too large",
+      "body": "The file is over 10 MB. Try a smaller file or split the track."
+    },
+    "invalid": {
+      "title": "Not a valid GPX file",
+      "body": "We could not read it as GPX. Check that it was exported as .gpx, not .kml, .fit or another format."
+    },
+    "empty": {
+      "title": "The file is empty",
+      "body": "The GPX file has no track, route or point."
+    },
+    "failed": {
+      "title": "The check failed",
+      "body": "We could not send the file. Check your connection and try again."
+    }
+  }
+}
