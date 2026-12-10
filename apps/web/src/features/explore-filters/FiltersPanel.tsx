@@ -3,7 +3,7 @@
 import { MarkingBadge, SegmentedControl, Select, Sheet, type SheetSnap, Switch } from '@montaro/ui';
 import { Button, FilterChip } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { ActivitySelector } from './ActivitySelector';
 import { AreaPicker } from './AreaPicker';
@@ -97,19 +97,50 @@ function MarkingChip({
   );
 }
 
-/** The filters of the Explore page. Every change goes to the URL; the page makes the requests. */
+/**
+ * The filters of the Explore page. Every change goes to the URL; the page makes the requests.
+ *
+ * Not modal (#722), so the other map buttons stay usable: one click on another button closes the
+ * filters and opens its own panel. Escape and the close button shut it and give the focus back to
+ * `triggerRef`; a click outside shuts it too, without moving the focus.
+ */
 export function FiltersPanel({
   open,
   onOpenChange,
+  triggerRef,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The button that opens the filters: it toggles them, so a click on it is not "outside". */
+  triggerRef?: RefObject<HTMLElement | null>;
 }) {
   const t = useTranslations('explore-filters');
   const format = useFormatter();
   const { filters, setFilters, reset, canSortByDistance, activeCount } = useTrailFilters();
   const [snap, setSnap] = useState<SheetSnap>(90);
   const [areaName, setAreaName] = useState<string | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // A click outside the panel closes it. The lists of the selects open in a portal, outside the
+  // panel, and still count as inside.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const panel = bodyRef.current?.closest('[role="dialog"]');
+      if (
+        panel?.contains(target) ||
+        triggerRef?.current?.contains(target) ||
+        target.closest('[data-radix-popper-content-wrapper]')
+      ) {
+        return;
+      }
+      onOpenChange(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open, onOpenChange, triggerRef]);
 
   const km = (m: number) => `${format.number(m / 1000)} km`;
   const meters = (m: number) => `${format.number(m)} m`;
@@ -122,15 +153,17 @@ export function FiltersPanel({
     <Sheet
       title={t('title')}
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (!next) triggerRef?.current?.focus();
+      }}
       snap={snap}
       onSnapChange={setSnap}
       expandLabel={t('expand')}
       collapseLabel={t('collapse')}
       closeLabel={t('close')}
-      modal
     >
-      <div className="flex flex-col gap-4 pt-2">
+      <div ref={bodyRef} className="flex flex-col gap-4 pt-2">
         <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-muted px-4 py-2">
           <p role="status" className="text-sm font-medium text-text">
             {activeCount === 0 ? t('noneActive') : t('activeCount', { count: activeCount })}

@@ -116,9 +116,10 @@ const EXPLORE_SHEET_PLACEMENT: SheetPlacement = { solid: FILTERS_PLACEMENT };
  * sit at the top-left on phones and bottom-right from 768 px. From 768 px the list is a 384 px
  * panel on the left (`EXPLORE_PANEL_OFFSET`), under the top bar; the rest moves to its right.
  *
- * Only one of these is open at a time where they would cover each other: the search bar, the
- * legend, the filters and (on phones) the list. Stacking order: map < map buttons and cards
- * (z-10) < search bar and side panels (z-20) < compare bar (z-30) < legend and bottom
+ * Only one panel of the button column is open at a time (#722): opening the search bar, the
+ * filters or the legend closes the other two, and Escape or a click outside closes the open one.
+ * On phones the list also steps aside for the search bar. Stacking order: map < map buttons and
+ * cards (z-10) < search bar and side panels (z-20) < compare bar (z-30) < legend and bottom
  * navigation (z-40).
  */
 export function ExplorePage() {
@@ -138,8 +139,9 @@ export function ExplorePage() {
   const [hasQuery, setHasQuery] = useState(false);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchPanelRef = useRef<HTMLDivElement>(null);
-  // Escape closes the search bar; the list (a non-modal dialog) must not close with it.
-  const escapeForSearch = useRef(false);
+  const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  // Escape closes the search bar or the legend; the list (non-modal) must not close with it.
+  const escapeForPanel = useRef(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [snap, setSnap] = useState<SheetSnap>(50);
@@ -151,10 +153,10 @@ export function ExplorePage() {
     return () => document.documentElement.classList.remove('explore-chrome');
   }, []);
 
-  // Opening one panel closes the ones it would cover.
+  // Opening one panel of the button column closes the others (#722).
   const openSearch = () => {
     setLegendOpen(false);
-    if (!desktop) setFiltersOpen(false);
+    setFiltersOpen(false);
     setSearchOpen(true);
   };
   const closeSearch = useCallback((restoreFocus: boolean) => {
@@ -170,7 +172,7 @@ export function ExplorePage() {
     setLegendOpen(open);
     if (open) {
       setSearchOpen(false);
-      if (!desktop) setFiltersOpen(false);
+      setFiltersOpen(false);
     }
   };
   // On phones a trail's short summary sits at the top: the list steps down to its smallest height.
@@ -185,8 +187,17 @@ export function ExplorePage() {
   useEffect(() => {
     if (!searchOpen) return;
     searchPanelRef.current?.querySelector('input')?.focus();
+    // The open list (a Radix layer) also marks Escape as handled, so `defaultPrevented` cannot
+    // tell whether the suggestions took it: look at them before anyone handles the key.
+    let suggestionsOpen = false;
+    const noteSuggestions = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      suggestionsOpen = Boolean(
+        searchPanelRef.current?.querySelector('[role="combobox"][aria-expanded="true"]'),
+      );
+    };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) closeSearch(true);
+      if (event.key === 'Escape' && !suggestionsOpen) closeSearch(true);
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
@@ -195,22 +206,29 @@ export function ExplorePage() {
       }
       closeSearch(false);
     };
-    const markEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      escapeForSearch.current = true;
-      setTimeout(() => {
-        escapeForSearch.current = false;
-      }, 0);
-    };
-    window.addEventListener('keydown', markEscape, true);
+    window.addEventListener('keydown', noteSuggestions, true);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown);
     return () => {
-      window.removeEventListener('keydown', markEscape, true);
+      window.removeEventListener('keydown', noteSuggestions, true);
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown);
     };
   }, [searchOpen, closeSearch]);
+
+  // While the search bar or the legend is open, Escape is theirs: the list keeps its place.
+  useEffect(() => {
+    if (!searchOpen && !legendOpen) return;
+    const markEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      escapeForPanel.current = true;
+      setTimeout(() => {
+        escapeForPanel.current = false;
+      }, 0);
+    };
+    window.addEventListener('keydown', markEscape, true);
+    return () => window.removeEventListener('keydown', markEscape, true);
+  }, [searchOpen, legendOpen]);
 
   // The list steps aside while the filters are open (same place) and, on phones, while the search
   // bar is (it would cover the suggestions).
@@ -261,12 +279,13 @@ export function ExplorePage() {
               <SearchIcon />
             </MapButton>
             <MapButton
+              buttonRef={filtersButtonRef}
               label={
                 activeCount > 0 ? `${tf('open')}: ${tf('activeCount', { count: activeCount })}` : tf('open')
               }
               pressed={filtersOpen}
               badge={activeCount > 0 ? <Badge>{activeCount}</Badge> : null}
-              onClick={openFilters}
+              onClick={() => (filtersOpen ? setFiltersOpen(false) : openFilters())}
             >
               <FiltersIcon />
             </MapButton>
@@ -321,7 +340,7 @@ export function ExplorePage() {
         title={t('sheet.title')}
         open={sheetVisible}
         onOpenChange={(open) => {
-          if (!open && escapeForSearch.current) return;
+          if (!open && escapeForPanel.current) return;
           setSheetOpen(open);
         }}
         snap={snap}
@@ -360,7 +379,11 @@ export function ExplorePage() {
         </Button>
       ) : null}
       <SheetPlacementProvider value={EXPLORE_SHEET_PLACEMENT}>
-        <FiltersPanel open={filtersOpen} onOpenChange={setFiltersOpen} />
+        <FiltersPanel
+          open={filtersOpen}
+          onOpenChange={setFiltersOpen}
+          triggerRef={filtersButtonRef}
+        />
       </SheetPlacementProvider>
     </div>
   );
