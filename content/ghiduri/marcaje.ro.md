@@ -2,8 +2,10 @@
 title: "Cum citești marcajele turistice"
 description: "Formele și culorile marcajelor din munții României și ce faci dacă nu mai vezi marcajul."
 lang: ro
+category: basics
 reviewed_by: null
 reviewed_at: null
+sources_checked_at: null
 sources:
   - title: "HG 77/2003, anexa 3 – semnele folosite pentru marcarea traseelor"
     url: "https://legeaz.net/hg-77-2003-accidente-montane/anexa-nr-3"

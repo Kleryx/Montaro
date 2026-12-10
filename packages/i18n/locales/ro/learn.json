@@ -1,6 +1,6 @@
 {
   "title": "Ghiduri",
-  "intro": "Ghiduri scurte pentru începători și turiști: marcaje, glosar și pregătirea primei ture.",
+  "intro": "Ghiduri și sfaturi pentru începători și turiști: pregătirea turei, echipament, vreme, orientare, urși și câini, apă, cabane, Leave No Trace și drumeții cu copii.",
   "draftBanner": "Ghid în curs de verificare de echipa Montaro",
   "draftBannerText": "Conținutul nu a fost încă verificat de un om din echipă. Nu înlocuiește informațiile locale și nu face niciun traseu sigur.",
   "reviewed": "Verificat de {by} la {date}",
@@ -9,5 +9,20 @@
   "glossary": {
     "also": "sau",
     "translation": "în engleză"
-  }
+  },
+  "searchLabel": "Caută în ghiduri",
+  "searchPlaceholder": "Titlu, rezumat sau conținut",
+  "categoriesLabel": "Categorii",
+  "categoryAll": "Toate",
+  "categories": {
+    "basics": "Bazele",
+    "planning": "Planificare",
+    "gear": "Echipament și apă",
+    "safety": "Siguranță",
+    "nature": "Natură"
+  },
+  "resultCount": "{count, plural, =0 {Niciun ghid găsit} one {# ghid} few {# ghiduri} other {# de ghiduri}}",
+  "noResults": "Niciun ghid nu se potrivește căutării. Încearcă alt cuvânt sau altă categorie.",
+  "unreviewedBadge": "Nerevizuit",
+  "sourcesChecked": "Data verificării surselor: {date}"
 }

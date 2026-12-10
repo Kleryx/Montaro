@@ -1,6 +1,6 @@
 {
   "title": "Guides",
-  "intro": "Short guides for beginners and visitors: trail markings, a glossary and preparing for your first hike.",
+  "intro": "Guides and tips for beginners and visitors: preparing a hike, equipment, weather, navigation, bears and dogs, water, huts, Leave No Trace and hiking with children.",
   "draftBanner": "Guide being reviewed by the Montaro team",
   "draftBannerText": "A person on the team has not reviewed this content yet. It does not replace local information and does not make any trail safe.",
   "reviewed": "Reviewed by {by} on {date}",
@@ -9,5 +9,20 @@
   "glossary": {
     "also": "also",
     "translation": "in English"
-  }
+  },
+  "searchLabel": "Search guides",
+  "searchPlaceholder": "Title, summary or content",
+  "categoriesLabel": "Categories",
+  "categoryAll": "All",
+  "categories": {
+    "basics": "Basics",
+    "planning": "Planning",
+    "gear": "Gear and water",
+    "safety": "Safety",
+    "nature": "Nature"
+  },
+  "resultCount": "{count, plural, =0 {No guides found} one {# guide} other {# guides}}",
+  "noResults": "No guide matches your search. Try another word or category.",
+  "unreviewedBadge": "Not reviewed",
+  "sourcesChecked": "Sources checked on: {date}"
 }

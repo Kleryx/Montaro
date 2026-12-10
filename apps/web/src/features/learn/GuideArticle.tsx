@@ -35,6 +35,9 @@ export function GuideArticle({ guide }: { guide: Guide }) {
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-sm text-text-muted">
+          {t('sourcesChecked', { date: guide.sourcesCheckedAt ?? t('unknownDate') })}
+        </p>
       </section>
     </article>
   );

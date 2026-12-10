@@ -2,8 +2,10 @@
 title: "Primul tău traseu: pregătire generală"
 description: "Sfaturi generale înainte de prima tură pe munte, fără instrucțiuni tehnice."
 lang: ro
+category: planning
 reviewed_by: null
 reviewed_at: null
+sources_checked_at: null
 sources:
   - title: "Salvamont România – recomandări pentru turistul montan"
     url: "https://www.salvamontromania.ro/recomandari-turist-montan.php"
