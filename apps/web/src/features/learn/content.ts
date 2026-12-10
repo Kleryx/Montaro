@@ -17,6 +17,7 @@ export const GUIDE_SLUGS = [
   'cabane-si-refugii',
   'leave-no-trace',
   'drumetii-cu-copii',
+  'urgente-si-112',
 ] as const;
 export type GuideSlug = (typeof GUIDE_SLUGS)[number];
 export type GuideLang = 'ro' | 'en';
