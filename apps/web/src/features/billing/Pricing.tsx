@@ -25,23 +25,125 @@ export function yearlySavingPercent(monthly: Plan | undefined, yearly: Plan | un
   return percent > 0 ? percent : null;
 }
 
-function Limits({ column }: { column: PlanColumn | undefined }) {
-  const t = useTranslations('billing.pricing');
-  const entries = Object.entries(column?.limits ?? {}).filter(([name]) =>
-    t.has(`limits.${name}`),
-  );
-  if (entries.length === 0) return null;
+/** A round check mark; `inverse` is for the dark Plus card. The meaning is also given in text. */
+function CheckIcon({ inverse = false }: { inverse?: boolean }) {
   return (
-    <>
-      <h4 className="font-semibold">{t('limits.title')}</h4>
-      <ul className="list-disc ps-5">
-        {entries.map(([name, value]) => (
-          <li key={name}>
-            {t(`limits.${name}`)}: {value === null ? t('limitTbd') : value}
-          </li>
-        ))}
-      </ul>
-    </>
+    <span
+      aria-hidden="true"
+      className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ${
+        inverse ? 'bg-on-brand text-brand' : 'bg-brand text-on-brand'
+      }`}
+    >
+      <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
+        <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+function limitNames(catalog: PlanColumn[], has: (key: string) => boolean) {
+  const names = new Set<string>();
+  for (const column of catalog) {
+    for (const name of Object.keys(column.limits)) if (has(`limits.${name}`)) names.add(name);
+  }
+  return [...names];
+}
+
+/** The comparison table: one row per function, a check where the plan includes it. */
+function Comparison({ catalog }: { catalog: PlanColumn[] }) {
+  const t = useTranslations('billing.pricing');
+  const format = useFormatter();
+  const columns = catalog.filter((column) => column.id !== 'free');
+  const free = catalog.find((column) => column.id === 'free');
+  const plusFeatures = [...new Set(columns.flatMap((column) => column.features))];
+  const limits = limitNames(catalog, t.has);
+  const planName = (id: string) => (t.has(`plan.${id}`) ? t(`plan.${id}`) : t('plan.other'));
+  const mark = (included: boolean) =>
+    included ? (
+      <>
+        <CheckIcon />
+        <span className="sr-only">{t('comparison.included')}</span>
+      </>
+    ) : (
+      <>
+        <span aria-hidden="true">&mdash;</span>
+        <span className="sr-only">{t('comparison.notIncluded')}</span>
+      </>
+    );
+  const cell = 'px-3 py-3 text-center align-middle';
+  const limitValue = (column: PlanColumn | undefined, name: string) => {
+    const value = column?.limits[name];
+    if (value === undefined) return t('limitUnknown');
+    return value === null ? t('limitTbd') : format.number(value);
+  };
+
+  return (
+    <section aria-labelledby="compare-title" className="flex flex-col gap-3">
+      <h2 id="compare-title" className="text-xl font-semibold">
+        {t('comparison.title')}
+      </h2>
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full min-w-[28rem] border-collapse text-start">
+          <caption className="sr-only">{t('comparison.caption')}</caption>
+          <thead className="bg-surface-muted">
+            <tr>
+              <th scope="col" className="px-3 py-3 text-start">
+                {t('comparison.feature')}
+              </th>
+              <th scope="col" className={cell}>
+                {t('plan.free')}
+              </th>
+              {columns.map((column) => (
+                <th key={column.id} scope="col" className={`${cell} text-brand`}>
+                  {planName(column.id)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {FREE_ITEMS.map((key) => (
+              <tr key={key} className="border-t border-border">
+                <th scope="row" className="px-3 py-3 text-start font-normal">
+                  {t(`freeItems.${key}`)}
+                </th>
+                <td className={cell}>{mark(true)}</td>
+                {columns.map((column) => (
+                  <td key={column.id} className={cell}>
+                    {mark(true)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {plusFeatures.map((feature) => (
+              <tr key={feature} className="border-t border-border">
+                <th scope="row" className="px-3 py-3 text-start font-normal">
+                  {t.has(`features.${feature}`) ? t(`features.${feature}`) : feature}
+                </th>
+                <td className={cell}>{mark(free?.features.includes(feature) ?? false)}</td>
+                {columns.map((column) => (
+                  <td key={column.id} className={cell}>
+                    {mark(column.features.includes(feature))}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {limits.map((name) => (
+              <tr key={name} className="border-t border-border">
+                <th scope="row" className="px-3 py-3 text-start font-normal">
+                  {t(`limits.${name}`)}
+                </th>
+                <td className={cell}>{limitValue(free, name)}</td>
+                {columns.map((column) => (
+                  <td key={column.id} className={cell}>
+                    {limitValue(column, name)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -75,30 +177,25 @@ export function Pricing() {
     format.number(value, { style: 'currency', currency: 'RON', maximumFractionDigits: 0 });
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t('pricing.title')}</h1>
-        <p>{t('pricing.intro')}</p>
+    <div className="mx-auto flex max-w-5xl flex-col gap-10">
+      <header className="flex flex-col gap-3 text-center md:items-center">
+        <h1 className="text-3xl font-semibold md:text-4xl">{t('pricing.title')}</h1>
+        <p className="max-w-2xl text-lg text-text-muted">{t('pricing.intro')}</p>
+        <div className="flex flex-col items-center gap-2">
+          <SegmentedControl
+            label={t('pricing.period.label')}
+            value={interval}
+            onValueChange={(value) => setInterval(value === 'month' ? 'month' : 'year')}
+            options={PLAN_INTERVALS.map((value) => ({
+              value,
+              label: t(`pricing.period.${value}`),
+            }))}
+          />
+          {saving !== null ? (
+            <p className="font-semibold text-brand">{t('pricing.save', { percent: saving })}</p>
+          ) : null}
+        </div>
       </header>
-
-      <Callout variant="info" title={t('pricing.safety.title')}>
-        {t('pricing.safety.body')}
-      </Callout>
-
-      <div className="flex flex-col items-start gap-2">
-        <SegmentedControl
-          label={t('pricing.period.label')}
-          value={interval}
-          onValueChange={(value) => setInterval(value === 'month' ? 'month' : 'year')}
-          options={PLAN_INTERVALS.map((value) => ({
-            value,
-            label: t(`pricing.period.${value}`),
-          }))}
-        />
-        {saving !== null ? (
-          <p className="text-text-muted">{t('pricing.save', { percent: saving })}</p>
-        ) : null}
-      </div>
 
       {plans.isPending ? <Skeleton className="h-64" label={t('loading')} /> : null}
       {plans.isError ? (
@@ -109,64 +206,83 @@ export function Pricing() {
       {plans.isSuccess && items.length === 0 ? <p>{t('plans.empty')}</p> : null}
 
       {plans.isSuccess && items.length > 0 ? (
-        <ul className="grid gap-4 md:grid-cols-2">
-          <li className="flex flex-col gap-3 rounded-lg border border-border p-4">
+        <ul className="grid items-stretch gap-6 md:grid-cols-2 md:items-center">
+          <li className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6">
             <h2 className="text-xl font-semibold">{t('pricing.plan.free')}</h2>
-            <p className="text-2xl font-semibold">{t('pricing.price.free')}</p>
-            <h3 className="font-semibold">{t('pricing.includes')}</h3>
-            <ul className="list-disc ps-5">
+            <p className="text-3xl font-semibold">{t('pricing.price.free')}</p>
+            <h3 className="font-semibold text-text-muted">{t('pricing.includes')}</h3>
+            <ul className="flex flex-col gap-3">
               {FREE_ITEMS.map((key) => (
-                <li key={key}>{t(`pricing.freeItems.${key}`)}</li>
+                <li key={key} className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span>{t(`pricing.freeItems.${key}`)}</span>
+                </li>
               ))}
             </ul>
-            <Limits column={freeColumn} />
           </li>
           {paidColumns.map((column) => (
             <li
               key={column.id}
-              className="flex flex-col gap-3 rounded-lg border-2 border-border-strong p-4"
+              className="flex flex-col gap-4 rounded-xl border-2 border-brand bg-brand p-6 text-on-brand shadow-card md:p-8"
             >
-              <h2 className="text-xl font-semibold">
-                {t.has(`pricing.plan.${column.id}`)
-                  ? t(`pricing.plan.${column.id}`)
-                  : t('pricing.plan.other')}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-2xl font-semibold">
+                  {t.has(`pricing.plan.${column.id}`)
+                    ? t(`pricing.plan.${column.id}`)
+                    : t('pricing.plan.other')}
+                </h2>
+                <span className="rounded-full bg-on-brand px-3 py-1 text-sm font-semibold text-brand">
+                  {t('pricing.recommended')}
+                </span>
+              </div>
               {selected ? (
-                <p className="text-2xl font-semibold">
+                <p className="text-4xl font-semibold">
                   {t(`pricing.price.${selected.interval}`, { price: money(selected.price_ron) })}
                 </p>
               ) : null}
-              <h3 className="font-semibold">{t('pricing.includes')}</h3>
-              <ul className="list-disc ps-5">
-                <li>{t('pricing.freeItems.safety')}</li>
+              {trialDays > 0 ? (
+                <p className="font-semibold">{t('pricing.trial', { days: trialDays })}</p>
+              ) : null}
+              <h3 className="font-semibold">{t('pricing.plusIncludes')}</h3>
+              <ul className="flex flex-col gap-3">
+                <li className="flex items-start gap-3">
+                  <CheckIcon inverse />
+                  <span>{t('pricing.freeItems.safety')}</span>
+                </li>
                 {column.features.map((feature) => (
-                  <li key={feature}>
-                    {t.has(`pricing.features.${feature}`)
-                      ? t(`pricing.features.${feature}`)
-                      : feature}
+                  <li key={feature} className="flex items-start gap-3">
+                    <CheckIcon inverse />
+                    <span>
+                      {t.has(`pricing.features.${feature}`)
+                        ? t(`pricing.features.${feature}`)
+                        : feature}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <Limits column={column} />
-              {trialDays > 0 ? <p>{t('pricing.trial', { days: trialDays })}</p> : null}
-              <p className="text-text-muted">{t('pricing.cancelAnytime')}</p>
               {entitlements.isPlus ? (
                 <>
-                  <p>{t('pricing.current')}</p>
-                  <Button asChild className="self-start">
+                  <p className="font-semibold">{t('pricing.current')}</p>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="w-full bg-on-brand text-brand md:w-auto md:self-start"
+                  >
                     <Link href="/account/billing">{t('pricing.manage')}</Link>
                   </Button>
                 </>
               ) : (
                 <Button
                   type="button"
-                  className="self-start"
+                  size="lg"
+                  className="w-full bg-on-brand text-brand md:w-auto md:self-start"
                   disabled={checkout.isPending || !selected}
                   onClick={() => selected && checkout.mutate(selected.id)}
                 >
                   {checkout.isPending ? t('redirecting') : t('subscribe')}
                 </Button>
               )}
+              <p className="opacity-90">{t('pricing.cancelAnytime')}</p>
               {failureKey !== null ? (
                 <Callout variant="critical" title={t(`errors.${failureKey}`)}>
                   {failureKey === 'unauthorized' ? (
@@ -191,6 +307,12 @@ export function Pricing() {
           ))}
         </ul>
       ) : null}
+
+      <Callout variant="info" title={t('pricing.safety.title')}>
+        {t('pricing.safety.body')}
+      </Callout>
+
+      {plans.isSuccess && items.length > 0 ? <Comparison catalog={catalog} /> : null}
       <p className="text-text-muted">{t('plans.note')}</p>
 
       <section aria-labelledby="faq-title" className="flex flex-col gap-3">

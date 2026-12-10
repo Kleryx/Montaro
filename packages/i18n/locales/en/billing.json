@@ -126,11 +126,14 @@
     "limits": {
       "title": "Limits",
       "ai_search_per_day": "AI searches per day",
-      "ai_assistant_per_month": "AI assistant requests per month",
       "collections_max": "Collections",
-      "exports_max": "Exports"
+      "exports_max": "Exports",
+      "ai_search_anon_per_day": "AI searches per day, without an account",
+      "ai_assistant_per_day": "AI assistant requests per day",
+      "photo_uploads_per_day": "Photos uploaded per day",
+      "photo_uploads_max": "Photos kept in total"
     },
-    "limitTbd": "coming soon",
+    "limitTbd": "to be decided",
     "trial": "{days, plural, one {# day} other {# days}} free trial on your first subscription.",
     "cancelAnytime": "Cancel any time from the subscription portal.",
     "current": "You already have Montaro Plus.",
@@ -154,6 +157,16 @@
         "q": "How does the free trial work?",
         "a": "Your first subscription starts with a free trial. If you cancel before it ends, you pay nothing."
       }
+    },
+    "recommended": "Recommended",
+    "plusIncludes": "Everything in Free, plus:",
+    "limitUnknown": "unknown",
+    "comparison": {
+      "title": "Compare the plans",
+      "caption": "Feature comparison between the Free plan and Montaro Plus",
+      "feature": "Feature",
+      "included": "Included",
+      "notIncluded": "Not included"
     }
   }
 }
