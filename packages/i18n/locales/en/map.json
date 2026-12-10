@@ -25,5 +25,10 @@
   "errors": {
     "load": "The map could not be loaded",
     "webgl": "Your browser cannot display the interactive map"
+  },
+  "fullscreen": {
+    "enter": "Full screen",
+    "exit": "Exit full screen",
+    "error": "Could not change full screen mode"
   }
 }

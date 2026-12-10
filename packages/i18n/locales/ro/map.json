@@ -25,5 +25,10 @@
   "errors": {
     "load": "Harta nu s-a putut încărca",
     "webgl": "Browserul tău nu poate afișa harta interactivă"
+  },
+  "fullscreen": {
+    "enter": "Ecran complet",
+    "exit": "Ieși din ecran complet",
+    "error": "Nu am putut schimba modul ecran complet"
   }
 }
