@@ -1,26 +1,47 @@
 'use client';
 
-import { buttonVariants } from '@montaro/ui';
-import NextLink from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { Button, Dialog } from '@montaro/ui';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
-import { routing } from '@/i18n/routing';
+import { Link } from '@/i18n/navigation';
 import type { TrailDetail } from '@/features/trail-page/api';
 
+import { TrailCardPreview } from './TrailCardPreview';
+
 /**
- * Link to the printable trail card (`/trails/[slug]/card`). The locale prefix follows the routing
- * (`as-needed`); a plain link keeps the slot importable without the navigation runtime.
+ * "Printable card" on the trail page: opens a dialog with the card and the print button. The page
+ * `/trails/[slug]/card` stays for printing and for a direct link. The card (and its map) is made
+ * only while the dialog is open.
  */
 export function TrailCardLink({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-card');
-  const locale = useLocale();
-  const prefix = locale === routing.defaultLocale ? '' : `/${locale}`;
+  const [open, setOpen] = useState(false);
   return (
-    <NextLink
-      href={`${prefix}/trails/${encodeURIComponent(trail.slug)}/card`}
-      className={buttonVariants({ variant: 'secondary' })}
-    >
-      {t('link')}
-    </NextLink>
+    <>
+      <Button variant="secondary" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        {t('link')}
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t('dialog.title', { name: trail.name })}
+        description={t('hint')}
+        closeLabel={t('dialog.close')}
+      >
+        <div className="flex flex-col items-start gap-3">
+          <TrailCardPreview trail={trail} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={() => window.print()}>{t('print')}</Button>
+            <Link
+              href={`/trails/${encodeURIComponent(trail.slug)}/card`}
+              className="inline-flex min-h-11 items-center underline"
+            >
+              {t('dialog.openPage')}
+            </Link>
+          </div>
+        </div>
+      </Dialog>
+    </>
   );
 }

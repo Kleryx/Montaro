@@ -42,5 +42,21 @@
   },
   "disclaimer": "Information may be out of date. Check the trail page before you leave.",
   "generated": "Generated on {date}",
-  "attribution": "© OpenStreetMap contributors"
+  "attribution": "© OpenStreetMap contributors",
+  "dialog": {
+    "title": "Printable card: {name}",
+    "close": "Close",
+    "openPage": "Open the print page"
+  },
+  "map": {
+    "alt": "Map of the area with the trail {name}",
+    "loading": "Preparing the map…",
+    "retry": "Try again",
+    "error": {
+      "generic": "The map could not be prepared.",
+      "noWebgl": "The browser cannot draw the map (WebGL is missing).",
+      "tiles": "The map of the area did not load completely.",
+      "noGeometry": "The trail has no geometry: the map is unknown."
+    }
+  }
 }
