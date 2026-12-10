@@ -2,8 +2,10 @@
 title: "Mountain glossary RO–EN"
 description: "Mountain terms in Romanian and English, with short explanations."
 lang: en
+category: basics
 reviewed_by: null
 reviewed_at: null
+sources_checked_at: null
 sources:
   - title: "DEX online – Romanian explanatory dictionary"
     url: "https://dexonline.ro"

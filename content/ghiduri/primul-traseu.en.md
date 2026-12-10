@@ -2,8 +2,10 @@
 title: "Your first trail: general preparation"
 description: "General advice before your first mountain hike, without technical instructions."
 lang: en
+category: planning
 reviewed_by: null
 reviewed_at: null
+sources_checked_at: null
 sources:
   - title: "Salvamont Romania – recommendations for mountain tourists"
     url: "https://www.salvamontromania.ro/recomandari-turist-montan.php"

@@ -2,8 +2,10 @@
 title: "How to read trail markings"
 description: "The shapes and colours of marking signs in Romania's mountains and what to do if you lose the marking."
 lang: en
+category: basics
 reviewed_by: null
 reviewed_at: null
+sources_checked_at: null
 sources:
   - title: "Government Decision 77/2003, annex 3 – signs used to mark trails"
     url: "https://legeaz.net/hg-77-2003-accidente-montane/anexa-nr-3"

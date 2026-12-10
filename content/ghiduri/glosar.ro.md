@@ -2,8 +2,10 @@
 title: "Glosar montan RO–EN"
 description: "Termeni din munți, în română și engleză, cu explicații scurte."
 lang: ro
+category: basics
 reviewed_by: null
 reviewed_at: null
+sources_checked_at: null
 sources:
   - title: "DEX online – dicționar explicativ"
     url: "https://dexonline.ro"
