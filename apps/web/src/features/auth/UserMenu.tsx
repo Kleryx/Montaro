@@ -14,6 +14,7 @@ import type { ReactNode } from 'react';
 
 import { useHoverMenu } from '@/components/hoverMenu';
 import { MenuSeparator, PreferenceItems } from '@/components/PreferenceItems';
+import { PlanBadge, PlanRing, useOwnPlanBadge } from '@/features/billing/SupporterBadge';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
@@ -78,6 +79,11 @@ const ICONS = {
       <path d="M6 3h12v18l-6-4-6 4z" />
     </MenuIcon>
   ),
+  plus: (
+    <MenuIcon>
+      <path d="M12 5v14M5 12h14" />
+    </MenuIcon>
+  ),
   admin: (
     <MenuIcon>
       <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
@@ -108,8 +114,11 @@ const ICONS = {
 
 // The button keeps the toolbar's 44 px height, so its menu opens at the same height as the
 // toolbar menus; only the round avatar inside is small.
-const avatarClass =
-  'flex size-8 items-center justify-center rounded-full bg-tint-strong group-hover:bg-tint group-data-[state=open]:bg-tint group-focus-visible:ring-2 group-focus-visible:ring-current';
+const avatarBase =
+  'flex items-center justify-center rounded-full bg-tint-strong group-hover:bg-tint group-data-[state=open]:bg-tint group-focus-visible:ring-2 group-focus-visible:ring-current';
+const avatarClass = `size-8 ${avatarBase}`;
+// With the plan ring (2 px each side) the whole stays 32 px wide.
+const avatarInRingClass = `size-7 ${avatarBase}`;
 
 const triggerClass =
   'group flex size-11 items-center justify-center rounded-full text-xs font-semibold outline-none focus:outline-none focus-visible:outline-none [&_svg]:size-4';
@@ -125,6 +134,7 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: meQueryKey, queryFn: ({ signal }) => fetchMeOrNull(signal) });
   const user = query.data;
+  const planBadge = useOwnPlanBadge(Boolean(user));
   // With a mouse the menu opens on hover, like the toolbar menus.
   const menu = useHoverMenu();
 
@@ -179,10 +189,17 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
         className={triggerClass}
         {...menu.trigger}
       >
-        <span className={avatarClass}>{initials(user.display_name)}</span>
+        <PlanRing badge={planBadge} srLabel={a('menu.planRing', { plan: planBadge?.label ?? '' })}>
+          <span className={planBadge ? avatarInRingClass : avatarClass}>
+            {initials(user.display_name)}
+          </span>
+        </PlanRing>
       </DropdownMenuTrigger>
       <DropdownMenuContent {...menu.content} align="end" className={`min-w-56 ${menu.content.className ?? ''}`}>
-        <DropdownMenuLabel>{user.display_name}</DropdownMenuLabel>
+        <DropdownMenuLabel className="flex items-center gap-2">
+          {user.display_name}
+          {planBadge ? <PlanBadge badge={planBadge} /> : null}
+        </DropdownMenuLabel>
         <DropdownMenuItem asChild>
           <Link href="/account" className={linkClass}>
             {ICONS.account}
@@ -199,6 +216,12 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
           <Link href="/saved" className={linkClass}>
             {ICONS.saved}
             {a('menu.saved')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/pricing" className={linkClass}>
+            {ICONS.plus}
+            {planBadge ? a('menu.manageSubscription') : a('menu.upgrade')}
           </Link>
         </DropdownMenuItem>
         {isAdmin ? (
