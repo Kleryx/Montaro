@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useAdminMe } from '@/features/admin-shell/session';
+import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { fetchPhotos, photosKey } from '@/features/trail-photos/api';
 import { useRouter } from '@/i18n/navigation';
 
@@ -14,8 +15,8 @@ import { clearTrailCover, setTrailCover, type TrailDetail, trailKey } from './ap
 const EDITOR_ROLES = ['editor', 'admin'];
 
 /**
- * The cover photo of the trail (#638), with its author. Without a visible photo there is no
- * cover and nothing stands in for it. Editors can pick another one of the trail's photos.
+ * The cover photo of the trail (#638), with its author. Without a visible photo the cover is the
+ * map of the trail itself (#750), never a generic image. Editors can pick one of the trail's photos.
  */
 export function TrailCover({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
@@ -24,8 +25,6 @@ export function TrailCover({ trail }: { trail: TrailDetail }) {
   const isEditor = (me.data?.roles ?? []).some(
     (role) => EDITOR_ROLES.includes(role.role) && !role.scope,
   );
-
-  if (!cover && !isEditor) return null;
 
   return (
     <section aria-label={t('cover.label')} className="flex flex-col gap-2">
@@ -45,7 +44,11 @@ export function TrailCover({ trail }: { trail: TrailDetail }) {
               : t('cover.authorUnknown')}
           </figcaption>
         </figure>
-      ) : null}
+      ) : (
+        <div className="aspect-[4/3] w-full overflow-hidden rounded-md">
+          <TrailMapCover trail={trail} slug={trail.slug} name={trail.name} size="medium" />
+        </div>
+      )}
       {isEditor ? <CoverPicker trail={trail} /> : null}
     </section>
   );
