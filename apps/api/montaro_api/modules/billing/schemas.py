@@ -1,11 +1,15 @@
 """Request and response bodies of the billing API."""
 
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
 
-PlanId = Literal["supporter_monthly", "supporter_yearly"]
+PlanId = Literal["plus_monthly", "plus_yearly"]
+# Ids used before "Supporter" became Montaro Plus (ADR 0004); same prices.
+LEGACY_PLAN_IDS: dict[str, PlanId] = {
+    "supporter_monthly": "plus_monthly",
+    "supporter_yearly": "plus_yearly",
+}
 
 
 class Plan(BaseModel):
@@ -29,12 +33,6 @@ class CheckoutOut(BaseModel):
 
 class PortalOut(BaseModel):
     portal_url: str
-
-
-class Entitlements(BaseModel):
-    supporter: bool
-    valid_until: datetime | None
-    benefits: list[str]
 
 
 class WebhookAck(BaseModel):

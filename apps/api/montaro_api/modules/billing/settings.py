@@ -24,8 +24,8 @@ class BillingSettings(BaseSettings):
 
     def price_id(self, plan_id: str) -> str | None:
         return {
-            "supporter_monthly": self.price_monthly_id,
-            "supporter_yearly": self.price_yearly_id,
+            "plus_monthly": self.price_monthly_id,
+            "plus_yearly": self.price_yearly_id,
         }.get(plan_id)
 
 

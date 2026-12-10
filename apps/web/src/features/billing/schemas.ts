@@ -15,9 +15,4 @@ export const plansSchema = z.object({ items: z.array(planSchema) });
 export const checkoutSchema = z.object({ checkout_url: z.string() });
 export const portalSchema = z.object({ portal_url: z.string() });
 
-export const entitlementsSchema = z.object({
-  supporter: z.boolean(),
-  valid_until: z.string().nullable(),
-  benefits: z.array(z.string()),
-});
-export type Entitlements = z.infer<typeof entitlementsSchema>;
+export { entitlementsSchema, type Entitlements } from '@/lib/entitlements';

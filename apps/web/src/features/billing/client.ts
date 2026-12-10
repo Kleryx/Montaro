@@ -1,16 +1,13 @@
 import { apiFetch } from '@/lib/api';
 
-import { checkoutSchema, entitlementsSchema, plansSchema, portalSchema } from './schemas';
+import { checkoutSchema, plansSchema, portalSchema } from './schemas';
+
+export { entitlementsKey, fetchEntitlements } from '@/lib/entitlements';
 
 export const plansKey = ['billing', 'plans'] as const;
-export const entitlementsKey = ['billing', 'entitlements'] as const;
 
 export function fetchPlans(signal?: AbortSignal) {
   return apiFetch('/api/v1/billing/plans', { schema: plansSchema, signal });
-}
-
-export function fetchEntitlements(signal?: AbortSignal) {
-  return apiFetch('/api/v1/me/entitlements', { schema: entitlementsSchema, signal });
 }
 
 export function startCheckout(planId: string) {

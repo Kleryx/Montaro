@@ -1,0 +1,69 @@
+"""The one place that says what each plan includes (ADR 0004).
+
+To move a feature between plans, change one line of `FEATURE_MIN_PLAN`. To add a plan, add its id
+to `PLAN_ORDER` (cheapest first) and a column to `LIMITS`; a plan includes every feature whose
+minimum plan is at or below it. Nothing else in the codebase names a plan: other modules ask for
+a feature (`require_feature("...")`) or a limit (`limit_of(...)`), never for "plus".
+
+Safety and navigation are never listed here and never gated: the modules named in
+`test_never_gated.py` do not import this package.
+"""
+
+from typing import Final
+
+FREE: Final = "free"
+PLUS: Final = "plus"
+# Cheapest first; a plan includes everything the plans before it include.
+PLAN_ORDER: Final = (FREE, PLUS)
+
+# Feature -> the cheapest plan that includes it.
+FEATURE_MIN_PLAN: Final[dict[str, str]] = {
+    "ai_trail_assistant": PLUS,
+    "ai_trip_planner": PLUS,
+    "gear_full": PLUS,  # #708
+    "layers_advanced": PLUS,  # #712, #713, #714
+    "weather_animated": PLUS,
+    "offline_regions": PLUS,  # whole-area offline maps on mobile
+    "stats_advanced": PLUS,
+    "device_sync": PLUS,
+}
+
+# Limit -> plan -> value. `None` means "no limit". The numbers are for the owner to set (ADR 0004:
+# AI requests per day, the fair-use ceiling, collections and exports of the free plan). Until
+# the owner decides they stay `None`, so this mechanism throttles nothing; do not invent values.
+# The suffix says how the limit is counted: `_per_day` and `_per_month` are counters that reset
+# at the start of the UTC day or month, `_max` is a cap on how many the user may own.
+OWNER_TBD: Final = None
+LIMITS: Final[dict[str, dict[str, int | None]]] = {
+    "ai_search_per_day": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+    "ai_assistant_per_month": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+    "collections_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+    "exports_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+}
+
+# Billing plan id (see `billing.schemas.PlanId`) -> plan. The `supporter_*` ids are the old names.
+BILLING_PLAN_TO_PLAN: Final[dict[str, str]] = {
+    "plus_monthly": PLUS,
+    "plus_yearly": PLUS,
+    "supporter_monthly": PLUS,
+    "supporter_yearly": PLUS,
+}
+# Any other active subscription (unknown or missing plan id) counts as this plan.
+DEFAULT_PAID_PLAN: Final = PLUS
+
+
+def rank(plan: str) -> int:
+    return PLAN_ORDER.index(plan)
+
+
+def features_of(plan: str) -> list[str]:
+    """Features the plan includes, sorted."""
+    return sorted(f for f, minimum in FEATURE_MIN_PLAN.items() if rank(minimum) <= rank(plan))
+
+
+def limits_of(plan: str) -> dict[str, int | None]:
+    return {name: per_plan.get(plan) for name, per_plan in LIMITS.items()}
+
+
+def required_plan(feature: str) -> str:
+    return FEATURE_MIN_PLAN[feature]
