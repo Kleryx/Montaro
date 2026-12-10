@@ -13,9 +13,17 @@ from typing import Any
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
+from montaro_api.core import models as m
 from montaro_api.core.db import Database
 from montaro_api.core.errors import AppError
 from montaro_api.core.logging import get_logger
+from montaro_api.modules.ai_search import budget
+from montaro_api.modules.ai_search.cache import (
+    CachedExtraction,
+    cache_key,
+    get_cached,
+    put_cached,
+)
 from montaro_api.modules.ai_search.llm import LLMClient, LLMUnavailableError, Tool
 from montaro_api.modules.ai_search.schemas import (
     TOOL_SCHEMA,
@@ -23,8 +31,13 @@ from montaro_api.modules.ai_search.schemas import (
     AiSearchResponse,
     AiSearchResults,
     Chip,
+    Fallback,
+    Quota,
     clean_unsupported,
 )
+from montaro_api.modules.ai_search.settings import AiSettings
+from montaro_api.modules.ai_search.turnstile import verify_turnstile
+from montaro_api.modules.entitlements import service as entitlements
 from montaro_api.modules.search.service import search
 from montaro_api.modules.trails.service import TrailFilters, list_trails, summaries
 
@@ -32,9 +45,13 @@ log = get_logger("montaro.ai_search")
 
 AREA_MIN_SCORE = 0.5
 PAGE_SIZE = 20
+# The daily limits come from the plans (`entitlements/plans.py`). These hourly numbers are only a
+# burst guard on top of them (they existed before the daily limits); the owner may remove them.
 USER_LIMIT_PER_HOUR = 20
 ANONYMOUS_LIMIT_PER_HOUR = 5
 WINDOW_S = 3600
+LIMIT_SIGNED_IN = "ai_search_per_day"
+LIMIT_ANONYMOUS = "ai_search_anon_per_day"
 
 FILTER_TOOL = Tool(
     name="set_trail_filters",
@@ -77,6 +94,8 @@ class Extraction:
     unsupported: list[str]
     provider: str
     model: str
+    # The provider's token counts, for the daily budget; `None` for a cached answer.
+    usage: Any = None
 
 
 def query_hash(query: str) -> str:
@@ -121,7 +140,7 @@ async def extract_filters(llm: LLMClient, query: str, locale: str) -> Extraction
         provider=llm.provider,
         model=call.model,
     )
-    return Extraction(filters, unsupported, llm.provider, call.model)
+    return Extraction(filters, unsupported, llm.provider, call.model, call.raw.get("usage"))
 
 
 async def resolve_area(db: Database, name: str) -> tuple[uuid.UUID, str] | None:
@@ -163,7 +182,11 @@ def chips_of(filters: dict[str, Any]) -> list[Chip]:
 
 
 async def ai_search(db: Database, llm: LLMClient, query: str, locale: str) -> AiSearchResponse:
-    extraction = await extract_filters(llm, query, locale)
+    return await answer_from(db, await extract_filters(llm, query, locale), locale)
+
+
+async def answer_from(db: Database, extraction: Extraction, locale: str) -> AiSearchResponse:
+    """Trails for the filters of an extraction (fresh from the model or from the cache)."""
     filters = extraction.filters.as_dict()
     unsupported = list(extraction.unsupported)
     area_id: uuid.UUID | None = None
@@ -211,3 +234,94 @@ async def check_rate_limit(redis: Redis, user_id: uuid.UUID | None, client_ip: s
             {"limit": limit, "window_s": WINDOW_S},
             headers={"Retry-After": str(max(WINDOW_S - now % WINDOW_S, 1))},
         )
+
+
+def quota_of(usage: entitlements.Usage) -> Quota:
+    return Quota(limit=usage.limit, remaining=usage.remaining, resets_in_s=usage.resets_in_s)
+
+
+def limit_name(user_id: uuid.UUID | None) -> str:
+    return LIMIT_SIGNED_IN if user_id is not None else LIMIT_ANONYMOUS
+
+
+def identity_of(user_id: uuid.UUID | None, client_ip: str) -> str:
+    return str(user_id) if user_id is not None else client_ip
+
+
+async def current_quota(
+    db: Database, redis: Redis, user_id: uuid.UUID | None, client_ip: str
+) -> Quota:
+    ent = await entitlements.entitlements_of(db, user_id)
+    name, identity = limit_name(user_id), identity_of(user_id, client_ip)
+    return quota_of(await entitlements.usage(redis, ent, name, identity))
+
+
+async def fallback_search(
+    db: Database, query: str, locale: str, reason: Fallback, quota: Quota
+) -> AiSearchResponse:
+    """The regular trail search, for when the AI answer is not available. The response says so;
+    nothing here is presented as an AI answer."""
+    hits = await search(db, query, ("trail",), None, PAGE_SIZE)
+    ids = [hit.row["ref_id"] for hit in hits]
+    docs = {doc["_id"]: doc for doc in await db[m.TRAILS].find({"_id": {"$in": ids}}).to_list(None)}
+    trails = [docs[i] for i in ids if i in docs]
+    return AiSearchResponse(
+        filters={},
+        chips=[],
+        unsupported=[],
+        results=AiSearchResults(items=await summaries(db, trails, locale), next_cursor=None),
+        provider="none",
+        model="",
+        fallback=reason,
+        quota=quota,
+    )
+
+
+async def guarded_ai_search(
+    db: Database,
+    redis: Redis,
+    settings: AiSettings,
+    llm: LLMClient,
+    user_id: uuid.UUID | None,
+    client_ip: str,
+    query: str,
+    locale: str,
+    turnstile_token: str | None,
+) -> AiSearchResponse:
+    """AI search with the bot check (no account), the daily limit of the plan, the 24-hour cache
+    and the daily cost ceiling. Order: bot check, cache, ceiling, limit, model."""
+    if user_id is None:
+        await verify_turnstile(settings, turnstile_token, client_ip)
+    name, identity = limit_name(user_id), identity_of(user_id, client_ip)
+    ent = await entitlements.entitlements_of(db, user_id)
+    key = cache_key(query, locale, llm.model)
+    cached = await get_cached(redis, key)
+    if cached is None and await budget.is_exhausted(redis, settings):
+        # Nothing was spent, so the use is not counted either.
+        quota = quota_of(await entitlements.usage(redis, ent, name, identity))
+        return await fallback_search(db, query, locale, "budget_exhausted", quota)
+    quota = quota_of(await entitlements.consume(redis, ent, name, identity))
+    if cached is not None:
+        extraction = Extraction(cached.filters, cached.unsupported, cached.provider, cached.model)
+        response = await answer_from(db, extraction, locale)
+        response.cached = True
+        response.quota = quota
+        return response
+    try:
+        extraction = await extract_filters(llm, query, locale)
+    except AppError as exc:
+        if exc.code != "provider_unavailable" or exc.status != 502:
+            raise
+        return await fallback_search(db, query, locale, "provider_unavailable", quota)
+    await budget.record_call(redis, settings, extraction.usage)
+    await put_cached(
+        redis,
+        key,
+        CachedExtraction(
+            extraction.filters, extraction.unsupported, extraction.provider, extraction.model
+        ),
+        settings.cache_ttl_s,
+    )
+    response = await answer_from(db, extraction, locale)
+    response.quota = quota
+    return response

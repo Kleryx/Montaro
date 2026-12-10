@@ -15,8 +15,9 @@ from montaro_api.modules.ai_search.schemas import (
     MIN_QUERY,
     AiSearchRequest,
     AiSearchResponse,
+    QuotaResponse,
 )
-from montaro_api.modules.ai_search.service import ai_search, check_rate_limit
+from montaro_api.modules.ai_search.service import check_rate_limit, current_quota, guarded_ai_search
 from montaro_api.modules.ai_search.settings import AiSettings, get_ai_settings
 
 router = APIRouter(prefix="/ai-search", tags=["ai-search"])
@@ -32,6 +33,39 @@ def configured_llm(settings: Annotated[AiSettings, Depends(get_ai_settings)]) ->
         ) from exc
 
 
+def configured_search_llm(settings: Annotated[AiSettings, Depends(get_ai_settings)]) -> LLMClient:
+    """The client of AI search: the small, cheap model of `MONTARO_AI_SEARCH_MODEL`."""
+    search_settings = settings.model_copy(
+        update={"model": settings.search_model, "effort": settings.search_effort}
+    )
+    try:
+        return llm_client(search_settings)
+    except LLMNotConfiguredError as exc:
+        raise AppError(
+            "provider_not_configured", 503, "AI search is not configured; use the trail search."
+        ) from exc
+
+
+@router.get("/quota", response_model=QuotaResponse)
+async def quota_endpoint(
+    request: Request,
+    db: Annotated[Database, Depends(get_db)],
+    redis: Annotated[Redis, Depends(redis_client)],
+    user: Annotated[CurrentUser | None, Depends(get_current_user_optional)],
+    settings: Annotated[AiSettings, Depends(get_ai_settings)],
+) -> QuotaResponse:
+    """How many AI searches the caller has left today, and whether the bot check is on."""
+    client_ip = request.client.host if request.client else "unknown"
+    quota = await current_quota(db, redis, user.id if user else None, client_ip)
+    configured = settings.turnstile_configured
+    return QuotaResponse(
+        signed_in=user is not None,
+        quota=quota,
+        turnstile_configured=configured,
+        turnstile_site_key=settings.turnstile_site_key if configured else None,
+    )
+
+
 @router.post("", response_model=AiSearchResponse)
 async def ai_search_endpoint(
     body: AiSearchRequest,
@@ -39,7 +73,8 @@ async def ai_search_endpoint(
     db: Annotated[Database, Depends(get_db)],
     redis: Annotated[Redis, Depends(redis_client)],
     user: Annotated[CurrentUser | None, Depends(get_current_user_optional)],
-    llm: Annotated[LLMClient, Depends(configured_llm)],
+    settings: Annotated[AiSettings, Depends(get_ai_settings)],
+    llm: Annotated[LLMClient, Depends(configured_search_llm)],
 ) -> AiSearchResponse:
     query = " ".join(body.query.split())
     if len(query) < MIN_QUERY:
@@ -48,4 +83,14 @@ async def ai_search_endpoint(
         raise AppError("query_too_long", 422, "The question is too long.", {"max": MAX_QUERY})
     client_ip = request.client.host if request.client else "unknown"
     await check_rate_limit(redis, user.id if user else None, client_ip)
-    return await ai_search(db, llm, query, body.locale)
+    return await guarded_ai_search(
+        db,
+        redis,
+        settings,
+        llm,
+        user.id if user else None,
+        client_ip,
+        query,
+        body.locale,
+        body.turnstile_token,
+    )
