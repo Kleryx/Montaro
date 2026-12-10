@@ -32,6 +32,12 @@ export function parseSlugs(value: string | null): string[] {
   ];
 }
 
+/** Only an Explore URL (path, query, map hash) of this app is a valid way back; else plain Explore. */
+export function exploreHref(value: string | null): string {
+  if (!value || !/^\/explore(?:[?#]|$)/.test(value)) return '/explore';
+  return value;
+}
+
 function stateOf(error: unknown): Exclude<ColumnState, { kind: 'ok' }> {
   if (error instanceof ApiError) {
     if (error.status === 404) return { kind: 'missing' };
@@ -48,13 +54,18 @@ export function ComparePage() {
   const t = useTranslations('trail-compare');
   const router = useRouter();
   const { state: location, locate } = useUserLocation();
-  const all = parseSlugs(useSearchParams().get('slugs'));
+  const params = useSearchParams();
+  const all = parseSlugs(params.get('slugs'));
+  const from = params.get('from');
+  const back = exploreHref(from);
   const usable = all.slice(0, MAX_COMPARE);
   const ready = usable.length >= MIN_COMPARE;
 
   const setSlugs = (next: string[]) => {
     const query = next.map(encodeURIComponent).join(',');
-    router.replace(query ? `/compare?slugs=${query}` : '/compare');
+    const keep = from ? `from=${encodeURIComponent(from)}` : '';
+    const search = [query ? `slugs=${query}` : '', keep].filter(Boolean).join('&');
+    router.replace(search ? `/compare?${search}` : '/compare');
   };
 
   const trails = useQueries({
@@ -91,7 +102,7 @@ export function ComparePage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold md:text-3xl">{t('title')}</h1>
         <p className="text-text-muted">{t('description')}</p>
-        <Link href="/" className="inline-flex min-h-11 items-center self-start underline">
+        <Link href={back} className="inline-flex min-h-11 items-center self-start underline">
           {t('back')}
         </Link>
       </header>
