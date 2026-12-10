@@ -1,0 +1,216 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import type { GeoJSONSource, MapGeoJSONFeature } from 'maplibre-gl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react';
+import { z } from 'zod';
+
+import { Link } from '@/i18n/navigation';
+import { useMap, useMapClick, useMapLayer } from '@/features/map';
+import { apiFetch } from '@/lib/api';
+
+/** The points of interest layer of the style; huts are drawn by this layer instead (#715). */
+const POI_LAYER = 'pois';
+const SOURCE_ID = 'hut-status';
+const ICON_ID = 'hut-status-icons';
+const BADGE_ID = 'hut-status-badge';
+/** Same zoom as the points of interest. */
+const MIN_ZOOM = 11;
+export const HUT_CATEGORIES = ['alpine_hut', 'wilderness_hut'] as const;
+
+/** Badge colours: open, closed, unknown. */
+export const HUT_STATUS_COLORS = { open: '#1F8A3B', closed: '#C62828', unknown: '#8A949C' };
+
+const hutsSchema = z.object({
+  items: z.array(
+    z.object({
+      poi_id: z.string(),
+      category: z.string(),
+      name: z.string().nullable(),
+      lon: z.number(),
+      lat: z.number(),
+      status: z.enum(['open', 'closed', 'unknown']),
+      updated_at: z.string().nullable(),
+      stale: z.boolean(),
+    }),
+  ),
+});
+type Hut = z.infer<typeof hutsSchema>['items'][number];
+
+const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+const NOT_A_HUT = ['!', ['in', ['get', 'category'], ['literal', [...HUT_CATEGORIES]]]];
+
+/**
+ * Huts and refuges with the keeper's status (#715): a small badge on each icon (open, closed,
+ * unknown) and the status with its date on click. Without a recent status a hut is „unknown”, never
+ * open. While the statuses load or when they fail, the huts stay as plain points of interest.
+ */
+export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
+  const t = useTranslations('map-layers');
+  const locale = useLocale();
+  const { map, styleVersion } = useMap();
+  const [selected, setSelected] = useState<Hut | null>(null);
+
+  const query = useQuery({
+    queryKey: ['hut-status-map'],
+    queryFn: ({ signal }) => apiFetch('/api/v1/pois/hut-status', { schema: hutsSchema, signal }),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const data = useMemo<GeoJSON.FeatureCollection>(() => {
+    if (!query.data) return EMPTY;
+    return {
+      type: 'FeatureCollection',
+      features: query.data.items
+        .filter((hut) => !onlyOpen || hut.status === 'open')
+        .map((hut) => ({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [hut.lon, hut.lat] },
+          properties: {
+            id: hut.poi_id,
+            category: hut.category,
+            name: hut.name ?? '',
+            status: hut.status,
+          },
+        })),
+    };
+  }, [query.data, onlyOpen]);
+
+  useMapLayer({
+    id: SOURCE_ID,
+    source: { type: 'geojson', data: EMPTY },
+    group: 'pois',
+    layers: [
+      {
+        id: ICON_ID,
+        type: 'symbol',
+        minzoom: MIN_ZOOM,
+        layout: {
+          'icon-image': ['concat', 'poi-', ['get', 'category']],
+          // A hut is never hidden by a nearby label: its status must stay visible.
+          'icon-allow-overlap': true,
+          'text-field': ['get', 'name'],
+          'text-font': ['Noto Sans Regular'],
+          'text-size': 12,
+          'text-anchor': 'top',
+          'text-offset': [0, 0.8],
+          'text-optional': true,
+        },
+        paint: { 'text-color': '#1B1F1C', 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.5 },
+      },
+      {
+        id: BADGE_ID,
+        type: 'circle',
+        minzoom: MIN_ZOOM,
+        paint: {
+          'circle-radius': 5,
+          'circle-translate': [10, -10],
+          'circle-color': [
+            'match',
+            ['get', 'status'],
+            'open', HUT_STATUS_COLORS.open,
+            'closed', HUT_STATUS_COLORS.closed,
+            HUT_STATUS_COLORS.unknown,
+          ] as never, // prettier-ignore
+          'circle-stroke-color': '#FFFFFF',
+          'circle-stroke-width': 1.5,
+        },
+      },
+    ],
+  });
+
+  // Copy the look of the style's labels (font, colours) so the huts match the other points.
+  useEffect(() => {
+    if (!map || styleVersion === 0 || !map.getLayer(POI_LAYER) || !map.getLayer(ICON_ID)) return;
+    for (const property of ['text-font'] as const) {
+      const value = map.getLayoutProperty(POI_LAYER, property);
+      if (value !== undefined) map.setLayoutProperty(ICON_ID, property, value);
+    }
+    for (const property of ['text-color', 'text-halo-color', 'text-halo-width'] as const) {
+      const value = map.getPaintProperty(POI_LAYER, property);
+      if (value !== undefined) map.setPaintProperty(ICON_ID, property, value as never);
+    }
+  }, [map, styleVersion]);
+
+  useEffect(() => {
+    if (!map || styleVersion === 0) return;
+    (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data);
+    // Once the statuses are here, the huts are drawn only by this layer.
+    if (map.getLayer(POI_LAYER)) {
+      map.setFilter(POI_LAYER, query.data ? (NOT_A_HUT as never) : null);
+    }
+  }, [map, styleVersion, data, query.data]);
+
+  useEffect(
+    () => () => {
+      if (map?.getLayer(POI_LAYER)) map.setFilter(POI_LAYER, null);
+    },
+    [map],
+  );
+
+  useMapClick([ICON_ID, BADGE_ID], (event) => {
+    const feature = event.features?.[0] as MapGeoJSONFeature | undefined;
+    const id = feature?.properties?.id as string | undefined;
+    const hut = query.data?.items.find((item) => item.poi_id === id);
+    if (hut) setSelected(hut);
+  });
+
+  if (query.isError) {
+    return (
+      <p
+        role="alert"
+        className="fixed bottom-4 left-4 z-40 max-w-[calc(100vw-2rem)] rounded-control bg-surface px-3 py-2 text-sm text-text shadow-raised md:w-80"
+      >
+        {t('huts.loadFailed')}
+      </p>
+    );
+  }
+  if (!selected) return null;
+
+  const date = selected.updated_at
+    ? new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'Europe/Bucharest' }).format(
+        new Date(selected.updated_at),
+      )
+    : null;
+  return (
+    <section
+      aria-label={t('huts.selected')}
+      className="fixed bottom-4 left-4 z-40 flex w-[calc(100vw-2rem)] flex-col gap-2 rounded-control bg-surface p-3 text-text shadow-raised md:w-80"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold">
+            {selected.name ?? t(`poi.${selected.category}`)}
+          </h3>
+          <p className="text-xs text-text-muted">{t(`poi.${selected.category}`)}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSelected(null)}
+          className="min-h-11 px-2 text-sm underline underline-offset-4"
+        >
+          {t('huts.close')}
+        </button>
+      </div>
+      <p className="flex items-center gap-2 text-sm">
+        <span
+          aria-hidden="true"
+          className="inline-block size-3 rounded-full border border-white"
+          style={{ backgroundColor: HUT_STATUS_COLORS[selected.status] }}
+        />
+        <span className="font-medium">{t(`huts.status.${selected.status}`)}</span>
+      </p>
+      <p className="text-xs text-text-muted">
+        {selected.stale && date
+          ? t('huts.stale', { date })
+          : date
+            ? t('huts.updated', { date })
+            : t('huts.never')}
+      </p>
+      <Link href={`/places/${selected.poi_id}`} className="text-sm underline underline-offset-4">
+        {t('huts.details')}
+      </Link>
+    </section>
+  );
+}

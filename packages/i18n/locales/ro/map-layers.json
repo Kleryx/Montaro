@@ -99,5 +99,26 @@
     "unnamedArea": "Zonă fără nume",
     "close": "Închide",
     "legendNote": "Nivelul de pericol din buletinul oficial al zonei, cel mai mare dintre sub și peste prag. Apasă pe zonă pentru sursă și dată."
+  },
+  "huts": {
+    "onlyOpen": "Doar cabane deschise",
+    "onlyOpenHint": "Ascunde cabanele și refugiile închise sau fără o stare recentă de la cabanier.",
+    "loadFailed": "Starea cabanelor nu s-a putut încărca. Cabanele apar fără stare.",
+    "selected": "Cabana aleasă",
+    "close": "Închide",
+    "status": {
+      "open": "Deschisă",
+      "closed": "Închisă",
+      "unknown": "Stare necunoscută"
+    },
+    "updated": "Actualizat de cabanier pe {date}.",
+    "stale": "Ultima stare e din {date}, prea veche ca să conteze.",
+    "never": "Cabanierul nu a dat încă nicio stare.",
+    "details": "Vezi detaliile",
+    "legend": {
+      "open": "Cabană deschisă (stare recentă de la cabanier)",
+      "closed": "Cabană închisă",
+      "unknown": "Stare necunoscută (lipsă sau mai veche de 14 zile)"
+    }
   }
 }

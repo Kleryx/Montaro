@@ -99,5 +99,26 @@
     "unnamedArea": "Unnamed area",
     "close": "Close",
     "legendNote": "The danger level of the official bulletin for the area, the higher of below and above the threshold. Tap the area for the source and date."
+  },
+  "huts": {
+    "onlyOpen": "Open huts only",
+    "onlyOpenHint": "Hides huts and refuges that are closed or have no recent status from the keeper.",
+    "loadFailed": "The hut statuses could not be loaded. Huts are shown without a status.",
+    "selected": "Selected hut",
+    "close": "Close",
+    "status": {
+      "open": "Open",
+      "closed": "Closed",
+      "unknown": "Status unknown"
+    },
+    "updated": "Updated by the keeper on {date}.",
+    "stale": "The last status is from {date}, too old to count.",
+    "never": "The keeper has not given a status yet.",
+    "details": "See details",
+    "legend": {
+      "open": "Open hut (recent status from the keeper)",
+      "closed": "Closed hut",
+      "unknown": "Status unknown (missing or older than 14 days)"
+    }
   }
 }

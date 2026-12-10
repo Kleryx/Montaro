@@ -25,3 +25,20 @@ class HutStatusOut(BaseModel):
     note_en: str | None = None
     updated_at: datetime | None
     stale: bool
+
+
+class HutOnMap(BaseModel):
+    """A hut or refuge and its current status, for the map (#715)."""
+
+    poi_id: str
+    category: str
+    name: str | None
+    lon: float
+    lat: float
+    status: Status
+    updated_at: datetime | None
+    stale: bool
+
+
+class HutsOnMap(BaseModel):
+    items: list[HutOnMap]

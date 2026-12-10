@@ -14,7 +14,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.security import CurrentUser
 from montaro_api.modules.hut_status.schema import HUT_STATUS, HUT_STATUS_HISTORY
-from montaro_api.modules.hut_status.schemas import HutStatusIn, HutStatusOut
+from montaro_api.modules.hut_status.schemas import HutOnMap, HutsOnMap, HutStatusIn, HutStatusOut
 from montaro_api.modules.pois.service import get_active_poi
 
 STALE_AFTER = timedelta(days=14)
@@ -64,6 +64,41 @@ async def get_hut_poi(db: Database, raw_id: str) -> Document:
 async def read(db: Database, raw_id: str, locale: str) -> HutStatusOut:
     poi = await get_active_poi(db, raw_id)
     return to_out(await db[HUT_STATUS].find_one({"_id": poi["_id"]}), locale)
+
+
+MAP_LIMIT = 5000
+
+
+async def map_huts(db: Database, bbox: tuple[float, float, float, float] | None) -> HutsOnMap:
+    """Every active hut and refuge (optionally inside `bbox`) with its status; `unknown` when stale."""
+    query: dict[str, Any] = {"status": "active", "category": {"$in": list(HUT_CATEGORIES)}}
+    if bbox is not None:
+        west, south, east, north = bbox
+        query["geom"] = {"$geoWithin": {"$box": [[west, south], [east, north]]}}
+    pois = await db[m.POIS].find(query, {"geom": 1, "category": 1, "name": 1, "tags": 1}).to_list(
+        MAP_LIMIT
+    )
+    statuses = {
+        doc["_id"]: doc
+        async for doc in db[HUT_STATUS].find({"_id": {"$in": [poi["_id"] for poi in pois]}})
+    }
+    items = []
+    for poi in pois:
+        lon, lat = poi["geom"]["coordinates"][:2]
+        out = to_out(statuses.get(poi["_id"]), "ro")
+        items.append(
+            HutOnMap(
+                poi_id=str(poi["_id"]),
+                category=poi["category"],
+                name=poi.get("name") or (poi.get("tags") or {}).get("name"),
+                lon=lon,
+                lat=lat,
+                status=out.status,
+                updated_at=out.updated_at,
+                stale=out.stale,
+            )
+        )
+    return HutsOnMap(items=items)
 
 
 async def can_update(db: Database, user_id: uuid.UUID, poi_id: uuid.UUID) -> bool:
