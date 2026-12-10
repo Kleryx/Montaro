@@ -14,11 +14,17 @@ export const TERRAIN_PITCH = 60;
 const FLAT_ZOOM = 6.5;
 const FULL_PITCH_ZOOM = 9;
 const FLAT_PITCH = 15;
+/** Close in, between the mountains, the view may tilt almost to the horizon (MapLibre's limit). */
+const VALLEY_ZOOM = 12;
+const VALLEY_PITCH = 85;
 
-/** The most the map may tilt at a zoom: little for the whole country, fully on a massif. */
+/** The most the map may tilt at a zoom: little for the whole country, nearly flat in a valley. */
 export function pitchLimit(zoom: number): number {
-  const t = Math.min(1, Math.max(0, (zoom - FLAT_ZOOM) / (FULL_PITCH_ZOOM - FLAT_ZOOM)));
-  return Math.round(FLAT_PITCH + t * (TERRAIN_PITCH - FLAT_PITCH));
+  const ramp = (from: number, to: number) => Math.min(1, Math.max(0, (zoom - from) / (to - from)));
+  if (zoom <= FULL_PITCH_ZOOM) {
+    return Math.round(FLAT_PITCH + ramp(FLAT_ZOOM, FULL_PITCH_ZOOM) * (TERRAIN_PITCH - FLAT_PITCH));
+  }
+  return Math.round(TERRAIN_PITCH + ramp(FULL_PITCH_ZOOM, VALLEY_ZOOM) * (VALLEY_PITCH - TERRAIN_PITCH));
 }
 
 /**
@@ -42,7 +48,7 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
   // A new style (first load, theme or language) drops the terrain, so it is applied again.
   useEffect(() => {
     if (!map || !available) return;
-    const target = active ? pitchLimit(map.getZoom()) : 0;
+    const target = active ? Math.min(TERRAIN_PITCH, pitchLimit(map.getZoom())) : 0;
     if (active) {
       map.setTerrain({ source: TERRAIN_SOURCE, exaggeration: TERRAIN_EXAGGERATION });
       // Tilted, the far edge of the map data (a rectangle around Romania) would show as a cut;
