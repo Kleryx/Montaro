@@ -1,10 +1,10 @@
 """Gear: `/api/v1/gear` (recommendations, packing lists and inventory)."""
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 from redis.asyncio import Redis
 
 from montaro_api.core.db import Database, get_db
@@ -23,8 +23,11 @@ from montaro_api.modules.gear.schemas import (
     InventoryItem,
     InventoryPage,
     InventoryPatch,
+    KidsAge,
+    Pace,
     Recommendations,
 )
+from montaro_api.modules.gear.schemas import Group
 from montaro_api.modules.trails.router import request_locale
 from montaro_api.modules.weather.trail_service import today_ro
 
@@ -46,6 +49,13 @@ def current_time() -> datetime:
 
 
 Now = Annotated[datetime, Depends(current_time)]
+
+
+def parse_departure(value: str | None) -> time:
+    """`HH:MM` as a time; 08:00 when it is missing."""
+    if value is None:
+        return service.rules.DEPARTURE
+    return time(int(value[:2]), int(value[3:]))
 
 
 async def route_context(
@@ -90,13 +100,26 @@ async def recommendations(  # noqa: PLR0913 - one argument per documented parame
     date: date | None = None,  # noqa: A002
     with_kids: bool = False,
     with_dog: bool = False,
+    departure: Annotated[str | None, Query(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")] = None,
+    pace: Pace = "normal",
+    group: Group | None = None,
+    kids_age: KidsAge | None = None,
 ) -> Recommendations:
     """Gear for a day on a trail or on one of your plans, each item with its reasons. The date
-    defaults to today (Romania time). Without a usable forecast `forecast_available` is false."""
+    defaults to today (Romania time) and `departure` (`HH:MM`, Romania time) to 08:00. `pace` is
+    `personal` only for a logged-in user with enough activities; otherwise `normal` is used and
+    `inputs.pace` says so. Without a usable forecast `forecast_available` is false."""
     context = await route_context(db, user, trail_slug, plan_id)
-    return await service.recommend(
-        redis, context, date or today_ro(now), with_kids=with_kids, with_dog=with_dog, now=now
+    options = service.Options(
+        departure=parse_departure(departure),
+        pace=pace,
+        group=group,
+        kids_age=kids_age,
+        with_kids=with_kids,
+        with_dog=with_dog,
+        user_id=None if user is None else user.id,
     )
+    return await service.recommend(db, redis, context, date or today_ro(now), options, now)
 
 
 @router.get("/lists", response_model=GearListPage)
@@ -118,9 +141,16 @@ async def create_list_from_recommendations(  # noqa: PLR0913 - the request and i
 ) -> GearList:
     """A new list with the recommended items for a trail or one of your plans."""
     context = await route_context(db, user, body.trail_slug, body.plan_id)
-    result = await service.recommend(
-        redis, context, body.date, with_kids=body.with_kids, with_dog=body.with_dog, now=now
+    options = service.Options(
+        departure=parse_departure(body.departure),
+        pace=body.pace,
+        group=body.group,
+        kids_age=body.kids_age,
+        with_kids=body.with_kids,
+        with_dog=body.with_dog,
+        user_id=user.id,
     )
+    result = await service.recommend(db, redis, context, body.date, options, now)
     return await service.create_list_from_recommendations(
         db, user.id, context, result, body.name, locale
     )

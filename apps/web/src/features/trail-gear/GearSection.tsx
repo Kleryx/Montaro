@@ -1,25 +1,34 @@
 'use client';
 
-import { Button, Callout, Checkbox, EmptyState, Input } from '@montaro/ui';
+import { Button, Callout, Checkbox, EmptyState, Input, Select } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
 
-import {
-  createListFromRecommendations,
-  fetchRecommendations,
-  listsKey,
-  recommendationsKey,
-} from '@/features/gear/client';
+import { listsKey } from '@/features/gear/client';
 import { itemName, reasonText } from '@/features/gear/reasons';
-import {
-  CATEGORIES,
-  type RecommendationCategory,
-  type Recommendations,
-} from '@/features/gear/schemas';
+import { CATEGORIES, type RecommendationCategory } from '@/features/gear/schemas';
+import { fetchPace } from '@/features/planner-stats/PersonalPace';
 import type { TrailDetail } from '@/features/trail-page/api';
 import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
+import { useSession } from '@/lib/session';
+
+import {
+  createTourList,
+  fetchTourRecommendations,
+  type TourParams,
+  tourKey,
+} from './client';
+import {
+  KIDS_AGES,
+  type KidsAge,
+  type Pace,
+  SOURCE_KEYS,
+  type TourRecommendations,
+} from './schemas';
+
+const DEFAULT_DEPARTURE = '08:00';
 
 const GROUP_ICONS: Record<RecommendationCategory, ReactNode> = {
   // an exclamation mark in a circle: take it on every such trip
@@ -67,19 +76,44 @@ function today(): string {
 export function GearSection({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('gear');
   const [date, setDate] = useState('');
+  const [departure, setDeparture] = useState(DEFAULT_DEPARTURE);
+  const [pace, setPace] = useState<Pace>('normal');
   const [withKids, setWithKids] = useState(false);
+  const [kidsAge, setKidsAge] = useState<KidsAge | ''>('');
   const [withDog, setWithDog] = useState(false);
+  const { status } = useSession();
+  // "My pace" is offered only when the user has enough activities of this type.
+  const personal = useQuery({
+    queryKey: ['me', 'pace', trail.activity],
+    queryFn: ({ signal }) => fetchPace(trail.activity, signal),
+    enabled: status === 'authenticated',
+    retry: false,
+  });
+  const hasPersonalPace = personal.isSuccess && personal.data.factor !== null;
+  const activePace: Pace = pace === 'personal' && !hasPersonalPace ? 'normal' : pace;
 
   // Set after mount so the server and the first client render agree.
   useEffect(() => setDate(today()), []);
 
-  const params = { trailSlug: trail.slug, date, withKids, withDog };
+  const validDeparture = /^([01]\d|2[0-3]):[0-5]\d$/.test(departure);
+  const params: TourParams = {
+    trailSlug: trail.slug,
+    date,
+    departure: validDeparture ? departure : DEFAULT_DEPARTURE,
+    pace: activePace,
+    withKids,
+    kidsAge: kidsAge === '' ? null : kidsAge,
+    withDog,
+  };
   const query = useQuery({
-    queryKey: recommendationsKey(params),
-    queryFn: ({ signal }) => fetchRecommendations(params, signal),
+    queryKey: tourKey(params),
+    queryFn: ({ signal }) => fetchTourRecommendations(params, signal),
     enabled: /^\d{4}-\d{2}-\d{2}$/.test(date),
     retry: false,
   });
+  const paceOptions: Pace[] = hasPersonalPace
+    ? ['slow', 'normal', 'fast', 'personal']
+    : ['slow', 'normal', 'fast'];
 
   return (
     <section aria-labelledby="gear-title" className="flex flex-col gap-4">
@@ -94,11 +128,35 @@ export function GearSection({ trail }: { trail: TrailDetail }) {
           value={date}
           onChange={(event) => setDate(event.target.value)}
         />
+        <Input
+          label={t('section.departure')}
+          type="time"
+          value={departure}
+          onChange={(event) => setDeparture(event.target.value)}
+          error={validDeparture ? undefined : t('section.errors.departure')}
+        />
+        <Select
+          label={t('section.pace')}
+          value={activePace}
+          onValueChange={(value) => setPace(value as Pace)}
+          options={paceOptions.map((value) => ({ value, label: t(`pace.${value}`) }))}
+        />
         <Checkbox
           label={t('section.withKids')}
           checked={withKids}
           onCheckedChange={(value) => setWithKids(value === true)}
         />
+        {withKids ? (
+          <Select
+            label={t('section.kidsAge')}
+            value={kidsAge}
+            onValueChange={(value) => setKidsAge(value as KidsAge | '')}
+            options={[
+              { value: '', label: t('section.kidsAgeUnknown') },
+              ...KIDS_AGES.map((value) => ({ value, label: t(`kidsAges.${value}`) })),
+            ]}
+          />
+        ) : null}
         <Checkbox
           label={t('section.withDog')}
           checked={withDog}
@@ -124,12 +182,12 @@ export function GearSection({ trail }: { trail: TrailDetail }) {
       ) : (
         <Recommended data={query.data} />
       )}
-      {query.isSuccess ? <CreateList trail={trail} date={date} /> : null}
+      {query.isSuccess ? <CreateList trail={trail} params={params} /> : null}
     </section>
   );
 }
 
-function Recommended({ data }: { data: Recommendations }) {
+function Recommended({ data }: { data: TourRecommendations }) {
   const t = useTranslations('gear');
   const format = useFormatter();
   const { inputs } = data;
@@ -147,6 +205,7 @@ function Recommended({ data }: { data: Recommendations }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <Summary data={data} />
       {inputs.forecast_available ? null : (
         <Callout variant="warning" title={t('section.noForecast')} />
       )}
@@ -178,6 +237,7 @@ function Recommended({ data }: { data: Recommendations }) {
                     <>
                       {' — '}
                       <span>{item.reasons.map((reason) => reasonText(t, reason)).join('; ')}</span>
+                      <SourceLinks reasons={item.reasons} />
                     </>
                   ) : null}
                 </li>
@@ -199,16 +259,68 @@ function Recommended({ data }: { data: Recommendations }) {
   );
 }
 
-function CreateList({ trail, date }: { trail: TrailDetail; date: string }) {
+/** Links to the hazards and reports an item comes from: the page sections that list them. */
+function SourceLinks({ reasons }: { reasons: TourRecommendations['items'][number]['reasons'] }) {
+  const t = useTranslations('gear');
+  const kinds = new Set(reasons.flatMap((reason) => reason.refs.map((ref) => ref.kind)));
+  if (kinds.size === 0) return null;
+  return (
+    <>
+      {[...kinds].map((kind) => (
+        <span key={kind}>
+          {' '}
+          <a
+            href={kind === 'hazard' ? '#trail-hazards-title' : '#trail-reports'}
+            className="underline"
+          >
+            {t('section.sourceLink')}:{' '}
+            {kind === 'hazard' ? t('section.sourceHazard') : t('section.sourceReport')}
+          </a>
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** What was taken into account; what is missing shows as "unknown". */
+function Summary({ data }: { data: TourRecommendations }) {
+  const t = useTranslations('gear');
+  const { inputs } = data;
+  const unknown = t('unknown');
+  const parts = [
+    t('section.summary.arrival', { value: inputs.estimated_arrival ?? unknown }),
+    t('section.summary.sunset', { value: inputs.sunset ?? unknown }),
+  ];
+  const { hazards, reports, warnings } = inputs.sources;
+  if (reports?.available) parts.push(t('section.summary.reports', { count: reports.count ?? 0 }));
+  if (hazards?.available && (hazards.count ?? 0) > 0) {
+    parts.push(t('section.summary.hazards', { count: hazards.count ?? 0 }));
+  }
+  if (warnings?.available && (warnings.count ?? 0) > 0) {
+    parts.push(t('section.summary.warnings', { count: warnings.count ?? 0 }));
+  }
+  if (data.items.some((item) => item.reasons.some((reason) => reason.code === 'bears_reported'))) {
+    parts.push(t('section.summary.bears'));
+  }
+  const missing = SOURCE_KEYS.filter((key) => !inputs.sources[key]?.available).map((key) =>
+    t(`section.sources.${key}`),
+  );
+  if (missing.length > 0) {
+    parts.push(t('section.summary.unknownSources', { sources: missing.join(', ') }));
+  }
+  return (
+    <p className="text-sm" data-testid="gear-summary">
+      {parts.join(' · ')}
+    </p>
+  );
+}
+
+function CreateList({ trail, params }: { trail: TrailDetail; params: TourParams }) {
   const t = useTranslations('gear');
   const queryClient = useQueryClient();
   const create = useMutation({
     mutationFn: () =>
-      createListFromRecommendations({
-        trail_slug: trail.slug,
-        date,
-        name: trail.name.slice(0, 80),
-      }),
+      createTourList(params, trail.name.slice(0, 80)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: listsKey }),
   });
 

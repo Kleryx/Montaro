@@ -25,7 +25,33 @@
       "load": "We could not load the recommendations.",
       "unavailable": "The recommendation service is not available right now.",
       "create": "We could not create the packing list.",
-      "limit": "You have reached the maximum number of lists (50). Delete one to create another."
+      "limit": "You have reached the maximum number of lists (50). Delete one to create another.",
+      "departure": "Enter a valid time (HH:MM)."
+    },
+    "departure": "Departure time",
+    "pace": "Pace",
+    "kidsAge": "Age of the children",
+    "kidsAgeUnknown": "Not specified",
+    "sourceLink": "See",
+    "sourceHazard": "hazard",
+    "sourceReport": "report",
+    "summary": {
+      "arrival": "Estimated arrival {value}",
+      "sunset": "sunset {value}",
+      "reports": "{count, plural, one {# recent report} other {# recent reports}}",
+      "hazards": "{count, plural, one {# confirmed hazard} other {# confirmed hazards}}",
+      "warnings": "{count, plural, one {# weather warning} other {# weather warnings}}",
+      "bears": "bears reported",
+      "unknownSources": "unknown: {sources}"
+    },
+    "sources": {
+      "hazards": "hazards",
+      "reports": "recent reports",
+      "warnings": "weather warnings",
+      "signal": "signal",
+      "water": "water",
+      "huts": "huts",
+      "area_rules": "area rules"
     }
   },
   "groups": {
@@ -57,7 +83,14 @@
     "dog_water": "Water for the dog",
     "leash": "Leash",
     "via_ferrata_set": "Via ferrata set",
-    "helmet": "Helmet"
+    "helmet": "Helmet",
+    "bear_spray": "Bear spray",
+    "whistle": "Whistle",
+    "gaiters": "Gaiters",
+    "child_carrier": "Child carrier",
+    "water_filter": "Water filter",
+    "cooking_stove": "Cooking stove (not allowed in the area)",
+    "insect_repellent": "Insect repellent"
   },
   "itemFallback": "Unknown gear",
   "reasons": {
@@ -89,7 +122,22 @@
     "always_carry": "carry it on every trip",
     "phone_for_emergency": "your phone needs battery for emergency calls",
     "signal_can_drop": "phone signal can drop in the mountains",
-    "summer": "the trip is in summer"
+    "summer": "the trip is in summer",
+    "bears_reported": "bears reported in the area",
+    "sheepdogs_reported": "sheepdogs reported",
+    "rockfall_reported": "rockfall reported on the trail",
+    "recent_snow_ice": "recent reports of snow or ice",
+    "recent_mud": "recent reports of mud",
+    "water_source_dry": "a recent report says a spring is dry: carry more water",
+    "weather_warning": "{level, select, yellow {yellow} orange {orange} red {red} other {active}} weather warning for the area",
+    "no_drinking_water": "no drinking water on the trail: carry a larger amount",
+    "no_signal_part": "no signal on part of the trail",
+    "hut_open": "a hut is open on the trail, but do not rely on it",
+    "no_open_hut": "no open hut on the trail: carry food for the whole trip",
+    "dogs_forbidden": "dogs are not allowed in the area",
+    "fires_forbidden": "fires are banned in the area: do not use a cooking stove",
+    "kids_under_6": "you are going with children under 6",
+    "summer_low": "in summer, below {max_ele_m} m, there may be insects"
   },
   "reasonFallback": "unknown reason",
   "page": {
@@ -181,5 +229,16 @@
       "soon": "{days, plural, =0 {Expires today} one {Expires tomorrow} other {Expires in # days}}",
       "expired": "Expired"
     }
+  },
+  "pace": {
+    "slow": "Slower",
+    "normal": "Normal",
+    "fast": "Faster",
+    "personal": "My pace"
+  },
+  "kidsAges": {
+    "under_6": "Under 6",
+    "6_12": "6–12",
+    "over_12": "Over 12"
   }
 }

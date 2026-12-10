@@ -25,7 +25,33 @@
       "load": "Nu am putut încărca recomandările.",
       "unavailable": "Serviciul de recomandări nu este disponibil acum.",
       "create": "Nu am putut crea lista de bagaj.",
-      "limit": "Ai atins numărul maxim de liste (50). Șterge una ca să creezi alta."
+      "limit": "Ai atins numărul maxim de liste (50). Șterge una ca să creezi alta.",
+      "departure": "Introdu o oră validă (HH:MM)."
+    },
+    "departure": "Ora plecării",
+    "pace": "Ritm",
+    "kidsAge": "Vârsta copiilor",
+    "kidsAgeUnknown": "Nespecificată",
+    "sourceLink": "Vezi",
+    "sourceHazard": "pericol",
+    "sourceReport": "raport",
+    "summary": {
+      "arrival": "Sosire estimată {value}",
+      "sunset": "apus {value}",
+      "reports": "{count, plural, one {# raport recent} few {# rapoarte recente} other {# de rapoarte recente}}",
+      "hazards": "{count, plural, one {# pericol confirmat} few {# pericole confirmate} other {# de pericole confirmate}}",
+      "warnings": "{count, plural, one {# avertizare meteo} few {# avertizări meteo} other {# de avertizări meteo}}",
+      "bears": "urși semnalați",
+      "unknownSources": "necunoscut: {sources}"
+    },
+    "sources": {
+      "hazards": "pericole",
+      "reports": "rapoarte recente",
+      "warnings": "avertizări meteo",
+      "signal": "semnal",
+      "water": "apă",
+      "huts": "cabane",
+      "area_rules": "regulile zonei"
     }
   },
   "groups": {
@@ -57,7 +83,14 @@
     "dog_water": "Apă pentru câine",
     "leash": "Lesă",
     "via_ferrata_set": "Set de via ferrata",
-    "helmet": "Cască"
+    "helmet": "Cască",
+    "bear_spray": "Spray pentru urși",
+    "whistle": "Fluier",
+    "gaiters": "Parazăpezi",
+    "child_carrier": "Marsupiu sau rucsac pentru purtat copilul",
+    "water_filter": "Filtru de apă",
+    "cooking_stove": "Arzător de gătit (interzis în zonă)",
+    "insect_repellent": "Repelent pentru insecte"
   },
   "itemFallback": "Echipament necunoscut",
   "reasons": {
@@ -89,7 +122,22 @@
     "always_carry": "se ia la orice tură",
     "phone_for_emergency": "telefonul trebuie să aibă baterie pentru apeluri de urgență",
     "signal_can_drop": "semnalul la telefon poate lipsi pe munte",
-    "summer": "tura e vara"
+    "summer": "tura e vara",
+    "bears_reported": "urși semnalați în zonă",
+    "sheepdogs_reported": "câini de stână semnalați",
+    "rockfall_reported": "căderi de pietre semnalate pe traseu",
+    "recent_snow_ice": "rapoarte recente despre zăpadă sau gheață",
+    "recent_mud": "rapoarte recente despre noroi",
+    "water_source_dry": "un raport recent spune că un izvor e secat: ia mai multă apă",
+    "weather_warning": "avertizare meteo {level, select, yellow {galbenă} orange {portocalie} red {roșie} other {activă}} pentru zonă",
+    "no_drinking_water": "nu e apă potabilă pe traseu: ia o cantitate mai mare",
+    "no_signal_part": "fără semnal pe o parte din traseu",
+    "hut_open": "o cabană deschisă pe traseu, dar nu te baza pe ea",
+    "no_open_hut": "nicio cabană deschisă pe traseu: ia mâncare pentru toată tura",
+    "dogs_forbidden": "câinii nu au voie în zonă",
+    "fires_forbidden": "focul e interzis în zonă: nu folosi arzător de gătit",
+    "kids_under_6": "mergi cu copii sub 6 ani",
+    "summer_low": "vara, sub {max_ele_m} m, pot fi insecte"
   },
   "reasonFallback": "motiv necunoscut",
   "page": {
@@ -181,5 +229,16 @@
       "soon": "{days, plural, =0 {Expiră azi} one {Expiră mâine} few {Expiră în # zile} other {Expiră în # de zile}}",
       "expired": "Expirat"
     }
+  },
+  "pace": {
+    "slow": "Mai încet",
+    "normal": "Normal",
+    "fast": "Mai repede",
+    "personal": "Ritmul meu"
+  },
+  "kidsAges": {
+    "under_6": "Sub 6 ani",
+    "6_12": "6–12 ani",
+    "over_12": "Peste 12 ani"
   }
 }
