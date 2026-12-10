@@ -10,6 +10,7 @@ import { formatLength, splitDuration } from '@/features/trail-page/format';
 
 import { CARD_POI_CATEGORIES, isCardCategory, MAX_CARD_POIS, startPoint } from './geo';
 import { QrCode } from './QrCode';
+import { TrailCardMap } from './TrailCardMap';
 
 export interface TrailCardProps {
   trail: TrailDetail;
@@ -98,31 +99,34 @@ export function TrailCard({ trail, trailUrl, generatedAt }: TrailCardProps) {
       </dl>
 
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-x-[4mm]">
-        <section aria-labelledby="trail-card-places" className="min-w-0">
-          <h2 id="trail-card-places" className="font-bold">
-            {t('places.title')}
-          </h2>
-          {shown.length === 0 ? (
-            <p>{unknown}</p>
-          ) : (
-            <ul>
-              {shown.map((poi) => (
-                <li key={poi.id}>
-                  {t(`places.category.${poi.category as (typeof CARD_POI_CATEGORIES)[number]}`)}
-                  {': '}
-                  {poi.name ?? unknown}
-                  {' · '}
-                  {t('places.fromStart', {
-                    distance: formatLength(poi.distance_along_m, number),
-                  })}
-                </li>
-              ))}
-            </ul>
-          )}
-          {hidden > 0 ? <p>{t('places.more', { count: hidden })}</p> : null}
-        </section>
+        <div className="min-h-0 min-w-0">
+          <TrailCardMap trail={trail} />
+        </div>
 
-        <div className="flex min-w-0 flex-col gap-[1.5mm]">
+        <div className="flex min-h-0 min-w-0 flex-col gap-[1.5mm] overflow-hidden">
+          <section aria-labelledby="trail-card-places" className="min-w-0">
+            <h2 id="trail-card-places" className="font-bold">
+              {t('places.title')}
+            </h2>
+            {shown.length === 0 ? (
+              <p>{unknown}</p>
+            ) : (
+              <ul>
+                {shown.map((poi) => (
+                  <li key={poi.id}>
+                    {t(`places.category.${poi.category as (typeof CARD_POI_CATEGORIES)[number]}`)}
+                    {': '}
+                    {poi.name ?? unknown}
+                    {' · '}
+                    {t('places.fromStart', {
+                      distance: formatLength(poi.distance_along_m, number),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {hidden > 0 ? <p>{t('places.more', { count: hidden })}</p> : null}
+          </section>
           <section aria-labelledby="trail-card-emergency">
             <h2 id="trail-card-emergency" className="font-bold">
               {t('emergency.title')}

@@ -42,5 +42,21 @@
   },
   "disclaimer": "Informațiile pot fi depășite. Verifică pagina traseului înainte de plecare.",
   "generated": "Generat la {date}",
-  "attribution": "© OpenStreetMap contributors"
+  "attribution": "© OpenStreetMap contributors",
+  "dialog": {
+    "title": "Cartonaș de tipărit: {name}",
+    "close": "Închide",
+    "openPage": "Deschide pagina de tipărire"
+  },
+  "map": {
+    "alt": "Harta zonei cu traseul {name}",
+    "loading": "Se pregătește harta…",
+    "retry": "Încearcă din nou",
+    "error": {
+      "generic": "Harta nu a putut fi pregătită.",
+      "noWebgl": "Browserul nu poate desena harta (lipsește WebGL).",
+      "tiles": "Hărțile zonei nu s-au încărcat complet.",
+      "noGeometry": "Traseul nu are geometrie: harta este necunoscută."
+    }
+  }
 }
