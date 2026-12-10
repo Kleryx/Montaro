@@ -25,7 +25,7 @@ export function enableTrackpadPan(map: MapLibreMap): () => void {
     event.preventDefault();
     event.stopPropagation();
     // The map follows the fingers, as in Google Earth.
-    map.panBy([-event.deltaX, -event.deltaY], { animate: false });
+    map.panBy([event.deltaX, event.deltaY], { animate: false });
   };
 
   let last: { x: number; y: number } | null = null;
@@ -35,8 +35,8 @@ export function enableTrackpadPan(map: MapLibreMap): () => void {
     const dy = event.clientY - last.y;
     last = { x: event.clientX, y: event.clientY };
     map.jumpTo({
-      bearing: map.getBearing() - dx * DEGREES_PER_PIXEL,
-      pitch: Math.min(map.getMaxPitch(), Math.max(0, map.getPitch() - dy * DEGREES_PER_PIXEL)),
+      bearing: map.getBearing() + dx * DEGREES_PER_PIXEL,
+      pitch: Math.min(map.getMaxPitch(), Math.max(0, map.getPitch() + dy * DEGREES_PER_PIXEL)),
     });
   };
   const onUp = () => {
