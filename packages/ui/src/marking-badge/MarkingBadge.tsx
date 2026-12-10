@@ -22,7 +22,7 @@ function Symbol({ marking, outline }: { marking: Marking | null; outline: number
   switch (marking?.shape) {
     case 'stripe':
       return (
-        <rect data-symbol="stripe" x="0.5" y="8" width="23" height="8" fill={fill} {...stroke} />
+        <rect data-symbol="stripe" x="8" y="0.5" width="8" height="23" fill={fill} {...stroke} />
       );
     case 'cross':
       return (
