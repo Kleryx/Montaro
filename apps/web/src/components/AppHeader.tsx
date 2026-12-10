@@ -65,18 +65,28 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const router = useRouter();
   // With a mouse the menu opens on hover and a click goes to the section's main page.
   const menu = useHoverMenu();
+  // Used with a pointer, the menu does not hand focus back to its button when it closes, so a click
+  // leaves no ring on the bar; with the keyboard focus returns and the ring shows (#725).
+  const byPointer = useRef(false);
   return (
     <DropdownMenu {...menu.root}>
       <DropdownMenuTrigger
         aria-current={active ? 'page' : undefined}
         {...menu.trigger}
+        onPointerDown={(event) => {
+          byPointer.current = true;
+          menu.trigger.onPointerDown(event);
+        }}
+        onKeyDown={() => {
+          byPointer.current = false;
+        }}
         onClick={(event) => {
           if (event.detail > 0 && menu.byHover.current) {
             menu.setOpen(false);
             router.push(item.href);
           }
         }}
-        className="group relative flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-opacity after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:opacity-100 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[state=open]:opacity-100 data-[state=open]:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-[#94F477] motion-reduce:after:transition-none lg:px-3"
+        className="group relative flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-opacity after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:opacity-100 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 data-[state=open]:opacity-100 data-[state=open]:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-[#94F477] motion-reduce:after:transition-none lg:px-3"
       >
         {t(`nav.${item.key}`)}
         <svg
@@ -96,6 +106,16 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         {...menu.content}
+        onPointerDown={() => {
+          byPointer.current = true;
+        }}
+        onKeyDown={() => {
+          byPointer.current = false;
+        }}
+        onCloseAutoFocus={(event) => {
+          menu.content.onCloseAutoFocus(event);
+          if (byPointer.current) event.preventDefault();
+        }}
         align="start"
         aria-label={t('nav.submenu', { name: t(`nav.${item.key}`) })}
       >
@@ -156,7 +176,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
           <Link
             href="/"
             aria-label={t('nav.logo')}
-            className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70"
           >
             <LogoMark />
             {t('app.name')}
