@@ -2,8 +2,8 @@
 
 import {
   ATTRIBUTION_METADATA_KEY,
-  SATELLITE_ATTRIBUTION,
   SATELLITE_LAYER_ID,
+  satelliteAttribution,
 } from '@montaro/map-style';
 import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
@@ -13,7 +13,8 @@ import { InfoIcon } from './icons';
 import { useMap } from './MapContext';
 
 /**
- * Texts that visible layers require: the satellite base map (#643, EOX) and every layer that carries
+ * Texts that visible layers require: the satellite base map (#643, #644: Copernicus with the
+ * mosaic's year, else EOX) and every layer that carries
  * its own text in `metadata["montaro:attribution"]`, like the ECMWF weather (#647).
  */
 function useLayerAttributions(): string[] {
@@ -33,7 +34,11 @@ function useLayerAttributions(): string[] {
       if (!layers) return;
       for (const layer of layers) {
         if (map.getLayoutProperty(layer.id, 'visibility') === 'none') continue;
-        if (layer.id === SATELLITE_LAYER_ID) next.push(SATELLITE_ATTRIBUTION);
+        if (layer.id === SATELLITE_LAYER_ID) {
+          // The mosaic's own text from its TileJSON (Copernicus with the year), else the EOX one.
+          const source = map.getSource(SATELLITE_LAYER_ID) as { attribution?: string } | undefined;
+          next.push(satelliteAttribution(source?.attribution));
+        }
         const text = (layer.metadata as Record<string, unknown> | undefined)?.[
           ATTRIBUTION_METADATA_KEY
         ];
@@ -43,8 +48,10 @@ function useLayerAttributions(): string[] {
     };
     update();
     map.on('styledata', update);
+    map.on('sourcedata', update);
     return () => {
       map.off('styledata', update);
+      map.off('sourcedata', update);
     };
   }, [map]);
   return texts;

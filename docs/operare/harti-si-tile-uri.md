@@ -29,7 +29,7 @@ ca `null`, iar clienții îl ascund.
 | `trailheads`, `pois` | puncte de plecare și puncte de interes | `pipelines/montaro_pipelines/tiles/points.py` (`write_pmtiles`) | în R2 |
 | `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
 | `slope` | panta | `montaro-pipelines tiles slope` | în R2 |
-| `satellite` | harta de satelit: EOX Sentinel-2 cloudless 2016 (CC BY 4.0), raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --confirm-license` | nu există încă: generarea și urcarea în R2 sunt în Human-todo |
+| `satellite` | harta de satelit: mozaic propriu Copernicus Sentinel-2 L2A, vara anului ales, fără nori (#644); înainte, copia EOX 2016 (#643). Raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --source sentinel2 --year <an>` | nu există încă: generarea pentru toată țara și urcarea în R2 sunt în Human-todo |
 | `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, parțial (989/2800 bucăți, 2026-12-09); restul se generează |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
 | vreme (`weather/…`) | prognoza ECMWF: temperatură, vânt, precipitații, nori, pe 48 de ore | `montaro-pipelines tiles weather` | nu există încă: rularea programată, urcarea în R2 și CORS sunt în Human-todo #674 (vezi „Vremea” mai jos) |
@@ -39,15 +39,33 @@ ca `null`, iar clienții îl ascund.
 - `terrain`, `slope` și `contours` au nevoie de DEM: `montaro-pipelines dem download` descarcă
   Copernicus DEM 30 m (bucket public AWS, fără cont) în `data/dem/tiles/`. `contours` mai cere GDAL
   (`gdal_contour`) instalat local.
-- `satellite` e o copie unică a stratului EOX Sentinel-2 cloudless **2016** pentru România (#643).
-  Doar anul 2016 are licența CC BY 4.0; straturile EOX din 2018 încoace sunt CC BY-NC-SA (necomerciale)
-  și nu se folosesc. Comanda descarcă tile-urile pe rând, cu pauză (`--delay`, implicit 0,1 s), într-un
-  cache local (`data/tiles/satellite-cache/`), deci o rulare întreruptă continuă de unde a rămas.
-  Până la zoom 14 sunt circa 234 000 de tile-uri. Fără `--confirm-license` comanda refuză să pornească:
-  un om confirmă întâi cu EOX licența și copierea (vezi issue-ul Human-todo). Browserul nu cere niciodată
-  tile-uri de la EOX; fișierul se servește din R2 prin Martin. Atribuirea apare pe hartă cât timp stratul
-  e activ: „EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus
-  Sentinel data 2016 & 2017)”.
+- `satellite`, sursa implicită (`--source sentinel2`, #644): mozaicul nostru din scenele Copernicus
+  Sentinel-2 L2A de vară (iunie–august) ale anului ales. Datele sunt gratuite și libere și pentru uz
+  comercial, cu atribuirea „Contains modified Copernicus Sentinel data <an>”.
+  - **Sursa:** COG-urile din bucket-ul public AWS `sentinel-cogs` (AWS Registry of Open Data). Nu
+    cer cont și nu sunt „requester pays”. Se găsesc prin catalogul STAC public Element 84 Earth
+    Search și se citesc pe bucăți, prin HTTP range.
+  - **Mozaicul:** pentru fiecare tile z14 se iau scenele cu cei mai puțini nori (`--max-cloud`,
+    implicit 30%). Banda SCL scoate norii, umbrele norilor și pixelii saturați, iar fiecare pixel
+    primește mediana eșantioanelor curate, în culori naturale (banda `visual`). Zoom-urile 5–13
+    se fac din z14.
+  - **Lucrul pe bucăți:** se poate rula pe zone (`--bbox vest,sud,est,nord`), iar munca se salvează
+    în `data/tiles/sentinel2-work/<an>/`. O rulare oprită continuă de unde a rămas, iar
+    `satellite.pmtiles` se scrie din tot ce s-a făcut până atunci. `--fresh` reia anul de la zero.
+  - **Durata și mărimea:** dreptunghiul României are ~175 000 de tile-uri z14 (~234 000 cu
+    zoom-urile 5–13).
+    - Un tile durează ~2,2–2,5 s; zonele z10 merg în paralel (`--workers`, implicit min(8, core-uri)).
+    - Bucegi (`--bbox 25.33,45.30,25.62,45.53`, 224 de tile-uri z14) a durat ~10 minute pe un singur
+      proces și a dat 3,3 MB.
+    - Toată țara: ordinul a **15–25 de ore** cu 8 procese, depinde de rețea. Fișierul are ~**2,5 GB**,
+      cam 10 KB pe tile, iar munca salvată ocupă tot cam atât.
+  - **Atribuirea:** anul mozaicului se scrie în metadatele fișierului, iar Martin le trimite în
+    TileJSON. Harta afișează atribuirea de acolo cât timp stratul e activ.
+- `satellite` cu `--source eox` e copia unică a stratului EOX Sentinel-2 cloudless **2016** (#643).
+  Doar anul 2016 are licența CC BY 4.0; straturile EOX din 2018 încoace sunt CC BY-NC-SA
+  (necomerciale) și nu se folosesc. Comanda refuză fără `--confirm-license`, pentru că licența
+  trebuie confirmată întâi cu EOX (Human-todo #667). Cu mozaicul propriu, copia EOX nu mai e
+  necesară.
 - Straturile citite din MongoDB (`trails`, `trailheads`, `pois`) au nevoie de `MONGODB_URL` în `.env`.
   Atenție: local și live folosesc aceeași bază Atlas, deci generarea tile-urilor citește din ea, dar
   importurile o modifică. Un import nu se rulează din laptop fără acordul echipei.

@@ -11,10 +11,20 @@ import type { LegendEntry } from '../types';
 export const group = 'satellite';
 export const SATELLITE_LAYER_ID = 'satellite';
 
-/** Textul cerut de EOX pentru stratul 2016 (CC BY 4.0), afișat cât timp stratul e vizibil. */
+/**
+ * Atribuirea de rezervă: textul cerut de EOX pentru stratul 2016 (CC BY 4.0). Când fișierul are
+ * atribuirea lui (mozaicul Sentinel-2 propriu, #644: „Contains modified Copernicus Sentinel data
+ * <an>”), Martin o trimite în TileJSON și se folosește aceea, cu anul mozaicului.
+ */
 export const SATELLITE_ATTRIBUTION =
   'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH ' +
   '(Contains modified Copernicus Sentinel data 2016 & 2017)';
+
+/** Textul afișat cât timp stratul e vizibil: atribuirea din TileJSON (anul mozaicului) sau cea de rezervă. */
+export function satelliteAttribution(fromTiles?: string | null): string {
+  const text = fromTiles?.trim();
+  return text ? text : SATELLITE_ATTRIBUTION;
+}
 
 export const layers: LayerSpecification[] = [
   {
