@@ -11,6 +11,8 @@ import {
   SATELLITE_BASEMAPS,
 } from './groups';
 import { Legend } from './Legend';
+import { SnowGroup } from './snow/SnowGroup';
+import type { SnowState } from './snow/useSnow';
 import { SunShadowGroup } from './SunShadowGroup';
 import type { LayerChoicesState } from './useLayerChoices';
 import { SHADOW_GROUP, type SunShadowState } from '@/features/map-terrain';
@@ -21,12 +23,15 @@ import { WeatherGroup } from './weather/WeatherGroup';
 export function LayersPanel({
   layers,
   weather,
+  snow,
   shadow,
   onlyOpenHuts,
   setOnlyOpenHuts,
 }: {
   layers: LayerChoicesState;
   weather: WeatherState;
+  /** Missing means no snow group (the panel is then as before #714). */
+  snow?: SnowState;
   shadow: SunShadowState;
   onlyOpenHuts: boolean;
   setOnlyOpenHuts: (value: boolean) => void;
@@ -86,6 +91,7 @@ export function LayersPanel({
                 ))}
               </ul>
               <WeatherGroup weather={weather} />
+              {snow ? <SnowGroup snow={snow} /> : null}
               <SunShadowGroup shadow={shadow} />
             </>
           ),
