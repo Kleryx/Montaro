@@ -288,6 +288,9 @@ class AiSearchResponse(BaseModel):
 
 class QuotaResponse(BaseModel):
     signed_in: bool
+    # Plan id of the caller (`free` without an account); the web picks "make an account" or
+    # "go to Plus" from it, it does not decide anything.
+    plan: str
     quota: Quota
     # Without an account, whether the bot check (Turnstile) is on, and the public key for it.
     turnstile_configured: bool

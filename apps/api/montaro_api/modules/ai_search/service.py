@@ -250,10 +250,11 @@ def identity_of(user_id: uuid.UUID | None, client_ip: str) -> str:
 
 async def current_quota(
     db: Database, redis: Redis, user_id: uuid.UUID | None, client_ip: str
-) -> Quota:
+) -> tuple[Quota, str]:
+    """The caller's AI searches left today, and the id of the caller's plan."""
     ent = await entitlements.entitlements_of(db, user_id)
     name, identity = limit_name(user_id), identity_of(user_id, client_ip)
-    return quota_of(await entitlements.usage(redis, ent, name, identity))
+    return quota_of(await entitlements.usage(redis, ent, name, identity)), ent.plan
 
 
 async def fallback_search(

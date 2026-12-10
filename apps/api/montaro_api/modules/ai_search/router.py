@@ -56,10 +56,11 @@ async def quota_endpoint(
 ) -> QuotaResponse:
     """How many AI searches the caller has left today, and whether the bot check is on."""
     client_ip = request.client.host if request.client else "unknown"
-    quota = await current_quota(db, redis, user.id if user else None, client_ip)
+    quota, plan = await current_quota(db, redis, user.id if user else None, client_ip)
     configured = settings.turnstile_configured
     return QuotaResponse(
         signed_in=user is not None,
+        plan=plan,
         quota=quota,
         turnstile_configured=configured,
         turnstile_site_key=settings.turnstile_site_key if configured else None,
