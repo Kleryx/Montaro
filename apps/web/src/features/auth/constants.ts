@@ -1,5 +1,5 @@
 /** Version of the Terms and Privacy Policy shown to the user at registration (see #42). */
-export const TERMS_VERSION = '1';
+export const TERMS_VERSION = '2';
 
 export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 128;
