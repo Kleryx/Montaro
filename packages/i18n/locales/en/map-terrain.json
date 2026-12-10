@@ -10,5 +10,14 @@
     "sunrise": "Sunrise {time}",
     "sunset": "Sunset {time}",
     "note": "Only shows how light falls on the relief at the chosen time today. It does not show where a trail is in sun or shade."
+  },
+  "shadow": {
+    "title": "Sun and shade",
+    "date": "Date",
+    "hour": "Time",
+    "zoomIn": "Zoom in on a mountain to see the shade.",
+    "failed": "The relief could not be loaded, so the shade cannot be computed.",
+    "note": "The shade comes from the relief alone, at the chosen time. It does not account for forest, buildings or clouds.",
+    "legend": "Shade cast by the relief at the chosen time (no forest, buildings or clouds)"
   }
 }

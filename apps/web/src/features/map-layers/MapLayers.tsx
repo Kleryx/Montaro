@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { AvalancheLayer } from './avalanche/AvalancheLayer';
+import { SunShadowLayer, useSunShadow } from '@/features/map-terrain';
 import { LayersPanel } from './LayersPanel';
 import { useLayerChoices } from './useLayerChoices';
 import { useWeather } from './weather/useWeather';
@@ -15,11 +16,13 @@ export function MapLayers() {
   const layers = useLayerChoices();
   // Here and not in the panel, so the weather layer stays on the map when the panel closes.
   const weather = useWeather();
+  const shadow = useSunShadow();
   const [open, setOpen] = useState(false);
   const [snap, setSnap] = useState<SheetSnap>(50);
 
   return (
     <>
+      <SunShadowLayer state={shadow} />
       <AvalancheLayer enabled={layers.basemap === 'winter'} />
       <Button
         variant="secondary"
@@ -40,7 +43,7 @@ export function MapLayers() {
         collapseLabel={t('collapse')}
         closeLabel={t('close')}
       >
-        <LayersPanel layers={layers} weather={weather} />
+        <LayersPanel layers={layers} weather={weather} shadow={shadow} />
       </Sheet>
     </>
   );
