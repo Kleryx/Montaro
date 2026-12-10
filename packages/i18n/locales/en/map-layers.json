@@ -149,5 +149,21 @@
       "high": "Walked trail segment: many people",
       "source": "Counted from activities recorded in Montaro by people who agreed, anonymously, over the last year. A segment appears only when at least 10 different people walked it; the first and last 500 m of every activity are left out. A segment with no colour means not enough data, not that nobody walks there. This is not a safety or recommendation signal."
     }
+  },
+  "snow": {
+    "title": "Snow",
+    "switch": "Snow from satellite",
+    "loading": "Loading the snow map…",
+    "unavailable": "The snow map is not available right now.",
+    "date": "Satellite image from {date}.",
+    "old": "The image is {days} days old: the snow may have changed since.",
+    "legendTitle": "Snow cover (%)",
+    "legendRange": "Colours go from {min}% to {max}% of the area of a 20 m pixel.",
+    "none": "No snow or under {min}%: transparent",
+    "unknown": "Not known (clouds, cloud shadow or no image): hatched",
+    "layerLoading": "Loading the snow layer…",
+    "layerError": "The snow layer could not be loaded. Try again later.",
+    "note": "An estimate from satellite images, not a guarantee. Under clouds it is not known whether there is snow. It does not say whether a trail is safe: always check the real conditions.",
+    "attribution": "Source: {text}"
   }
 }

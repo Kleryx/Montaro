@@ -33,6 +33,7 @@ ca `null`, iar clienții îl ascund.
 | `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, parțial (989/2800 bucăți, 2026-12-09); restul se generează |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
 | vreme (`weather/…`) | prognoza ECMWF: temperatură, vânt, precipitații, nori, pe 48 de ore | `montaro-pipelines tiles weather` | nu există încă: rularea programată, urcarea în R2 și CORS sunt în Human-todo #674 (vezi „Vremea” mai jos) |
+| zăpadă (`snow/…`) | acoperirea cu zăpadă din imagini satelit Copernicus (HR-S&I), la munți, cu data imaginii; norii rămân „necunoscut” | `montaro-pipelines snow update` | nu există încă: contul CDSE, prima rulare, urcarea în R2 și cron-ul sunt în Human-todo (vezi „Zăpada” mai jos) |
 
 - Comenzile se rulează din rădăcina repo-ului cu `uv run --package montaro-pipelines montaro-pipelines …`.
   Rezultatul ajunge în `data/tiles/` (folderul `data/` nu intră în git).
@@ -197,6 +198,52 @@ obligatorie (https://www.ecmwf.int/en/forecasts/datasets/open-data). Nu e nevoie
 - **Precizie:** e o prognoză generală pe zone de ~25 km. Pe creste poate diferi mult de realitate,
   deci nu se prezintă ca valoare exactă pe un traseu. Vremea pe puncte rămâne pe pagina traseului.
 
+## Zăpada (Copernicus HR-S&I)
+
+Stratul „Zăpadă” arată acoperirea cu zăpadă estimată din imagini satelit, din produsul Copernicus
+Land Monitoring Service „High Resolution Snow & Ice Monitoring” (fractional snow cover, 20 m, din
+Sentinel-2). Datele sunt gratuite, cu atribuire obligatorie (textul e în `ATTRIBUTION` din
+`pipelines/montaro_pipelines/snow/build.py` și se arată pe hartă). **Sursa cere un cont CDSE**
+(Copernicus Data Space Ecosystem); fără cont, comanda se oprește cu o eroare clară, nu publică nimic.
+
+- **Comanda:** `montaro-pipelines snow update` (`--force` refă o dată deja publicată; `--min-elevation`
+  schimbă altitudinea de la care se desenează, implicit 600 m; `--no-dem` renunță la decuparea la
+  munți). Caută în catalogul STAC CDSE produsele ultimelor 10 zile pentru România, grupate pe zile,
+  și ia cea mai nouă zi cu cel puțin 15% teren senin (ia cel mult 5 zile; altfel iese cu cod 2).
+  Dacă ziua cea mai nouă e deja publicată, se oprește fără descărcare.
+- **Configurare (variabile de mediu, niciodată în repo):**
+  - `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`: clientul OAuth al contului CDSE (descărcările);
+  - `MONTARO_SNOW_COLLECTION`: id-ul colecției STAC a produsului de acoperire cu zăpadă (se
+    verifică în catalogul CDSE; nu are valoare implicită);
+  - opționale: `MONTARO_SNOW_STAC_URL` (implicit catalogul STAC CDSE) și `MONTARO_SNOW_ASSET`
+    (numele asset-ului GeoTIFF, implicit `FSC`; dacă lipsește, se ia singurul GeoTIFF al produsului).
+  - Fără cele trei obligatorii comanda iese cu cod 4 și spune care lipsesc.
+- **Ce se citește din produs:** un GeoTIFF `uint8`, valorile 0–100 sunt procentul de zăpadă din pixel;
+  orice altă valoare (nori, umbra norilor, fără date) înseamnă „necunoscut”. Un produs cu alt tip
+  de date oprește comanda cu o eroare, nu se ghicește.
+- **Rezultatul:** în `data/tiles/snow/`, un PMTiles `snow-<AAAALLZZ>.pmtiles` (PNG RGBA, zoom 8–12) și
+  `snow-index.json`, cu data imaginii, produsele, legenda, atribuirea și partea de teren senin.
+  - Zăpadă (peste 10%): scară albastră, cu atât mai închisă cu cât e mai multă zăpadă.
+  - Fără zăpadă: transparent.
+  - Necunoscut (nori, umbra norilor, fără imagine): gri **hașurat**, ca informația să nu depindă doar
+    de culoare. Nu se interpolează peste nori și nu se umplu golurile; un pixel de hartă e „cunoscut”
+    doar dacă cel puțin jumătate din el are un eșantion valid.
+  - Se desenează doar la munți: pixelii cu altitudinea maximă sub prag (Copernicus DEM, `dem download`)
+    rămân goi. Zona de munte fără imagine bună apare „necunoscut”, nu goală.
+- **Urcarea:** cu S3 configurat (aceleași variabile ca la vreme), fișierul urcă în `montaro-tiles/snow/`,
+  iar indexul urcă ultimul. Rămân ziua nouă și cea dinainte; restul se șterg (și local).
+- **Cât de des:** zilnic, la 06:30 ora României, din `infra/scheduler/crontab`. Imaginile apar la
+  câteva zile după trecerea satelitului, deci data afișată e de obicei cu câteva zile în urmă; panoul
+  spune vârsta imaginii și avertizează de la 4 zile.
+- **Cum ajunge la hartă:** nu prin Martin și nu prin API: web-ul citește indexul de la
+  `NEXT_PUBLIC_MONTARO_SNOW_INDEX_URL` (adresa publică a `snow/snow-index.json`), iar fișierul PMTiles
+  din același folder, direct din R2, prin HTTP range. Fără variabilă sau fără index, panoul scrie că
+  harta zăpezii nu e disponibilă și nu desenează nimic. Bucket-ul are nevoie de aceeași regulă CORS
+  ca pentru vreme, iar originea lui trebuie permisă în `connect-src` din CSP-ul web-ului.
+- **Cum se citește:** e o estimare din satelit, nu o garanție. Nu spune dacă un traseu e sigur și nu
+  înlocuiește rapoartele sau buletinele oficiale.
+- **Mărime:** zeci de MB pe zi la toți munții; se verifică la prima rulare reală.
+
 ## API și web
 
 | Unde | Variabilă | Rol |
@@ -204,6 +251,7 @@ obligatorie (https://www.ecmwf.int/en/forecasts/datasets/open-data). Nu e nevoie
 | API (Render) | `MONTARO_MAPCONFIG_TILES_PUBLIC_URL` | adresa publică a lui Martin, trimisă clienților |
 | API (Render) | `MONTARO_MAPCONFIG_MARTIN_INTERNAL_URL` | adresa de unde API-ul citește catalogul lui Martin |
 | API (Render) | `MONTARO_MAPCONFIG_WEATHER_INDEX_URL` | adresa publică a `weather/weather-index.json`; goală = fără vreme |
+| Web | `NEXT_PUBLIC_MONTARO_SNOW_INDEX_URL` | adresa publică a `snow/snow-index.json`; goală = fără strat de zăpadă |
 | Web local | `NEXT_PUBLIC_TILES_URL` | Martin local (`http://localhost:3001`, din `.env.example`) |
 | Web | `MONTARO_TILES_BASE_URL` | originea lui Martin permisă în CSP; local, implicit `http://localhost:3001` |
 
@@ -233,3 +281,5 @@ obligatorie (https://www.ecmwf.int/en/forecasts/datasets/open-data). Nu e nevoie
 - Regula de cache Cloudflare pentru tile-uri e în Human-todo #498.
 - Vremea: cron-ul, regula CORS pe `montaro-tiles` și `MONTARO_MAPCONFIG_WEATHER_INDEX_URL` sunt în
   Human-todo #674.
+- Zăpada: contul CDSE, colecția, prima rulare, urcarea în R2, cron-ul și variabila web sunt în
+  Human-todo (vezi „Zăpada”).
