@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Callout, EmptyState, Skeleton } from '@montaro/ui';
+import { Button, Callout, EmptyState, Select, Skeleton } from '@montaro/ui';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
@@ -13,9 +13,6 @@ import { listRuns, runsKey } from './client';
 import { RunStatus } from './RunStatus';
 import { KINDS, type Kind, type Run } from './schemas';
 import { StatsList } from './StatsList';
-
-export const SELECT_CLASS =
-  'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2';
 
 export function ScheduleNote() {
   const t = useTranslations('admin-imports');
@@ -69,7 +66,6 @@ function RunRow({ run }: { run: Run }) {
 /** `/admin/imports`: the import runs, newest first (admin only; imports are not started here). */
 export function ImportsPage() {
   const t = useTranslations('admin-imports');
-  const kindId = useId();
   const [kind, setKind] = useState<Kind | null>(null);
   const runs = useInfiniteQuery({
     queryKey: runsKey(kind),
@@ -84,24 +80,16 @@ export function ImportsPage() {
     <AdminSection path="imports">
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <ScheduleNote />
-      <div className="mt-4 flex flex-col gap-1">
-        <label htmlFor={kindId} className="text-sm font-medium">
-          {t('filters.kind')}
-        </label>
-        <select
-          id={kindId}
-          className={SELECT_CLASS}
-          value={kind ?? ''}
-          onChange={(event) => setKind((event.target.value || null) as Kind | null)}
-        >
-          <option value="">{t('filters.allKinds')}</option>
-          {KINDS.map((value) => (
-            <option key={value} value={value}>
-              {t(`kinds.${value}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        label={t('filters.kind')}
+        className="mt-4"
+        value={kind ?? ''}
+        onValueChange={(value) => setKind((value || null) as Kind | null)}
+        options={[
+          { value: '', label: t('filters.allKinds') },
+          ...KINDS.map((value) => ({ value, label: t(`kinds.${value}`) })),
+        ]}
+      />
       <div className="mt-4" aria-live="polite">
         {runs.isPending ? <Skeleton className="h-32" label={t('title')} /> : null}
         {runs.isError ? (

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input, Skeleton } from '@montaro/ui';
+import { Button, Callout, Input, Select, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
@@ -101,25 +101,16 @@ function Form({
       noValidate
       aria-label={t('admin.form.title', { name })}
     >
-      <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-method`} className="font-semibold">
-          {t('admin.form.method')}
-        </label>
-        <select
-          id={`${id}-method`}
-          value={draft.method}
-          onChange={(event) =>
-            setDraft({ ...draft, method: event.target.value as Draft['method'] })
-          }
-          className={`${fieldClass} h-11`}
-        >
-          {METHODS.map((method) => (
-            <option key={method} value={method}>
-              {method === 'field' ? t('admin.form.methodField') : t('admin.form.methodOfficial')}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        label={t('admin.form.method')}
+        id={`${id}-method`}
+        value={draft.method}
+        onValueChange={(value) => setDraft({ ...draft, method: value as Draft['method'] })}
+        options={METHODS.map((method) => ({
+          value: method,
+          label: method === 'field' ? t('admin.form.methodField') : t('admin.form.methodOfficial'),
+        }))}
+      />
       <Input
         label={t('admin.form.sourceUrl')}
         type="url"

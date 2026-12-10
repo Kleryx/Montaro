@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, EmptyState, Skeleton } from '@montaro/ui';
+import { Button, Callout, EmptyState, Select, Skeleton } from '@montaro/ui';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -20,7 +20,7 @@ import {
   reportKey,
   runKey,
 } from './client';
-import { ScheduleNote, SELECT_CLASS } from './ImportsPage';
+import { ScheduleNote } from './ImportsPage';
 import { Markdown } from './Markdown';
 import { RunStatus } from './RunStatus';
 import { type Issue, type RunDetail, SEVERITIES, type Severity } from './schemas';
@@ -76,7 +76,6 @@ function IssueRow({ issue }: { issue: Issue }) {
 function Issues({ run }: { run: RunDetail }) {
   const t = useTranslations('admin-imports');
   const severityId = useId();
-  const codeId = useId();
   const [filters, setFilters] = useState<IssueFilters>({ severity: null, code: null });
   const issues = useInfiniteQuery({
     queryKey: issuesKey(run.id, filters),
@@ -94,47 +93,26 @@ function Issues({ run }: { run: RunDetail }) {
       </h2>
       <p className="mt-1 text-sm">{t('list.issueCounts', run.issue_counts)}</p>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={severityId} className="text-sm font-medium">
-            {t('filters.severity')}
-          </label>
-          <select
-            id={severityId}
-            className={SELECT_CLASS}
-            value={filters.severity ?? ''}
-            onChange={(event) =>
-              setFilters((f) => ({
-                ...f,
-                severity: (event.target.value || null) as Severity | null,
-              }))
-            }
-          >
-            <option value="">{t('filters.allSeverities')}</option>
-            {SEVERITIES.map((value) => (
-              <option key={value} value={value}>
-                {t(`severity.${value}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={codeId} className="text-sm font-medium">
-            {t('filters.code')}
-          </label>
-          <select
-            id={codeId}
-            className={SELECT_CLASS}
-            value={filters.code ?? ''}
-            onChange={(event) => setFilters((f) => ({ ...f, code: event.target.value || null }))}
-          >
-            <option value="">{t('filters.allCodes')}</option>
-            {run.issue_codes.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label={t('filters.severity')}
+          value={filters.severity ?? ''}
+          onValueChange={(value) =>
+            setFilters((f) => ({ ...f, severity: (value || null) as Severity | null }))
+          }
+          options={[
+            { value: '', label: t('filters.allSeverities') },
+            ...SEVERITIES.map((value) => ({ value, label: t(`severity.${value}`) })),
+          ]}
+        />
+        <Select
+          label={t('filters.code')}
+          value={filters.code ?? ''}
+          onValueChange={(value) => setFilters((f) => ({ ...f, code: value || null }))}
+          options={[
+            { value: '', label: t('filters.allCodes') },
+            ...run.issue_codes.map((code) => ({ value: code, label: code })),
+          ]}
+        />
       </div>
       <div className="mt-3" aria-live="polite">
         {issues.isPending ? <Skeleton className="h-24" label={t('issues.title')} /> : null}
