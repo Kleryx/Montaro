@@ -13,6 +13,14 @@ import { useSession } from '@/lib/session';
 
 import { askAboutTrail, MAX_QUESTION, MIN_QUESTION } from './api';
 
+function isLimitError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'plan_limit_reached';
+}
+
+function isBudgetError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'ai_budget_exhausted';
+}
+
 /** Slot of the trail page: a question about this trail, answered only from the data on the page. */
 export function AssistantSection({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-assistant');
@@ -91,7 +99,31 @@ export function AssistantSection({ trail }: { trail: TrailDetail }) {
         </form>
       )}
 
-      {ask.isError ? <Callout variant="critical" title={errorMessage(ask.error)} /> : null}
+      {ask.isError ? (
+        isLimitError(ask.error) ? (
+          <Callout variant="warning" title={t('limit.title')}>
+            <p>{status === 'authenticated' ? t('limit.signedIn') : t('limit.anonymous')}</p>
+            <p className="flex flex-wrap gap-x-4">
+              {status === 'authenticated' ? (
+                <Link href="/pricing" className="inline-flex min-h-11 items-center underline">
+                  {t('limit.goPlus')}
+                </Link>
+              ) : (
+                <Link href="/register" className="inline-flex min-h-11 items-center underline">
+                  {t('limit.makeAccount')}
+                </Link>
+              )}
+            </p>
+            <p>{t('limit.safetyStillWorks')}</p>
+          </Callout>
+        ) : isBudgetError(ask.error) ? (
+          <Callout variant="warning" title={t('budget.title')}>
+            <p>{t('budget.body')}</p>
+          </Callout>
+        ) : (
+          <Callout variant="critical" title={errorMessage(ask.error)} />
+        )
+      ) : null}
 
       {result ? (
         <div aria-live="polite" className="space-y-2 rounded-md border border-border p-3">

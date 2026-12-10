@@ -23,5 +23,17 @@
     "tooLong": "Întrebarea e prea lungă (maximum {max} de caractere).",
     "network": "Nu ne-am putut conecta. Verifică conexiunea și încearcă din nou.",
     "generic": "Întrebarea nu a putut fi trimisă. Încearcă din nou."
+  },
+  "limit": {
+    "title": "Ai folosit întrebările de azi",
+    "anonymous": "Fără cont poți pune doar câteva întrebări pe zi. Cu un cont gratuit ai mai multe, iar cu Montaro Plus și mai multe.",
+    "signedIn": "Ai folosit toate întrebările de azi pentru asistent. Se reîncarcă mâine; cu Montaro Plus ai mult mai multe.",
+    "makeAccount": "Fă-ți cont",
+    "goPlus": "Treci la Plus",
+    "safetyStillWorks": "Întrebările de siguranță primesc în continuare răspunsul fix, iar datele de pe pagină rămân la dispoziția ta."
+  },
+  "budget": {
+    "title": "Asistentul nu este disponibil azi",
+    "body": "Limita zilnică de cost a asistentului aplicației a fost atinsă. Încearcă din nou mâine. Datele traseului de pe această pagină rămân disponibile; asistentul nu spune și nu poate garanta că un traseu e sigur."
   }
 }
