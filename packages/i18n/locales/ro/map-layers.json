@@ -27,7 +27,8 @@
     "hazards": "Pericole raportate",
     "slope": "Unghiul pantei",
     "signal": "Semnal mobil",
-    "transport": "Transport"
+    "transport": "Transport",
+    "trail_heat": "Trasee umblate"
   },
   "legend": {
     "markings": "Marcaje",
@@ -138,5 +139,15 @@
     "close": "Închide",
     "notVerified": "Montaro nu verifică dacă apa este potabilă. Verifică sursa și tratează apa înainte să bei.",
     "source": "Locul vine din OpenStreetMap; starea sursei poate fi schimbată."
+  },
+  "trailHeat": {
+    "loadFailed": "Traseele umblate nu au putut fi încărcate.",
+    "unknown": "Necunoscut: stratul traseelor umblate nu a fost încă calculat. Un segment apare doar când l-au parcurs cel puțin {min} persoane diferite.",
+    "legend": {
+      "low": "Segment de traseu umblat: puțin",
+      "medium": "Segment de traseu umblat: mediu",
+      "high": "Segment de traseu umblat: mult",
+      "source": "Numărat din activitățile înregistrate în Montaro de persoane care au fost de acord, anonim, în ultimul an. Un segment apare doar când l-au parcurs cel puțin 10 persoane diferite; primii și ultimii 500 m ai fiecărei activități nu se folosesc. Un segment fără culoare înseamnă date insuficiente, nu că nu merge nimeni pe acolo. Nu este un semn de siguranță sau o recomandare."
+    }
   }
 }

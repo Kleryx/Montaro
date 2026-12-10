@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { AvalancheLayer } from './avalanche/AvalancheLayer';
 import { HutStatusLayer } from './huts/HutStatusLayer';
+import { TrailHeatLayer } from './trail-heat/TrailHeatLayer';
 import { WaterPointNote } from './water/WaterPointNote';
 import { SunShadowLayer, useSunShadow } from '@/features/map-terrain';
 import { LayersPanel } from './LayersPanel';
@@ -28,6 +29,7 @@ export function MapLayers() {
       <SunShadowLayer state={shadow} />
       <HutStatusLayer onlyOpen={onlyOpenHuts} hiddenCategories={layers.hiddenPoiCategories} />
       <WaterPointNote enabled={layers.isShown('pois')} />
+      <TrailHeatLayer enabled={layers.isShown('trail_heat')} />
       <AvalancheLayer enabled={layers.basemap === 'winter'} />
       <Button
         variant="secondary"

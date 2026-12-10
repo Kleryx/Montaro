@@ -37,3 +37,11 @@ class ZoneOut(BaseModel):
 
 class ZoneList(BaseModel):
     items: list[ZoneOut]
+
+
+class TrailHeatOptInIn(BaseModel):
+    enabled: bool
+
+
+class TrailHeatOptInOut(BaseModel):
+    enabled: bool
