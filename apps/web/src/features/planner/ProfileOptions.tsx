@@ -27,7 +27,7 @@ export function ProfileOptions() {
         onValueChange={(value) => {
           if (isProfile(value)) setProfile(value);
         }}
-        className="flex w-full flex-wrap"
+        fullWidth
       />
       <div role="group" aria-label={t('options.label')}>
         <Switch

@@ -1,10 +1,12 @@
 'use client';
 
-import { Button } from '@montaro/ui';
+import { Button, cn } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { GUIDE_STEP_COUNT, markGuideSeen, readGuideSeen } from './guideStorage';
+
+const STEP_NUMBERS = Array.from({ length: GUIDE_STEP_COUNT }, (_, i) => i + 1);
 
 /**
  * Step-by-step cards on how to build a tour (#684). They open on the first visit (the browser
@@ -75,24 +77,55 @@ export function PlannerGuide() {
           <p className="text-sm font-medium text-text-muted">
             {t('guide.progress', { n, total: GUIDE_STEP_COUNT })}
           </p>
-          <h2 id="planner-guide-title" className="text-lg font-semibold">
-            {t(`guide.steps.${n}.title`)}
-          </h2>
-          <p aria-live="polite">{t(`guide.steps.${n}.body`)}</p>
+          {/* Every step sits in the same grid cell; the hidden copies give the card the height of the
+              longest step, so moving between steps never shifts the content around it. */}
+          <div className="grid">
+            <div className="space-y-3 [grid-area:1/1]">
+              <h2 id="planner-guide-title" className="text-lg font-semibold">
+                {t(`guide.steps.${n}.title`)}
+              </h2>
+              <p aria-live="polite">{t(`guide.steps.${n}.body`)}</p>
+            </div>
+            {STEP_NUMBERS.map((i) => (
+              <div key={i} aria-hidden="true" className="invisible space-y-3 [grid-area:1/1]">
+                <p className="text-lg font-semibold">{t(`guide.steps.${i}.title`)}</p>
+                <p>{t(`guide.steps.${i}.body`)}</p>
+              </div>
+            ))}
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
               {t('guide.back')}
             </Button>
-            {last ? (
-              <Button onClick={close}>{t('guide.done')}</Button>
-            ) : (
-              <Button onClick={() => setStep(step + 1)}>{t('guide.next')}</Button>
-            )}
-            {last ? null : (
-              <Button variant="ghost" onClick={close}>
-                {t('guide.close')}
+            {/* „Următorul” and „Închide ghidul” share one cell, sized for the wider of the two. */}
+            <span className="inline-grid">
+              <Button
+                onClick={() => setStep(step + 1)}
+                aria-hidden={last}
+                tabIndex={last ? -1 : undefined}
+                className={cn('[grid-area:1/1]', last && 'invisible')}
+              >
+                {t('guide.next')}
               </Button>
-            )}
+              <Button
+                onClick={close}
+                aria-hidden={!last}
+                tabIndex={last ? undefined : -1}
+                className={cn('[grid-area:1/1]', !last && 'invisible')}
+              >
+                {t('guide.done')}
+              </Button>
+            </span>
+            {/* Kept in place on the last step, only hidden, so the row keeps its size. */}
+            <Button
+              variant="ghost"
+              onClick={close}
+              aria-hidden={last}
+              tabIndex={last ? -1 : undefined}
+              className={last ? 'invisible' : undefined}
+            >
+              {t('guide.close')}
+            </Button>
           </div>
         </section>
       ) : null}

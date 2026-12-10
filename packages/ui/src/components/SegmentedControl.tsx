@@ -13,6 +13,8 @@ export interface SegmentedControlProps {
   options: SegmentedOption[];
   value: string;
   onValueChange: (value: string) => void;
+  /** Spread the options over the whole width, in equal columns. */
+  fullWidth?: boolean;
   className?: string;
 }
 
@@ -22,6 +24,7 @@ export function SegmentedControl({
   options,
   value,
   onValueChange,
+  fullWidth = false,
   className,
 }: SegmentedControlProps) {
   return (
@@ -33,7 +36,8 @@ export function SegmentedControl({
         if (next) onValueChange(next);
       }}
       className={cn(
-        'inline-flex gap-0.5 rounded-full bg-surface-muted p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)]',
+        'gap-0.5 rounded-full bg-surface-muted p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)]',
+        fullWidth ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex',
         className,
       )}
     >
@@ -41,9 +45,19 @@ export function SegmentedControl({
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
-          className={`min-h-10 min-w-11 cursor-pointer rounded-full px-4 text-sm font-medium text-text-muted transition-[background-color,color,box-shadow] duration-200 hover:text-text data-[state=on]:bg-surface data-[state=on]:font-semibold data-[state=on]:text-text data-[state=on]:shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.05)] motion-reduce:transition-none ${focusRing}`}
+          className={cn(
+            'min-h-11 min-w-11 cursor-pointer rounded-full text-sm font-medium text-text-muted transition-[background-color,color,box-shadow] duration-200 hover:text-text data-[state=on]:bg-surface data-[state=on]:font-semibold data-[state=on]:text-text data-[state=on]:shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.05)] motion-reduce:transition-none',
+            fullWidth ? 'min-w-0 px-2' : 'px-4',
+            focusRing,
+          )}
         >
-          {option.label}
+          {/* The bold copy keeps the width of the selected weight, so a click never reflows the row. */}
+          <span className="inline-grid">
+            <span className="[grid-area:1/1]">{option.label}</span>
+            <span aria-hidden="true" className="invisible font-semibold [grid-area:1/1]">
+              {option.label}
+            </span>
+          </span>
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>
