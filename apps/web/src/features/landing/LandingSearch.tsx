@@ -5,6 +5,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { fetchAiSearch, MAX_QUERY, MIN_QUERY } from '@/features/ai-search/api';
+import {
+  AiGuardNotes,
+  AiLimitMessage,
+  isCaptchaError,
+  isLimitError,
+  useAiGuard,
+} from '@/features/ai-search/AiGuard';
 import { filtersToQuery } from '@/features/ai-search/filters';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -20,6 +27,8 @@ const ROTATE_MS = 3500;
  */
 export function LandingSearch() {
   const t = useTranslations('landing.search');
+  const tAi = useTranslations('ai-search');
+  const guard = useAiGuard();
   const locale = useLocale() === 'en' ? 'en' : 'ro';
   const router = useRouter();
   const id = useId();
@@ -44,7 +53,8 @@ export function LandingSearch() {
   const tooShort = query.length < MIN_QUERY;
 
   const search = useMutation({
-    mutationFn: (value: string) => fetchAiSearch(value, locale),
+    mutationFn: (value: string) => fetchAiSearch(value, locale, guard.token),
+    onSettled: () => guard.afterSearch(),
     onError: (error, value) => {
       if (error instanceof ApiError && error.code === 'provider_not_configured') {
         router.push(`/search?q=${encodeURIComponent(value)}&notice=ai-unavailable`);
@@ -54,8 +64,11 @@ export function LandingSearch() {
 
   const error = search.error;
   const redirecting = error instanceof ApiError && error.code === 'provider_not_configured';
+  const limited = guard.limitReached || isLimitError(error);
+  const blocked = limited || guard.waitingForCheck;
   const message = (() => {
     if (!(error instanceof ApiError)) return t('errors.generic');
+    if (isCaptchaError(error)) return tAi('errors.captcha');
     if (error.code === 'rate_limited' || error.status === 429) return t('errors.rateLimited');
     if (error.code === 'provider_unavailable' || error.status === 502) return t('errors.unavailable');
     if (error.code === 'network_error') return t('errors.network');
@@ -71,7 +84,7 @@ export function LandingSearch() {
         role="search"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!tooShort && !search.isPending) search.mutate(query);
+          if (!tooShort && !search.isPending && !blocked) search.mutate(query);
         }}
         className="relative"
       >
@@ -120,7 +133,7 @@ export function LandingSearch() {
           type="submit"
           aria-label={search.isPending ? t('searching') : t('submit')}
           aria-busy={search.isPending}
-          disabled={search.isPending}
+          disabled={search.isPending || blocked}
           onClick={(event) => {
             if (tooShort) {
               event.preventDefault();
@@ -151,11 +164,28 @@ export function LandingSearch() {
       <p className="mt-3 text-center text-sm font-medium text-balance text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
         {t('agent')}
       </p>
+      <AiGuardNotes
+        guard={guard}
+        quota={search.data?.quota}
+        className="mt-1 space-y-1 text-center text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]"
+      />
       <p role="status" aria-live="polite" className="sr-only">
         {search.isPending ? t('searching') : search.isSuccess ? t('count', { count: items.length }) : ''}
       </p>
 
-      {search.isError && !redirecting ? (
+      {limited ? (
+        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
+          <p className="font-semibold">{tAi('limit.title')}</p>
+          <AiLimitMessage data={guard.data} linkClassName="font-semibold underline" />
+          <Link
+            href={`/search?q=${encodeURIComponent(query)}`}
+            className="mt-1 inline-flex min-h-11 items-center underline"
+          >
+            {t('fallbackLink')}
+          </Link>
+        </div>
+      ) : null}
+      {search.isError && !redirecting && !isLimitError(error) ? (
         <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
           <p>{message}</p>
           <Link
@@ -174,6 +204,13 @@ export function LandingSearch() {
 
       {search.isSuccess ? (
         <section aria-label={t('results')} className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
+          {search.data.fallback ? (
+            <p className="mb-2 font-medium">
+              {search.data.fallback === 'budget_exhausted'
+                ? tAi('fallbackBudget')
+                : tAi('fallbackNotice')}
+            </p>
+          ) : null}
           {items.length === 0 ? (
             <p>{t('empty')}</p>
           ) : (
@@ -196,7 +233,13 @@ export function LandingSearch() {
                 ))}
               </ul>
               <Link
-                href={all ? `/explore?${all}` : '/explore'}
+                href={
+                  search.data.fallback
+                    ? `/search?q=${encodeURIComponent(query)}`
+                    : all
+                      ? `/explore?${all}`
+                      : '/explore'
+                }
                 className="mt-2 inline-flex min-h-11 items-center font-semibold underline"
               >
                 {t('seeAll')}

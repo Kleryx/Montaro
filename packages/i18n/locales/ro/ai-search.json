@@ -97,10 +97,24 @@
     "retry": "Reîncearcă",
     "generic": "Căutarea AI nu a reușit. Reîncearcă.",
     "network": "Nu am putut contacta serverul. Verifică conexiunea și reîncearcă.",
-    "notConfigured": "Căutarea AI nu e configurată pe acest server. Poți folosi căutarea obișnuită."
+    "notConfigured": "Căutarea AI nu e configurată pe acest server. Poți folosi căutarea obișnuită.",
+    "captcha": "Nu am putut verifica că ești om. Reîncarcă pagina și încearcă din nou."
   },
   "fallbackLink": "Folosește căutarea obișnuită",
   "fallbackNotice": "Căutarea AI nu e disponibilă acum; am folosit căutarea obișnuită.",
   "describeLink": "Caută descriind tura",
-  "thinking": "Mă gândesc la tura ta…"
+  "thinking": "Mă gândesc la tura ta…",
+  "quota": {
+    "remaining": "{count, plural, =0 {Nicio căutare AI rămasă azi} one {O căutare AI rămasă azi} few {# căutări AI rămase azi} other {# de căutări AI rămase azi}}",
+    "protectionNotConfigured": "Protecția anti-bot nu e configurată pe acest server; se aplică doar limita pe adresa IP."
+  },
+  "limit": {
+    "title": "Ai folosit căutările AI de azi",
+    "anonymous": "Fără cont poți face doar câteva căutări AI pe zi. Cu un cont gratuit ai mai multe, iar cu Montaro Plus și mai multe.",
+    "signedIn": "Ai folosit toate căutările AI de azi. Se reîncarcă mâine; cu Montaro Plus ai mult mai multe.",
+    "makeAccount": "Fă-ți cont",
+    "goPlus": "Treci la Plus",
+    "orRegular": "Căutarea obișnuită rămâne gratuită și fără limită."
+  },
+  "fallbackBudget": "Limita zilnică de cost a căutării AI a aplicației e atinsă pentru azi; am folosit căutarea obișnuită."
 }

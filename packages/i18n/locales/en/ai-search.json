@@ -97,10 +97,24 @@
     "retry": "Try again",
     "generic": "The AI search failed. Try again.",
     "network": "We could not reach the server. Check your connection and try again.",
-    "notConfigured": "AI search is not configured on this server. You can use the regular search."
+    "notConfigured": "AI search is not configured on this server. You can use the regular search.",
+    "captcha": "We could not check that you are human. Reload the page and try again."
   },
   "fallbackLink": "Use the regular search",
   "fallbackNotice": "AI search is not available right now; we used the regular search.",
   "describeLink": "Search by describing the hike",
-  "thinking": "Thinking about your hike…"
+  "thinking": "Thinking about your hike…",
+  "quota": {
+    "remaining": "{count, plural, =0 {No AI searches left today} one {# AI search left today} other {# AI searches left today}}",
+    "protectionNotConfigured": "Bot protection is not configured on this server; only the per-IP-address limit applies."
+  },
+  "limit": {
+    "title": "You used today’s AI searches",
+    "anonymous": "Without an account you get only a few AI searches a day. A free account gives you more, and Montaro Plus many more.",
+    "signedIn": "You used all of today’s AI searches. They reset tomorrow; Montaro Plus gives you many more.",
+    "makeAccount": "Create an account",
+    "goPlus": "Go to Plus",
+    "orRegular": "The regular search stays free and unlimited."
+  },
+  "fallbackBudget": "The app’s daily AI search cost limit is reached for today; we used the regular search."
 }
