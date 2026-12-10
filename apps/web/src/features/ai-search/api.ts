@@ -28,6 +28,14 @@ export const aiFiltersSchema = z.object({
 });
 export type AiFilters = z.infer<typeof aiFiltersSchema>;
 
+/** The caller's AI searches today; `null` limit and remaining mean "no limit". */
+export const quotaSchema = z.object({
+  limit: z.number().nullable(),
+  remaining: z.number().nullable(),
+  resets_in_s: z.number(),
+});
+export type Quota = z.infer<typeof quotaSchema>;
+
 export const aiSearchResponseSchema = z.object({
   filters: aiFiltersSchema,
   chips: z.array(z.object({ field: z.string(), value: z.unknown() })),
@@ -38,13 +46,36 @@ export const aiSearchResponseSchema = z.object({
   }),
   provider: z.string(),
   model: z.string(),
+  /** Set when the answer comes from the regular search instead of the AI, and why. */
+  fallback: z.enum(['budget_exhausted', 'provider_unavailable']).nullable().optional(),
+  cached: z.boolean().optional(),
+  quota: quotaSchema.nullable().optional(),
 });
 export type AiSearchResponse = z.infer<typeof aiSearchResponseSchema>;
 
-export function fetchAiSearch(query: string, locale: 'ro' | 'en'): Promise<AiSearchResponse> {
+export function fetchAiSearch(
+  query: string,
+  locale: 'ro' | 'en',
+  turnstileToken?: string | null,
+): Promise<AiSearchResponse> {
   return apiFetch('/api/v1/ai-search', {
     method: 'POST',
-    body: { query, locale },
+    body: { query, locale, ...(turnstileToken ? { turnstile_token: turnstileToken } : {}) },
     schema: aiSearchResponseSchema,
   });
+}
+
+export const aiQuotaResponseSchema = z.object({
+  signed_in: z.boolean(),
+  plan: z.string(),
+  quota: quotaSchema,
+  turnstile_configured: z.boolean(),
+  turnstile_site_key: z.string().nullable(),
+});
+export type AiQuotaResponse = z.infer<typeof aiQuotaResponseSchema>;
+
+export const aiQuotaKey = ['ai-search', 'quota'] as const;
+
+export function fetchAiQuota(signal?: AbortSignal): Promise<AiQuotaResponse> {
+  return apiFetch('/api/v1/ai-search/quota', { schema: aiQuotaResponseSchema, signal });
 }

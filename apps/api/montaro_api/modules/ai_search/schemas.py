@@ -247,6 +247,8 @@ TOOL_SCHEMA: dict[str, Any] = {
 class AiSearchRequest(BaseModel):
     query: str = Field(max_length=2000)
     locale: Literal["ro", "en"] = "ro"
+    # Cloudflare Turnstile token; required without an account once Turnstile is configured.
+    turnstile_token: str | None = Field(default=None, max_length=4096)
 
 
 class Chip(BaseModel):
@@ -259,6 +261,19 @@ class AiSearchResults(BaseModel):
     next_cursor: str | None
 
 
+class Quota(BaseModel):
+    """The caller's AI searches today; `null` limit and remaining mean "no limit"."""
+
+    limit: int | None
+    remaining: int | None
+    resets_in_s: int
+
+
+# Why the answer comes from the regular search instead of the AI: the daily cost ceiling of the
+# app is reached, or the provider did not answer.
+Fallback = Literal["budget_exhausted", "provider_unavailable"]
+
+
 class AiSearchResponse(BaseModel):
     filters: dict[str, Any]
     chips: list[Chip]
@@ -266,3 +281,17 @@ class AiSearchResponse(BaseModel):
     results: AiSearchResults
     provider: str
     model: str
+    fallback: Fallback | None = None
+    cached: bool = False
+    quota: Quota | None = None
+
+
+class QuotaResponse(BaseModel):
+    signed_in: bool
+    # Plan id of the caller (`free` without an account); the web picks "make an account" or
+    # "go to Plus" from it, it does not decide anything.
+    plan: str
+    quota: Quota
+    # Without an account, whether the bot check (Turnstile) is on, and the public key for it.
+    turnstile_configured: bool
+    turnstile_site_key: str | None

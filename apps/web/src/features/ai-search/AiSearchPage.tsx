@@ -10,7 +10,9 @@ import { ApiError } from '@/lib/api';
 
 import './ai-search.css';
 import { AiResults } from './AiResults';
+import { AiGuardNotes, AiLimitMessage, isCaptchaError, isLimitError, useAiGuard } from './AiGuard';
 import { type AiFilters, type AiSearchResponse, fetchAiSearch, MAX_QUERY, MIN_QUERY } from './api';
+import { TrailCard } from '../explore/TrailCard';
 import { FilterChips } from './FilterChips';
 import { filtersToQuery } from './filters';
 
@@ -39,9 +41,11 @@ export function AiSearchPage() {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [filters, setFilters] = useState<AiFilters>({});
   const [searchCount, setSearchCount] = useState(0);
+  const guard = useAiGuard();
 
   const search = useMutation({
-    mutationFn: (query: string) => fetchAiSearch(query, locale),
+    mutationFn: (query: string) => fetchAiSearch(query, locale, guard.token),
+    onSettled: () => guard.afterSearch(),
     onSuccess: (response) => {
       const searchId = searchCount + 1;
       setSearchCount(searchId);
@@ -55,7 +59,7 @@ export function AiSearchPage() {
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (tooShort || search.isPending) return;
+    if (tooShort || search.isPending || guard.limitReached || guard.waitingForCheck) return;
     search.mutate(query);
   }
 
@@ -64,6 +68,7 @@ export function AiSearchPage() {
       if (error.code === 'provider_not_configured') return t('errors.notConfigured');
       if (error.code === 'query_too_short') return t('errors.tooShort', { min: MIN_QUERY });
       if (error.code === 'query_too_long') return t('errors.tooLong', { max: MAX_QUERY });
+      if (error.code === 'captcha_failed') return t('errors.captcha');
       if (error.code === 'rate_limited' || error.status === 429) return t('errors.rateLimited');
       if (error.code === 'provider_unavailable' || error.status === 502) {
         return t('errors.unavailable');
@@ -114,7 +119,11 @@ export function AiSearchPage() {
           </ul>
         </div>
         <div className="flex items-center gap-3">
-          <Button type="submit" size="lg" disabled={tooShort || search.isPending}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={tooShort || search.isPending || guard.limitReached || guard.waitingForCheck}
+          >
             {search.isPending ? t('searching') : t('submit')}
           </Button>
           {search.isPending ? (
@@ -130,10 +139,22 @@ export function AiSearchPage() {
         </div>
       </form>
 
-      {search.isError ? (
+      <AiGuardNotes
+        guard={guard}
+        quota={answer?.response.quota}
+        className="space-y-1 text-text-muted"
+      />
+
+      {guard.limitReached || isLimitError(search.error) ? (
+        <Callout variant="info" title={t('limit.title')}>
+          <AiLimitMessage data={guard.data} />
+        </Callout>
+      ) : null}
+
+      {search.isError && !isLimitError(search.error) ? (
         <div className="space-y-3">
           <Callout
-            variant={notConfigured ? 'info' : 'critical'}
+            variant={notConfigured || isCaptchaError(search.error) ? 'info' : 'critical'}
             title={errorMessage(search.error)}
           />
           <p>
@@ -147,7 +168,40 @@ export function AiSearchPage() {
         </div>
       ) : null}
 
-      {answer ? (
+      {answer?.response.fallback ? (
+        <section aria-labelledby={`${fieldId}-fallback`} className="space-y-4">
+          <Callout
+            variant="info"
+            title={
+              answer.response.fallback === 'budget_exhausted'
+                ? t('fallbackBudget')
+                : t('fallbackNotice')
+            }
+          />
+          <h2 id={`${fieldId}-fallback`} className="text-lg font-semibold">
+            {t('results.title')}
+          </h2>
+          {answer.response.results.items.length === 0 ? (
+            <p>{t('results.empty')}</p>
+          ) : (
+            <ul aria-label={t('results.list')} className="m-0 flex list-none flex-col gap-2 p-0">
+              {answer.response.results.items.map((trail) => (
+                <TrailCard key={trail.id} trail={trail} />
+              ))}
+            </ul>
+          )}
+          <p>
+            <Link
+              href={`/search?q=${encodeURIComponent(query)}`}
+              className="inline-flex min-h-11 items-center underline"
+            >
+              {t('fallbackLink')}
+            </Link>
+          </p>
+        </section>
+      ) : null}
+
+      {answer && !answer.response.fallback ? (
         <section aria-labelledby={`${fieldId}-understood`} className="mt-ai-answer space-y-4">
           <h2 id={`${fieldId}-understood`} className="text-lg font-semibold">
             {t('understoodTitle')}

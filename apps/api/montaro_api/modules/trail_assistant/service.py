@@ -11,6 +11,7 @@ import time
 import unicodedata
 import uuid
 from collections import Counter
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from redis.asyncio import Redis
@@ -32,6 +33,7 @@ from montaro_api.modules.trails.service import trail_detail
 
 log = get_logger("montaro.trail_assistant")
 
+# Burst guard on top of the daily limit of the plan (it existed before the daily limits).
 LIMIT_PER_HOUR = 10
 WINDOW_S = 3600
 MAX_POIS = 60
@@ -250,9 +252,15 @@ def build_prompt(facts: dict[str, Any], question: str) -> str:
 
 
 async def ask(
-    db: Database, llm: LLMClient, trail: Document, question: str, locale: str
+    db: Database,
+    llm: LLMClient,
+    trail: Document,
+    question: str,
+    locale: str,
+    record_usage: Callable[[Any], Awaitable[None]] | None = None,
 ) -> AskResponse:
-    """The answer for `question`; safety questions never reach the model."""
+    """The answer for `question`; safety questions never reach the model. `record_usage` gets
+    the provider's token counts after a call (the daily cost ceiling)."""
     if is_safety_question(question):
         return AskResponse(answer=SAFETY_ANSWER[locale], used_fields=[], refused=True)
     facts = await build_facts(db, trail, locale)
@@ -275,6 +283,8 @@ async def ask(
         raise AppError(
             "provider_unavailable", 502, "The assistant provider is unavailable."
         ) from exc
+    if record_usage is not None:
+        await record_usage(call.raw.get("usage"))
     answer = call.input.get("answer")
     raw_fields = call.input.get("used_fields")
     used = [f for f in FACT_FIELDS if isinstance(raw_fields, list) and f in raw_fields]
