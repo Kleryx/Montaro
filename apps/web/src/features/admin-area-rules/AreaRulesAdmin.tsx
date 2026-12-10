@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, EmptyState, Input, Skeleton } from '@montaro/ui';
+import { Button, Callout, EmptyState, Input, Select, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
@@ -57,37 +57,23 @@ export function AreaRulesAdmin() {
         ) : null}
         {areas.data && areas.data.items.length > 0 ? (
           <>
-            <Field label={t('admin.area')}>
-              <select
-                value={areaId}
-                onChange={(event) => setAreaId(event.target.value)}
-                className={SELECT}
-              >
-                <option value="">{t('admin.choose')}</option>
-                {areas.data.items.map((area) => (
-                  <option key={area.id} value={area.id}>
-                    {t(area.has_rules ? 'admin.hasRules' : 'admin.noRules', { name: area.name })}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <Select
+              label={t('admin.area')}
+              value={areaId}
+              onValueChange={setAreaId}
+              options={[
+                { value: '', label: t('admin.choose') },
+                ...areas.data.items.map((area) => ({
+                  value: area.id,
+                  label: t(area.has_rules ? 'admin.hasRules' : 'admin.noRules', { name: area.name }),
+                })),
+              ]}
+            />
             {areaId ? <RulesLoader key={areaId} areaId={areaId} /> : null}
           </>
         ) : null}
       </div>
     </AdminSection>
-  );
-}
-
-const SELECT =
-  'h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-base text-text';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 font-medium">
-      {label}
-      {children}
-    </label>
   );
 }
 
@@ -175,19 +161,13 @@ function RulesForm({ areaId, initial }: { areaId: string; initial: Rules }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       {selects.map(([rule, values]) => (
-        <Field key={rule} label={t(`rules.${rule}`)}>
-          <select
-            value={rules[rule]}
-            onChange={(event) => set(rule, event.target.value as never)}
-            className={SELECT}
-          >
-            {values.map((value) => (
-              <option key={value} value={value}>
-                {t(`values.${rule}.${value}`)}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <Select
+          key={rule}
+          label={t(`rules.${rule}`)}
+          value={rules[rule]}
+          onValueChange={(value) => set(rule, value as never)}
+          options={values.map((value) => ({ value, label: t(`values.${rule}.${value}`) }))}
+        />
       ))}
       <Input
         label={t('admin.feeNote')}

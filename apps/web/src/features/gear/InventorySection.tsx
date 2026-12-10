@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Callout, Input } from '@montaro/ui';
+import { Button, Callout, Input, Select } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import { ApiError } from '@/lib/api';
 
@@ -162,7 +162,6 @@ function parseDay(value: string): Date | null {
 function InventoryForm({ item, onDone }: { item: InventoryItem | null; onDone: () => void }) {
   const t = useTranslations('gear');
   const queryClient = useQueryClient();
-  const categoryId = useId();
   const [values, setValues] = useState<InventoryFormValues>(item ? fromItem(item) : EMPTY_FORM);
   const [errors, setErrors] = useState<Partial<Record<'name' | 'weight' | 'notes', string>>>({});
 
@@ -213,23 +212,15 @@ function InventoryForm({ item, onDone }: { item: InventoryItem | null; onDone: (
         onChange={(event) => set('name', event.target.value)}
         error={message(errors.name)}
       />
-      <div className="flex flex-col gap-1">
-        <label htmlFor={categoryId} className="text-sm font-medium text-text">
-          {t('inventory.category')}
-        </label>
-        <select
-          id={categoryId}
-          className="h-11 rounded-md border border-border-strong bg-surface px-3 text-base text-text"
-          value={values.category}
-          onChange={(event) => set('category', event.target.value as InventoryCategory)}
-        >
-          {INVENTORY_CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {t(`inventory.categories.${category}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        label={t('inventory.category')}
+        value={values.category}
+        onValueChange={(value) => set('category', value as InventoryCategory)}
+        options={INVENTORY_CATEGORIES.map((category) => ({
+          value: category,
+          label: t(`inventory.categories.${category}`),
+        }))}
+      />
       <Input
         label={t('inventory.weight')}
         inputMode="numeric"

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@montaro/ui';
+import { Button, Select } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -179,37 +179,39 @@ function ChipEditor({
 
   return (
     <form onSubmit={submit} className="flex flex-wrap items-center gap-2 py-1 pr-1">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
       {editor.kind === 'number' ? (
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          min={0}
-          step={editor.step}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          className={`${FIELD_CLASS} w-28`}
-        />
+        <>
+          <label htmlFor={id} className="sr-only">
+            {label}
+          </label>
+          <input
+            id={id}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step={editor.step}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            className={`${FIELD_CLASS} w-28`}
+          />
+        </>
       ) : (
-        <select
+        <Select
           id={id}
+          label={label}
+          hideLabel
           value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          className={FIELD_CLASS}
-        >
-          {editor.options.map((option) => (
-            <option key={option} value={option}>
-              {chip.field === 'activity'
+          onValueChange={setDraft}
+          options={editor.options.map((option) => ({
+            value: option,
+            label:
+              chip.field === 'activity'
                 ? t(`values.activity.${option}` as 'values.activity.hiking')
                 : chip.field === 'sort'
                   ? t(`values.sort.${option}` as 'values.sort.relevance')
-                  : option}
-            </option>
-          ))}
-        </select>
+                  : option,
+          }))}
+        />
       )}
       <Button type="submit" disabled={!valid}>
         {t('apply')}

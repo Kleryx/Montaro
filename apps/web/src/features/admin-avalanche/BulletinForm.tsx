@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input } from '@montaro/ui';
+import { Button, Callout, Input, Select } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
@@ -125,34 +125,20 @@ function LevelSelect({
   onChange: (value: string) => void;
 }) {
   const t = useTranslations('avalanche');
-  const id = useId();
-  const errorId = `${id}-error`;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-text">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-11 rounded-md border border-border-strong bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        <option value="">{t('admin.form.levelPlaceholder')}</option>
-        {LEVELS.map((level) => (
-          <option key={level} value={level}>
-            {t('admin.form.level', { level, name: t(`scale.${level}`) })}
-          </option>
-        ))}
-      </select>
-      {error ? (
-        <p id={errorId} className="text-sm font-medium text-critical-text">
-          {error}
-        </p>
-      ) : null}
-    </div>
+    <Select
+      label={label}
+      value={value}
+      error={error}
+      onValueChange={onChange}
+      options={[
+        { value: '', label: t('admin.form.levelPlaceholder') },
+        ...LEVELS.map((level) => ({
+          value: String(level),
+          label: t('admin.form.level', { level, name: t(`scale.${level}`) }),
+        })),
+      ]}
+    />
   );
 }
 

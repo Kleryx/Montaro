@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Callout, Input, Switch } from '@montaro/ui';
+import { Badge, Button, Callout, Input, Select, Switch } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
@@ -88,27 +88,16 @@ function ValueControl({
   }
   if (kind === 'sac') {
     return (
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="font-semibold">
-          {label}
-        </label>
-        <select
-          id={id}
-          value={typeof draft === 'string' ? draft : ''}
-          onChange={(event) => onChange(event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-          className={`${fieldClass} h-11`}
-        >
-          <option value="">{t('form.sacPlaceholder')}</option>
-          {SAC_SCALES.map((scale) => (
-            <option key={scale} value={scale}>
-              {t(`sac.${scale}`)}
-            </option>
-          ))}
-        </select>
-        <FieldError id={errorId} message={error} />
-      </div>
+      <Select
+        label={label}
+        value={typeof draft === 'string' ? draft : ''}
+        onValueChange={onChange}
+        error={error ?? undefined}
+        options={[
+          { value: '', label: t('form.sacPlaceholder') },
+          ...SAC_SCALES.map((scale) => ({ value: scale, label: t(`sac.${scale}`) })),
+        ]}
+      />
     );
   }
   return (

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Skeleton, StatTile } from '@montaro/ui';
+import { Button, Callout, Select, Skeleton, StatTile } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -25,8 +25,6 @@ import { type Bar, BarChart } from './BarChart';
 import { TracksMap } from './TracksMap';
 
 const YEARS_BACK = 10;
-const SELECT_CLASS =
-  'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2';
 
 function dayOf(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
@@ -189,51 +187,29 @@ export function Dashboard() {
       </div>
       <p className="text-sm text-text-muted">{t('private')}</p>
       <form className="flex flex-wrap gap-3" onSubmit={(e) => e.preventDefault()}>
-        <label className="flex flex-col gap-1 text-sm">
-          {t('filters.period')}
-          <select
-            className={SELECT_CLASS}
-            value={filters.period}
-            onChange={(e) => setFilters({ ...filters, period: e.target.value as Period })}
-          >
-            {PERIODS.map((p) => (
-              <option key={p} value={p}>
-                {t(`periods.${p}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t('filters.year')}
-          <select
-            className={SELECT_CLASS}
-            value={filters.year}
-            onChange={(e) => setFilters({ ...filters, year: Number(e.target.value) })}
-          >
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t('filters.type')}
-          <select
-            className={SELECT_CLASS}
-            value={filters.type ?? ''}
-            onChange={(e) =>
-              setFilters({ ...filters, type: (e.target.value || null) as ActivityType | null })
-            }
-          >
-            <option value="">{t('filters.allTypes')}</option>
-            {ACTIVITY_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {tActivities(`types.${type}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label={t('filters.period')}
+          value={filters.period}
+          onValueChange={(value) => setFilters({ ...filters, period: value as Period })}
+          options={PERIODS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
+        />
+        <Select
+          label={t('filters.year')}
+          value={String(filters.year)}
+          onValueChange={(value) => setFilters({ ...filters, year: Number(value) })}
+          options={years.map((y) => ({ value: String(y), label: String(y) }))}
+        />
+        <Select
+          label={t('filters.type')}
+          value={filters.type ?? ''}
+          onValueChange={(value) =>
+            setFilters({ ...filters, type: (value || null) as ActivityType | null })
+          }
+          options={[
+            { value: '', label: t('filters.allTypes') },
+            ...ACTIVITY_TYPES.map((type) => ({ value: type, label: tActivities(`types.${type}`) })),
+          ]}
+        />
       </form>
       <div aria-live="polite" className="flex flex-col gap-6">
         {body}

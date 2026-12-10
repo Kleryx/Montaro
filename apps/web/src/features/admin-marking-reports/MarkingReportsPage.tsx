@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Callout, EmptyState, Skeleton } from '@montaro/ui';
+import { Badge, Button, Callout, EmptyState, Select, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { GeoJSONSource } from 'maplibre-gl';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -80,7 +80,6 @@ function ReportCard({
   const t = useTranslations('marking-reports');
   const format = useFormatter();
   const queryClient = useQueryClient();
-  const statusId = useId();
   const noteId = useId();
   const [status, setStatus] = useState<ReportStatus>(report.status);
   const [note, setNote] = useState(report.note ?? '');
@@ -145,21 +144,12 @@ function ReportCard({
           save.mutate();
         }}
       >
-        <label htmlFor={statusId} className="text-sm font-medium">
-          {t('admin.status')}
-        </label>
-        <select
-          id={statusId}
-          className={FIELD}
+        <Select
+          label={t('admin.status')}
           value={status}
-          onChange={(event) => setStatus(event.target.value as ReportStatus)}
-        >
-          {REPORT_STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {t(`statuses.${value}`)}
-            </option>
-          ))}
-        </select>
+          onValueChange={(value) => setStatus(value as ReportStatus)}
+          options={REPORT_STATUSES.map((value) => ({ value, label: t(`statuses.${value}`) }))}
+        />
         <label htmlFor={noteId} className="text-sm font-medium">
           {t('admin.note')}
         </label>
@@ -189,8 +179,6 @@ function ReportCard({
 
 export function MarkingReportsPage() {
   const t = useTranslations('marking-reports');
-  const statusId = useId();
-  const areaId = useId();
   const [filters, setFilters] = useState<ReportFilters>({ status: 'open', areaId: '' });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -233,44 +221,24 @@ export function MarkingReportsPage() {
         </header>
 
         <form className="flex flex-wrap items-end gap-3" aria-label={t('admin.filters.label')}>
-          <div className="grid gap-1">
-            <label htmlFor={statusId} className="text-sm font-medium">
-              {t('admin.filters.status')}
-            </label>
-            <select
-              id={statusId}
-              className={FIELD}
-              value={filters.status}
-              onChange={(event) =>
-                setFilters({ ...filters, status: event.target.value as StatusFilter })
-              }
-            >
-              <option value="all">{t('admin.filters.all')}</option>
-              {REPORT_STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {t(`statuses.${value}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor={areaId} className="text-sm font-medium">
-              {t('admin.filters.area')}
-            </label>
-            <select
-              id={areaId}
-              className={FIELD}
-              value={filters.areaId}
-              onChange={(event) => setFilters({ ...filters, areaId: event.target.value })}
-            >
-              <option value="">{t('admin.filters.allAreas')}</option>
-              {(areas.data?.items ?? []).map((area) => (
-                <option key={area.id} value={area.id}>
-                  {area.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label={t('admin.filters.status')}
+            value={filters.status}
+            onValueChange={(value) => setFilters({ ...filters, status: value as StatusFilter })}
+            options={[
+              { value: 'all', label: t('admin.filters.all') },
+              ...REPORT_STATUSES.map((value) => ({ value, label: t(`statuses.${value}`) })),
+            ]}
+          />
+          <Select
+            label={t('admin.filters.area')}
+            value={filters.areaId}
+            onValueChange={(value) => setFilters({ ...filters, areaId: value })}
+            options={[
+              { value: '', label: t('admin.filters.allAreas') },
+              ...(areas.data?.items ?? []).map((area) => ({ value: area.id, label: area.name })),
+            ]}
+          />
         </form>
 
         <section aria-label={t('admin.export.label')} className="grid gap-2">

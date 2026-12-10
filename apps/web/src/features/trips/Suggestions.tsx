@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Callout } from '@montaro/ui';
+import { Button, Callout, Select } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { ApiError } from '@/lib/api';
 
@@ -145,7 +145,6 @@ export function AutoSplit({
   const formatElevation = useFormatElevation();
   const category = useCategory();
   const queryClient = useQueryClient();
-  const hoursId = useId();
   const [hours, setHours] = useState<number>(DEFAULT_SPLIT_HOURS);
   const [proposal, setProposal] = useState<SplitProposal | null>(null);
 
@@ -179,26 +178,18 @@ export function AutoSplit({
       </h2>
       <p className="text-sm text-text-muted">{t('split.description')}</p>
       <div className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={hoursId} className="text-sm font-medium">
-            {t('split.hours')}
-          </label>
-          <select
-            id={hoursId}
-            value={hours}
-            onChange={(event) => {
-              setHours(Number(event.target.value));
-              setProposal(null);
-            }}
-            className="min-h-11 rounded-md border border-border-strong bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            {SPLIT_HOURS.map((value) => (
-              <option key={value} value={value}>
-                {t('split.hoursOption', { hours: value })}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label={t('split.hours')}
+          value={String(hours)}
+          onValueChange={(value) => {
+            setHours(Number(value));
+            setProposal(null);
+          }}
+          options={SPLIT_HOURS.map((value) => ({
+            value: String(value),
+            label: t('split.hoursOption', { hours: value }),
+          }))}
+        />
         <Button
           type="button"
           variant="secondary"

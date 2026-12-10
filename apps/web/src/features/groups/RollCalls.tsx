@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout } from '@montaro/ui';
+import { Button, Callout, Select } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
@@ -68,24 +68,16 @@ export function RollCallForm({
       {send.isError ? <Callout variant="critical" title={t('errors.rollCallFailed')} /> : null}
       {problem ? <p role="alert">{problem}</p> : null}
       {done ? <p role="status">{t('rollCalls.saved')}</p> : null}
-      <div className="flex flex-col gap-1">
-        <label htmlFor="roll-checkpoint" className="font-medium">
-          {t('rollCalls.checkpoint')}
-        </label>
-        <select
-          id="roll-checkpoint"
-          value={checkpointId}
-          onChange={(e) => setCheckpointId(e.target.value)}
-          className="h-11 rounded-md border border-border-strong bg-surface px-3"
-        >
-          <option value="">{t('rollCalls.choose')}</option>
-          {checkpoints.map((point) => (
-            <option key={point.id} value={point.id}>
-              {point.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        id="roll-checkpoint"
+        label={t('rollCalls.checkpoint')}
+        value={checkpointId}
+        onValueChange={setCheckpointId}
+        options={[
+          { value: '', label: t('rollCalls.choose') },
+          ...checkpoints.map((point) => ({ value: point.id, label: point.name })),
+        ]}
+      />
       {group.members.map((member) => (
         <fieldset key={member.user_id} className="flex flex-wrap items-center gap-3">
           <legend className="font-medium">{member.display_name}</legend>

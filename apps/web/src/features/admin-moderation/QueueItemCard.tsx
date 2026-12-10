@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Callout, Dialog } from '@montaro/ui';
+import { Badge, Button, Callout, Dialog, Select } from '@montaro/ui';
 import { useTranslations, useFormatter } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -25,8 +25,6 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
   const [confirming, setConfirming] = useState<DecisionAction | null>(null);
   const noteId = useId();
   const noteHintId = `${noteId}-hint`;
-  const banId = useId();
-  const banHintId = `${banId}-hint`;
   const headingId = useId();
 
   const typeLabel = t.has(`types.${item.target.type}`)
@@ -119,27 +117,17 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
               className="w-full rounded-md border border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             />
           </div>
-          <div className="space-y-1">
-            <label htmlFor={banId} className="block font-medium">
-              {t('decision.ban')}
-            </label>
-            <p id={banHintId} className="text-sm text-text-muted">
-              {t('decision.banHint')}
-            </p>
-            <select
-              id={banId}
-              value={ban}
-              aria-describedby={banHintId}
-              onChange={(event) => setBan(Number(event.target.value) as BanDays)}
-              className="h-11 rounded-md border border-border-strong bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              {BAN_DAYS.map((value) => (
-                <option key={value} value={value}>
-                  {t(`decision.banOptions.${value}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label={t('decision.ban')}
+            className="max-w-xs"
+            hint={t('decision.banHint')}
+            value={String(ban)}
+            onValueChange={(value) => setBan(Number(value) as BanDays)}
+            options={BAN_DAYS.map((value) => ({
+              value: String(value),
+              label: t(`decision.banOptions.${value}`),
+            }))}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => choose('approve')}>
               {t('decision.approve')}

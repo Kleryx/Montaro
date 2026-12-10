@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Callout, Skeleton } from '@montaro/ui';
+import { Button, Callout, Select, Skeleton } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -12,8 +12,6 @@ import { fetchPeaks, peaksKey, type ReachedPeak } from './api';
 import { PeaksMap } from './PeaksMap';
 
 const YEARS_BACK = 10;
-const SELECT_CLASS =
-  'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2';
 
 function PeakRow({ item }: { item: ReachedPeak }) {
   const t = useTranslations('peaks');
@@ -47,7 +45,6 @@ function PeakRow({ item }: { item: ReachedPeak }) {
 export function Peaks() {
   const t = useTranslations('peaks');
   const router = useRouter();
-  const yearId = useId();
   const thisYear = new Date().getFullYear();
   const years = Array.from({ length: YEARS_BACK }, (_, i) => thisYear - i);
   const [year, setYear] = useState<number | null>(null);
@@ -104,22 +101,16 @@ export function Peaks() {
         </Link>
       </div>
       <p className="text-sm text-text-muted">{t('intro')}</p>
-      <div className="flex flex-col gap-1 text-sm">
-        <label htmlFor={yearId}>{t('year')}</label>
-        <select
-          id={yearId}
-          className={`${SELECT_CLASS} self-start`}
-          value={year ?? ''}
-          onChange={(e) => setYear(e.target.value ? Number(e.target.value) : null)}
-        >
-          <option value="">{t('allYears')}</option>
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        label={t('year')}
+        className="self-start"
+        value={year === null ? '' : String(year)}
+        onValueChange={(value) => setYear(value ? Number(value) : null)}
+        options={[
+          { value: '', label: t('allYears') },
+          ...years.map((y) => ({ value: String(y), label: String(y) })),
+        ]}
+      />
       <div aria-live="polite" className="flex flex-col gap-4">
         {body}
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Skeleton } from '@montaro/ui';
+import { Button, Select, Skeleton } from '@montaro/ui';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -109,20 +109,17 @@ export function ReviewsSection({ trail }: { trail: TrailDetail }) {
 
       {summary && summary.count > 0 ? (
         <>
-          <div className="flex items-center gap-2">
-            <label htmlFor="trail-reviews-sort" className="font-medium">
-              {t('list.sortLabel')}
-            </label>
-            <select
-              id="trail-reviews-sort"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as ReviewSort)}
-              className="min-h-11 rounded-md border border-border-strong bg-surface px-3 text-text"
-            >
-              <option value="recent">{t('list.sortRecent')}</option>
-              <option value="helpful">{t('list.sortHelpful')}</option>
-            </select>
-          </div>
+          <Select
+            id="trail-reviews-sort"
+            label={t('list.sortLabel')}
+            className="max-w-xs"
+            value={sort}
+            onValueChange={(value) => setSort(value as ReviewSort)}
+            options={[
+              { value: 'recent', label: t('list.sortRecent') },
+              { value: 'helpful', label: t('list.sortHelpful') },
+            ]}
+          />
           <ul aria-label={t('list.label')} className="flex flex-col gap-3 p-0">
             {items.map((review) => (
               <ReviewItem
