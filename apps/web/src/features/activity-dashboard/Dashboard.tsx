@@ -25,6 +25,7 @@ import { type Bar, BarChart } from './BarChart';
 import { TracksMap } from './TracksMap';
 
 const YEARS_BACK = 10;
+
 function dayOf(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
