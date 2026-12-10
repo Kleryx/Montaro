@@ -14,6 +14,12 @@ export interface TrailPageContextValue {
   highlightDistance: (meters: number | null) => void;
   /** The distance last passed to `highlightDistance`. */
   highlightedDistance: number | null;
+  /** The place hovered or focused in the list or on the map; `null` when none. */
+  activePoiId: string | null;
+  setActivePoiId: (id: string | null) => void;
+  /** The place last chosen by a click; `nonce` makes choosing the same place twice a new event. */
+  selectedPoi: { id: string; nonce: number } | null;
+  selectPoi: (id: string) => void;
 }
 
 export const TrailPageContext = createContext<TrailPageContextValue | null>(null);
