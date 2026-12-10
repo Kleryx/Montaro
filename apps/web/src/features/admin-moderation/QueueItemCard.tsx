@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Dialog } from '@montaro/ui';
+import { Badge, Button, Callout, Dialog } from '@montaro/ui';
 import { useTranslations, useFormatter } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -81,21 +81,23 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
           .map((reason) => (t.has(`reasons.${reason}`) ? t(`reasons.${reason}`) : reason))
           .join(', ')}
       </p>
-      <blockquote className="mt-3 border-l-4 border-border-strong pl-3">
-        {item.preview.text ? (
-          <p className="whitespace-pre-line break-words">{item.preview.text}</p>
-        ) : (
-          <p className="text-text-muted">{t('item.textUnknown')}</p>
-        )}
-        {item.preview.image_url ? (
-          <img
-            src={item.preview.image_url}
-            alt={t('item.imageAlt')}
-            loading="lazy"
-            className="mt-2 max-h-48 rounded-md"
-          />
-        ) : null}
-      </blockquote>
+      <Callout className="mt-3">
+        <blockquote>
+          {item.preview.text ? (
+            <p className="whitespace-pre-line break-words">{item.preview.text}</p>
+          ) : (
+            <p className="text-text-muted">{t('item.textUnknown')}</p>
+          )}
+          {item.preview.image_url ? (
+            <img
+              src={item.preview.image_url}
+              alt={t('item.imageAlt')}
+              loading="lazy"
+              className="mt-2 max-h-48 rounded-md"
+            />
+          ) : null}
+        </blockquote>
+      </Callout>
 
       {open ? (
         <fieldset className="mt-4 space-y-3" disabled={pending}>

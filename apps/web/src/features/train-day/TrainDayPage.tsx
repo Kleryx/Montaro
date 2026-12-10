@@ -1,5 +1,6 @@
 'use client';
 
+import { Callout } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -178,17 +179,19 @@ export function TrainDayPage() {
             <p role="status">{t('durationUnknown')}</p>
           ) : null}
 
-          <ol aria-hidden="true" className="flex flex-col gap-2 border-l-4 border-border-strong pl-4">
-            {events.map((event) => (
-              <li key={`${event.time}|${event.text}`} className="flex gap-3">
-                <span className="w-14 font-mono font-semibold">{event.time}</span>
-                <span>{event.text}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="sr-only">
-            {t('timelineText', { events: events.map((e) => `${e.time} ${e.text}`).join('; ') })}
-          </p>
+          <Callout>
+            <ol aria-hidden="true" className="flex flex-col gap-2">
+              {events.map((event) => (
+                <li key={`${event.time}|${event.text}`} className="flex gap-3">
+                  <span className="w-14 font-mono font-semibold">{event.time}</span>
+                  <span>{event.text}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="sr-only">
+              {t('timelineText', { events: events.map((e) => `${e.time} ${e.text}`).join('; ') })}
+            </p>
+          </Callout>
 
           {state === null && plan.endMin !== null ? (
             <p role="status">{t('noReturnStation')}</p>
