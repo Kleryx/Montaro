@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Button,
   Sheet,
   SheetPlacementProvider,
   type SheetPlacement,
@@ -84,6 +83,17 @@ function FiltersIcon() {
   );
 }
 
+function ListIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="4.5" cy="6" r="1" />
+      <circle cx="4.5" cy="12" r="1" />
+      <circle cx="4.5" cy="18" r="1" />
+    </svg>
+  );
+}
+
 /** A small dot or number on a map button. */
 function Badge({ children }: { children?: ReactNode }) {
   return (
@@ -96,23 +106,25 @@ function Badge({ children }: { children?: ReactNode }) {
   );
 }
 
-// Where the side panels sit on Explore (#696, #703): on a phone above the bottom bar (57 px) and,
-// for the list, clear of the map's button column (12 + 48 + 12 px); from 768 px below the fixed
-// top bar (56 px). Same numbers as before in `explore.css`.
+// Where the side panels sit on Explore (#696, #703, #728): on a phone above the bottom bar (57 px)
+// and, for the list, clear of the map's button column (12 + 48 + 12 px); from 768 px below the
+// fixed top bar (56 px) and the left toolbar (12 + 48 + 12 px). Same numbers as before in `explore.css`.
 const FILTERS_PLACEMENT =
-  'bottom-[calc(57px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_57px_-_env(safe-area-inset-bottom)_-_76px)] md:top-[56px] md:bottom-0 md:max-h-none';
+  'bottom-[calc(57px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_57px_-_env(safe-area-inset-bottom)_-_76px)] md:top-[128px] md:bottom-0 md:max-h-none';
 const LIST_PLACEMENT =
-  'bottom-[calc(69px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_69px_-_env(safe-area-inset-bottom)_-_76px)] right-[72px] md:top-[68px] md:bottom-3 md:max-h-none';
+  'bottom-[calc(69px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_69px_-_env(safe-area-inset-bottom)_-_76px)] right-[72px] md:top-[128px] md:bottom-3 md:max-h-none';
 const EXPLORE_SHEET_PLACEMENT: SheetPlacement = { solid: FILTERS_PLACEMENT };
 
 /**
  * The Explore page: the map fills the screen, and the map buttons, the list and the navigation
  * float over it on opaque panels (no glass since #604). Everything stays on the URL.
  *
- * Layout (#696), 12 px margin. One column of equal 48 px buttons on the right edge: search,
- * filters, 3D, legend, then zoom, north and my location. On phones it starts at 76 px, under the
- * floating header menu. The search bar is a panel that opens from its button (top of the map;
- * on phones over the whole width, from 768 px right of the list). The attribution and the scale
+ * Layout (#696, #728), 12 px margin. A toolbar at the top left holds what finds trails: the list
+ * of trails (with its name), the search and the filters. One column of equal 48 px buttons on the
+ * right edge holds what is on the map: layers (3D) and legend, then, grouped below, zoom, north
+ * and my location. On phones the column starts at 76 px, under the floating header menu. The
+ * search bar is a panel that opens from its button (top of the map; on phones over the whole
+ * width, from 768 px right of the toolbar and the list). The attribution and the scale
  * sit at the top-left on phones and bottom-right from 768 px. From 768 px the list is a 384 px
  * panel on the left (`EXPLORE_PANEL_OFFSET`), under the top bar; the rest moves to its right.
  *
@@ -259,7 +271,15 @@ export function ExplorePage() {
     [pathname, router, searchParams],
   );
 
-  const separator = <span aria-hidden="true" className="mx-2.5 h-px bg-border" />;
+  const toggleList = () => {
+    if (sheetOpen && !filtersOpen) {
+      setSheetOpen(false);
+      return;
+    }
+    setFiltersOpen(false);
+    setSheetOpen(true);
+  };
+  const listShown = sheetOpen && !filtersOpen;
 
   return (
     <div className="fixed inset-x-0 top-0 bottom-0 z-0 overflow-hidden md:top-14">
@@ -269,34 +289,50 @@ export function ExplorePage() {
         glass
         controls={
           <>
-            <MapButton
-              buttonRef={searchButtonRef}
-              label={hasQuery && !searchOpen ? t('search.active') : t('search.open')}
-              pressed={searchOpen}
-              badge={hasQuery && !searchOpen ? <Badge /> : null}
-              onClick={() => (searchOpen ? closeSearch(true) : openSearch())}
-            >
-              <SearchIcon />
-            </MapButton>
-            <MapButton
-              buttonRef={filtersButtonRef}
-              label={
-                activeCount > 0 ? `${tf('open')}: ${tf('activeCount', { count: activeCount })}` : tf('open')
-              }
-              pressed={filtersOpen}
-              badge={activeCount > 0 ? <Badge>{activeCount}</Badge> : null}
-              onClick={() => (filtersOpen ? setFiltersOpen(false) : openFilters())}
-            >
-              <FiltersIcon />
-            </MapButton>
-            {separator}
             <TerrainToggle glass />
             <LegendButton open={legendOpen} onOpenChange={changeLegend} />
           </>
         }
         controlsClassName="absolute top-[76px] right-3 md:top-3"
-        infoClassName="absolute top-3 left-3 md:top-auto md:right-4 md:bottom-4 md:left-auto md:items-end"
+        infoClassName="absolute top-[72px] left-3 md:top-auto md:right-4 md:bottom-4 md:left-auto md:items-end"
       >
+        <div
+          role="toolbar"
+          aria-label={t('toolbar')}
+          className="absolute top-3 left-3 z-10 flex items-center rounded-control bg-surface text-text shadow-raised"
+        >
+          <button
+            type="button"
+            aria-pressed={listShown}
+            aria-label={t('list.title')}
+            title={t('sheet.show')}
+            onClick={toggleList}
+            className={`mt-press inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${listShown ? 'bg-brand text-on-brand' : 'hover:bg-surface-muted'}`}
+          >
+            <ListIcon />
+            <span className="hidden min-[400px]:inline">{t('list.title')}</span>
+          </button>
+          <MapButton
+            buttonRef={searchButtonRef}
+            label={hasQuery && !searchOpen ? t('search.active') : t('search.open')}
+            pressed={searchOpen}
+            badge={hasQuery && !searchOpen ? <Badge /> : null}
+            onClick={() => (searchOpen ? closeSearch(true) : openSearch())}
+          >
+            <SearchIcon />
+          </MapButton>
+          <MapButton
+            buttonRef={filtersButtonRef}
+            label={
+              activeCount > 0 ? `${tf('open')}: ${tf('activeCount', { count: activeCount })}` : tf('open')
+            }
+            pressed={filtersOpen}
+            badge={activeCount > 0 ? <Badge>{activeCount}</Badge> : null}
+            onClick={() => (filtersOpen ? setFiltersOpen(false) : openFilters())}
+          >
+            <FiltersIcon />
+          </MapButton>
+        </div>
         <ExploreMap
           trails={trails.items}
           highlightedId={highlightedId}
@@ -368,16 +404,6 @@ export function ExplorePage() {
         </div>
       </Sheet>
       <CompareBar />
-      {!sheetOpen && !filtersOpen ? (
-        <Button
-          variant="glass"
-          tone={tone}
-          className={`absolute bottom-[calc(76px+env(safe-area-inset-bottom))] left-1/2 z-10 h-[52px] -translate-x-1/2 px-6 md:bottom-6 md:translate-x-0 ${EXPLORE_PANEL_OFFSET}`}
-          onClick={() => setSheetOpen(true)}
-        >
-          {t('sheet.show')}
-        </Button>
-      ) : null}
       <SheetPlacementProvider value={EXPLORE_SHEET_PLACEMENT}>
         <FiltersPanel
           open={filtersOpen}
