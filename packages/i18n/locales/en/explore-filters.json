@@ -49,7 +49,16 @@
     "label": "Maximum technical difficulty",
     "any": "no limit",
     "includeUnknown": "Include trails with unknown grade",
-    "info": "The T1–T6 scale comes from OpenStreetMap (sac_scale), where it is filled in. Effort is calculated from length and ascent."
+    "info": "The SAC technical difficulty scale (T1–T6) comes from OpenStreetMap, where it is filled in. Effort is calculated from length and ascent.",
+    "option": "{scale} · {name}",
+    "levels": {
+      "T1": "hiking",
+      "T2": "mountain hiking",
+      "T3": "demanding mountain hiking",
+      "T4": "alpine hiking",
+      "T5": "demanding alpine hiking",
+      "T6": "difficult alpine hiking"
+    }
   },
   "marking": {
     "shapeLabel": "Marking shape",
