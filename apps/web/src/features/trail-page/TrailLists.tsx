@@ -122,12 +122,11 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
                 {poi ? (
                   <Link
                     href={`/places/${encodeURIComponent(poi.id)}`}
-                    className="inline-flex min-h-11 items-center gap-2 font-medium underline"
+                    className="inline-flex min-h-11 items-center gap-2 font-medium no-underline"
                   >
-                    <span aria-hidden="true" className="no-underline">
-                      {poiIcon(poi.category)}
-                    </span>
-                    <span>{row.name}</span>
+                    <span aria-hidden="true">{poiIcon(poi.category)}</span>
+                    {/* Only a known name is underlined; „necunoscut” and the icon are not. */}
+                    <span className={poi.name ? 'underline' : 'text-text-muted'}>{row.name}</span>
                   </Link>
                 ) : (
                   <span className="inline-flex min-h-11 items-center font-medium">{row.name}</span>
