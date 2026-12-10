@@ -16,7 +16,12 @@ class PhotoSettings(BaseSettings):
     max_bytes: int = 20 * 1024 * 1024
     # Refuse images with more pixels than this before decoding them (decompression bombs).
     max_pixels: int = 100_000_000
-    visible_after: int = 3  # visible photos an author needs to skip the review
+    visible_after: int = 3
+    # A photo rejected by a moderator can be restored for this many days; after that its files
+    # are deleted from the bucket (#752).
+    rejected_grace_days: int = 7
+    # The cleanup deletes bucket objects with no photo only when they are older than this.
+    orphan_min_age_hours: int = 24  # visible photos an author needs to skip the review
 
 
 @lru_cache

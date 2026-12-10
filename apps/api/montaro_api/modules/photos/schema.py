@@ -14,6 +14,10 @@ CONTENT_TYPES = ("image/jpeg", "image/png", "image/webp", "image/heic")
 TARGET_TYPES = ("trail", "poi", "report", "hazard", "marking_report")
 STATUSES = ("processing", "visible", "pending_review", "rejected")
 UPLOAD_STATUSES = ("pending", "completed")
+# Where a photo comes from: uploaded by a user, or brought in by an import (#741).
+SOURCES = ("user", "import")
+# The last storage report of the cleanup job; `_id` is always "latest".
+PHOTO_STORAGE_REPORTS = "photo_storage_reports"
 
 _UUID = {"bsonType": "binData"}
 
@@ -43,6 +47,9 @@ VALIDATORS: dict[str, Any] = {
                 "target_id": _UUID,
                 "status": {"enum": list(STATUSES)},
                 "rejected_reason": {"bsonType": ["string", "null"]},
+                "source": {"enum": list(SOURCES)},
+                "size_bytes": {"bsonType": ["int", "long", "null"]},
+                "files_deleted_at": {"bsonType": ["date", "null"]},
                 "caption": {"bsonType": ["string", "null"], "maxLength": 300},
                 "alt_text": {"bsonType": ["string", "null"], "maxLength": 300},
                 "location": {"bsonType": ["object", "null"]},
@@ -79,6 +86,13 @@ VALIDATORS: dict[str, Any] = {
             },
         }
     },
+    PHOTO_STORAGE_REPORTS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "run_at"],
+            "properties": {"run_at": {"bsonType": "date"}},
+        }
+    },
     TRAIL_COVERS: {
         "$jsonSchema": {
             "bsonType": "object",
@@ -106,6 +120,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         ),
         IndexModel([("author_id", ASCENDING), ("status", ASCENDING)], name="ix_photos_author"),
         IndexModel([("status", ASCENDING), ("created_at", ASCENDING)], name="ix_photos_status"),
+        IndexModel([("source", ASCENDING), ("created_at", DESCENDING)], name="ix_photos_source"),
         IndexModel(
             [("location", GEOSPHERE)],
             name="ix_photos_location",

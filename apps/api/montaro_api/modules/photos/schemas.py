@@ -94,3 +94,38 @@ class CoverIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     photo_id: uuid.UUID
+
+
+class SourceUsage(BaseModel):
+    source: Literal["user", "import"]
+    photos: int
+    bytes: int
+    added_30d_photos: int
+    added_30d_bytes: int
+
+
+class DayGrowth(BaseModel):
+    date: str  # YYYY-MM-DD, Romanian day
+    photos: int
+    bytes: int
+
+
+class BucketReport(BaseModel):
+    """What the last nightly cleanup counted in the bucket itself."""
+
+    run_at: datetime
+    objects: int
+    bytes: int
+    rejected_deleted: int
+    orphan_photos_deleted: int
+    orphan_uploads_deleted: int
+
+
+class StorageStats(BaseModel):
+    sources: list[SourceUsage]
+    growth: list[DayGrowth]  # the last 30 days, oldest first, days without photos included
+    photos_total: int
+    bytes_total: int
+    # Photos saved before sizes were recorded: their bytes are unknown, not zero.
+    photos_without_size: int
+    bucket: BucketReport | None  # None until the cleanup ran once
