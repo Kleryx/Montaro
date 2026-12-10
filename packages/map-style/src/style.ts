@@ -19,6 +19,7 @@ import {
   trailLayers,
 } from './layers/core';
 import * as hazards from './layers/hazards';
+import { MASK_SOURCE, maskLayers, maskSource } from './layers/mask';
 import * as mtb from './layers/mtb';
 import * as satellite from './layers/satellite';
 import * as signal from './layers/signal';
@@ -44,6 +45,7 @@ function orderedLayers(context: LayerContext): LayerSpecification[] {
     ...OVERLAYS_BELOW_TRAILS.flatMap((module) => module.layers),
     ...roadAndBuildingLayers(palette),
     ...protectedAreaLayers(palette),
+    ...maskLayers(palette),
     ...trailLayers(palette),
     ...trailLabelLayers(context),
     ...OVERLAYS_ABOVE_TRAILS.flatMap((module) => module.layers),
@@ -75,7 +77,7 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
   const { locale, config } = options;
   const enabled = new Set(options.enabledGroups ?? ALL_LAYER_GROUPS);
   const available = (id: string | undefined): boolean =>
-    id === undefined || typeof config.sources[id] === 'string';
+    id === undefined || id === MASK_SOURCE || typeof config.sources[id] === 'string';
 
   const layers = orderedLayers({ locale, palette: paletteFor(options.theme) }).filter((layer) => {
     const group = groupOf(layer);
@@ -90,6 +92,10 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
   const attribution = config.attribution.join(' | ');
   for (const layer of layers) {
     if (!('source' in layer) || typeof layer.source !== 'string' || sources[layer.source]) continue;
+    if (layer.source === MASK_SOURCE) {
+      sources[MASK_SOURCE] = maskSource; // Inline in the style, not served by Martin.
+      continue;
+    }
     const url = config.sources[layer.source];
     if (typeof url !== 'string') continue;
     sources[layer.source] =

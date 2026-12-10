@@ -29,6 +29,7 @@ import { ScaleBar } from './ScaleBar';
 import { formatMapHash, parseMapHash } from './url';
 import { useMapConfig } from './useMapConfig';
 import { hasWebGL } from './webgl';
+import { enableTrackpadPan } from './trackpadPan';
 
 /** Pixels moved by one arrow key press. */
 const PAN_STEP = 100;
@@ -114,6 +115,7 @@ export function MapView({
     let cancelled = false;
     let instance: MapLibreMap | null = null;
     let loaded = false;
+    let stopTrackpadPan: (() => void) | null = null;
 
     void import('maplibre-gl').then(({ Map }) => {
       if (cancelled) return;
@@ -159,11 +161,13 @@ export function MapView({
           window.history.replaceState(window.history.state, '', hash);
         });
       }
+      stopTrackpadPan = enableTrackpadPan(created);
       setMap(created);
     });
 
     return () => {
       cancelled = true;
+      stopTrackpadPan?.();
       instance?.remove();
       appliedStyle.current = null;
       setMap(null);

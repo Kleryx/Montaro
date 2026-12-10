@@ -10,6 +10,22 @@ import { readTerrainPreference, writeTerrainPreference } from './storage';
 export const TERRAIN_SOURCE = 'terrain';
 export const TERRAIN_EXAGGERATION = 1.3;
 export const TERRAIN_PITCH = 60;
+/** Below this zoom the tilted map would show the edge of its data (a rectangle around Romania). */
+const FLAT_ZOOM = 6.5;
+const FULL_PITCH_ZOOM = 9;
+const FLAT_PITCH = 15;
+/** Close in, between the mountains, the view may tilt almost to the horizon (MapLibre's limit). */
+const VALLEY_ZOOM = 12;
+const VALLEY_PITCH = 85;
+
+/** The most the map may tilt at a zoom: little for the whole country, nearly flat in a valley. */
+export function pitchLimit(zoom: number): number {
+  const ramp = (from: number, to: number) => Math.min(1, Math.max(0, (zoom - from) / (to - from)));
+  if (zoom <= FULL_PITCH_ZOOM) {
+    return Math.round(FLAT_PITCH + ramp(FLAT_ZOOM, FULL_PITCH_ZOOM) * (TERRAIN_PITCH - FLAT_PITCH));
+  }
+  return Math.round(TERRAIN_PITCH + ramp(FULL_PITCH_ZOOM, VALLEY_ZOOM) * (VALLEY_PITCH - TERRAIN_PITCH));
+}
 
 /**
  * The „3D” map control: turns on the terrain (the `terrain` source, with the hillshade layers of
@@ -32,11 +48,27 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
   // A new style (first load, theme or language) drops the terrain, so it is applied again.
   useEffect(() => {
     if (!map || !available) return;
-    const target = active ? TERRAIN_PITCH : 0;
+    const target = active ? Math.min(TERRAIN_PITCH, pitchLimit(map.getZoom())) : 0;
     if (active) {
       map.setTerrain({ source: TERRAIN_SOURCE, exaggeration: TERRAIN_EXAGGERATION });
+      // Tilted, the far edge of the map data (a rectangle around Romania) would show as a cut;
+      // a fog in the land colour fades the distance into a soft horizon instead.
+      const land = map.getLayer('background')
+        ? (map.getPaintProperty('background', 'background-color') as string | undefined)
+        : undefined;
+      const fog = typeof land === 'string' ? land : '#eef0ea';
+      map.setSky({
+        'sky-color': '#cfe3f2',
+        'horizon-color': fog,
+        'fog-color': fog,
+        'sky-horizon-blend': 0.6,
+        'horizon-fog-blend': 0.8,
+        'fog-ground-blend': 0.35,
+        'atmosphere-blend': 0.6,
+      });
     } else if (pitch.current !== null) {
       map.setTerrain(null);
+      map.setSky({ 'fog-ground-blend': 1, 'horizon-fog-blend': 0, 'atmosphere-blend': 0 });
     }
     if (pitch.current !== target && (active || pitch.current !== null)) {
       // The first application (restoring a saved choice) and reduced motion are instant.
@@ -45,6 +77,22 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
     }
     pitch.current = target;
   }, [map, styleVersion, available, active, reducedMotion]);
+
+  // In 3D the allowed tilt follows the zoom, so zoomed out the map never shows its cut edge.
+  useEffect(() => {
+    if (!map || !active) return;
+    const limit = () => {
+      const max = pitchLimit(map.getZoom());
+      map.setMaxPitch(max);
+      if (map.getPitch() > max) map.setPitch(max);
+    };
+    limit();
+    map.on('zoom', limit);
+    return () => {
+      map.off('zoom', limit);
+      map.setMaxPitch(TERRAIN_PITCH);
+    };
+  }, [map, active]);
 
   if (!map) return null;
 
