@@ -1,0 +1,83 @@
+{
+  "title": "Verifică un GPX",
+  "description": "Încarcă un fișier GPX și vezi ce conține: trasee, rute, puncte, distanța și urcarea.",
+  "unknown": "necunoscut",
+  "upload": {
+    "choose": "Alege un fișier GPX sau trage-l aici",
+    "parsing": "Se citește fișierul…",
+    "hint": "Fișiere .gpx de până la 10 MB",
+    "privacy": "Fișierul e doar citit, nu e salvat nicăieri."
+  },
+  "summary": {
+    "title": "Ce conține „{file}”",
+    "tracks": "Trasee înregistrate",
+    "routes": "Rute planificate",
+    "waypoints": "Puncte"
+  },
+  "usage": {
+    "activity": {
+      "title": "Are un traseu înregistrat",
+      "body": "Îl poți importa ca activitate în jurnal sau îl poți deschide în planificator."
+    },
+    "plan": {
+      "title": "Are o rută planificată",
+      "body": "Fișierul are doar rute, fără un traseu înregistrat. Îl poți deschide în planificator, dar nu și ca activitate."
+    },
+    "pointsOnly": {
+      "title": "Are doar puncte, fără traseu",
+      "body": "Fișierul conține doar locații salvate, nu și o linie de traseu. Nu poate fi importat în planificator sau ca activitate."
+    },
+    "toActivities": "Mergi la Activități",
+    "toPlanner": "Mergi la planificator"
+  },
+  "coverage": {
+    "partly": "O parte din fișier e în afara României. Montaro are hărți și trasee doar pentru România.",
+    "outside": "Fișierul e în afara României. Montaro are hărți și trasee doar pentru România."
+  },
+  "warnings": {
+    "lineTooShort": "„{name}” are un singur punct și nu poate fi desenat ca linie.",
+    "elevationIncomplete": "„{name}” nu are altitudine la toate punctele, așa că urcarea nu se poate calcula.",
+    "trackSimplified": "Traseul a fost simplificat de la {from, number} la {to, plural, one {# punct} few {# puncte} other {# de puncte}}.",
+    "other": "Avertisment la citire: {code}"
+  },
+  "map": {
+    "label": "Harta cu conținutul fișierului"
+  },
+  "line": {
+    "title": "Trasee și rute",
+    "kind": {
+      "track": "Traseu înregistrat",
+      "route": "Rută planificată"
+    },
+    "unnamedTrack": "Traseu {n}",
+    "unnamedRoute": "Rută {n}",
+    "length": "Distanță",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "elevation": "Altitudine",
+    "points": "{count, plural, one {# punct} few {# puncte} other {# de puncte}}"
+  },
+  "points": {
+    "title": "Puncte",
+    "unnamed": "Punct {n}",
+    "noElevation": "fără altitudine"
+  },
+  "errors": {
+    "tooLarge": {
+      "title": "Fișierul e prea mare",
+      "body": "Fișierul depășește 10 MB. Încearcă un fișier mai mic sau împarte traseul."
+    },
+    "invalid": {
+      "title": "Fișierul nu e un GPX valid",
+      "body": "Nu l-am putut citi ca GPX. Verifică dacă e exportat ca .gpx, nu .kml, .fit sau alt format."
+    },
+    "empty": {
+      "title": "Fișierul e gol",
+      "body": "Fișierul GPX nu conține niciun traseu, rută sau punct."
+    },
+    "failed": {
+      "title": "Verificarea nu a reușit",
+      "body": "Nu am putut trimite fișierul. Verifică conexiunea și încearcă din nou."
+    }
+  }
+}
