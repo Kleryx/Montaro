@@ -13,9 +13,11 @@ from montaro_api.core.security import (
     get_current_user_optional,
     require_roles,
 )
-from montaro_api.modules.photos import covers, service, storage_stats
+from montaro_api.modules.photos import covers, imports, service, storage_stats
 from montaro_api.modules.photos.queue import get_enqueue
 from montaro_api.modules.photos.schemas import (
+    ApproveImportedIn,
+    ApproveImportedOut,
     CompleteIn,
     CompleteOut,
     Cover,
@@ -79,6 +81,15 @@ async def list_photos(
 async def delete_photo(photo_id: uuid.UUID, db: Db, current: User) -> Response:
     await service.delete_photo(db, current.id, photo_id)
     return Response(status_code=204)
+
+
+@router.post("/photos/imported/approve", response_model=ApproveImportedOut)
+async def approve_imported(
+    payload: ApproveImportedIn, db: Db, editor: Editor
+) -> ApproveImportedOut:
+    """An editor approves in bulk the imported photos of a trail, a place or an area (#747)."""
+    count = await imports.approve_imported(db, payload.target_type, payload.target_id)
+    return ApproveImportedOut(approved=count)
 
 
 @router.put("/trails/{slug}/cover", response_model=Cover)

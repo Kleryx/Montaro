@@ -65,6 +65,17 @@ class Urls(BaseModel):
     large_2048: str
 
 
+class Credit(BaseModel):
+    """Where an imported photo comes from (#747). The app shows it behind a small "i"."""
+
+    provider: str
+    source_url: str
+    author: str | None
+    author_url: str | None
+    license: str
+    license_url: str | None
+
+
 class Photo(BaseModel):
     id: uuid.UUID
     status: PhotoStatus
@@ -75,6 +86,10 @@ class Photo(BaseModel):
     location: Location | None
     taken_at: datetime | None
     created_at: datetime
+    # Imported photos only. `location` is the camera, `subject_location` what the photo shows.
+    credit: Credit | None = None
+    subject_location: Location | None = None
+    heading: float | None = None
 
 
 PhotoPage = Page[Photo]
@@ -129,3 +144,16 @@ class StorageStats(BaseModel):
     # Photos saved before sizes were recorded: their bytes are unknown, not zero.
     photos_without_size: int
     bucket: BucketReport | None  # None until the cleanup ran once
+
+
+class ApproveImportedIn(BaseModel):
+    """Approve in bulk the imported photos linked to a trail, a place or an area."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target_type: Literal["trail", "poi", "area"]
+    target_id: uuid.UUID
+
+
+class ApproveImportedOut(BaseModel):
+    approved: int
