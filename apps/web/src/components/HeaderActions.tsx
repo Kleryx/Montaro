@@ -1,14 +1,28 @@
 'use client';
 
 import type { ThemePreference } from '@montaro/tokens';
+import { useTranslations } from 'next-intl';
 
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { UserMenu } from '@/features/auth/UserMenu';
+import { Link, usePathname } from '@/i18n/navigation';
 
-/** Notifications and the account menu (with theme and language inside): the right side of the header. */
+/**
+ * The pricing link, the notifications and the account menu (with theme and language inside): the
+ * right side of the header. The link shows for every visitor, on desktop and on phones.
+ */
 export function HeaderActions({ theme }: { theme: ThemePreference }) {
+  const t = useTranslations('common');
+  const pathname = usePathname();
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 sm:gap-2">
+      <Link
+        href="/pricing"
+        aria-current={pathname === '/pricing' ? 'page' : undefined}
+        className="flex min-h-11 items-center whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 aria-[current=page]:font-semibold aria-[current=page]:opacity-100 lg:px-3"
+      >
+        {t('nav.pricing')}
+      </Link>
       <NotificationsBell />
       <UserMenu theme={theme} />
     </div>
