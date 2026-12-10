@@ -7,7 +7,9 @@
     "label": "Your collections",
     "new": "New collection",
     "itemCount": "{count, plural, =0 {No items} one {# item} other {# items}}",
-    "modifiedOn": "Modified on {date}"
+    "modifiedOn": "Modified on {date}",
+    "copyLink": "Copy link",
+    "copied": "Copied"
   },
   "new": {
     "title": "New collection",
@@ -63,5 +65,12 @@
     "none": "You do not have any collection yet. Create one.",
     "loginRequired": "Sign in to use collections.",
     "login": "Sign in"
+  },
+  "share": {
+    "title": "Collection created",
+    "text": "Anyone with the link can see the collection.",
+    "link": "Link",
+    "close": "Close",
+    "selectManually": "Select the link above and copy it manually."
   }
 }

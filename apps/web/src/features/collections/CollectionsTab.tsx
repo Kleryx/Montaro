@@ -9,7 +9,9 @@ import { Link } from '@/i18n/navigation';
 
 import { collectionsKey, createCollection, fetchCollections } from './api';
 import { errorKey } from './errors';
+import { CopyLinkButton } from './CopyLinkButton';
 import { NewCollectionForm } from './NewCollectionForm';
+import { ShareLinkDialog } from './ShareLinkDialog';
 
 /** The "Collections" tab of `/saved`: the user's collections and "New collection". */
 export function CollectionsTab() {
@@ -17,14 +19,16 @@ export function CollectionsTab() {
   const format = useFormatter();
   const queryClient = useQueryClient();
   const [creating, setCreating] = useState(false);
+  const [sharedId, setSharedId] = useState<string | null>(null);
   const query = useQuery({
     queryKey: collectionsKey,
     queryFn: ({ signal }) => fetchCollections(undefined, signal),
   });
   const create = useMutation({
     mutationFn: createCollection,
-    onSuccess: async () => {
+    onSuccess: async (created) => {
       setCreating(false);
+      if (created.visibility === 'link') setSharedId(created.id);
       await queryClient.invalidateQueries({ queryKey: collectionsKey });
     },
   });
@@ -65,6 +69,9 @@ export function CollectionsTab() {
                 date: format.dateTime(new Date(collection.updated_at), { dateStyle: 'medium' }),
               })}
             </p>
+            {collection.visibility === 'link' ? (
+              <CopyLinkButton collectionId={collection.id} />
+            ) : null}
           </li>
         ))}
       </ul>
@@ -90,6 +97,7 @@ export function CollectionsTab() {
           onCancel={() => setCreating(false)}
         />
       </Dialog>
+      <ShareLinkDialog collectionId={sharedId} onClose={() => setSharedId(null)} />
     </div>
   );
 }
