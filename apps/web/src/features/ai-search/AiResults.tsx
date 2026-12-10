@@ -3,6 +3,9 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Button, Callout, EmptyState, Skeleton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
+
+import './ai-search.css';
 
 import { fetchTrailPage, type TrailSummary } from '../explore/api';
 import { TrailCard } from '../explore/TrailCard';
@@ -15,6 +18,8 @@ export interface AiResultsProps {
 }
 
 const GAP = 8;
+const STAGGER_MS = 90;
+const MAX_STAGGER = 8;
 
 /** The trails of the AI answer; after a filter is edited, the regular trail list API is used. */
 export function AiResults({ query, initial }: AiResultsProps) {
@@ -71,9 +76,18 @@ export function AiResults({ query, initial }: AiResultsProps) {
       <p role="status" className="text-sm text-text-muted">
         {t('results.count', { count: items.length })}
       </p>
-      <ul aria-label={t('results.list')} className="m-0 p-0">
-        {items.map((trail) => (
-          <TrailCard key={trail.id} trail={trail} style={{ marginBottom: GAP }} />
+      <ul aria-label={t('results.list')} className="mt-ai-results m-0 p-0">
+        {items.map((trail, index) => (
+          <TrailCard
+            key={trail.id}
+            trail={trail}
+            style={
+              {
+                marginBottom: GAP,
+                '--mt-ai-delay': `${Math.min(index, MAX_STAGGER) * STAGGER_MS}ms`,
+              } as CSSProperties
+            }
+          />
         ))}
       </ul>
       {trails.isError ? <Callout variant="critical" title={t('results.moreError')} /> : null}

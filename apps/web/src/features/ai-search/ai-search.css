@@ -1,0 +1,106 @@
+/* The AI search page (#735): a soft glow around the field while the AI thinks, results that rise
+   one after another. Every animation is switched off with `prefers-reduced-motion`. */
+
+.mt-ai-field {
+  position: relative;
+  border-radius: 1rem;
+  isolation: isolate;
+}
+
+/* The glow sits behind the field; it is only visible while the AI is thinking. */
+.mt-ai-field::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: 1.25rem;
+  background: conic-gradient(
+    from var(--mt-ai-angle, 0deg),
+    color-mix(in srgb, var(--mt-brand) 70%, transparent),
+    color-mix(in srgb, var(--mt-brand-secondary) 25%, transparent),
+    color-mix(in srgb, var(--mt-brand) 70%, transparent)
+  );
+  filter: blur(14px);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.mt-ai-field[data-thinking='true']::before {
+  opacity: 0.75;
+  animation: mt-ai-spin 3.2s linear infinite;
+}
+.mt-ai-field[data-thinking='true'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mt-brand) 55%, transparent);
+}
+
+@property --mt-ai-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes mt-ai-spin {
+  to {
+    --mt-ai-angle: 360deg;
+  }
+}
+
+/* Three dots that pulse one after another while the AI thinks. */
+.mt-ai-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: mt-ai-pulse 1.2s ease-in-out infinite;
+}
+.mt-ai-dot:nth-child(2) {
+  animation-delay: 150ms;
+}
+.mt-ai-dot:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes mt-ai-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* The answer and the trail cards rise one after another. */
+@keyframes mt-ai-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mt-ai-answer {
+  animation: mt-ai-rise 400ms ease-out both;
+}
+.mt-ai-results > li {
+  animation: mt-ai-rise 450ms ease-out both;
+  animation-delay: var(--mt-ai-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-ai-field::before,
+  .mt-ai-field[data-thinking='true']::before {
+    animation: none;
+    transition: none;
+  }
+  .mt-ai-dot,
+  .mt-ai-answer,
+  .mt-ai-results > li {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

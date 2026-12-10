@@ -8,7 +8,12 @@
   "examples": {
     "one": "Easy day hike in Bucegi, under 10 km, with water on the way",
     "two": "Loop hike in Retezat, 6 hours at most",
-    "three": "Trail with a red stripe marking in Piatra Craiului, with a hut"
+    "three": "Trail with a red stripe marking in Piatra Craiului, with a hut",
+    "four": "Short, easy one-hour hike",
+    "five": "Easy family walk with kids, under 8 km",
+    "six": "Winter snowshoe trail, easy, in Postăvarul",
+    "seven": "Day loop with a hut halfway",
+    "eight": "Hike I can reach by public transport, no car needed"
   },
   "disclaimer": "Results come only from the trails in Montaro. The AI only turns the question into filters.",
   "understoodTitle": "What I understood",
@@ -91,9 +96,11 @@
     "rateLimited": "You made too many AI searches in a short time. Try again later or use the regular search.",
     "retry": "Try again",
     "generic": "The AI search failed. Try again.",
-    "network": "We could not reach the server. Check your connection and try again."
+    "network": "We could not reach the server. Check your connection and try again.",
+    "notConfigured": "AI search is not configured on this server. You can use the regular search."
   },
   "fallbackLink": "Use the regular search",
   "fallbackNotice": "AI search is not available right now; we used the regular search.",
-  "describeLink": "Search by describing the hike"
+  "describeLink": "Search by describing the hike",
+  "thinking": "Thinking about your hike…"
 }
