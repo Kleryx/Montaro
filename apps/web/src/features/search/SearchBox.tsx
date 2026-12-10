@@ -55,6 +55,7 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
   const base = useId();
   const listId = `${base}-list`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
@@ -147,6 +148,7 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
   // The combobox field, the same in both looks.
   const field = {
     id: `${base}-input`,
+    ref: inputRef,
     role: 'combobox',
     'aria-expanded': showPanel,
     'aria-controls': listId,
@@ -163,6 +165,36 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
     onKeyDown,
   } as const;
 
+  // Montaro's own clear button, in place of the browser's blue one (hidden on the field).
+  const clearButton =
+    text !== '' ? (
+      <button
+        type="button"
+        aria-label={t('clear')}
+        onClick={() => {
+          setText('');
+          setOpen(true);
+          inputRef.current?.focus();
+        }}
+        className="mt-ease flex size-11 shrink-0 items-center justify-center rounded-full text-text-muted hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand"
+      >
+        <span className="flex size-6 items-center justify-center rounded-full bg-tint">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          >
+            <path d="M7 7l10 10M17 7 7 17" />
+          </svg>
+        </span>
+      </button>
+    ) : null;
+
   return (
     <div
       ref={rootRef}
@@ -176,7 +208,8 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
           variant="search"
           tone={tone}
           label={t('label')}
-          className="h-11 bg-surface-muted px-3 shadow-none"
+          className="h-11 bg-surface-muted pr-0 pl-3 shadow-none"
+          endAdornment={clearButton}
           {...field}
         />
       ) : (
@@ -184,11 +217,16 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
           <label htmlFor={field.id} className="sr-only">
             {t('label')}
           </label>
-          <input
-            type="search"
-            {...field}
-            className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          />
+          <div className="relative">
+            <input
+              type="search"
+              {...field}
+              className="mt-ease min-h-11 w-full rounded-md border-[1.5px] border-border bg-surface pr-11 pl-3 text-text outline-none hover:border-border-strong focus:border-brand focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {clearButton ? (
+              <div className="absolute inset-y-0 right-0 flex items-center">{clearButton}</div>
+            ) : null}
+          </div>
         </>
       )}
       <p role="status" aria-live="polite" className="sr-only">
