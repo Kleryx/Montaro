@@ -29,7 +29,7 @@ import { useMediaQuery } from './useMediaQuery';
 import { useTrails } from './useTrails';
 
 const buttonClass =
-  'mt-press relative inline-flex size-12 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus';
+  'mt-press relative inline-flex size-11 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 function MapButton({
   label,
@@ -253,6 +253,9 @@ export function ExplorePage() {
       next.delete('cursor');
       setClamped(wasClamped);
       router.replace(`${pathname}?${next.toString()}${window.location.hash}`, { scroll: false });
+      // The results of the area go straight to the list.
+      setFiltersOpen(false);
+      setSheetOpen(true);
     },
     [pathname, router, searchParams],
   );
@@ -340,6 +343,7 @@ export function ExplorePage() {
           frameKey={filters.areaId}
           onSearchArea={searchArea}
           hideSearchArea={searchOpen}
+          leftPanelOpen={sheetVisible || filtersOpen}
           onPreviewChange={onPreviewChange}
         />
       </MapView>

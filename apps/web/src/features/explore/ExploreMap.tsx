@@ -65,6 +65,8 @@ interface ExploreMapProps {
   onSearchArea: (bbox: Bbox, clamped: boolean) => void;
   /** The search bar is open and uses the top of the map: "search this area" waits. */
   hideSearchArea?: boolean;
+  /** A panel (list or filters) covers the left of the map from 768 px. */
+  leftPanelOpen?: boolean;
   /** Called when the short summary of a trail opens or closes. */
   onPreviewChange?: (open: boolean) => void;
 }
@@ -77,6 +79,7 @@ export function ExploreMap({
   frameKey,
   onSearchArea,
   hideSearchArea = false,
+  leftPanelOpen = false,
   onPreviewChange,
 }: ExploreMapProps) {
   const t = useTranslations('explore');
@@ -284,9 +287,11 @@ export function ExploreMap({
   return (
     <>
       {moved && !hideSearchArea && !selected ? (
-        // At the top, under the phone attribution; centred in the map area that the list panel and
-        // the button column leave free (from 768 px: 408 px on the left, 76 px on the right).
-        <div className="absolute top-[88px] left-1/2 z-10 -translate-x-1/2 md:top-3 md:left-[calc(408px+(100%-484px)/2)]">
+        // At the top, under the phone attribution. Centred on the map; with a panel open on the left (from
+        // 768 px: 408 px, plus the 76 px button column on the right) centred in the part left free.
+        <div
+          className={`absolute top-[88px] left-1/2 z-10 -translate-x-1/2 md:top-3 ${leftPanelOpen ? 'md:left-[calc(408px+(100%-484px)/2)]' : ''}`}
+        >
           <Button
             variant="glass"
             tone={tone}

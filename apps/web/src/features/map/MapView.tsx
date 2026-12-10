@@ -260,17 +260,14 @@ export function MapView({
         ) : null}
         {status === 'ready' && glass ? (
           <>
-            {/* All map buttons (the page's own, then zoom, north, my location) in one white
-                column (#604). */}
-            <GlassSurface className={`flex w-12 flex-col ${controlsClassName}`}>
-              {controls ? (
-                <>
-                  {controls}
-                  <span aria-hidden="true" className="mx-2.5 h-px bg-border" />
-                </>
-              ) : null}
-              <MapControls glass />
-            </GlassSurface>
+            {/* The map buttons in one column (#604), in two groups: the page's own (the view), then zoom,
+                north and my location. */}
+            <div className={`flex flex-col gap-2 ${controlsClassName}`}>
+              {controls ? <GlassSurface className="flex flex-col items-center gap-1 p-1">{controls}</GlassSurface> : null}
+              <GlassSurface className="flex flex-col items-center gap-1 p-1">
+                <MapControls glass />
+              </GlassSurface>
+            </div>
             <div className={`flex flex-col items-start gap-2 ${infoClassName}`}>
               {config.data ? <MapAttribution texts={config.data.attribution} glass /> : null}
               <ScaleBar />

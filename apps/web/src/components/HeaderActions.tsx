@@ -7,6 +7,8 @@ import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { UserMenu } from '@/features/auth/UserMenu';
 import { Link, usePathname } from '@/i18n/navigation';
 
+import { BoldSafeLabel } from './BoldSafeLabel';
+
 /**
  * The pricing link, the notifications and the account menu (with theme and language inside): the
  * right side of the header. The link shows for every visitor, on desktop and on phones.
@@ -19,9 +21,9 @@ export function HeaderActions({ theme }: { theme: ThemePreference }) {
       <Link
         href="/pricing"
         aria-current={pathname === '/pricing' ? 'page' : undefined}
-        className="flex min-h-11 items-center whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 aria-[current=page]:font-semibold aria-[current=page]:opacity-100 lg:px-3"
+        className="group flex min-h-11 items-center whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-[opacity,color] duration-150 hover:text-[#94F477] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 aria-[current=page]:opacity-100 lg:px-3"
       >
-        {t('nav.pricing')}
+        <BoldSafeLabel>{t('nav.pricing')}</BoldSafeLabel>
       </Link>
       <NotificationsBell />
       <UserMenu theme={theme} />

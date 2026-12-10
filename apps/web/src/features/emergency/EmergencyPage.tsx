@@ -13,7 +13,7 @@ import { formats, formatTime, type Position, shareText } from './share';
 
 type Status = 'idle' | 'locating' | 'denied' | 'unavailable';
 
-const bigButton = 'min-h-16 w-full text-xl font-bold';
+const bigButton = 'h-auto min-h-16 w-full gap-1 py-4 text-xl font-bold leading-tight';
 
 type Landmarks = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; text: string };
 
@@ -106,8 +106,8 @@ export function EmergencyPage() {
             href={contact.tel}
             className={`${buttonVariants({ variant: 'danger', size: 'lg' })} ${bigButton} flex-col`}
           >
-            <span>{t(`contacts.${contact.id}.action`)}</span>
-            <span className="text-3xl font-extrabold">{contact.phone}</span>
+            <span className="text-base font-semibold opacity-90">{t(`contacts.${contact.id}.action`)}</span>
+            <span className="text-3xl font-extrabold tracking-wide tabular-nums">{contact.phone}</span>
           </a>
         ))}
       </section>

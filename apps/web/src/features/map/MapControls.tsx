@@ -87,14 +87,13 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
     return (
       <div role="group" aria-label={t('controls.label')} className="relative flex flex-col">
         {error ? <div className="absolute top-0 right-full mr-2 w-60">{error}</div> : null}
-        {buttons.map((button, index) => (
+        {buttons.map((button) => (
           <Fragment key={button.label}>
-            {index > 0 ? <span aria-hidden="true" className="mx-2.5 h-px bg-border" /> : null}
             <button
               type="button"
               aria-label={button.label}
               title={button.label}
-              className="mt-press inline-flex size-12 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="mt-press inline-flex size-11 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               onClick={button.onClick}
             >
               <span aria-hidden="true" className="inline-flex">

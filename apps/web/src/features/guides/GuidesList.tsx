@@ -84,7 +84,7 @@ export function GuidesList() {
           <EmptyState
             title={areaId === null ? t('list.empty') : t('list.emptyArea')}
             headingLevel={3}
-            illustration="/illustrations/collections.svg"
+            illustration="/illustrations/groups.svg"
           />
         ) : (
           <>

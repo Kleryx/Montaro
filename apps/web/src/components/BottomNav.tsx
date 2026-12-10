@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Link, usePathname } from '@/i18n/navigation';
 
-import { isActive, NAV_ITEMS } from './nav-items';
+import { activeShortcut, NAV_ITEMS } from './nav-items';
 
 export function BottomNav() {
   const t = useTranslations('common');
@@ -24,7 +24,7 @@ export function BottomNav() {
           <li key={item.key}>
             <Link
               href={item.href}
-              aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+              aria-current={activeShortcut(pathname, item) ? 'page' : undefined}
               className="mt-press flex min-h-14 min-w-11 flex-col items-center justify-center gap-0.5 px-2 text-xs text-text-muted aria-[current=page]:font-bold aria-[current=page]:text-text aria-[current=page]:shadow-[inset_0_3px_0_var(--color-brand)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus md:px-4"
             >
               {item.icon}

@@ -121,9 +121,20 @@ export function TrailMapCover({ trail, slug, name, size = 'medium', className = 
           alt={t('mapCover.alt', { name })}
           className="size-full object-cover"
         />
-        <span className="absolute right-1 bottom-1 rounded bg-white/80 px-1 text-[10px] text-black">
-          {t('mapCover.attribution')}
-        </span>
+        {size === 'thumb' ? (
+          // Too small for the text: a tiny mark, the full text on hover and for screen readers.
+          <span
+            title={t('mapCover.attribution')}
+            className="absolute right-0 bottom-0 rounded-tl bg-white/80 px-0.5 text-[8px] leading-none text-black"
+          >
+            <span aria-hidden="true">©</span>
+            <span className="sr-only">{t('mapCover.attribution')}</span>
+          </span>
+        ) : (
+          <span className="absolute right-1 bottom-1 rounded bg-white/80 px-1 text-[9px] leading-tight text-black">
+            {t('mapCover.attribution')}
+          </span>
+        )}
       </div>
     );
   }
