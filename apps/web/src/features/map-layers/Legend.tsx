@@ -9,6 +9,7 @@ import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
 import { HUT_CATEGORIES, HUT_STATUS_COLORS } from './huts/HutStatusLayer';
 import { POI_ICON_SVG } from './poiIcons';
+import { PHOTOS_GROUP, PHOTOS_LEGEND } from './photos/PhotosLayer';
 import { TRAIL_HEAT_GROUP, TRAIL_HEAT_LEGEND } from './trail-heat/TrailHeatLayer';
 
 const SHAPES = ['stripe', 'cross', 'triangle', 'dot'] as const;
@@ -68,6 +69,7 @@ export function Legend({
     ...getLegendEntries(activeGroups),
     ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
     ...(activeGroups.includes(TRAIL_HEAT_GROUP) ? TRAIL_HEAT_LEGEND : []),
+    ...(activeGroups.includes(PHOTOS_GROUP) ? PHOTOS_LEGEND : []),
     // The status badge of the huts, drawn by `HutStatusLayer` (#715).
     ...(activeGroups.includes('pois') && HUT_CATEGORIES.some((c) => poiCategories.includes(c))
       ? (['open', 'closed', 'unknown'] as const).map((status) => ({

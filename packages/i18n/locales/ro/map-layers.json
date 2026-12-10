@@ -28,7 +28,8 @@
     "slope": "Unghiul pantei",
     "signal": "Semnal mobil",
     "transport": "Transport",
-    "trail_heat": "Trasee umblate"
+    "trail_heat": "Trasee umblate",
+    "photos": "Poze"
   },
   "legend": {
     "markings": "Marcaje",
@@ -165,5 +166,13 @@
     "layerError": "Stratul de zăpadă nu a putut fi încărcat. Încearcă mai târziu.",
     "note": "Estimare din imagini satelit, nu o garanție. Sub nori nu se știe dacă e zăpadă. Nu arată dacă un traseu e sigur: verifică mereu condițiile reale.",
     "attribution": "Sursă: {text}"
+  },
+  "photosMap": {
+    "label": "Poze pe hartă",
+    "loadFailed": "Pozele de pe hartă nu au putut fi încărcate.",
+    "zoomIn": "Mărește harta ca să vezi pozele din zonă.",
+    "truncated": "Sunt mai multe poze în zonă decât se pot arăta. Mărește harta ca să le vezi pe toate.",
+    "point": "Poză pe hartă",
+    "legend": "Poză cu locul în care a fost făcută. Apasă ca să o deschizi."
   }
 }

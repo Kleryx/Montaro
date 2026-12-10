@@ -95,6 +95,13 @@ class Photo(BaseModel):
 PhotoPage = Page[Photo]
 
 
+class MapPhotos(BaseModel):
+    """Visible photos with a position inside a map box (#749); `truncated` when more exist."""
+
+    items: list[Photo]
+    truncated: bool
+
+
 class Cover(BaseModel):
     """The cover photo of a trail (#638): chosen by an editor, or the most recent visible one."""
 
@@ -103,6 +110,8 @@ class Cover(BaseModel):
     alt_text: str | None
     author: Author
     chosen: bool
+    # Imported photos only; the app shows it behind a small "i" (#749).
+    credit: Credit | None = None
 
 
 class CoverIn(BaseModel):

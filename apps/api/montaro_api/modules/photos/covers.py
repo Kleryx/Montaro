@@ -13,7 +13,35 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.modules.photos.schema import PHOTOS, TRAIL_COVERS
 from montaro_api.modules.photos.schemas import Author, Cover
-from montaro_api.modules.photos.service import _urls
+from montaro_api.modules.photos.service import _credit, _urls
+
+
+# The trails a photo belongs to: its target when it is a trail, plus the trails it is linked to.
+_TRAILS_OF: Document = {
+    "$setUnion": [
+        {"$cond": [{"$eq": ["$target_type", "trail"]}, ["$target_id"], []]},
+        {
+            "$map": {
+                "input": {
+                    "$filter": {
+                        "input": {"$ifNull": ["$links", []]},
+                        "as": "link",
+                        "cond": {"$eq": ["$$link.type", "trail"]},
+                    }
+                },
+                "as": "link",
+                "in": "$$link.id",
+            }
+        },
+    ]
+}
+
+
+def _trails_of(photo: Document) -> set[Any]:
+    trails = {link["id"] for link in photo.get("links") or [] if link.get("type") == "trail"}
+    if photo.get("target_type") == "trail":
+        trails.add(photo["target_id"])
+    return trails
 
 
 async def covers_for(db: Database, trail_ids: list[Any]) -> dict[Any, Cover]:
@@ -27,20 +55,29 @@ async def covers_for(db: Database, trail_ids: list[Any]) -> dict[Any, Cover]:
     photos: dict[Any, tuple[Document, bool]] = {}
     if chosen:
         async for photo in db[PHOTOS].find(
-            {
-                "_id": {"$in": list(chosen.values())},
-                "target_type": "trail",
-                "status": "visible",
-            }
+            {"_id": {"$in": list(chosen.values())}, "status": "visible"}
         ):
-            if chosen.get(photo["target_id"]) == photo["_id"]:
-                photos[photo["target_id"]] = (photo, True)
+            for trail_id in _trails_of(photo):
+                if chosen.get(trail_id) == photo["_id"]:
+                    photos[trail_id] = (photo, True)
     rest = [trail_id for trail_id in trail_ids if trail_id not in photos]
     if rest:
+        # An imported photo is also a photo of every trail it is linked to (#747).
         pipeline: list[Document] = [
-            {"$match": {"target_type": "trail", "target_id": {"$in": rest}, "status": "visible"}},
+            {
+                "$match": {
+                    "status": "visible",
+                    "$or": [
+                        {"target_type": "trail", "target_id": {"$in": rest}},
+                        {"links": {"$elemMatch": {"type": "trail", "id": {"$in": rest}}}},
+                    ],
+                }
+            },
             {"$sort": {"created_at": -1, "_id": -1}},
-            {"$group": {"_id": "$target_id", "photo": {"$first": "$$ROOT"}}},
+            {"$set": {"trail_ids": _TRAILS_OF}},
+            {"$unwind": "$trail_ids"},
+            {"$match": {"trail_ids": {"$in": rest}}},
+            {"$group": {"_id": "$trail_ids", "photo": {"$first": "$$ROOT"}}},
         ]
         async for row in await db[PHOTOS].aggregate(pipeline):
             photos[row["_id"]] = (row["photo"], False)
@@ -58,6 +95,7 @@ async def covers_for(db: Database, trail_ids: list[Any]) -> dict[Any, Cover]:
             alt_text=photo.get("alt_text"),
             author=Author(id=photo["author_id"], display_name=names.get(photo["author_id"], "")),
             chosen=is_chosen,
+            credit=_credit(photo.get("credit")),
         )
         for trail_id, (photo, is_chosen) in photos.items()
     }
@@ -72,7 +110,14 @@ async def set_cover(
 ) -> Cover:
     """Makes a visible photo of this trail its cover; anything else answers 422."""
     photo = await db[PHOTOS].find_one(
-        {"_id": photo_id, "target_type": "trail", "target_id": trail_id, "status": "visible"},
+        {
+            "_id": photo_id,
+            "status": "visible",
+            "$or": [
+                {"target_type": "trail", "target_id": trail_id},
+                {"links": {"$elemMatch": {"type": "trail", "id": trail_id}}},
+            ],
+        },
         {"_id": 1},
     )
     if photo is None:

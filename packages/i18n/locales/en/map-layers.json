@@ -28,7 +28,8 @@
     "slope": "Slope angle",
     "signal": "Mobile signal",
     "transport": "Transport",
-    "trail_heat": "Most walked trails"
+    "trail_heat": "Most walked trails",
+    "photos": "Photos"
   },
   "legend": {
     "markings": "Markings",
@@ -165,5 +166,13 @@
     "layerError": "The snow layer could not be loaded. Try again later.",
     "note": "An estimate from satellite images, not a guarantee. Under clouds it is not known whether there is snow. It does not say whether a trail is safe: always check the real conditions.",
     "attribution": "Source: {text}"
+  },
+  "photosMap": {
+    "label": "Photos on the map",
+    "loadFailed": "The photos on the map could not be loaded.",
+    "zoomIn": "Zoom in to see the photos of the area.",
+    "truncated": "The area has more photos than can be shown. Zoom in to see them all.",
+    "point": "Photo on the map",
+    "legend": "A photo with the place where it was taken. Tap to open it."
   }
 }

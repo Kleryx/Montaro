@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlagButton } from '@/features/flag-content/FlagButton';
 
 import type { Photo } from './api';
-import { PhotoImage } from './PhotoImage';
+import { FramedPhoto } from './PhotoImage';
+import { PhotoCredit } from './PhotoCredit';
 
 export interface PhotoLightboxProps {
   photos: Photo[];
@@ -16,14 +17,20 @@ export interface PhotoLightboxProps {
   /** Opens the viewer on the photo with this id (when `index` is not given); `null` keeps it closed. */
   initialPhotoId?: string | null;
   onIndexChange: (index: number | null) => void;
+  /** Alternative text of a photo with neither alt text nor caption. */
+  fallbackAlt?: string;
 }
 
-/** Full-size viewer: arrow keys move between photos, Escape closes; caption, author and date. */
+/**
+ * Full-size viewer: arrow keys move between photos, Escape closes; caption and the date the photo
+ * was taken. Author and licence are only behind the "i" in the corner of the photo.
+ */
 export function PhotoLightbox({
   photos,
   index: controlledIndex,
   initialPhotoId = null,
   onIndexChange: notifyIndexChange,
+  fallbackAlt,
 }: PhotoLightboxProps) {
   const t = useTranslations('photos');
   // Without `index`, the viewer keeps its own position, starting at `initialPhotoId`.
@@ -62,7 +69,7 @@ export function PhotoLightbox({
   }, [open, current, last, onIndexChange]);
 
   if (!photo) return null;
-  const date = photo.taken_at ?? photo.created_at;
+  const date = photo.taken_at;
 
   return (
     <Dialog
@@ -74,21 +81,29 @@ export function PhotoLightbox({
       closeLabel={t('lightbox.close')}
     >
       <figure className="flex flex-col gap-3">
-        <PhotoImage
-          photo={photo}
-          sizes="(min-width: 640px) 32rem, 90vw"
-          className="max-h-[60dvh] w-full rounded-md object-contain"
-        />
-        <figcaption className="flex flex-col gap-1">
-          {photo.caption ? <span className="font-medium">{photo.caption}</span> : null}
-          <span className="text-sm text-text-muted">
-            {t('lightbox.author', { name: photo.author.display_name })}
-            {' · '}
-            <time dateTime={date}>
-              {format.dateTime(new Date(date), { dateStyle: 'medium', timeZone: 'UTC' })}
-            </time>
-          </span>
-        </figcaption>
+        <div className="relative">
+          <FramedPhoto
+            photo={photo}
+            variant="large"
+            fit="contain"
+            sizes="(min-width: 640px) 32rem, 90vw"
+            fallbackAlt={fallbackAlt}
+            className="h-[60dvh] w-full rounded-md"
+          />
+          <PhotoCredit credit={photo.credit} uploaderName={photo.author.display_name} />
+        </div>
+        {photo.caption || date ? (
+          <figcaption className="flex flex-col gap-1">
+            {photo.caption ? <span className="font-medium">{photo.caption}</span> : null}
+            {date ? (
+              <span className="text-sm text-text-muted">
+                <time dateTime={date}>
+                  {format.dateTime(new Date(date), { dateStyle: 'medium', timeZone: 'UTC' })}
+                </time>
+              </span>
+            ) : null}
+          </figcaption>
+        ) : null}
       </figure>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-3">

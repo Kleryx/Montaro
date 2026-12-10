@@ -2,12 +2,14 @@
 
 import { Button } from '@montaro/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useAdminMe } from '@/features/admin-shell/session';
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { fetchPhotos, photosKey } from '@/features/trail-photos/api';
+import { PhotoCredit } from '@/features/trail-photos/PhotoCredit';
 import { useRouter } from '@/i18n/navigation';
 
 import { clearTrailCover, setTrailCover, type TrailDetail, trailKey } from './api';
@@ -15,7 +17,7 @@ import { clearTrailCover, setTrailCover, type TrailDetail, trailKey } from './ap
 const EDITOR_ROLES = ['editor', 'admin'];
 
 /**
- * The cover photo of the trail (#638), with its author. Without a visible photo the cover is the
+ * The cover photo of the trail (#638); its author and licence are behind the "i" (#749). Without a visible photo the cover is the
  * map of the trail itself (#750), never a generic image. Editors can pick one of the trail's photos.
  */
 export function TrailCover({ trail }: { trail: TrailDetail }) {
@@ -29,20 +31,20 @@ export function TrailCover({ trail }: { trail: TrailDetail }) {
   return (
     <section aria-label={t('cover.label')} className="flex flex-col gap-2">
       {cover ? (
-        <figure className="m-0 flex flex-col gap-1">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage */}
-          <img
-            src={cover.urls.medium_1024}
-            srcSet={`${cover.urls.medium_1024} 1024w, ${cover.urls.large_2048} 2048w`}
-            sizes="(min-width: 768px) 26rem, 100vw"
-            alt={cover.alt_text ?? t('cover.alt', { name: trail.name })}
-            className="aspect-[4/3] w-full rounded-md object-cover"
-          />
-          <figcaption className="text-xs text-text-muted">
-            {cover.author.display_name
-              ? t('cover.author', { name: cover.author.display_name })
-              : t('cover.authorUnknown')}
-          </figcaption>
+        <figure className="m-0">
+          <div className="relative">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-surface-muted">
+              <Image
+                src={cover.urls.medium_1024}
+                alt={cover.alt_text ?? t('cover.alt', { name: trail.name })}
+                fill
+                priority
+                sizes="(min-width: 768px) 26rem, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <PhotoCredit credit={cover.credit} uploaderName={cover.author.display_name} />
+          </div>
         </figure>
       ) : (
         <div className="aspect-[4/3] w-full overflow-hidden rounded-md">

@@ -24,6 +24,7 @@ from montaro_api.modules.photos.schemas import (
     CompleteIn,
     Credit,
     Location,
+    MapPhotos,
     Photo,
     PhotoPage,
     Target,
@@ -277,6 +278,19 @@ def _location(point: dict[str, Any] | None) -> Location | None:
     return Location(lon=point["coordinates"][0], lat=point["coordinates"][1])
 
 
+def _credit(credit: dict[str, Any] | None) -> Credit | None:
+    if not credit:
+        return None
+    return Credit(
+        provider=credit["provider"],
+        source_url=credit["source_url"],
+        author=credit.get("author"),
+        author_url=credit.get("author_url"),
+        license=credit["license"],
+        license_url=credit.get("license_url"),
+    )
+
+
 def to_photo(doc: Document, author_name: str) -> Photo:
     point = doc["location"]
     credit = doc.get("credit")
@@ -292,16 +306,7 @@ def to_photo(doc: Document, author_name: str) -> Photo:
         else None,
         taken_at=doc["taken_at"],
         created_at=doc["created_at"],
-        credit=Credit(
-            provider=credit["provider"],
-            source_url=credit["source_url"],
-            author=credit.get("author"),
-            author_url=credit.get("author_url"),
-            license=credit["license"],
-            license_url=credit.get("license_url"),
-        )
-        if credit
-        else None,
+        credit=_credit(credit),
         subject_location=_location(doc.get("subject_location")),
         heading=doc.get("heading"),
     )
@@ -347,6 +352,44 @@ async def list_photos(
     items = [to_photo(d, authors.get(d["author_id"], "")) for d in docs]
     next_cursor = encode_cursor(_millis(docs[-1]["created_at"]), docs[-1]["_id"]) if more else None
     return PhotoPage(items=items, next_cursor=next_cursor)
+
+
+MAP_PHOTOS_MAX = 300
+
+
+async def list_map_photos(
+    db: Database, west: float, south: float, east: float, north: float, limit: int
+) -> MapPhotos:
+    """Visible photos with a position inside the box, for the map layer (#749).
+
+    Only `visible` photos: pending and rejected ones are never public. A user's photo has a
+    position only when they agreed to share it (#753), so there is nothing else to filter on. The
+    position shown is the subject's when the source gives it, else the camera's.
+    """
+    ring = [[west, south], [east, south], [east, north], [west, north], [west, south]]
+    inside = {"$geoWithin": {"$geometry": {"type": "Polygon", "coordinates": [ring]}}}
+    query: dict[str, Any] = {
+        "status": "visible",
+        # Photos of reports and hazards belong to those reports, not to the public photo layer.
+        "target_type": {"$in": ["trail", "poi", "area"]},
+        "$or": [{"location": inside}, {"subject_location": inside}],
+    }
+    docs = [
+        d
+        async for d in db[PHOTOS]
+        .find(query)
+        .sort([("created_at", -1), ("_id", -1)])
+        .limit(limit + 1)
+    ]
+    truncated = len(docs) > limit
+    docs = docs[:limit]
+    authors = {
+        u["_id"]: u["display_name"]
+        async for u in db[m.USERS].find({"_id": {"$in": list({d["author_id"] for d in docs})}})
+    }
+    return MapPhotos(
+        items=[to_photo(d, authors.get(d["author_id"], "")) for d in docs], truncated=truncated
+    )
 
 
 def _after(cursor: Cursor) -> dict[str, Any]:
