@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
@@ -12,6 +12,63 @@ import type { Guide } from './content';
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
+
+const iconProps = {
+  width: 18,
+  height: 18,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+  focusable: false,
+  className: 'shrink-0',
+};
+
+/** Outline icon of each filter chip, same stroke style as the rest of the app. */
+const CATEGORY_ICONS: Record<GuideCategory | 'all', ReactNode> = {
+  all: (
+    <svg {...iconProps}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  ),
+  basics: (
+    <svg {...iconProps}>
+      <path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5v13c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z" />
+      <path d="M12 6v13" />
+    </svg>
+  ),
+  planning: (
+    <svg {...iconProps}>
+      <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+      <path d="M9 4v13.5M15 6.5V20" />
+    </svg>
+  ),
+  gear: (
+    <svg {...iconProps}>
+      <path d="M9 3h6a2 2 0 0 1 2 2v1H7V5a2 2 0 0 1 2-2z" />
+      <rect x="5" y="6" width="14" height="15" rx="3" />
+      <path d="M9 12h6M9 16h6" />
+    </svg>
+  ),
+  safety: (
+    <svg {...iconProps}>
+      <path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z" />
+      <path d="m9 12 2.2 2.2L15.5 10" />
+    </svg>
+  ),
+  nature: (
+    <svg {...iconProps}>
+      <path d="M12 3 6 12h3l-4 6h14l-4-6h3z" />
+      <path d="M12 18v3" />
+    </svg>
+  ),
+};
 
 export function LearnIndex({ guides }: { guides: Guide[] }) {
   const t = useTranslations('learn');
@@ -36,7 +93,7 @@ export function LearnIndex({ guides }: { guides: Guide[] }) {
     .map(({ guide }) => guide);
 
   const chip = (active: boolean) =>
-    `min-h-11 rounded-full border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${
+    `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${
       active ? 'border-text bg-surface-muted font-semibold' : 'border-border hover:bg-surface-muted'
     }`;
 
@@ -64,6 +121,7 @@ export function LearnIndex({ guides }: { guides: Guide[] }) {
           className={chip(category === null)}
           onClick={() => setCategory(null)}
         >
+          {CATEGORY_ICONS.all}
           {t('categoryAll')}
         </button>
         {GUIDE_CATEGORIES.map((item) => (
@@ -74,6 +132,7 @@ export function LearnIndex({ guides }: { guides: Guide[] }) {
             className={chip(category === item)}
             onClick={() => setCategory(item)}
           >
+            {CATEGORY_ICONS[item]}
             {t(`categories.${item}`)}
           </button>
         ))}
