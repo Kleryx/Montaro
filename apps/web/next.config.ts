@@ -40,6 +40,23 @@ const uploadSources = (process.env.MONTARO_UPLOAD_ORIGINS ?? '')
   .map((value) => originOf(value.trim()));
 const uploadFallback = uploadSources.every((value) => value === null) ? 'https:' : null;
 
+type RemotePattern = NonNullable<NonNullable<NextConfig['images']>['remotePatterns']>[number];
+
+// Images served through `next/image` (#751): the media bucket in R2 (the same address as the CSP's
+// `img-src`; the browser only ever calls our own `/_next/image`, the server fetches the original).
+function mediaPattern(): RemotePattern[] {
+  if (!mediaSource) return [];
+  const { protocol, hostname, port } = new URL(mediaSource);
+  return [
+    {
+      protocol: protocol === 'http:' ? 'http' : 'https',
+      hostname,
+      port,
+      pathname: '/**',
+    },
+  ];
+}
+
 function sources(...values: (string | null | undefined)[]): string[] {
   return [...new Set(values.filter((value): value is string => Boolean(value)))];
 }
@@ -90,6 +107,12 @@ const nextConfig: NextConfig = {
   // `next build` (și deploy-ul Vercel) verifică tipurile doar în codul aplicației, nu și în teste:
   // testele sunt înghețate până se ridică regula „Fără teste” din CLAUDE.md.
   typescript: { tsconfigPath: 'tsconfig.build.json' },
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    remotePatterns: mediaPattern(),
+    // The local MinIO of `make dev` is on localhost; the optimizer refuses private addresses unless allowed.
+    dangerouslyAllowLocalIP: isDev,
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

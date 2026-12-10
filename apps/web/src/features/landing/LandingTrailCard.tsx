@@ -2,6 +2,7 @@
 
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
 import { MarkingBadge } from '@montaro/ui';
+import Image from 'next/image';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import type { TrailSummary } from '@/features/explore/api';
@@ -78,12 +79,13 @@ export function LandingTrailCard({ trail }: { trail: TrailSummary }) {
       >
         <span className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-[repeating-linear-gradient(135deg,#EEF1EC_0_14px,#E4E9E2_14px_28px)]">
           {cover ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
-            <img
+            <Image
               src={cover.urls.medium_1024}
               alt={cover.alt_text ?? ''}
+              width={1024}
+              height={768}
+              sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 78vw"
               loading="lazy"
-              decoding="async"
               className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
             />
           ) : marking ? (

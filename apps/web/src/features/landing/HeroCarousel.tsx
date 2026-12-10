@@ -1,10 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import './landing.css';
-import { SLIDES } from './photos';
+import { blurOf, SLIDES } from './photos';
 import { MountainRidge } from './MountainRidge';
 
 /** How long one photo stays before the next one fades in. */
@@ -104,8 +105,7 @@ export function HeroCarousel({
                 i === index ? 'opacity-100' : 'opacity-0'
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- a local copy of a Commons file */}
-              <img
+              <Image
                 src={photo.src}
                 width={photo.width}
                 height={photo.height}
@@ -114,8 +114,10 @@ export function HeroCarousel({
                     ? t('photos.heroAlt')
                     : t('photos.alt', { name: t(`photos.${photo.key}`) })
                 }
-                fetchPriority={i === 0 ? 'high' : 'low'}
-                loading={i === 0 ? 'eager' : 'lazy'}
+                sizes="100vw"
+                priority={i === 0}
+                placeholder="blur"
+                blurDataURL={blurOf(photo.color)}
                 className="h-full w-full object-cover"
               />
             </div>

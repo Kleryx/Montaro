@@ -1,8 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
+
+import { blurOf } from './photos';
 
 /** What stands at each stop on the trail, as on a hiking map. */
 export type Poi = 'signpost' | 'hut' | 'spring' | 'shelter' | 'viewpoint';
@@ -16,7 +19,7 @@ export type JourneyStop = {
   title: string;
   body: string;
   items: JourneyItem[];
-  shot?: { src: string; width: number; height: number; alt: string };
+  shot?: { src: string; width: number; height: number; color: string; alt: string };
 };
 
 const POI_COLORS: Record<Poi, string> = {
@@ -375,13 +378,15 @@ export function TrailJourney({
                       index % 2 === 0 ? 'md:col-start-3 md:pl-10' : 'md:col-start-1 md:pr-10'
                     }`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a screenshot of Montaro */}
-                    <img
+                    <Image
                       src={stop.shot.src}
                       width={stop.shot.width}
                       height={stop.shot.height}
                       alt={stop.shot.alt}
+                      sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 90vw"
                       loading="lazy"
+                      placeholder="blur"
+                      blurDataURL={blurOf(stop.shot.color)}
                       className="aspect-[4/3] w-full rounded-2xl border border-border object-cover object-top shadow-[0_16px_40px_-16px_rgba(22,31,19,0.35)]"
                     />
                   </div>
