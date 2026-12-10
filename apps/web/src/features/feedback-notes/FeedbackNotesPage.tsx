@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useAdminAccess } from '../admin-shell/AdminAccess';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { feedbackNotesKey, listNotes, updateNote } from './client';
 import { type FeedbackNote, NOTE_STATUSES, type NoteStatus } from './schemas';
@@ -19,7 +20,7 @@ function NoteRow({ note }: { note: FeedbackNote }) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'feedback-notes'] }),
   });
   return (
-    <li className="rounded-md border border-border p-3">
+    <li className="rounded-card border border-border bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
         <Badge tone={note.type === 'bug' ? 'critical' : 'neutral'}>{t(`types.${note.type}`)}</Badge>
         <span>
@@ -92,8 +93,7 @@ export function FeedbackNotesPage() {
   const items = notes.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <section>
-      <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
-      <p className="mt-2 text-text-muted">{t('admin.intro')}</p>
+      <AdminPageHeader title={t('admin.title')} description={t('admin.intro')} />
       <div className="mt-4 max-w-xs">
         <Select
           label={t('admin.filter')}
