@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@montaro/ui';
+import { Button, WatchIcon } from '@montaro/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
@@ -35,6 +35,7 @@ export function SendToGarmin({
         disabled={send.isPending}
         onClick={() => send.mutate()}
       >
+        <WatchIcon />
         {send.isPending ? t('sending') : t('button')}
       </Button>
       <div role="status" aria-live="polite" className="text-sm">

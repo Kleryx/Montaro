@@ -22,9 +22,8 @@ import { TransitSection } from '@/features/trail-transit/TransitSection';
 import { WarningsSection } from '@/features/trail-warnings/WarningsSection';
 import { WeatherSection } from '@/features/trail-weather/WeatherSection';
 
-import { useRef } from 'react';
-
 import type { TrailDetail } from './api';
+import { useTrailPage } from './context';
 import { BackLink } from './BackLink';
 import { SafetyNote } from './States';
 import { TrailActions } from './TrailActions';
@@ -34,55 +33,85 @@ import { PoiList, TrailRelations } from './TrailLists';
 import { TrailDescription, TrailSource } from './TrailInfo';
 import { TrailMap } from './TrailMap';
 import { TrailNotes } from './TrailNotes';
-import { TrailToc } from './TrailToc';
+import { TrailTabs } from './TrailTabs';
 
 /**
- * The trail page (#604). Phone: the map across the width, the signpost header overlapping its
- * edge, the numbers, notes, actions and the timeline of places. Desktop: the map large on the
- * right, the rest in a column on the left.
+ * The trail page. Always in view: the signpost header, the numbers, the alerts and the actions.
+ * Below them the rest is split into groups (overview, conditions, safety, access, photos, reviews,
+ * gear, more): a menu on the left on large screens, a row of tabs on small ones, and only the chosen
+ * group in the middle, instead of one column many screens long. The map sits on the right on large
+ * screens (narrower than before, and it stays in place), as a strip above everything on phones.
  */
 export function TrailView({ trail }: { trail: TrailDetail }) {
-  const contentRef = useRef<HTMLDivElement>(null);
+  const { selectedPoi } = useTrailPage();
   return (
     <div className="flex flex-col gap-4">
       <BackLink />
-      <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] md:items-start md:gap-8">
-        <div className="-mx-4 h-[320px] md:sticky md:top-4 md:order-2 md:mx-0 md:h-[calc(100dvh-9rem)]">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,34%)] lg:items-start lg:gap-8">
+        <div className="-mx-4 h-[260px] md:mx-0 md:h-[340px] md:overflow-hidden md:rounded-card lg:sticky lg:top-[4.5rem] lg:order-2 lg:h-[calc(100dvh-6rem)]">
           <TrailMap trail={trail} />
         </div>
-        <div ref={contentRef} className="flex min-w-0 flex-col gap-6 md:order-1">
+        <div className="flex min-w-0 flex-col gap-5 lg:order-1">
           <TrailHeader trail={trail} />
-          <TrailCover trail={trail} />
           <TrailStats trail={trail} />
-          <TrailNotes trail={trail} />
           <AlertsBanner trail={trail} />
           <TrailActions trail={trail} />
-          <TrailToc contentRef={contentRef} />
-          <PoiList trail={trail} />
-          <TrailRelations trail={trail} />
-          <TrailDescription trail={trail} />
-          <PreDepartureCard trail={trail} />
-          <ProfileSection trail={trail} />
-          <WeatherSection trail={trail} />
-          <WarningsSection trail={trail} />
-          <AvalancheSection trail={trail} />
-          <DaylightSection trail={trail} />
-          <NarrativeSection trail={trail} />
-          <AccessibilitySection trail={trail} />
-          <RunningSection trail={trail} />
-          <TransitSection trail={trail} />
-          <ExitsSection trail={trail} />
-          <AreaRulesSection trail={trail} />
-          <HazardsSection trail={trail} />
-          <ReportsSection trail={trail} />
-          <PhotosSection trail={trail} />
-          <ReviewsSection trail={trail} />
-          <QaSection trail={trail} />
-          <AssistantSection trail={trail} />
-          <SimilarSection trail={trail} />
-          <GearSection trail={trail} />
-          <TrailSource trail={trail} />
-          <SafetyNote />
+          <TrailTabs
+            focusPoi={selectedPoi}
+            footer={<SafetyNote />}
+            panels={{
+              overview: (
+                <>
+                  <TrailNotes trail={trail} />
+                  <TrailCover trail={trail} />
+                  <ProfileSection trail={trail} />
+                  <PoiList trail={trail} />
+                  <TrailDescription trail={trail} />
+                  <NarrativeSection trail={trail} />
+                  <TrailRelations trail={trail} />
+                </>
+              ),
+              conditions: (
+                <>
+                  <PreDepartureCard trail={trail} />
+                  <WeatherSection trail={trail} />
+                  <WarningsSection trail={trail} />
+                  <AvalancheSection trail={trail} />
+                  <DaylightSection trail={trail} />
+                </>
+              ),
+              safety: (
+                <>
+                  <HazardsSection trail={trail} />
+                  <ReportsSection trail={trail} />
+                  <ExitsSection trail={trail} />
+                  <AreaRulesSection trail={trail} />
+                </>
+              ),
+              access: (
+                <>
+                  <TransitSection trail={trail} />
+                  <AccessibilitySection trail={trail} />
+                  <RunningSection trail={trail} />
+                </>
+              ),
+              photos: <PhotosSection trail={trail} />,
+              reviews: (
+                <>
+                  <ReviewsSection trail={trail} />
+                  <QaSection trail={trail} />
+                  <AssistantSection trail={trail} />
+                </>
+              ),
+              gear: <GearSection trail={trail} />,
+              more: (
+                <>
+                  <SimilarSection trail={trail} />
+                  <TrailSource trail={trail} />
+                </>
+              ),
+            }}
+          />
         </div>
       </div>
     </div>

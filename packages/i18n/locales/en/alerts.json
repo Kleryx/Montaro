@@ -30,7 +30,7 @@
   "banner": {
     "heading": "Official alerts for this trail",
     "loading": "Loading official alerts…",
-    "none": "We have no official alerts for this trail. This does not mean the trail is free of hazards.",
+    "none": "We have no official alerts for this trail.",
     "failed": "We could not load the official alerts for this trail. Their absence here does not mean there are none.",
     "retry": "Try again"
   },

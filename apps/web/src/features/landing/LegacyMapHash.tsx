@@ -8,13 +8,22 @@ import { useRouter } from '@/i18n/navigation';
 // URL, so a click on the logo must not be mistaken for an old link.
 let navigatedInApp = false;
 
-// The address the browser loaded, read once when the app starts (this module loads with the
-// header). The map writes `#map=…` again while it closes, after the logo was clicked, so the hash
-// seen later on the landing page can be the map's own and not an old link.
-const loaded =
-  typeof window === 'undefined'
-    ? { path: '', hash: '' }
-    : { path: window.location.pathname, hash: window.location.hash };
+/**
+ * The path the browser loaded this document at. Read from the navigation entry, not when this
+ * module loads: in production the landing chunk loads only when the landing page is shown, so a
+ * value read then would already be the landing page's own address after a click on the logo, with
+ * the `#map=…` the closing map left behind, and Explore would open again by itself.
+ */
+function loadedPath(): string | null {
+  const entry = performance.getEntriesByType('navigation')[0] as
+    PerformanceNavigationTiming | undefined;
+  if (!entry) return null;
+  try {
+    return new URL(entry.name).pathname;
+  } catch {
+    return null;
+  }
+}
 
 export function markInAppNavigation() {
   navigatedInApp = true;
@@ -28,8 +37,9 @@ export function markInAppNavigation() {
 export function LegacyMapHash() {
   const router = useRouter();
   useEffect(() => {
-    if (navigatedInApp || window.location.pathname !== loaded.path) return;
-    if (loaded.hash.startsWith('#map=')) router.replace(`/explore${loaded.hash}`);
+    if (navigatedInApp || window.location.pathname !== loadedPath()) return;
+    const hash = window.location.hash;
+    if (hash.startsWith('#map=')) router.replace(`/explore${hash}`);
   }, [router]);
   return null;
 }

@@ -50,13 +50,18 @@ export function TrailRelations({ trail }: { trail: TrailDetail }) {
 /** The line of the timeline: the marking colour, spruce when the colour is not known. */
 function timelineColor(trail: TrailDetail): string {
   const color = trail.marking?.color;
-  return color && color !== 'unknown' && color !== 'other' ? MARKING_FILL[color] : 'var(--mt-brand)';
+  return color && color !== 'unknown' && color !== 'other'
+    ? MARKING_FILL[color]
+    : 'var(--mt-brand)';
 }
 
 /**
  * The places along the trail as a vertical timeline (#604): distance from the start on the left,
  * a line in the marking colour with the number of the map marker, then name and altitude.
  */
+/** Stretches shorter than this between two places are not described. */
+const MIN_SEGMENT_M = 50;
+
 export function PoiList({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
@@ -77,13 +82,20 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
   // One stretch per pair of consecutive rows, in the same order (start, POIs by distance, end).
   const segments = trail.segments.length === pois.length + 1 ? trail.segments : [];
   const rows = [
-    { key: 'start', distance: 0, mark: t('map.startShort'), poi: null, name: trail.from_name ?? t('map.start') },
+    {
+      key: 'start',
+      distance: 0,
+      mark: t('map.startShort'),
+      poi: null,
+      name: trail.from_name ?? t('map.start'),
+    },
     ...pois.map((poi, index) => ({
       key: poi.id,
       distance: poi.distance_along_m,
       mark: String(index + 1),
       poi,
-      name: poi.name ?? t('unknown'),
+      // A place without a name is called by its kind ("Izvor"), never "unknown".
+      name: poi.name ?? t(`pois.category.${poiCategory(poi.category)}`),
     })),
     {
       key: 'end',
@@ -135,8 +147,7 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
                     className="inline-flex min-h-11 items-center gap-2 font-medium no-underline"
                   >
                     <span aria-hidden="true">{poiIcon(poi.category)}</span>
-                    {/* Only a known name is underlined; „necunoscut” and the icon are not. */}
-                    <span className={poi.name ? 'underline' : 'text-text-muted'}>{row.name}</span>
+                    <span className="underline">{row.name}</span>
                   </Link>
                 ) : (
                   <span className="inline-flex min-h-11 items-center font-medium">{row.name}</span>
@@ -153,10 +164,13 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
                 ) : null}
                 {poi ? (
                   <span className="text-sm text-text-muted">
-                    {t(`pois.category.${poiCategory(poi.category)}`)}
-                    {poi.ele_m === null
-                      ? null
-                      : ` · ${format.number(Math.round(poi.ele_m))} m`}
+                    {/* An unnamed place already shows its kind as its name. */}
+                    {[
+                      poi.name ? t(`pois.category.${poiCategory(poi.category)}`) : null,
+                      poi.ele_m === null ? null : `${format.number(Math.round(poi.ele_m))} m`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 ) : null}
                 {last ? null : (
@@ -184,7 +198,8 @@ function SegmentInfo({
 }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
-  if (!segment || segment.length_m <= 0) return null;
+  // A stretch of a few metres (two places side by side) says nothing useful: "0 min · 1 m".
+  if (!segment || segment.length_m < MIN_SEGMENT_M) return null;
   const number = (value: number, options?: Intl.NumberFormatOptions) =>
     format.number(value, options);
   const seconds = reversed ? segment.duration_reverse_s : segment.duration_s;

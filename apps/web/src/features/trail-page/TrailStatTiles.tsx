@@ -1,0 +1,251 @@
+'use client';
+
+import { ClockIcon, RulerIcon, TrendDownIcon, TrendUpIcon } from '@montaro/ui';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { type ReactNode, useId } from 'react';
+
+import { fetchProfile, profileKey } from '@/features/trail-profile/api';
+
+import { useTrailPage } from './context';
+
+/** Effort 1–4, from easy to very demanding: green, yellow, orange, red. */
+const EFFORT_COLORS = ['#5BC46A', '#E5C23A', '#F08A3C', '#EF5A3C'] as const;
+/** SAC T1–T6: the Swiss hiking scale colours, from easy paths to alpine terrain. */
+const SAC_COLORS = ['#E9C13C', '#E2A23A', '#D9792F', '#6E9BE0', '#4F7CCB', '#3B5EA8'] as const;
+/** The lime of the brand, on the dark panel. */
+const ACCENT = '#94F477';
+
+/** "15,5 km" → a large "15,5" and a small "km"; every number large, every word small. */
+function Figure({ text }: { text: string }) {
+  const parts = text.split(/(\d[\d.,]*)/).filter(Boolean);
+  return (
+    <span className="tabular-nums">
+      {parts.map((part, i) =>
+        /^\d/.test(part) ? (
+          <span
+            key={i}
+            className="text-[1.75rem] leading-none font-bold tracking-tight sm:text-[2rem]"
+          >
+            {part}
+          </span>
+        ) : (
+          <span key={i} className="text-sm font-medium text-white/60">
+            {part}
+          </span>
+        ),
+      )}
+    </span>
+  );
+}
+
+function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5 px-4 py-3">
+      <dt className="flex items-center gap-1.5 text-xs font-medium text-white/60">
+        <span style={{ color: ACCENT }}>{icon}</span>
+        {label}
+      </dt>
+      <dd className="m-0">
+        <Figure text={value} />
+      </dd>
+    </div>
+  );
+}
+
+/** The trail's shape as a filled silhouette, from the elevation profile shared with the chart. */
+function Silhouette({ min, max }: { min: number | null; max: number | null }) {
+  const { trail, direction } = useTrailPage();
+  const gradientId = useId();
+  const profile = useQuery({
+    queryKey: profileKey(trail.slug, direction),
+    queryFn: ({ signal }) => fetchProfile(trail.slug, direction, signal),
+    retry: false,
+  });
+  const points = (profile.data?.distances_m ?? [])
+    .map((d, i) => [d, profile.data?.elevations_m[i] ?? null] as const)
+    .filter((p): p is readonly [number, number] => p[1] !== null);
+  // Without a profile the lowest and highest points are still written out.
+  if (points.length < 2) {
+    if (min === null && max === null) return null;
+    return (
+      <div
+        aria-hidden="true"
+        className="flex gap-4 border-t border-white/10 px-4 py-3 text-sm tabular-nums"
+      >
+        {min !== null ? <span>▼ {min}</span> : null}
+        {max !== null ? <span>▲ {max}</span> : null}
+      </div>
+    );
+  }
+
+  const total = points.at(-1)![0] || 1;
+  const low = Math.min(...points.map((p) => p[1]));
+  const high = Math.max(...points.map((p) => p[1]));
+  const span = Math.max(high - low, 1);
+  const W = 600;
+  const H = 90;
+  const x = (d: number) => ((d / total) * W).toFixed(1);
+  const y = (e: number) => (8 + (1 - (e - low) / span) * (H - 16)).toFixed(1);
+  // A trail with gaps in its data is drawn in pieces, never joined across a gap.
+  const data = profile.data!;
+  const parts = data.parts.length
+    ? data.parts
+    : [{ start_index: 0, end_index: data.distances_m.length - 1 }];
+  const pieces = parts
+    .map((part) => {
+      const piece: [number, number][] = [];
+      for (let i = part.start_index; i <= part.end_index; i++) {
+        const e = data.elevations_m[i];
+        if (e !== null && e !== undefined) piece.push([data.distances_m[i]!, e]);
+      }
+      return piece;
+    })
+    .filter((piece) => piece.length > 1)
+    .map((piece) => {
+      const line = piece.map(([d, e], i) => `${i ? 'L' : 'M'}${x(d)} ${y(e)}`).join(' ');
+      return { line, area: `${line} L${x(piece.at(-1)![0])} ${H} L${x(piece[0]![0])} ${H} Z` };
+    });
+
+  return (
+    <div aria-hidden="true" className="relative">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="block h-20 w-full sm:h-24"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={ACCENT} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={ACCENT} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {pieces.map((piece, i) => (
+          <path key={`a${i}`} d={piece.area} fill={`url(#${gradientId})`} />
+        ))}
+        {pieces.map((piece, i) => (
+          <path
+            key={`l${i}`}
+            d={piece.line}
+            fill="none"
+            stroke={ACCENT}
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      {max !== null ? (
+        <span className="absolute top-1 right-4 rounded-full bg-black/40 px-2 py-0.5 text-xs font-semibold tabular-nums backdrop-blur">
+          ▲ {max}
+        </span>
+      ) : null}
+      {min !== null ? (
+        <span className="absolute bottom-1 left-4 rounded-full bg-black/40 px-2 py-0.5 text-xs font-semibold tabular-nums backdrop-blur">
+          ▼ {min}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export interface StatValues {
+  length: string | null;
+  duration: string | null;
+  ascent: string | null;
+  descent: string | null;
+  effort: number | null;
+  minEle: string | null;
+  maxEle: string | null;
+  minEleM: number | null;
+  maxEleM: number | null;
+  sac: { scale: number; text: string } | null;
+}
+
+/**
+ * The trail's numbers on one dark panel, in the colours of the signpost above it: large figures
+ * with small units, effort as four bars that fill and warm up with the level, the SAC grade on its
+ * six steps and the trail's own shape at the bottom, with its lowest and highest points. Colour is
+ * never the only carrier: every value is also written out.
+ */
+export function TrailStatTiles({ values }: { values: StatValues }) {
+  const t = useTranslations('trail-page');
+  const tLevels = useTranslations('explore-filters');
+  const { effort, sac } = values;
+  const metrics = [
+    { key: 'length', icon: <RulerIcon size={16} />, value: values.length },
+    { key: 'duration', icon: <ClockIcon size={16} />, value: values.duration },
+    { key: 'ascent', icon: <TrendUpIcon size={16} />, value: values.ascent },
+    { key: 'descent', icon: <TrendDownIcon size={16} />, value: values.descent },
+  ].filter((m): m is { key: string; icon: ReactNode; value: string } => m.value !== null);
+  const effortName =
+    effort === null
+      ? null
+      : tLevels(`effort.${effort}`).charAt(0).toLocaleUpperCase() +
+        tLevels(`effort.${effort}`).slice(1);
+
+  return (
+    <div className="overflow-hidden rounded-2xl bg-[#161F13] text-white shadow-[0_12px_32px_-16px_rgba(22,31,19,0.6)]">
+      <dl className="m-0 grid grid-cols-2 divide-white/10 sm:grid-cols-4 sm:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-white/10 sm:[&>*:nth-child(n+3)]:border-t-0">
+        {metrics.map((m) => (
+          <Metric key={m.key} icon={m.icon} label={t(`stats.${m.key}`)} value={m.value} />
+        ))}
+      </dl>
+      {effort !== null || sac ? (
+        <dl className="m-0 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 px-4 py-3">
+          {effort !== null ? (
+            <div className="flex items-center gap-3">
+              <dt className="text-xs font-medium text-white/60">{t('stats.effort')}</dt>
+              <dd className="m-0 flex items-center gap-2.5">
+                <span aria-hidden="true" className="flex items-end gap-1">
+                  {[1, 2, 3, 4].map((step) => (
+                    <span
+                      key={step}
+                      className="w-2 rounded-sm"
+                      style={{
+                        height: `${8 + step * 4}px`,
+                        backgroundColor:
+                          step <= effort ? EFFORT_COLORS[effort - 1] : 'rgba(255,255,255,0.15)',
+                      }}
+                    />
+                  ))}
+                </span>
+                <span className="font-semibold">{effortName}</span>
+                <span className="text-xs text-white/50">
+                  {t('stats.effortValue', { value: effort })}
+                </span>
+              </dd>
+            </div>
+          ) : null}
+          {sac ? (
+            <div className="flex items-center gap-3">
+              <dt className="text-xs font-medium text-white/60">{t('stats.sac')}</dt>
+              <dd className="m-0 flex items-center gap-2">
+                <span aria-hidden="true" className="flex gap-0.5">
+                  {SAC_COLORS.map((color, i) => (
+                    <span
+                      key={color}
+                      className="flex h-5 w-6 items-center justify-center rounded text-[10px] font-bold"
+                      style={{
+                        backgroundColor: i + 1 === sac.scale ? color : 'rgba(255,255,255,0.1)',
+                        color: i + 1 === sac.scale ? '#161F13' : 'rgba(255,255,255,0.5)',
+                      }}
+                    >
+                      T{i + 1}
+                    </span>
+                  ))}
+                </span>
+                <span className="font-semibold">{sac.text}</span>
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : null}
+      <div className="sr-only">
+        {values.minEle && values.maxEle
+          ? `${t('stats.altitude')}: ${t('stats.altitudeValue', { min: values.minEle, max: values.maxEle })}`
+          : null}
+      </div>
+      <Silhouette min={values.minEle} max={values.maxEle} />
+    </div>
+  );
+}

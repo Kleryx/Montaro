@@ -66,6 +66,15 @@
       "conditionsRequired": "Alege cel puțin o condiție.",
       "conditionsTooMany": "Poți alege cel mult {limit, number} condiții.",
       "textTooLong": "Textul poate avea cel mult {max, number} de caractere."
+    },
+    "presets": "Alege rapid data",
+    "preset": {
+      "today": "Azi",
+      "yesterday": "Ieri",
+      "twoDaysAgo": "Acum 2 zile",
+      "lastSaturday": "Sâmbăta trecută",
+      "lastSunday": "Duminica trecută",
+      "weekAgo": "Acum o săptămână"
     }
   },
   "errors": {

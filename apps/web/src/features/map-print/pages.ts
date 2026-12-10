@@ -153,3 +153,99 @@ export function planPages(
   if (pages.length > MAX_PAGES) return { kind: 'too-long', count: pages.length };
   return { kind: 'ok', zoom, pages };
 }
+
+/** A point or a box on a map image, in CSS pixels from its top-left corner. */
+export interface MapPoint {
+  x: number;
+  y: number;
+}
+export interface MapBox extends MapPoint {
+  width: number;
+  height: number;
+}
+
+/** Where `lonLat` falls on a map of `width`×`height` CSS px drawn at `center` and `zoom`. */
+export function pointOnMap(
+  lonLat: readonly number[],
+  center: [number, number],
+  zoom: number,
+  width: number,
+  height: number,
+): MapPoint {
+  const worldSize = TILE_SIZE * 2 ** zoom;
+  const p = project(lonLat[0] as number, lonLat[1] as number, worldSize);
+  const c = project(center[0], center[1], worldSize);
+  return { x: p.x - c.x + width / 2, y: p.y - c.y + height / 2 };
+}
+
+/** The first point of the trail and its last one. */
+export function trailEnds(parts: TrailParts): { start: Position; end: Position } | null {
+  const first = parts.find((part) => part.length > 0)?.[0];
+  const last = [...parts]
+    .reverse()
+    .find((part) => part.length > 0)
+    ?.at(-1);
+  return first && last ? { start: first, end: last } : null;
+}
+
+export interface OverviewPlan {
+  center: [number, number];
+  zoom: number;
+  /** Each detail page as a box on the overview, in page order. */
+  pages: MapBox[];
+}
+
+/**
+ * The first sheet: the whole trail on one map (not at a fixed scale), with the detail pages drawn
+ * on it as numbered boxes, so it is clear which sheet shows which stretch.
+ */
+export function planOverview(
+  parts: TrailParts,
+  orientation: Orientation,
+  detail: { zoom: number; pages: PrintPage[] },
+): OverviewPlan | null {
+  const points = parts.flat().filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]));
+  if (points.length === 0) return null;
+  const { mapPx } = pageLayout(orientation);
+  const { width, height } = mapPx;
+  // The detail pages are part of what the overview must show.
+  const detailHalf = { w: width / 2, h: height / 2 };
+  const base = TILE_SIZE;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  const grow = (x: number, y: number) => {
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
+  };
+  for (const c of points) {
+    const p = project(c[0] as number, c[1] as number, base);
+    grow(p.x, p.y);
+  }
+  const shrink = 2 ** -detail.zoom;
+  for (const page of detail.pages) {
+    const p = project(page.center[0], page.center[1], base);
+    grow(p.x - detailHalf.w * shrink, p.y - detailHalf.h * shrink);
+    grow(p.x + detailHalf.w * shrink, p.y + detailHalf.h * shrink);
+  }
+  const fill = 0.9;
+  const zoom = Math.min(
+    detail.zoom,
+    16,
+    Math.log2(
+      Math.min((width * fill) / Math.max(x1 - x0, 1e-9), (height * fill) / Math.max(y1 - y0, 1e-9)),
+    ),
+  );
+  const center = unproject({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, base);
+  const factor = 2 ** (zoom - detail.zoom);
+  const pages = detail.pages.map((page) => {
+    const c = pointOnMap(page.center, center, zoom, width, height);
+    const w = width * factor;
+    const h = height * factor;
+    return { x: c.x - w / 2, y: c.y - h / 2, width: w, height: h };
+  });
+  return { center, zoom, pages };
+}

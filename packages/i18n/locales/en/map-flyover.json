@@ -10,6 +10,5 @@
   "progress": "km {current} of {total}",
   "loading": "Preparing the preview…",
   "stopped": "The animation has stopped.",
-  "finished": "The preview has ended.",
-  "hint": "Any map interaction (drag, scroll, a key) stops the animation."
+  "finished": "The preview has ended."
 }

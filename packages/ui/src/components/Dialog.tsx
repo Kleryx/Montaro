@@ -11,7 +11,15 @@ export interface DialogProps {
   onOpenChange?: (open: boolean) => void;
   closeLabel: string;
   children?: ReactNode;
+  /** `md` (default) for forms, `lg` and `xl` for maps and previews; always fits small screens. */
+  size?: 'md' | 'lg' | 'xl';
 }
+
+const WIDTHS = {
+  md: 'w-[min(32rem,calc(100vw-2rem))]',
+  lg: 'w-[min(48rem,calc(100vw-2rem))]',
+  xl: 'w-[min(72rem,calc(100vw-2rem))]',
+} as const;
 
 export function Dialog({
   title,
@@ -19,6 +27,7 @@ export function Dialog({
   trigger,
   closeLabel,
   children,
+  size = 'md',
   ...props
 }: DialogProps) {
   return (
@@ -26,7 +35,9 @@ export function Dialog({
       {trigger ? <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger> : null}
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-        <RadixDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 mt-pop rounded-card bg-surface p-6 text-text shadow-xl">
+        <RadixDialog.Content
+          className={`fixed top-1/2 left-1/2 z-50 ${WIDTHS[size]} max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto mt-pop rounded-card bg-surface p-4 text-text shadow-xl sm:p-6`}
+        >
           <div className="flex items-start justify-between gap-4">
             <RadixDialog.Title className="text-xl font-semibold">{title}</RadixDialog.Title>
             <RadixDialog.Close

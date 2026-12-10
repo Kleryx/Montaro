@@ -70,7 +70,9 @@
       "sac": "dificultate tehnică",
       "minEle": "altitudine minimă",
       "maxEle": "altitudine maximă"
-    }
+    },
+    "altitude": "Altitudine",
+    "altitudeValue": "{min} – {max}"
   },
   "sac": {
     "T1": {
@@ -168,11 +170,12 @@
     "label": "Acțiuni pentru traseu",
     "plan": "Planifică de aici",
     "gpx": "GPX",
-    "print": "Tipărește"
+    "print": "Tipărește",
+    "more": "Mai multe acțiuni"
   },
   "safety": {
     "title": "Despre siguranță",
-    "text": "Informațiile pot fi incomplete sau depășite. Verifică vremea și condițiile și spune cuiva unde mergi. Niciun traseu nu este garantat sigur."
+    "text": "Informațiile pot fi incomplete. Verifică condițiile și spune cuiva unde mergi."
   },
   "cover": {
     "label": "Fotografia de copertă",
@@ -186,8 +189,15 @@
     "none": "Traseul nu are încă fotografii aprobate.",
     "error": "Coperta nu s-a putut schimba. Încearcă din nou."
   },
-  "toc": {
-    "label": "Cuprinsul paginii",
-    "title": "Cuprins"
+  "tabs": {
+    "label": "Secțiunile traseului",
+    "overview": "Pe scurt",
+    "conditions": "Vreme și condiții",
+    "safety": "Siguranță",
+    "access": "Acces",
+    "photos": "Fotografii",
+    "reviews": "Recenzii",
+    "gear": "Echipament",
+    "more": "Mai mult"
   }
 }

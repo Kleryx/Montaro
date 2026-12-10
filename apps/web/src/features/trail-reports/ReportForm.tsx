@@ -18,8 +18,15 @@ import {
   reportsKey,
   type TrailReport,
 } from './api';
-import { ConditionLabel } from './ConditionLabel';
-import { earliestIso, type FormErrors, todayIso, validateReport } from './form';
+import { conditionIcon } from './ConditionLabel';
+import {
+  DATE_PRESETS,
+  earliestIso,
+  type FormErrors,
+  presetIso,
+  todayIso,
+  validateReport,
+} from './form';
 
 /**
  * „Raportează condițiile”: tour date, conditions (1–6) and text. After the report is created,
@@ -115,6 +122,23 @@ export function ReportForm({ slug, onClose }: { slug: string; onClose?: () => vo
           aria-describedby={`${ids}-date-hint${dateError ? ` ${ids}-date-error` : ''}`}
           className="min-h-11 max-w-60 rounded-md border border-border-strong bg-surface px-3 text-text"
         />
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('form.presets')}>
+          {DATE_PRESETS.map((preset) => {
+            const value = presetIso(preset);
+            const chosen = hikedOn === value;
+            return (
+              <button
+                key={preset}
+                type="button"
+                aria-pressed={chosen}
+                onClick={() => setHikedOn(value)}
+                className="mt-press inline-flex min-h-9 items-center rounded-full border border-border-strong px-3 text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:font-semibold aria-pressed:text-on-brand"
+              >
+                {t(`form.preset.${preset}`)}
+              </button>
+            );
+          })}
+        </div>
         {dateError ? (
           <p id={`${ids}-date-error`} role="alert" className="font-medium text-critical-text">
             {dateError}
@@ -132,9 +156,10 @@ export function ReportForm({ slug, onClose }: { slug: string; onClose?: () => vo
         </p>
         <div className="flex flex-wrap gap-2">
           {CONDITIONS.map((condition) => (
+            // One chip per condition that fills in when chosen, a single frame and no ring around it.
             <label
               key={condition}
-              className="relative inline-flex min-h-11 cursor-pointer items-center rounded-md has-[:checked]:bg-surface-muted has-[:checked]:font-semibold has-[:checked]:ring-2 has-[:checked]:ring-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
+              className="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3 text-sm text-text hover:bg-surface-muted has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:font-semibold has-[:checked]:text-on-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
             >
               <input
                 type="checkbox"
@@ -142,7 +167,8 @@ export function ReportForm({ slug, onClose }: { slug: string; onClose?: () => vo
                 onChange={() => toggle(condition)}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
-              <ConditionLabel condition={condition} />
+              <span aria-hidden="true">{conditionIcon(condition)}</span>
+              <span>{t(`conditions.${condition}`)}</span>
             </label>
           ))}
         </div>

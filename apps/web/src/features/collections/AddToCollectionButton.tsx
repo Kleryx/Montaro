@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Checkbox, Dialog } from '@montaro/ui';
+import { Button, Callout, Checkbox, Dialog, FolderPlusIcon } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -140,6 +140,7 @@ export function AddToCollectionButton({ trail }: { trail: TrailDetail }) {
   return (
     <>
       <Button type="button" variant="secondary" onClick={openDialog}>
+        <FolderPlusIcon />
         {t('add.button')}
       </Button>
       <Dialog

@@ -68,7 +68,7 @@ export function FlyoverPlayer({ parts, path }: FlyoverPlayerProps) {
       {status === 'unavailable' ? <Callout variant="warning" title={t('unavailable')} /> : null}
       <div
         data-testid="flyover-map"
-        className="h-[50dvh] min-h-64"
+        className="h-[min(70dvh,44rem)] min-h-64"
         onPointerDownCapture={stop}
         onWheelCapture={stop}
         onKeyDownCapture={stop}
@@ -86,7 +86,6 @@ export function FlyoverPlayer({ parts, path }: FlyoverPlayerProps) {
           />
         </MapView>
       </div>
-      <p className="text-sm text-text-muted">{t('hint')}</p>
       <p aria-live="polite" className="font-medium">
         {progress}
       </p>

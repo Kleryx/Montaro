@@ -70,7 +70,9 @@
       "sac": "technical difficulty",
       "minEle": "lowest altitude",
       "maxEle": "highest altitude"
-    }
+    },
+    "altitude": "Altitude",
+    "altitudeValue": "{min} – {max}"
   },
   "sac": {
     "T1": {
@@ -168,11 +170,12 @@
     "label": "Trail actions",
     "plan": "Plan from here",
     "gpx": "GPX",
-    "print": "Print"
+    "print": "Print",
+    "more": "More actions"
   },
   "safety": {
     "title": "About safety",
-    "text": "Information may be incomplete or out of date. Check the weather and conditions, and tell someone where you are going. No trail is guaranteed safe."
+    "text": "Information may be incomplete. Check the conditions and tell someone where you are going."
   },
   "cover": {
     "label": "Cover photo",
@@ -186,8 +189,15 @@
     "none": "The trail has no approved photos yet.",
     "error": "The cover could not be changed. Try again."
   },
-  "toc": {
-    "label": "Page contents",
-    "title": "Contents"
+  "tabs": {
+    "label": "Trail sections",
+    "overview": "Overview",
+    "conditions": "Weather and conditions",
+    "safety": "Safety",
+    "access": "Getting there",
+    "photos": "Photos",
+    "reviews": "Reviews",
+    "gear": "Gear",
+    "more": "More"
   }
 }
