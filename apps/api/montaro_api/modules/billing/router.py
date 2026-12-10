@@ -30,7 +30,9 @@ Settings = Annotated[BillingSettings, Depends(get_billing_settings)]
 
 @router.get("/billing/plans", response_model=PlanList)
 async def plans() -> PlanList:
-    return PlanList(items=service.PLANS)
+    return PlanList(
+        items=service.PLANS, catalog=service.CATALOG, trial_days=service.TRIAL_DAYS
+    )
 
 
 @router.post("/billing/checkout", response_model=CheckoutOut)

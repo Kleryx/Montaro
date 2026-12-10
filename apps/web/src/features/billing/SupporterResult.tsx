@@ -16,7 +16,7 @@ export function SupporterResult({ kind }: { kind: 'success' | 'cancel' }) {
         headingLevel={1}
       />
       <Button asChild variant="secondary">
-        <Link href={kind === 'success' ? '/account/billing' : '/supporter'}>
+        <Link href={kind === 'success' ? '/account/billing' : '/pricing'}>
           {t(`result.${kind}.action`)}
         </Link>
       </Button>

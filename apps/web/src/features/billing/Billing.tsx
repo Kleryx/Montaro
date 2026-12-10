@@ -45,7 +45,7 @@ export function Billing() {
         <>
           <p>{t('account.notPlus')}</p>
           <Button asChild className="self-start">
-            <Link href="/supporter">{t('account.becomePlus')}</Link>
+            <Link href="/pricing">{t('account.becomePlus')}</Link>
           </Button>
         </>
       ) : null}
