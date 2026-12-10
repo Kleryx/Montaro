@@ -11,6 +11,7 @@ import { useLayerChoices } from './useLayerChoices';
  * The legend button for the white map-button column (`MapView glass` `controls`, #624) and its
  * opaque panel: to the left of the column from 768 px, at the bottom above the navigation on
  * phones, in a portal so it sits above the trail list. Escape and the close button shut it; the focus goes back to the button.
+ * A click outside the panel (another map button included) shuts it too (#722).
  */
 export function LegendButton({
   open: controlledOpen,
@@ -32,6 +33,7 @@ export function LegendButton({
   const titleId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -41,8 +43,18 @@ export function LegendButton({
       setOpen(false);
       buttonRef.current?.focus();
     };
+    // The legend's own button toggles it, so it does not count as outside.
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
+      setOpen(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
     // `setOpen` only calls state setters, so it does not need to be a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -86,6 +98,7 @@ export function LegendButton({
       {open
         ? createPortal(
             <div
+              ref={panelRef}
               id={panelId}
               role="dialog"
               aria-labelledby={titleId}
