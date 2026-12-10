@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Callout, Skeleton, StatTile } from '@montaro/ui';
+import { Button, Callout, Select, Skeleton, StatTile } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -21,8 +21,6 @@ import { ImportButton } from './ImportButton';
 
 export const PAGE_SIZE = 20;
 const YEARS_BACK = 10;
-const SELECT_CLASS =
-  'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2';
 
 type Field = 'distance_m' | 'moving_time_s' | 'ascent_m';
 
@@ -119,8 +117,6 @@ function ActivityRow({ activity }: { activity: ActivitySummary }) {
 export function ActivitiesList() {
   const t = useTranslations('activities');
   const router = useRouter();
-  const yearId = useId();
-  const typeId = useId();
   const [filters, setFilters] = useState<ActivityFilters>({ year: null, type: null });
   const [shown, setShown] = useState(PAGE_SIZE);
 
@@ -196,46 +192,26 @@ export function ActivitiesList() {
       <p className="text-text-muted">{t('list.privateNote')}</p>
       {anonymous ? null : <ImportButton />}
       <div className="flex flex-wrap gap-4" role="group" aria-label={t('filters.label')}>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={yearId} className="text-sm font-medium">
-            {t('filters.year')}
-          </label>
-          <select
-            id={yearId}
-            className={SELECT_CLASS}
-            value={filters.year ?? ''}
-            onChange={(event) =>
-              change({ ...filters, year: event.target.value ? Number(event.target.value) : null })
-            }
-          >
-            <option value="">{t('filters.allYears')}</option>
-            {years.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={typeId} className="text-sm font-medium">
-            {t('filters.type')}
-          </label>
-          <select
-            id={typeId}
-            className={SELECT_CLASS}
-            value={filters.type ?? ''}
-            onChange={(event) =>
-              change({ ...filters, type: (event.target.value || null) as ActivityType | null })
-            }
-          >
-            <option value="">{t('filters.allTypes')}</option>
-            {ACTIVITY_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`types.${type}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label={t('filters.year')}
+          value={filters.year === null ? '' : String(filters.year)}
+          onValueChange={(value) => change({ ...filters, year: value ? Number(value) : null })}
+          options={[
+            { value: '', label: t('filters.allYears') },
+            ...years.map((year) => ({ value: String(year), label: String(year) })),
+          ]}
+        />
+        <Select
+          label={t('filters.type')}
+          value={filters.type ?? ''}
+          onValueChange={(value) =>
+            change({ ...filters, type: (value || null) as ActivityType | null })
+          }
+          options={[
+            { value: '', label: t('filters.allTypes') },
+            ...ACTIVITY_TYPES.map((type) => ({ value: type, label: t(`types.${type}`) })),
+          ]}
+        />
       </div>
       <div aria-live="polite" className="flex flex-col gap-6">
         {body}

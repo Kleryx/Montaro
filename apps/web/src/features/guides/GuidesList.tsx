@@ -1,18 +1,15 @@
 'use client';
 
-import { Button, Callout } from '@montaro/ui';
+import { Button, Callout, Select } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
 import { type GuideSummary, areasOf, fetchGuides, guidesKey } from './api';
 import { GuidesDisclaimer } from './Disclaimer';
 import { useLanguageNames } from './languages';
-
-const SELECT_CLASS =
-  'min-h-11 rounded-md border border-border-strong bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2';
 
 function GuideRow({ guide }: { guide: GuideSummary }) {
   const t = useTranslations('guides');
@@ -40,7 +37,6 @@ function GuideRow({ guide }: { guide: GuideSummary }) {
 /** `/guides`: the public profiles of verified guides, filterable by area. */
 export function GuidesList() {
   const t = useTranslations('guides');
-  const areaSelect = useId();
   const [areaId, setAreaId] = useState<string | null>(null);
 
   // The unfiltered list gives the filter its options: every area some guide works in.
@@ -62,25 +58,16 @@ export function GuidesList() {
       <p>{t('list.intro')}</p>
       <GuidesDisclaimer />
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor={areaSelect} className="font-medium">
-          {t('list.area')}
-        </label>
-        <select
-          id={areaSelect}
-          className={SELECT_CLASS}
-          value={areaId ?? ''}
-          onChange={(event) => setAreaId(event.target.value || null)}
-          disabled={!all.data}
-        >
-          <option value="">{t('list.allAreas')}</option>
-          {areas.map((area) => (
-            <option key={area.id} value={area.id}>
-              {area.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        label={t('list.area')}
+        value={areaId ?? ''}
+        onValueChange={(value) => setAreaId(value || null)}
+        disabled={!all.data}
+        options={[
+          { value: '', label: t('list.allAreas') },
+          ...areas.map((area) => ({ value: area.id, label: area.name })),
+        ]}
+      />
 
       <section aria-labelledby="guides-results" aria-busy={query.isFetching}>
         <h2 id="guides-results" className="sr-only">
