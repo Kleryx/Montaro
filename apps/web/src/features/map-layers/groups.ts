@@ -9,8 +9,6 @@ export interface LayerToggle {
 
 /** In display order. A switch appears only when the current style has layers of one of its groups. */
 export const LAYER_TOGGLES: readonly LayerToggle[] = [
-  // The satellite base map (#643): off until the user turns it on.
-  { id: 'satellite', groups: ['satellite'], defaultShown: false },
   { id: 'trails', groups: ['trails', 'trail_labels', 'trailheads'] },
   { id: 'pois', groups: ['pois'] },
   { id: 'relief', groups: ['hillshade'] },
@@ -22,3 +20,10 @@ export const LAYER_TOGGLES: readonly LayerToggle[] = [
   { id: 'signal', groups: ['signal'] },
   { id: 'transport', groups: ['transport'] },
 ];
+
+/**
+ * The base map (#711): the vector map, the satellite image alone, or the satellite image with the
+ * names of places, roads, huts and the trails over it. The satellite (#643) is not a switch.
+ */
+export const BASEMAPS = ['map', 'satellite', 'hybrid'] as const;
+export type Basemap = (typeof BASEMAPS)[number];
