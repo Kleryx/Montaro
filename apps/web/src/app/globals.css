@@ -113,12 +113,22 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+}
 
-  /* Text fields show focus by their border, not by an outline around them on every click. */
-  input:not([type='checkbox'], [type='radio'], [type='range']):focus-visible,
-  textarea:focus-visible {
-    outline: none;
-  }
+/* Text fields never get an outline on focus, anywhere (#725): focus shows by the field's own
+   border (`focus:border-brand`, as in `Input`). Outside the layers on purpose, so an `outline`
+   utility on a field does not bring the ring back. Checkboxes, radios and sliders keep theirs. */
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']):focus,
+textarea:focus {
+  outline: none;
+}
+
+/* The browser's clear button in search fields is blue, off Montaro's colours: hidden everywhere.
+   The main search draws its own clear button. */
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 /* Montaro's own tooltips (TitleTooltips), in place of the browser's native `title` box. */

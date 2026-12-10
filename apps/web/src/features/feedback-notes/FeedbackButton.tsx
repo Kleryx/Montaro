@@ -106,7 +106,7 @@ function NoteForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
           rows={5}
           autoFocus
           placeholder={t('form.placeholder')}
-          className="w-full rounded-md border border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="mt-ease w-full rounded-md border-[1.5px] border-border-strong bg-surface p-3 text-base text-text outline-none focus:border-brand focus-visible:outline-none"
         />
       </div>
       {dictation.supported ? (
