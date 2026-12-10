@@ -60,7 +60,7 @@ export function BulletinList({ onNew, onEdit }: Props) {
             const status = statusOf(bulletin, now);
             const names = bulletin.areas.map((area) => area.name ?? t('admin.list.unnamedArea'));
             return (
-              <li key={bulletin.id} className="rounded-md border border-border-strong p-3">
+              <li key={bulletin.id} className="rounded-card border border-border bg-surface p-4 shadow-card">
                 <Badge tone={STATUS_TONE[status]}>{t(`admin.list.status.${status}`)}</Badge>
                 <h2 className="mt-1 text-lg font-semibold">
                   {t('admin.list.levels', {

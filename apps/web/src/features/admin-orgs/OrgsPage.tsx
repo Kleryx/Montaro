@@ -14,6 +14,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { ADMIN_TEXTAREA, AdminPageHeader } from '../admin-shell/ui';
 import { orgErrorKey } from '../org-verification/errors';
 import { type OrgStatus, STATUSES } from '../org-verification/schemas';
 
@@ -26,8 +27,7 @@ const TONES: Record<OrgStatus, 'warning' | 'brand' | 'critical'> = {
   rejected: 'critical',
 };
 
-const fieldClass =
-  'w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-base text-text aria-invalid:border-critical focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const fieldClass = ADMIN_TEXTAREA;
 
 interface Outcome {
   variant: 'info' | 'warning' | 'critical';
@@ -134,7 +134,7 @@ function RequestCard({
   return (
     <li
       aria-labelledby={titleId}
-      className="flex flex-col gap-2 rounded-md border border-border p-4"
+      className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 shadow-card"
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 id={titleId} className="text-lg font-semibold">
@@ -262,8 +262,7 @@ export function OrgsPage() {
 
   return (
     <AdminSection path="organizations">
-      <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
-      <p className="mt-2 text-text-muted">{t('admin.intro')}</p>
+      <AdminPageHeader title={t('admin.title')} description={t('admin.intro')} />
       <p className="mt-1 text-text-muted">{t('manualNotice')}</p>
       <div className="mt-4">
         <SegmentedControl

@@ -12,6 +12,7 @@ import { AreaPicker, type PickedArea } from './AreaPicker';
 import { BULLETINS_KEY, createBulletin, updateBulletin } from './client';
 import { errorField, errorKey } from './display';
 import { type Bulletin, type BulletinInput, LEVELS, MAX_THRESHOLD_M } from './schemas';
+import { ADMIN_TEXTAREA } from '@/features/admin-shell/ui';
 
 const MAX_NOTE = 2000;
 
@@ -172,7 +173,7 @@ function TextArea({
           [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
         }
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-md border border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className={ADMIN_TEXTAREA}
       />
       {hint ? (
         <p id={hintId} className="text-sm text-text-muted">
@@ -291,7 +292,7 @@ export function BulletinForm({ bulletin, onSaved, onCancel }: Props) {
         onChange={(event) => set('threshold', event.target.value)}
       />
 
-      <fieldset className="space-y-3 rounded-md border border-border-strong p-3">
+      <fieldset className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <legend className="px-1 font-semibold">{t('admin.form.sourceLegend')}</legend>
         <p className="text-text-muted">{t('admin.form.sourceHint')}</p>
         <Input
@@ -312,7 +313,7 @@ export function BulletinForm({ bulletin, onSaved, onCancel }: Props) {
         />
       </fieldset>
 
-      <fieldset className="space-y-3 rounded-md border border-border-strong p-3">
+      <fieldset className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <legend className="px-1 font-semibold">{t('admin.form.periodLegend')}</legend>
         <Input
           label={t('admin.form.publishedAt')}

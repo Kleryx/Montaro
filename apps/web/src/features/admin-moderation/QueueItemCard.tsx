@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api';
 
 import type { Decision } from './client';
 import { BAN_DAYS, type BanDays, type DecisionAction, NOTE_MAX, type QueueItem } from './schemas';
+import { ADMIN_TEXTAREA } from '@/features/admin-shell/ui';
 
 interface Props {
   item: QueueItem;
@@ -53,7 +54,7 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
   const days = confirming && confirming !== 'approve' ? ban : 0;
 
   return (
-    <li className="rounded-md border border-border p-4" aria-labelledby={headingId}>
+    <li className="rounded-card border border-border bg-surface p-4 shadow-card" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-center gap-2">
         <h2 id={headingId} className="text-lg font-semibold">
           {typeLabel}
@@ -91,7 +92,7 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
               src={item.preview.image_url}
               alt={t('item.imageAlt')}
               loading="lazy"
-              className="mt-2 max-h-48 rounded-md"
+              className="mt-2 max-h-48 rounded-control"
             />
           ) : null}
         </blockquote>
@@ -114,7 +115,7 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
               value={note}
               aria-describedby={noteHintId}
               onChange={(event) => setNote(event.target.value)}
-              className="w-full rounded-md border border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className={ADMIN_TEXTAREA}
             />
           </div>
           <Select

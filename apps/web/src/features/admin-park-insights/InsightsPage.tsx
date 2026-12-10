@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { ADMIN_TD, ADMIN_TH, ADMIN_TR, AdminPageHeader, AdminTable } from '../admin-shell/ui';
 
 import { exportInsights, fetchInsights, insightsKey } from './client';
 import {
@@ -69,33 +70,31 @@ function InsightsTable({ rows }: { rows: InsightRow[] }) {
   const t = useTranslations('park-insights');
   const format = useFormatter();
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+    <AdminTable>
         <caption className="sr-only">{t('table.caption')}</caption>
         <thead>
           <tr>
-            <th scope="col" className="p-2">{t('table.week')}</th>
-            <th scope="col" className="p-2">{t('table.area')}</th>
-            <th scope="col" className="p-2">{t('table.trail')}</th>
-            <th scope="col" className="p-2 text-right">{t('table.visits')}</th>
-            <th scope="col" className="p-2 text-right">{t('table.users')}</th>
+            <th scope="col" className={ADMIN_TH}>{t('table.week')}</th>
+            <th scope="col" className={ADMIN_TH}>{t('table.area')}</th>
+            <th scope="col" className={ADMIN_TH}>{t('table.trail')}</th>
+            <th scope="col" className={`${ADMIN_TH} text-right`}>{t('table.visits')}</th>
+            <th scope="col" className={`${ADMIN_TH} text-right`}>{t('table.users')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={`${row.week_start}-${row.area_id}-${row.trail_id}`} className="border-t border-border">
-              <th scope="row" className="p-2 font-normal">
+            <tr key={`${row.week_start}-${row.area_id}-${row.trail_id}`} className={ADMIN_TR}>
+              <th scope="row" className={`${ADMIN_TD} font-medium`}>
                 {format.dateTime(new Date(row.week_start), { dateStyle: 'medium' })}
               </th>
-              <td className="p-2">{row.area_name ?? t('unknown')}</td>
-              <td className="p-2">{row.trail_name ?? t('unknown')}</td>
-              <td className="p-2 text-right">{row.visits}</td>
-              <td className="p-2 text-right">{row.users}</td>
+              <td className={ADMIN_TD}>{row.area_name ?? t('unknown')}</td>
+              <td className={ADMIN_TD}>{row.trail_name ?? t('unknown')}</td>
+              <td className={`${ADMIN_TD} text-right`}>{row.visits}</td>
+              <td className={`${ADMIN_TD} text-right`}>{row.users}</td>
             </tr>
           ))}
         </tbody>
-      </table>
-    </div>
+      </AdminTable>
   );
 }
 
@@ -151,10 +150,7 @@ export function InsightsPage() {
   const items = insights.data?.items ?? [];
   return (
     <AdminSection path="insights">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="mt-2 max-w-prose text-text-muted">
-        {t('intro', { min: insights.data?.min_users ?? 10 })}
-      </p>
+      <AdminPageHeader title={t('title')} description={t('intro', { min: insights.data?.min_users ?? 10 })} />
       <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-3" aria-label={t('filters.title')}>
         <Select
           label={t('filters.area')}

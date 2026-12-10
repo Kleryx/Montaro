@@ -129,7 +129,7 @@ export function AreaForm({
         autoComplete="off"
       />
 
-      <fieldset className="space-y-3 rounded-md border border-border-strong p-3">
+      <fieldset className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <legend className="px-1 font-semibold">{t('draw.legend')}</legend>
         <p className="text-text-muted">{t('draw.hint')}</p>
         <div className="flex flex-wrap items-end gap-2">

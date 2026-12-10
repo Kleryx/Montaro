@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { listUsers, usersKey } from './client';
 import { RolesDialog } from './RolesDialog';
@@ -25,7 +26,7 @@ function UserRow({ user }: { user: AdminUser }) {
   const format = useFormatter();
   const [open, setOpen] = useState(false);
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-border p-3 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="font-semibold">{user.display_name}</p>
         <p className="truncate text-sm text-text-muted">{user.email}</p>
@@ -77,7 +78,7 @@ export function UsersPage() {
 
   return (
     <AdminSection path="users">
-      <h1 className="text-2xl font-semibold">{t('users.title')}</h1>
+      <AdminPageHeader title={t('users.title')} />
       <div className="mt-4">
         <Input
           type="search"

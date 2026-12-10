@@ -86,12 +86,12 @@ export function Markdown({ source }: { source: string }) {
         i += 1;
       }
       blocks.push(
-        <div key={key} className="mt-3 overflow-x-auto">
+        <div key={key} className="mt-3 overflow-x-auto rounded-control border border-border">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr>
                 {header.map((cell, c) => (
-                  <th key={c} scope="col" className="border border-border px-2 py-1 text-left">
+                  <th key={c} scope="col" className="border-b border-border bg-surface-muted px-3 py-2 text-left text-xs font-semibold tracking-wide text-text-muted uppercase">
                     {inline(cell, `${key}-h${c}`)}
                   </th>
                 ))}
@@ -99,9 +99,9 @@ export function Markdown({ source }: { source: string }) {
             </thead>
             <tbody>
               {rows.map((row, r) => (
-                <tr key={r}>
+                <tr key={r} className="border-t border-border first:border-t-0">
                   {row.map((cell, c) => (
-                    <td key={c} className="border border-border px-2 py-1">
+                    <td key={c} className="px-3 py-2 align-top">
                       {inline(cell, `${key}-${r}-${c}`)}
                     </td>
                   ))}

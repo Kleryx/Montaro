@@ -45,7 +45,7 @@ function ReviewRow({ item }: { item: ReviewItem }) {
   const failed = confirm.error ?? remove.error;
 
   return (
-    <li className="rounded-md border border-border p-4">
+    <li className="rounded-card border border-border bg-surface p-4 shadow-card">
       <h3 className="font-semibold">{t('review.itemTitle', { trail: trailName, field })}</h3>
       <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
         <dt className="text-text-muted">{t('review.overrideValue')}</dt>

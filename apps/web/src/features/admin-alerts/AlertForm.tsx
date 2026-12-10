@@ -31,6 +31,7 @@ import {
   SEVERITIES,
   type Severity,
 } from './schemas';
+import { ADMIN_TEXTAREA } from '@/features/admin-shell/ui';
 
 const MAX_TEXT = 2000;
 
@@ -193,7 +194,7 @@ function TextArea({
           [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
         }
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-md border border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className={ADMIN_TEXTAREA}
       />
       {error ? (
         <p id={errorId} className="font-semibold text-critical-text">
@@ -398,7 +399,7 @@ export function AlertForm({ alert, scopeAreaIds, onSaved, onCancel }: Props) {
         onChange={(value) => set('bodyEn', value)}
       />
 
-      <fieldset className="space-y-3 rounded-md border border-border-strong p-3">
+      <fieldset className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <legend className="px-1 font-semibold">{t('form.sourceLegend')}</legend>
         <p className="text-text-muted">{t('form.sourceHint')}</p>
         <Input
@@ -419,7 +420,7 @@ export function AlertForm({ alert, scopeAreaIds, onSaved, onCancel }: Props) {
         />
       </fieldset>
 
-      <fieldset className="space-y-3 rounded-md border border-border-strong p-3">
+      <fieldset className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <legend className="px-1 font-semibold">{t('form.validityLegend')}</legend>
         <Input
           label={t('form.publishedAt')}

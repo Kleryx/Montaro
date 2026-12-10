@@ -144,7 +144,7 @@ export function DrawMap(props: {
     <div
       role="group"
       aria-label={t('draw.mapLabel')}
-      className="h-80 overflow-hidden rounded-md border border-border-strong"
+      className="h-80 overflow-hidden rounded-card border border-border shadow-card"
     >
       <MapView className="size-full">
         <DrawLayers {...props} />

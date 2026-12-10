@@ -43,7 +43,7 @@ export function AreaPicker({ areas, onChange, error }: Props) {
   const usable = (hits.data?.items ?? []).filter((hit) => hit.type === 'area');
 
   return (
-    <fieldset className="space-y-3 rounded-md border border-border-strong p-3">
+    <fieldset className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
       <legend className="px-1 font-semibold">{t('admin.areas.legend')}</legend>
       <p className="text-text-muted">{t('admin.areas.hint')}</p>
       <Input

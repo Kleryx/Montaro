@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { listRuns, runsKey } from './client';
 import { RunStatus } from './RunStatus';
@@ -31,7 +32,7 @@ function RunRow({ run }: { run: Run }) {
     timeStyle: 'short',
   });
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-border p-3 sm:flex-row sm:items-start sm:justify-between">
+    <li className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1">
         <p className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{t(`kinds.${run.kind}`)}</span>
@@ -55,7 +56,7 @@ function RunRow({ run }: { run: Run }) {
       <Link
         href={`/admin/imports/${run.id}`}
         aria-label={t('list.openFor', { kind: t(`kinds.${run.kind}`), date: started })}
-        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-border-strong px-3 hover:bg-surface-muted"
+        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control border-[1.5px] border-brand px-4 font-semibold text-brand hover:bg-surface-muted"
       >
         {t('list.open')}
       </Link>
@@ -78,7 +79,7 @@ export function ImportsPage() {
 
   return (
     <AdminSection path="imports">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      <AdminPageHeader title={t('title')} />
       <ScheduleNote />
       <Select
         label={t('filters.kind')}
