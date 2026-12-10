@@ -1,4 +1,7 @@
-"""Supporter subscription: plans, Stripe checkout and portal, entitlements and the webhook."""
+"""Montaro Plus subscription: plans, Stripe checkout and portal, and the webhook.
+
+`GET /me/entitlements` moved to `modules/entitlements`.
+"""
 
 import json
 from typing import Annotated, Any
@@ -12,7 +15,6 @@ from montaro_api.modules.billing import service, stripe_client
 from montaro_api.modules.billing.schemas import (
     CheckoutOut,
     CheckoutRequest,
-    Entitlements,
     PlanList,
     PortalOut,
     WebhookAck,
@@ -40,11 +42,6 @@ async def checkout(body: CheckoutRequest, db: Db, user: User, settings: Settings
 @router.post("/billing/portal", response_model=PortalOut)
 async def portal(db: Db, user: User, settings: Settings) -> PortalOut:
     return PortalOut(portal_url=await service.portal(db, settings, user.id))
-
-
-@router.get("/me/entitlements", response_model=Entitlements)
-async def entitlements(db: Db, user: User) -> Entitlements:
-    return await service.entitlements(db, user.id)
 
 
 @router.post("/billing/webhook", response_model=WebhookAck)

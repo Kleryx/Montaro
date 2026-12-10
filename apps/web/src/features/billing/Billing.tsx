@@ -41,15 +41,15 @@ export function Billing() {
           {t(`errors.${billingErrorKey(entitlements.error)}`)}
         </Callout>
       ) : null}
-      {data && !data.supporter ? (
+      {data && data.plan === 'free' ? (
         <>
-          <p>{t('account.notSupporter')}</p>
+          <p>{t('account.notPlus')}</p>
           <Button asChild className="self-start">
-            <Link href="/supporter">{t('account.becomeSupporter')}</Link>
+            <Link href="/supporter">{t('account.becomePlus')}</Link>
           </Button>
         </>
       ) : null}
-      {data?.supporter ? (
+      {data && data.plan !== 'free' ? (
         <>
           <p className="flex flex-wrap items-center gap-2">
             <SupporterBadge />

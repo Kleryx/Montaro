@@ -4,6 +4,8 @@ const KNOWN = new Set([
   'provider_not_configured',
   'provider_unavailable',
   'already_subscribed',
+  'plan_required',
+  'plan_limit_reached',
   'rate_limited',
   'network_error',
   'csrf_failed',

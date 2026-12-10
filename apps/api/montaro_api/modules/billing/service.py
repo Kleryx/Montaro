@@ -1,7 +1,7 @@
-"""Plans, checkout, portal, entitlements and the webhook that keeps subscriptions up to date.
+"""Plans, checkout, portal and the webhook that keeps subscriptions up to date.
 
-The subscription never unlocks anything: `entitlements` only says whether the badge and the beta
-access apply. No other module may import this one (see `test_never_gated.py`).
+What a subscription unlocks is decided in `modules/entitlements`, the only module that reads
+`active_subscription`. No other module may import this one (ADR 0004, `test_never_gated.py`).
 """
 
 import uuid
@@ -14,13 +14,13 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.modules.billing import stripe_client
 from montaro_api.modules.billing.schema import SUBSCRIPTIONS
-from montaro_api.modules.billing.schemas import Entitlements, Plan, PlanId
+from montaro_api.modules.billing.schemas import LEGACY_PLAN_IDS, Plan, PlanId
 from montaro_api.modules.billing.settings import BillingSettings
 
 BENEFITS = ["supporter_badge", "beta_access"]
 PLANS: list[Plan] = [
-    Plan(id="supporter_monthly", price_ron=19, interval="month", benefits=BENEFITS),
-    Plan(id="supporter_yearly", price_ron=149, interval="year", benefits=BENEFITS),
+    Plan(id="plus_monthly", price_ron=19, interval="month", benefits=BENEFITS),
+    Plan(id="plus_yearly", price_ron=149, interval="year", benefits=BENEFITS),
 ]
 # Stripe statuses for which the subscription counts as active.
 ACTIVE_STATUSES = frozenset({"active", "trialing"})
@@ -41,13 +41,13 @@ async def subscription_of(db: Database, user_id: uuid.UUID) -> Document | None:
     return await db[SUBSCRIPTIONS].find_one({"user_id": user_id})
 
 
-async def entitlements(db: Database, user_id: uuid.UUID) -> Entitlements:
+async def active_subscription(db: Database, user_id: uuid.UUID) -> Document | None:
+    """The user's subscription if it is active or in its free trial, else `None`.
+
+    The only entry point `entitlements` uses; the plan and what it unlocks live there.
+    """
     sub = await subscription_of(db, user_id)
-    if sub is None or not _is_active(sub):
-        return Entitlements(supporter=False, valid_until=None, benefits=[])
-    return Entitlements(
-        supporter=True, valid_until=sub.get("current_period_end"), benefits=list(BENEFITS)
-    )
+    return sub if _is_active(sub) else None
 
 
 def _return_url(state: str) -> str:
@@ -108,6 +108,8 @@ def _plan_from(settings: BillingSettings, subscription: dict[str, Any]) -> str |
     plan = (subscription.get("metadata") or {}).get("plan_id")
     if plan in {p.id for p in PLANS}:
         return str(plan)
+    if plan in LEGACY_PLAN_IDS:  # checkout started before the rename to Plus
+        return LEGACY_PLAN_IDS[plan]
     items = (subscription.get("items") or {}).get("data") or []
     price = ((items[0].get("price") or {}).get("id")) if items else None
     for candidate in PLANS:

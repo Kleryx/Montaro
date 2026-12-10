@@ -1,11 +1,11 @@
 {
-  "title": "Montaro Susținător",
-  "intro": "Montaro e gratuit pentru toți. Abonamentul de susținător acoperă costurile proiectului și nu deblochează nicio funcție a aplicației.",
-  "badge": "Susținător",
+  "title": "Montaro Plus",
+  "intro": "Montaro are un plan gratuit și Montaro Plus. Siguranța și navigarea (alerte, vreme, urgență, plan de tură, partajare live, GPX și trasee salvate offline) rămân gratuite pentru toți; Plus adaugă funcțiile AI și comoditatea.",
+  "badge": "Plus",
   "loading": "Se încarcă…",
   "redirecting": "Te ducem mai departe…",
-  "subscribe": "Devino susținător",
-  "subscribeFor": "Devino susținător, plan {plan}",
+  "subscribe": "Treci la Plus",
+  "subscribeFor": "Treci la Plus, plan {plan}",
   "loginLink": "Autentifică-te",
   "manageLink": "Gestionează abonamentul",
   "funds": {
@@ -16,7 +16,7 @@
   },
   "free": {
     "title": "Rămâne gratuit pentru toți",
-    "intro": "Fiecare funcție a Montaro rămâne gratuită, inclusiv cele de siguranță și cele offline:",
+    "intro": "Siguranța și navigarea rămân gratuite pentru toți, indiferent de plan, inclusiv utilizarea offline:",
     "items": {
       "maps": "Hărți și trasee",
       "offline": "Utilizare offline",
@@ -52,7 +52,9 @@
     "already_subscribed": "Ești deja abonat.",
     "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
     "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
-    "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou."
+    "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou.",
+    "plan_required": "Această funcție necesită Montaro Plus.",
+    "plan_limit_reached": "Ai atins limita planului tău. Încearcă din nou mai târziu sau treci la Plus."
   },
   "result": {
     "success": {
@@ -69,11 +71,15 @@
   "account": {
     "title": "Abonament",
     "loadError": "Nu am putut încărca starea abonamentului.",
-    "notSupporter": "Nu ai un abonament de susținător. Toate funcțiile Montaro rămân gratuite.",
-    "becomeSupporter": "Devino susținător",
-    "active": "Abonamentul de susținător e activ.",
+    "active": "Montaro Plus e activ.",
     "validUntil": "Valabil până la {date}.",
     "validUnknown": "Valabilitate: necunoscut.",
-    "manage": "Gestionează abonamentul"
+    "manage": "Gestionează abonamentul",
+    "notPlus": "Ești pe planul gratuit. Siguranța și navigarea rămân gratuite.",
+    "becomePlus": "Treci la Plus"
+  },
+  "gate": {
+    "needsPlus": "Această funcție face parte din Montaro Plus.",
+    "upgrade": "Treci la Plus"
   }
 }

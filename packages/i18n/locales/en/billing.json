@@ -1,11 +1,11 @@
 {
-  "title": "Montaro Supporter",
-  "intro": "Montaro is free for everyone. The supporter subscription covers the project's costs and does not unlock any feature of the app.",
-  "badge": "Supporter",
+  "title": "Montaro Plus",
+  "intro": "Montaro has a free plan and Montaro Plus. Safety and navigation (alerts, weather, emergency, trip plan, live sharing, GPX and trails saved offline) stay free for everyone; Plus adds the AI features and convenience.",
+  "badge": "Plus",
   "loading": "Loading…",
   "redirecting": "Taking you there…",
-  "subscribe": "Become a supporter",
-  "subscribeFor": "Become a supporter, {plan} plan",
+  "subscribe": "Upgrade to Plus",
+  "subscribeFor": "Upgrade to Plus, {plan} plan",
   "loginLink": "Log in",
   "manageLink": "Manage subscription",
   "funds": {
@@ -16,7 +16,7 @@
   },
   "free": {
     "title": "Stays free for everyone",
-    "intro": "Every Montaro feature stays free, including the safety and offline ones:",
+    "intro": "Safety and navigation stay free for everyone, whatever the plan, including offline use:",
     "items": {
       "maps": "Maps and trails",
       "offline": "Offline use",
@@ -52,7 +52,9 @@
     "already_subscribed": "You are already subscribed.",
     "rate_limited": "Too many attempts. Please try again later.",
     "network_error": "You are offline or the server is not responding. Please try again.",
-    "csrf_failed": "The page session expired. Reload the page and try again."
+    "csrf_failed": "The page session expired. Reload the page and try again.",
+    "plan_required": "This feature needs Montaro Plus.",
+    "plan_limit_reached": "You reached the limit of your plan. Try again later or upgrade to Plus."
   },
   "result": {
     "success": {
@@ -69,11 +71,15 @@
   "account": {
     "title": "Subscription",
     "loadError": "We could not load the subscription status.",
-    "notSupporter": "You do not have a supporter subscription. Every Montaro feature stays free.",
-    "becomeSupporter": "Become a supporter",
-    "active": "Your supporter subscription is active.",
+    "active": "Montaro Plus is active.",
     "validUntil": "Valid until {date}.",
     "validUnknown": "Validity: unknown.",
-    "manage": "Manage subscription"
+    "manage": "Manage subscription",
+    "notPlus": "You are on the free plan. Safety and navigation stay free.",
+    "becomePlus": "Upgrade to Plus"
+  },
+  "gate": {
+    "needsPlus": "This feature is part of Montaro Plus.",
+    "upgrade": "Upgrade to Plus"
   }
 }
