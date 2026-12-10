@@ -6,7 +6,7 @@ applied to the user's own views, and not to live position sharing (started expli
 
 import math
 import uuid
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
@@ -96,3 +96,26 @@ async def set_trail_heat_enabled(db: Database, user_id: uuid.UUID, enabled: bool
     else:
         await db[TRAIL_HEAT_OPT_INS].delete_one({"_id": user_id})
     return enabled
+
+
+async def is_plan_badge_public(db: Database, user_id: uuid.UUID) -> bool:
+    return await db[PLAN_BADGE_OPT_INS].find_one({"_id": user_id}, {"_id": 1}) is not None
+
+
+async def set_plan_badge_public(db: Database, user_id: uuid.UUID, enabled: bool) -> bool:
+    """Whether other people may see the user's plan badge. Off (no document) by default."""
+    if enabled:
+        await db[PLAN_BADGE_OPT_INS].update_one(
+            {"_id": user_id}, {"$setOnInsert": {"created_at": m.now()}}, upsert=True
+        )
+    else:
+        await db[PLAN_BADGE_OPT_INS].delete_one({"_id": user_id})
+    return enabled
+
+
+async def public_badge_user_ids(db: Database, user_ids: Collection[uuid.UUID]) -> set[uuid.UUID]:
+    """The users among `user_ids` who agreed to show their plan badge."""
+    if not user_ids:
+        return set()
+    cursor = db[PLAN_BADGE_OPT_INS].find({"_id": {"$in": list(user_ids)}}, {"_id": 1})
+    return {d["_id"] async for d in cursor}

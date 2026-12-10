@@ -16,6 +16,7 @@ from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
+from montaro_api.modules.entitlements.service import public_badges
 from montaro_api.modules.reviews.schema import REVIEW_HELPFUL, REVIEWS
 from montaro_api.modules.reviews.schemas import (
     Review,
@@ -69,10 +70,15 @@ async def to_reviews(db: Database, docs: list[Document]) -> list[Review]:
         u["_id"]: u.get("display_name") or ""
         async for u in db[m.USERS].find({"_id": {"$in": ids}}, {"display_name": 1})
     }
+    badges = await public_badges(db, ids)
     return [
         Review(
             id=str(d["_id"]),
-            author=ReviewAuthor(id=str(d["user_id"]), display_name=names.get(d["user_id"], "")),
+            author=ReviewAuthor(
+                id=str(d["user_id"]),
+                display_name=names.get(d["user_id"], ""),
+                badge=badges.get(d["user_id"]),
+            ),
             rating=d["rating"],
             text=d["text"],
             hiked_on=d["hiked_on"],

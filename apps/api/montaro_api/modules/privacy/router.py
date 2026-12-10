@@ -9,6 +9,8 @@ from montaro_api.core.db import Database, Document, get_db
 from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.privacy import service
 from montaro_api.modules.privacy.schemas import (
+    PlanBadgeOptInIn,
+    PlanBadgeOptInOut,
     TrailHeatOptInIn,
     TrailHeatOptInOut,
     ZoneCreate,
@@ -58,4 +60,18 @@ async def put_trail_heat_opt_in(
 ) -> TrailHeatOptInOut:
     return TrailHeatOptInOut(
         enabled=await service.set_trail_heat_enabled(db, user.id, payload.enabled)
+    )
+
+
+@router.get("/me/plan-badge-opt-in", response_model=PlanBadgeOptInOut)
+async def get_plan_badge_opt_in(db: Db, user: User) -> PlanBadgeOptInOut:
+    return PlanBadgeOptInOut(enabled=await service.is_plan_badge_public(db, user.id))
+
+
+@router.put("/me/plan-badge-opt-in", response_model=PlanBadgeOptInOut)
+async def put_plan_badge_opt_in(
+    payload: PlanBadgeOptInIn, db: Db, user: User
+) -> PlanBadgeOptInOut:
+    return PlanBadgeOptInOut(
+        enabled=await service.set_plan_badge_public(db, user.id, payload.enabled)
     )

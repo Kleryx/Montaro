@@ -50,6 +50,13 @@ LIMITS: Final[dict[str, dict[str, int | None]]] = {
     "photo_uploads_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
 }
 
+# Plan -> the badge shown next to the name and the ring around the avatar (#744). A plan with no
+# entry (the free plan) has no badge. `color` is a hex colour; the label is a plan name, the same
+# in every language.
+PLAN_BADGES: Final[dict[str, dict[str, str]]] = {
+    PLUS: {"label": "Plus", "color": "#94F477"},
+}
+
 # Billing plan id (see `billing.schemas.PlanId`) -> plan. The `supporter_*` ids are the old names.
 BILLING_PLAN_TO_PLAN: Final[dict[str, str]] = {
     "plus_monthly": PLUS,
@@ -76,3 +83,9 @@ def limits_of(plan: str) -> dict[str, int | None]:
 
 def required_plan(feature: str) -> str:
     return FEATURE_MIN_PLAN[feature]
+
+
+def badge_of(plan: str) -> dict[str, str] | None:
+    """Plan, label and colour of the plan's badge, or `None` when the plan has none."""
+    badge = PLAN_BADGES.get(plan)
+    return {"plan": plan, **badge} if badge else None

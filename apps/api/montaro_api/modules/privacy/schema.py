@@ -11,11 +11,21 @@ PRIVACY_ZONES = "privacy_zones"
 # Consent to the "most walked trails" map layer (#717): a document exists only while the user
 # agrees (its `_id` is the user id); turning the setting off deletes it. Off by default.
 TRAIL_HEAT_OPT_INS = "trail_heat_opt_ins"
+# Consent to show the plan badge to other people (#744): a document exists only while the user
+# agrees (its `_id` is the user id). Off by default, so nobody's plan is exposed without a choice.
+PLAN_BADGE_OPT_INS = "plan_badge_opt_ins"
 ALLOWED_RADII_M = (200, 500, 1000)
 
 _UUID = {"bsonType": "binData"}
 
 VALIDATORS = {
+    PLAN_BADGE_OPT_INS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "created_at"],
+            "properties": {"_id": _UUID, "created_at": {"bsonType": "date"}},
+        }
+    },
     TRAIL_HEAT_OPT_INS: {
         "$jsonSchema": {
             "bsonType": "object",
