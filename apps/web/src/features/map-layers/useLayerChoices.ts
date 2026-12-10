@@ -4,7 +4,7 @@ import { GROUP_METADATA_KEY } from '@montaro/map-style';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMap } from '@/features/map';
-import { type Basemap, LAYER_TOGGLES } from './groups';
+import { type Basemap, LAYER_TOGGLES, SATELLITE_BASEMAPS } from './groups';
 import {
   type LayerChoices,
   readBasemap,
@@ -26,16 +26,23 @@ type LabelPaint = keyof typeof HYBRID_TEXT;
 
 /** What the base map asks of a layer: hidden, or no say (the switches decide). */
 function hiddenByBasemap(basemap: Basemap, id: string, group: string): boolean {
-  if (group === 'satellite') return basemap === 'map';
-  if (basemap === 'map') return false;
+  if (group === 'satellite') return !SATELLITE_BASEMAPS.includes(basemap);
+  if (WINTER_ONLY_GROUPS.has(group)) return basemap !== 'winter';
+  if (!SATELLITE_BASEMAPS.includes(basemap)) return false;
   if (MAP_ONLY_LAYERS.has(id) || HIDDEN_ON_SATELLITE_GROUPS.has(group)) return true;
   return basemap === 'satellite' && NAME_LAYERS.has(id);
 }
 
+/** Switches the winter map turns on until the user chooses otherwise (#712). */
+const WINTER_DEFAULTS = new Set(['slope']);
+/** Groups shown only on the winter map: the official avalanche bulletin. */
+const WINTER_ONLY_GROUPS = new Set(['avalanche']);
+
 /** The user's choice for a switch, else its default (shown unless `defaultShown: false`). */
-function shownFor(choices: LayerChoices, id: string): boolean {
+function shownFor(choices: LayerChoices, id: string, basemap: Basemap): boolean {
   const choice = choices[id];
   if (choice !== undefined) return choice;
+  if (basemap === 'winter' && WINTER_DEFAULTS.has(id)) return true;
   return LAYER_TOGGLES.find((toggle) => toggle.id === id)?.defaultShown ?? true;
 }
 
@@ -74,7 +81,9 @@ export function useLayerChoices(): LayerChoicesState {
   const apply = useCallback(() => {
     if (!map) return;
     // Without the satellite source (not configured) every choice shows the drawn map.
-    const basemap: Basemap = map.getLayer('satellite') ? basemapRef.current : 'map';
+    const chosen = basemapRef.current;
+    const basemap: Basemap =
+      SATELLITE_BASEMAPS.includes(chosen) && !map.getLayer('satellite') ? 'map' : chosen;
     const saved = labelPaint.current;
     if (saved.style !== styleVersion) {
       saved.style = styleVersion;
@@ -108,11 +117,12 @@ export function useLayerChoices(): LayerChoicesState {
       const toggle = LAYER_TOGGLES.find((item) => item.groups.includes(group));
       const hidden =
         hiddenByBasemap(basemap, layer.id, group) ||
-        (toggle !== undefined && !shownFor(choicesRef.current, toggle.id));
+        (toggle !== undefined && !shownFor(choicesRef.current, toggle.id, basemap));
       // Layers with neither a switch nor a base map rule keep the style's own visibility.
       const ruled =
         toggle !== undefined ||
         group === 'satellite' ||
+        WINTER_ONLY_GROUPS.has(group) ||
         MAP_ONLY_LAYERS.has(layer.id) ||
         NAME_LAYERS.has(layer.id) ||
         HIDDEN_ON_SATELLITE_GROUPS.has(group);
@@ -140,7 +150,13 @@ export function useLayerChoices(): LayerChoicesState {
     };
   }, [map, apply]);
 
-  const isShown = useCallback((id: string) => shownFor(choices, id), [choices]);
+  const hasSatellite = present.includes('satellite');
+  const shownBasemap: Basemap =
+    SATELLITE_BASEMAPS.includes(basemap) && !hasSatellite ? 'map' : basemap;
+  const isShown = useCallback(
+    (id: string) => shownFor(choices, id, shownBasemap),
+    [choices, shownBasemap],
+  );
   const setShown = useCallback((id: string, shown: boolean) => {
     const next = { ...choicesRef.current, [id]: shown };
     choicesRef.current = next;
@@ -157,20 +173,21 @@ export function useLayerChoices(): LayerChoicesState {
     toggle.groups.some((group) => present.includes(group)),
   ).map((toggle) => toggle.id);
   const activeGroups = LAYER_TOGGLES.filter(
-    (toggle) => available.includes(toggle.id) && shownFor(choices, toggle.id),
+    (toggle) => available.includes(toggle.id) && shownFor(choices, toggle.id, shownBasemap),
   ).flatMap((toggle) => toggle.groups.filter((group) => present.includes(group)));
   // Groups without a switch (basemap, mtb, ...) are always shown.
   const unswitched = present.filter(
     (group) => !LAYER_TOGGLES.some((toggle) => toggle.groups.includes(group)),
   );
 
-  const hasSatellite = present.includes('satellite');
-  const shownBasemap: Basemap = hasSatellite ? basemap : 'map';
-  // Over the image the relief is hidden, so it leaves the legend too.
+  // The legend lists what the base map really shows: over the image the relief is hidden, and the
+  // avalanche bulletin is only on the winter map.
+  const onImage = SATELLITE_BASEMAPS.includes(shownBasemap);
   const legendGroups = [...activeGroups, ...unswitched].filter(
     (group) =>
-      (group !== 'satellite' || shownBasemap !== 'map') &&
-      (shownBasemap === 'map' || !HIDDEN_ON_SATELLITE_GROUPS.has(group)),
+      (group !== 'satellite' || onImage) &&
+      (!onImage || !HIDDEN_ON_SATELLITE_GROUPS.has(group)) &&
+      (!WINTER_ONLY_GROUPS.has(group) || shownBasemap === 'winter'),
   );
 
   return {

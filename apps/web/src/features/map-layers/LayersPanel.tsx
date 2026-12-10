@@ -3,7 +3,7 @@
 import { SegmentedControl, Switch, Tabs } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 
-import { BASEMAPS, type Basemap } from './groups';
+import { BASEMAPS, type Basemap, SATELLITE_BASEMAPS } from './groups';
 import { Legend } from './Legend';
 import type { LayerChoicesState } from './useLayerChoices';
 import type { WeatherState } from './weather/useWeather';
@@ -27,16 +27,16 @@ export function LayersPanel({
           label: t('tabs.layers'),
           content: (
             <>
-              {layers.hasSatellite ? (
-                <SegmentedControl
-                  label={t('basemap.label')}
-                  options={BASEMAPS.map((value) => ({ value, label: t(`basemap.${value}`) }))}
-                  value={layers.basemap}
-                  onValueChange={(value) => layers.setBasemap(value as Basemap)}
-                  fullWidth
-                  className="mb-3"
-                />
-              ) : null}
+              <SegmentedControl
+                label={t('basemap.label')}
+                options={BASEMAPS.filter(
+                  (value) => layers.hasSatellite || !SATELLITE_BASEMAPS.includes(value),
+                ).map((value) => ({ value, label: t(`basemap.${value}`) }))}
+                value={layers.basemap}
+                onValueChange={(value) => layers.setBasemap(value as Basemap)}
+                fullWidth
+                className="mb-3"
+              />
               <ul aria-label={t('groups.label')} className="flex flex-col">
                 {layers.available.map((id) => (
                   <li key={id}>

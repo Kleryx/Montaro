@@ -15,6 +15,7 @@ from montaro_api.modules.avalanche.schemas import (
     BulletinList,
     BulletinOut,
     BulletinPatch,
+    AvalancheMap,
     TrailAvalanche,
 )
 from montaro_api.modules.trails.router import request_locale
@@ -43,6 +44,19 @@ async def trail_avalanche(
     """
     trail = await get_active_trail_by_slug(db, slug)
     return TrailAvalanche(items=await service.trail_bulletins(db, trail, locale or header_locale))
+
+
+@router.get("/avalanche/map", response_model=AvalancheMap)
+async def avalanche_map(
+    db: Db,
+    header_locale: Annotated[str, Depends(request_locale)],
+    locale: Annotated[Literal["ro", "en"] | None, Query(description="Language of `note`")] = None,
+) -> AvalancheMap:
+    """Areas with an active official bulletin and the bulletin itself, for the winter map (#712).
+
+    Only relays the official source; an empty list when there is no active bulletin.
+    """
+    return AvalancheMap(items=await service.map_areas(db, locale or header_locale))
 
 
 async def _audit(

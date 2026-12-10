@@ -1,7 +1,7 @@
+import { announceBasemap, BASEMAP_STORAGE_KEY } from '@/features/map';
 import { BASEMAPS, type Basemap } from './groups';
 
 export const LAYERS_STORAGE_KEY = 'montaro.map.layers';
-export const BASEMAP_STORAGE_KEY = 'montaro.map.basemap';
 
 /** Switch id → shown. A missing id means shown. */
 export type LayerChoices = Record<string, boolean>;
@@ -53,4 +53,6 @@ export function writeBasemap(basemap: Basemap): void {
   } catch {
     // Not persisted.
   }
+  // The map style follows the winter choice (`useMapStyleTheme`).
+  announceBasemap();
 }

@@ -24,7 +24,7 @@ import { withDataVersion } from './config';
 import { MapAttribution } from './MapAttribution';
 import { MapContext, type MapContextValue } from './MapContext';
 import { MapControls } from './MapControls';
-import { useMapTheme, useReducedMotion } from './preferences';
+import { useMapStyleTheme, useReducedMotion } from './preferences';
 import { ScaleBar } from './ScaleBar';
 import { formatMapHash, parseMapHash } from './url';
 import { useMapConfig } from './useMapConfig';
@@ -71,7 +71,7 @@ export function MapView({
 }: MapViewProps) {
   const t = useTranslations('map');
   const locale = toLocale(useLocale());
-  const theme = useMapTheme();
+  const theme = useMapStyleTheme();
   const reducedMotion = useReducedMotion();
   const online = useOnlineStatus();
   const config = useMapConfig();

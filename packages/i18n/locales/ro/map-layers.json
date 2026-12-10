@@ -12,6 +12,7 @@
   "basemap": {
     "label": "Harta de bază",
     "map": "Hartă",
+    "winter": "Iarnă",
     "satellite": "Satelit",
     "hybrid": "Satelit cu nume"
   },
@@ -91,5 +92,12 @@
     "precisionNoGrid": "Prognoză generală pe zone mari. Pe creste, vremea poate fi foarte diferită.",
     "play": "Pornește animația",
     "pause": "Pauză"
+  },
+  "avalanche": {
+    "loadFailed": "Buletinele de avalanșă nu s-au putut încărca.",
+    "selected": "Buletinul oficial de avalanșă al zonei",
+    "unnamedArea": "Zonă fără nume",
+    "close": "Închide",
+    "legendNote": "Nivelul de pericol din buletinul oficial al zonei, cel mai mare dintre sub și peste prag. Apasă pe zonă pentru sursă și dată."
   }
 }

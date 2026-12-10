@@ -22,8 +22,11 @@ export const LAYER_TOGGLES: readonly LayerToggle[] = [
 ];
 
 /**
- * The base map (#711): the vector map, the satellite image alone, or the satellite image with the
- * names of places, roads, huts and the trails over it. The satellite (#643) is not a switch.
+ * The base map: the drawn map, the winter map (#712: cold colours, winter routes, slope and the
+ * avalanche bulletin), the satellite image alone, or the satellite image with the names of places,
+ * roads, huts and the trails over it (#711). The satellite (#643) is not a switch.
  */
-export const BASEMAPS = ['map', 'satellite', 'hybrid'] as const;
+export const BASEMAPS = ['map', 'winter', 'satellite', 'hybrid'] as const;
+/** The base maps that need the satellite source. */
+export const SATELLITE_BASEMAPS: readonly Basemap[] = ['satellite', 'hybrid'];
 export type Basemap = (typeof BASEMAPS)[number];

@@ -15,7 +15,7 @@ function safeUrl(value: string): string | null {
   }
 }
 
-function BulletinCard({ bulletin }: { bulletin: Bulletin }) {
+export function BulletinCard({ bulletin }: { bulletin: Bulletin }) {
   const t = useTranslations('avalanche');
   const format = useFormatter();
   const date = (iso: string) =>

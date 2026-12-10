@@ -12,8 +12,11 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams, encode_cursor
 from montaro_api.modules.avalanche.schema import AVALANCHE_BULLETINS
+from shapely.geometry import mapping, shape
+
 from montaro_api.modules.avalanche.schemas import (
     AreaRef,
+    MapArea,
     BulletinIn,
     BulletinList,
     BulletinOut,
@@ -229,3 +232,38 @@ async def trail_bulletins(db: Database, trail: Document, locale: str) -> list[Pu
     query = {**active_filter(m.now()), "area_ids": {"$in": area_ids}}
     docs = await db[AVALANCHE_BULLETINS].find(query).sort("published_at", -1).to_list(None)
     return [public(doc, locale) for doc in docs]
+
+
+# Areas are drawn on a map of the whole country: ~100 m of detail is enough and keeps it light.
+_MAP_SIMPLIFY_DEG = 0.001
+
+
+async def map_areas(db: Database, locale: str) -> list[MapArea]:
+    """Every area with an active official bulletin, newest bulletin first, for the winter map."""
+    docs = (
+        await db[AVALANCHE_BULLETINS]
+        .find(active_filter(m.now()))
+        .sort("published_at", -1)
+        .to_list(None)
+    )
+    ids = list({area_id for doc in docs for area_id in doc["area_ids"]})
+    areas = {
+        a["_id"]: a async for a in db[m.AREAS].find({"_id": {"$in": ids}}, {"name": 1, "geom": 1})
+    }
+    items: list[MapArea] = []
+    seen: set[uuid.UUID] = set()
+    for doc in docs:
+        for area_id in doc["area_ids"]:
+            area = areas.get(area_id)
+            if area is None or area_id in seen or not area.get("geom"):
+                continue
+            seen.add(area_id)  # The newest bulletin of an area is the one shown.
+            geometry = shape(area["geom"]).simplify(_MAP_SIMPLIFY_DEG, preserve_topology=True)
+            items.append(
+                MapArea(
+                    area_name=area.get("name"),
+                    geometry=mapping(geometry),
+                    bulletin=public(doc, locale),
+                )
+            )
+    return items

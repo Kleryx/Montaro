@@ -38,6 +38,39 @@ export function useMapTheme(): MapTheme {
   return useSyncExternalStore(subscribeTheme, currentTheme, () => 'light');
 }
 
+/** Where the layers panel keeps the base map (#711, #712); `winter` changes the whole map style. */
+export const BASEMAP_STORAGE_KEY = 'montaro.map.basemap';
+const BASEMAP_EVENT = 'montaro:basemap';
+
+function readWinter(): boolean {
+  try {
+    return window.localStorage.getItem(BASEMAP_STORAGE_KEY) === 'winter';
+  } catch {
+    return false;
+  }
+}
+
+function subscribeBasemap(callback: () => void): () => void {
+  window.addEventListener(BASEMAP_EVENT, callback);
+  window.addEventListener('storage', callback);
+  return () => {
+    window.removeEventListener(BASEMAP_EVENT, callback);
+    window.removeEventListener('storage', callback);
+  };
+}
+
+/** Tells the open maps that the saved base map changed (same tab; other tabs get `storage`). */
+export function announceBasemap(): void {
+  window.dispatchEvent(new Event(BASEMAP_EVENT));
+}
+
+/** The map style: the winter map when chosen in the layers panel, else the app theme. */
+export function useMapStyleTheme(): MapTheme {
+  const theme = useMapTheme();
+  const winter = useSyncExternalStore(subscribeBasemap, readWinter, () => false);
+  return winter ? 'winter' : theme;
+}
+
 /** `prefers-reduced-motion: reduce`: camera moves become instant. */
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(
