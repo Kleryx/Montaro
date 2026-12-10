@@ -8,7 +8,15 @@ import { fetchMe, meQueryKey } from '@/features/auth/client';
 import { fetchPlace, placeKey } from '@/features/places/client';
 import { ApiError } from '@/lib/api';
 
-import { daysSince, fetchHutStatus, hutStatusKey, isHutCategory } from './api';
+import {
+  daysSince,
+  fetchHutProgram,
+  fetchHutStatus,
+  hutProgramKey,
+  hutStatusKey,
+  isHutCategory,
+} from './api';
+import { HutProgramDetails, HutProgramForm } from './HutProgram';
 import { HutStatusForm } from './HutStatusForm';
 
 /**
@@ -113,6 +121,31 @@ function HutStatusBlock({ placeId }: { placeId: string }) {
       </h2>
       <p className="text-sm">{t('notice')}</p>
       {body}
+      <HutProgramBlock placeId={placeId} canEdit={canEdit} />
     </section>
+  );
+}
+
+/** The schedule (#793): from public sources, or set by the keeper with the form. */
+function HutProgramBlock({ placeId, canEdit }: { placeId: string; canEdit: boolean }) {
+  const t = useTranslations('hut-status');
+  const query = useQuery({
+    queryKey: hutProgramKey(placeId),
+    queryFn: ({ signal }) => fetchHutProgram(placeId, signal),
+    retry: false,
+  });
+  if (query.isPending) return null;
+  if (query.isError) {
+    return <Callout variant="warning" title={t('program.loadFailed')} />;
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {query.data ? (
+        <HutProgramDetails program={query.data} />
+      ) : (
+        <p className="text-sm text-text-muted">{t('program.none')}</p>
+      )}
+      {canEdit ? <HutProgramForm placeId={placeId} current={query.data} /> : null}
+    </div>
   );
 }

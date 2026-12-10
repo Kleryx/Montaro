@@ -4,6 +4,8 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 
+import { GUIDE_CATEGORIES, type GuideCategory } from './categories';
+
 export const GUIDE_SLUGS = [
   'marcaje',
   'glosar',
@@ -21,8 +23,7 @@ export const GUIDE_SLUGS = [
 ] as const;
 export type GuideSlug = (typeof GUIDE_SLUGS)[number];
 export type GuideLang = 'ro' | 'en';
-export const GUIDE_CATEGORIES = ['basics', 'planning', 'gear', 'safety', 'nature'] as const;
-export type GuideCategory = (typeof GUIDE_CATEGORIES)[number];
+export { GUIDE_CATEGORIES, type GuideCategory } from './categories';
 
 export function isGuideSlug(value: string): value is GuideSlug {
   return (GUIDE_SLUGS as readonly string[]).includes(value);

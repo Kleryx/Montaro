@@ -102,7 +102,7 @@
   },
   "huts": {
     "onlyOpen": "Doar cabane deschise",
-    "onlyOpenHint": "Ascunde cabanele și refugiile închise sau fără o stare recentă de la cabanier.",
+    "onlyOpenHint": "Ascunde cabanele și refugiile care nu sunt deschise după cabanier sau după program.",
     "loadFailed": "Starea cabanelor nu s-a putut încărca. Cabanele apar fără stare.",
     "selected": "Cabana aleasă",
     "close": "Închide",
@@ -116,9 +116,11 @@
     "never": "Cabanierul nu a dat încă nicio stare.",
     "details": "Vezi detaliile",
     "legend": {
-      "open": "Cabană deschisă (stare recentă de la cabanier)",
+      "open": "Cabană deschisă (de la cabanier sau după programul găsit online)",
       "closed": "Cabană închisă",
-      "unknown": "Stare necunoscută (lipsă sau mai veche de 14 zile)"
-    }
+      "unknown": "Stare necunoscută (fără stare recentă și fără program)"
+    },
+    "fromProgram": "După programul găsit online, nu după o confirmare de azi.",
+    "fromKeeper": "Stare dată de cabanier."
   }
 }

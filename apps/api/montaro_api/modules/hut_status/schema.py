@@ -8,6 +8,10 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 
 HUT_STATUS = "hut_status"
 HUT_STATUS_HISTORY = "hut_status_history"
+# The hut's published schedule (#793): found in public sources, or set by the keeper.
+HUT_PROGRAMS = "hut_programs"
+PROGRAM_STATES = ("all_year", "seasonal", "closed", "unknown")
+PROGRAM_ORIGINS = ("public_source", "keeper")
 STATUSES = ("open", "closed", "unknown")
 WATER = ("available", "unavailable", "unknown")
 MAX_NOTE = 500
@@ -36,6 +40,29 @@ VALIDATORS = {
             "bsonType": "object",
             "required": ["_id", "poi_id", "status", "water", "updated_at"],
             "properties": {"poi_id": _UUID, **_FIELDS},
+        }
+    },
+    HUT_PROGRAMS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "state", "origin", "checked_at"],
+            "properties": {
+                "_id": _UUID,
+                "state": {"enum": list(PROGRAM_STATES)},
+                "months": {
+                    "bsonType": ["array", "null"],
+                    "items": {"bsonType": "int", "minimum": 1, "maximum": 12},
+                },
+                "phones": {"bsonType": "array", "items": {"bsonType": "string", "maxLength": 40}},
+                "website": {"bsonType": ["string", "null"], "maxLength": 300},
+                "note_ro": _NOTE,
+                "note_en": _NOTE,
+                "sources": {"bsonType": "array", "items": {"bsonType": "string", "maxLength": 500}},
+                "source_date": {"bsonType": ["string", "null"]},
+                "origin": {"enum": list(PROGRAM_ORIGINS)},
+                "checked_at": {"bsonType": "date"},
+                "updated_by": {"bsonType": ["binData", "null"]},
+            },
         }
     },
 }

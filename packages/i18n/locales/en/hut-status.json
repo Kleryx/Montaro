@@ -32,5 +32,33 @@
     "notFound": "Place not found.",
     "save": "The status could not be saved. Try again.",
     "forbidden": "You are not allowed to update this hut's status."
+  },
+  "program": {
+    "label": "Schedule",
+    "state": {
+      "all_year": "Open all year",
+      "seasonal": "Seasonal",
+      "closed": "Closed",
+      "unknown": "Unknown"
+    },
+    "seasonal": "Open in: {months}",
+    "phone": "Phone",
+    "website": "Website",
+    "sources": "Sources:",
+    "checked": "Checked on {date}.",
+    "byKeeper": "Schedule given by the keeper, updated on {date}.",
+    "disclaimer": "Gathered from public sources: not guaranteed and may be out of date. Call the hut before relying on it.",
+    "none": "We have not found this hut's schedule yet.",
+    "loadFailed": "The hut's schedule could not be loaded.",
+    "form": {
+      "title": "Update the hut's schedule",
+      "months": "Months it is open",
+      "monthsRequired": "Pick the months the hut is open.",
+      "phones": "Phones (comma separated)",
+      "noteRo": "Note on the schedule, in Romanian",
+      "noteEn": "Note on the schedule, in English",
+      "saveFailed": "The schedule could not be saved. Try again.",
+      "saved": "The schedule was saved."
+    }
   }
 }

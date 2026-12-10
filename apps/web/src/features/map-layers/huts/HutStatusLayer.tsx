@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 
+import { hutProgramSchema } from '@/features/hut-status/api';
+import { HutProgramDetails } from '@/features/hut-status/HutProgram';
 import { Link } from '@/i18n/navigation';
 import { useMap, useMapClick, useMapLayer } from '@/features/map';
 import { apiFetch } from '@/lib/api';
@@ -31,18 +33,31 @@ const hutsSchema = z.object({
       lon: z.number(),
       lat: z.number(),
       status: z.enum(['open', 'closed', 'unknown']),
+      status_from: z.enum(['keeper', 'program']).nullable(),
       updated_at: z.string().nullable(),
       stale: z.boolean(),
+      program: hutProgramSchema.nullable().optional(),
     }),
   ),
 });
 type Hut = z.infer<typeof hutsSchema>['items'][number];
 
-const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+/** The GeoJSON this layer draws (MapLibre reads it as plain JSON). */
+interface FeatureCollection {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    id?: number;
+    geometry: unknown;
+    properties: Record<string, unknown>;
+  }[];
+}
+
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const NOT_A_HUT = ['!', ['in', ['get', 'category'], ['literal', [...HUT_CATEGORIES]]]];
 
 /**
- * Huts and refuges with the keeper's status (#715): a small badge on each icon (open, closed,
+ * Huts and refuges with their status (#715, #793): the keeper's recent status, else the schedule found online: a small badge on each icon (open, closed,
  * unknown) and the status with its date on click. Without a recent status a hut is „unknown”, never
  * open. While the statuses load or when they fail, the huts stay as plain points of interest.
  */
@@ -58,7 +73,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
     staleTime: 5 * 60 * 1000,
   });
 
-  const data = useMemo<GeoJSON.FeatureCollection>(() => {
+  const data = useMemo<FeatureCollection>(() => {
     if (!query.data) return EMPTY;
     return {
       type: 'FeatureCollection',
@@ -79,7 +94,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
 
   useMapLayer({
     id: SOURCE_ID,
-    source: { type: 'geojson', data: EMPTY },
+    source: { type: 'geojson', data: EMPTY as never },
     group: 'pois',
     layers: [
       {
@@ -135,7 +150,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
 
   useEffect(() => {
     if (!map || styleVersion === 0) return;
-    (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data);
+    (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data as never);
     // Once the statuses are here, the huts are drawn only by this layer.
     if (map.getLayer(POI_LAYER)) {
       map.setFilter(POI_LAYER, query.data ? (NOT_A_HUT as never) : null);
@@ -176,7 +191,7 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
   return (
     <section
       aria-label={t('huts.selected')}
-      className="fixed bottom-4 left-4 z-40 flex w-[calc(100vw-2rem)] flex-col gap-2 rounded-control bg-surface p-3 text-text shadow-raised md:w-80"
+      className="fixed bottom-4 left-4 z-40 flex max-h-[70dvh] w-[calc(100vw-2rem)] flex-col gap-2 overflow-y-auto rounded-control bg-surface p-3 text-text shadow-raised md:w-80"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -201,13 +216,18 @@ export function HutStatusLayer({ onlyOpen }: { onlyOpen: boolean }) {
         />
         <span className="font-medium">{t(`huts.status.${selected.status}`)}</span>
       </p>
-      <p className="text-xs text-text-muted">
-        {selected.stale && date
-          ? t('huts.stale', { date })
-          : date
-            ? t('huts.updated', { date })
-            : t('huts.never')}
-      </p>
+      {selected.status_from === 'program' ? (
+        <p className="text-xs text-text-muted">{t('huts.fromProgram')}</p>
+      ) : (
+        <p className="text-xs text-text-muted">
+          {selected.stale && date
+            ? t('huts.stale', { date })
+            : date
+              ? t('huts.updated', { date })
+              : t('huts.never')}
+        </p>
+      )}
+      {selected.program ? <HutProgramDetails program={selected.program} /> : null}
       <Link href={`/places/${selected.poi_id}`} className="text-sm underline underline-offset-4">
         {t('huts.details')}
       </Link>

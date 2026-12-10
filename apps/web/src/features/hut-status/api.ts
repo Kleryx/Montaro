@@ -48,3 +48,44 @@ export function saveHutStatus(placeId: string, input: HutStatusInput): Promise<H
 export function daysSince(updatedAt: string, now: number = Date.now()): number {
   return Math.max(0, Math.floor((now - Date.parse(updatedAt)) / 86_400_000));
 }
+
+/** `GET|PUT /api/v1/pois/{id}/hut-program`: the schedule, from public sources or the keeper (#793). */
+export const hutProgramSchema = z.object({
+  state: z.enum(['all_year', 'seasonal', 'closed', 'unknown']),
+  months: z.array(z.number()).nullable(),
+  phones: z.array(z.string()),
+  website: z.string().nullable(),
+  note_ro: z.string().nullable(),
+  note_en: z.string().nullable(),
+  sources: z.array(z.string()),
+  source_date: z.string().nullable(),
+  origin: z.enum(['public_source', 'keeper']),
+  checked_at: z.string(),
+  open_now: z.boolean().nullable(),
+});
+
+export type HutProgram = z.infer<typeof hutProgramSchema>;
+export type HutProgramState = HutProgram['state'];
+
+export interface HutProgramInput {
+  state: HutProgramState;
+  months: number[] | null;
+  phones: string[];
+  website: string | null;
+  note_ro: string | null;
+  note_en: string | null;
+}
+
+export function hutProgramKey(placeId: string) {
+  return ['hut-program', placeId] as const;
+}
+
+const programPath = (placeId: string) => `/api/v1/pois/${encodeURIComponent(placeId)}/hut-program`;
+
+export function fetchHutProgram(placeId: string, signal?: AbortSignal): Promise<HutProgram | null> {
+  return apiFetch(programPath(placeId), { schema: hutProgramSchema.nullable(), signal });
+}
+
+export function saveHutProgram(placeId: string, input: HutProgramInput): Promise<HutProgram> {
+  return apiFetch(programPath(placeId), { method: 'PUT', body: input, schema: hutProgramSchema });
+}

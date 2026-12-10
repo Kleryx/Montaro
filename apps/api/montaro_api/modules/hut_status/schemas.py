@@ -27,6 +27,37 @@ class HutStatusOut(BaseModel):
     stale: bool
 
 
+ProgramState = Literal["all_year", "seasonal", "closed", "unknown"]
+Month = Annotated[int, Field(ge=1, le=12)]
+
+
+class HutProgramIn(BaseModel):
+    """The schedule a keeper sets for their hut (#793)."""
+
+    state: ProgramState
+    months: Annotated[list[Month], Field(max_length=12)] | None = None
+    phones: Annotated[list[Annotated[str, Field(max_length=40)]], Field(max_length=5)] = []
+    website: Annotated[str | None, Field(max_length=300)] = None
+    note_ro: Annotated[str | None, Field(max_length=500)] = None
+    note_en: Annotated[str | None, Field(max_length=500)] = None
+
+
+class HutProgramOut(BaseModel):
+    state: ProgramState
+    months: list[int] | None
+    phones: list[str]
+    website: str | None
+    note_ro: str | None
+    note_en: str | None
+    sources: list[str]
+    source_date: str | None
+    # `public_source`: gathered from public pages, not guaranteed; `keeper`: set by the keeper.
+    origin: Literal["public_source", "keeper"]
+    checked_at: datetime
+    # Whether the schedule says the hut is open this month (Romanian time).
+    open_now: bool | None
+
+
 class HutOnMap(BaseModel):
     """A hut or refuge and its current status, for the map (#715)."""
 
@@ -35,9 +66,12 @@ class HutOnMap(BaseModel):
     name: str | None
     lon: float
     lat: float
+    # The keeper's recent status first; otherwise what the schedule says for this month.
     status: Status
+    status_from: Literal["keeper", "program"] | None
     updated_at: datetime | None
     stale: bool
+    program: HutProgramOut | None = None
 
 
 class HutsOnMap(BaseModel):

@@ -40,7 +40,18 @@ const mapSchema = z.object({
   ),
 });
 
-const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+/** The GeoJSON this layer draws (MapLibre reads it as plain JSON). */
+interface FeatureCollection {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    id?: number;
+    geometry: unknown;
+    properties: Record<string, unknown>;
+  }[];
+}
+
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 /**
  * The official avalanche bulletins on the winter map (#712): each area with an active bulletin,
@@ -66,14 +77,14 @@ export function AvalancheLayer({ enabled }: { enabled: boolean }) {
     staleTime: 10 * 60 * 1000,
   });
 
-  const data = useMemo<GeoJSON.FeatureCollection>(() => {
+  const data = useMemo<FeatureCollection>(() => {
     if (!query.data) return EMPTY;
     return {
       type: 'FeatureCollection',
       features: query.data.items.map((item, index) => ({
         type: 'Feature',
         id: index,
-        geometry: item.geometry as unknown as GeoJSON.Geometry,
+        geometry: item.geometry,
         properties: {
           index,
           level: Math.max(item.bulletin.level_below, item.bulletin.level_above),
@@ -94,7 +105,7 @@ export function AvalancheLayer({ enabled }: { enabled: boolean }) {
 
   useMapLayer({
     id: SOURCE_ID,
-    source: { type: 'geojson', data: EMPTY },
+    source: { type: 'geojson', data: EMPTY as never },
     group: AVALANCHE_GROUP,
     beforeId: 'trails-casing',
     layers: [
@@ -105,7 +116,7 @@ export function AvalancheLayer({ enabled }: { enabled: boolean }) {
 
   useEffect(() => {
     if (!map || styleVersion === 0) return;
-    (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data);
+    (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data as never);
   }, [map, styleVersion, data]);
 
   useMapClick([FILL_ID], (event) => {
