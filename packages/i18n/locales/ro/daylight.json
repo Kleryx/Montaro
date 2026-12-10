@@ -11,5 +11,12 @@
   "noEstimate": "Nu putem estima finalul turei.",
   "afterSunset": "Finalul estimat ({final}) e după apus ({sunset}). Pleacă mai devreme sau alege o tură mai scurtă.",
   "nearSunset": "Termini aproape de apus. Ia o lanternă frontală.",
-  "plannerEmpty": "Adaugă un punct de start ca să vezi ora apusului."
+  "plannerEmpty": "Adaugă un punct de start ca să vezi ora apusului.",
+  "arc": {
+    "label": "Arcul soarelui: răsărit la {sunrise}, apus la {sunset}.",
+    "unknown": "Arcul soarelui nu poate fi desenat: răsăritul sau apusul e necunoscut.",
+    "day": "Acum: {now}",
+    "beforeSunrise": "Acum: {now}, înainte de răsărit",
+    "afterSunset": "Acum: {now}, după apus"
+  }
 }

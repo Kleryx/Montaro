@@ -13,6 +13,7 @@ import { chartHours, WeatherChart } from './WeatherChart';
 import { WeekOverview } from './WeekOverview';
 import { forecastDays, formatHourMinute, TIME_ZONE } from './time';
 import { describeCode } from './wmo';
+import { WeatherIcon } from './WeatherIcon';
 
 /** The forecast of a trail: day selector, a card per point, hourly chart and table. */
 export function TrailWeatherPanel({
@@ -255,19 +256,20 @@ function PointCard({ point }: { point: WeatherPoint }) {
         <p className="flex items-center gap-2">
           {code ? (
             <>
-              <span aria-hidden="true" className="text-2xl">
-                {code.icon}
-              </span>
+              <WeatherIcon kind={code.icon} size={40} className="shrink-0" />
               <span>
                 <span className="text-sm text-text-muted">{t('conditionsAtNoon')}: </span>
                 {t(`codes.${code.key}`)}
               </span>
             </>
           ) : (
-            <span>
-              <span className="text-sm text-text-muted">{t('conditionsAtNoon')}: </span>
-              {v.unknown}
-            </span>
+            <>
+              <WeatherIcon kind="unknown" size={40} className="shrink-0" />
+              <span>
+                <span className="text-sm text-text-muted">{t('conditionsAtNoon')}: </span>
+                {v.unknown}
+              </span>
+            </>
           )}
         </p>
         <dl className="flex flex-col divide-y divide-border text-sm">
@@ -388,12 +390,15 @@ function PointDetail({
                     <td className="py-1 pr-3">{v.gusts(hour.wind_gusts_kmh)}</td>
                     <td className="py-1">
                       {code ? (
-                        <>
-                          <span aria-hidden="true">{code.icon} </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <WeatherIcon kind={code.icon} size={24} className="shrink-0" />
                           {t(`codes.${code.key}`)}
-                        </>
+                        </span>
                       ) : (
-                        v.unknown
+                        <span className="inline-flex items-center gap-1.5">
+                          <WeatherIcon kind="unknown" size={24} className="shrink-0" />
+                          {v.unknown}
+                        </span>
                       )}
                     </td>
                   </tr>
