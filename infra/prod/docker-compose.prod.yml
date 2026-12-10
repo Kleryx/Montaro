@@ -23,6 +23,19 @@ x-app-env: &app-env
   MAIL_FROM: ${MAIL_FROM}
   WEB_URL: ${WEB_URL}
   MONTARO_CORS_ORIGINS: ${MONTARO_CORS_ORIGINS}
+  # Vremea: MET Norway ca sursă principală, completată din Open-Meteo găzduit de noi (#709).
+  MONTARO_WEATHER_PROVIDER: ${MONTARO_WEATHER_PROVIDER:-met_norway}
+  MONTARO_WEATHER_FILL_FROM: ${MONTARO_WEATHER_FILL_FROM:-open_meteo}
+  MONTARO_WEATHER_OPEN_METEO_URL: ${MONTARO_WEATHER_OPEN_METEO_URL:-http://open-meteo:8080}
+  MONTARO_WEATHER_MET_CONTACT: ${MONTARO_WEATHER_MET_CONTACT:-}
+
+# Open-Meteo găzduit de noi (#709): același volum de date pentru serviciul API și cele două
+# servicii de sincronizare. Imaginea are versiune fixă, niciodată `latest`.
+x-open-meteo: &open-meteo
+  image: ghcr.io/open-meteo/open-meteo:1.8.0
+  restart: unless-stopped
+  volumes:
+    - open-meteo-data:/app/data
 
 x-app-deps: &app-deps
   db:
@@ -87,6 +100,37 @@ services:
     restart: unless-stopped
     volumes:
       - ${MONTARO_DATA_DIR}/graphhopper:/data
+
+  # Open-Meteo găzduit de noi. Doar în rețeaua Docker internă: fără `ports`, iar Caddy nu îl
+  # publică. Îl apelează doar API-ul Montaro (MONTARO_WEATHER_OPEN_METEO_URL).
+  open-meteo:
+    <<: *open-meteo
+    command: ["serve", "--env", "production", "--hostname", "0.0.0.0", "--port", "8080"]
+
+  # Sincronizarea datelor modelelor, câte un proces pe model (cum recomandă documentația
+  # Open-Meteo): descarcă la fiecare 5 minute rulările noi, cu ultimele 3 zile. Variabilele se pot
+  # schimba din `.env` (vezi README-ul).
+  open-meteo-sync-ecmwf:
+    <<: *open-meteo
+    command:
+      - sync
+      - ecmwf_ifs025
+      - ${OPEN_METEO_ECMWF_VARIABLES:-temperature_2m,relative_humidity_2m,precipitation,wind_u_component_10m,wind_v_component_10m,wind_gusts_10m,cloud_cover,cape}
+      - --past-days
+      - "3"
+      - --repeat-interval
+      - "5"
+
+  open-meteo-sync-icon-eu:
+    <<: *open-meteo
+    command:
+      - sync
+      - dwd_icon_eu
+      - ${OPEN_METEO_ICON_EU_VARIABLES:-temperature_2m,relative_humidity_2m,precipitation,wind_u_component_10m,wind_v_component_10m,wind_gusts_10m,weather_code,cloud_cover,cape,snow_depth,freezing_level_height,shortwave_radiation,direct_radiation}
+      - --past-days
+      - "3"
+      - --repeat-interval
+      - "5"
 
   redis:
     image: redis:7-alpine
@@ -158,5 +202,6 @@ services:
 volumes:
   db-data:
   redis-data:
+  open-meteo-data:
   caddy-data:
   caddy-config:

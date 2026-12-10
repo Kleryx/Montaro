@@ -26,7 +26,10 @@ TIMEOUT = httpx.Timeout(10.0)
 OPEN_METEO_INFO = ProviderInfo(
     id="open_meteo",
     name="Open-Meteo",
-    attribution="Weather data by Open-Meteo.com (CC BY 4.0)",
+    attribution=(
+        "Weather data by Open-Meteo.com (CC BY 4.0), based on ECMWF IFS "
+        "(European Centre for Medium-Range Weather Forecasts) and DWD ICON-EU (Deutscher Wetterdienst) data"
+    ),
     url="https://open-meteo.com",
 )
 MET_INFO = ProviderInfo(
