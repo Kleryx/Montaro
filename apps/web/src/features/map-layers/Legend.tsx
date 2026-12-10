@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
+import { HUT_STATUS_COLORS } from './huts/HutStatusLayer';
 import { POI_ICON_SVG } from './poiIcons';
 
 const SHAPES = ['stripe', 'cross', 'triangle', 'dot'] as const;
@@ -58,6 +59,13 @@ export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
   const entries: LegendEntry[] = [
     ...getLegendEntries(activeGroups),
     ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
+    // The status badge of the huts, drawn by `HutStatusLayer` (#715).
+    ...(activeGroups.includes('pois')
+      ? (['open', 'closed', 'unknown'] as const).map((status) => ({
+          color: HUT_STATUS_COLORS[status],
+          labelKey: `map-layers.huts.legend.${status}`,
+        }))
+      : []),
     // The shade is drawn by `SunShadowLayer`, not by the style (#713).
     ...(activeGroups.includes(SHADOW_GROUP)
       ? [{ color: '#18264A', labelKey: 'map-terrain.shadow.legend' }]

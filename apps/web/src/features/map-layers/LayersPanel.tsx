@@ -16,10 +16,14 @@ export function LayersPanel({
   layers,
   weather,
   shadow,
+  onlyOpenHuts,
+  setOnlyOpenHuts,
 }: {
   layers: LayerChoicesState;
   weather: WeatherState;
   shadow: SunShadowState;
+  onlyOpenHuts: boolean;
+  setOnlyOpenHuts: (value: boolean) => void;
 }) {
   const t = useTranslations('map-layers');
   return (
@@ -49,6 +53,16 @@ export function LayersPanel({
                       checked={layers.isShown(id)}
                       onCheckedChange={(checked) => layers.setShown(id, checked)}
                     />
+                    {id === 'pois' && layers.isShown(id) ? (
+                      <div className="mb-2 ml-4 border-l-2 border-border pl-3">
+                        <Switch
+                          label={t('huts.onlyOpen')}
+                          checked={onlyOpenHuts}
+                          onCheckedChange={setOnlyOpenHuts}
+                        />
+                        <p className="text-xs text-text-muted">{t('huts.onlyOpenHint')}</p>
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>
