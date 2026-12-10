@@ -27,7 +27,8 @@ export type SectionKey =
   | 'organizations'
   | 'areas'
   | 'areaRules'
-  | 'insights';
+  | 'insights'
+  | 'photoStorage';
 
 export interface MenuEntry {
   key: SectionKey;
@@ -60,6 +61,7 @@ export const MENU: readonly MenuEntry[] = [
   { key: 'areas', path: 'areas', roles: EDITORS },
   { key: 'areaRules', path: 'areas/rules', roles: ['editor', 'admin', 'park_admin'] },
   { key: 'insights', path: 'insights', roles: ['park_admin', 'admin'] },
+  { key: 'photoStorage', path: 'photo-storage', roles: ['admin'] },
 ];
 
 function allows(entry: MenuEntry, roles: readonly string[]): boolean {

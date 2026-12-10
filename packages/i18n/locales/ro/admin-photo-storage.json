@@ -1,0 +1,33 @@
+{
+  "title": "Spațiul ocupat de poze",
+  "intro": "Cât ocupă pozele în spațiul de stocare, pe surse, și cât au crescut în ultimele 30 de zile. Pozele șterse sau respinse sunt scoase din stocare; curățarea rulează în fiecare noapte.",
+  "loading": "Se încarcă spațiul ocupat…",
+  "loadFailed": "Nu am putut încărca spațiul ocupat.",
+  "retry": "Încearcă din nou",
+  "total": "În total: {photos, plural, one {# poză} other {# poze}}, {size}.",
+  "unsized": "{count, plural, one {O poză nu are dimensiunea înregistrată} other {# poze nu au dimensiunea înregistrată}}: dimensiunea lor e necunoscută și nu e numărată mai jos.",
+  "sources": {
+    "caption": "Poze și spațiu ocupat pe surse",
+    "source": "Sursa",
+    "photos": "Poze",
+    "size": "Spațiu",
+    "added": "Adăugat în ultimele 30 de zile",
+    "addedValue": "{photos} poze, {size}",
+    "names": {
+      "user": "Utilizatori",
+      "import": "Import"
+    }
+  },
+  "growth": {
+    "label": "Grafic cu numărul de poze adăugate pe zi, în ultimele 30 de zile",
+    "caption": "Poze adăugate pe zi, în ultimele 30 de zile.",
+    "bar": "{date}: {photos} poze, {size}"
+  },
+  "bucket": {
+    "title": "Stocarea reală",
+    "never": "Curățarea de noapte nu a rulat încă, deci nu avem cifrele stocării.",
+    "lastRun": "Ultima curățare: {date}",
+    "held": "În stocare: {objects} fișiere, {size}",
+    "deleted": "Șterse la ultima curățare: {rejected} poze respinse și {orphans} fișiere fără poză"
+  }
+}

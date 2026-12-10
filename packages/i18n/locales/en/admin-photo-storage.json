@@ -1,0 +1,33 @@
+{
+  "title": "Space taken by photos",
+  "intro": "How much the photos take in storage, by source, and how much they grew in the last 30 days. Deleted or rejected photos are removed from storage; the cleanup runs every night.",
+  "loading": "Loading storage figures…",
+  "loadFailed": "Could not load the storage figures.",
+  "retry": "Try again",
+  "total": "In total: {photos, plural, one {# photo} other {# photos}}, {size}.",
+  "unsized": "{count, plural, one {One photo has no recorded size} other {# photos have no recorded size}}: their size is unknown and not counted below.",
+  "sources": {
+    "caption": "Photos and space taken by source",
+    "source": "Source",
+    "photos": "Photos",
+    "size": "Space",
+    "added": "Added in the last 30 days",
+    "addedValue": "{photos} photos, {size}",
+    "names": {
+      "user": "Users",
+      "import": "Import"
+    }
+  },
+  "growth": {
+    "label": "Chart of photos added per day over the last 30 days",
+    "caption": "Photos added per day over the last 30 days.",
+    "bar": "{date}: {photos} photos, {size}"
+  },
+  "bucket": {
+    "title": "Actual storage",
+    "never": "The nightly cleanup has not run yet, so there are no storage figures.",
+    "lastRun": "Last cleanup: {date}",
+    "held": "In storage: {objects} files, {size}",
+    "deleted": "Deleted by the last cleanup: {rejected} rejected photos and {orphans} files with no photo"
+  }
+}
