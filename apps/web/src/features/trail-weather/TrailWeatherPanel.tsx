@@ -1,6 +1,6 @@
 'use client';
 
-import { UnknownValue } from '@montaro/ui';
+import { Callout, UnknownValue } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useMemo, useState } from 'react';
@@ -169,9 +169,9 @@ function Forecast({ weather, maxEleM }: { weather: TrailWeather; maxEleM: number
   return (
     <div className="flex flex-col gap-4">
       {weather.stale ? (
-        <p role="status" className="rounded-md border-l-4 border-warning bg-surface p-3 text-sm">
-          <strong>{t('staleTitle')}.</strong> {t('stale')}
-        </p>
+        <Callout variant="warning" title={t('staleTitle')}>
+          {t('stale')}
+        </Callout>
       ) : null}
       <ul
         aria-label={t('pointsLabel')}
