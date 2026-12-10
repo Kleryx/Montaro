@@ -3,7 +3,13 @@
 import { SegmentedControl, Switch, Tabs } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 
-import { BASEMAPS, type Basemap, SATELLITE_BASEMAPS } from './groups';
+import {
+  BASEMAPS,
+  type Basemap,
+  POI_CATEGORY_GROUPS,
+  poiChoiceId,
+  SATELLITE_BASEMAPS,
+} from './groups';
 import { Legend } from './Legend';
 import { SunShadowGroup } from './SunShadowGroup';
 import type { LayerChoicesState } from './useLayerChoices';
@@ -55,6 +61,19 @@ export function LayersPanel({
                     />
                     {id === 'pois' && layers.isShown(id) ? (
                       <div className="mb-2 ml-4 border-l-2 border-border pl-3">
+                        <ul aria-label={t('poiCategories.label')} className="flex flex-col">
+                          {POI_CATEGORY_GROUPS.map((group) => (
+                            <li key={group.id}>
+                              <Switch
+                                label={t(`poiCategories.${group.id}`)}
+                                checked={layers.isShown(poiChoiceId(group.id))}
+                                onCheckedChange={(checked) =>
+                                  layers.setShown(poiChoiceId(group.id), checked)
+                                }
+                              />
+                            </li>
+                          ))}
+                        </ul>
                         <Switch
                           label={t('huts.onlyOpen')}
                           checked={onlyOpenHuts}
@@ -76,6 +95,7 @@ export function LayersPanel({
           label: t('tabs.legend'),
           content: (
             <Legend
+              poiCategories={layers.shownPoiCategories}
               activeGroups={
                 shadow.enabled ? [...layers.activeGroups, SHADOW_GROUP] : layers.activeGroups
               }

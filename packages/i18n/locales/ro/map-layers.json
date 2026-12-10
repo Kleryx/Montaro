@@ -122,5 +122,21 @@
     },
     "fromProgram": "După programul găsit online, nu după o confirmare de azi.",
     "fromKeeper": "Stare dată de cabanier."
+  },
+  "poiCategories": {
+    "label": "Categorii de puncte de interes",
+    "water": "Apă (izvoare, apă potabilă)",
+    "huts": "Cabane",
+    "refuges": "Refugii și adăposturi",
+    "peaks": "Vârfuri și șei",
+    "viewpoints": "Belvedere",
+    "access": "Parcări și puncte de plecare",
+    "other": "Altele"
+  },
+  "water": {
+    "selected": "Sursă de apă",
+    "close": "Închide",
+    "notVerified": "Montaro nu verifică dacă apa este potabilă. Verifică sursa și tratează apa înainte să bei.",
+    "source": "Locul vine din OpenStreetMap; starea sursei poate fi schimbată."
   }
 }
