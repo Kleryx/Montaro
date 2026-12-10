@@ -8,7 +8,12 @@
   "examples": {
     "one": "Traseu ușor într-o zi în Bucegi, sub 10 km, cu apă pe drum",
     "two": "Tură în buclă în Retezat, de cel mult 6 ore",
-    "three": "Traseu cu bandă roșie în Piatra Craiului, cu cabană"
+    "three": "Traseu cu bandă roșie în Piatra Craiului, cu cabană",
+    "four": "Tură scurtă, de o oră, ușoară",
+    "five": "Plimbare ușoară în familie, cu copii, sub 8 km",
+    "six": "Rachete de zăpadă iarna, un traseu ușor în Postăvarul",
+    "seven": "Traseu în buclă cu cabană la mijloc, într-o zi",
+    "eight": "Tură la care pot ajunge cu transportul public, fără mașină"
   },
   "disclaimer": "Rezultatele vin doar din traseele din Montaro. AI-ul doar transformă întrebarea în filtre.",
   "understoodTitle": "Ce am înțeles",
@@ -91,9 +96,11 @@
     "rateLimited": "Ai făcut prea multe căutări AI într-un timp scurt. Încearcă din nou mai târziu sau folosește căutarea obișnuită.",
     "retry": "Reîncearcă",
     "generic": "Căutarea AI nu a reușit. Reîncearcă.",
-    "network": "Nu am putut contacta serverul. Verifică conexiunea și reîncearcă."
+    "network": "Nu am putut contacta serverul. Verifică conexiunea și reîncearcă.",
+    "notConfigured": "Căutarea AI nu e configurată pe acest server. Poți folosi căutarea obișnuită."
   },
   "fallbackLink": "Folosește căutarea obișnuită",
   "fallbackNotice": "Căutarea AI nu e disponibilă acum; am folosit căutarea obișnuită.",
-  "describeLink": "Caută descriind tura"
+  "describeLink": "Caută descriind tura",
+  "thinking": "Mă gândesc la tura ta…"
 }

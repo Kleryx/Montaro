@@ -1,19 +1,29 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { Button, Callout } from '@montaro/ui';
+import { Button, Callout, Field } from '@montaro/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
+import './ai-search.css';
 import { AiResults } from './AiResults';
 import { type AiFilters, type AiSearchResponse, fetchAiSearch, MAX_QUERY, MIN_QUERY } from './api';
 import { FilterChips } from './FilterChips';
 import { filtersToQuery } from './filters';
 
-const EXAMPLES = ['one', 'two', 'three'] as const;
+const EXAMPLES = [
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+] as const;
 
 interface Answer {
   searchId: number;
@@ -24,7 +34,6 @@ interface Answer {
 export function AiSearchPage() {
   const t = useTranslations('ai-search');
   const locale = useLocale() === 'en' ? 'en' : 'ro';
-  const router = useRouter();
   const fieldId = useId();
   const [text, setText] = useState('');
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -39,12 +48,6 @@ export function AiSearchPage() {
       setAnswer({ searchId, response });
       setFilters(response.filters);
     },
-    onError: (error, query) => {
-      // Without a provider the regular search takes over, with a note on the next page.
-      if (error instanceof ApiError && error.code === 'provider_not_configured') {
-        router.push(`/search?q=${encodeURIComponent(query)}&notice=ai-unavailable`);
-      }
-    },
   });
 
   const query = text.trim().replace(/\s+/g, ' ');
@@ -58,6 +61,7 @@ export function AiSearchPage() {
 
   function errorMessage(error: unknown): string {
     if (error instanceof ApiError) {
+      if (error.code === 'provider_not_configured') return t('errors.notConfigured');
       if (error.code === 'query_too_short') return t('errors.tooShort', { min: MIN_QUERY });
       if (error.code === 'query_too_long') return t('errors.tooLong', { max: MAX_QUERY });
       if (error.code === 'rate_limited' || error.status === 429) return t('errors.rateLimited');
@@ -69,41 +73,38 @@ export function AiSearchPage() {
     return t('errors.generic');
   }
 
-  const showError =
-    search.isError &&
-    !(search.error instanceof ApiError && search.error.code === 'provider_not_configured');
+  const notConfigured =
+    search.error instanceof ApiError && search.error.code === 'provider_not_configured';
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="text-text-muted">{t('disclaimer')}</p>
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-semibold">{t('title')}</h1>
+        <p className="text-text-muted">{t('disclaimer')}</p>
+      </header>
 
-      <form onSubmit={submit} className="space-y-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={fieldId} className="font-medium">
-            {t('label')}
-          </label>
-          <textarea
-            id={fieldId}
-            value={text}
-            maxLength={MAX_QUERY}
-            rows={3}
-            aria-describedby={`${fieldId}-hint`}
-            onChange={(event) => setText(event.target.value)}
-            className="min-h-11 rounded-md border border-border-strong bg-surface px-3 py-2 text-base text-text"
-          />
-          <p id={`${fieldId}-hint`} className="text-sm text-text-muted">
-            {t('hint', { min: MIN_QUERY, max: MAX_QUERY })}
-          </p>
+      <form onSubmit={submit} className="space-y-4">
+        <div className="mt-ai-field" data-thinking={search.isPending ? 'true' : 'false'}>
+          <Field id={fieldId} label={t('label')} hint={t('hint', { min: MIN_QUERY, max: MAX_QUERY })}>
+            <textarea
+              id={fieldId}
+              value={text}
+              maxLength={MAX_QUERY}
+              rows={4}
+              aria-describedby={`${fieldId}-hint`}
+              onChange={(event) => setText(event.target.value)}
+              className="min-h-24 rounded-lg border border-border-strong bg-surface px-4 py-3 text-lg text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            />
+          </Field>
         </div>
-        <div className="space-y-1">
+        <div className="space-y-2">
           <p className="text-sm font-medium">{t('examplesTitle')}</p>
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {EXAMPLES.map((key) => (
               <li key={key}>
                 <Button
                   variant="secondary"
-                  className="h-auto py-2 text-left"
+                  className="h-auto min-h-11 py-2 text-left"
                   onClick={() => setText(t(`examples.${key}`))}
                 >
                   {t(`examples.${key}`)}
@@ -112,14 +113,29 @@ export function AiSearchPage() {
             ))}
           </ul>
         </div>
-        <Button type="submit" disabled={tooShort || search.isPending}>
-          {search.isPending ? t('searching') : t('submit')}
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button type="submit" size="lg" disabled={tooShort || search.isPending}>
+            {search.isPending ? t('searching') : t('submit')}
+          </Button>
+          {search.isPending ? (
+            <span role="status" className="flex items-center gap-2 text-text-muted">
+              <span aria-hidden="true" className="flex items-center gap-1">
+                <span className="mt-ai-dot" />
+                <span className="mt-ai-dot" />
+                <span className="mt-ai-dot" />
+              </span>
+              {t('thinking')}
+            </span>
+          ) : null}
+        </div>
       </form>
 
-      {showError ? (
+      {search.isError ? (
         <div className="space-y-3">
-          <Callout variant="critical" title={errorMessage(search.error)} />
+          <Callout
+            variant={notConfigured ? 'info' : 'critical'}
+            title={errorMessage(search.error)}
+          />
           <p>
             <Link
               href={`/search?q=${encodeURIComponent(query)}`}
@@ -132,7 +148,7 @@ export function AiSearchPage() {
       ) : null}
 
       {answer ? (
-        <section aria-labelledby={`${fieldId}-understood`} className="space-y-4">
+        <section aria-labelledby={`${fieldId}-understood`} className="mt-ai-answer space-y-4">
           <h2 id={`${fieldId}-understood`} className="text-lg font-semibold">
             {t('understoodTitle')}
           </h2>
