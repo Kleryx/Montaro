@@ -4,15 +4,17 @@
    deci pe orice altă pagină bara rămâne cum o dau clasele Tailwind din componentă.
    Un panou lateral (lista sau filtrele) e un dialog cu `data-snap`, montat doar cât e deschis.
 
-   Telefon: coloana de butoane a hărții ocupă 12 + 48 + 12 px în dreapta, deci spațiul liber
-   merge de la 12 px până la 100vw - 72 px. Bara de jos (57 px + zona sigură) și panoul listei
-   (începe la 69 px + zona sigură, înalt de 25 / 50 / 90 dvh) o împing în sus; butonul „Arată lista”
-   (52 px, la 76 px de jos) la fel. Cu lista la 90 dvh nu mai rămâne loc, deci bara se ascunde.
-   De la 768 px: spațiul liber merge de la 408 px (panoul listei) până la 100vw - 76 px. Cât
-   lista e închisă, bara stă deasupra butonului „Arată lista” (care e la 408 px, jos). */
+   Aranjamentul din #728: nu mai există butonul „Arată lista” de jos; lista se deschide din bara
+   de sus din stânga. Telefon: coloana de butoane a hărții ocupă 12 + 48 + 12 px în dreapta, deci
+   spațiul liber merge de la 12 px până la 100vw - 72 px. Bara de jos (57 px + zona sigură) o ține
+   la 12 px deasupra ei, iar panoul listei (începe la 69 px + zona sigură, înalt de 25 / 50 / 90
+   dvh) o împinge în sus. Cu lista la 90 dvh nu mai rămâne loc, deci bara se ascunde.
+   De la 768 px: lista e un panou de 384 px în stânga (spațiul liber începe la 408 px, ca
+   EXPLORE_PANEL_OFFSET), coloana de butoane ocupă dreapta (până la 100vw - 76 px), iar
+   atribuirea hărții e jos în dreapta. Bara stă jos, centrată în spațiul liber. */
 html.explore-chrome .compare-bar {
   left: calc(50% - 30px);
-  bottom: calc(140px + env(safe-area-inset-bottom));
+  bottom: calc(69px + env(safe-area-inset-bottom));
   max-width: calc(100vw - 84px);
 }
 
@@ -33,7 +35,7 @@ html.explore-chrome .compare-bar {
 @media (min-width: 768px) {
   html.explore-chrome .compare-bar {
     left: calc(50% - 38px);
-    bottom: 88px;
+    bottom: 24px;
     max-width: calc(100vw - 76px - 2rem);
   }
 
