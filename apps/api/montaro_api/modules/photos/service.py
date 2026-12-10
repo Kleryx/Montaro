@@ -22,6 +22,7 @@ from montaro_api.modules.photos.schema import (
 from montaro_api.modules.photos.schemas import (
     Author,
     CompleteIn,
+    Credit,
     Location,
     Photo,
     PhotoPage,
@@ -270,8 +271,15 @@ def _urls(photo_id: uuid.UUID) -> Urls:
     )
 
 
+def _location(point: dict[str, Any] | None) -> Location | None:
+    if not point:
+        return None
+    return Location(lon=point["coordinates"][0], lat=point["coordinates"][1])
+
+
 def to_photo(doc: Document, author_name: str) -> Photo:
     point = doc["location"]
+    credit = doc.get("credit")
     return Photo(
         id=doc["_id"],
         status=doc["status"],
@@ -284,6 +292,18 @@ def to_photo(doc: Document, author_name: str) -> Photo:
         else None,
         taken_at=doc["taken_at"],
         created_at=doc["created_at"],
+        credit=Credit(
+            provider=credit["provider"],
+            source_url=credit["source_url"],
+            author=credit.get("author"),
+            author_url=credit.get("author_url"),
+            license=credit["license"],
+            license_url=credit.get("license_url"),
+        )
+        if credit
+        else None,
+        subject_location=_location(doc.get("subject_location")),
+        heading=doc.get("heading"),
     )
 
 
@@ -301,11 +321,13 @@ async def list_photos(
     visible: list[dict[str, Any]] = [{"status": "visible"}]
     if viewer_id is not None:
         visible.append({"author_id": viewer_id})
-    query: dict[str, Any] = {
-        "target_type": target_type,
-        "target_id": target_id,
-        "$or": visible,
-    }
+    # An imported photo has one main target, but is also listed under every trail and place it is
+    # linked to (#747).
+    linked: list[dict[str, Any]] = [
+        {"target_type": target_type, "target_id": target_id},
+        {"links": {"$elemMatch": {"type": target_type, "id": target_id}}},
+    ]
+    query: dict[str, Any] = {"$and": [{"$or": linked}, {"$or": visible}]}
     if page.cursor is not None:
         after = _after(page.cursor)
         query = {"$and": [query, after]}

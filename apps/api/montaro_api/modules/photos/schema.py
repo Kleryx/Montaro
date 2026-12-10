@@ -18,6 +18,12 @@ UPLOAD_STATUSES = ("pending", "completed")
 SOURCES = ("user", "import")
 # The last storage report of the cleanup job; `_id` is always "latest".
 PHOTO_STORAGE_REPORTS = "photo_storage_reports"
+# Imported photos can also hang on a protected area or a massif (not allowed for user uploads).
+PHOTO_TARGET_TYPES = (*TARGET_TYPES, "area")
+# Providers of imported photos (#747); the credit of each photo says which one it came from.
+IMPORT_PROVIDERS = ("commons", "flickr", "openverse", "mapillary")
+# What an imported photo can be linked to.
+LINK_TYPES = ("trail", "poi", "area")
 
 _UUID = {"bsonType": "binData"}
 
@@ -43,13 +49,43 @@ VALIDATORS: dict[str, Any] = {
                 "_id": _UUID,
                 "author_id": _UUID,
                 "upload_id": _UUID,
-                "target_type": {"enum": list(TARGET_TYPES)},
+                "target_type": {"enum": list(PHOTO_TARGET_TYPES)},
                 "target_id": _UUID,
                 "status": {"enum": list(STATUSES)},
                 "rejected_reason": {"bsonType": ["string", "null"]},
                 "source": {"enum": list(SOURCES)},
                 "size_bytes": {"bsonType": ["int", "long", "null"]},
                 "files_deleted_at": {"bsonType": ["date", "null"]},
+                # Imported photos only (#747). `import_key` is "<provider>:<id in the source>".
+                "import_key": {"bsonType": "string"},
+                "credit": {
+                    "bsonType": "object",
+                    "required": ["provider", "source_id", "source_url", "license"],
+                    "properties": {
+                        "provider": {"enum": list(IMPORT_PROVIDERS)},
+                        "source_id": {"bsonType": "string"},
+                        "source_url": {"bsonType": "string"},
+                        "author": {"bsonType": ["string", "null"]},
+                        "author_url": {"bsonType": ["string", "null"]},
+                        "license": {"bsonType": "string"},
+                        "license_url": {"bsonType": ["string", "null"]},
+                    },
+                },
+                "subject_location": {"bsonType": ["object", "null"]},
+                "heading": {"bsonType": ["double", "int", "null"], "minimum": 0, "maximum": 360},
+                "links": {
+                    "bsonType": "array",
+                    "items": {
+                        "bsonType": "object",
+                        "required": ["type", "id", "distance_m"],
+                        "properties": {
+                            "type": {"enum": list(LINK_TYPES)},
+                            "id": _UUID,
+                            "distance_m": {"bsonType": ["double", "int", "long"]},
+                            "via": {"bsonType": "string"},
+                        },
+                    },
+                },
                 "caption": {"bsonType": ["string", "null"], "maxLength": 300},
                 "alt_text": {"bsonType": ["string", "null"], "maxLength": 300},
                 "location": {"bsonType": ["object", "null"]},
@@ -126,6 +162,19 @@ INDEXES: dict[str, list[IndexModel]] = {
             name="ix_photos_location",
             partialFilterExpression={"location": {"$type": "object"}},
         ),
+        # One imported photo per provider and id: a repeated import never doubles it (#747).
+        IndexModel(
+            [("import_key", ASCENDING)],
+            name="uq_photos_import_key",
+            unique=True,
+            partialFilterExpression={"import_key": {"$type": "string"}},
+        ),
+        IndexModel(
+            [("subject_location", GEOSPHERE)],
+            name="ix_photos_subject_location",
+            partialFilterExpression={"subject_location": {"$type": "object"}},
+        ),
+        IndexModel([("links.type", ASCENDING), ("links.id", ASCENDING)], name="ix_photos_links"),
     ],
     PHOTO_UPLOADS: [
         IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="ix_uploads_user"),
