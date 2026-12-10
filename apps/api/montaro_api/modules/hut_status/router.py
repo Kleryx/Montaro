@@ -1,4 +1,4 @@
-"""GET and PUT /api/v1/pois/{id}/hut-status, and GET /api/v1/pois/hut-status for the map."""
+"""GET and PUT /api/v1/pois/{id}/hut-status and /hut-program; GET /api/v1/pois/hut-status (map)."""
 
 from typing import Annotated
 
@@ -8,7 +8,13 @@ from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
 from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.hut_status import service
-from montaro_api.modules.hut_status.schemas import HutsOnMap, HutStatusIn, HutStatusOut
+from montaro_api.modules.hut_status.schemas import (
+    HutProgramIn,
+    HutProgramOut,
+    HutsOnMap,
+    HutStatusIn,
+    HutStatusOut,
+)
 from montaro_api.modules.trails.router import request_locale
 
 router = APIRouter(prefix="/pois", tags=["hut_status"])
@@ -54,3 +60,22 @@ async def put_status(
 ) -> HutStatusOut:
     ip = request.client.host if request.client else None
     return await service.update(db, current, poi_id, payload, locale, ip)
+
+
+@router.get("/{poi_id}/hut-program", response_model=HutProgramOut | None)
+async def get_program(poi_id: str, db: Db) -> HutProgramOut | None:
+    """The hut's schedule (#793), from public sources or the keeper; `null` when there is none."""
+    return await service.read_program(db, poi_id)
+
+
+@router.put("/{poi_id}/hut-program", response_model=HutProgramOut)
+async def put_program(
+    poi_id: str,
+    payload: HutProgramIn,
+    request: Request,
+    db: Db,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+) -> HutProgramOut:
+    """Only the keeper of this hut or an admin."""
+    ip = request.client.host if request.client else None
+    return await service.update_program(db, user, poi_id, payload, ip)

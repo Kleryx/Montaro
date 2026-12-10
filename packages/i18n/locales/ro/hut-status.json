@@ -32,5 +32,33 @@
     "notFound": "Locul nu a fost găsit.",
     "save": "Starea nu a putut fi salvată. Încearcă din nou.",
     "forbidden": "Nu ai dreptul să actualizezi starea acestei cabane."
+  },
+  "program": {
+    "label": "Program",
+    "state": {
+      "all_year": "Deschisă tot anul",
+      "seasonal": "Sezonieră",
+      "closed": "Închisă",
+      "unknown": "Necunoscut"
+    },
+    "seasonal": "Deschisă în lunile: {months}",
+    "phone": "Telefon",
+    "website": "Site",
+    "sources": "Surse:",
+    "checked": "Verificat pe {date}.",
+    "byKeeper": "Program dat de cabanier, actualizat pe {date}.",
+    "disclaimer": "Informație strânsă din surse publice, nu e garantată și poate fi veche. Sună la cabană înainte să te bazezi pe ea.",
+    "none": "Nu am găsit încă programul acestei cabane.",
+    "loadFailed": "Programul cabanei nu s-a putut încărca.",
+    "form": {
+      "title": "Actualizează programul cabanei",
+      "months": "Lunile în care e deschisă",
+      "monthsRequired": "Alege lunile în care cabana e deschisă.",
+      "phones": "Telefoane (separate prin virgulă)",
+      "noteRo": "Notă despre program, în română",
+      "noteEn": "Notă despre program, în engleză",
+      "saveFailed": "Programul nu a putut fi salvat. Încearcă din nou.",
+      "saved": "Programul a fost salvat."
+    }
   }
 }

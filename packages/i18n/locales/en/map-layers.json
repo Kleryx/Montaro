@@ -102,7 +102,7 @@
   },
   "huts": {
     "onlyOpen": "Open huts only",
-    "onlyOpenHint": "Hides huts and refuges that are closed or have no recent status from the keeper.",
+    "onlyOpenHint": "Hides huts and refuges that are not open according to the keeper or their schedule.",
     "loadFailed": "The hut statuses could not be loaded. Huts are shown without a status.",
     "selected": "Selected hut",
     "close": "Close",
@@ -116,9 +116,11 @@
     "never": "The keeper has not given a status yet.",
     "details": "See details",
     "legend": {
-      "open": "Open hut (recent status from the keeper)",
+      "open": "Open hut (from the keeper or the schedule found online)",
       "closed": "Closed hut",
-      "unknown": "Status unknown (missing or older than 14 days)"
-    }
+      "unknown": "Status unknown (no recent status and no schedule)"
+    },
+    "fromProgram": "Based on the schedule found online, not on a confirmation from today.",
+    "fromKeeper": "Status given by the keeper."
   }
 }

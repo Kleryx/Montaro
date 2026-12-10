@@ -1,0 +1,951 @@
+[
+ {
+  "poi_id": "87805dd7-a4c1-46ee-b5b1-def8b4ed2d96",
+  "name": "Cabana Omu",
+  "state": "seasonal",
+  "months": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "phones": [
+   "0732 655 365",
+   "0742 348 001"
+  ],
+  "website": null,
+  "note_ro": "Deschisă de obicei din iunie până în octombrie.",
+  "note_en": "Usually open from June to October.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-omu-din-muntii-bucegi/"
+  ],
+  "source_date": "2026-07-01",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "c5a2883b-7eb6-4a0c-8813-8452ac1e21b9",
+  "name": "Cabana Mălăiești",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0741 074 884",
+   "0752 301 884"
+  ],
+  "website": null,
+  "note_ro": "Rezervările se fac telefonic.",
+  "note_en": "Bookings by phone.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-malaiesti-din-muntii-bucegi/",
+   "https://ghidulmuntelui.ro/cabana/cabana-malaiesti"
+  ],
+  "source_date": "2026-10-10",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "6c0c56fa-abad-46e7-855d-7a4121a2d475",
+  "name": "Cabana Babele",
+  "state": "closed",
+  "months": null,
+  "phones": [
+   "0723 191 265",
+   "0744 772 710"
+  ],
+  "website": "http://www.babele.ro/",
+  "note_ro": "În renovare din 2026; redeschiderea nu are încă o dată.",
+  "note_en": "Being renovated since 2026; no reopening date yet.",
+  "sources": [
+   "http://www.babele.ro/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "5d95e327-ad89-4d51-b431-469ad814ca27",
+  "name": "Cabana Caraiman",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0751 839 241"
+  ],
+  "website": null,
+  "note_ro": "Iarna sunt perioade în care cabana e închisă.",
+  "note_en": "In winter the hut is closed at times.",
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-caraiman"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "06930067-1a57-4c57-9e81-dd37305dd84f",
+  "name": "Cabana Piatra Arsă",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Fosta cabană a fost demolată în 2014.",
+  "note_en": "The former hut was demolished in 2014.",
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-piatra-arsa"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "97174398-f80f-43c7-9673-6e961787872e",
+  "name": "Cabana Padina",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0726 576 868"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-padina"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "b5607b09-093c-448a-9a06-104ce7eb2f32",
+  "name": "Cabana Padina",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0726 576 868"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-padina"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "a0aa0101-d2da-422b-99a0-1b5a4713bac8",
+  "name": "Cabana Padina",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0726 576 868"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-padina"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "08fa7229-f13c-4987-bb3f-c05c7b5a033c",
+  "name": "Cabana Diham",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0726 203 262",
+   "0758 783 805"
+  ],
+  "website": "https://diham.ro",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-diham-din-muntii-bucegi/"
+  ],
+  "source_date": "2026-09-13",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "ecb6b51c-c781-4203-920d-c5e9a3c2072e",
+  "name": "Cabana Poiana Izvoarelor",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "6d4b3fcd-282d-48ff-8e67-7a6b46b6eaff",
+  "name": "Cabana Laptici (MountHoff Retreat)",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0770 707 152"
+  ],
+  "website": "http://www.cabanalaptici.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.cabanalaptici.ro/ro/contact"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "ee59bccf-4fa0-4481-821f-96e970bd298d",
+  "name": "Cabana Belvedere",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0724 106 920"
+  ],
+  "website": "https://cabanabelvedere-padina.com",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-belvedere"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "60685297-662e-4109-a800-0c4338f2ea79",
+  "name": "Cuibul Dorului",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0244 311 411",
+   "0722 578 661"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cuibul-dorului"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "40813efe-f7f5-4e8f-959a-8bb88d56554b",
+  "name": "Cabana Gârbova",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0739 883 944",
+   "0739 883 966"
+  ],
+  "website": "http://www.cabanagirbova.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-garbova-din-muntii-baiului/"
+  ],
+  "source_date": "2026-10-07",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "cf4a2558-bff7-4b0b-abd8-60909da7f228",
+  "name": "Cabana Poiana Secuilor",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0739 033 156",
+   "0740 930 041"
+  ],
+  "website": "https://cabanapoianasecuilor.ro",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabane"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "d05f05a0-3636-4af0-8f7a-0f4e966bf90e",
+  "name": "Cabana Curmătura",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0745 454 184"
+  ],
+  "website": "http://www.cabana-curmatura.ro",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-curmatura-din-muntii-piatra-craiului/"
+  ],
+  "source_date": "2026-10-10",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "30131af0-984a-4afe-947e-89e8a538da1f",
+  "name": "Cabana Cascoe",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0744 883 272",
+   "0746 044 500"
+  ],
+  "website": "https://www.cabanacascoe.ro",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-cascoe-din-muntii-piatra-craiului/"
+  ],
+  "source_date": "2026-07-18",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "989e6103-a2af-45e5-ae62-726c119907df",
+  "name": "Cabana Garofița Pietrei Craiului",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0722 305 891"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-garofita-pietrei-craiului"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "f4529aad-ce7c-4a72-9e79-ae30e614914d",
+  "name": "Cabana Plaiul Foii",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0726 380 323"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-plaiul-foii"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "06c036ce-ccc7-4b8d-8c5c-608e27282c48",
+  "name": "Cabana Bătrâna",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0744 789 547",
+   "0741 043 903"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-batrana"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "ee33ebf7-f91b-4ea4-9f3c-0448e7da20f4",
+  "name": "Frasin",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0728 828 524",
+   "0727 974 818"
+  ],
+  "website": "https://cabanafrasin.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://cabanafrasin.ro/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "d3210b05-4728-4f88-804f-f4475dd3b1a9",
+  "name": "Dor de Verde Rucăr",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0723 828 639"
+  ],
+  "website": "https://dordeverderucar.ro/",
+  "note_ro": "Doar cu rezervare.",
+  "note_en": "Booking required.",
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/dor-de-verde-rucar"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "e624034d-cf68-49b6-866c-76bf3e630563",
+  "name": "Cabana Piatra Mare",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0744 322 632"
+  ],
+  "website": null,
+  "note_ro": "Sursele se contrazic: deschisă tot anul sau doar la sfârșit de săptămână, fără cazare.",
+  "note_en": "Sources disagree: open all year, or only at weekends without beds.",
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-piatra-mare",
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "ace08596-a4ea-40ed-a5c7-a0a7f0596599",
+  "name": "Cabana Postăvaru",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0368 101 036",
+   "0774 964 416"
+  ],
+  "website": "https://cabanapostavaru.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://cabanapostavaru.ro/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "1ee04740-d4c9-4817-adf1-90e84d36354e",
+  "name": "Cabana Susai",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "9f801a4f-3dea-47fd-99de-f7af357f8340",
+  "name": "Cabana Tamina",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Nu e deschisă publicului.",
+  "note_en": "Not open to the public.",
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-tamina"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "cdba08da-2c25-4185-b1a8-09e2612ca3d7",
+  "name": "Cabana Sava",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "9929e8cb-acc7-46d3-85e4-01d6b5276fc2",
+  "name": "Cabana Vârful Ciucaș",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0725 431 318",
+   "0727 149 800"
+  ],
+  "website": "https://www.cabana-varful-ciucas.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-cabana-ciucas-din-muntii-ciucas/"
+  ],
+  "source_date": "2025-06-18",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "53c6e3bb-f6f0-4dcf-9a8c-9e7301da944c",
+  "name": "Cabana Muntele Roșu",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "eb055c65-1c66-4575-a2e4-455944372102",
+  "name": "Cabana Bârcaciu",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0740 059 805",
+   "0744 858 140"
+  ],
+  "website": null,
+  "note_ro": "Iarna sunt perioade în care cabana e închisă.",
+  "note_en": "In winter the hut is closed at times.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-cabana-barcaciu-din-muntii-fagaras/"
+  ],
+  "source_date": "2026-11-22",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "66fe7237-95ef-4baf-b1a1-08c8556333aa",
+  "name": "Cabana Negoiu",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0734 114 401"
+  ],
+  "website": "https://cabananegoiu.ro",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-negoiu-din-muntii-fagaras/"
+  ],
+  "source_date": "2026-09-26",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "7195195b-e06b-4835-86ec-b8cb1a1268ca",
+  "name": "Cabana Podragu",
+  "state": "seasonal",
+  "months": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "phones": [
+   "0761 878 175",
+   "0745 319 766"
+  ],
+  "website": null,
+  "note_ro": "Deschisă de obicei din iulie până în octombrie.",
+  "note_en": "Usually open from July to October.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-podragu-din-muntii-fagaras/"
+  ],
+  "source_date": "2026-08-10",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "984cb9f0-7018-4265-968c-70bec080f66b",
+  "name": "Cabana Poiana Neamțului",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0788 592 600",
+   "0269 523 261"
+  ],
+  "website": "https://poiana-neamtului.ro",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabane"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "3d884b7a-f854-42ac-8a44-16dd7534fdd2",
+  "name": "Suru",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0746 652 135"
+  ],
+  "website": "https://www.cabanasuru.com/",
+  "note_ro": "Iarna e deschisă doar de vineri până duminică.",
+  "note_en": "In winter it is open only Friday to Sunday.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-cabana-suru-din-muntii-fagaras/"
+  ],
+  "source_date": "2026-08-10",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "5108ae12-ce3c-4340-80d2-7c9c0e288556",
+  "name": "Cabana Turnuri",
+  "state": "closed",
+  "months": null,
+  "phones": [
+   "0745 319 766",
+   "0740 337 638"
+  ],
+  "website": null,
+  "note_ro": "Funcționează doar ca refugiu de iarnă.",
+  "note_en": "Works only as a winter refuge.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "cebeb423-c23f-42ac-a7d9-96bdee7618b3",
+  "name": "Cabana Valea Sâmbetei",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Cabana e în curs de demolare.",
+  "note_en": "The hut is being demolished.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "c47da83a-f687-4b25-9735-2f5d56fc5e82",
+  "name": "Refugiul Bâlea Tunel",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0744 313 207"
+  ],
+  "website": null,
+  "note_ro": "Iarna sunt perioade în care e închis.",
+  "note_en": "In winter it is closed at times.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-refugiul-balea-tunel-din-muntii-fagaras/"
+  ],
+  "source_date": "2025-06-30",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "5fe89dbb-5297-4e56-9533-ec2be477f4fc",
+  "name": "Cabana Cozia",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0722 721 922",
+   "0744 562 198"
+  ],
+  "website": "https://cabana-cozia.ro",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-cozia-din-muntii-cozia/",
+   "https://ghidulmuntelui.ro/cabana/cabana-cozia"
+  ],
+  "source_date": "2025-08-13",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "05b3f7c6-7294-40c4-88c9-ba789421cfe7",
+  "name": "Cabana Cheia",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0723 279 899"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-cheia"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "48e8212e-3b7f-44b7-a234-923a7b269117",
+  "name": "Cabana Iedu",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0744 912 810"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-iedu"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "40c38e86-f41b-4c49-9245-64db39f2d355",
+  "name": "Cabana Pietrele",
+  "state": "seasonal",
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "phones": [
+   "0722 715 595"
+  ],
+  "website": null,
+  "note_ro": "Deschisă între 1 iunie și 1 octombrie.",
+  "note_en": "Open from 1 June to 1 October.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-pietrele-din-muntii-retezat/"
+  ],
+  "source_date": "2025-07-11",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "6f32ac07-c6ad-4dd9-b2d9-23e4ac4cad0a",
+  "name": "Cabana Buta",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0724 994 703",
+   "0770 726 142"
+  ],
+  "website": "https://cabanabuta.ro/",
+  "note_ro": "În sezonul rece sunt perioade în care cabana e închisă.",
+  "note_en": "In the cold season the hut is closed at times.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-buta-din-muntii-retezat/"
+  ],
+  "source_date": "2025-07-02",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "2e728e09-e62b-4c57-8d30-15b2397dc0c8",
+  "name": "Cabana Gențiana",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": "https://gentiana-retezat.ro",
+  "note_ro": "A ars pe 8 mai 2026 și se reconstruiește; redeschiderea e posibilă în toamna lui 2027.",
+  "note_en": "Burned on 8 May 2026 and is being rebuilt; it may reopen in autumn 2027.",
+  "sources": [
+   "https://gentiana-retezat.ro/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "296e0f92-d27e-4fa4-bdf0-4409522dcc06",
+  "name": "Cabana Dochia",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0730 603 801"
+  ],
+  "website": "https://cabana-dochia.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-cabana-dochia-din-muntii-ceahlau/"
+  ],
+  "source_date": "2026-01-26",
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "4adbc87a-c14a-447f-936c-d13745f8e995",
+  "name": "Cabana Fântânele",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": "https://cabanafantanele.ro/",
+  "note_ro": "Autorul sursei spune că e în renovare.",
+  "note_en": "The source's author says it is being renovated.",
+  "sources": [
+   "https://www.traseepemunte.ro/cazare-la-munte/cabane-montane/cazare-si-preturi-la-cabana-fantanele-din-muntii-ceahlau/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "95766b89-1e37-4fc7-9ebe-1eff16dc499a",
+  "name": "Cabana Izvorul Muntelui",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0746 906 522"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-izvorul-muntelui"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "d397d646-d713-4226-b8bb-0b8dfa5002de",
+  "name": "Cabana Rotunda",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0727 372 794",
+   "0263 372 502"
+  ],
+  "website": null,
+  "note_ro": "Doar cu rezervare.",
+  "note_en": "Booking required.",
+  "sources": [
+   "https://ghidulmuntelui.ro/cabane"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "7bfda50f-f5ec-4539-8ce1-b35d2e07a953",
+  "name": "Cabana Croitor",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0786 579 645"
+  ],
+  "website": "https://rotundapas.webs.com/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-croitor"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "f1a69aa5-5609-4a49-aeaa-1d0a6a5fd7fc",
+  "name": "Cabana Padiș",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Momentan închisă.",
+  "note_en": "Closed for now.",
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-padis"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "32bdaa7c-5f20-4572-96f8-315e89a3fd68",
+  "name": "Cabana Cetățile Ponorului",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0740 007 814"
+  ],
+  "website": "https://www.padis.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-cetatile-ponorului"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "87ccd53d-18e0-4086-ab7c-35a7fa3f875b",
+  "name": "Salvamont Cluj",
+  "state": "all_year",
+  "months": null,
+  "phones": [
+   "0725 826 668"
+  ],
+  "website": "https://salvamontcluj.ro/",
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/salvamont-cluj"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "834211c1-f9bd-4274-a8c2-c296a7075625",
+  "name": "Cabana Giumalău",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0748 359 121"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-giumalau"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "261c7b3c-36d1-4161-bafb-667770782482",
+  "name": "Cabana Izvorul Călimănelului",
+  "state": "unknown",
+  "months": null,
+  "phones": [
+   "0731 315 590"
+  ],
+  "website": null,
+  "note_ro": null,
+  "note_en": null,
+  "sources": [
+   "https://ghidulmuntelui.ro/cabana/cabana-izvorul-calimanelului"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "5ee05b90-0a6c-44e2-95ad-12296c721814",
+  "name": "Fosta Cabană Guțanu (ruină)",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Ruină.",
+  "note_en": "A ruin.",
+  "sources": [
+   "https://www.openstreetmap.org/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "a84af5df-67a5-4648-9b65-72419bcb4ecb",
+  "name": "Fosta cabană Lacul Roșu",
+  "state": "closed",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Fostă cabană.",
+  "note_en": "Former hut.",
+  "sources": [
+   "https://www.openstreetmap.org/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-10"
+ }
+]
