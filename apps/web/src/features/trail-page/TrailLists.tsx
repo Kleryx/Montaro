@@ -60,12 +60,20 @@ function timelineColor(trail: TrailDetail): string {
 export function PoiList({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
-  const { highlightDistance, direction } = useTrailPage();
+  const { highlightDistance, direction, activePoiId, setActivePoiId, selectPoi } = useTrailPage();
   if (trail.pois.length === 0) return null;
   const pois = [...trail.pois].sort((a, b) => a.distance_along_m - b.distance_along_m);
   const length = (meters: number) =>
     formatLength(meters, (value, options) => format.number(value, options));
   const color = timelineColor(trail);
+  const enter = (poi: TrailDetail['pois'][number]) => {
+    highlightDistance(poi.distance_along_m);
+    setActivePoiId(poi.id);
+  };
+  const leave = () => {
+    highlightDistance(null);
+    setActivePoiId(null);
+  };
   // One stretch per pair of consecutive rows, in the same order (start, POIs by distance, end).
   const segments = trail.segments.length === pois.length + 1 ? trail.segments : [];
   const rows = [
@@ -99,11 +107,13 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
           return (
             <li
               key={row.key}
-              className="grid grid-cols-[4.5rem_2rem_minmax(0,1fr)] gap-x-3"
-              onMouseEnter={poi ? () => highlightDistance(poi.distance_along_m) : undefined}
-              onMouseLeave={poi ? () => highlightDistance(null) : undefined}
-              onFocus={poi ? () => highlightDistance(poi.distance_along_m) : undefined}
-              onBlur={poi ? () => highlightDistance(null) : undefined}
+              id={poi ? `trail-poi-${poi.id}` : undefined}
+              data-active={poi && activePoiId === poi.id ? 'true' : undefined}
+              className="grid scroll-mt-24 grid-cols-[4.5rem_2rem_minmax(0,1fr)] gap-x-3 rounded-md data-[active=true]:bg-surface-muted data-[active=true]:outline-2 data-[active=true]:outline-offset-2 data-[active=true]:outline-brand"
+              onMouseEnter={poi ? () => enter(poi) : undefined}
+              onMouseLeave={poi ? leave : undefined}
+              onFocus={poi ? () => enter(poi) : undefined}
+              onBlur={poi ? leave : undefined}
             >
               <span className="pt-3 text-right text-sm font-semibold tabular-nums">
                 {distance}
@@ -131,6 +141,16 @@ export function PoiList({ trail }: { trail: TrailDetail }) {
                 ) : (
                   <span className="inline-flex min-h-11 items-center font-medium">{row.name}</span>
                 )}
+                {poi ? (
+                  <button
+                    type="button"
+                    onClick={() => selectPoi(poi.id)}
+                    aria-label={t('pois.showOnMapNamed', { name: row.name })}
+                    className="mt-press inline-flex min-h-11 w-fit items-center rounded-control px-2 text-sm font-semibold text-brand underline hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    {t('pois.showOnMap')}
+                  </button>
+                ) : null}
                 {poi ? (
                   <span className="text-sm text-text-muted">
                     {t(`pois.category.${poiCategory(poi.category)}`)}

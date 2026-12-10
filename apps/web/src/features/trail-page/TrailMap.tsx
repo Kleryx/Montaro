@@ -3,11 +3,10 @@
 import { MARKING_FILL } from '@montaro/ui';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { MapView, useMap, useMapLayer } from '@/features/map';
 import { TerrainToggle } from '@/features/map-terrain';
-import { useRouter } from '@/i18n/navigation';
 
 import type { TrailDetail } from './api';
 import { useTrailPage } from './context';
@@ -33,9 +32,20 @@ function startAndEnd(trail: TrailDetail): { start: Position | null; end: Positio
 
 /** Adds a DOM marker with a visible text (never colour alone) and removes it on cleanup. */
 function useDomMarkers(
-  markers: { id: string; position: Position; text: string; label: string; variant: string }[],
+  markers: {
+    id: string;
+    poiId?: string;
+    position: Position;
+    text: string;
+    label: string;
+    variant: string;
+  }[],
 ) {
   const { map, styleVersion } = useMap();
+  const { activePoiId, setActivePoiId, selectPoi } = useTrailPage();
+  const elements = useRef(new Map<string, HTMLElement>());
+  const handlers = useRef({ setActivePoiId, selectPoi });
+  handlers.current = { setActivePoiId, selectPoi };
   useEffect(() => {
     if (!map || styleVersion === 0) return;
     let cancelled = false;
@@ -44,8 +54,32 @@ function useDomMarkers(
       if (cancelled) return;
       for (const item of markers) {
         const element = document.createElement('div');
-        element.setAttribute('role', 'img');
         element.setAttribute('aria-label', item.label);
+        const poiId = item.poiId;
+        if (poiId) {
+          // A place marker is a button: hover and focus light the list row, a click selects it.
+          element.setAttribute('role', 'button');
+          element.tabIndex = 0;
+          element.style.cursor = 'pointer';
+          element.addEventListener('mouseenter', () => handlers.current.setActivePoiId(poiId));
+          element.addEventListener('mouseleave', () => handlers.current.setActivePoiId(null));
+          element.addEventListener('focus', () => handlers.current.setActivePoiId(poiId));
+          element.addEventListener('blur', () => handlers.current.setActivePoiId(null));
+          element.addEventListener('click', () => {
+            handlers.current.selectPoi(poiId);
+            document
+              .getElementById(`trail-poi-${poiId}`)
+              ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          });
+          element.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            element.click();
+          });
+          elements.current.set(poiId, element);
+        } else {
+          element.setAttribute('role', 'img');
+        }
         element.dataset.testid = `trail-marker-${item.id}`;
         element.textContent = item.text;
         element.className = `trail-marker trail-marker-${item.variant}`;
@@ -59,8 +93,19 @@ function useDomMarkers(
     return () => {
       cancelled = true;
       for (const marker of created) marker.remove();
+      elements.current.clear();
     };
   }, [map, styleVersion, markers]);
+
+  // The marker of the hovered place is larger and ringed (not colour alone).
+  useEffect(() => {
+    for (const [id, element] of elements.current) {
+      const active = id === activePoiId;
+      element.style.transform = active ? 'scale(1.3)' : '';
+      element.style.outline = active ? '3px solid #F2B705' : '';
+      element.style.zIndex = active ? '2' : '';
+    }
+  }, [activePoiId, markers, map, styleVersion]);
 }
 
 function TrailLayers({ trail }: { trail: TrailDetail }) {
@@ -136,6 +181,18 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
     });
   }, [map, styleVersion, highlightedDistance, parts]);
 
+  // A click on a place (list or marker) centres the map on it, zooming in when far out.
+  const { selectedPoi } = useTrailPage();
+  useEffect(() => {
+    if (!map || styleVersion === 0 || !selectedPoi) return;
+    const poi = trail.pois.find((item) => item.id === selectedPoi.id);
+    if (!poi) return;
+    map.easeTo({
+      center: [poi.geometry.coordinates[0], poi.geometry.coordinates[1]],
+      zoom: Math.max(map.getZoom(), 14),
+    });
+  }, [map, styleVersion, selectedPoi, trail.pois]);
+
   // Fits the camera to the trail once.
   useEffect(() => {
     if (!map || styleVersion === 0 || !trail.bbox || trail.bbox.length < 4) return;
@@ -145,7 +202,7 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
         [west, south],
         [east, north],
       ],
-      { padding: 40, animate: false },
+      { padding: 16, animate: false },
     );
   }, [map, styleVersion, trail.bbox]);
 
@@ -173,6 +230,7 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
     trail.pois.forEach((poi, index) => {
       items.push({
         id: `poi-${poi.id}`,
+        poiId: poi.id,
         position: [poi.geometry.coordinates[0], poi.geometry.coordinates[1]],
         text: String(index + 1),
         label: t('map.poi', { number: index + 1, name: poi.name ?? t('unknown') }),
@@ -186,28 +244,9 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
   return null;
 }
 
-/** Back to the previous page, or home when the trail page was opened directly. */
-function BackButton() {
-  const t = useTranslations('trail-page');
-  const router = useRouter();
-  return (
-    <button
-      type="button"
-      onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
-      className="mt-press absolute top-2 left-2 inline-flex min-h-11 items-center gap-1 rounded-control bg-surface px-3 text-sm font-semibold text-text shadow-raised hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-    >
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none"
-        stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-      {t('header.back')}
-    </button>
-  );
-}
-
 /**
  * The trail map: the line in the marking colour (parts across gaps drawn apart), start/end and
- * numbered POI, with Back and 3D on top (#604).
+ * numbered POI, with 3D on top (#604).
  */
 export function TrailMap({ trail }: { trail: TrailDetail }) {
   return (
@@ -221,7 +260,6 @@ export function TrailMap({ trail }: { trail: TrailDetail }) {
       infoClassName="absolute bottom-16 left-2 md:bottom-2"
     >
       <TrailLayers trail={trail} />
-      <BackButton />
     </MapView>
   );
 }

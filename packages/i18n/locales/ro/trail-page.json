@@ -27,7 +27,25 @@
     "from": "din {from}",
     "fromVia": "din {from}, prin {via}",
     "via": "prin {via}",
-    "back": "Înapoi"
+    "back": "Înapoi",
+    "backTo": "Înapoi la {page}",
+    "pages": {
+      "explore": "Explorează",
+      "search": "Căutare",
+      "saved": "Salvate",
+      "collections": "Colecții",
+      "compare": "Comparare",
+      "map": "Hartă",
+      "plan": "Planificare",
+      "trips": "Ieșiri",
+      "guides": "Ghiduri",
+      "learn": "Învață",
+      "gear": "Echipament",
+      "groups": "Grupuri",
+      "places": "Locuri",
+      "trail": "Alt traseu",
+      "home": "Acasă"
+    }
   },
   "stats": {
     "title": "Statistici",
@@ -119,7 +137,9 @@
       "other": "Alt loc"
     },
     "timeline": "Punctele de pe traseu, de la start",
-    "fromStartShort": "de la start"
+    "fromStartShort": "de la start",
+    "showOnMap": "Arată pe hartă",
+    "showOnMapNamed": "Arată pe hartă: {name}"
   },
   "segments": {
     "toNext": "Până la următorul punct:",
@@ -167,5 +187,9 @@
     "loadError": "Fotografiile nu s-au putut încărca. Încearcă din nou.",
     "none": "Traseul nu are încă fotografii aprobate.",
     "error": "Coperta nu s-a putut schimba. Încearcă din nou."
+  },
+  "toc": {
+    "label": "Cuprinsul paginii",
+    "title": "Cuprins"
   }
 }

@@ -15,9 +15,25 @@ function TrailContent({ trail }: { trail: TrailDetail }) {
   const [direction, setDirection] = useState<Direction>('forward');
   const [highlightedDistance, setHighlighted] = useState<number | null>(null);
   const highlightDistance = useCallback((meters: number | null) => setHighlighted(meters), []);
+  const [activePoiId, setActivePoiId] = useState<string | null>(null);
+  const [selectedPoi, setSelectedPoi] = useState<{ id: string; nonce: number } | null>(null);
+  const selectPoi = useCallback(
+    (id: string) => setSelectedPoi((previous) => ({ id, nonce: (previous?.nonce ?? 0) + 1 })),
+    [],
+  );
   const value = useMemo<TrailPageContextValue>(
-    () => ({ trail, direction, setDirection, highlightDistance, highlightedDistance }),
-    [trail, direction, highlightDistance, highlightedDistance],
+    () => ({
+      trail,
+      direction,
+      setDirection,
+      highlightDistance,
+      highlightedDistance,
+      activePoiId,
+      setActivePoiId,
+      selectedPoi,
+      selectPoi,
+    }),
+    [trail, direction, highlightDistance, highlightedDistance, activePoiId, selectedPoi, selectPoi],
   );
   return (
     <TrailPageContext.Provider value={value}>

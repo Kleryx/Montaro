@@ -27,7 +27,25 @@
     "from": "from {from}",
     "fromVia": "from {from}, via {via}",
     "via": "via {via}",
-    "back": "Back"
+    "back": "Back",
+    "backTo": "Back to {page}",
+    "pages": {
+      "explore": "Explore",
+      "search": "Search",
+      "saved": "Saved",
+      "collections": "Collections",
+      "compare": "Compare",
+      "map": "Map",
+      "plan": "Plan",
+      "trips": "Trips",
+      "guides": "Guides",
+      "learn": "Learn",
+      "gear": "Gear",
+      "groups": "Groups",
+      "places": "Places",
+      "trail": "Another trail",
+      "home": "Home"
+    }
   },
   "stats": {
     "title": "Statistics",
@@ -119,7 +137,9 @@
       "other": "Other place"
     },
     "timeline": "Points on the trail, from the start",
-    "fromStartShort": "from the start"
+    "fromStartShort": "from the start",
+    "showOnMap": "Show on map",
+    "showOnMapNamed": "Show on map: {name}"
   },
   "segments": {
     "toNext": "To the next point:",
@@ -167,5 +187,9 @@
     "loadError": "The photos could not be loaded. Try again.",
     "none": "The trail has no approved photos yet.",
     "error": "The cover could not be changed. Try again."
+  },
+  "toc": {
+    "label": "Page contents",
+    "title": "Contents"
   }
 }
