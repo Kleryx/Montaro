@@ -148,3 +148,42 @@ export function tableRows(
   }
   return rows;
 }
+
+export interface LabelSlot {
+  /** Index of the label in the input list. */
+  index: number;
+  /** Centre of the label, kept inside `[minX, maxX]`. */
+  x: number;
+  /** Row of the label: 0 is the top row. */
+  row: number;
+}
+
+/**
+ * Places labels centred on `x` in up to `rows` rows so that no two labels touch. Labels are tried
+ * in order of `priority` (highest first); a label that fits in no row is left out.
+ */
+export function placeLabels(
+  labels: readonly { x: number; width: number; priority: number }[],
+  bounds: { minX: number; maxX: number },
+  rows: number,
+  gap = 4,
+): LabelSlot[] {
+  const taken: { left: number; right: number }[][] = Array.from({ length: rows }, () => []);
+  const order = labels
+    .map((label, index) => ({ ...label, index }))
+    .sort((a, b) => b.priority - a.priority || a.x - b.x);
+  const placed: LabelSlot[] = [];
+  for (const label of order) {
+    const half = label.width / 2;
+    const x = Math.min(Math.max(label.x, bounds.minX + half), bounds.maxX - half);
+    const left = x - half - gap;
+    const right = x + half + gap;
+    const row = taken.findIndex((slots) =>
+      slots.every((slot) => right <= slot.left || left >= slot.right),
+    );
+    if (row === -1) continue;
+    taken[row]?.push({ left, right });
+    placed.push({ index: label.index, x, row });
+  }
+  return placed;
+}
