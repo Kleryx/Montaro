@@ -1,7 +1,15 @@
 'use client';
 
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Badge, Button, Callout, Dialog, MarkingBadge, UnknownValue } from '@montaro/ui';
+import {
+  Badge,
+  Button,
+  Callout,
+  Dialog,
+  EmptyState,
+  MarkingBadge,
+  UnknownValue,
+} from '@montaro/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -36,15 +44,18 @@ export function SavedTrailsTab() {
   const items = query.data.pages.flatMap((page) => page.items);
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-3">
-        <p>{t('trails.empty')}</p>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center font-medium underline underline-offset-2"
-        >
-          {t('trails.explore')}
-        </Link>
-      </div>
+      <EmptyState
+        title={t('trails.empty')}
+        illustration="/illustrations/saved.svg"
+        action={
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-2"
+          >
+            {t('trails.explore')}
+          </Link>
+        }
+      />
     );
   }
 

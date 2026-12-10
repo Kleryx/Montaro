@@ -67,7 +67,13 @@ export function AiResults({ query, initial }: AiResultsProps) {
   }
 
   if (items.length === 0) {
-    return <EmptyState title={t('results.title')} description={t('results.empty')} />;
+    return (
+      <EmptyState
+        title={t('results.title')}
+        description={t('results.empty')}
+        illustration="/illustrations/search.svg"
+      />
+    );
   }
 
   return (

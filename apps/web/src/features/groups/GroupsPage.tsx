@@ -1,6 +1,6 @@
 'use client';
 
-import { Callout } from '@montaro/ui';
+import { Callout, EmptyState } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 
@@ -22,7 +22,9 @@ function GroupList() {
 
   if (query.isPending) return <p role="status">{t('list.loading')}</p>;
   if (query.isError) return <Callout variant="critical" title={t('errors.listFailed')} />;
-  if (query.data.items.length === 0) return <p>{t('list.empty')}</p>;
+  if (query.data.items.length === 0) {
+    return <EmptyState title={t('list.empty')} illustration="/illustrations/groups.svg" />;
+  }
   return (
     <ul className="flex flex-col gap-3">
       {query.data.items.map((group) => {
