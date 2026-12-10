@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog } from '@montaro/ui';
+import { Button, Dialog, FlagIcon } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -30,6 +30,7 @@ export function ReportButton({ trail }: { trail: TrailDetail }) {
   return (
     <>
       <Button variant="secondary" disabled={status === 'loading'} onClick={onOpen}>
+        <FlagIcon />
         {t('button')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen} title={t('form.title')} closeLabel={t('close')}>

@@ -47,6 +47,17 @@
     },
     "generated": "Generat la {date}",
     "attribution": "Date hartă",
-    "north": "N"
+    "north": "N",
+    "overviewSubtitle": "Tot traseul · Pagina 1 din {total}",
+    "overviewLegend": "S = start, F = final. Chenarele albastre numerotate arată paginile următoare, cu detaliile la scara {scale}.",
+    "startLetter": "S",
+    "endLetter": "F"
+  },
+  "kind": {
+    "label": "Ce tipărești",
+    "map": "Hartă A4 (PDF)",
+    "card": "Cartonaș de buzunar",
+    "mapHint": "Harta traseului la scară, pe una sau mai multe foi A4: prima foaie arată tot traseul, următoarele detaliile.",
+    "cardHint": "O singură foaie mică (A6) cu esențialul: date, marcaj, numere de urgență și un cod QR spre traseu."
   }
 }

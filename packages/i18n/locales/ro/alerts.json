@@ -30,7 +30,7 @@
   "banner": {
     "heading": "Alerte oficiale pentru acest traseu",
     "loading": "Se încarcă alertele oficiale…",
-    "none": "Nu avem alerte oficiale pentru acest traseu. Asta nu înseamnă că traseul e sigur.",
+    "none": "Nu avem alerte oficiale pentru acest traseu.",
     "failed": "Nu am putut încărca alertele oficiale pentru acest traseu. Absența lor aici nu înseamnă că nu există.",
     "retry": "Încearcă din nou"
   },

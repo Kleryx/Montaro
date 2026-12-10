@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog } from '@montaro/ui';
+import { Button, CubeIcon, Dialog } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
 
@@ -42,6 +42,7 @@ export function FlyoverButton({ trail }: { trail: TrailDetail }) {
         aria-describedby={reason ? noteId : undefined}
         onClick={() => setOpen(true)}
       >
+        <CubeIcon />
         {t('button')}
       </Button>
       {reason ? (
@@ -49,7 +50,13 @@ export function FlyoverButton({ trail }: { trail: TrailDetail }) {
           {reason}
         </span>
       ) : null}
-      <Dialog open={open} onOpenChange={setOpen} title={t('title')} closeLabel={t('close')}>
+      <Dialog
+        size="xl"
+        open={open}
+        onOpenChange={setOpen}
+        title={t('title')}
+        closeLabel={t('close')}
+      >
         {open ? <FlyoverPlayer parts={parts} path={path} /> : null}
       </Dialog>
     </span>

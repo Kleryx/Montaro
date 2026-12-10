@@ -10,7 +10,7 @@ import { useMapConfig } from '@/features/map';
 import type { TrailDetail } from '@/features/trail-page/api';
 
 import { formatScale, pdfContent } from './content';
-import { planPages } from './pages';
+import { planOverview, planPages, pointOnMap, trailEnds } from './pages';
 import { createPrintRenderer, PrintRenderError, type PrintRenderer } from './render';
 import {
   ORIENTATIONS,
@@ -65,22 +65,40 @@ export function MapPrintView({ trail }: { trail: TrailDetail }) {
         import('./fonts').then(({ loadPdfFonts }) => loadPdfFonts()),
       ]);
       const layout = pageLayout(orientation);
-      const total = plan.pages.length;
+      const overviewPlan = planOverview(parts, orientation, plan);
+      const ends = trailEnds(parts);
+      const { width, height } = layout.mapPx;
+      const endsAt = (center: [number, number], zoom: number) => ({
+        start: ends ? pointOnMap(ends.start, center, zoom, width, height) : null,
+        end: ends ? pointOnMap(ends.end, center, zoom, width, height) : null,
+      });
+      const total = plan.pages.length + (overviewPlan ? 1 : 0);
       const first = plan.pages[0];
       if (!first) throw new Error('No page');
       renderer = await createPrintRenderer({
         style: printStyle(mapConfig, locale, parts),
-        width: layout.mapPx.width,
-        height: layout.mapPx.height,
+        width,
+        height,
         pixelRatio: PRINT_PIXEL_RATIO,
         center: first.center,
         zoom: plan.zoom,
       });
+      // First the whole trail, then the detail pages at the chosen scale.
+      let overview = null;
+      if (overviewPlan) {
+        setStatus({ kind: 'working', page: 1, total });
+        overview = {
+          image: await renderer.capture(overviewPlan.center, overviewPlan.zoom),
+          boxes: overviewPlan.pages,
+          ends: endsAt(overviewPlan.center, overviewPlan.zoom),
+        };
+      }
       const images: string[] = [];
       for (const [index, page] of plan.pages.entries()) {
-        setStatus({ kind: 'working', page: index + 1, total });
+        setStatus({ kind: 'working', page: index + 1 + (overviewPlan ? 1 : 0), total });
         images.push(await renderer.capture(page.center, plan.zoom));
       }
+      const pageEnds = plan.pages.map((page) => endsAt(page.center, plan.zoom));
       const content = pdfContent({
         trail,
         scale,
@@ -91,7 +109,15 @@ export function MapPrintView({ trail }: { trail: TrailDetail }) {
         formatDate: (date) => format.dateTime(date, { dateStyle: 'long' }),
         generatedAt: new Date(),
       });
-      const doc = buildPrintPdf({ orientation, scale, content, fonts, images });
+      const doc = buildPrintPdf({
+        orientation,
+        scale,
+        content,
+        fonts,
+        images,
+        overview,
+        ends: pageEnds,
+      });
       doc.save(`montaro-${trail.slug}-1-${scale}-${orientation}.pdf`);
       setStatus({ kind: 'done' });
     } catch (error) {
@@ -114,7 +140,7 @@ export function MapPrintView({ trail }: { trail: TrailDetail }) {
   } else {
     planMessage = (
       <p>
-        {t('pages', { count: plan.pages.length })}
+        {t('pages', { count: plan.pages.length + 1 })}
         {plan.pages.length > 1 ? ` ${t('overlap')}` : null}
       </p>
     );

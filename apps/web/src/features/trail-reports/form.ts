@@ -17,6 +17,38 @@ export function earliestIso(now: Date = new Date()): string {
   return isoDate(earliest);
 }
 
+/** Quick picks next to the date field, each a date within the accepted window. */
+export const DATE_PRESETS = [
+  'today',
+  'yesterday',
+  'twoDaysAgo',
+  'lastSaturday',
+  'lastSunday',
+  'weekAgo',
+] as const;
+export type DatePreset = (typeof DATE_PRESETS)[number];
+
+export function presetIso(preset: DatePreset, now: Date = new Date()): string {
+  const day = (offset: number) =>
+    isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset));
+  const weekday = now.getDay(); // 0 = Sunday
+  switch (preset) {
+    case 'today':
+      return day(0);
+    case 'yesterday':
+      return day(1);
+    case 'twoDaysAgo':
+      return day(2);
+    // The last Saturday or Sunday strictly before today.
+    case 'lastSaturday':
+      return day((weekday + 1) % 7 || 7);
+    case 'lastSunday':
+      return day(weekday || 7);
+    case 'weekAgo':
+      return day(7);
+  }
+}
+
 export type FormErrors = Partial<Record<'hiked_on' | 'conditions' | 'text', string>>;
 
 /** Client-side check; the values are suffixes of `trail-reports.form.errors`. */

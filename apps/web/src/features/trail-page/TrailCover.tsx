@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useAdminMe } from '@/features/admin-shell/session';
-import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { fetchPhotos, photosKey } from '@/features/trail-photos/api';
 import { PhotoCredit } from '@/features/trail-photos/PhotoCredit';
 import { useRouter } from '@/i18n/navigation';
@@ -28,12 +27,15 @@ export function TrailCover({ trail }: { trail: TrailDetail }) {
     (role) => EDITOR_ROLES.includes(role.role) && !role.scope,
   );
 
+  // Without a photo the page already shows the trail's map, so a second, static one is left out.
+  if (!cover && !isEditor) return null;
+
   return (
     <section aria-label={t('cover.label')} className="flex flex-col gap-2">
       {cover ? (
         <figure className="m-0">
           <div className="relative">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-surface-muted">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md bg-surface-muted">
               <Image
                 src={cover.urls.medium_1024}
                 alt={cover.alt_text ?? t('cover.alt', { name: trail.name })}
@@ -46,11 +48,7 @@ export function TrailCover({ trail }: { trail: TrailDetail }) {
             <PhotoCredit credit={cover.credit} uploaderName={cover.author.display_name} />
           </div>
         </figure>
-      ) : (
-        <div className="aspect-[4/3] w-full overflow-hidden rounded-md">
-          <TrailMapCover trail={trail} slug={trail.slug} name={trail.name} size="medium" />
-        </div>
-      )}
+      ) : null}
       {isEditor ? <CoverPicker trail={trail} /> : null}
     </section>
   );
@@ -133,7 +131,9 @@ function CoverPicker({ trail }: { trail: TrailDetail }) {
                     {/* eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage */}
                     <img
                       src={photo.urls?.thumb_400}
-                      alt={photo.alt_text ?? t('cover.photoBy', { name: photo.author.display_name })}
+                      alt={
+                        photo.alt_text ?? t('cover.photoBy', { name: photo.author.display_name })
+                      }
                       loading="lazy"
                       className="aspect-square w-full object-cover"
                     />

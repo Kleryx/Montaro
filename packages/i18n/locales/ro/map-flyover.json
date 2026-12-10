@@ -10,6 +10,5 @@
   "progress": "km {current} din {total}",
   "loading": "Se pregătește previzualizarea…",
   "stopped": "Animația s-a oprit.",
-  "finished": "Previzualizarea s-a încheiat.",
-  "hint": "Orice mișcare a hărții (tragere, derulare, tastă) oprește animația."
+  "finished": "Previzualizarea s-a încheiat."
 }

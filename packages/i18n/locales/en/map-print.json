@@ -47,6 +47,17 @@
     },
     "generated": "Generated on {date}",
     "attribution": "Map data",
-    "north": "N"
+    "north": "N",
+    "overviewSubtitle": "Whole trail · Page 1 of {total}",
+    "overviewLegend": "S = start, F = finish. The numbered blue boxes are the next pages, with the details at {scale}.",
+    "startLetter": "S",
+    "endLetter": "F"
+  },
+  "kind": {
+    "label": "What to print",
+    "map": "A4 map (PDF)",
+    "card": "Pocket card",
+    "mapHint": "The trail map at a scale, on one or more A4 sheets: the first sheet shows the whole trail, the next ones the details.",
+    "cardHint": "One small sheet (A6) with the essentials: numbers, marking, emergency numbers and a QR code to the trail."
   }
 }

@@ -3,10 +3,12 @@
 import { Button, Callout, Checkbox, EmptyState, Input, Select } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { listsKey } from '@/features/gear/client';
 import { itemName, reasonText } from '@/features/gear/reasons';
+
+import { GearIcon } from './GearIcons';
 import { CATEGORIES, type RecommendationCategory } from '@/features/gear/schemas';
 import { fetchPace } from '@/features/planner-stats/PersonalPace';
 import type { TrailDetail } from '@/features/trail-page/api';
@@ -14,12 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
 
-import {
-  createTourList,
-  fetchTourRecommendations,
-  type TourParams,
-  tourKey,
-} from './client';
+import { createTourList, fetchTourRecommendations, type TourParams, tourKey } from './client';
 import {
   KIDS_AGES,
   type KidsAge,
@@ -187,6 +184,76 @@ export function GearSection({ trail }: { trail: TrailDetail }) {
   );
 }
 
+/**
+ * The reasons for an item, behind a small ⓘ: shown on hover and focus, kept open by a click (for
+ * touch screens), closed by Escape or a click elsewhere.
+ */
+function ItemInfo({ label, children }: { label: string; children: ReactNode }) {
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const id = useId();
+  const open = pinned || hovered;
+
+  useEffect(() => {
+    if (!pinned) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setPinned(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [pinned]);
+
+  return (
+    <span
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setPinned(false);
+          setHovered(false);
+        }
+      }}
+    >
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-describedby={open ? id : undefined}
+        onClick={() => setPinned((value) => !value)}
+        onFocus={() => setHovered(true)}
+        onBlur={() => setHovered(false)}
+        className="inline-flex size-8 items-center justify-center rounded-full text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </svg>
+      </button>
+      {open ? (
+        <span
+          id={id}
+          role="tooltip"
+          className="absolute right-0 bottom-full z-30 mb-2 flex w-72 max-w-[80vw] flex-col gap-1 rounded-md border border-border bg-surface p-3 text-sm shadow-lg"
+        >
+          {children}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function Recommended({ data }: { data: TourRecommendations }) {
   const t = useTranslations('gear');
   const format = useFormatter();
@@ -210,42 +277,59 @@ function Recommended({ data }: { data: TourRecommendations }) {
         <Callout variant="warning" title={t('section.noForecast')} />
       )}
       {data.items.length === 0 ? (
-        <EmptyState title={t('section.empty')} headingLevel={3} illustration="/illustrations/gear.svg" />
+        <EmptyState
+          title={t('section.empty')}
+          headingLevel={3}
+          illustration="/illustrations/gear.svg"
+        />
       ) : null}
-      {CATEGORIES.map((category) => {
-        const items = data.items.filter((item) => item.category === category);
-        if (items.length === 0) return null;
-        const headingId = `gear-group-${category}`;
-        return (
-          <section key={category} aria-labelledby={headingId} className="flex flex-col gap-2">
-            <h3 id={headingId} className="flex items-center gap-2 text-lg font-semibold">
-              <GroupIcon category={category} />
-              {t(`groups.${category}`)}
-              <span className="text-sm font-normal text-text-muted">
-                ({t('section.groupCount', { count: items.length })})
-              </span>
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {items.map((item) => (
-                <li
-                  key={item.item_key}
-                  className="rounded-md border border-border px-3 py-2"
-                  data-item={item.item_key}
-                >
-                  <span className="font-medium">{itemName(t, item.item_key)}</span>
-                  {item.reasons.length > 0 ? (
-                    <>
-                      {' — '}
-                      <span>{item.reasons.map((reason) => reasonText(t, reason)).join('; ')}</span>
-                      <SourceLinks reasons={item.reasons} />
-                    </>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {/* Essential and recommended side by side on wide screens, optional below them. */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {CATEGORIES.map((category) => {
+          const items = data.items.filter((item) => item.category === category);
+          if (items.length === 0) return null;
+          const headingId = `gear-group-${category}`;
+          return (
+            <section
+              key={category}
+              aria-labelledby={headingId}
+              className={`flex flex-col gap-2 rounded-card border border-border p-3 ${category === 'optional' ? 'md:col-span-2' : ''}`}
+            >
+              <h3 id={headingId} className="flex items-center gap-2 text-base font-semibold">
+                <GroupIcon category={category} />
+                {t(`groups.${category}`)}
+                <span className="text-sm font-normal text-text-muted">
+                  ({t('section.groupCount', { count: items.length })})
+                </span>
+              </h3>
+              <ul
+                className={`m-0 grid list-none gap-1 p-0 ${category === 'optional' ? 'grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]' : ''}`}
+              >
+                {items.map((item) => (
+                  <li
+                    key={item.item_key}
+                    data-item={item.item_key}
+                    className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-surface-muted"
+                  >
+                    <span className="text-text-muted">
+                      <GearIcon itemKey={item.item_key} />
+                    </span>
+                    <span className="min-w-0 flex-1 font-medium">{itemName(t, item.item_key)}</span>
+                    {item.reasons.length > 0 ? (
+                      <ItemInfo label={t('section.why', { item: itemName(t, item.item_key) })}>
+                        <span>
+                          {item.reasons.map((reason) => reasonText(t, reason)).join('; ')}
+                        </span>
+                        <SourceLinks reasons={item.reasons} />
+                      </ItemInfo>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
       <p className="text-sm text-text-muted">
         {t('section.calculatedFor', {
           season: season ?? t('unknown'),
@@ -319,8 +403,7 @@ function CreateList({ trail, params }: { trail: TrailDetail; params: TourParams 
   const t = useTranslations('gear');
   const queryClient = useQueryClient();
   const create = useMutation({
-    mutationFn: () =>
-      createTourList(params, trail.name.slice(0, 80)),
+    mutationFn: () => createTourList(params, trail.name.slice(0, 80)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: listsKey }),
   });
 

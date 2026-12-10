@@ -253,25 +253,16 @@ function PointCard({ point }: { point: WeatherPoint }) {
         <p className="text-sm text-text-muted">
           {t('elevationLabel')}: {v.meters(point.ele_m)}
         </p>
-        <p className="flex items-center gap-2">
-          {code ? (
-            <>
-              <WeatherIcon kind={code.icon} size={40} className="shrink-0" />
-              <span>
-                <span className="text-sm text-text-muted">{t('conditionsAtNoon')}: </span>
-                {t(`codes.${code.key}`)}
-              </span>
-            </>
-          ) : (
-            <>
-              <WeatherIcon kind="unknown" size={40} className="shrink-0" />
-              <span>
-                <span className="text-sm text-text-muted">{t('conditionsAtNoon')}: </span>
-                {v.unknown}
-              </span>
-            </>
-          )}
-        </p>
+        {/* Without a forecast for noon the line is left out, not filled with "unknown". */}
+        {code ? (
+          <p className="flex items-center gap-2">
+            <WeatherIcon kind={code.icon} size={40} className="shrink-0" />
+            <span>
+              <span className="text-sm text-text-muted">{t('conditionsAtNoon')}: </span>
+              {t(`codes.${code.key}`)}
+            </span>
+          </p>
+        ) : null}
         <dl className="flex flex-col divide-y divide-border text-sm">
           <Stat label={t('temperatureMin')}>{v.temperature(point.daily.temperature_min_c)}</Stat>
           <Stat label={t('temperatureMax')}>{v.temperature(point.daily.temperature_max_c)}</Stat>

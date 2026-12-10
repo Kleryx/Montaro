@@ -7,7 +7,7 @@
 # the trail reports (`report:<condition>`) a reason comes from, so the page can link to them.
 # `not_for_list: true` marks an item that is a prohibition, not something to pack.
 # No brands, no commercial links.
-version: "2026-12.2"
+version: "2026-12.3"
 
 items:
   water:
@@ -67,8 +67,9 @@ items:
   power_bank:
     name: {ro: Baterie externă, en: Power bank}
     reasons:
-      - {code: phone_for_emergency, category: essential}
-      - {code: no_signal_part, category: essential, when: {no_signal_part: true}}
+      # Optional on every tour (owner, 2026-12-10): a charged phone is enough for most day tours.
+      - {code: phone_for_emergency, category: optional}
+      - {code: no_signal_part, category: optional, when: {no_signal_part: true}}
 
   offline_map:
     name: {ro: Hartă offline, en: Offline map}

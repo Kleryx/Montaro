@@ -324,7 +324,7 @@ function Preview({
   return (
     <section
       aria-label={t('preview.label')}
-      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-3 top-[100px] z-10 flex flex-col gap-3 rounded-md p-4 mr-[60px] md:mr-0 md:right-auto md:bottom-[88px] md:left-[408px] md:top-auto md:w-80`}
+      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-3 top-[100px] z-10 flex max-h-[calc(100%-100px-96px)] flex-col gap-3 overflow-y-auto rounded-md p-4 mr-[60px] md:mr-0 md:right-auto md:bottom-[88px] md:left-[408px] md:top-auto md:max-h-[calc(100%-88px-84px)] md:w-80`}
     >
       <div className="flex items-start gap-2">
         <h2 className="flex-1 text-base font-semibold">{trail?.name ?? t('preview.unnamed')}</h2>

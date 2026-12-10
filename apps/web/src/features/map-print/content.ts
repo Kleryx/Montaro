@@ -14,6 +14,12 @@ export interface PdfContent {
   title: string;
   /** "Scara 1:25.000 · Pagina 1 din 3". */
   subtitle: (page: number, total: number) => string;
+  /** "Tot traseul · Pagina 1 din 4". */
+  overviewSubtitle: (total: number) => string;
+  /** What the boxes and the S/F discs on the overview mean. */
+  overviewLegend: string;
+  startLetter: string;
+  endLetter: string;
   stats: string;
   marking: string;
   emergency: string;
@@ -74,6 +80,10 @@ export function pdfContent(options: {
   return {
     title: trail.name,
     subtitle: (page, total) => t('pdf.subtitle', { scale, page, total }),
+    overviewSubtitle: (total) => t('pdf.overviewSubtitle', { total }),
+    overviewLegend: t('pdf.overviewLegend', { scale }),
+    startLetter: t('pdf.startLetter'),
+    endLetter: t('pdf.endLetter'),
     stats,
     marking: `${t('pdf.marking')}: ${
       trail.marking === null ? unknown : markingLabel(trail.marking, options.locale)

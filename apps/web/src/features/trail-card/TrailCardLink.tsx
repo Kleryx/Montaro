@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog } from '@montaro/ui';
+import { Button, CardIcon, Dialog } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -20,9 +20,11 @@ export function TrailCardLink({ trail }: { trail: TrailDetail }) {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <CardIcon />
         {t('link')}
       </Button>
       <Dialog
+        size="xl"
         open={open}
         onOpenChange={setOpen}
         title={t('dialog.title', { name: trail.name })}

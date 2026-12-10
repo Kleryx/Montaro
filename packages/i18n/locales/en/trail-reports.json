@@ -66,6 +66,15 @@
       "conditionsRequired": "Choose at least one condition.",
       "conditionsTooMany": "You can choose at most {limit, number} conditions.",
       "textTooLong": "The text can have at most {max, number} characters."
+    },
+    "presets": "Pick a date",
+    "preset": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "twoDaysAgo": "2 days ago",
+      "lastSaturday": "Last Saturday",
+      "lastSunday": "Last Sunday",
+      "weekAgo": "A week ago"
     }
   },
   "errors": {

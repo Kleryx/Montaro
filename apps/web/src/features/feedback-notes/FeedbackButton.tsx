@@ -1,11 +1,11 @@
 'use client';
 
-import { Button, Callout, Dialog, SegmentedControl } from '@montaro/ui';
+import { Button, Callout, SegmentedControl } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useState } from 'react';
 
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import { useAdminMe } from '../admin-shell/session';
@@ -18,8 +18,17 @@ const SPEECH_LANG: Record<string, string> = { ro: 'ro-RO', en: 'en-US' };
 
 function BugIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M8 2l1.88 1.88M14.12 3.88L16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
       <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z" />
       <path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4" />
@@ -29,8 +38,17 @@ function BugIcon() {
 
 function MicIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <rect x="9" y="2" width="6" height="12" rx="3" />
       <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8" />
     </svg>
@@ -57,7 +75,9 @@ function NoteForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
   const [href, setHref] = useState('');
   const dictation = useDictation(SPEECH_LANG[locale] ?? locale, text, setText);
 
-  useEffect(() => setHref(window.location.href), []);
+  // The panel stays open while the page changes underneath, so the shown address follows it.
+  const pathname = usePathname();
+  useEffect(() => setHref(window.location.href), [pathname]);
 
   const save = useMutation({
     mutationFn: () => createNote({ type, text: text.trim(), ...pageContext(locale) }),
@@ -86,7 +106,7 @@ function NoteForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
         : t('errors.saveFailed');
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-2">
       <SegmentedControl
         label={t('form.type')}
         value={type}
@@ -103,10 +123,10 @@ function NoteForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
           maxLength={5000}
-          rows={5}
+          rows={3}
           autoFocus
           placeholder={t('form.placeholder')}
-          className="mt-ease w-full rounded-md border-[1.5px] border-border-strong bg-surface p-3 text-base text-text outline-none focus:border-brand focus-visible:outline-none"
+          className="mt-ease w-full resize-y rounded-md border-[1.5px] border-border-strong bg-surface p-2 text-sm text-text outline-none focus:border-brand focus-visible:outline-none"
         />
       </div>
       {dictation.supported ? (
@@ -135,7 +155,7 @@ function NoteForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
           }
         />
       ) : null}
-      <p className="text-sm text-text-muted break-all">
+      <p className="text-xs text-text-muted break-all">
         {t('form.page')}: <span className="font-mono">{shownPath(href)}</span>
       </p>
       <div role="status">
@@ -162,10 +182,16 @@ function NoteForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
   );
 }
 
-/** A small floating bug button, only for administrators, to note bugs and ideas while testing. */
+/**
+ * A small floating bug button, only for administrators, to note bugs and ideas while testing. It
+ * opens a small panel in its corner that does not block the page: scrolling, clicking and moving
+ * around the app keep working while a note is written. Escape or the button closes it.
+ */
 export function FeedbackButton() {
   const t = useTranslations('feedback-notes');
   const me = useAdminMe();
+  const panelId = useId();
+  const titleId = useId();
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -179,31 +205,40 @@ export function FeedbackButton() {
   if (!isAdmin) return null;
 
   return (
-    <div className="fixed right-4 bottom-[calc(104px+env(safe-area-inset-bottom))] z-40 flex items-center gap-2 print:hidden">
-      <span role="status" className="text-sm">
-        {saved ? (
-          <span className="rounded-full bg-surface px-3 py-1.5 font-medium text-text shadow-md">
-            {t('saved')}
-          </span>
-        ) : null}
-      </span>
-      <Dialog
-        title={t('title')}
-        closeLabel={t('form.close')}
-        open={open}
-        onOpenChange={setOpen}
-        trigger={
-          <button
-            type="button"
-            aria-label={t('open')}
-            title={t('open')}
-            className="mt-press inline-flex size-11 items-center justify-center rounded-full bg-brand text-on-brand shadow-lg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            <BugIcon />
-          </button>
-        }
-      >
-        {open ? (
+    <div className="pointer-events-none fixed right-4 bottom-[calc(104px+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 print:hidden">
+      {open ? (
+        <section
+          id={panelId}
+          aria-labelledby={titleId}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setOpen(false);
+          }}
+          className="pointer-events-auto flex max-h-[calc(100dvh-10rem)] w-[min(20rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto rounded-card border border-border bg-surface p-3 shadow-xl"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 id={titleId} className="text-sm font-semibold">
+              {t('title')}
+            </h2>
+            <button
+              type="button"
+              aria-label={t('form.close')}
+              onClick={() => setOpen(false)}
+              className="inline-flex size-8 items-center justify-center rounded-full text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
           <NoteForm
             onSaved={() => {
               setOpen(false);
@@ -211,8 +246,28 @@ export function FeedbackButton() {
             }}
             onCancel={() => setOpen(false)}
           />
-        ) : null}
-      </Dialog>
+        </section>
+      ) : null}
+      <div className="flex items-center gap-2">
+        <span role="status" className="text-sm">
+          {saved ? (
+            <span className="pointer-events-auto rounded-full bg-surface px-3 py-1.5 font-medium text-text shadow-md">
+              {t('saved')}
+            </span>
+          ) : null}
+        </span>
+        <button
+          type="button"
+          aria-label={t('open')}
+          title={t('open')}
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          onClick={() => setOpen((value) => !value)}
+          className="mt-press pointer-events-auto inline-flex size-11 items-center justify-center rounded-full bg-brand text-on-brand shadow-lg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <BugIcon />
+        </button>
+      </div>
     </div>
   );
 }

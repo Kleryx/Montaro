@@ -1,7 +1,7 @@
 'use client';
 
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Button, MarkingBadge } from '@montaro/ui';
+import { Button, MarkingBadge, SwapIcon } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import { VerificationBadge } from '@/features/trail-verification/VerificationBadge';
@@ -9,11 +9,13 @@ import { VerificationBadge } from '@/features/trail-verification/VerificationBad
 import type { TrailDetail } from './api';
 import { useTrailPage } from './context';
 import { formatLength, splitDuration } from './format';
+import { TrailStatTiles } from './TrailStatTiles';
 
 const SAC_SCALES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'] as const;
 type SacScale = (typeof SAC_SCALES)[number];
 
-type StatKey = 'length' | 'ascent' | 'descent' | 'duration' | 'effort' | 'sac' | 'minEle' | 'maxEle';
+type StatKey =
+  'length' | 'ascent' | 'descent' | 'duration' | 'effort' | 'sac' | 'minEle' | 'maxEle';
 
 function isSac(value: string | null): value is SacScale {
   return value !== null && (SAC_SCALES as readonly string[]).includes(value);
@@ -131,14 +133,23 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
         {t('stats.title')}
       </h2>
       {known.length > 0 ? (
-        <dl className="flex flex-wrap gap-x-6 gap-y-3">
-          {known.map((item) => (
-            <div key={item.key} className="flex flex-col">
-              <dt className="text-sm text-text-muted">{t(`stats.${item.key}`)}</dt>
-              <dd className="text-2xl font-bold tabular-nums">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <TrailStatTiles
+          values={{
+            length: items[0]!.value,
+            ascent: items[1]!.value,
+            descent: items[2]!.value,
+            duration: items[3]!.value,
+            effort: trail.effort,
+            sac:
+              sac === null
+                ? null
+                : { scale: SAC_SCALES.indexOf(sac) + 1, text: `${sac} · ${t(`sac.${sac}.name`)}` },
+            minEle: items[6]!.value,
+            maxEle: items[7]!.value,
+            minEleM: trail.min_ele_m,
+            maxEleM: trail.max_ele_m,
+          }}
+        />
       ) : null}
       {missing.length > 0 ? (
         <p className="text-sm">
@@ -147,7 +158,6 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
           })}
         </p>
       ) : null}
-      <p className="text-sm text-text-muted">{t('stats.durationNote')}</p>
       {sac ? <p className="text-sm text-text-muted">{t(`sac.${sac}.help`)}</p> : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -155,6 +165,7 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
           aria-pressed={reversed}
           onClick={() => setDirection(reversed ? 'forward' : 'reverse')}
         >
+          <SwapIcon />
           {t('direction.reverse')}
         </Button>
         <span role="status" className="text-sm text-text-muted">

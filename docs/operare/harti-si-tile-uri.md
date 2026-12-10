@@ -30,7 +30,7 @@ ca `null`, iar clienții îl ascund.
 | `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
 | `slope` | panta | `montaro-pipelines tiles slope` | în R2 |
 | `satellite` | harta de satelit: mozaic propriu Copernicus Sentinel-2 L2A, vara anului ales, fără nori (#644); înainte, copia EOX 2016 (#643). Raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --source sentinel2 --year <an>` | nu există încă: generarea pentru toată țara și urcarea în R2 sunt în Human-todo |
-| `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, parțial (989/2800 bucăți, 2026-12-09); restul se generează |
+| `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, toată țara (2800/2800 bucăți, 1,29 milioane de curbe, ~1,3 GB, 2026-12-10) |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
 | vreme (`weather/…`) | prognoza ECMWF: temperatură, vânt, precipitații, nori, pe 48 de ore | `montaro-pipelines tiles weather` | nu există încă: rularea programată, urcarea în R2 și CORS sunt în Human-todo #674 (vezi „Vremea” mai jos) |
 | zăpadă (`snow/…`) | acoperirea cu zăpadă din imagini satelit Copernicus (HR-S&I), la munți, cu data imaginii; norii rămân „necunoscut” | `montaro-pipelines snow update` | nu există încă: contul CDSE, prima rulare, urcarea în R2 și cron-ul sunt în Human-todo (vezi „Zăpada” mai jos) |
@@ -274,9 +274,9 @@ Sentinel-2). Datele sunt gratuite, cu atribuire obligatorie (textul e în `ATTRI
 
 ## Ce e încă de făcut
 
-- `terrain`, `slope` și `contours` sunt în `infra/render/martin.yaml`. `contours` e încă parțial: după ce
-  se generează restul bucăților, fișierul complet se urcă în R2 peste cel vechi (același nume), fără
-  altă schimbare în Martin.
+- `terrain`, `slope` și `contours` sunt în `infra/render/martin.yaml`, toate complete în R2. Generarea
+  completă a curbelor a durat ~3 h 54 min cu 10 procese. La o regenerare, fișierul nou se urcă peste
+  cel vechi (același nume), fără altă schimbare în Martin.
 - Variabilele de pe Render și verificarea finală sunt în issue-ul Human-todo #435.
 - Regula de cache Cloudflare pentru tile-uri e în Human-todo #498.
 - Vremea: cron-ul, regula CORS pe `montaro-tiles` și `MONTARO_MAPCONFIG_WEATHER_INDEX_URL` sunt în

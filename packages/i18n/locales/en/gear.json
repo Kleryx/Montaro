@@ -52,7 +52,8 @@
       "water": "water",
       "huts": "huts",
       "area_rules": "area rules"
-    }
+    },
+    "why": "Why: {item}"
   },
   "groups": {
     "essential": "Essential",

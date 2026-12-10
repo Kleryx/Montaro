@@ -55,7 +55,7 @@ async def validity(db: Database) -> DataInfo | None:
             }
         }
     ]
-    rows = await db[TRANSIT_TRIPS].aggregate(pipeline).to_list(1)
+    rows = await (await db[TRANSIT_TRIPS].aggregate(pipeline)).to_list(1)
     if not rows:
         return None
     return DataInfo(

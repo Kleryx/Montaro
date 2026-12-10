@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog } from '@montaro/ui';
+import { Button, Dialog, NoteIcon } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -18,6 +18,7 @@ export function OsmNoteButton({ trail }: { trail: TrailDetail }) {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
+        <NoteIcon />
         {t('button')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen} title={t('title')} closeLabel={t('close')}>
