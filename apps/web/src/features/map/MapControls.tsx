@@ -2,7 +2,7 @@
 
 import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { CompassIcon, LocateIcon, MinusIcon, PlusIcon } from './icons';
 import { useMap } from './MapContext';
@@ -135,6 +135,104 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
           onClick={() => map.zoomOut({ animate })}
         />
       </div>
+    </div>
+  );
+}
+
+const iconProps = {
+  width: 22,
+  height: 22,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+};
+
+function EnterFullscreenIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </svg>
+  );
+}
+
+function ExitFullscreenIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+    </svg>
+  );
+}
+
+const subscribeFullscreen = (onChange: () => void) => {
+  document.addEventListener('fullscreenchange', onChange);
+  return () => document.removeEventListener('fullscreenchange', onChange);
+};
+const isFullscreen = () => document.fullscreenElement !== null;
+const supportsFullscreen = () => document.fullscreenEnabled === true;
+
+/**
+ * „Ecran complet”: puts the whole page on the screen, like F11 (Fullscreen API on the document
+ * element). Hidden where the browser has no Fullscreen API (e.g. Safari on iPhone). The map is
+ * resized on every `fullscreenchange`; an error of the API is shown, not swallowed.
+ */
+export function FullscreenButton() {
+  const t = useTranslations('map');
+  const { map } = useMap();
+  const [error, setError] = useState<string | null>(null);
+  const supported = useSyncExternalStore(() => () => {}, supportsFullscreen, () => false);
+  const active = useSyncExternalStore(subscribeFullscreen, isFullscreen, () => false);
+
+  useEffect(() => {
+    if (!map) return;
+    // The layout settles after the event, so the map is resized now and on the next frame.
+    const resize = () => {
+      setError(null);
+      map.resize();
+      requestAnimationFrame(() => map.resize());
+    };
+    document.addEventListener('fullscreenchange', resize);
+    return () => document.removeEventListener('fullscreenchange', resize);
+  }, [map]);
+
+  if (!supported) return null;
+
+  const toggle = () => {
+    setError(null);
+    const request = document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen();
+    request.catch((reason: unknown) => {
+      const detail = reason instanceof Error && reason.message ? reason.message : null;
+      setError(detail ? `${t('fullscreen.error')} (${detail})` : t('fullscreen.error'));
+    });
+  };
+
+  const label = active ? t('fullscreen.exit') : t('fullscreen.enter');
+  return (
+    <div className="relative">
+      {error ? (
+        <p
+          role="alert"
+          className="absolute top-0 right-full mr-2 w-60 rounded-control bg-surface px-3 py-2 text-sm text-text shadow-raised"
+        >
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-pressed={active}
+        className="mt-press inline-flex size-12 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        onClick={toggle}
+      >
+        <span aria-hidden="true" className="inline-flex">
+          {active ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}
+        </span>
+      </button>
     </div>
   );
 }

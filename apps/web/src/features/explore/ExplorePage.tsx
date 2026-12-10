@@ -17,6 +17,7 @@ import { FiltersPanel } from '../explore-filters/FiltersPanel';
 import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
+import { FullscreenButton } from '../map/MapControls';
 import { LegendButton } from '../map-layers';
 import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
@@ -294,6 +295,7 @@ export function ExplorePage() {
           <>
             <TerrainToggle glass />
             <LegendButton open={legendOpen} onOpenChange={changeLegend} />
+            <FullscreenButton />
           </>
         }
         controlsClassName="absolute top-[76px] right-3 md:top-3"
