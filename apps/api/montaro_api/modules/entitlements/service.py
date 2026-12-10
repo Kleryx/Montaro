@@ -1,6 +1,7 @@
 """Which plan a user is on and what it allows. The only module that reads `billing`."""
 
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from fastapi import Request
@@ -79,15 +80,42 @@ def _window(name: str, now: datetime) -> tuple[str, int]:
     raise ValueError(f"Not a counted limit: {name}")
 
 
+@dataclass(frozen=True)
+class Usage:
+    """How much of a counted limit is used in the current window. `limit` and `remaining` are
+    `None` when the plan has no limit."""
+
+    limit: int | None
+    used: int
+    remaining: int | None
+    resets_in_s: int
+
+
+async def usage(
+    redis: Redis, ent: Entitlements, name: str, identity: str, now: datetime | None = None
+) -> Usage:
+    """Reads the counter of `name` without counting a use."""
+    limit = ent.limits[name]
+    bucket, left = _window(name, now or datetime.now(UTC))
+    if limit is None:
+        return Usage(None, 0, None, left)
+    try:
+        raw = await redis.get(f"entitlement:{name}:{identity}:{bucket}")
+    except RedisError as exc:
+        raise AppError("provider_unavailable", 503, "Limit counter unavailable.") from exc
+    used = int(raw) if raw else 0
+    return Usage(limit, used, max(limit - used, 0), left)
+
+
 async def consume(
     redis: Redis, ent: Entitlements, name: str, identity: str, now: datetime | None = None
-) -> None:
+) -> Usage:
     """Counts one use of `name`; raises `429 plan_limit_reached` past the plan's limit."""
     limit = ent.limits[name]
     moment = now or datetime.now(UTC)
     bucket, left = _window(name, moment)  # validates the name even when there is no limit
     if limit is None:
-        return
+        return Usage(None, 0, None, left)
     key = f"entitlement:{name}:{identity}:{bucket}"
     try:
         count = await redis.incr(key)
@@ -103,6 +131,7 @@ async def consume(
             {"limit": name, "value": limit, "plan": ent.plan},
             headers={"Retry-After": str(max(left, 1))},
         )
+    return Usage(limit, count, max(limit - count, 0), left)
 
 
 def client_identity(request: Request, user_id: uuid.UUID | None) -> str:

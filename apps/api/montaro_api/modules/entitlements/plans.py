@@ -35,8 +35,12 @@ FEATURE_MIN_PLAN: Final[dict[str, str]] = {
 # at the start of the UTC day or month, `_max` is a cap on how many the user may own.
 OWNER_TBD: Final = None
 LIMITS: Final[dict[str, dict[str, int | None]]] = {
+    # AI search of a signed-in user, counted per user.
     "ai_search_per_day": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
-    "ai_assistant_per_month": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+    # AI search without an account, counted per IP address (the landing demo, ADR 0004).
+    "ai_search_anon_per_day": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
+    # The trail assistant, counted per user.
+    "ai_assistant_per_day": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
     "collections_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
     "exports_max": {FREE: OWNER_TBD, PLUS: OWNER_TBD},
 }
