@@ -111,7 +111,7 @@ export function AiLimitMessage({
           </Link>
         ) : null}
         {free ? (
-          <Link href="/supporter" className={`inline-flex min-h-11 items-center ${linkClassName}`}>
+          <Link href="/pricing" className={`inline-flex min-h-11 items-center ${linkClassName}`}>
             {t('limit.goPlus')}
           </Link>
         ) : null}
