@@ -23,5 +23,17 @@
     "tooLong": "The question is too long (at most {max} characters).",
     "network": "We could not connect. Check your connection and try again.",
     "generic": "The question could not be sent. Try again."
+  },
+  "limit": {
+    "title": "You used today’s questions",
+    "anonymous": "Without an account you can ask only a few questions a day. A free account gives you more, and Montaro Plus many more.",
+    "signedIn": "You used all of today’s assistant questions. They reset tomorrow; Montaro Plus gives you many more.",
+    "makeAccount": "Create an account",
+    "goPlus": "Go to Plus",
+    "safetyStillWorks": "Safety questions still get the fixed answer, and the data on this page stays available."
+  },
+  "budget": {
+    "title": "The assistant is unavailable today",
+    "body": "The app’s daily assistant cost limit has been reached. Try again tomorrow. The trail data on this page stays available; the assistant does not say and cannot guarantee that a trail is safe."
   }
 }
