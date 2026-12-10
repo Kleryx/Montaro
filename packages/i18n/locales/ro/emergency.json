@@ -42,5 +42,37 @@
     "alerts": "Alerte oficiale",
     "tripPlans": "Planuri de ieșire"
   },
-  "offlineNote": "Pentru folosire fără semnal, instalează aplicația mobilă sau tipărește cartonașul traseului."
+  "offlineNote": "Pentru folosire fără semnal, instalează aplicația mobilă sau tipărește cartonașul traseului.",
+  "savedAlerts": {
+    "title": "Alerte active pe traseele tale salvate",
+    "loading": "Se încarcă alertele…",
+    "failed": "Nu am putut încărca alertele pentru traseele salvate. Absența lor aici nu înseamnă că nu există.",
+    "retry": "Încearcă din nou",
+    "noSaved": "Nu ai trasee salvate. Salvează un traseu ca să vezi aici alertele oficiale care îl privesc.",
+    "none": "Nu avem alerte oficiale active pentru traseele tale salvate. Asta nu înseamnă că traseele sunt sigure.",
+    "all": "{count, plural, one {Vezi alerta} few {Vezi toate cele # alerte} other {Vezi toate cele # de alerte}}"
+  },
+  "sections": {
+    "alerts": {
+      "title": "Alerte oficiale",
+      "text": "Alertele active, cu sursa și data publicării."
+    },
+    "tripPlans": {
+      "title": "Planuri de tură",
+      "text": "Spune cuiva unde pleci și când te întorci."
+    },
+    "guides": {
+      "title": "Ghizi montani",
+      "text": "Ghizi cu identitatea și atestatul verificate."
+    },
+    "learn": {
+      "title": "Învață",
+      "text": "Ghiduri scurte: marcaje, glosar, prima tură."
+    },
+    "avalanche": {
+      "title": "Avalanșe",
+      "text": "Alertele de avalanșă; buletinul fiecărui traseu e pe pagina traseului."
+    },
+    "disclaimer": "Niciun traseu nu e sigur. Informațiile de aici nu înlocuiesc indicațiile autorităților și ale Salvamont."
+  }
 }
