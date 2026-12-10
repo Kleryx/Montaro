@@ -37,3 +37,17 @@ export function setAggregateOptIn(enabled: boolean) {
     schema: aggregateOptInSchema,
   });
 }
+
+export const trailHeatOptInKey = ['account', 'trail-heat-opt-in'] as const;
+
+export function fetchTrailHeatOptIn(signal?: AbortSignal) {
+  return apiFetch('/api/v1/me/trail-heat-opt-in', { schema: aggregateOptInSchema, signal });
+}
+
+export function setTrailHeatOptIn(enabled: boolean) {
+  return apiFetch('/api/v1/me/trail-heat-opt-in', {
+    method: 'PUT',
+    body: { enabled },
+    schema: aggregateOptInSchema,
+  });
+}

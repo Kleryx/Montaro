@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
-from montaro_api.modules.privacy.schema import PRIVACY_ZONES
+from montaro_api.modules.privacy.schema import PRIVACY_ZONES, TRAIL_HEAT_OPT_INS
 from montaro_api.modules.privacy.schemas import ZoneCreate
 
 MAX_ZONES = 5
@@ -77,3 +77,22 @@ async def apply_privacy_zones[P: Sequence[float]](
         for p in points
         if not any(distance_m(p[0], p[1], lon, lat) <= radius for lon, lat, radius in zones)
     ]
+
+
+async def is_trail_heat_enabled(db: Database, user_id: uuid.UUID) -> bool:
+    return await db[TRAIL_HEAT_OPT_INS].find_one({"_id": user_id}, {"_id": 1}) is not None
+
+
+async def set_trail_heat_enabled(db: Database, user_id: uuid.UUID, enabled: bool) -> bool:
+    """Consent to count this user's activities, anonymously, in the most walked trails layer.
+
+    Turning it off deletes the document; the published layer is recomputed from scratch by the
+    next run of the job, so the user's activities leave it then.
+    """
+    if enabled:
+        await db[TRAIL_HEAT_OPT_INS].update_one(
+            {"_id": user_id}, {"$setOnInsert": {"created_at": m.now()}}, upsert=True
+        )
+    else:
+        await db[TRAIL_HEAT_OPT_INS].delete_one({"_id": user_id})
+    return enabled

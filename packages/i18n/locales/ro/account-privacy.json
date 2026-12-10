@@ -46,5 +46,13 @@
     "not_found": "Zona nu mai există.",
     "network_error": "Nu avem conexiune la server. Verifică internetul și încearcă din nou.",
     "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu."
+  },
+  "trailHeatOptIn": {
+    "heading": "Harta traseelor umblate",
+    "explanation": "Dacă activezi comutatorul, activitățile tale sunt numărate anonim în stratul „Trasee umblate” de pe hartă. Un segment de traseu apare doar când l-au parcurs cel puțin {min} persoane diferite. Primii și ultimii 500 m ai fiecărei activități și tot ce e în zonele tale de confidențialitate nu se folosesc niciodată. Nu se arată niciodată traseul tău, numele tău sau orele. Activitățile din Strava nu sunt numărate. Poți opri oricând; activitățile tale ies de pe hartă la următoarea actualizare zilnică.",
+    "label": "Folosește activitățile mele, anonim, pentru harta traseelor umblate",
+    "loading": "Se încarcă setarea…",
+    "loadError": "Nu am putut încărca setarea.",
+    "saveError": "Nu am putut salva setarea. Încearcă din nou."
   }
 }

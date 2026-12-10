@@ -1,14 +1,20 @@
-"""Personal data export: the user's privacy zones."""
+"""Personal data export: the user's privacy zones and the trail heat consent."""
 
 import uuid
 from typing import Any
 
 from montaro_api.core.db import Database
+from montaro_api.modules.privacy.schema import TRAIL_HEAT_OPT_INS
 from montaro_api.modules.privacy.service import list_zones
 
 
 async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
+    opt_in = await db[TRAIL_HEAT_OPT_INS].find_one({"_id": user_id})
     return {
+        "trail_heat_opt_in": {
+            "enabled": opt_in is not None,
+            "since": opt_in["created_at"].isoformat().replace("+00:00", "Z") if opt_in else None,
+        },
         "privacy_zones": [
             {
                 "id": str(z["_id"]),

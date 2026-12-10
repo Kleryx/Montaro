@@ -27,7 +27,8 @@
     "hazards": "Reported hazards",
     "slope": "Slope angle",
     "signal": "Mobile signal",
-    "transport": "Transport"
+    "transport": "Transport",
+    "trail_heat": "Most walked trails"
   },
   "legend": {
     "markings": "Markings",
@@ -138,5 +139,15 @@
     "close": "Close",
     "notVerified": "Montaro does not check whether the water is safe to drink. Check the source and treat the water before you drink.",
     "source": "The place comes from OpenStreetMap; the state of the source may have changed."
+  },
+  "trailHeat": {
+    "loadFailed": "The most walked trails could not be loaded.",
+    "unknown": "Unknown: the most walked trails layer has not been computed yet. A segment appears only when at least {min} different people walked it.",
+    "legend": {
+      "low": "Walked trail segment: not many people",
+      "medium": "Walked trail segment: a fair number of people",
+      "high": "Walked trail segment: many people",
+      "source": "Counted from activities recorded in Montaro by people who agreed, anonymously, over the last year. A segment appears only when at least 10 different people walked it; the first and last 500 m of every activity are left out. A segment with no colour means not enough data, not that nobody walks there. This is not a safety or recommendation signal."
+    }
   }
 }

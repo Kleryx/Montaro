@@ -8,9 +8,15 @@ from fastapi import APIRouter, Depends, Response
 from montaro_api.core.db import Database, Document, get_db
 from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.privacy import service
-from montaro_api.modules.privacy.schemas import ZoneCreate, ZoneList, ZoneOut
+from montaro_api.modules.privacy.schemas import (
+    TrailHeatOptInIn,
+    TrailHeatOptInOut,
+    ZoneCreate,
+    ZoneList,
+    ZoneOut,
+)
 
-router = APIRouter(prefix="/me/privacy-zones", tags=["privacy"])
+router = APIRouter(tags=["privacy"])
 
 Db = Annotated[Database, Depends(get_db)]
 User = Annotated[CurrentUser, Depends(get_current_user)]
@@ -25,17 +31,31 @@ def _out(zone: Document) -> ZoneOut:
     )
 
 
-@router.get("", response_model=ZoneList)
+@router.get("/me/privacy-zones", response_model=ZoneList)
 async def list_(db: Db, user: User) -> ZoneList:
     return ZoneList(items=[_out(z) for z in await service.list_zones(db, user.id)])
 
 
-@router.post("", response_model=ZoneOut, status_code=201)
+@router.post("/me/privacy-zones", response_model=ZoneOut, status_code=201)
 async def create(payload: ZoneCreate, db: Db, user: User) -> ZoneOut:
     return _out(await service.create_zone(db, user.id, payload))
 
 
-@router.delete("/{zone_id}", status_code=204)
+@router.delete("/me/privacy-zones/{zone_id}", status_code=204)
 async def delete(zone_id: uuid.UUID, db: Db, user: User) -> Response:
     await service.delete_zone(db, user.id, zone_id)
     return Response(status_code=204)
+
+
+@router.get("/me/trail-heat-opt-in", response_model=TrailHeatOptInOut)
+async def get_trail_heat_opt_in(db: Db, user: User) -> TrailHeatOptInOut:
+    return TrailHeatOptInOut(enabled=await service.is_trail_heat_enabled(db, user.id))
+
+
+@router.put("/me/trail-heat-opt-in", response_model=TrailHeatOptInOut)
+async def put_trail_heat_opt_in(
+    payload: TrailHeatOptInIn, db: Db, user: User
+) -> TrailHeatOptInOut:
+    return TrailHeatOptInOut(
+        enabled=await service.set_trail_heat_enabled(db, user.id, payload.enabled)
+    )

@@ -46,5 +46,13 @@
     "not_found": "The zone no longer exists.",
     "network_error": "We cannot reach the server. Check your connection and try again.",
     "rate_limited": "Too many attempts. Try again later."
+  },
+  "trailHeatOptIn": {
+    "heading": "Most walked trails map",
+    "explanation": "When you turn this on, your activities count, anonymously, in the “Most walked trails” map layer. A trail segment is shown only when at least {min} different people walked it. The first and last 500 m of every activity, and everything inside your privacy zones, are never used. Your route, name or times are never shown. Strava activities are not counted. You can turn it off at any time; your activities leave the map at the next daily update.",
+    "label": "Use my activities, anonymously, for the most walked trails map",
+    "loading": "Loading the setting…",
+    "loadError": "The setting could not be loaded.",
+    "saveError": "The setting could not be saved. Try again."
   }
 }

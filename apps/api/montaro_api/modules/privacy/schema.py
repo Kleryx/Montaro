@@ -8,11 +8,21 @@ The `ON DELETE CASCADE` on users is `delete.py`.
 from pymongo import ASCENDING, GEOSPHERE, IndexModel
 
 PRIVACY_ZONES = "privacy_zones"
+# Consent to the "most walked trails" map layer (#717): a document exists only while the user
+# agrees (its `_id` is the user id); turning the setting off deletes it. Off by default.
+TRAIL_HEAT_OPT_INS = "trail_heat_opt_ins"
 ALLOWED_RADII_M = (200, 500, 1000)
 
 _UUID = {"bsonType": "binData"}
 
 VALIDATORS = {
+    TRAIL_HEAT_OPT_INS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "created_at"],
+            "properties": {"_id": _UUID, "created_at": {"bsonType": "date"}},
+        }
+    },
     PRIVACY_ZONES: {
         "$jsonSchema": {
             "bsonType": "object",
