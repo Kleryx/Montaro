@@ -1,10 +1,11 @@
 'use client';
 
 import { type Marking, markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Badge, MarkingBadge } from '@montaro/ui';
+import { Badge } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 
+import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { Link } from '@/i18n/navigation';
 
 import { CompareToggle } from '../trail-compare/CompareToggle';
@@ -219,12 +220,10 @@ export function TrailCard({
 }
 
 /**
- * The cover photo (#638) in a small square; without one, the marking on a neutral background,
- * never a generic mountain photo.
+ * The cover photo (#638) in a small square; without one, the map of the trail (#750),
+ * never a generic image.
  */
 function TrailThumb({ trail }: { trail: TrailSummary }) {
-  const locale = useLocale() as MarkingLocale;
-  const marking = trail.marking ?? null;
   const cover = trail.cover ?? null;
   return (
     <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
@@ -238,12 +237,7 @@ function TrailThumb({ trail }: { trail: TrailSummary }) {
           className="size-full object-cover"
         />
       ) : (
-        <MarkingBadge
-          size="lg"
-          marking={marking}
-          label={markingLabel(marking, locale)}
-          showLabel={false}
-        />
+        <TrailMapCover slug={trail.slug} name={trail.name} size="thumb" />
       )}
     </div>
   );

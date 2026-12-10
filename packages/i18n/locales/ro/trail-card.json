@@ -58,5 +58,13 @@
       "tiles": "Hărțile zonei nu s-au încărcat complet.",
       "noGeometry": "Traseul nu are geometrie: harta este necunoscută."
     }
+  },
+  "mapCover": {
+    "alt": "Harta traseului {name}, cu relieful, linia traseului, startul și cel mai înalt punct",
+    "loading": "Se pregătește harta traseului…",
+    "error": "Harta traseului nu s-a putut pregăti.",
+    "retry": "Încearcă din nou",
+    "unknown": "Harta traseului: necunoscută.",
+    "attribution": "© OpenStreetMap contributors"
   }
 }

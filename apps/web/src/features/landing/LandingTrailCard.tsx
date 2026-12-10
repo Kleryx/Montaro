@@ -1,11 +1,11 @@
 'use client';
 
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { MarkingBadge } from '@montaro/ui';
 import Image from 'next/image';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import type { TrailSummary } from '@/features/explore/api';
+import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { Link } from '@/i18n/navigation';
 
 import { CardSaveButton } from './CardSaveButton';
@@ -26,7 +26,7 @@ export function durationRange(seconds: number): { from: number; to: number } {
 
 /**
  * One card of the trail row (#660): a large 4:3 image (the cover photo of #638; without one, the
- * marking on a neutral background), "Save" in its corner for signed-in visitors, the name on one line, the
+ * map of the trail, #750), "Save" in its corner for signed-in visitors, the name on one line, the
  * area, and one line of facts: "Effort 2/4 · 8.9 km · ~2.5–3 h". Every missing value says
  * "unknown"; nothing is shown as 0 and no rating is made up.
  */
@@ -88,15 +88,14 @@ export function LandingTrailCard({ trail }: { trail: TrailSummary }) {
               loading="lazy"
               className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
             />
-          ) : marking ? (
-            <MarkingBadge
-              marking={marking}
-              label={markingText}
-              size="lg"
-              showLabel={false}
-              className="rounded-md bg-white p-2 shadow-[0_1px_0_rgba(23,37,30,0.15)] transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+          ) : (
+            <TrailMapCover
+              slug={trail.slug}
+              name={title}
+              size="medium"
+              className="transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
             />
-          ) : null}
+          )}
           <span className="sr-only">{t('card.markingValue', { value: markingText })}</span>
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">

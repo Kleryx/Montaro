@@ -58,5 +58,13 @@
       "tiles": "The map of the area did not load completely.",
       "noGeometry": "The trail has no geometry: the map is unknown."
     }
+  },
+  "mapCover": {
+    "alt": "Map of the trail {name}, with relief, the trail line, the start and the highest point",
+    "loading": "Preparing the trail map…",
+    "error": "The trail map could not be prepared.",
+    "retry": "Try again",
+    "unknown": "Trail map: unknown.",
+    "attribution": "© OpenStreetMap contributors"
   }
 }
