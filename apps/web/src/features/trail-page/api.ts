@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { coverSchema } from '@/features/explore/api';
+import { coverSchema as summaryCoverSchema } from '@/features/explore/api';
+import { creditSchema } from '@/features/trail-photos/api';
 import { apiFetch } from '@/lib/api';
 
 const markingSchema = z.object({
@@ -19,6 +20,9 @@ const pointSchema = z.object({
   type: z.literal('Point'),
   coordinates: z.tuple([z.number(), z.number()]).rest(z.number()),
 });
+
+/** The cover with the credit of an imported photo, shown only behind the "i" (#749). */
+const coverSchema = summaryCoverSchema.extend({ credit: creditSchema.nullable().optional() });
 
 const multiLineStringSchema = z.object({
   type: z.literal('MultiLineString'),

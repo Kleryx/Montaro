@@ -15,6 +15,7 @@ import { iconPath, isHut, isPlaceCategory } from './categories';
 import { ClimbingFacts } from './Climbing';
 import { fetchPlace, placeKey } from './client';
 import { PlaceMap } from './PlaceMap';
+import { PlacePhotos } from './PlacePhotos';
 import type { Place } from './schemas';
 import { TrailCard } from './TrailCard';
 
@@ -119,6 +120,7 @@ function Loaded({ place }: { place: Place }) {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <Header place={place} />
       <PlaceMap lon={lon} lat={lat} name={name} />
+      <PlacePhotos placeId={place.id} name={name} />
       {isHut(place.category) ? <Callout variant="info" title={t('hutNotice')} /> : null}
       <Facts place={place} />
       {place.category === 'climbing_crag' ? <ClimbingFacts place={place} /> : null}
