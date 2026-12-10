@@ -176,7 +176,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
     { key: 'duration', icon: <ClockIcon size={16} />, value: values.duration },
     { key: 'ascent', icon: <TrendUpIcon size={16} />, value: values.ascent },
     { key: 'descent', icon: <TrendDownIcon size={16} />, value: values.descent },
-  ].filter((m): m is { key: string; icon: ReactNode; value: string } => m.value !== null);
+  ].filter((m): m is typeof m & { value: string } => m.value !== null);
   const effortName =
     effort === null
       ? null
@@ -245,7 +245,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
           ? `${t('stats.altitude')}: ${t('stats.altitudeValue', { min: values.minEle, max: values.maxEle })}`
           : null}
       </div>
-      <Silhouette min={values.minEle} max={values.maxEle} />
+      <Silhouette min={values.minEleM} max={values.maxEleM} />
     </div>
   );
 }
