@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stripe: { width: SIZE - 2, height: 9 },
+  stripe: { width: 9, height: SIZE - 2 },
   crossH: { position: 'absolute', width: 18, height: 5 },
   crossV: { position: 'absolute', width: 5, height: 18 },
   triangle: {

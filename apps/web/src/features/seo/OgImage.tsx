@@ -24,7 +24,7 @@ function MarkingSymbol({ marking }: { marking: Marking | null }) {
   const fill = FILL[marking?.color ?? 'unknown'];
   const shape =
     marking?.shape === 'stripe' ? (
-      <rect x="0" y="8" width="24" height="8" fill={fill} />
+      <rect x="8" y="0" width="8" height="24" fill={fill} />
     ) : marking?.shape === 'cross' ? (
       <path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" fill={fill} />
     ) : marking?.shape === 'triangle' ? (
