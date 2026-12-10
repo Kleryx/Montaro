@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { planBadgeSchema } from '@/features/billing/SupporterBadge';
 import { apiFetch } from '@/lib/api';
 
 export const REVIEWS_PAGE_SIZE = 10;
@@ -9,7 +10,11 @@ export type ReviewSort = 'recent' | 'helpful';
 
 export const reviewSchema = z.object({
   id: z.string(),
-  author: z.object({ id: z.string(), display_name: z.string() }),
+  author: z.object({
+    id: z.string(),
+    display_name: z.string(),
+    badge: planBadgeSchema.nullable().optional(),
+  }),
   rating: z.number().int().min(1).max(5),
   text: z.string(),
   hiked_on: z.string(),

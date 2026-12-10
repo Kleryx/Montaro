@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { planBadgeSchema } from '@/features/billing/SupporterBadge';
+
 export const ROLES = ['organizer', 'guide', 'member'] as const;
 export const RSVPS = ['going', 'maybe', 'not_going'] as const;
 export type Rsvp = (typeof RSVPS)[number];
@@ -34,6 +36,7 @@ export type Summary = z.infer<typeof summarySchema>;
 export const memberSchema = z.object({
   user_id: z.string(),
   display_name: z.string(),
+  badge: planBadgeSchema.nullable().optional(),
   role: z.enum(ROLES),
   rsvp: z.enum(RSVPS).nullable().optional(),
 });

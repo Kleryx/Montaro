@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { PlanBadge } from '@/features/billing/SupporterBadge';
 import { FlagButton } from '@/features/flag-content/FlagButton';
 
 import { markHelpful, type Review } from './api';
@@ -49,6 +50,7 @@ export function ReviewItem({
             {review.author.display_name}
             {isOwn ? <span className="ml-2 text-sm font-normal">({t('list.yours')})</span> : null}
           </h4>
+          {review.author.badge ? <PlanBadge badge={review.author.badge} /> : null}
           <span className="flex items-center gap-2">
             <Stars value={review.rating} />
             <span className="font-medium">{t('rating.value', { rating: review.rating })}</span>

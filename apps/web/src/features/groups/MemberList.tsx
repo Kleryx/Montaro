@@ -4,6 +4,8 @@ import { Button, Callout } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
+import { PlanBadge } from '@/features/billing/SupporterBadge';
+
 import { groupKey, groupsKey, removeMember, sendRsvp } from './client';
 import { type Group, type Member, RSVPS, type Rsvp } from './schemas';
 
@@ -66,6 +68,11 @@ export function MemberList({
           >
             <span>
               <span className="font-medium">{member.display_name}</span>
+              {member.badge ? (
+                <span className="ml-2">
+                  <PlanBadge badge={member.badge} />
+                </span>
+              ) : null}
               {member.user_id === me ? ` (${t('members.you')})` : ''}
               <span className="ml-2 text-sm text-text-muted">{t(`role.${member.role}`)}</span>
             </span>
