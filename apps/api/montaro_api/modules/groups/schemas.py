@@ -14,6 +14,7 @@ from pydantic import (
     model_validator,
 )
 
+from montaro_api.modules.entitlements.schemas import PlanBadge
 from montaro_api.modules.groups.schema import MAX_CHECKPOINTS, MAX_MEMBERS
 from montaro_api.modules.plans.schemas import PlanSummary
 from montaro_api.modules.trails.schemas import TrailSummary
@@ -95,6 +96,8 @@ class Member(BaseModel):
 
     user_id: uuid.UUID
     display_name: str
+    # Only when the member chose to show it to others.
+    badge: PlanBadge | None = None
     role: Role
     rsvp: Rsvp | None  # null: has not answered yet
 

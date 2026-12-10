@@ -54,5 +54,13 @@
     "loading": "Se încarcă setarea…",
     "loadError": "Nu am putut încărca setarea.",
     "saveError": "Nu am putut salva setarea. Încearcă din nou."
+  },
+  "planBadgeOptIn": {
+    "heading": "Insigna planului",
+    "explanation": "Dacă ai Montaro Plus, vezi mereu propria insignă. Altora le-o arătăm (lângă numele tău, în recenzii și în grupuri) doar dacă activezi comutatorul. Implicit e oprit: nimeni nu află ce plan ai fără alegerea ta.",
+    "label": "Arată insigna Plus celorlalți",
+    "loading": "Se încarcă setarea…",
+    "loadError": "Nu am putut încărca setarea.",
+    "saveError": "Nu am putut salva setarea. Încearcă din nou."
   }
 }

@@ -9,6 +9,7 @@ import { AggregateOptIn } from './AggregateOptIn';
 import { createZone, deleteZone, fetchZones, zonesKey } from './client';
 import { CenterPicker, type CenterValue } from './CenterPicker';
 import { privacyErrorKey } from './errors';
+import { PlanBadgeOptIn } from './PlanBadgeOptIn';
 import { TrailHeatOptIn } from './TrailHeatOptIn';
 import { type FormErrors, parseCoordinate, validateZone } from './form';
 import { LABEL_MAX, MAX_ZONES, RADII, type Radius, type Zone } from './schemas';
@@ -164,6 +165,7 @@ export function PrivacyZones() {
       ) : null}
       <AggregateOptIn />
       <TrailHeatOptIn />
+      <PlanBadgeOptIn />
     </section>
   );
 }

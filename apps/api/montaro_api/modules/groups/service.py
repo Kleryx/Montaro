@@ -42,6 +42,7 @@ from montaro_api.modules.groups.schemas import (
     RollCall,
     RollCallIn,
 )
+from montaro_api.modules.entitlements.service import public_badges
 from montaro_api.modules.plans.schema import PLANS
 from montaro_api.modules.plans.service import to_summary as plan_summary
 from montaro_api.modules.trails.service import summaries as trail_summaries
@@ -138,6 +139,7 @@ async def build_groups(db: Database, groups: list[Document], locale: str) -> lis
             {"_id": {"$in": list({x["user_id"] for x in members})}}, {"display_name": 1}
         )
     }
+    badges = await public_badges(db, {x["user_id"] for x in members})
     checkpoints = (
         await db[GROUP_CHECKPOINTS]
         .find({"group_id": {"$in": ids}})
@@ -176,6 +178,7 @@ async def build_groups(db: Database, groups: list[Document], locale: str) -> lis
                     Member(
                         user_id=x["user_id"],
                         display_name=names.get(x["user_id"], ""),
+                        badge=badges.get(x["user_id"]),
                         role=x["role"],
                         rsvp=x["rsvp"],
                     )

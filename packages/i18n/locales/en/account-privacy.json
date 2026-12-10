@@ -54,5 +54,13 @@
     "loading": "Loading the setting…",
     "loadError": "The setting could not be loaded.",
     "saveError": "The setting could not be saved. Try again."
+  },
+  "planBadgeOptIn": {
+    "heading": "Plan badge",
+    "explanation": "If you have Montaro Plus, you always see your own badge. We show it to others (next to your name, in reviews and in groups) only if you turn this on. It is off by default: nobody learns your plan without your choice.",
+    "label": "Show my Plus badge to others",
+    "loading": "Loading the setting…",
+    "loadError": "The setting could not be loaded.",
+    "saveError": "The setting could not be saved. Try again."
   }
 }

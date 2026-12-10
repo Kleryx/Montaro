@@ -1,6 +1,7 @@
 """Which plan a user is on and what it allows. The only module that reads `billing`."""
 
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -12,7 +13,8 @@ from montaro_api.core.db import Database
 from montaro_api.core.errors import AppError
 from montaro_api.modules.billing.service import active_subscription
 from montaro_api.modules.entitlements import plans
-from montaro_api.modules.entitlements.schemas import Entitlements
+from montaro_api.modules.entitlements.schemas import Entitlements, PlanBadge
+from montaro_api.modules.privacy.service import public_badge_user_ids
 
 
 def free_entitlements() -> Entitlements:
@@ -21,7 +23,28 @@ def free_entitlements() -> Entitlements:
         features=plans.features_of(plans.FREE),
         limits=plans.limits_of(plans.FREE),
         valid_until=None,
+        badge=_badge(plans.FREE),
     )
+
+
+def _badge(plan: str) -> PlanBadge | None:
+    badge = plans.badge_of(plan)
+    return PlanBadge(**badge) if badge else None
+
+
+async def public_badges(
+    db: Database, user_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, PlanBadge]:
+    """The badge of each user who chose to show it to others and is on a plan that has one.
+
+    Users who did not opt in are left out: their plan is never exposed to anyone else.
+    """
+    result: dict[uuid.UUID, PlanBadge] = {}
+    for user_id in await public_badge_user_ids(db, user_ids):
+        badge = _badge((await entitlements_of(db, user_id)).plan)
+        if badge:
+            result[user_id] = badge
+    return result
 
 
 async def entitlements_of(db: Database, user_id: uuid.UUID | None) -> Entitlements:
@@ -36,6 +59,7 @@ async def entitlements_of(db: Database, user_id: uuid.UUID | None) -> Entitlemen
         features=plans.features_of(plan),
         limits=plans.limits_of(plan),
         valid_until=sub.get("current_period_end"),
+        badge=_badge(plan),
     )
 
 

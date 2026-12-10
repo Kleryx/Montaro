@@ -51,3 +51,17 @@ export function setTrailHeatOptIn(enabled: boolean) {
     schema: aggregateOptInSchema,
   });
 }
+
+export const planBadgeOptInKey = ['account', 'plan-badge-opt-in'] as const;
+
+export function fetchPlanBadgeOptIn(signal?: AbortSignal) {
+  return apiFetch('/api/v1/me/plan-badge-opt-in', { schema: aggregateOptInSchema, signal });
+}
+
+export function setPlanBadgeOptIn(enabled: boolean) {
+  return apiFetch('/api/v1/me/plan-badge-opt-in', {
+    method: 'PUT',
+    body: { enabled },
+    schema: aggregateOptInSchema,
+  });
+}

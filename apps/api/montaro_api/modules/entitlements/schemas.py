@@ -5,6 +5,14 @@ from datetime import datetime
 from pydantic import BaseModel
 
 
+class PlanBadge(BaseModel):
+    """What the badge of a plan looks like; the label means the same as the colour."""
+
+    plan: str
+    label: str
+    color: str
+
+
 class Entitlements(BaseModel):
     plan: str
     features: list[str]
@@ -12,6 +20,8 @@ class Entitlements(BaseModel):
     limits: dict[str, int | None]
     # End of the paid period; `null` for the free plan.
     valid_until: datetime | None
+    # The badge of the plan; `null` for plans without one.
+    badge: PlanBadge | None = None
 
 
 class FeatureAccess(BaseModel):

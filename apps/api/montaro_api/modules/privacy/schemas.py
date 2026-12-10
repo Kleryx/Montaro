@@ -45,3 +45,11 @@ class TrailHeatOptInIn(BaseModel):
 
 class TrailHeatOptInOut(BaseModel):
     enabled: bool
+
+
+class PlanBadgeOptInIn(BaseModel):
+    enabled: bool
+
+
+class PlanBadgeOptInOut(BaseModel):
+    enabled: bool

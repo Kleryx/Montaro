@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from montaro_api.modules.entitlements.schemas import PlanBadge
+
 Sort = Literal["recent", "helpful"]
 MAX_TEXT = 2000
 
@@ -20,6 +22,8 @@ class ReviewIn(BaseModel):
 class ReviewAuthor(BaseModel):
     id: str
     display_name: str
+    # Only when the author chose to show it to others.
+    badge: PlanBadge | None = None
 
 
 class Review(BaseModel):
