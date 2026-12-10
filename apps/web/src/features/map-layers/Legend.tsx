@@ -5,6 +5,7 @@ import { MARKING_COLORS, type Marking, markingLabel } from '@montaro/geo';
 import { MarkingBadge } from '@montaro/ui';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { POI_ICON_SVG } from './poiIcons';
 
 const SHAPES = ['stripe', 'cross', 'triangle', 'dot'] as const;
@@ -53,7 +54,10 @@ function EntryRow({ entry }: { entry: LegendEntry }) {
 export function Legend({ activeGroups }: { activeGroups: readonly string[] }) {
   const t = useTranslations('map-layers');
   const locale = useLocale() === 'en' ? 'en' : 'ro';
-  const entries = getLegendEntries(activeGroups);
+  const entries = [
+    ...getLegendEntries(activeGroups),
+    ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
+  ];
 
   return (
     <div className="flex flex-col gap-5">

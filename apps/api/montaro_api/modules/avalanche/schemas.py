@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
 
@@ -87,3 +87,15 @@ class PublicBulletin(BaseModel):
 
 class TrailAvalanche(BaseModel):
     items: list[PublicBulletin]
+
+
+class MapArea(BaseModel):
+    """One area with an active bulletin, for the winter map (#712); `geometry` is GeoJSON."""
+
+    area_name: str | None
+    geometry: dict[str, Any]
+    bulletin: PublicBulletin
+
+
+class AvalancheMap(BaseModel):
+    items: list[MapArea]

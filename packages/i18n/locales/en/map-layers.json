@@ -12,6 +12,7 @@
   "basemap": {
     "label": "Base map",
     "map": "Map",
+    "winter": "Winter",
     "satellite": "Satellite",
     "hybrid": "Satellite with names"
   },
@@ -91,5 +92,12 @@
     "precisionNoGrid": "General forecast for large areas. On ridges, the weather can be very different.",
     "play": "Play the forecast",
     "pause": "Pause"
+  },
+  "avalanche": {
+    "loadFailed": "The avalanche bulletins could not be loaded.",
+    "selected": "The area's official avalanche bulletin",
+    "unnamedArea": "Unnamed area",
+    "close": "Close",
+    "legendNote": "The danger level of the official bulletin for the area, the higher of below and above the threshold. Tap the area for the source and date."
   }
 }

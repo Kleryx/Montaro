@@ -4,6 +4,7 @@ import { Button, Sheet, type SheetSnap } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { AvalancheLayer } from './avalanche/AvalancheLayer';
 import { LayersPanel } from './LayersPanel';
 import { useLayerChoices } from './useLayerChoices';
 import { useWeather } from './weather/useWeather';
@@ -19,6 +20,7 @@ export function MapLayers() {
 
   return (
     <>
+      <AvalancheLayer enabled={layers.basemap === 'winter'} />
       <Button
         variant="secondary"
         className="shadow-sm"

@@ -10,3 +10,4 @@ export { useMapLayer } from './useMapLayer';
 export type { MapLayerInput, UseMapLayerOptions } from './useMapLayer';
 export { formatMapHash, parseMapHash } from './url';
 export type { MapCamera } from './url';
+export { announceBasemap, BASEMAP_STORAGE_KEY } from './preferences';
