@@ -1,18 +1,23 @@
 'use client';
 
 import { useQueries } from '@tanstack/react-query';
+import { Button, Callout } from '@montaro/ui';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 import { fetchTrail, retiredDetailsSchema, trailKey } from '@/features/trail-page/api';
 import { fetchProfile, profileKey } from '@/features/trail-profile/api';
 
+import { CompareBars } from './CompareBars';
 import { CompareProfiles } from './CompareProfiles';
+import { CompareSearch } from './CompareSearch';
+import { CompareSummary } from './CompareSummary';
 import { CompareTable } from './CompareTable';
 import { type CompareColumn, type ColumnState } from './columns';
 import { MAX_COMPARE, MIN_COMPARE } from './selection';
+import { useUserLocation } from './useUserLocation';
 
 /** The slugs of `?slugs=a,b,c`, without blanks or repeats. */
 export function parseSlugs(value: string | null): string[] {
@@ -38,12 +43,19 @@ function stateOf(error: unknown): Exclude<ColumnState, { kind: 'ok' }> {
   return { kind: 'error' };
 }
 
-/** `/compare?slugs=a,b,c`: the same criteria for two or three trails, side by side. */
+/** `/compare?slugs=a,b,c`: the same criteria for up to three trails, side by side. */
 export function ComparePage() {
   const t = useTranslations('trail-compare');
-  const slugs = parseSlugs(useSearchParams().get('slugs'));
-  const valid = slugs.length >= MIN_COMPARE && slugs.length <= MAX_COMPARE;
-  const usable = valid ? slugs : [];
+  const router = useRouter();
+  const { state: location, locate } = useUserLocation();
+  const all = parseSlugs(useSearchParams().get('slugs'));
+  const usable = all.slice(0, MAX_COMPARE);
+  const ready = usable.length >= MIN_COMPARE;
+
+  const setSlugs = (next: string[]) => {
+    const query = next.map(encodeURIComponent).join(',');
+    router.replace(query ? `/compare?slugs=${query}` : '/compare');
+  };
 
   const trails = useQueries({
     queries: usable.map((slug) => ({
@@ -57,18 +69,6 @@ export function ComparePage() {
       queryFn: ({ signal }: { signal: AbortSignal }) => fetchProfile(slug, 'forward', signal),
     })),
   });
-
-  if (!valid) {
-    return (
-      <section className="mx-auto flex max-w-3xl flex-col items-start gap-3 p-4">
-        <h1 className="text-2xl font-bold">{t('invalid.title')}</h1>
-        <p role="alert">{t('invalid.message')}</p>
-        <Link href="/" className="inline-flex min-h-11 items-center underline">
-          {t('back')}
-        </Link>
-      </section>
-    );
-  }
 
   const columns: CompareColumn[] = usable.map((slug, index) => {
     const trailQuery = trails[index];
@@ -95,22 +95,65 @@ export function ComparePage() {
           {t('back')}
         </Link>
       </header>
+      {all.length > MAX_COMPARE ? (
+        <Callout variant="warning">{t('invalid.tooMany')}</Callout>
+      ) : null}
+      <CompareSearch
+        columns={columns}
+        onAdd={(slug) => setSlugs([...usable.filter((item) => item !== slug), slug])}
+        onRemove={(slug) => setSlugs(usable.filter((item) => item !== slug))}
+      />
       {failed ? (
         <div className="flex flex-col items-start gap-2">
           <p role="alert">{t('error')}</p>
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={() => {
               for (const query of trails) if (query.isError) void query.refetch();
             }}
-            className="min-h-11 min-w-11 rounded-md border border-border px-4 font-medium"
           >
             {t('retry')}
-          </button>
+          </Button>
         </div>
       ) : null}
-      <CompareTable columns={columns} />
-      <CompareProfiles columns={columns} />
+      {ready ? (
+        <>
+          <CompareSummary columns={columns} />
+          <CompareBars columns={columns} />
+          <CompareProfiles columns={columns} />
+          <section aria-labelledby="compare-table-title" className="flex flex-col gap-3">
+            <h2 id="compare-table-title" className="text-xl font-semibold">
+              {t('table.title')}
+            </h2>
+            <div className="flex flex-col items-start gap-2">
+              {location.kind === 'ok' ? (
+                <p className="text-sm text-text-muted">{t('location.note')}</p>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={location.kind === 'locating'}
+                  onClick={locate}
+                >
+                  {location.kind === 'locating' ? t('location.locating') : t('location.ask')}
+                </Button>
+              )}
+              {location.kind === 'denied' ? (
+                <p role="alert">{t('location.denied')}</p>
+              ) : null}
+            </div>
+            <CompareTable
+              columns={columns}
+              userPoint={location.kind === 'ok' ? location.point : null}
+            />
+          </section>
+        </>
+      ) : (
+        <Callout variant="info" title={t('invalid.title')}>
+          {t('invalid.message')}
+        </Callout>
+      )}
     </div>
   );
 }
