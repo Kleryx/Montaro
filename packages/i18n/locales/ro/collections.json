@@ -7,7 +7,9 @@
     "label": "Colecțiile tale",
     "new": "Colecție nouă",
     "itemCount": "{count, plural, =0 {Niciun element} one {# element} few {# elemente} other {# de elemente}}",
-    "modifiedOn": "Modificată la {date}"
+    "modifiedOn": "Modificată la {date}",
+    "copyLink": "Copiază linkul",
+    "copied": "Copiat"
   },
   "new": {
     "title": "Colecție nouă",
@@ -63,5 +65,12 @@
     "none": "Nu ai încă nicio colecție. Creează una.",
     "loginRequired": "Intră în cont ca să folosești colecții.",
     "login": "Intră în cont"
+  },
+  "share": {
+    "title": "Colecția a fost creată",
+    "text": "Oricine primește linkul poate vedea colecția.",
+    "link": "Link",
+    "close": "Închide",
+    "selectManually": "Selectează linkul de mai sus și copiază-l manual."
   }
 }
