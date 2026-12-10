@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Callout, EmptyState, Skeleton } from '@montaro/ui';
+import { Button, Callout, EmptyState, Select, Skeleton } from '@montaro/ui';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
 
@@ -17,9 +17,6 @@ import {
   type QueueStatus,
 } from './schemas';
 
-const selectClass =
-  'h-11 rounded-md border border-border-strong bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
 export function Queue() {
   const t = useTranslations('admin-moderation');
   const client = useQueryClient();
@@ -27,8 +24,6 @@ export function Queue() {
   const [saved, setSaved] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ id: string; error: Error } | null>(null);
-  const statusId = useId();
-  const typeId = useId();
 
   const queue = useInfiniteQuery({
     queryKey: queueKey(filters),
@@ -48,47 +43,30 @@ export function Queue() {
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <p className="mt-2 text-text-muted">{t('intro')}</p>
       <form className="mt-4 flex flex-wrap items-end gap-4" aria-label={t('filters.title')}>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={statusId} className="text-sm font-medium">
-            {t('filters.status')}
-          </label>
-          <select
-            id={statusId}
-            value={filters.status}
-            className={selectClass}
-            onChange={(event) => {
-              setSaved(false);
-              setFilters((current) => ({ ...current, status: event.target.value as QueueStatus }));
-            }}
-          >
-            {QUEUE_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {t(`filters.statuses.${value}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={typeId} className="text-sm font-medium">
-            {t('filters.type')}
-          </label>
-          <select
-            id={typeId}
-            value={filters.type}
-            className={selectClass}
-            onChange={(event) => {
-              setSaved(false);
-              setFilters((current) => ({ ...current, type: event.target.value }));
-            }}
-          >
-            <option value="">{t('filters.allTypes')}</option>
-            {QUEUE_TYPES.map((value) => (
-              <option key={value} value={value}>
-                {t(`types.${value}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label={t('filters.status')}
+          value={filters.status}
+          onValueChange={(value) => {
+            setSaved(false);
+            setFilters((current) => ({ ...current, status: value as QueueStatus }));
+          }}
+          options={QUEUE_STATUSES.map((value) => ({
+            value,
+            label: t(`filters.statuses.${value}`),
+          }))}
+        />
+        <Select
+          label={t('filters.type')}
+          value={filters.type}
+          onValueChange={(value) => {
+            setSaved(false);
+            setFilters((current) => ({ ...current, type: value }));
+          }}
+          options={[
+            { value: '', label: t('filters.allTypes') },
+            ...QUEUE_TYPES.map((value) => ({ value, label: t(`types.${value}`) })),
+          ]}
+        />
       </form>
 
       <div className="mt-2" role="status">
