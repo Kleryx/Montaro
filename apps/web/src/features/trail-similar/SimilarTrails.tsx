@@ -90,11 +90,12 @@ function SimilarCard({ trail }: { trail: TrailSummary }) {
 
   return (
     <li className="list-none">
-      <article className="relative flex h-full flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-text">
+      {/* The whole card is the link (the overlay of the title): it lifts and casts a shadow on hover. */}
+      <article className="group relative flex h-full cursor-pointer flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-text transition hover:border-text-muted hover:shadow-raised motion-safe:hover:-translate-y-0.5">
         <h3 className="text-base font-semibold">
           <Link
             href={`/trails/${encodeURIComponent(trail.slug)}`}
-            className="inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand after:absolute after:inset-0"
+            className="inline-flex min-h-11 cursor-pointer items-center underline-offset-4 group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand after:absolute after:inset-0"
           >
             {trail.name}
           </Link>
