@@ -7,7 +7,9 @@ import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 
 import { useAdminAccess } from './AdminAccess';
-import { canAccess, entryForPath, visibleMenu } from './menu';
+import { MenuIcon } from './icons';
+import { canAccess, entryForPath, type MenuEntry, visibleMenu } from './menu';
+import { AdminPageHeader } from './ui';
 
 /** Opens a section only for the roles its menu entry allows. */
 export function AdminSection({ path, children }: { path: string; children: ReactNode }) {
@@ -39,6 +41,21 @@ export function ComingSoonSection({ path }: { path: string }) {
   );
 }
 
+const TILE =
+  'mt-ease flex min-h-11 items-center gap-3 rounded-card border border-border bg-surface p-4 font-semibold text-text shadow-card hover:border-border-strong hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
+
+function Tile({ entry }: { entry: MenuEntry }) {
+  const t = useTranslations('admin');
+  return (
+    <Link href={`/admin/${entry.path}`} className={TILE}>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+        <MenuIcon name={entry.key} />
+      </span>
+      <span className="min-w-0 break-words">{t(`nav.${entry.key}`)}</span>
+    </Link>
+  );
+}
+
 /** The `trails` page: an index with links to its sub-sections. */
 export function TrailsIndex() {
   const t = useTranslations('admin');
@@ -46,16 +63,11 @@ export function TrailsIndex() {
   const children = visibleMenu(roles).find((entry) => entry.key === 'trails')?.children ?? [];
   return (
     <AdminSection path="trails">
-      <h1 className="text-2xl font-semibold">{t('nav.trails')}</h1>
-      <ul className="mt-4 space-y-2">
+      <AdminPageHeader title={t('nav.trails')} />
+      <ul className="grid gap-3 sm:grid-cols-2">
         {children.map((child) => (
           <li key={child.key}>
-            <Link
-              href={`/admin/${child.path}`}
-              className="flex min-h-11 items-center underline underline-offset-4"
-            >
-              {t(`nav.${child.key}`)}
-            </Link>
+            <Tile entry={child} />
           </li>
         ))}
       </ul>
@@ -69,17 +81,11 @@ export function AdminHome() {
   const { roles } = useAdminAccess();
   return (
     <section>
-      <h1 className="text-2xl font-semibold">{t('home.title')}</h1>
-      <p className="mt-2 text-text-muted">{t('home.intro')}</p>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <AdminPageHeader title={t('home.title')} description={t('home.intro')} />
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {visibleMenu(roles).map((entry) => (
           <li key={entry.key}>
-            <Link
-              href={`/admin/${entry.path}`}
-              className="flex min-h-11 items-center rounded-md border border-border-strong px-3 hover:bg-surface-muted"
-            >
-              {t(`nav.${entry.key}`)}
-            </Link>
+            <Tile entry={entry} />
           </li>
         ))}
       </ul>

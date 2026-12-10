@@ -185,7 +185,7 @@ export function AlertList({ onNew, onEdit, onExpired }: Props) {
       {split && shown.length > 0 ? (
         <ul className="space-y-3">
           {shown.map((alert) => (
-            <li key={alert.id} className="rounded-md border border-border-strong p-3">
+            <li key={alert.id} className="rounded-card border border-border bg-surface p-4 shadow-card">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={SEVERITY_TONE[alert.severity]}>
                   {t(`severity.${alert.severity}`)}

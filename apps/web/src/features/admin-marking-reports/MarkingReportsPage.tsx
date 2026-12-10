@@ -11,6 +11,7 @@ import { MapView, useMap, useMapLayer } from '@/features/map';
 import { ApiError } from '@/lib/api';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { ADMIN_TEXTAREA, AdminPageHeader } from '../admin-shell/ui';
 
 import {
   type AdminReport,
@@ -26,8 +27,14 @@ import {
 } from './client';
 
 const SOURCE = 'admin-marking-reports';
-const FIELD =
-  'min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-base text-text';
+const FIELD = ADMIN_TEXTAREA;
+
+const STATUS_TONE: Record<ReportStatus, 'warning' | 'brand' | 'accent' | 'critical'> = {
+  open: 'warning',
+  forwarded: 'brand',
+  fixed: 'accent',
+  rejected: 'critical',
+};
 
 function Points({ reports, selectedId }: { reports: AdminReport[]; selectedId: string | null }) {
   const { map, styleVersion } = useMap();
@@ -107,11 +114,11 @@ function ReportCard({
   return (
     <li
       data-selected={selected}
-      className={`rounded-md border p-3 ${selected ? 'border-primary' : 'border-border'}`}
+      className={`rounded-card border bg-surface p-3 shadow-card ${selected ? 'border-brand ring-2 ring-brand/40' : 'border-border'}`}
     >
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-base font-semibold">{t(`kinds.${report.kind}`)}</h3>
-        <Badge>{t(`statuses.${report.status}`)}</Badge>
+        <Badge tone={STATUS_TONE[report.status]}>{t(`statuses.${report.status}`)}</Badge>
       </div>
       <dl className="mt-2 grid gap-1 text-sm">
         <div>
@@ -215,10 +222,7 @@ export function MarkingReportsPage() {
   return (
     <AdminSection path="marking-reports">
       <div className="grid gap-4">
-        <header>
-          <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
-          <p className="mt-1 text-sm text-text-muted">{t('admin.intro')}</p>
-        </header>
+        <AdminPageHeader title={t('admin.title')} description={t('admin.intro')} />
 
         <form className="flex flex-wrap items-end gap-3" aria-label={t('admin.filters.label')}>
           <Select
@@ -287,7 +291,7 @@ export function MarkingReportsPage() {
                   <div
                     role="group"
                     aria-label={t('admin.map')}
-                    className="h-80 overflow-hidden rounded-md border border-border"
+                    className="h-80 overflow-hidden rounded-card border border-border shadow-card"
                   >
                     <MapView className="h-full">
                       <Points reports={items} selectedId={selectedId} />

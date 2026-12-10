@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, Dialog } from '@montaro/ui';
+import { Button, Callout, Dialog } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { AreaForm } from './AreaForm';
 import { AreaList } from './AreaList';
@@ -106,10 +107,9 @@ export function AreasEditor() {
 
   return (
     <AdminSection path="areas">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="mt-2 text-text-muted">{t('intro')}</p>
-      <p className="mt-2 font-semibold">{t('disclaimer')}</p>
-      <div aria-live="polite">{notice ? <p className="mt-3 font-semibold">{notice}</p> : null}</div>
+      <AdminPageHeader title={t('title')} description={t('intro')} />
+      <Callout variant="info" title={t('disclaimer')} className="mb-4" />
+      <div aria-live="polite">{notice ? <Callout variant="success" title={notice} className="mt-3" /> : null}</div>
 
       <div className="mt-4 space-y-4">
         <AreasMap

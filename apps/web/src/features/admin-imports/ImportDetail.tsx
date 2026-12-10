@@ -25,14 +25,15 @@ import { Markdown } from './Markdown';
 import { RunStatus } from './RunStatus';
 import { type Issue, type RunDetail, SEVERITIES, type Severity } from './schemas';
 import { StatsList } from './StatsList';
+import { AdminPageHeader, AdminTable, ADMIN_TD, ADMIN_TH, ADMIN_TR } from '../admin-shell/ui';
 
-const CELL = 'border-b border-border px-2 py-2 align-top text-left';
+const CELL = ADMIN_TD;
 
 function IssueRow({ issue }: { issue: Issue }) {
   const t = useTranslations('admin-imports');
   const osm = osmLink(issue.osm_type, issue.osm_id);
   return (
-    <tr>
+    <tr className={ADMIN_TR}>
       <td className={CELL}>{t(`severity.${issue.severity}`)}</td>
       <td className={CELL}>
         <code>{issue.code}</code>
@@ -125,26 +126,22 @@ function Issues({ run }: { run: RunDetail }) {
         ) : null}
         {issues.isSuccess && items.length === 0 ? <p>{t('issues.empty')}</p> : null}
         {items.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table
-              className="w-full border-collapse text-sm"
-              aria-labelledby={`${severityId}-title`}
-            >
+          <AdminTable aria-labelledby={`${severityId}-title`}>
               <thead>
                 <tr>
-                  <th scope="col" className={CELL}>
+                  <th scope="col" className={ADMIN_TH}>
                     {t('issues.severity')}
                   </th>
-                  <th scope="col" className={CELL}>
+                  <th scope="col" className={ADMIN_TH}>
                     {t('issues.code')}
                   </th>
-                  <th scope="col" className={CELL}>
+                  <th scope="col" className={ADMIN_TH}>
                     {t('issues.osm')}
                   </th>
-                  <th scope="col" className={CELL}>
+                  <th scope="col" className={ADMIN_TH}>
                     {t('issues.trail')}
                   </th>
-                  <th scope="col" className={CELL}>
+                  <th scope="col" className={ADMIN_TH}>
                     {t('issues.details')}
                   </th>
                 </tr>
@@ -154,8 +151,7 @@ function Issues({ run }: { run: RunDetail }) {
                   <IssueRow key={issue.id} issue={issue} />
                 ))}
               </tbody>
-            </table>
-          </div>
+          </AdminTable>
         ) : null}
         {issues.hasNextPage ? (
           <div className="mt-3">
@@ -194,7 +190,7 @@ function Report({ runId }: { runId: string }) {
           </Callout>
         ) : null}
         {report.isSuccess ? (
-          <article className="rounded-md border border-border p-4">
+          <article className="rounded-card border border-border bg-surface p-4 shadow-card">
             <Markdown source={report.data.markdown} />
           </article>
         ) : null}
@@ -210,9 +206,9 @@ function Overview({ run }: { run: RunDetail }) {
     format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <>
-      <h1 className="text-2xl font-semibold">
-        {t('detail.title', { kind: t(`kinds.${run.kind}`), date: when(run.started_at) })}
-      </h1>
+      <AdminPageHeader
+        title={t('detail.title', { kind: t(`kinds.${run.kind}`), date: when(run.started_at) })}
+      />
       <ScheduleNote />
       <div className="mt-4 space-y-1">
         <RunStatus status={run.status} />

@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { auditKey, exportAudit, listAudit } from './client';
 import { diffSnapshots, show } from './diff';
@@ -19,50 +20,52 @@ export function SnapshotDiff({ entry }: { entry: AuditEntry }) {
   const rows = diffSnapshots(entry.before, entry.after);
   if (rows.length === 0) return <p className="text-sm text-text-muted">{t('diff.none')}</p>;
   return (
-    <table className="w-full text-left text-sm">
-      <caption className="sr-only">{t('diff.caption')}</caption>
-      <thead>
-        <tr>
-          <th scope="col" className="p-1">
-            {t('diff.field')}
-          </th>
-          <th scope="col" className="p-1">
-            {t('diff.change')}
-          </th>
-          <th scope="col" className="p-1">
-            {t('diff.before')}
-          </th>
-          <th scope="col" className="p-1">
-            {t('diff.after')}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr
-            key={row.key}
-            data-diff={row.kind}
-            className={row.kind === 'same' ? '' : 'bg-surface-muted font-semibold'}
-          >
-            <th scope="row" className="p-1 font-mono">
-              {row.key}
+    <div className="overflow-x-auto rounded-control border border-border">
+      <table className="w-full text-left text-sm">
+        <caption className="sr-only">{t('diff.caption')}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="bg-surface-muted px-3 py-2 text-xs font-semibold tracking-wide text-text-muted uppercase">
+              {t('diff.field')}
             </th>
-            <td className="p-1">
-              {row.kind === 'same' ? (
-                <span className="text-text-muted">{t('diff.kind.same')}</span>
-              ) : (
-                <span>
-                  <span aria-hidden="true">{SYMBOL[row.kind]} </span>
-                  {t(`diff.kind.${row.kind}`)}
-                </span>
-              )}
-            </td>
-            <td className="p-1 font-mono">{row.kind === 'added' ? '' : show(row.before)}</td>
-            <td className="p-1 font-mono">{row.kind === 'removed' ? '' : show(row.after)}</td>
+            <th scope="col" className="bg-surface-muted px-3 py-2 text-xs font-semibold tracking-wide text-text-muted uppercase">
+              {t('diff.change')}
+            </th>
+            <th scope="col" className="bg-surface-muted px-3 py-2 text-xs font-semibold tracking-wide text-text-muted uppercase">
+              {t('diff.before')}
+            </th>
+            <th scope="col" className="bg-surface-muted px-3 py-2 text-xs font-semibold tracking-wide text-text-muted uppercase">
+              {t('diff.after')}
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              key={row.key}
+              data-diff={row.kind}
+              className={row.kind === 'same' ? '' : 'bg-surface-muted font-semibold'}
+            >
+              <th scope="row" className="px-3 py-2 font-mono font-medium">
+                {row.key}
+              </th>
+              <td className="px-3 py-2">
+                {row.kind === 'same' ? (
+                  <span className="text-text-muted">{t('diff.kind.same')}</span>
+                ) : (
+                  <span>
+                    <span aria-hidden="true">{SYMBOL[row.kind]} </span>
+                    {t(`diff.kind.${row.kind}`)}
+                  </span>
+                )}
+              </td>
+              <td className="px-3 py-2 font-mono">{row.kind === 'added' ? '' : show(row.before)}</td>
+              <td className="px-3 py-2 font-mono">{row.kind === 'removed' ? '' : show(row.after)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -72,7 +75,7 @@ function EntryRow({ entry }: { entry: AuditEntry }) {
   const [open, setOpen] = useState(false);
   const panel = useId();
   return (
-    <li className="rounded-md border border-border p-3">
+    <li className="rounded-card border border-border bg-surface p-4 shadow-card">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="font-semibold">{entry.action}</p>
@@ -159,7 +162,7 @@ export function AuditPage() {
 
   return (
     <AdminSection path="audit">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      <AdminPageHeader title={t('title')} />
       <form
         onSubmit={submit}
         className="mt-4 grid gap-3 sm:grid-cols-2"

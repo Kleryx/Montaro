@@ -4,6 +4,7 @@ import { Tabs } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { ReviewList } from './ReviewList';
 import { TrailOverrides } from './TrailOverrides';
@@ -13,8 +14,7 @@ export function OverridesPage() {
   const t = useTranslations('admin-overrides');
   return (
     <AdminSection path="trails/overrides">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="mt-2 text-text-muted">{t('intro')}</p>
+      <AdminPageHeader title={t('title')} description={t('intro')} />
       <Tabs
         className="mt-4"
         label={t('tabs.label')}

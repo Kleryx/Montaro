@@ -36,7 +36,7 @@ export function AreaList({ onEdit, onDelete }: Props) {
   return (
     <ul className="space-y-3">
       {query.data.items.map((area) => (
-        <li key={area.id} className="rounded-md border border-border-strong p-3">
+        <li key={area.id} className="rounded-card border border-border bg-surface p-4 shadow-card">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-semibold">{area.name}</h3>
             <Badge tone="neutral">

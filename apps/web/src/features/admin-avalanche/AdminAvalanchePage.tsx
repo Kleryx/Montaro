@@ -1,10 +1,11 @@
 'use client';
 
-import { Button } from '@montaro/ui';
+import { Button, Callout } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { BulletinForm } from './BulletinForm';
 import { BulletinList } from './BulletinList';
@@ -20,9 +21,8 @@ export function AdminAvalanchePage() {
 
   return (
     <AdminSection path="avalanche">
-      <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
-      <p className="mt-2 text-text-muted">{t('admin.intro')}</p>
-      <div aria-live="polite">{notice ? <p className="mt-3 font-semibold">{notice}</p> : null}</div>
+      <AdminPageHeader title={t('admin.title')} description={t('admin.intro')} />
+      <div aria-live="polite">{notice ? <Callout variant="success" title={notice} className="mt-3" /> : null}</div>
       <div className="mt-4">
         {view.kind === 'list' ? (
           <BulletinList

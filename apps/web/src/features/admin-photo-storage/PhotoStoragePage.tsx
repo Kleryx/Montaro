@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { ADMIN_TD, ADMIN_TH, ADMIN_TR, AdminPageHeader, AdminTable } from '../admin-shell/ui';
 
 import { fetchStorageStats, storageStatsKey } from './client';
 import { type DayGrowth, formatBytes, type StorageStats } from './schemas';
@@ -58,24 +59,23 @@ function Report({ stats }: { stats: StorageStats }) {
       {stats.photos_without_size > 0 ? (
         <Callout variant="warning" title={t('unsized', { count: stats.photos_without_size })} />
       ) : null}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <AdminTable>
           <caption className="sr-only">{t('sources.caption')}</caption>
           <thead>
             <tr>
-              <th scope="col" className="p-2">{t('sources.source')}</th>
-              <th scope="col" className="p-2 text-right">{t('sources.photos')}</th>
-              <th scope="col" className="p-2 text-right">{t('sources.size')}</th>
-              <th scope="col" className="p-2 text-right">{t('sources.added')}</th>
+              <th scope="col" className={ADMIN_TH}>{t('sources.source')}</th>
+              <th scope="col" className={`${ADMIN_TH} text-right`}>{t('sources.photos')}</th>
+              <th scope="col" className={`${ADMIN_TH} text-right`}>{t('sources.size')}</th>
+              <th scope="col" className={`${ADMIN_TH} text-right`}>{t('sources.added')}</th>
             </tr>
           </thead>
           <tbody>
             {stats.sources.map((row) => (
-              <tr key={row.source} className="border-t border-border">
-                <th scope="row" className="p-2 font-normal">{t(`sources.names.${row.source}`)}</th>
-                <td className="p-2 text-right">{format.number(row.photos)}</td>
-                <td className="p-2 text-right">{formatBytes(row.bytes)}</td>
-                <td className="p-2 text-right">
+              <tr key={row.source} className={ADMIN_TR}>
+                <th scope="row" className={`${ADMIN_TD} font-medium`}>{t(`sources.names.${row.source}`)}</th>
+                <td className={`${ADMIN_TD} text-right`}>{format.number(row.photos)}</td>
+                <td className={`${ADMIN_TD} text-right`}>{formatBytes(row.bytes)}</td>
+                <td className={`${ADMIN_TD} text-right`}>
                   {t('sources.addedValue', {
                     photos: format.number(row.added_30d_photos),
                     size: formatBytes(row.added_30d_bytes),
@@ -84,8 +84,7 @@ function Report({ stats }: { stats: StorageStats }) {
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </AdminTable>
       <GrowthChart growth={stats.growth} />
       <section aria-labelledby="bucket-heading">
         <h2 id="bucket-heading" className="text-lg font-semibold">{t('bucket.title')}</h2>
@@ -129,8 +128,7 @@ export function PhotoStoragePage() {
   });
   return (
     <AdminSection path="photo-storage">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="mt-2 max-w-prose text-text-muted">{t('intro')}</p>
+      <AdminPageHeader title={t('title')} description={t('intro')} />
       <div className="mt-4 flex flex-col gap-6" aria-live="polite">
         {stats.isPending ? <Skeleton className="h-32" label={t('loading')} /> : null}
         {stats.isError ? (

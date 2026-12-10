@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { TrailSearch } from './TrailSearch';
 import { VerificationForm } from './VerificationForm';
@@ -15,8 +16,7 @@ export function AdminVerificationPage() {
   const [picked, setPicked] = useState<{ slug: string; name: string } | null>(null);
   return (
     <AdminSection path="trails/verification">
-      <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
-      <p className="mt-2 text-text-muted">{t('admin.intro')}</p>
+      <AdminPageHeader title={t('admin.title')} description={t('admin.intro')} />
       <div className="mt-4 space-y-6">
         <TrailSearch onPick={setPicked} />
         {picked ? (

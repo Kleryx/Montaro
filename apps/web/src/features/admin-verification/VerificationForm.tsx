@@ -17,9 +17,9 @@ import {
 import { errorKey } from './display';
 import { METHODS, type AdminVerification } from './schemas';
 import { checkDraft, type Draft, NOTE_MAX, today, type ValidationError } from './validation';
+import { ADMIN_TEXTAREA } from '@/features/admin-shell/ui';
 
-const fieldClass =
-  'w-full rounded-md border border-border-strong bg-surface px-3 text-base text-text aria-invalid:border-critical focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const fieldClass = ADMIN_TEXTAREA;
 
 function initialDraft(current: AdminVerification | null | undefined): Draft {
   return {
@@ -140,7 +140,7 @@ function Form({
           onChange={(event) => setDraft({ ...draft, note: event.target.value })}
           aria-invalid={noteError ? true : undefined}
           aria-describedby={`${noteId}-hint${noteError ? ` ${noteId}-error` : ''}`}
-          className={`${fieldClass} py-2`}
+          className={fieldClass}
         />
         <p id={`${noteId}-hint`} className="text-sm text-text-muted">
           {t('admin.form.noteHint', { count: draft.note.trim().length, max: NOTE_MAX })}

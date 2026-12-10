@@ -21,9 +21,9 @@ import {
   REASON_MAX,
   type ValidationError,
 } from './validation';
+import { ADMIN_TEXTAREA } from '@/features/admin-shell/ui';
 
-const fieldClass =
-  'w-full rounded-md border border-border-strong bg-surface px-3 text-base text-text aria-invalid:border-critical focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const fieldClass = ADMIN_TEXTAREA;
 
 function initialDraft(field: OverrideField, start: OverrideValue): string | boolean {
   if (FIELD_KIND[field] === 'bool') return start === true;
@@ -80,7 +80,7 @@ function ValueControl({
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`${fieldClass} py-2`}
+          className={fieldClass}
         />
         <FieldError id={errorId} message={error} />
       </div>
@@ -189,7 +189,7 @@ export function FieldEditor({
   const label = t(`fields.${field}`);
 
   return (
-    <li className="rounded-md border border-border p-4">
+    <li className="rounded-card border border-border bg-surface p-4 shadow-card">
       <h3 className="text-lg font-semibold">{label}</h3>
       <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
         <dt className="text-text-muted">{t('form.current')}</dt>
@@ -253,7 +253,7 @@ export function FieldEditor({
             onChange={(event) => setReason(event.target.value)}
             aria-invalid={errors.reason ? true : undefined}
             aria-describedby={`${reasonId}-hint${errors.reason ? ` ${reasonId}-error` : ''}`}
-            className={`${fieldClass} py-2`}
+            className={fieldClass}
           />
           <p id={`${reasonId}-hint`} className="text-sm text-text-muted">
             {t('form.reasonHint', { count: reasonLength, min: 10, max: REASON_MAX })}

@@ -152,7 +152,7 @@ export function AreasMap(props: Props) {
     <div
       role="group"
       aria-label={t('draw.mapLabel')}
-      className="h-96 overflow-hidden rounded-md border border-border-strong"
+      className="h-96 overflow-hidden rounded-card border border-border shadow-card"
     >
       <MapView className="size-full">
         <Layers {...props} />

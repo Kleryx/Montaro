@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 
 import { AdminSection } from '@/features/admin-shell/AdminSection';
+import { AdminPageHeader } from '@/features/admin-shell/ui';
 import { CAMPING, DOGS, DRONES, FEE, FIRES, type Rules } from '@/features/trail-area-rules/api';
 import { ApiError } from '@/lib/api';
 
@@ -41,8 +42,7 @@ export function AreaRulesAdmin() {
 
   return (
     <AdminSection path="areas/rules">
-      <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
-      <p className="mt-2 text-text-muted">{t('admin.intro')}</p>
+      <AdminPageHeader title={t('admin.title')} description={t('admin.intro')} />
       <div className="mt-4 space-y-4">
         {areas.isPending ? <Skeleton className="h-16" label={t('admin.loading')} /> : null}
         {areas.isError ? (

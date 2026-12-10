@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { AdminSection } from '../admin-shell/AdminSection';
+import { AdminPageHeader } from '../admin-shell/ui';
 
 import { decide, listQueue, queueKey } from './client';
 import { QueueItemCard } from './QueueItemCard';
@@ -40,8 +41,7 @@ export function Queue() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="mt-2 text-text-muted">{t('intro')}</p>
+      <AdminPageHeader title={t('title')} description={t('intro')} />
       <form className="mt-4 flex flex-wrap items-end gap-4" aria-label={t('filters.title')}>
         <Select
           label={t('filters.status')}
