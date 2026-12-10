@@ -15,7 +15,8 @@
   },
   "invalid": {
     "title": "Choose 2 or 3 trails",
-    "message": "The address must contain at least 2 and at most 3 different trails. Choose them from explore."
+    "message": "Search for a trail by name above and add it. To compare you need at least 2 trails and at most 3.",
+    "tooMany": "The address has more than 3 trails. Only the first 3 are compared."
   },
   "unknown": "unknown",
   "loading": "loading…",
@@ -47,7 +48,8 @@
     "huts": "Huts on the trail",
     "water": "Water sources on the trail",
     "areas": "Protected areas",
-    "maxEle": "Maximum elevation"
+    "maxEle": "Maximum elevation",
+    "distanceToStart": "Straight-line distance to the start"
   },
   "sac": {
     "T1": "hiking",
@@ -66,6 +68,44 @@
       "solid": "solid line",
       "dashed": "dashed line",
       "dotted": "dotted line"
-    }
+    },
+    "hint": "Hover the chart or use the left and right arrow keys to see each trail's elevation."
+  },
+  "search": {
+    "title": "Compared trails",
+    "chosen": "Chosen trails",
+    "label": "Add a trail",
+    "hint": "Type at least 2 letters of the trail name.",
+    "results": "Search results",
+    "empty": "No trail found.",
+    "error": "The search did not work. Try again.",
+    "add": "Add",
+    "added": "Added",
+    "addAria": "Add the trail {name} to the comparison",
+    "addedAria": "The trail {name} is already in the comparison",
+    "remove": "Remove",
+    "removeAria": "Remove the trail {name} from the comparison"
+  },
+  "summary": {
+    "title": "Summary of differences",
+    "none": "There are no differences to show between the known figures.",
+    "disclaimer": "The summary only describes the differences between figures. It does not say a trail is safer or better: check the conditions and choose by your own experience.",
+    "shorter": "{name} is shorter: {value}, against {others}.",
+    "lessAscent": "{name} has less ascent: {value}, against {others}.",
+    "faster": "{name} has the shorter estimated duration: {value}, against {others}.",
+    "higher": "{name} goes higher: {value}, against {others}."
+  },
+  "bars": {
+    "title": "Figures side by side",
+    "note": "Each bar is scaled to the largest value among the trails. A missing bar means the value is unknown."
+  },
+  "table": {
+    "title": "Comparison table"
+  },
+  "location": {
+    "ask": "Show the distance from my location to the start",
+    "locating": "Finding your location…",
+    "denied": "The location could not be used, so the distance to the start stays unknown.",
+    "note": "The distance to the start is in a straight line from your location. The location is not saved."
   }
 }

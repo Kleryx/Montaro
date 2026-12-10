@@ -10,6 +10,7 @@ import type { TrailDetail } from '@/features/trail-page/api';
 import { formatLength, splitDuration } from '@/features/trail-page/format';
 
 import { type CompareColumn, columnName } from './columns';
+import { startOf, straightLineMeters } from './metrics';
 
 const SAC = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'] as const;
 const HUT = new Set(['alpine_hut', 'wilderness_hut']);
@@ -24,7 +25,14 @@ function placesOf(trail: TrailDetail, categories: Set<string>): string[] {
 }
 
 /** The criteria are the same for every trail, in the same order. Nothing is ranked. */
-export function CompareTable({ columns }: { columns: CompareColumn[] }) {
+export function CompareTable({
+  columns,
+  userPoint = null,
+}: {
+  columns: CompareColumn[];
+  /** `[lon, lat]` of the visitor, only when they allowed the location. */
+  userPoint?: [number, number] | null;
+}) {
   const t = useTranslations('trail-compare');
   const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
@@ -96,6 +104,16 @@ export function CompareTable({ columns }: { columns: CompareColumn[] }) {
     },
     { key: 'maxEle', label: t('rows.maxEle'), cell: (trail) => meters(trail.max_ele_m) },
   ];
+  if (userPoint) {
+    rows.push({
+      key: 'distanceToStart',
+      label: t('rows.distanceToStart'),
+      cell: (trail) => {
+        const start = startOf(trail);
+        return start ? formatLength(straightLineMeters(userPoint, start), number) : unknown;
+      },
+    });
+  }
 
   const missing = (column: CompareColumn): ReactNode => {
     switch (column.state.kind) {

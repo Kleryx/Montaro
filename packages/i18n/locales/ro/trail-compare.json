@@ -15,7 +15,8 @@
   },
   "invalid": {
     "title": "Alege 2 sau 3 trasee",
-    "message": "Adresa trebuie să conțină cel puțin 2 și cel mult 3 trasee diferite. Alege-le din explorare."
+    "message": "Caută mai sus un traseu după nume și adaugă-l. Pentru comparație ai nevoie de cel puțin 2 trasee, cel mult 3.",
+    "tooMany": "Adresa conține mai mult de 3 trasee. Sunt comparate doar primele 3."
   },
   "unknown": "necunoscut",
   "loading": "se încarcă…",
@@ -47,7 +48,8 @@
     "huts": "Cabane pe traseu",
     "water": "Surse de apă pe traseu",
     "areas": "Arii protejate",
-    "maxEle": "Altitudine maximă"
+    "maxEle": "Altitudine maximă",
+    "distanceToStart": "Distanță în linie dreaptă până la start"
   },
   "sac": {
     "T1": "drumeție",
@@ -66,6 +68,44 @@
       "solid": "linie continuă",
       "dashed": "linie întreruptă",
       "dotted": "linie punctată"
-    }
+    },
+    "hint": "Treci cu mouse-ul peste grafic sau folosește săgețile stânga și dreapta ca să vezi altitudinea fiecărui traseu."
+  },
+  "search": {
+    "title": "Trasee comparate",
+    "chosen": "Traseele alese",
+    "label": "Adaugă un traseu",
+    "hint": "Scrie cel puțin 2 litere din numele traseului.",
+    "results": "Rezultatele căutării",
+    "empty": "Niciun traseu găsit.",
+    "error": "Căutarea nu a funcționat. Încearcă din nou.",
+    "add": "Adaugă",
+    "added": "Adăugat",
+    "addAria": "Adaugă traseul {name} la comparație",
+    "addedAria": "Traseul {name} e deja în comparație",
+    "remove": "Scoate",
+    "removeAria": "Scoate traseul {name} din comparație"
+  },
+  "summary": {
+    "title": "Rezumat al diferențelor",
+    "none": "Nu sunt diferențe de arătat între cifrele cunoscute.",
+    "disclaimer": "Rezumatul doar descrie diferențele dintre cifre. Nu spune că un traseu e mai sigur sau mai bun: verifică condițiile și alege după experiența ta.",
+    "shorter": "{name} e mai scurt: {value}, față de {others}.",
+    "lessAscent": "{name} are mai puțină urcare: {value}, față de {others}.",
+    "faster": "{name} are durata estimată mai mică: {value}, față de {others}.",
+    "higher": "{name} urcă mai sus: {value}, față de {others}."
+  },
+  "bars": {
+    "title": "Cifrele alături",
+    "note": "Fiecare bară e raportată la cea mai mare valoare dintre trasee. Lipsa unei bare înseamnă valoare necunoscută."
+  },
+  "table": {
+    "title": "Tabel comparativ"
+  },
+  "location": {
+    "ask": "Arată distanța de la locația mea la start",
+    "locating": "Se caută locația…",
+    "denied": "Locația nu a putut fi folosită, deci distanța la start rămâne necunoscută.",
+    "note": "Distanța la start e în linie dreaptă, de la locația ta. Locația nu e salvată."
   }
 }
