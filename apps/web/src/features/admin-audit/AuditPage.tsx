@@ -206,7 +206,7 @@ export function AuditPage() {
           </Callout>
         ) : null}
         {log.isSuccess && items.length === 0 ? (
-          <EmptyState title={t('empty')} headingLevel={2} />
+          <EmptyState illustration="/illustrations/admin.svg" title={t('empty')} headingLevel={2} />
         ) : null}
         {items.length > 0 ? (
           <ul className="space-y-2">

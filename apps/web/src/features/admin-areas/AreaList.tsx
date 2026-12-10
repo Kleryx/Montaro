@@ -31,7 +31,7 @@ export function AreaList({ onEdit, onDelete }: Props) {
     );
   }
   if (query.data.items.length === 0) {
-    return <EmptyState title={t('list.empty')} headingLevel={3} />;
+    return <EmptyState illustration="/illustrations/admin.svg" title={t('list.empty')} headingLevel={3} />;
   }
   return (
     <ul className="space-y-3">

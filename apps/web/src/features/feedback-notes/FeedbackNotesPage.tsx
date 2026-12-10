@@ -115,7 +115,7 @@ export function FeedbackNotesPage() {
           </Callout>
         ) : null}
         {notes.isSuccess && items.length === 0 ? (
-          <EmptyState title={t('admin.empty')} headingLevel={2} />
+          <EmptyState illustration="/illustrations/admin.svg" title={t('admin.empty')} headingLevel={2} />
         ) : null}
         {items.length > 0 ? (
           <ul className="flex flex-col gap-3">

@@ -92,7 +92,7 @@ export function OrgRequest() {
             {t('account.historyTitle')}
           </h2>
           {items.length === 0 ? (
-            <EmptyState title={t('account.empty')} headingLevel={3} />
+            <EmptyState illustration="/illustrations/admin.svg" title={t('account.empty')} headingLevel={3} />
           ) : (
             <ul className="space-y-2">
               {items.map((item) => (

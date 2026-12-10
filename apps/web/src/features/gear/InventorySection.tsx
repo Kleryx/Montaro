@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input, Select } from '@montaro/ui';
+import { Button, Callout, EmptyState, Input, Select } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
@@ -54,7 +54,7 @@ export function InventorySection() {
       <>
         <InventoryForm key={editing?.id ?? 'new'} item={editing} onDone={() => setEditing(null)} />
         {query.data.items.length === 0 ? (
-          <p>{t('inventory.empty')}</p>
+          <EmptyState title={t('inventory.empty')} headingLevel={3} illustration="/illustrations/gear.svg" />
         ) : (
           <ul aria-label={t('inventory.yourItems')} className="flex flex-col gap-3">
             {query.data.items.map((item) => (

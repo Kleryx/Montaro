@@ -94,7 +94,7 @@ function ZoneList({ zones }: { zones: Zone[] }) {
   });
 
   if (zones.length === 0) {
-    return <EmptyState title={t('list.emptyTitle')} description={t('list.emptyBody')} />;
+    return <EmptyState illustration="/illustrations/saved.svg" title={t('list.emptyTitle')} description={t('list.emptyBody')} />;
   }
   return (
     <div className="flex flex-col gap-3">

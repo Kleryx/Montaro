@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input } from '@montaro/ui';
+import { Button, Callout, EmptyState, Input } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
@@ -58,7 +58,9 @@ export function ListsSection() {
     body = (
       <>
         <NewList />
-        {lists.length === 0 ? <p>{t('lists.empty')}</p> : null}
+        {lists.length === 0 ? (
+          <EmptyState title={t('lists.empty')} headingLevel={3} illustration="/illustrations/gear.svg" />
+        ) : null}
         {lists.length > 1 ? (
           <nav aria-label={t('lists.yourLists')} className="flex flex-wrap gap-2 print:hidden">
             {lists.map((list) => (

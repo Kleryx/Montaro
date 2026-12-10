@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@montaro/ui';
+import { Button, EmptyState } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -46,7 +46,7 @@ export function HazardsSection({ trail }: { trail: TrailDetail }) {
           </Button>
         </div>
       ) : query.isPending ? null : items.length === 0 ? (
-        <p>{t('section.empty')}</p>
+        <EmptyState title={t('section.empty')} headingLevel={3} illustration="/illustrations/reports.svg" />
       ) : (
         <ul aria-label={t('section.listLabel')} className="flex flex-col gap-3">
           {items.map((hazard) => (

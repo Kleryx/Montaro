@@ -53,7 +53,7 @@ export function AreaRulesAdmin() {
           </Callout>
         ) : null}
         {areas.data && areas.data.items.length === 0 ? (
-          <EmptyState title={t('admin.empty')} headingLevel={2} />
+          <EmptyState illustration="/illustrations/admin.svg" title={t('admin.empty')} headingLevel={2} />
         ) : null}
         {areas.data && areas.data.items.length > 0 ? (
           <>

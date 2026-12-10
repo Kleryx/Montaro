@@ -100,7 +100,7 @@ export function ImportsPage() {
           </Callout>
         ) : null}
         {runs.isSuccess && items.length === 0 ? (
-          <EmptyState title={t('list.empty')} headingLevel={2} />
+          <EmptyState illustration="/illustrations/admin.svg" title={t('list.empty')} headingLevel={2} />
         ) : null}
         {items.length > 0 ? (
           <ul className="space-y-2">

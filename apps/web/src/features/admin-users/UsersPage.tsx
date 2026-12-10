@@ -97,7 +97,7 @@ export function UsersPage() {
           </Callout>
         ) : null}
         {users.isSuccess && items.length === 0 ? (
-          <EmptyState title={t('users.empty')} headingLevel={2} />
+          <EmptyState illustration="/illustrations/admin.svg" title={t('users.empty')} headingLevel={2} />
         ) : null}
         {items.length > 0 ? (
           <ul className="space-y-2">

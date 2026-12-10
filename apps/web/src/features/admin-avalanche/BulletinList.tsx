@@ -52,7 +52,7 @@ export function BulletinList({ onNew, onEdit }: Props) {
         </Callout>
       ) : null}
       {query.isSuccess && items.length === 0 ? (
-        <EmptyState title={t('admin.list.empty')} headingLevel={2} />
+        <EmptyState illustration="/illustrations/admin.svg" title={t('admin.list.empty')} headingLevel={2} />
       ) : null}
       {items.length > 0 ? (
         <ul className="space-y-3">

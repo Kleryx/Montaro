@@ -1,7 +1,7 @@
 'use client';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Button } from '@montaro/ui';
+import { Button, EmptyState } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
@@ -102,7 +102,7 @@ export function PhotosSection({ trail }: { trail: TrailDetail }) {
         </div>
       ) : null}
       {query.isSuccess && photos.length === 0 ? (
-        <p className="text-text-muted">{t('gallery.empty')}</p>
+        <EmptyState title={t('gallery.empty')} headingLevel={3} illustration="/illustrations/photos.svg" />
       ) : null}
 
       {photos.length > 0 ? (
