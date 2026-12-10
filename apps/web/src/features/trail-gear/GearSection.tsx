@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Checkbox, Input } from '@montaro/ui';
+import { Button, Callout, Checkbox, EmptyState, Input } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -150,7 +150,9 @@ function Recommended({ data }: { data: Recommendations }) {
       {inputs.forecast_available ? null : (
         <Callout variant="warning" title={t('section.noForecast')} />
       )}
-      {data.items.length === 0 ? <p>{t('section.empty')}</p> : null}
+      {data.items.length === 0 ? (
+        <EmptyState title={t('section.empty')} headingLevel={3} illustration="/illustrations/gear.svg" />
+      ) : null}
       {CATEGORIES.map((category) => {
         const items = data.items.filter((item) => item.category === category);
         if (items.length === 0) return null;

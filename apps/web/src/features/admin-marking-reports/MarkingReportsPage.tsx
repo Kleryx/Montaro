@@ -281,7 +281,7 @@ export function MarkingReportsPage() {
             <>
               <p className="text-sm font-medium">{t('admin.count', { count: items.length })}</p>
               {items.length === 0 ? (
-                <EmptyState title={t('admin.empty')} headingLevel={2} />
+                <EmptyState illustration="/illustrations/reports.svg" title={t('admin.empty')} headingLevel={2} />
               ) : (
                 <>
                   <div

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Dialog, UnknownValue } from '@montaro/ui';
+import { Button, Callout, Dialog, EmptyState, UnknownValue } from '@montaro/ui';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -52,14 +52,19 @@ export function PlansTab() {
   const items = query.data.pages.flatMap((page) => page.items);
   if (items.length === 0) {
     return (
-      <div data-slot="plans-tab" className="flex flex-col items-start gap-3">
-        <p>{t('list.empty')}</p>
-        <Link
-          href="/plan"
-          className="inline-flex min-h-11 items-center font-medium underline underline-offset-2"
-        >
-          {t('list.create')}
-        </Link>
+      <div data-slot="plans-tab">
+        <EmptyState
+          title={t('list.empty')}
+          illustration="/illustrations/plans.svg"
+          action={
+            <Link
+              href="/plan"
+              className="inline-flex min-h-11 items-center font-medium underline underline-offset-2"
+            >
+              {t('list.create')}
+            </Link>
+          }
+        />
       </div>
     );
   }

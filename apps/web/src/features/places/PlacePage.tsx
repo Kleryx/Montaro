@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Card, UnknownValue } from '@montaro/ui';
+import { Button, Callout, Card, EmptyState, UnknownValue } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -154,7 +154,7 @@ function Loaded({ place }: { place: Place }) {
           {t('trails.title')}
         </h2>
         {place.trails.length === 0 ? (
-          <p>{t('trails.empty')}</p>
+          <EmptyState title={t('trails.empty')} headingLevel={3} illustration="/illustrations/search.svg" />
         ) : (
           <>
             <p className="text-sm text-text-muted">

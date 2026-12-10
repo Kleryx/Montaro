@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, FilterChip, Skeleton } from '@montaro/ui';
+import { Button, EmptyState, FilterChip, Skeleton } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -73,7 +73,7 @@ export function AlertsPage() {
           </Button>
         </div>
       ) : active.length === 0 ? (
-        <p className="text-text-muted">{t('page.empty')}</p>
+        <EmptyState title={t('page.empty')} headingLevel={2} illustration="/illustrations/reports.svg" />
       ) : (
         <>
           <div role="group" aria-label={t('page.filtersLabel')} className="flex flex-wrap gap-2">
@@ -98,7 +98,7 @@ export function AlertsPage() {
           </p>
           <section aria-label={t('page.listLabel')} className="flex flex-col gap-3">
             {shown.length === 0 ? (
-              <p className="text-text-muted">{t('page.emptyFiltered')}</p>
+              <EmptyState title={t('page.emptyFiltered')} headingLevel={2} illustration="/illustrations/search.svg" />
             ) : (
               shown.map((alert) => <AlertCard key={alert.id} alert={alert} />)
             )}

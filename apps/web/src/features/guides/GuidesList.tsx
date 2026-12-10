@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Select } from '@montaro/ui';
+import { Button, Callout, EmptyState, Select } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -81,7 +81,11 @@ export function GuidesList() {
             <Button onClick={() => void query.refetch()}>{t('retry')}</Button>
           </div>
         ) : query.data.items.length === 0 ? (
-          <p>{areaId === null ? t('list.empty') : t('list.emptyArea')}</p>
+          <EmptyState
+            title={areaId === null ? t('list.empty') : t('list.emptyArea')}
+            headingLevel={3}
+            illustration="/illustrations/collections.svg"
+          />
         ) : (
           <>
             <p role="status" className="text-sm text-text-muted">

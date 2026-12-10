@@ -94,6 +94,7 @@ export function TrailList({
       <div className="flex flex-col gap-3">
         <EmptyState
           title={t('empty.title')}
+          illustration="/illustrations/search.svg"
           description={t('empty.description')}
           action={<Button onClick={onReset}>{t('empty.reset')}</Button>}
         />

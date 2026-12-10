@@ -146,7 +146,7 @@ export function VerifiedList({
     const items = query.data.pages.flatMap((page) => page.items);
     body =
       items.length === 0 ? (
-        <EmptyState title={t('admin.list.empty')} headingLevel={3} />
+        <EmptyState illustration="/illustrations/admin.svg" title={t('admin.list.empty')} headingLevel={3} />
       ) : (
         <>
           <ul className="space-y-3" aria-label={t('admin.list.label')}>

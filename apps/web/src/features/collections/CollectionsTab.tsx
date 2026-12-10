@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Dialog } from '@montaro/ui';
+import { Button, Callout, Dialog, EmptyState } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -45,7 +45,7 @@ export function CollectionsTab() {
       </Callout>
     );
   } else if (query.data.items.length === 0) {
-    body = <p>{t('list.empty')}</p>;
+    body = <EmptyState title={t('list.empty')} illustration="/illustrations/collections.svg" />;
   } else {
     body = (
       <ul aria-label={t('list.label')} className="flex flex-col gap-3">

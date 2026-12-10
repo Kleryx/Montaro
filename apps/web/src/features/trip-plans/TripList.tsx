@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input } from '@montaro/ui';
+import { Button, Callout, EmptyState, Input } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -34,7 +34,7 @@ export function TripList() {
     );
   }
   if (query.isError) return <Callout variant="critical" title={t('errors.listFailed')} />;
-  if (query.data.items.length === 0) return <p>{t('list.empty')}</p>;
+  if (query.data.items.length === 0) return <EmptyState title={t('list.empty')} illustration="/illustrations/plans.svg" />;
   return (
     <ul className="flex flex-col gap-4">
       {query.data.items.map((plan) => (

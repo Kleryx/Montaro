@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, UnknownValue } from '@montaro/ui';
+import { Button, Callout, EmptyState, UnknownValue } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -108,7 +108,7 @@ export function CollectionPage({ id }: { id: string }) {
         </p>
       ) : null}
       {collection.items.length === 0 ? (
-        <p>{t('page.empty')}</p>
+        <EmptyState title={t('page.empty')} headingLevel={2} illustration="/illustrations/collections.svg" />
       ) : (
         <ul aria-label={t('page.itemsLabel')} className="flex flex-col gap-3">
           {collection.items.map((item, index) => (

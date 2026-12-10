@@ -204,7 +204,7 @@ export function InsightsPage() {
           </Callout>
         ) : null}
         {insights.isSuccess && items.length === 0 ? (
-          <EmptyState title={t('empty')} description={t('emptyHint', { min: insights.data.min_users })} headingLevel={2} />
+          <EmptyState illustration="/illustrations/admin.svg" title={t('empty')} description={t('emptyHint', { min: insights.data.min_users })} headingLevel={2} />
         ) : null}
         {items.length > 0 ? (
           <>

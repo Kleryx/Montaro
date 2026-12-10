@@ -180,7 +180,7 @@ export function AlertList({ onNew, onEdit, onExpired }: Props) {
         </Callout>
       ) : null}
       {split && shown.length === 0 ? (
-        <EmptyState title={needle ? t('list.noMatch') : t('list.empty')} headingLevel={2} />
+        <EmptyState illustration="/illustrations/reports.svg" title={needle ? t('list.noMatch') : t('list.empty')} headingLevel={2} />
       ) : null}
       {split && shown.length > 0 ? (
         <ul className="space-y-3">

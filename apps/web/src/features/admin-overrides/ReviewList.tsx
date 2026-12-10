@@ -112,7 +112,7 @@ export function ReviewList() {
         </Callout>
       ) : null}
       {page.isSuccess && items.length === 0 ? (
-        <EmptyState title={t('review.empty')} headingLevel={2} />
+        <EmptyState illustration="/illustrations/admin.svg" title={t('review.empty')} headingLevel={2} />
       ) : null}
       {items.length > 0 ? (
         <ul className="space-y-3">

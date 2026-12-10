@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Select } from '@montaro/ui';
+import { Button, Callout, EmptyState, Select } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
@@ -126,7 +126,7 @@ export function RollCallHistory({
       <h2 id="group-rollcalls" className="text-xl font-semibold">
         {t('rollCalls.title')}
       </h2>
-      {sorted.length === 0 ? <p>{t('rollCalls.empty')}</p> : null}
+      {sorted.length === 0 ? <EmptyState title={t('rollCalls.empty')} headingLevel={3} illustration="/illustrations/groups.svg" /> : null}
       <ul className="flex flex-col gap-2">
         {sorted.map((call, index) => (
           <li

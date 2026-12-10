@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Select, Skeleton, StatTile } from '@montaro/ui';
+import { Button, Callout, EmptyState, Select, Skeleton, StatTile } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -157,7 +157,7 @@ export function ActivitiesList() {
       <>
         <Totals items={items} truncated={truncated} />
         {items.length === 0 ? (
-          <p>{t('list.empty')}</p>
+          <EmptyState title={t('list.empty')} illustration="/illustrations/activities.svg" />
         ) : (
           <section aria-labelledby="activities-list" className="flex flex-col gap-3">
             <h2 id="activities-list" className="text-lg font-semibold">

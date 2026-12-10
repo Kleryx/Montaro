@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, buttonVariants, Callout } from '@montaro/ui';
+import { Button, buttonVariants, Callout, EmptyState } from '@montaro/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
@@ -34,7 +34,7 @@ export function TripsTab() {
     const items = query.data.pages.flatMap((page) => page.items);
     body =
       items.length === 0 ? (
-        <p>{t('list.empty')}</p>
+        <EmptyState title={t('list.empty')} illustration="/illustrations/plans.svg" />
       ) : (
         <>
           <ul aria-label={t('list.label')} className="flex flex-col gap-3">
