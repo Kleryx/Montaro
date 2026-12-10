@@ -19,8 +19,20 @@ class Plan(BaseModel):
     benefits: list[str]
 
 
+class PlanColumn(BaseModel):
+    """What one plan of the catalogue includes, read from `entitlements/plans.py`."""
+
+    id: str
+    features: list[str]
+    # `null` is "no limit" or "not decided yet" (the owner has not set the number).
+    limits: dict[str, int | None]
+
+
 class PlanList(BaseModel):
     items: list[Plan]
+    # Free and paid plans, cheapest first, so the pricing page is never written by hand.
+    catalog: list[PlanColumn] = []
+    trial_days: int = 0
 
 
 class CheckoutRequest(BaseModel):

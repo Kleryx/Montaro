@@ -21,7 +21,7 @@ export function PlusGate({ feature, children }: { feature: string; children: Rea
     <div className="flex flex-col items-start gap-2" data-feature={feature}>
       <p>{t('gate.needsPlus')}</p>
       <Button asChild>
-        <Link href="/supporter">{t('gate.upgrade')}</Link>
+        <Link href="/pricing">{t('gate.upgrade')}</Link>
       </Button>
     </div>
   );

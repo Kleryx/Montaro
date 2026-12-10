@@ -47,7 +47,7 @@
   "errors": {
     "generic": "Ceva nu a mers. Încearcă din nou.",
     "unauthorized": "Trebuie să fii autentificat ca să te abonezi.",
-    "provider_not_configured": "Abonamentul nu e disponibil încă.",
+    "provider_not_configured": "Plata nu e configurată încă, deci nu te putem abona acum. Nu s-a încasat nimic.",
     "provider_unavailable": "Furnizorul de plăți nu răspunde acum. Încearcă din nou mai târziu.",
     "already_subscribed": "Ești deja abonat.",
     "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
@@ -81,5 +81,79 @@
   "gate": {
     "needsPlus": "Această funcție face parte din Montaro Plus.",
     "upgrade": "Treci la Plus"
+  },
+  "pricing": {
+    "title": "Prețuri",
+    "metaDescription": "Montaro are un plan Gratuit și Montaro Plus. Siguranța e gratuită pentru toți.",
+    "intro": "Alege planul potrivit. Poți folosi Montaro gratuit, iar Plus adaugă funcțiile AI și comoditatea.",
+    "period": {
+      "label": "Perioadă de facturare",
+      "month": "Lunar",
+      "year": "Anual"
+    },
+    "save": "Economisești {percent}% plătind anual",
+    "safety": {
+      "title": "Siguranța e gratuită pentru toți",
+      "body": "Alerte, vreme, urgență, plan de tură, partajare live, GPX și trasee salvate offline rămân gratuite, pe orice plan."
+    },
+    "plan": {
+      "free": "Gratuit",
+      "plus": "Plus",
+      "other": "Plan"
+    },
+    "price": {
+      "free": "0 lei",
+      "month": "{price} / lună",
+      "year": "{price} / an"
+    },
+    "includes": "Include:",
+    "freeItems": {
+      "maps": "Harta, traseele și căutarea",
+      "planning": "Planificarea, salvarea traseelor și GPX",
+      "safety": "Tot ce ține de siguranță: alerte, vreme pe traseu, urgență, plan de tură, partajare live",
+      "ai_search": "Căutare AI, cu limită zilnică, și fără cont"
+    },
+    "features": {
+      "ai_trail_assistant": "Asistent AI pe traseu",
+      "ai_trip_planner": "Planificare cu AI",
+      "gear_full": "Echipament calculat complet",
+      "layers_advanced": "Straturi avansate pe hartă",
+      "weather_animated": "Vreme animată",
+      "offline_regions": "Hărți offline pe zonă întreagă (mobil)",
+      "stats_advanced": "Statistici avansate",
+      "device_sync": "Sincronizare între dispozitive"
+    },
+    "limits": {
+      "title": "Limite",
+      "ai_search_per_day": "Căutări AI pe zi",
+      "ai_assistant_per_month": "Cereri către asistentul AI pe lună",
+      "collections_max": "Colecții",
+      "exports_max": "Exporturi"
+    },
+    "limitTbd": "în curând",
+    "trial": "{days, plural, one {# zi} few {# zile} other {# de zile}} de probă gratuită la primul abonament.",
+    "cancelAnytime": "Anulezi oricând din portalul de abonament.",
+    "current": "Ai deja Montaro Plus.",
+    "manage": "Gestionează abonamentul",
+    "checkoutNotConfigured": "Plata nu e configurată încă, deci nu te putem abona acum. Nu s-a încasat nimic.",
+    "faq": {
+      "title": "Întrebări frecvente",
+      "invoices": {
+        "q": "Primesc factură?",
+        "a": "Chitanțele și facturile le gestionezi din portalul de abonament, la „Gestionează abonamentul”."
+      },
+      "cancel": {
+        "q": "Pot anula oricând?",
+        "a": "Da. Anulezi din portalul de abonament, fără să ne scrii. Rămâi pe Plus până la sfârșitul perioadei deja plătite."
+      },
+      "data": {
+        "q": "Ce se întâmplă cu datele dacă renunț?",
+        "a": "Contul și datele tale rămân. Treci pe planul Gratuit, iar funcțiile Plus nu mai sunt disponibile. Siguranța și navigarea rămân gratuite."
+      },
+      "trial": {
+        "q": "Cum funcționează proba gratuită?",
+        "a": "Primul abonament începe cu o probă gratuită. Dacă anulezi înainte să se termine, nu plătești."
+      }
+    }
   }
 }

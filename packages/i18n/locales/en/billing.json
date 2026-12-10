@@ -47,7 +47,7 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "unauthorized": "You need to be logged in to subscribe.",
-    "provider_not_configured": "The subscription is not available yet.",
+    "provider_not_configured": "Payment is not configured yet, so we cannot subscribe you now. Nothing was charged.",
     "provider_unavailable": "The payment provider is not responding right now. Please try again later.",
     "already_subscribed": "You are already subscribed.",
     "rate_limited": "Too many attempts. Please try again later.",
@@ -81,5 +81,79 @@
   "gate": {
     "needsPlus": "This feature is part of Montaro Plus.",
     "upgrade": "Upgrade to Plus"
+  },
+  "pricing": {
+    "title": "Pricing",
+    "metaDescription": "Montaro has a Free plan and Montaro Plus. Safety is free for everyone.",
+    "intro": "Pick the plan that fits. You can use Montaro for free, and Plus adds the AI features and convenience.",
+    "period": {
+      "label": "Billing period",
+      "month": "Monthly",
+      "year": "Yearly"
+    },
+    "save": "You save {percent}% by paying yearly",
+    "safety": {
+      "title": "Safety is free for everyone",
+      "body": "Alerts, weather, emergency, trip plan, live sharing, GPX and trails saved offline stay free, on every plan."
+    },
+    "plan": {
+      "free": "Free",
+      "plus": "Plus",
+      "other": "Plan"
+    },
+    "price": {
+      "free": "0 RON",
+      "month": "{price} / month",
+      "year": "{price} / year"
+    },
+    "includes": "Includes:",
+    "freeItems": {
+      "maps": "The map, trails and search",
+      "planning": "Planning, saving trails and GPX",
+      "safety": "Everything about safety: alerts, trail weather, emergency, trip plan, live sharing",
+      "ai_search": "AI search, with a daily limit, even without an account"
+    },
+    "features": {
+      "ai_trail_assistant": "AI trail assistant",
+      "ai_trip_planner": "AI trip planning",
+      "gear_full": "Fully calculated gear list",
+      "layers_advanced": "Advanced map layers",
+      "weather_animated": "Animated weather",
+      "offline_regions": "Offline maps for a whole area (mobile)",
+      "stats_advanced": "Advanced statistics",
+      "device_sync": "Sync between devices"
+    },
+    "limits": {
+      "title": "Limits",
+      "ai_search_per_day": "AI searches per day",
+      "ai_assistant_per_month": "AI assistant requests per month",
+      "collections_max": "Collections",
+      "exports_max": "Exports"
+    },
+    "limitTbd": "coming soon",
+    "trial": "{days, plural, one {# day} other {# days}} free trial on your first subscription.",
+    "cancelAnytime": "Cancel any time from the subscription portal.",
+    "current": "You already have Montaro Plus.",
+    "manage": "Manage subscription",
+    "checkoutNotConfigured": "Payment is not configured yet, so we cannot subscribe you now. Nothing was charged.",
+    "faq": {
+      "title": "Frequently asked questions",
+      "invoices": {
+        "q": "Do I get an invoice?",
+        "a": "You manage receipts and invoices in the subscription portal, under “Manage subscription”."
+      },
+      "cancel": {
+        "q": "Can I cancel any time?",
+        "a": "Yes. Cancel from the subscription portal without writing to us. You stay on Plus until the end of the period you already paid for."
+      },
+      "data": {
+        "q": "What happens to my data if I stop?",
+        "a": "Your account and data stay. You move to the Free plan and the Plus features are no longer available. Safety and navigation stay free."
+      },
+      "trial": {
+        "q": "How does the free trial work?",
+        "a": "Your first subscription starts with a free trial. If you cancel before it ends, you pay nothing."
+      }
+    }
   }
 }

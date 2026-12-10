@@ -65,6 +65,7 @@ async def create_checkout_session(
     user_id: str,
     plan_id: str,
     customer_id: str | None,
+    trial_days: int = 0,
     success_url: str,
     cancel_url: str,
 ) -> str:
@@ -80,6 +81,8 @@ async def create_checkout_session(
         "subscription_data[metadata][user_id]": user_id,
         "subscription_data[metadata][plan_id]": plan_id,
     }
+    if trial_days > 0:
+        data["subscription_data[trial_period_days]"] = str(trial_days)
     if customer_id:
         data["customer"] = customer_id
     body = await _call(settings, "POST", "/v1/checkout/sessions", data)

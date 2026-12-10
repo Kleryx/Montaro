@@ -1,9 +1,7 @@
-import { setRequestLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 
-import { Supporter } from '@/features/billing/Supporter';
-
+/** The old "Supporter" page: Montaro Plus plans now live at `/pricing` (ADR 0004). */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  setRequestLocale(locale);
-  return <Supporter />;
+  redirect({ href: '/pricing', locale });
 }

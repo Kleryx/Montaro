@@ -13,14 +13,25 @@ from montaro_api.core.config import get_settings
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.modules.billing import stripe_client
+from montaro_api.modules.entitlements import plans as entitlement_plans
 from montaro_api.modules.billing.schema import SUBSCRIPTIONS
-from montaro_api.modules.billing.schemas import LEGACY_PLAN_IDS, Plan, PlanId
+from montaro_api.modules.billing.schemas import LEGACY_PLAN_IDS, Plan, PlanColumn, PlanId
 from montaro_api.modules.billing.settings import BillingSettings
 
 BENEFITS = ["supporter_badge", "beta_access"]
 PLANS: list[Plan] = [
     Plan(id="plus_monthly", price_ron=19, interval="month", benefits=BENEFITS),
     Plan(id="plus_yearly", price_ron=149, interval="year", benefits=BENEFITS),
+]
+# Free trial of the first subscription (ADR 0004).
+TRIAL_DAYS = 14
+CATALOG: list[PlanColumn] = [
+    PlanColumn(
+        id=plan_id,
+        features=entitlement_plans.features_of(plan_id),
+        limits=entitlement_plans.limits_of(plan_id),
+    )
+    for plan_id in entitlement_plans.PLAN_ORDER
 ]
 # Stripe statuses for which the subscription counts as active.
 ACTIVE_STATUSES = frozenset({"active", "trialing"})
@@ -71,6 +82,7 @@ async def checkout(
         user_id=str(user_id),
         plan_id=plan_id,
         customer_id=sub.get("stripe_customer_id") if sub else None,
+        trial_days=TRIAL_DAYS if sub is None else 0,
         success_url=_return_url("success"),
         cancel_url=_return_url("cancel"),
     )
