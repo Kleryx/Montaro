@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response
 
 from montaro_api.core.db import Database, get_db
+from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams, page_params
 from montaro_api.core.security import (
     CurrentUser,
@@ -22,6 +23,7 @@ from montaro_api.modules.photos.schemas import (
     CompleteOut,
     Cover,
     CoverIn,
+    MapPhotos,
     PhotoPage,
     StorageStats,
     TargetType,
@@ -75,6 +77,30 @@ async def list_photos(
     return await service.list_photos(
         db, target_type, target_id, page, viewer.id if viewer else None
     )
+
+
+@router.get("/photos/map", response_model=MapPhotos)
+async def list_map_photos(
+    db: Db,
+    bbox: Annotated[str, Query(description="west,south,east,north")],
+    limit: Annotated[int, Query(ge=1, le=service.MAP_PHOTOS_MAX)] = 150,
+) -> MapPhotos:
+    """Visible photos with a position inside a map box, for the "Photos" map layer (#749)."""
+    return await service.list_map_photos(db, *_parse_bbox(bbox), limit)
+
+
+def _parse_bbox(value: str) -> tuple[float, float, float, float]:
+    invalid = AppError(
+        "validation_error", 422, "The request is not valid.",
+        {"fields": [{"field": "bbox", "issue": "invalid"}]},
+    )  # fmt: skip
+    try:
+        west, south, east, north = (float(part) for part in value.split(","))
+    except ValueError as exc:
+        raise invalid from exc
+    if not (-180 <= west < east <= 180 and -90 <= south < north <= 90) or east - west > 90:
+        raise invalid
+    return west, south, east, north
 
 
 @router.delete("/photos/{photo_id}", status_code=204)
