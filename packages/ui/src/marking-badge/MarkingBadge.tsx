@@ -13,17 +13,25 @@ export const MARKING_FILL: Record<MarkingColor, string> = {
 /** px. `lg` is the plate at the start of a trail card (#604). */
 const SIZES = { sm: 20, md: 24, lg: 52 } as const;
 
-function Symbol({ marking }: { marking: Marking | null }) {
+/** The black outline around the coloured symbol, as on the painted plates (#727). */
+const OUTLINE = { stroke: '#101915', strokeLinejoin: 'round' } as const;
+
+function Symbol({ marking, outline }: { marking: Marking | null; outline: number }) {
   const fill = MARKING_FILL[marking?.color ?? 'unknown'];
+  const stroke = { ...OUTLINE, strokeWidth: outline };
   switch (marking?.shape) {
     case 'stripe':
-      return <rect data-symbol="stripe" x="0" y="8" width="24" height="8" fill={fill} />;
+      return (
+        <rect data-symbol="stripe" x="0.5" y="8" width="23" height="8" fill={fill} {...stroke} />
+      );
     case 'cross':
-      return <path data-symbol="cross" d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" fill={fill} />;
+      return (
+        <path data-symbol="cross" d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" fill={fill} {...stroke} />
+      );
     case 'triangle':
-      return <path data-symbol="triangle" d="M12 4 20 19H4z" fill={fill} />;
+      return <path data-symbol="triangle" d="M12 4 20 19H4z" fill={fill} {...stroke} />;
     case 'dot':
-      return <circle data-symbol="dot" cx="12" cy="12" r="6" fill={fill} />;
+      return <circle data-symbol="dot" cx="12" cy="12" r="6" fill={fill} {...stroke} />;
     default:
       return (
         <text
@@ -51,7 +59,10 @@ export interface MarkingBadgeProps {
   className?: string;
 }
 
-/** A trail marking as painted in the mountains: a white square with the coloured symbol. */
+/**
+ * A trail marking as painted in the mountains: a white square with the coloured symbol, outlined in
+ * black like the real plates.
+ */
 export function MarkingBadge({
   marking,
   label,
@@ -80,7 +91,7 @@ export function MarkingBadge({
         stroke={size === 'lg' ? '#8C948F' : '#101915'}
         strokeWidth={size === 'lg' ? 0.5 : 1}
       />
-      <Symbol marking={marking} />
+      <Symbol marking={marking} outline={size === 'lg' ? 0.6 : 1} />
     </svg>
   );
   return (
