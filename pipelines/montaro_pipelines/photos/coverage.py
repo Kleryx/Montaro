@@ -49,11 +49,17 @@ def render(cov: Coverage, db: Database[Document], scope: Scope) -> str:
     for source, count in sorted(cov.by_source.items()):
         lines.append(f"  sursa {source}: {count}")
 
-    total_trails = db[m.TRAILS].count_documents({"status": "active", **scope.filter("geom")})
+    # A photo can also link to a trail or place just outside the area: both sides of "X din Y" count
+    # only what is inside, so the share never goes over 100%.
+    in_scope = {
+        row["_id"]
+        for row in db[m.TRAILS].find({"status": "active", **scope.filter("geom")}, {"_id": 1})
+    }
+    trails = {trail_id: n for trail_id, n in cov.trails.items() if trail_id in in_scope}
     lines.append("")
     lines.append(
-        f"Trasee: {len(cov.trails)} din {total_trails} ar primi cel puțin o poză "
-        f"({_percent(len(cov.trails), total_trails)}); {sum(cov.trails.values())} legături"
+        f"Trasee: {len(trails)} din {len(in_scope)} ar primi cel puțin o poză "
+        f"({_percent(len(trails), len(in_scope))}); {sum(trails.values())} legături"
     )
 
     totals: dict[str, int] = {}
@@ -62,12 +68,14 @@ def render(cov: Coverage, db: Database[Document], scope: Scope) -> str:
         "category": {"$in": list(targets.POI_RADIUS_M)},
         **scope.poi_filter(),
     }
-    for row in db[m.POIS].aggregate(
-        [{"$match": poi_query}, {"$group": {"_id": "$category", "n": {"$sum": 1}}}]
-    ):
-        totals[row["_id"]] = row["n"]
+    poi_ids: set[uuid.UUID] = set()
+    for row in db[m.POIS].find(poi_query, {"_id": 1, "category": 1}):
+        poi_ids.add(row["_id"])
+        totals[row["category"]] = totals.get(row["category"], 0) + 1
     covered: dict[str, list[int]] = {}
-    for category, count in cov.pois.values():
+    for poi_id, (category, count) in cov.pois.items():
+        if poi_id not in poi_ids:
+            continue
         entry = covered.setdefault(category, [0, 0])
         entry[0] += 1
         entry[1] += count
@@ -81,8 +89,8 @@ def render(cov: Coverage, db: Database[Document], scope: Scope) -> str:
 
     lines.append("Zone (arii protejate și masive):")
     by_area: dict[uuid.UUID, set[uuid.UUID]] = {}
-    if cov.trails:
-        for link in db[m.TRAIL_AREAS].find({"trail_id": {"$in": list(cov.trails)}}):
+    if trails:
+        for link in db[m.TRAIL_AREAS].find({"trail_id": {"$in": list(trails)}}):
             by_area.setdefault(link["area_id"], set()).add(link["trail_id"])
     for area in sorted(targets.areas(db, scope), key=lambda a: a["name"]):
         lines.append(
