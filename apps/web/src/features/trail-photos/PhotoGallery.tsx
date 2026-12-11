@@ -5,7 +5,6 @@ import { Button, EmptyState } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { FlagButton } from '@/features/flag-content/FlagButton';
 import { PhotoUpload } from '@/features/photo-upload/PhotoUpload';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useSession } from '@/lib/session';
@@ -181,9 +180,6 @@ export function PhotoGallery({
                 <PhotoCredit credit={photo.credit} uploaderName={photo.author.display_name} />
               </div>
               {photo.caption ? <p className="text-sm">{photo.caption}</p> : null}
-              {photo.status === 'visible' ? (
-                <FlagButton target={{ type: 'photo', id: photo.id }} />
-              ) : null}
             </li>
           ))}
         </ul>
