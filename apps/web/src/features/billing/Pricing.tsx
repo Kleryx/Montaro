@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, SegmentedControl, Skeleton } from '@montaro/ui';
+import { Button, Callout, Input, SegmentedControl, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -17,6 +17,11 @@ type Interval = (typeof PLAN_INTERVALS)[number];
 
 const FREE_ITEMS = ['maps', 'planning', 'safety', 'ai_search'] as const;
 const FAQ = ['invoices', 'cancel', 'data', 'trial'] as const;
+
+/** Lowercases and drops diacritics so "intrebari" finds "întrebări". */
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
 
 /** Whole-number discount of the yearly price against twelve monthly payments, or null if unknown. */
 export function yearlySavingPercent(monthly: Plan | undefined, yearly: Plan | undefined) {
@@ -143,6 +148,45 @@ function Comparison({ catalog }: { catalog: PlanColumn[] }) {
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+/** The FAQ: every question with its answer visible, filtered by a search field. */
+function Faq() {
+  const t = useTranslations('billing.pricing.faq');
+  const [query, setQuery] = useState('');
+  const needle = normalize(query.trim());
+  const shown = FAQ.filter(
+    (key) => needle === '' || normalize(`${t(`${key}.q`)} ${t(`${key}.a`)}`).includes(needle),
+  );
+
+  return (
+    <section aria-labelledby="faq-title" className="flex flex-col gap-4">
+      <h2 id="faq-title" className="text-xl font-semibold">
+        {t('title')}
+      </h2>
+      <Input
+        type="search"
+        label={t('search.label')}
+        placeholder={t('search.placeholder')}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        autoComplete="off"
+      />
+      <p role="status" className={shown.length === 0 ? 'text-text-muted' : 'sr-only'}>
+        {shown.length === 0 ? t('search.empty', { query: query.trim() }) : ''}
+      </p>
+      {shown.length > 0 ? (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {shown.map((key) => (
+            <li key={key} className="flex flex-col gap-2 rounded-lg border border-border p-4">
+              <h3 className="font-semibold">{t(`${key}.q`)}</h3>
+              <p>{t(`${key}.a`)}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }
@@ -315,19 +359,7 @@ export function Pricing() {
       {plans.isSuccess && items.length > 0 ? <Comparison catalog={catalog} /> : null}
       <p className="text-text-muted">{t('plans.note')}</p>
 
-      <section aria-labelledby="faq-title" className="flex flex-col gap-3">
-        <h2 id="faq-title" className="text-xl font-semibold">
-          {t('pricing.faq.title')}
-        </h2>
-        {FAQ.map((key) => (
-          <details key={key} className="rounded-lg border border-border p-3">
-            <summary className="min-h-11 cursor-pointer font-semibold">
-              {t(`pricing.faq.${key}.q`)}
-            </summary>
-            <p className="mt-2">{t(`pricing.faq.${key}.a`)}</p>
-          </details>
-        ))}
-      </section>
+      <Faq />
     </div>
   );
 }
