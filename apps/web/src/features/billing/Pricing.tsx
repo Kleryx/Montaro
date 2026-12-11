@@ -206,7 +206,7 @@ export function Pricing() {
       {plans.isSuccess && items.length === 0 ? <p>{t('plans.empty')}</p> : null}
 
       {plans.isSuccess && items.length > 0 ? (
-        <ul className="grid items-stretch gap-6 md:grid-cols-2 md:items-center">
+        <ul className="grid items-stretch gap-6 md:grid-cols-2 md:items-stretch">
           <li className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6">
             <h2 className="text-xl font-semibold">{t('pricing.plan.free')}</h2>
             <p className="text-3xl font-semibold">{t('pricing.price.free')}</p>
