@@ -7,14 +7,16 @@ legături, înlocuită traseu cu traseu. Nimic nu se scrie aici: runner-ul aplic
 toți pașii au reușit.
 
 Datele sunt din OpenStreetMap (© OpenStreetMap contributors, ODbL). Nu se importă siturile
-Natura 2000 și nici rezervațiile mici (doar `protect_class` 2 și 5, ori `boundary=national_park`).
+Natura 2000 (în afară de masivele de mai jos) și nici rezervațiile mici (doar `protect_class` 2 și 5, ori `boundary=national_park`).
 
-Masivele (#849) sunt doar cele cu contur în OSM: `natural=mountain_range` sau
-`boundary=region` + `region:type=mountain_area`. Nu se desenează contururi. Grupele mari de munți
-(`boundary=geomorphological-unit`, de exemplu „Southern Carpathians”) și siturile Natura 2000
-care poartă numele unui munte nu sunt masive. Extrasul Geofabrik prinde și margini din țările
-vecine, așa că se păstrează doar zonele aflate în cea mai mare parte în România (conturul țării,
-`admin_level=2`, din același extras).
+Masivele (#849) au doar contururi din OSM, nu se desenează nimic. În OSM, masivele românești
+aproape nu au contur propriu (`natural=mountain_range` sau `boundary=region` +
+`region:type=mountain_area`; azi doar Perșani). De aceea, la decizia owner-ului, siturile Natura
+2000 din `N2000_MASSIFS`, care acoperă un masiv și îi poartă numele, se importă tot ca masive:
+granița e a sitului protejat, nu a masivului geografic. Grupele mari de munți
+(`boundary=geomorphological-unit`, de exemplu „Southern Carpathians”) nu sunt masive. Extrasul
+Geofabrik prinde și margini din țările vecine, așa că se păstrează doar zonele aflate în cea mai
+mare parte în România (conturul țării, `admin_level=2`, din același extras).
 """
 
 import uuid
@@ -49,6 +51,27 @@ MIN_SHARE_IN_COUNTRY = 0.5
 #: `protect_class` 2 = parc național, 5 = parc natural.
 PARK_CLASSES = frozenset({"2", "5"})
 _TYPE_ORDER = {"w": 0, "r": 1}
+#: Situri Natura 2000 (relații OSM) importate ca masive, cu numele masivului. Conturul e al
+#: sitului. Când OSM capătă conturul masivului propriu-zis, situl se scoate de aici.
+N2000_MASSIFS: dict[int, str] = {
+    2195523: "Munții Țarcu",
+    2196488: "Muntele Mare",
+    2196489: "Leaota",
+    2196506: "Trascău",
+    2196511: "Igniș",
+    2196558: "Bucegi",
+    2196572: "Piatra Craiului",
+    2196608: "Piatra Mare",
+    2196619: "Munții Almăjului - Locvei",
+    2196633: "Munții Gutâi",
+    2201610: "Munții Bihor",
+    2201620: "Munții Apuseni - Vlădeasa",
+    2201635: "Munții Făgăraș",
+    2201703: "Parâng",
+    2453925: "Nemira - Lapoș",
+    2559648: "Harghita Mădăraș",
+    2561748: "Călimani - Gurghiu",
+}
 _TO_METRES = Transformer.from_crs("EPSG:4326", "EPSG:3844", always_xy=True).transform
 
 
@@ -152,19 +175,20 @@ def extract_areas(pbf_path: str | Path) -> list[OsmArea]:
         if is_country(tags):
             country = _area_geometry(obj)
             continue
-        kind = area_kind(tags)
+        osm_type = "w" if obj.from_way() else "r"
+        n2k_name = N2000_MASSIFS.get(obj.orig_id()) if osm_type == "r" else None
+        kind = "massif" if n2k_name else area_kind(tags)
         if kind is None:
             continue
         geometry = _area_geometry(obj)
         if geometry is None:
             continue
-        osm_type = "w" if obj.from_way() else "r"
         protect = tags.get("protect_class")
         found[(osm_type, obj.orig_id())] = OsmArea(
             osm_type,
             obj.orig_id(),
             kind,
-            area_name(tags) or "",
+            n2k_name or area_name(tags) or "",
             int(protect) if kind == "protected_area" and protect in PARK_CLASSES else None,
             geometry,
         )
