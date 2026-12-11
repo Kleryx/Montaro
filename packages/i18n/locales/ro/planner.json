@@ -25,13 +25,16 @@
     "empty": "Atinge harta sau adaugă coordonate ca să începi.",
     "item": "Punctul {n}",
     "marker": "Marcaj {label}",
-    "up": "Sus",
-    "upFor": "Sus, punctul {n}",
-    "down": "Jos",
-    "downFor": "Jos, punctul {n}",
+    "up": "Mută mai sus",
+    "upFor": "Mută mai sus punctul {n}",
+    "down": "Mută mai jos",
+    "downFor": "Mută mai jos punctul {n}",
     "remove": "Șterge",
     "removeFor": "Șterge, punctul {n}",
-    "unsnappable": "Punctul e prea departe de o potecă"
+    "unsnappable": "Punctul e prea departe de o potecă",
+    "dragHint": "Poți reordona punctele și trăgându-le cu mouse-ul sau degetul, sau cu butoanele „Mută mai sus” și „Mută mai jos”.",
+    "dragFor": "Trage ca să muți punctul {n}",
+    "moved": "Punctul {from} a fost mutat pe poziția {to} din {total}."
   },
   "coordinates": {
     "label": "Adaugă punct după coordonate",
