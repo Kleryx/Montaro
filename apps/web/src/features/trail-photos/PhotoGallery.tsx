@@ -167,7 +167,7 @@ export function PhotoGallery({
                     description: photoDescription(photo, fallbackAlt),
                   })}
                   onClick={() => openPhoto(index)}
-                  className="block min-h-11 w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="group block min-h-11 w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-200 motion-safe:[&_img]:ease-out motion-safe:hover:[&_img]:scale-105 motion-safe:focus-visible:[&_img]:scale-105"
                 >
                   <FramedPhoto
                     photo={photo}
