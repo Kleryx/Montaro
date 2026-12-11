@@ -1,4 +1,4 @@
-"""Județe și arii protejate din PBF și legătura lor cu traseele (issue #192, step 60).
+"""Județe, arii protejate și masive din PBF și legătura lor cu traseele (#192, #849; step 60).
 
 Traducere din SQL în MongoDB: `areas` e upsert după `(osm_type, osm_id)` (citim documentele
 existente o dată și planificăm `InsertOne`/`UpdateOne`), `ST_Intersection`/`ST_Length` din
@@ -7,7 +7,16 @@ legături, înlocuită traseu cu traseu. Nimic nu se scrie aici: runner-ul aplic
 toți pașii au reușit.
 
 Datele sunt din OpenStreetMap (© OpenStreetMap contributors, ODbL). Nu se importă siturile
-Natura 2000 și nici rezervațiile mici (doar `protect_class` 2 și 5, ori `boundary=national_park`).
+Natura 2000 (în afară de masivele de mai jos) și nici rezervațiile mici (doar `protect_class` 2 și 5, ori `boundary=national_park`).
+
+Masivele (#849) au doar contururi din OSM, nu se desenează nimic. În OSM, masivele românești
+aproape nu au contur propriu (`natural=mountain_range` sau `boundary=region` +
+`region:type=mountain_area`; azi doar Perșani). De aceea, la decizia owner-ului, siturile Natura
+2000 din `N2000_MASSIFS`, care acoperă un masiv și îi poartă numele, se importă tot ca masive:
+granița e a sitului protejat, nu a masivului geografic. Grupele mari de munți
+(`boundary=geomorphological-unit`, de exemplu „Southern Carpathians”) nu sunt masive. Extrasul
+Geofabrik prinde și margini din țările vecine, așa că se păstrează doar zonele aflate în cea mai
+mare parte în România (conturul țării, `admin_level=2`, din același extras).
 """
 
 import uuid
@@ -35,25 +44,75 @@ Document = dict[str, Any]
 #: Un traseu e legat de o zonă dacă e complet în ea sau intersecția are cel puțin atâția metri.
 MIN_OVERLAP_M = 100
 COUNTY_ADMIN_LEVEL = "4"
+COUNTRY_ADMIN_LEVEL = "2"
+COUNTRY_CODE = "RO"
+#: O zonă e păstrată dacă cel puțin atâta din suprafața ei e în România.
+MIN_SHARE_IN_COUNTRY = 0.5
 #: `protect_class` 2 = parc național, 5 = parc natural.
 PARK_CLASSES = frozenset({"2", "5"})
 _TYPE_ORDER = {"w": 0, "r": 1}
+#: Situri Natura 2000 (relații OSM) importate ca masive, cu numele masivului. Conturul e al
+#: sitului. Când OSM capătă conturul masivului propriu-zis, situl se scoate de aici.
+N2000_MASSIFS: dict[int, str] = {
+    2195523: "Munții Țarcu",
+    2196488: "Muntele Mare",
+    2196489: "Leaota",
+    2196506: "Trascău",
+    2196511: "Igniș",
+    2196558: "Bucegi",
+    2196572: "Piatra Craiului",
+    2196608: "Piatra Mare",
+    2196619: "Munții Almăjului - Locvei",
+    2196633: "Munții Gutâi",
+    2201610: "Munții Bihor",
+    2201620: "Munții Apuseni - Vlădeasa",
+    2201635: "Munții Făgăraș",
+    2201703: "Parâng",
+    2453925: "Nemira - Lapoș",
+    2559648: "Harghita Mădăraș",
+    2561748: "Călimani - Gurghiu",
+}
 _TO_METRES = Transformer.from_crs("EPSG:4326", "EPSG:3844", always_xy=True).transform
 
 
 class OsmArea(NamedTuple):
     osm_type: str  # "w" potecă închisă, "r" relație
     osm_id: int
-    kind: str  # "county" | "protected_area"
+    kind: str  # "county" | "protected_area" | "massif"
     name: str
     protect_class: int | None
     geometry: MultiPolygon
 
 
+def is_massif(tags: Mapping[str, str]) -> bool:
+    """Masiv muntos cu contur: lanț de munți sau regiune montană, nu grupă mare și nu sit protejat."""
+    boundary = tags.get("boundary")
+    if boundary in ("geomorphological-unit", "protected_area", "national_park"):
+        return False
+    if tags.get("natural") == "mountain_range":
+        return True
+    return boundary == "region" and tags.get("region:type") == "mountain_area"
+
+
+def area_name(tags: Mapping[str, str]) -> str | None:
+    """Numele românesc când există (`name:ro`), altfel `name`."""
+    return tags.get("name:ro") or tags.get("name") or None
+
+
+def is_country(tags: Mapping[str, str]) -> bool:
+    return (
+        tags.get("boundary") == "administrative"
+        and tags.get("admin_level") == COUNTRY_ADMIN_LEVEL
+        and tags.get("ISO3166-1") == COUNTRY_CODE
+    )
+
+
 def area_kind(tags: Mapping[str, str]) -> str | None:
-    """`county`, `protected_area` sau `None` (zonă ignorată); doar zonele cu `name`."""
-    if not tags.get("name"):
+    """`county`, `protected_area`, `massif` sau `None` (zonă ignorată); doar zonele cu nume."""
+    if not area_name(tags):
         return None
+    if is_massif(tags):
+        return "massif"
     boundary = tags.get("boundary")
     if boundary == "administrative":
         return "county" if tags.get("admin_level") == COUNTY_ADMIN_LEVEL else None
@@ -94,32 +153,49 @@ def _area_geometry(area: osmium.osm.Area) -> MultiPolygon | None:
     return _valid_multipolygon(MultiPolygon(polygons))
 
 
+def in_country(geometry: BaseGeometry, country: BaseGeometry | None) -> bool:
+    """Zona e în cea mai mare parte în țară; fără contur de țară nu se filtrează nimic."""
+    if country is None:
+        return True
+    if geometry.area <= 0:
+        return country.covers(geometry.representative_point())
+    return geometry.intersection(country).area / geometry.area >= MIN_SHARE_IN_COUNTRY
+
+
 def extract_areas(pbf_path: str | Path) -> list[OsmArea]:
-    """Județele și parcurile din `pbf_path`, sortate după tip și id."""
+    """Județele, parcurile și masivele din România aflate în `pbf_path`, sortate după tip și id."""
     entities = osmium.osm.NODE | osmium.osm.WAY | osmium.osm.RELATION | osmium.osm.AREA
     processor = osmium.FileProcessor(Path(pbf_path), entities)
     found: dict[tuple[str, int], OsmArea] = {}
+    country: BaseGeometry | None = None
     for obj in processor.with_locations().with_areas():
         if not isinstance(obj, osmium.osm.Area):
             continue
         tags = {tag.k: tag.v for tag in obj.tags}
-        kind = area_kind(tags)
+        if is_country(tags):
+            country = _area_geometry(obj)
+            continue
+        osm_type = "w" if obj.from_way() else "r"
+        n2k_name = N2000_MASSIFS.get(obj.orig_id()) if osm_type == "r" else None
+        kind = "massif" if n2k_name else area_kind(tags)
         if kind is None:
             continue
         geometry = _area_geometry(obj)
         if geometry is None:
             continue
-        osm_type = "w" if obj.from_way() else "r"
         protect = tags.get("protect_class")
         found[(osm_type, obj.orig_id())] = OsmArea(
             osm_type,
             obj.orig_id(),
             kind,
-            tags["name"],
-            int(protect) if protect in PARK_CLASSES else None,
+            n2k_name or area_name(tags) or "",
+            int(protect) if kind == "protected_area" and protect in PARK_CLASSES else None,
             geometry,
         )
-    return sorted(found.values(), key=lambda a: (_TYPE_ORDER[a.osm_type], a.osm_id))
+    if country is not None:
+        shapely.prepare(country)
+    kept = [a for a in found.values() if in_country(a.geometry, country)]
+    return sorted(kept, key=lambda a: (_TYPE_ORDER[a.osm_type], a.osm_id))
 
 
 def _round_geojson(geometry: BaseGeometry) -> Document:
@@ -194,7 +270,7 @@ def plan_areas(db: Database[Document], areas: Sequence[OsmArea]) -> AreaPlan:
             {
                 "source": "osm",
                 "status": "active",
-                "kind": {"$in": ["county", "protected_area"]},
+                "kind": {"$in": ["county", "protected_area", "massif"]},
                 "osm_id": {"$type": "number"},
             },
             {"_id": 1},
@@ -209,7 +285,8 @@ def plan_areas(db: Database[Document], areas: Sequence[OsmArea]) -> AreaPlan:
     plan.stats["areas_updated"] = updated
     plan.stats["areas_retired"] = len(retire_ids)
     plan.stats["areas_by_kind"] = {
-        kind: sum(1 for a in areas if a.kind == kind) for kind in ("county", "protected_area")
+        kind: sum(1 for a in areas if a.kind == kind)
+        for kind in ("county", "protected_area", "massif")
     }
     # Zonele desenate de editori rămân active și se leagă și ele de trasee.
     for doc in db[m.AREAS].find(

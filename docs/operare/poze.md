@@ -10,6 +10,7 @@ montaro-pipelines photos import [--source commons|flickr|openverse|mapillary] [-
 
 - `--source` se poate repeta; implicit rulează toate sursele care se pot folosi.
 - `--area` limitează la o arie protejată sau la un masiv, după nume (de exemplu `Bucegi`): zona, traseele care o ating și locurile din ea.
+  Masivele vin din importul OSM (pasul 60, #849): conturul propriu când OSM îl are (azi doar Perșani, cu numele „Persányi-hegység”), altfel situl Natura 2000 care acoperă masivul și îi poartă numele (`N2000_MASSIFS` în `osm/areas.py`, de exemplu `Bucegi`, `Piatra Craiului`, `Munții Făgăraș`, `Parâng`). Granița unui astfel de masiv e a sitului protejat, nu a masivului geografic.
 - `--dry-run` caută în surse, dar nu descarcă nicio poză și nu scrie în bază sau în bucket. Tipărește raportul de acoperire: câte trasee, locuri (pe categorii OSM) și zone ar primi cel puțin o poză și câte.
 - Fără `--dry-run`, comanda are nevoie de `MONGODB_URL` și `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_MEDIA` (S3 local în dezvoltare). Fără ele se oprește cu un mesaj.
 
