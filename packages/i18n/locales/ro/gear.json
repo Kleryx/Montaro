@@ -91,7 +91,10 @@
     "child_carrier": "Marsupiu sau rucsac pentru purtat copilul",
     "water_filter": "Filtru de apă",
     "cooking_stove": "Arzător de gătit (interzis în zonă)",
-    "insect_repellent": "Repelent pentru insecte"
+    "insect_repellent": "Repelent pentru insecte",
+    "winter_boots": "Bocanci de iarnă (cu gleznă înaltă și talpă aderentă)",
+    "crampons": "Colțari (doar pentru oameni cu experiență sau cu ghid)",
+    "ice_axe": "Piolet (doar pentru oameni cu experiență sau cu ghid)"
   },
   "itemFallback": "Echipament necunoscut",
   "reasons": {
@@ -138,7 +141,10 @@
     "dogs_forbidden": "câinii nu au voie în zonă",
     "fires_forbidden": "focul e interzis în zonă: nu folosi arzător de gătit",
     "kids_under_6": "mergi cu copii sub 6 ani",
-    "summer_low": "vara, sub {max_ele_m} m, pot fi insecte"
+    "summer_low": "vara, sub {max_ele_m} m, pot fi insecte",
+    "winter_low_ice": "iarna, chiar și sub 1.200 m, potecile pot fi înghețate; microcrampoanele sunt dispozitive ușoare cu țepi care se prind pe bocanci pentru tracțiune pe gheață",
+    "winter_high_snow": "iarna, la peste 1.800 m, zăpada e mare: parazăpezii țin zăpada afară din bocanci",
+    "winter_high_experience": "iarna, peste 2.000 m, zăpada poate fi compactă sau cu cruste de gheață; sunt pentru oameni cu experiență sau cu ghid, nu fac tura sigură"
   },
   "reasonFallback": "motiv necunoscut",
   "page": {
