@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 
 import { PAGE_LIMIT, SEARCH_TYPES, type SearchItem, type SearchType } from './api';
 import { hitHref } from './hit';
-import { ResultRow } from './ResultRow';
+import { ResultRow, TypeIcon } from './ResultRow';
 import { SearchBox } from './SearchBox';
 import { useSearch } from './useSearch';
 
@@ -59,6 +59,13 @@ export function SearchPage({ q }: { q: string }) {
         .filter((type) => type === 'all' || of(type).length > 0)
         .map((type) => ({
           value: type,
+          icon: (
+            <TypeIcon
+              type={type}
+              size={16}
+              className="me-1.5 inline-block shrink-0 align-[-3px]"
+            />
+          ),
           label: t('tabCount', { label: label(type), count: of(type).length }),
           content: <ResultList items={of(type)} />,
         }));
