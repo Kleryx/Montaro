@@ -89,7 +89,9 @@ export function ReviewForm({
                 aria-label={t('form.ratingOption', { rating: n })}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
-              <span aria-hidden="true">{n} ★</span>
+              <span aria-hidden="true">
+                {n} <span className="text-star">★</span>
+              </span>
             </label>
           ))}
         </div>
