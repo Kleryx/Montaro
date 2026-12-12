@@ -61,14 +61,11 @@
     "placeholder": "Search a trail, a hut, a peak or describe the hike",
     "ask": "Ask Montaro AI",
     "askDetail": "“{q}”",
-    "askNote": "The AI turns the question into filters; trails come only from Montaro.",
     "suggestedTitle": "Ask Montaro AI",
     "shortcutsTitle": "Shortcuts",
     "shortcutMap": "Explore the map",
     "shortcutCompare": "Compare trails",
     "keys": "↑ ↓ choose · Enter open · Tab ask AI · Esc close",
-    "recentSelected": "Search again",
-    "suggestions": "Suggested questions",
     "announceAi": "The “Ask Montaro AI” row is selected. Press Enter to ask.",
     "announceCount": "{count, plural, =0 {No exact results} one {# exact result} other {# exact results}}"
   },
@@ -78,11 +75,6 @@
     "ai": "Montaro AI",
     "submit": "Search",
     "aiPrompt": "Describe the hike in words and press “Search”.",
-    "tooShortAi": "Write at least {min} characters for AI search.",
-    "openResult": "Open"
-  },
-  "card": {
-    "trail": "Trail",
-    "unknownArea": "Unknown area"
+    "tooShortAi": "Write at least {min} characters for AI search."
   }
 }

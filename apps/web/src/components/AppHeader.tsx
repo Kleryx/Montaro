@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
+import { SearchPaletteProvider } from '@/features/search/SearchPaletteProvider';
 import { SearchPill } from '@/features/search/SearchPill';
 
 import './app-header.css';
@@ -154,7 +155,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
   // map starts under it (`APP_HEADER_HEIGHT`). On phones Explore keeps only the floating actions.
   // Between 768 and 1024 px the gaps and link padding are tighter so the bar fits (#659).
   return (
-    <>
+    <SearchPaletteProvider>
       {explore ? (
         <div className="md:hidden">
           <ExploreActions theme={theme} />
@@ -201,6 +202,6 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
           </div>
         </div>
       </header>
-    </>
+    </SearchPaletteProvider>
   );
 }

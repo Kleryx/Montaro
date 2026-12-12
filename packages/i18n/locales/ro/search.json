@@ -61,14 +61,11 @@
     "placeholder": "Caută un traseu, o cabană, un vârf sau descrie tura",
     "ask": "Întreabă Montaro AI",
     "askDetail": "„{q}”",
-    "askNote": "AI-ul transformă întrebarea în filtre; traseele vin doar din Montaro.",
     "suggestedTitle": "Întreabă Montaro AI",
     "shortcutsTitle": "Scurtături",
     "shortcutMap": "Explorează harta",
     "shortcutCompare": "Compară trasee",
     "keys": "↑ ↓ alegi · Enter deschizi · Tab întrebi AI · Esc închizi",
-    "recentSelected": "Caută din nou",
-    "suggestions": "Întrebări sugerate",
     "announceAi": "Rândul „Întreabă Montaro AI” e selectat. Apasă Enter ca să întrebi.",
     "announceCount": "{count, plural, =0 {Niciun rezultat exact} one {# rezultat exact} few {# rezultate exacte} other {# de rezultate exacte}}"
   },
@@ -78,11 +75,6 @@
     "ai": "Montaro AI",
     "submit": "Caută",
     "aiPrompt": "Descrie tura în cuvinte și apasă „Caută”.",
-    "tooShortAi": "Pentru căutarea AI scrie cel puțin {min} caractere.",
-    "openResult": "Deschide"
-  },
-  "card": {
-    "trail": "Traseu",
-    "unknownArea": "Zonă necunoscută"
+    "tooShortAi": "Pentru căutarea AI scrie cel puțin {min} caractere."
   }
 }
