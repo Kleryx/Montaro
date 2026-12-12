@@ -35,10 +35,10 @@ SAC_SCALES = ("T1", "T2", "T3", "T4", "T5", "T6")
 POI_CATEGORIES = (
     "peak", "saddle", "alpine_hut", "wilderness_hut", "shelter", "camp_site", "spring",
     "drinking_water", "viewpoint", "waterfall", "cave_entrance", "lake", "parking",
-    "train_station", "bus_stop", "mountain_rescue", "picnic_site", "information", "guidepost",
+    "bus_stop", "mountain_rescue", "picnic_site", "information", "guidepost",
     "place", "climbing_crag",
 )  # fmt: skip
-IMPORT_KINDS = ("osm", "dem", "tiles", "transit", "routing")
+IMPORT_KINDS = ("osm", "dem", "tiles", "routing")
 IMPORT_STATUSES = ("running", "succeeded", "failed", "aborted")
 ISSUE_SEVERITIES = ("info", "warning", "error")
 OVERRIDE_FIELDS = (

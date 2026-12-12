@@ -118,14 +118,6 @@ export function OnboardingPage() {
               >
                 {t('results.preDeparture')}
               </Link>
-              {answers.transport === 'train' ? (
-                <Link
-                  href={`/trails/${encodeURIComponent(trail.slug)}#transit`}
-                  className="inline-flex min-h-11 items-center underline"
-                >
-                  {t('results.transit')}
-                </Link>
-              ) : null}
             </div>
           </li>
         ))}

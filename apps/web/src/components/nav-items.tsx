@@ -57,12 +57,6 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
       <path d="M14 3v5h5M9 14l2 2 4-4" />
     </svg>
   ),
-  train: (
-    <svg {...iconProps} width={16} height={16}>
-      <rect x="5" y="3" width="14" height="13" rx="3" />
-      <path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 16l-2 5M16 16l2 5" />
-    </svg>
-  ),
   groups: (
     <svg {...iconProps} width={16} height={16}>
       <circle cx="9" cy="8" r="3.5" />
@@ -152,7 +146,6 @@ export const NAV_ITEMS: NavItem[] = [
     shortcuts: [
       { href: '/plan', key: 'planner' },
       { href: '/gpx', key: 'gpxCheck' },
-      { href: '/train-day', key: 'train' },
       { href: '/groups', key: 'groups' },
     ],
     icon: (

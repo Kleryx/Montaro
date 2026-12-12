@@ -13,7 +13,6 @@
     "osm": "OpenStreetMap",
     "dem": "Elevation",
     "tiles": "Map tiles",
-    "transit": "Public transport",
     "routing": "Routing"
   },
   "status": {

@@ -13,7 +13,6 @@ export const PLACE_CATEGORIES = [
   'cave_entrance',
   'lake',
   'parking',
-  'train_station',
   'bus_stop',
   'mountain_rescue',
   'picnic_site',
@@ -58,7 +57,6 @@ const ICON_OF: Record<string, IconKey> = {
   lake: 'water',
   camp_site: 'camp',
   picnic_site: 'camp',
-  train_station: 'transport',
   bus_stop: 'transport',
   parking: 'transport',
 };
