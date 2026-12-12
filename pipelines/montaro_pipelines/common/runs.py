@@ -8,7 +8,7 @@ from bson import ObjectId
 from montaro_api.core import models as m
 from pymongo.database import Database
 
-RunKind = Literal["osm", "dem", "tiles", "transit", "routing"]
+RunKind = Literal["osm", "dem", "tiles", "routing"]
 RunStatus = Literal["succeeded", "failed", "aborted"]
 Severity = Literal["info", "warning", "error"]
 
