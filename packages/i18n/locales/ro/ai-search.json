@@ -146,9 +146,6 @@
     "working": "Montaro lucrează la căutarea ta",
     "finished": "Căutarea e gata"
   },
-  "understood": {
-    "title": "Ce am înțeles"
-  },
   "unsupportedTitle": "Ce n-am putut filtra",
   "unsupportedNote": "Aceste dorințe nu pot fi folosite ca filtre, deci nu au influențat rezultatele.",
   "startPrompt": "Descrie tura în cuvinte și apasă „Caută”. Rezultatele vin doar din traseele din Montaro."

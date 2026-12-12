@@ -146,9 +146,6 @@
     "working": "Montaro is working on your search",
     "finished": "The search is done"
   },
-  "understood": {
-    "title": "What I understood"
-  },
   "unsupportedTitle": "What I could not filter",
   "unsupportedNote": "These wishes cannot be used as filters, so they did not affect the results.",
   "startPrompt": "Describe the hike in words and press “Search”. Results come only from Montaro trails."
