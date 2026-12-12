@@ -62,8 +62,7 @@
   "states": {
     "loading": "Loading…",
     "error": "Something went wrong",
-    "backToTop": "Back to top",
-  "unknown": "unknown",
+    "unknown": "unknown",
     "comingSoon": "Coming soon",
     "notFound": "This page does not exist.",
     "offline": "You are offline. Some information may be out of date.",
@@ -78,6 +77,7 @@
     "sun": "Sun",
     "system": "System"
   },
+  "backToTop": "Back to top",
   "unknown": "unknown",
   "units": {
     "m": "m",

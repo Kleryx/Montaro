@@ -62,8 +62,7 @@
   "states": {
     "loading": "Se încarcă…",
     "error": "A apărut o eroare",
-    "backToTop": "Înapoi sus",
-  "unknown": "necunoscut",
+    "unknown": "necunoscut",
     "comingSoon": "În curând",
     "notFound": "Pagina nu există.",
     "offline": "Nu ai conexiune la internet. Unele informații pot fi neactualizate.",
@@ -78,6 +77,7 @@
     "sun": "Soare",
     "system": "Sistem"
   },
+  "backToTop": "Înapoi sus",
   "unknown": "necunoscut",
   "units": {
     "m": "m",
