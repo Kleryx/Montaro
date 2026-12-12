@@ -5,10 +5,19 @@ export const FLYOVER_PITCH = 65;
 export const FLYOVER_ZOOM = 14;
 /** Points in the moving average of the bearing. */
 export const BEARING_WINDOW = 9;
-/** 20 s for every 10 km, between 15 s and 90 s. */
+/** Short trails: 20 s for every 10 km, at least 15 s. */
 export const SECONDS_PER_10_KM = 20;
 export const MIN_DURATION_S = 15;
-export const MAX_DURATION_S = 90;
+/** Up to this length the duration follows the short-trail rate (45 km, so 90 s). */
+export const SHORT_TRAIL_M = 45_000;
+/**
+ * Beyond `SHORT_TRAIL_M` the camera speed stops growing: the rest of the trail is flown at this
+ * speed, so the terrain stays followable and the flight lasts longer instead of rushing.
+ */
+export const LONG_TRAIL_SPEED_MPS = 300;
+/** Playback speeds the user can pick. */
+export const FLYOVER_SPEEDS = [1, 2, 4] as const;
+export type FlyoverSpeed = (typeof FLYOVER_SPEEDS)[number];
 
 type Position = [number, number];
 type Parts = readonly (readonly (readonly number[])[])[];
@@ -149,10 +158,16 @@ export function buildFlyoverPath(parts: Parts, step = SAMPLE_STEP_M): FlyoverPat
   return { frames, length };
 }
 
-/** The animation length in milliseconds: 20 s for every 10 km, at least 15 s, at most 90 s. */
+/**
+ * The animation length in milliseconds at 1×: 20 s for every 10 km (at least 15 s) up to 45 km;
+ * the part of a longer trail beyond that is flown at a fixed speed, so there is no upper limit.
+ */
 export function flyoverDurationMs(lengthM: number): number {
-  const seconds = (SECONDS_PER_10_KM * Math.max(0, lengthM)) / 10_000;
-  return Math.min(MAX_DURATION_S, Math.max(MIN_DURATION_S, seconds)) * 1000;
+  const length = Math.max(0, lengthM);
+  const shortPart = Math.min(length, SHORT_TRAIL_M);
+  const seconds = Math.max(MIN_DURATION_S, (SECONDS_PER_10_KM * shortPart) / 10_000);
+  const longPart = Math.max(0, length - SHORT_TRAIL_M);
+  return (seconds + longPart / LONG_TRAIL_SPEED_MPS) * 1000;
 }
 
 function lerpAngle(a: number, b: number, f: number): number {
