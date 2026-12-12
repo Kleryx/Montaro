@@ -91,7 +91,10 @@
     "child_carrier": "Child carrier",
     "water_filter": "Water filter",
     "cooking_stove": "Cooking stove (not allowed in the area)",
-    "insect_repellent": "Insect repellent"
+    "insect_repellent": "Insect repellent",
+    "winter_boots": "Winter boots (high ankle, grippy sole)",
+    "crampons": "Crampons (only for experienced people or with a guide)",
+    "ice_axe": "Ice axe (only for experienced people or with a guide)"
   },
   "itemFallback": "Unknown gear",
   "reasons": {
@@ -138,7 +141,10 @@
     "dogs_forbidden": "dogs are not allowed in the area",
     "fires_forbidden": "fires are banned in the area: do not use a cooking stove",
     "kids_under_6": "you are going with children under 6",
-    "summer_low": "in summer, below {max_ele_m} m, there may be insects"
+    "summer_low": "in summer, below {max_ele_m} m, there may be insects",
+    "winter_low_ice": "in winter, even below 1,200 m, paths can be frozen; microspikes are light spiked devices that fit over boots for grip on ice",
+    "winter_high_snow": "in winter, above 1,800 m, snow can be deep: gaiters keep snow out of the boots",
+    "winter_high_experience": "in winter, above 2,000 m, snow can be compact or have ice crusts; for experienced people or with a guide, they do not make the tour safe"
   },
   "reasonFallback": "unknown reason",
   "page": {
