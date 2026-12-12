@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const KINDS = ['osm', 'dem', 'tiles', 'transit', 'routing'] as const;
+export const KINDS = ['osm', 'dem', 'tiles', 'routing'] as const;
 export type Kind = (typeof KINDS)[number];
 export const STATUSES = ['running', 'succeeded', 'failed', 'aborted'] as const;
 export type Status = (typeof STATUSES)[number];

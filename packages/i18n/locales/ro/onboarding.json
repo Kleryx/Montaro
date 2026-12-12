@@ -2,7 +2,9 @@
   "title": "Prima ta tură",
   "intro": "Răspunde la câteva întrebări și îți arătăm trasee potrivite după durată, urcare și dificultate, plus ghidurile utile înainte de plecare.",
   "disclaimer": "Sugestiile folosesc criterii din date (durată, urcare, dificultate). Nu garantează că un traseu e potrivit sau sigur pentru tine.",
-  "questions": { "label": "Întrebări despre prima ta tură" },
+  "questions": {
+    "label": "Întrebări despre prima ta tură"
+  },
   "experience": {
     "legend": "Cât de multă experiență ai?",
     "first": "Prima tură",
@@ -18,7 +20,6 @@
   "transport": {
     "legend": "Cu ce ajungi la start?",
     "car": "Cu mașina",
-    "train": "Cu trenul",
     "any": "Indiferent"
   },
   "reset": "Șterge răspunsurile",
@@ -29,8 +30,7 @@
     "error": "Nu am putut încărca sugestiile. Încearcă din nou.",
     "empty": "Niciun traseu din date nu se potrivește răspunsurilor tale. Încearcă o durată mai lungă sau altă zonă.",
     "count": "{count, plural, one {# traseu} few {# trasee} other {# de trasee}}",
-    "preDeparture": "Înainte să pleci",
-    "transit": "Cum ajungi cu trenul"
+    "preDeparture": "Înainte să pleci"
   },
   "guides": {
     "title": "Citește înainte să pleci",

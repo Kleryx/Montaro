@@ -20,7 +20,6 @@ import { ReportsSection } from '@/features/trail-reports/ReportsSection';
 import { ReviewsSection } from '@/features/trail-reviews/ReviewsSection';
 import { RunningSection } from '@/features/trail-running/RunningSection';
 import { SimilarSection } from '@/features/trail-similar/SimilarSection';
-import { TransitSection } from '@/features/trail-transit/TransitSection';
 import { WarningsSection } from '@/features/trail-warnings/WarningsSection';
 import { WeatherSection } from '@/features/trail-weather/WeatherSection';
 

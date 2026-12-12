@@ -88,7 +88,6 @@ _CATEGORIES: tuple[tuple[str, Callable[[Mapping[str, str]], bool]], ...] = (
     ("cave_entrance", lambda t: t.get("natural") == "cave_entrance"),
     ("lake", _is_lake),
     ("parking", lambda t: t.get("amenity") == "parking"),
-    ("train_station", lambda t: t.get("railway") in {"station", "halt"}),
     ("bus_stop", lambda t: t.get("highway") == "bus_stop"),
     ("mountain_rescue", lambda t: t.get("emergency") == "mountain_rescue"),
     ("picnic_site", lambda t: t.get("tourism") == "picnic_site"),

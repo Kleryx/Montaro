@@ -182,10 +182,6 @@
         "title": "Compară trasee",
         "body": "Două sau trei trasee, după aceleași criterii, alăturat."
       },
-      "train": {
-        "title": "Ziua cu trenul",
-        "body": "Ajungi la traseu cu trenul și vezi când pleacă trenul de întoarcere."
-      },
       "saved": {
         "title": "Salvează trasee",
         "body": "Traseele care te interesează, păstrate în contul tău."
@@ -229,7 +225,7 @@
       "plan": {
         "label": "Oprirea 2 · Cabana",
         "title": "Pregătești tura",
-        "body": "Pui punctele pe hartă, vezi profilul și durata, verifici trenul și ce iei în rucsac."
+        "body": "Pui punctele pe hartă, vezi profilul și durata și ce iei în rucsac."
       },
       "trail": {
         "label": "Oprirea 3 · Izvorul",

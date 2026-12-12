@@ -295,7 +295,6 @@ const CATEGORIES = [
   'cave_entrance',
   'lake',
   'parking',
-  'train_station',
   'bus_stop',
 ] as const;
 type Category = (typeof CATEGORIES)[number] | 'other';
@@ -317,7 +316,6 @@ const ICONS: Partial<Record<Category, string>> = {
   waterfall: '≋',
   lake: '≈',
   parking: 'P',
-  train_station: 'T',
   bus_stop: 'B',
 };
 
