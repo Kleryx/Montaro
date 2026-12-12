@@ -11,7 +11,7 @@
     "altTextHint": "Descrie pe scurt ce se vede, pentru cine nu vede imaginea.",
     "remove": "Scoate {name}",
     "attachLocation": "Arată pe hartă unde am făcut poza",
-    "attachLocationHint": "Debifat implicit. Dacă bifezi, locația din fotografie (GPS) e citită pe dispozitivul tău și salvată, ca poza să apară pe hartă. Fără bifă, nu se salvează nicio locație.",
+    "attachLocationHint": "Debifat implicit. Dacă bifezi, locația din fotografie (GPS) e citită pe dispozitivul tău, iar tu poți alege sau muta locul pe hartă. Doar locul confirmat e salvat, ca poza să apară pe hartă. Fără bifă, nu se salvează nicio locație.",
     "submit": "Încarcă",
     "submitting": "Se încarcă…",
     "progress": "Încărcare {name}",
@@ -30,6 +30,15 @@
       "upload_failed": "Fotografia nu a putut fi încărcată. Încearcă din nou.",
       "network_error": "Nu avem conexiune. Verifică internetul și încearcă din nou.",
       "generic": "Ceva nu a mers. Încearcă din nou."
+    },
+    "pin": {
+      "open": "Alege locul pe hartă",
+      "hint": "Fă click pe hartă ca să pui pinul acolo unde ai făcut poza. Poți trage pinul ca să-l muți sau îl poți șterge. Locul e opțional.",
+      "mapLabel": "Hartă pentru alegerea locului pozei",
+      "center": "Pune pinul în centrul hărții",
+      "clear": "Șterge pinul",
+      "set": "Locul ales: {lat}, {lon}",
+      "none": "Niciun loc ales. Poza se trimite fără locație."
     }
   },
   "gallery": {

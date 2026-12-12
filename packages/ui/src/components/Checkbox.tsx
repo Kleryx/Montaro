@@ -14,7 +14,7 @@ export function Checkbox({ label, className, ...props }: CheckboxProps) {
     <div className={cn('flex min-h-11 items-center gap-3', className)}>
       <RadixCheckbox.Root
         id={id}
-        className={`flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-border-strong bg-surface transition-[background-color,border-color,box-shadow] duration-150 hover:border-[#458134] hover:shadow-[0_0_0_3px_rgb(69_129_52/0.15)] data-[state=checked]:border-[#458134] data-[state=checked]:bg-[#458134] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${focusRing}`}
+        className={`flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-border-strong transition-[background-color,border-color,box-shadow] duration-150 hover:border-[#458134] hover:shadow-[0_0_0_3px_rgb(69_129_52/0.15)] data-[state=unchecked]:bg-surface data-[state=unchecked]:hover:bg-surface data-[state=checked]:border-[#458134] data-[state=checked]:bg-[#458134] data-[state=checked]:hover:border-[#3a6c2b] data-[state=checked]:hover:bg-[#3a6c2b] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${focusRing}`}
         {...props}
       >
         <RadixCheckbox.Indicator className="text-white" aria-hidden="true">

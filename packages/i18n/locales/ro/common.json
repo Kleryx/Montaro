@@ -17,11 +17,9 @@
     "menu": "Meniu: limbă, notificări, temă și cont",
     "sub": {
       "map": "Hartă",
-      "search": "Căutare",
       "compare": "Comparare",
       "planner": "Planificator",
       "gpxCheck": "Verifică GPX",
-      "train": "Antrenament",
       "groups": "Grupuri",
       "journal": "Jurnal",
       "dashboard": "Panou de activitate",
@@ -77,6 +75,7 @@
     "sun": "Soare",
     "system": "Sistem"
   },
+  "backToTop": "Înapoi sus",
   "unknown": "necunoscut",
   "units": {
     "m": "m",

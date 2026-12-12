@@ -17,7 +17,6 @@ export const POI_CATEGORIES = [
   'cave_entrance',
   'lake',
   'parking',
-  'train_station',
   'bus_stop',
   'mountain_rescue',
   'picnic_site',

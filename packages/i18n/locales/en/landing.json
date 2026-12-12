@@ -182,10 +182,6 @@
         "title": "Compare trails",
         "body": "Two or three trails, side by side, on the same criteria."
       },
-      "train": {
-        "title": "Day by train",
-        "body": "Reach the trail by train and see when the train back leaves."
-      },
       "saved": {
         "title": "Save trails",
         "body": "The trails you care about, kept in your account."
@@ -229,7 +225,7 @@
       "plan": {
         "label": "Stop 2 · The hut",
         "title": "Get ready",
-        "body": "Put points on the map, see the profile and duration, check the train and what goes in your pack."
+        "body": "Put points on the map, see the profile and duration, and what goes in your pack."
       },
       "trail": {
         "label": "Stop 3 · The spring",

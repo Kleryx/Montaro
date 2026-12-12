@@ -141,6 +141,11 @@
     "checkoutNotConfigured": "Plata nu e configurată încă, deci nu te putem abona acum. Nu s-a încasat nimic.",
     "faq": {
       "title": "Întrebări frecvente",
+      "search": {
+        "label": "Caută în întrebări",
+        "placeholder": "Caută după întrebare sau răspuns",
+        "empty": "Nicio întrebare nu se potrivește cu „{query}”. Încearcă alt cuvânt."
+      },
       "invoices": {
         "q": "Primesc factură?",
         "a": "Chitanțele și facturile le gestionezi din portalul de abonament, la „Gestionează abonamentul”."

@@ -98,7 +98,7 @@ export function LearnIndex({ guides }: { guides: Guide[] }) {
     }`;
 
   return (
-    <section className="mx-auto max-w-3xl py-6">
+    <section className="mx-auto max-w-6xl py-6">
       <h1 className="text-3xl font-bold">{t('title')}</h1>
       <p className="mt-2 text-text-muted">{t('intro')}</p>
       <div className="mt-6">

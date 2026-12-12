@@ -16,6 +16,8 @@ export interface FlyoverSceneProps {
   parts: readonly (readonly (readonly number[])[])[];
   path: FlyoverPath;
   durationMs: number;
+  /** Playback speed multiplier (1, 2 or 4). */
+  speed?: number;
   status: FlyoverStatus;
   /** The map is ready: `true` with the terrain, `false` when the style has no `terrain` source. */
   onReady: (hasTerrain: boolean) => void;
@@ -32,6 +34,7 @@ export function FlyoverScene({
   parts,
   path,
   durationMs,
+  speed = 1,
   status,
   onReady,
   onProgress,
@@ -41,6 +44,8 @@ export function FlyoverScene({
   const elapsed = useRef(0);
   const callbacks = useRef({ onReady, onProgress, onFinish });
   callbacks.current = { onReady, onProgress, onFinish };
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
 
   const data = useMemo(
     () => ({
@@ -87,7 +92,7 @@ export function FlyoverScene({
     let frame = 0;
     let last: number | null = null;
     const tick = (now: number) => {
-      if (last !== null) elapsed.current += Math.max(0, now - last);
+      if (last !== null) elapsed.current += Math.max(0, now - last) * speedRef.current;
       last = now;
       const progress = Math.min(1, elapsed.current / durationMs);
       const distance = progress * path.length;

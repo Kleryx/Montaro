@@ -5,7 +5,6 @@ import { Button, EmptyState } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { FlagButton } from '@/features/flag-content/FlagButton';
 import { PhotoUpload } from '@/features/photo-upload/PhotoUpload';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useSession } from '@/lib/session';
@@ -167,7 +166,7 @@ export function PhotoGallery({
                     description: photoDescription(photo, fallbackAlt),
                   })}
                   onClick={() => openPhoto(index)}
-                  className="block min-h-11 w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="group block min-h-11 w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-200 motion-safe:[&_img]:ease-out motion-safe:hover:[&_img]:scale-105 motion-safe:focus-visible:[&_img]:scale-105"
                 >
                   <FramedPhoto
                     photo={photo}
@@ -181,9 +180,6 @@ export function PhotoGallery({
                 <PhotoCredit credit={photo.credit} uploaderName={photo.author.display_name} />
               </div>
               {photo.caption ? <p className="text-sm">{photo.caption}</p> : null}
-              {photo.status === 'visible' ? (
-                <FlagButton target={{ type: 'photo', id: photo.id }} />
-              ) : null}
             </li>
           ))}
         </ul>

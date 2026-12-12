@@ -1,9 +1,14 @@
 'use client';
 
 import { Button } from '@montaro/ui';
-import type { GeoJSONSource, MapLayerMouseEvent, MapLayerTouchEvent } from 'maplibre-gl';
+import type {
+  GeoJSONSource,
+  LngLatBoundsLike,
+  MapLayerMouseEvent,
+  MapLayerTouchEvent,
+} from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { type MapLayerInput, useMap, useMapConfig, useMapLayer } from '@/features/map';
 
@@ -20,6 +25,10 @@ const LOADED_LAYER = 'planner-loaded-line';
 const ROUTE_HIT_LAYER = 'planner-route-hit';
 const POINTS_LAYER = 'planner-points-circle';
 const LABELS_LAYER = 'planner-points-label';
+
+/** Space kept around a trail when the map frames it, in pixels. */
+const FIT_PADDING_PX = 48;
+const FIT_MAX_ZOOM = 15;
 
 /** A press that moves less than this many pixels is a tap, not a drag. */
 const DRAG_THRESHOLD_PX = 5;
@@ -100,6 +109,32 @@ function routeData(
   return emptyCollection(features);
 }
 
+/** The box around a line, or `null` for a line with fewer than two usable positions. */
+function lineBounds(coordinates: readonly number[][]): LngLatBoundsLike | null {
+  let west = Infinity;
+  let south = Infinity;
+  let east = -Infinity;
+  let north = -Infinity;
+  let count = 0;
+  for (const position of coordinates) {
+    const [lon, lat] = position;
+    if (lon === undefined || lat === undefined || !Number.isFinite(lon) || !Number.isFinite(lat)) {
+      continue;
+    }
+    west = Math.min(west, lon);
+    south = Math.min(south, lat);
+    east = Math.max(east, lon);
+    north = Math.max(north, lat);
+    count += 1;
+  }
+  return count >= 2
+    ? [
+        [west, south],
+        [east, north],
+      ]
+    : null;
+}
+
 type Drag =
   | { kind: 'move'; id: string; startX: number; startY: number; moved: boolean }
   | { kind: 'insert'; index: number; startX: number; startY: number; moved: boolean };
@@ -113,7 +148,7 @@ type PointerEvent = MapLayerMouseEvent | MapLayerTouchEvent;
  */
 export function PlannerMap() {
   const t = useTranslations('planner');
-  const { map } = useMap();
+  const { map, styleVersion, reducedMotion } = useMap();
   const glyphs = useMapConfig().data?.glyphs;
   const waypoints = usePlannerStore((state) => state.waypoints);
   const route = usePlannerStore((state) => state.route);
@@ -209,6 +244,53 @@ export function PlannerMap() {
       ...labelLayers,
     ],
   });
+
+  // Frames the map on a plan loaded from a trail (`?from_trail`): once on the trail line, then once
+  // on the route calculated from its points. Only when the map is ready and the user has not moved
+  // the map by hand; a new loaded trail starts over.
+  const framing = useRef<{ geometry: object | null; route: boolean }>({
+    geometry: null,
+    route: false,
+  });
+  const userMoved = useRef(false);
+  useEffect(() => {
+    if (!map) return;
+    const onMoveStart = (event: { originalEvent?: unknown }) => {
+      if (event.originalEvent) userMoved.current = true;
+    };
+    map.on('movestart', onMoveStart);
+    return () => {
+      map.off('movestart', onMoveStart);
+    };
+  }, [map]);
+  useEffect(() => {
+    if (!map || styleVersion === 0 || !loadedGeometry) return;
+    if (framing.current.geometry === loadedGeometry) return;
+    framing.current = { geometry: loadedGeometry, route: false };
+    userMoved.current = false;
+    const box = lineBounds(loadedGeometry.coordinates);
+    if (box) {
+      map.fitBounds(box, {
+        padding: FIT_PADDING_PX,
+        maxZoom: FIT_MAX_ZOOM,
+        animate: !reducedMotion,
+      });
+    }
+  }, [map, styleVersion, reducedMotion, loadedGeometry]);
+  useEffect(() => {
+    if (!map || styleVersion === 0 || !route || !loadedGeometry) return;
+    if (framing.current.geometry !== loadedGeometry || framing.current.route) return;
+    framing.current.route = true;
+    if (userMoved.current) return;
+    const box = lineBounds(route.geometry.coordinates);
+    if (box) {
+      map.fitBounds(box, {
+        padding: FIT_PADDING_PX,
+        maxZoom: FIT_MAX_ZOOM,
+        animate: !reducedMotion,
+      });
+    }
+  }, [map, styleVersion, reducedMotion, route, loadedGeometry]);
 
   // Keeps the sources current after the first load (the layers read their data once).
   useEffect(() => {

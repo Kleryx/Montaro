@@ -5,7 +5,7 @@ import { applyFilters, EMPTY_FILTERS, type TrailFilters } from '../explore-filte
 /** The answers of the `/start` questions. They live only in this browser, never on the server. */
 export const EXPERIENCES = ['first', 'few', 'experienced'] as const;
 export const DURATIONS = ['short', 'half', 'full'] as const;
-export const TRANSPORTS = ['car', 'train', 'any'] as const;
+export const TRANSPORTS = ['car', 'any'] as const;
 
 export type Experience = (typeof EXPERIENCES)[number];
 export type Duration = (typeof DURATIONS)[number];
@@ -66,7 +66,11 @@ const stored = z.object({
   experience: z.enum(EXPERIENCES).nullable().catch(null),
   duration: z.enum(DURATIONS).nullable().catch(null),
   area: z.object({ id: z.string().uuid(), name: z.string() }).nullable().catch(null),
-  transport: z.enum(TRANSPORTS).nullable().catch(null),
+  // Answers saved while "by train" existed read as "any".
+  transport: z
+    .preprocess((v) => (v === 'train' ? 'any' : v), z.enum(TRANSPORTS))
+    .nullable()
+    .catch(null),
 });
 
 /** The saved answers; anything missing or damaged reads as "not answered". */

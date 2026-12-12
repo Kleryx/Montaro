@@ -2,9 +2,11 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Checkbox, Input } from '@montaro/ui';
+import type { Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useId, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 
+import { MapView, useMap } from '@/features/map';
 import { ApiError } from '@/lib/api';
 
 import {
@@ -18,7 +20,7 @@ import {
   putFile,
   requestUpload,
 } from './api';
-import { readGpsLocation } from './exif';
+import { type PhotoLocation, readGpsLocation } from './exif';
 import { checkFile } from './validate';
 
 type ItemState = 'ready' | 'uploading' | 'done' | 'error';
@@ -34,6 +36,11 @@ interface Item {
   /** Error code shown to the user (a local check or an API error). */
   error: string | null;
   noGps: boolean;
+  /** The place of the photo: read from EXIF or chosen on the map. Sent only if the user agrees. */
+  pin: PhotoLocation | null;
+  /** The EXIF position was already looked up (or the user removed the pin on purpose). */
+  exifRead: boolean;
+  mapOpen: boolean;
 }
 
 const KNOWN_ERRORS = new Set([
@@ -62,6 +69,165 @@ function errorCode(error: unknown): string {
 /** Errors after which the next files would fail the same way, so the batch stops. */
 const STOPS_BATCH = new Set(['rate_limited', 'email_not_verified', 'unauthorized']);
 
+/** West, south, east, north. Without one the map opens on the default view of Romania. */
+type Bbox = [number, number, number, number];
+
+/** The bbox of the trail the photos are for, taken from the trail page cache (no extra request). */
+function useTargetBbox(target: PhotoTarget): Bbox | null {
+  const client = useQueryClient();
+  if (target.type !== 'trail') return null;
+  for (const [, data] of client.getQueriesData<{ id?: string; bbox?: number[] | null }>({
+    queryKey: ['trail'],
+  })) {
+    if (data && data.id === target.id && data.bbox && data.bbox.length >= 4) {
+      return data.bbox.slice(0, 4) as Bbox;
+    }
+  }
+  return null;
+}
+
+/** Inside a `MapView`: a click puts the pin, the pin can be dragged, and the view starts on the trail. */
+function PinLayer({
+  pin,
+  bbox,
+  onChange,
+  centerRef,
+}: {
+  pin: PhotoLocation | null;
+  bbox: Bbox | null;
+  onChange: (pin: PhotoLocation) => void;
+  centerRef: { current: (() => PhotoLocation | null) | null };
+}) {
+  const { map, styleVersion } = useMap();
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const initial = useRef(pin);
+
+  useEffect(() => {
+    if (!map || styleVersion === 0) return;
+    const start = initial.current;
+    if (start) {
+      map.jumpTo({ center: [start.lon, start.lat], zoom: 14 });
+    } else if (bbox) {
+      map.fitBounds(
+        [
+          [bbox[0], bbox[1]],
+          [bbox[2], bbox[3]],
+        ],
+        { padding: 24, animate: false },
+      );
+    }
+    // Only the first load of the style positions the camera; later pins must not move the view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, styleVersion]);
+
+  useEffect(() => {
+    if (!map) return;
+    const listener = (event: { lngLat: { lng: number; lat: number } }) =>
+      onChangeRef.current({ lon: event.lngLat.lng, lat: event.lngLat.lat });
+    map.on('click', listener);
+    map.getCanvas().style.cursor = 'crosshair';
+    centerRef.current = () => {
+      const center = map.getCenter();
+      return { lon: center.lng, lat: center.lat };
+    };
+    return () => {
+      map.off('click', listener);
+      centerRef.current = null;
+    };
+  }, [map, centerRef]);
+
+  const lon = pin?.lon;
+  const lat = pin?.lat;
+  const markerRef = useRef<Marker | null>(null);
+  useEffect(() => {
+    if (!map) return;
+    if (lon === undefined || lat === undefined) {
+      markerRef.current?.remove();
+      markerRef.current = null;
+      return;
+    }
+    if (markerRef.current) {
+      markerRef.current.setLngLat([lon, lat]);
+      return;
+    }
+    let cancelled = false;
+    void import('maplibre-gl').then(({ Marker: MapMarker }) => {
+      if (cancelled) return;
+      const marker = new MapMarker({ color: '#8A4B08', draggable: true })
+        .setLngLat([lon, lat])
+        .addTo(map);
+      marker.on('dragend', () => {
+        const at = marker.getLngLat();
+        onChangeRef.current({ lon: at.lng, lat: at.lat });
+      });
+      markerRef.current = marker;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [map, lon, lat]);
+
+  useEffect(
+    () => () => {
+      markerRef.current?.remove();
+      markerRef.current = null;
+    },
+    [],
+  );
+  return null;
+}
+
+/** The small map where the user picks, moves or removes the place of one photo. */
+function PhotoLocationPicker({
+  pin,
+  bbox,
+  onChange,
+  onClear,
+}: {
+  pin: PhotoLocation | null;
+  bbox: Bbox | null;
+  onChange: (pin: PhotoLocation) => void;
+  onClear: () => void;
+}) {
+  const t = useTranslations('photos');
+  const centerRef = useRef<(() => PhotoLocation | null) | null>(null);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-text-muted">{t('upload.pin.hint')}</p>
+      <div
+        role="group"
+        aria-label={t('upload.pin.mapLabel')}
+        className="h-56 overflow-hidden rounded-md border border-border"
+      >
+        <MapView className="h-full">
+          <PinLayer pin={pin} bbox={bbox} onChange={onChange} centerRef={centerRef} />
+        </MapView>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            const center = centerRef.current?.();
+            if (center) onChange(center);
+          }}
+        >
+          {t('upload.pin.center')}
+        </Button>
+        <Button type="button" variant="ghost" disabled={!pin} onClick={onClear}>
+          {t('upload.pin.clear')}
+        </Button>
+      </div>
+      <p role="status" className="text-sm font-medium">
+        {pin
+          ? t('upload.pin.set', { lat: pin.lat.toFixed(5), lon: pin.lon.toFixed(5) })
+          : t('upload.pin.none')}
+      </p>
+    </div>
+  );
+}
+
 export interface PhotoUploadProps {
   target: PhotoTarget;
   /** Called after at least one photo was sent. */
@@ -82,6 +248,7 @@ export function PhotoUpload({ target, onUploaded, onClose }: PhotoUploadProps) {
   const [attachLocation, setAttachLocation] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tooMany, setTooMany] = useState(false);
+  const bbox = useTargetBbox(target);
 
   function patch(key: number, change: Partial<Item>) {
     setItems((all) => all.map((item) => (item.key === key ? { ...item, ...change } : item)));
@@ -105,9 +272,24 @@ export function PhotoUpload({ target, onUploaded, onClose }: PhotoUploadProps) {
         progress: 0,
         error: 'problem' in checked ? checked.problem : null,
         noGps: false,
+        pin: null,
+        exifRead: false,
+        mapOpen: false,
       };
     });
     setItems((all) => [...all, ...added]);
+  }
+
+  /** Opens the map of a photo; the EXIF position (if any) becomes the starting pin. */
+  async function openMap(item: Item) {
+    patch(item.key, { mapOpen: true });
+    if (item.exifRead || item.pin) return;
+    const found = await readGpsLocation(item.file);
+    setItems((all) =>
+      all.map((it) =>
+        it.key === item.key ? { ...it, exifRead: true, pin: it.pin ?? found } : it,
+      ),
+    );
   }
 
   async function sendOne(item: Item): Promise<string | null> {
@@ -125,7 +307,7 @@ export function PhotoUpload({ target, onUploaded, onClose }: PhotoUploadProps) {
       };
       let noGps = false;
       if (attachLocation) {
-        const location = await readGpsLocation(item.file);
+        const location = item.pin ?? (item.exifRead ? null : await readGpsLocation(item.file));
         body.location = location;
         noGps = location === null;
       }
@@ -241,6 +423,26 @@ export function PhotoUpload({ target, onUploaded, onClose }: PhotoUploadProps) {
                     onChange={(event) => patch(item.key, { altText: event.target.value })}
                   />
                 </>
+              ) : null}
+              {attachLocation && item.type && item.state !== 'uploading' && item.state !== 'done' ? (
+                item.mapOpen && item.exifRead ? (
+                  <PhotoLocationPicker
+                    pin={item.pin}
+                    bbox={bbox}
+                    onChange={(pin) => patch(item.key, { pin, exifRead: true })}
+                    onClear={() => patch(item.key, { pin: null, exifRead: true })}
+                  />
+                ) : (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-fit"
+                    disabled={busy || item.mapOpen}
+                    onClick={() => void openMap(item)}
+                  >
+                    {t('upload.pin.open')}
+                  </Button>
+                )
               ) : null}
               {item.state === 'uploading' || item.state === 'done' ? (
                 <div className="flex items-center gap-3">

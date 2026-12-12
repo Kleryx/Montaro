@@ -17,11 +17,9 @@
     "menu": "Menu: language, notifications, theme and account",
     "sub": {
       "map": "Map",
-      "search": "Search",
       "compare": "Compare",
       "planner": "Planner",
       "gpxCheck": "Check GPX",
-      "train": "Training",
       "groups": "Groups",
       "journal": "Journal",
       "dashboard": "Activity dashboard",
@@ -77,6 +75,7 @@
     "sun": "Sun",
     "system": "System"
   },
+  "backToTop": "Back to top",
   "unknown": "unknown",
   "units": {
     "m": "m",

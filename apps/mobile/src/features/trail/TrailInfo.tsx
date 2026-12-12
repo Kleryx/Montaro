@@ -184,7 +184,6 @@ const CATEGORIES = [
   'cave_entrance',
   'lake',
   'parking',
-  'train_station',
   'bus_stop',
 ];
 

@@ -13,7 +13,6 @@
     "osm": "OpenStreetMap",
     "dem": "Relief",
     "tiles": "Dale de hartă",
-    "transit": "Transport public",
     "routing": "Rutare"
   },
   "status": {

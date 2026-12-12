@@ -25,13 +25,16 @@
     "empty": "Tap the map or add coordinates to start.",
     "item": "Point {n}",
     "marker": "Marker {label}",
-    "up": "Up",
-    "upFor": "Up, point {n}",
-    "down": "Down",
-    "downFor": "Down, point {n}",
+    "up": "Move up",
+    "upFor": "Move point {n} up",
+    "down": "Move down",
+    "downFor": "Move point {n} down",
     "remove": "Delete",
     "removeFor": "Delete, point {n}",
-    "unsnappable": "The point is too far from a trail"
+    "unsnappable": "The point is too far from a trail",
+    "dragHint": "You can also reorder points by dragging them with the mouse or finger, or with the \"Move up\" and \"Move down\" buttons.",
+    "dragFor": "Drag to move point {n}",
+    "moved": "Point {from} moved to position {to} of {total}."
   },
   "coordinates": {
     "label": "Add a point by coordinates",

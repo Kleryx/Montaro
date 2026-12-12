@@ -5,12 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { UserMenu } from '@/features/auth/UserMenu';
+import { SearchIconButton } from '@/features/search/SearchPill';
 import { Link, usePathname } from '@/i18n/navigation';
 
 import { BoldSafeLabel } from './BoldSafeLabel';
 
 /**
- * The pricing link, the notifications and the account menu (with theme and language inside): the
+ * The search magnifier (phones and tablets), the pricing link, the notifications and the account menu (with theme and language inside): the
  * right side of the header. The link shows for every visitor, on desktop and on phones.
  */
 export function HeaderActions({ theme }: { theme: ThemePreference }) {
@@ -18,6 +19,10 @@ export function HeaderActions({ theme }: { theme: ThemePreference }) {
   const pathname = usePathname();
   return (
     <div className="flex items-center gap-1 sm:gap-2">
+      {/* From 1280 px the pill in the middle of the bar replaces the magnifier. */}
+      <div className="xl:hidden">
+        <SearchIconButton />
+      </div>
       <Link
         href="/pricing"
         aria-current={pathname === '/pricing' ? 'page' : undefined}

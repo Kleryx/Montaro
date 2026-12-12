@@ -7,7 +7,7 @@
 # the trail reports (`report:<condition>`) a reason comes from, so the page can link to them.
 # `not_for_list: true` marks an item that is a prohibition, not something to pack.
 # No brands, no commercial links.
-version: "2026-12.3"
+version: "2026-12.4"
 
 items:
   water:
@@ -93,6 +93,7 @@ items:
     name: {ro: Microcrampoane, en: Microspikes}
     reasons:
       - {code: possible_ice, category: recommended, when: {months: [11, 12, 1, 2, 3, 4], max_ele_m_gte: 1200}, params: {max_ele_m: max_ele_m}}
+      - {code: winter_low_ice, category: recommended, when: {seasons: [winter], max_ele_m_lt: 1200}, params: {max_ele_m: max_ele_m}}
       - {code: recent_snow_ice, category: essential, when: {report_any: [snow, ice]}, refs: ["report:snow", "report:ice"]}
 
   kids_spare_clothes:
@@ -144,6 +145,8 @@ items:
     name: {ro: Parazăpezi, en: Gaiters}
     reasons:
       - {code: recent_mud, category: recommended, when: {report_any: [mud]}, refs: ["report:mud"]}
+      - {code: recent_snow_ice, category: recommended, when: {report_any: [snow]}, refs: ["report:snow"]}
+      - {code: winter_high_snow, category: recommended, when: {months: [11, 12, 1, 2, 3, 4], max_ele_m_gte: 1800}, params: {max_ele_m: max_ele_m}}
 
   child_carrier:
     name: {ro: Marsupiu sau rucsac pentru purtat copilul, en: Child carrier}
@@ -165,3 +168,23 @@ items:
     name: {ro: Repelent pentru insecte, en: Insect repellent}
     reasons:
       - {code: summer_low, category: optional, when: {seasons: [summer], max_ele_m_lt: 1500}, params: {max_ele_m: max_ele_m}}
+
+  # Winter items (issue #859). Sources and verification dates are in the pull request. Thresholds
+  # come from public Salvamont Sibiu notices (avalanche degree 3 above 1,800 m; compact snow with
+  # ice crusts above 2,000 m in the Fagaras Mountains); what has no source is left out. The
+  # experience warning is part of the item name so it is always shown. Never a safety guarantee.
+  winter_boots:
+    name: {ro: Bocanci de iarnă (cu gleznă înaltă și talpă aderentă), en: Winter boots (high ankle, grippy sole)}
+    reasons:
+      - {code: winter, category: essential, when: {seasons: [winter]}}
+      - {code: possible_ice, category: recommended, when: {months: [11, 3, 4], max_ele_m_gte: 1200}, params: {max_ele_m: max_ele_m}}
+
+  crampons:
+    name: {ro: Colțari (doar pentru oameni cu experiență sau cu ghid), en: Crampons (only for experienced people or with a guide)}
+    reasons:
+      - {code: winter_high_experience, category: recommended, when: {months: [11, 12, 1, 2, 3, 4], max_ele_m_gte: 2000}, params: {max_ele_m: max_ele_m}}
+
+  ice_axe:
+    name: {ro: Piolet (doar pentru oameni cu experiență sau cu ghid), en: Ice axe (only for experienced people or with a guide)}
+    reasons:
+      - {code: winter_high_experience, category: recommended, when: {months: [11, 12, 1, 2, 3, 4], max_ele_m_gte: 2000}, params: {max_ele_m: max_ele_m}}

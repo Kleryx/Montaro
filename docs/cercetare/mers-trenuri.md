@@ -1,5 +1,7 @@
 # Mersul trenurilor: date deschise pentru România
 
+> **Funcția a fost scoasă (12 decembrie 2026).** Decizia owner-ului (#887): Montaro nu mai oferă nimic legat de trenuri, pentru că mersul trenurilor din România nu e suficient de clar și de sigur ca oamenii să se bazeze pe el. Documentul rămâne doar ca istoric al cercetării; nu mai e un plan de implementare.
+
 Cercetare pentru #33, făcută pe 7 decembrie 2026. Pe baza ei se scrie importul din #196.
 
 **Pe scurt.** Mersul trenurilor de călători e publicat anual pe data.gov.ro de **Informatică Feroviară S.A.**, filială a CFR S.A. Există un fișier XML per operator și per an de mers. Nu există un feed GTFS oficial. Fișierele nu au coordonate pentru stații, așa că stațiile trebuie potrivite cu OpenStreetMap. Recomandăm importul direct din XML-ul oficial.

@@ -33,12 +33,6 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
       <path d="M9 4v13.5M15 6.5V20" />
     </svg>
   ),
-  search: (
-    <svg {...iconProps} width={16} height={16}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
-  ),
   compare: (
     <svg {...iconProps} width={16} height={16}>
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
@@ -55,12 +49,6 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
     <svg {...iconProps} width={16} height={16}>
       <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
       <path d="M14 3v5h5M9 14l2 2 4-4" />
-    </svg>
-  ),
-  train: (
-    <svg {...iconProps} width={16} height={16}>
-      <rect x="5" y="3" width="14" height="13" rx="3" />
-      <path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 16l-2 5M16 16l2 5" />
     </svg>
   ),
   groups: (
@@ -137,7 +125,6 @@ export const NAV_ITEMS: NavItem[] = [
     key: 'explore',
     shortcuts: [
       { href: '/explore', key: 'map' },
-      { href: '/search', key: 'search' },
       { href: '/compare', key: 'compare' },
     ],
     icon: (
@@ -152,7 +139,6 @@ export const NAV_ITEMS: NavItem[] = [
     shortcuts: [
       { href: '/plan', key: 'planner' },
       { href: '/gpx', key: 'gpxCheck' },
-      { href: '/train-day', key: 'train' },
       { href: '/groups', key: 'groups' },
     ],
     icon: (

@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from montaro_api.core.pagination import Page
 
-Kind = Literal["osm", "dem", "tiles", "transit", "routing"]
+Kind = Literal["osm", "dem", "tiles", "routing"]
 Status = Literal["running", "succeeded", "failed", "aborted"]
 Severity = Literal["info", "warning", "error"]
 

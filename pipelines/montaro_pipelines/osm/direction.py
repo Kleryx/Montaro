@@ -30,7 +30,6 @@ PLACE_CATEGORIES = frozenset(
         "peak",
         "saddle",
         "lake",
-        "train_station",
         "bus_stop",
         "parking",
         "waterfall",

@@ -3,7 +3,8 @@
 import { Button, Callout, SegmentedControl } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, type KeyboardEvent, useEffect, useId, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, type SyntheticEvent, useEffect, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { Link, usePathname } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -194,6 +195,39 @@ export function FeedbackButton() {
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+
+  // A native popover lives in the browser top layer: it is painted above every modal window,
+  // whatever their z-index, and does not change them.
+  useEffect(() => {
+    if (!layer) return;
+    try {
+      layer.showPopover();
+    } catch {
+      // Already shown or popovers unsupported: the fixed z-index below is the fallback.
+    }
+    // An open modal marks the page behind it as hidden for screen readers; this button must stay.
+    const keepVisible = () => {
+      layer.removeAttribute('aria-hidden');
+      layer.removeAttribute('data-aria-hidden');
+    };
+    keepVisible();
+    const observer = new MutationObserver(keepVisible);
+    observer.observe(layer, { attributes: true, attributeFilter: ['aria-hidden', 'data-aria-hidden'] });
+    // A modal window closes on Escape through a listener on the document. Typing in the note must
+    // not close the window behind it: the note takes the key first and only closes itself.
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && event.target instanceof Node && layer.contains(event.target)) {
+        event.stopImmediatePropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onEscape, true);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('keydown', onEscape, true);
+    };
+  }, [layer]);
 
   useEffect(() => {
     if (!saved) return;
@@ -204,8 +238,22 @@ export function FeedbackButton() {
   const isAdmin = me.data?.roles.some((entry) => entry.role === 'admin' && !entry.scope) ?? false;
   if (!isAdmin) return null;
 
-  return (
-    <div className="pointer-events-none fixed right-4 bottom-[calc(104px+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 print:hidden">
+  // Interactions here must not reach the listeners a modal window keeps on the document (focus
+  // trap, close on outside click, scroll lock), or the note could not be typed while it is open.
+  const keepInside = {
+    onFocus: (event: SyntheticEvent) => event.stopPropagation(),
+    onPointerDown: (event: SyntheticEvent) => event.stopPropagation(),
+    onWheel: (event: SyntheticEvent) => event.stopPropagation(),
+    onTouchMove: (event: SyntheticEvent) => event.stopPropagation(),
+  };
+
+  return createPortal(
+    <div
+      ref={setLayer}
+      popover="manual"
+      {...keepInside}
+      className="pointer-events-none fixed top-auto right-4 bottom-[calc(104px+env(safe-area-inset-bottom))] left-auto z-[100] m-0 flex h-auto w-auto flex-col items-end gap-2 overflow-visible border-0 bg-transparent p-0 print:hidden"
+    >
       {open ? (
         <section
           id={panelId}
@@ -268,6 +316,7 @@ export function FeedbackButton() {
           <BugIcon />
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

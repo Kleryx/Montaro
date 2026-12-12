@@ -67,6 +67,50 @@ export function continuousRuns(
   return runs;
 }
 
+/**
+ * A run reduced to what a screen can show: per pixel column, the first, lowest, highest and last
+ * sample, in order. Peaks and dips stay, so the line looks the same; thousands of samples that fall
+ * on the same pixel are not drawn. A run of at most `maxPoints` samples is returned as it is.
+ */
+export function decimateRun(
+  run: readonly number[],
+  x: (index: number) => number,
+  y: (index: number) => number,
+  maxPoints = 2000,
+): readonly number[] {
+  if (run.length <= maxPoints) return run;
+  const result: number[] = [];
+  let column = Number.NaN;
+  let first = -1;
+  let low = -1;
+  let high = -1;
+  let last = -1;
+  const flush = () => {
+    if (first === -1) return;
+    const picked = [first, low, high, last].sort((a, b) => a - b);
+    let previous = -1;
+    for (const index of picked) {
+      if (index !== previous) result.push(index);
+      previous = index;
+    }
+  };
+  for (const index of run) {
+    const here = Math.floor(x(index));
+    if (here !== column) {
+      flush();
+      column = here;
+      first = low = high = last = index;
+      continue;
+    }
+    last = index;
+    const value = y(index);
+    if (value > y(low)) low = index;
+    if (value < y(high)) high = index;
+  }
+  flush();
+  return result;
+}
+
 /** SVG path data: one `M…L…` subpath per run; a run of one sample is drawn as a point-length line. */
 export function linePath(
   runs: readonly (readonly number[])[],

@@ -11,7 +11,7 @@
     "altTextHint": "Briefly describe what is in the picture, for people who cannot see it.",
     "remove": "Remove {name}",
     "attachLocation": "Show on the map where I took the photo",
-    "attachLocationHint": "Off by default. If ticked, the location stored in the photo (GPS) is read on your device and saved so the photo can appear on the map. If not ticked, no location is saved.",
+    "attachLocationHint": "Off by default. If ticked, the location stored in the photo (GPS) is read on your device, and you can choose or move the place on the map. Only the place you confirm is saved so the photo can appear on the map. If not ticked, no location is saved.",
     "submit": "Upload",
     "submitting": "Uploading…",
     "progress": "Uploading {name}",
@@ -30,6 +30,15 @@
       "upload_failed": "The photo could not be uploaded. Try again.",
       "network_error": "No connection. Check your internet and try again.",
       "generic": "Something went wrong. Try again."
+    },
+    "pin": {
+      "open": "Choose the place on the map",
+      "hint": "Click the map to put the pin where you took the photo. You can drag the pin to move it, or remove it. The place is optional.",
+      "mapLabel": "Map for choosing where the photo was taken",
+      "center": "Put the pin at the map centre",
+      "clear": "Remove the pin",
+      "set": "Chosen place: {lat}, {lon}",
+      "none": "No place chosen. The photo is sent without a location."
     }
   },
   "gallery": {

@@ -64,16 +64,6 @@ const ICONS_ALL = [
     ),
   },
   {
-    key: 'train',
-    href: '/train-day',
-    icon: (
-      <>
-        <rect x="5" y="3" width="14" height="13" rx="3" />
-        <path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 16l-2 5M16 16l2 5" />
-      </>
-    ),
-  },
-  {
     key: 'saved',
     href: '/saved',
     icon: (
@@ -250,7 +240,7 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
     stop('choose', 'signpost', [aiItem('search'), feature('explore'), feature('compare')], {
       shot: shot('offline', t('features.offline.alt')),
     }),
-    stop('plan', 'hut', [feature('plan'), feature('train'), feature('gear')], {
+    stop('plan', 'hut', [feature('plan'), feature('gear')], {
       shot: shot('planner', t('features.planner.alt')),
     }),
     stop(

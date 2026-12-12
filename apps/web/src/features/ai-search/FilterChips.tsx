@@ -2,7 +2,9 @@
 
 import { Button, Select } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { type CSSProperties, useId, useState } from 'react';
+
+import '../search/search.css';
 
 import { ACTIVITIES, SAC_SCALES } from '../explore-filters/filters';
 import type { AiFilters } from './api';
@@ -102,13 +104,17 @@ export function FilterChips({ filters, onChange }: FilterChipsProps) {
   if (chips.length === 0) return <p className="text-text-muted">{t('noFilters')}</p>;
 
   return (
-    <ul aria-label={t('understoodTitle')} className="m-0 flex list-none flex-wrap gap-2 p-0">
-      {chips.map((chip) => {
+    <ul
+      aria-label={t('understoodTitle')}
+      className="mt-stagger m-0 flex list-none flex-wrap gap-2 p-0"
+    >
+      {chips.map((chip, index) => {
         const text = label(chip);
         const editor = EDITORS[chip.field];
         return (
           <li
             key={chip.field}
+            style={{ '--mt-i-delay': `${Math.min(index, 8) * 110}ms` } as CSSProperties}
             className="flex flex-wrap items-center gap-1 rounded-full border border-border-strong bg-surface py-1 pl-4 pr-1 text-text"
           >
             {editing === chip.field && editor ? (

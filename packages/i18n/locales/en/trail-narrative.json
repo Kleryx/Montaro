@@ -15,5 +15,6 @@
   "descentUnknown": "descent unknown",
   "stage": "From {from} ({fromAltitude}) to {to} ({toAltitude}): {distance}, {ascent}, {descent}.",
   "gap": "Between km {from} and km {to}, the OSM data is interrupted.",
-  "summary": "In total: length {length}, ascent {ascent}, descent {descent}, {hasDuration, select, yes {estimated duration {hours, plural, =0 {} other {# h }}{minutes} min} other {estimated duration unknown}}."
+  "summary": "In total: length {length}, ascent {ascent}, descent {descent}, {hasDuration, select, yes {estimated duration {hours, plural, =0 {} other {# h }}{minutes} min} other {estimated duration unknown}}.",
+  "showMore": "Show more ({count, plural, one {# step left} other {# steps left}})"
 }

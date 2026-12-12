@@ -71,11 +71,29 @@ export function TrailRetired({ details }: { details: RetiredDetails }) {
   );
 }
 
+/** Discreet, neutral safety note: small muted text with a quiet icon, never a colored callout. */
 export function SafetyNote() {
   const t = useTranslations('trail-page');
   return (
-    <Callout variant="warning" title={t('safety.title')}>
-      {t('safety.text')}
-    </Callout>
+    <aside className="mt-6 flex items-start gap-2 text-xs text-text-muted">
+      <svg
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="mt-0.5 shrink-0"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4M12 8h.01" />
+      </svg>
+      <p>
+        <span className="font-medium">{t('safety.title')}.</span> {t('safety.text')}
+      </p>
+    </aside>
   );
 }

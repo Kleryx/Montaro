@@ -138,6 +138,9 @@ export function GearSection({ trail }: { trail: TrailDetail }) {
           onValueChange={(value) => setPace(value as Pace)}
           options={paceOptions.map((value) => ({ value, label: t(`pace.${value}`) }))}
         />
+      </div>
+      {/* Kids and dog options share their own row below the other fields; they stack on phones. */}
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <Checkbox
           label={t('section.withKids')}
           checked={withKids}

@@ -52,7 +52,7 @@ export const POI_CATEGORY_GROUPS: readonly PoiCategoryGroup[] = [
   { id: 'refuges', categories: ['wilderness_hut', 'shelter'] },
   { id: 'peaks', categories: ['peak', 'saddle'] },
   { id: 'viewpoints', categories: ['viewpoint'] },
-  { id: 'access', categories: ['parking', 'train_station', 'bus_stop'] },
+  { id: 'access', categories: ['parking', 'bus_stop'] },
   {
     id: 'other',
     categories: [

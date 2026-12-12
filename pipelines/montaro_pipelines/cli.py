@@ -1,6 +1,6 @@
 """`montaro-pipelines`: commands discovered from every `cmd_*.py` module.
 
-A `cmd_*.py` in a subpackage (osm, dem, tiles, transit, routing) joins that subpackage's command
+A `cmd_*.py` in a subpackage (osm, dem, tiles, routing) joins that subpackage's command
 group; one at the package root adds its commands at the top level.
 """
 

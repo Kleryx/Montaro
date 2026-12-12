@@ -75,7 +75,7 @@ export function AiTrailCard({ trail, style }: { trail: TrailSummary; style?: CSS
 
   return (
     <li style={style} data-trail-id={trail.id} className="mt-ai-card list-none">
-      <article className="mt-ai-glass group relative flex h-full flex-col overflow-hidden rounded-2xl text-text">
+      <article className="mt-ai-glass mt-glow-in group relative flex h-full flex-col overflow-hidden rounded-2xl text-text">
         <div className="relative aspect-[16/10] overflow-hidden bg-surface-muted">
           {cover ? (
             <Image

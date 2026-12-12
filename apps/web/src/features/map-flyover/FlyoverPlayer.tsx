@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MapView } from '@/features/map';
 import { useReducedMotion } from '@/features/map/preferences';
 
-import { type FlyoverPath, flyoverDurationMs } from './flyover';
+import { FLYOVER_SPEEDS, type FlyoverPath, type FlyoverSpeed, flyoverDurationMs } from './flyover';
 import { FlyoverScene, type FlyoverStatus } from './FlyoverScene';
 
 export interface FlyoverPlayerProps {
@@ -27,6 +27,7 @@ export function FlyoverPlayer({ parts, path }: FlyoverPlayerProps) {
   const reducedMotion = useReducedMotion();
   const [status, setStatus] = useState<FlyoverStatus>('loading');
   // Tenths of a kilometre: the text (and the live region) changes only when this does.
+  const [speed, setSpeed] = useState<FlyoverSpeed>(1);
   const [tenths, setTenths] = useState(0);
   const durationMs = useMemo(() => flyoverDurationMs(path.length), [path.length]);
 
@@ -79,6 +80,7 @@ export function FlyoverPlayer({ parts, path }: FlyoverPlayerProps) {
             parts={parts}
             path={path}
             durationMs={durationMs}
+            speed={speed}
             status={status}
             onReady={onReady}
             onProgress={onProgress}
@@ -101,6 +103,18 @@ export function FlyoverPlayer({ parts, path }: FlyoverPlayerProps) {
           <Button variant="secondary" onClick={stop}>
             {t('stop')}
           </Button>
+          <div role="group" className="flex gap-2">
+            {FLYOVER_SPEEDS.map((value) => (
+              <Button
+                key={value}
+                variant={value === speed ? 'primary' : 'secondary'}
+                aria-pressed={value === speed}
+                onClick={() => setSpeed(value)}
+              >
+                {value}×
+              </Button>
+            ))}
+          </div>
         </div>
       ) : null}
     </div>

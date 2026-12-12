@@ -141,6 +141,11 @@
     "checkoutNotConfigured": "Payment is not configured yet, so we cannot subscribe you now. Nothing was charged.",
     "faq": {
       "title": "Frequently asked questions",
+      "search": {
+        "label": "Search the questions",
+        "placeholder": "Search by question or answer",
+        "empty": "No question matches “{query}”. Try another word."
+      },
       "invoices": {
         "q": "Do I get an invoice?",
         "a": "You manage receipts and invoices in the subscription portal, under “Manage subscription”."

@@ -3,7 +3,7 @@
 import { Button, Callout } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { ElevationProfile } from '@/features/elevation-profile';
 import { useMapHover } from '@/features/map';
@@ -25,7 +25,8 @@ export const TRAIL_LINE_LAYER = 'trail-page-line-line';
  */
 export function ProfileMapHover({ trail }: { trail: TrailDetail }) {
   const { highlightDistance } = useTrailPage();
-  const parts = trail.geometry?.coordinates ?? [];
+  // The same array every render, so the segment lengths are computed once (see `nearest.ts`).
+  const parts = useMemo(() => trail.geometry?.coordinates ?? [], [trail.geometry]);
   useMapHover([TRAIL_LINE_LAYER], (event) => {
     if (!event) {
       highlightDistance(null);

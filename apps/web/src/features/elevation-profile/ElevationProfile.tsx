@@ -7,6 +7,7 @@ import { formatLength } from '@/features/trail-page/format';
 
 import {
   continuousRuns,
+  decimateRun,
   elevationExtent,
   invertScale,
   linearScale,
@@ -70,15 +71,18 @@ export function ElevationProfile({
   }, [extent, total]);
 
   const path = useMemo(() => {
-    const runs = continuousRuns(elevations, parts);
-    return linePath(
-      runs,
-      (i) => plot.x(distances[i] as number),
-      (i) => plot.y(elevations[i] as number),
-    );
+    const x = (i: number) => plot.x(distances[i] as number);
+    const y = (i: number) => plot.y(elevations[i] as number);
+    // A long trail has thousands of samples for about 600 pixels: only what shows is drawn.
+    const runs = continuousRuns(elevations, parts).map((run) => decimateRun(run, x, y));
+    return linePath(runs, x, y);
   }, [distances, elevations, parts, plot]);
 
-  const rows = useMemo(() => tableRows(distances, elevations, 500), [distances, elevations]);
+  // The table is built only when it is open: a long trail has thousands of rows.
+  const rows = useMemo(
+    () => (showTable ? tableRows(distances, elevations, 500) : []),
+    [showTable, distances, elevations],
+  );
 
   const number = (value: number, options?: Intl.NumberFormatOptions) =>
     format.number(value, options);

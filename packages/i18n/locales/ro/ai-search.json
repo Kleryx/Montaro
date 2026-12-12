@@ -121,5 +121,32 @@
   "hero": {
     "alt": "Vârful Toaca din Munții Ceahlău",
     "credit": "Foto: {author}, {license}"
-  }
+  },
+  "steps": {
+    "title": "Ce face Montaro acum",
+    "understand": {
+      "running": "Înțeleg ce cauți",
+      "done": "Am înțeles ce cauți",
+      "cached": "Am înțeles ce cauți (răspuns păstrat de azi)"
+    },
+    "area": {
+      "running": "Caut zona {name}",
+      "found": "Am găsit zona {name}",
+      "notFound": "Nu am găsit zona {name}"
+    },
+    "filter": {
+      "running": "Filtrez traseele din Montaro",
+      "done": "{count, plural, =0 {Filtrez: niciun traseu se potrivește} one {Filtrez: # traseu se potrivește} few {Filtrez: # trasee se potrivesc} other {Filtrez: # de trasee se potrivesc}}",
+      "doneMore": "Filtrez: primele {count} dintre mai multe trasee"
+    },
+    "sort": {
+      "done": "Ordonez după ce ai cerut: {sort}"
+    },
+    "failed": "Pasul a eșuat: {message}",
+    "working": "Montaro lucrează la căutarea ta",
+    "finished": "Căutarea e gata"
+  },
+  "unsupportedTitle": "Ce n-am putut filtra",
+  "unsupportedNote": "Aceste dorințe nu pot fi folosite ca filtre, deci nu au influențat rezultatele.",
+  "startPrompt": "Descrie tura în cuvinte și apasă „Caută”. Rezultatele vin doar din traseele din Montaro."
 }

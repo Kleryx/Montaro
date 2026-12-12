@@ -64,11 +64,11 @@ export const tracksKey = (filters: DashboardFilters) =>
   ['activity-tracks', interval(filters), filters.type] as const;
 
 export function fetchStats(filters: DashboardFilters, signal?: AbortSignal): Promise<Stats> {
-  return apiFetch(`/activities/stats?${params(filters, true)}`, { schema: statsSchema, signal });
+  return apiFetch(`/api/v1/activities/stats?${params(filters, true)}`, { schema: statsSchema, signal });
 }
 
 export function fetchTracks(filters: DashboardFilters, signal?: AbortSignal): Promise<Tracks> {
-  return apiFetch(`/activities/stats/tracks?${params(filters, false)}`, {
+  return apiFetch(`/api/v1/activities/stats/tracks?${params(filters, false)}`, {
     schema: tracksSchema,
     signal,
   });
