@@ -10,6 +10,7 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { AppHeader } from '@/components/AppHeader';
+import { BackToTop } from '@/components/BackToTop';
 import { BottomNav } from '@/components/BottomNav';
 import { Footer } from '@/components/Footer';
 import { HiddenOnExplore } from '@/components/HiddenOnExplore';
@@ -69,6 +70,9 @@ export default async function LocaleLayout({
             </HiddenOnExplore>
             <BottomNav />
             <FeedbackButton />
+            <HiddenOnExplore>
+              <BackToTop />
+            </HiddenOnExplore>
           </Providers>
         </NextIntlClientProvider>
       </body>
