@@ -225,3 +225,183 @@ input[type='search']::-webkit-search-cancel-button {
 .mt-tooltip[data-side='right'] .mt-tooltip-arrow {
   left: -4px;
 }
+
+/* ---- Search effects (#897): one set of glow tokens, reused by the header pill, the search
+   palette, the results page and the cards. ------------------------------------------------- */
+@property --mt-ring-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --glow-a: #94f477;
+  --glow-b: #2dd4bf;
+  --glow-c: #8b5cf6;
+  /* How strong the lights are: subtle on light themes, stronger on dark (see below). */
+  --glow-strength: 0.5;
+  /* The accent gradient: green, turquoise, violet, green again. The angle turns the ring. */
+  --glow-accent: conic-gradient(
+    from var(--mt-ring-angle),
+    var(--glow-a),
+    var(--glow-b),
+    var(--glow-c),
+    var(--glow-a)
+  );
+  --glow-linear: linear-gradient(100deg, var(--glow-a), var(--glow-b) 50%, var(--glow-c));
+  /* The aurora behind the palette: three soft spots of the accent colours. */
+  --glow-aurora:
+    radial-gradient(40% 50% at 22% 30%, color-mix(in srgb, var(--glow-a) 55%, transparent), transparent),
+    radial-gradient(38% 46% at 78% 24%, color-mix(in srgb, var(--glow-c) 45%, transparent), transparent),
+    radial-gradient(44% 50% at 55% 82%, color-mix(in srgb, var(--glow-b) 50%, transparent), transparent);
+}
+[data-theme='dark'] {
+  --glow-strength: 0.9;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    --glow-strength: 0.9;
+  }
+}
+
+/* A thin ring in the accent gradient that slowly turns; draws only the 1.5px border (mask). */
+.mt-ring {
+  position: relative;
+  isolation: isolate;
+}
+.mt-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--glow-accent);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: calc(0.45 + var(--glow-strength) * 0.5);
+  animation: mt-ring-turn 9s linear infinite;
+  pointer-events: none;
+}
+/* A faint light under the ring: on hover, focus or while the field is "breathing". */
+.mt-ring::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--glow-accent);
+  filter: blur(14px);
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+  animation: mt-ring-turn 9s linear infinite;
+  pointer-events: none;
+}
+.mt-ring:hover::after,
+.mt-ring:focus-within::after {
+  opacity: calc(var(--glow-strength) * 0.4);
+}
+.mt-ring[data-breathe='true']::after {
+  animation:
+    mt-ring-turn 9s linear infinite,
+    mt-ring-breathe 2.8s ease-in-out infinite;
+}
+@keyframes mt-ring-turn {
+  to {
+    --mt-ring-angle: 360deg;
+  }
+}
+@keyframes mt-ring-breathe {
+  0%,
+  100% {
+    opacity: calc(var(--glow-strength) * 0.18);
+  }
+  50% {
+    opacity: calc(var(--glow-strength) * 0.5);
+  }
+}
+
+/* A light that passes over a line of text; the text keeps its own colour underneath. */
+.mt-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    currentColor 35%,
+    color-mix(in srgb, var(--glow-b) 70%, #fff) 50%,
+    currentColor 65%
+  );
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: inherit;
+  animation: mt-shimmer-pass 1.8s linear infinite;
+}
+@keyframes mt-shimmer-pass {
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* The diffuse aurora behind a panel. */
+.mt-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glow-aurora);
+  filter: blur(40px) saturate(120%);
+  opacity: calc(var(--glow-strength) * 0.55);
+  animation: mt-aurora-drift 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes mt-aurora-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+
+/* A one-off glow when a card enters: the border lights up and fades. */
+.mt-glow-in {
+  animation: mt-glow-in 1.4s ease-out both;
+  animation-delay: var(--mt-ai-delay, 0ms);
+}
+@keyframes mt-glow-in {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--glow-b) 0%, transparent);
+  }
+  30% {
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--glow-b) calc(var(--glow-strength) * 90%), transparent),
+      0 0 22px color-mix(in srgb, var(--glow-a) calc(var(--glow-strength) * 55%), transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* With reduced motion nothing moves: the ring is fixed, no shimmer, no moving aurora. */
+@media (prefers-reduced-motion: reduce) {
+  .mt-ring::before,
+  .mt-ring::after,
+  .mt-ring[data-breathe='true']::after,
+  .mt-shimmer,
+  .mt-aurora,
+  .mt-glow-in {
+    animation: none;
+  }
+  .mt-ring::after {
+    transition: none;
+  }
+  .mt-shimmer {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

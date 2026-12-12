@@ -1,5 +1,5 @@
 {
-  "title": "Search",
+  "title": "Montaro search",
   "label": "Search trails, places and areas",
   "placeholder": "Search for a trail, a place or an area",
   "hint": "Type at least {min} letters.",
@@ -8,7 +8,8 @@
   "groups": {
     "trail": "Trails",
     "poi": "Places",
-    "area": "Areas"
+    "area": "Areas",
+    "hut": "Huts"
   },
   "count": "{count, plural, =0 {No results} one {# result} other {# results}}",
   "noResults": "Nothing found for “{q}”",
@@ -46,5 +47,34 @@
     "county": "County",
     "protected_area": "Protected area",
     "massif": "Massif"
+  },
+  "pill": {
+    "label": "Search Montaro",
+    "open": "Open search",
+    "one": "Search a trail, a hut, a peak…",
+    "two": "…or ask: a day hike near Brașov, no exposure"
+  },
+  "palette": {
+    "title": "Montaro search",
+    "close": "Close search",
+    "label": "Search or describe the hike you want",
+    "placeholder": "Search a trail, a hut, a peak or describe the hike",
+    "ask": "Ask Montaro AI",
+    "askDetail": "“{q}”",
+    "suggestedTitle": "Ask Montaro AI",
+    "shortcutsTitle": "Shortcuts",
+    "shortcutMap": "Explore the map",
+    "shortcutCompare": "Compare trails",
+    "keys": "↑ ↓ choose · Enter open · Tab ask AI · Esc close",
+    "announceAi": "The “Ask Montaro AI” row is selected. Press Enter to ask.",
+    "announceCount": "{count, plural, =0 {No exact results} one {# exact result} other {# exact results}}"
+  },
+  "page": {
+    "mode": "Search type",
+    "exact": "Exact results",
+    "ai": "Montaro AI",
+    "submit": "Search",
+    "aiPrompt": "Describe the hike in words and press “Search”.",
+    "tooShortAi": "Write at least {min} characters for AI search."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Căutare",
+  "title": "Montaro caută",
   "label": "Caută trasee, locuri și zone",
   "placeholder": "Caută un traseu, un loc sau o zonă",
   "hint": "Scrie cel puțin {min} litere.",
@@ -8,7 +8,8 @@
   "groups": {
     "trail": "Trasee",
     "poi": "Locuri",
-    "area": "Zone"
+    "area": "Zone",
+    "hut": "Cabane"
   },
   "count": "{count, plural, =0 {Niciun rezultat} one {# rezultat} few {# rezultate} other {# de rezultate}}",
   "noResults": "Nu am găsit nimic pentru «{q}»",
@@ -46,5 +47,34 @@
     "county": "Județ",
     "protected_area": "Zonă protejată",
     "massif": "Masiv"
+  },
+  "pill": {
+    "label": "Caută în Montaro",
+    "open": "Deschide căutarea",
+    "one": "Caută un traseu, o cabană, un vârf…",
+    "two": "…sau întreabă: tură de o zi lângă Brașov, fără expunere"
+  },
+  "palette": {
+    "title": "Căutare Montaro",
+    "close": "Închide căutarea",
+    "label": "Caută sau descrie tura pe care o vrei",
+    "placeholder": "Caută un traseu, o cabană, un vârf sau descrie tura",
+    "ask": "Întreabă Montaro AI",
+    "askDetail": "„{q}”",
+    "suggestedTitle": "Întreabă Montaro AI",
+    "shortcutsTitle": "Scurtături",
+    "shortcutMap": "Explorează harta",
+    "shortcutCompare": "Compară trasee",
+    "keys": "↑ ↓ alegi · Enter deschizi · Tab întrebi AI · Esc închizi",
+    "announceAi": "Rândul „Întreabă Montaro AI” e selectat. Apasă Enter ca să întrebi.",
+    "announceCount": "{count, plural, =0 {Niciun rezultat exact} one {# rezultat exact} few {# rezultate exacte} other {# de rezultate exacte}}"
+  },
+  "page": {
+    "mode": "Tipul căutării",
+    "exact": "Rezultate exacte",
+    "ai": "Montaro AI",
+    "submit": "Caută",
+    "aiPrompt": "Descrie tura în cuvinte și apasă „Caută”.",
+    "tooShortAi": "Pentru căutarea AI scrie cel puțin {min} caractere."
   }
 }
