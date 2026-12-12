@@ -80,7 +80,6 @@ export function TrailView({ trail }: { trail: TrailDetail }) {
       ),
       access: (
         <>
-          <TransitSection trail={trail} />
           <AccessibilitySection trail={trail} />
           <RunningSection trail={trail} />
         </>
