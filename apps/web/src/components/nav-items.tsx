@@ -33,12 +33,6 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
       <path d="M9 4v13.5M15 6.5V20" />
     </svg>
   ),
-  search: (
-    <svg {...iconProps} width={16} height={16}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
-  ),
   compare: (
     <svg {...iconProps} width={16} height={16}>
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
@@ -131,7 +125,6 @@ export const NAV_ITEMS: NavItem[] = [
     key: 'explore',
     shortcuts: [
       { href: '/explore', key: 'map' },
-      { href: '/search', key: 'search' },
       { href: '/compare', key: 'compare' },
     ],
     icon: (

@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { markInAppNavigation } from '@/features/landing/LegacyMapHash';
+import { SearchPill } from '@/features/search/SearchPill';
 
 import './app-header.css';
 import { ExploreActions } from './ExploreActions';
@@ -183,6 +184,9 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             <LogoMark />
             {t('app.name')}
           </Link>
+          <div className="hidden min-w-0 flex-1 justify-center xl:flex">
+            <SearchPill />
+          </div>
           <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
             <ul className="flex lg:gap-1">
               {NAV_ITEMS.map((item) => (

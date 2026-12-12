@@ -1,0 +1,220 @@
+/* The search of Montaro (#897): header pill, palette and results page. The effects (ring, shimmer,
+   aurora) are the tokens of `globals.css`; here are only the shapes. With `prefers-reduced-motion`
+   nothing moves. */
+
+/* The pill: glass over the dark bar and over the landing photo. */
+.mt-search-pill {
+  background: rgb(255 255 255 / 0.1);
+  transition:
+    background-color 200ms ease-out,
+    transform 200ms ease-out;
+}
+.mt-search-pill:hover {
+  background: rgb(255 255 255 / 0.17);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mt-search-pill {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+.mt-search-hint {
+  animation: mt-hint-in 600ms ease-out both;
+}
+@keyframes mt-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+}
+
+/* The palette. */
+.mt-palette-backdrop {
+  background: rgb(10 16 12 / 0.55);
+  animation: mt-palette-fade 160ms ease-out both;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mt-palette-backdrop {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+.mt-palette-panel {
+  background: var(--mt-surface, #fff);
+  color: var(--mt-text, inherit);
+  animation: mt-palette-pop 200ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes mt-palette-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mt-palette-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+/* The "Ask Montaro AI" row: a gradient edge and a sparkle that twinkles. */
+.mt-ask-row {
+  position: relative;
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--glow-a) calc(var(--glow-strength) * 22%), transparent),
+    color-mix(in srgb, var(--glow-b) calc(var(--glow-strength) * 18%), transparent),
+    color-mix(in srgb, var(--glow-c) calc(var(--glow-strength) * 22%), transparent)
+  );
+}
+.mt-ask-row[aria-selected='true'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--glow-b) 80%, transparent);
+}
+.mt-spark {
+  --mt-spark-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.9 5.6a3 3 0 0 0 1.9 1.9L21.4 11.4a.7.7 0 0 1 0 1.3l-5.6 1.9a3 3 0 0 0-1.9 1.9L12 22a.7.7 0 0 1-1.3 0l-1.9-5.5a3 3 0 0 0-1.9-1.9L1.4 12.7a.7.7 0 0 1 0-1.3l5.6-1.9a3 3 0 0 0 1.9-1.9L10.7 2a.7.7 0 0 1 1.3 0z'/%3E%3C/svg%3E");
+  display: inline-block;
+  background: var(--glow-linear);
+  -webkit-mask: var(--mt-spark-mask) center / contain no-repeat;
+  mask: var(--mt-spark-mask) center / contain no-repeat;
+  animation: mt-spark-twinkle 3s ease-in-out infinite;
+}
+@keyframes mt-spark-twinkle {
+  50% {
+    transform: scale(0.82) rotate(14deg);
+    opacity: 0.75;
+  }
+}
+.mt-hit {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--glow-b) 80%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* The mode switch of the results page: a thumb that slides between the two choices. */
+.mt-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 9999px;
+  padding: 4px;
+  background: var(--mt-surface-muted, rgb(0 0 0 / 0.06));
+}
+.mt-switch-thumb {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9999px;
+  background: var(--mt-surface, #fff);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.18);
+  transition: transform 260ms cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.mt-switch[data-mode='ai'] .mt-switch-thumb {
+  transform: translateX(100%);
+}
+[dir='rtl'] .mt-switch[data-mode='ai'] .mt-switch-thumb {
+  transform: translateX(-100%);
+}
+
+/* The steps of the AI search: each row appears as the API reports it. */
+.mt-step {
+  animation: mt-step-in 380ms ease-out both;
+}
+@keyframes mt-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+.mt-step-check {
+  animation: mt-step-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes mt-step-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+.mt-step-spin {
+  animation: mt-step-rotate 900ms linear infinite;
+}
+@keyframes mt-step-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The net of contour lines behind the steps; it pulses while the API works. */
+.mt-contours {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: var(--glow-b);
+  opacity: 0.18;
+  pointer-events: none;
+}
+.mt-contours[data-working='true'] path {
+  animation: mt-contour-pulse 2.6s ease-in-out infinite;
+}
+.mt-contours[data-working='true'] path:nth-child(2n) {
+  animation-delay: 0.45s;
+}
+.mt-contours[data-working='true'] path:nth-child(3n) {
+  animation-delay: 0.9s;
+}
+@keyframes mt-contour-pulse {
+  50% {
+    opacity: 0.25;
+    stroke-width: 2.2;
+  }
+}
+
+/* Chips and cards enter one after another. */
+.mt-stagger > * {
+  animation: mt-stagger-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: var(--mt-i-delay, 0ms);
+}
+@keyframes mt-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+.mt-hit-card {
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+.mt-hit-card:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-search-pill,
+  .mt-hit-card {
+    transition: none;
+  }
+  .mt-hit-card:hover {
+    transform: none;
+  }
+  .mt-search-hint,
+  .mt-palette-backdrop,
+  .mt-palette-panel,
+  .mt-spark,
+  .mt-step,
+  .mt-step-check,
+  .mt-step-spin,
+  .mt-stagger > *,
+  .mt-contours[data-working='true'] path {
+    animation: none;
+  }
+  .mt-switch-thumb {
+    transition: none;
+  }
+}

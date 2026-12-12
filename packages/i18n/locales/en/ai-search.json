@@ -121,5 +121,35 @@
   "hero": {
     "alt": "Toaca peak in the Ceahlău mountains",
     "credit": "Photo: {author}, {license}"
-  }
+  },
+  "steps": {
+    "title": "What Montaro is doing",
+    "understand": {
+      "running": "Understanding what you want",
+      "done": "Understood what you want",
+      "cached": "Understood what you want (answer kept from today)"
+    },
+    "area": {
+      "running": "Looking up the area {name}",
+      "found": "Found the area {name}",
+      "notFound": "Could not find the area {name}"
+    },
+    "filter": {
+      "running": "Filtering Montaro trails",
+      "done": "{count, plural, =0 {Filtering: no trail matches} one {Filtering: # trail matches} other {Filtering: # trails match}}",
+      "doneMore": "Filtering: the first {count} of more trails"
+    },
+    "sort": {
+      "done": "Ordering as you asked: {sort}"
+    },
+    "failed": "The step failed: {message}",
+    "working": "Montaro is working on your search",
+    "finished": "The search is done"
+  },
+  "understood": {
+    "title": "What I understood"
+  },
+  "unsupportedTitle": "What I could not filter",
+  "unsupportedNote": "These wishes cannot be used as filters, so they did not affect the results.",
+  "startPrompt": "Describe the hike in words and press “Search”. Results come only from Montaro trails."
 }
