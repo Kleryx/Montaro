@@ -92,18 +92,20 @@ export function PhotoLightbox({
           />
           <PhotoCredit credit={photo.credit} uploaderName={photo.author.display_name} />
         </div>
-        {photo.caption || date ? (
-          <figcaption className="flex flex-col gap-1">
-            {photo.caption ? <span className="font-medium">{photo.caption}</span> : null}
-            {date ? (
-              <span className="text-sm text-text-muted">
-                <time dateTime={date}>
-                  {format.dateTime(new Date(date), { dateStyle: 'medium', timeZone: 'UTC' })}
-                </time>
-              </span>
-            ) : null}
-          </figcaption>
-        ) : null}
+        {/* Fixed height: a long caption scrolls here instead of pushing the photo and the buttons. */}
+        <figcaption
+          className="flex h-28 flex-col gap-1 overflow-y-auto"
+          tabIndex={photo.caption ? 0 : undefined}
+        >
+          {photo.caption ? <span className="font-medium">{photo.caption}</span> : null}
+          {date ? (
+            <span className="text-sm text-text-muted">
+              <time dateTime={date}>
+                {format.dateTime(new Date(date), { dateStyle: 'medium', timeZone: 'UTC' })}
+              </time>
+            </span>
+          ) : null}
+        </figcaption>
       </figure>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-3">
