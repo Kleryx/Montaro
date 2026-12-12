@@ -26,5 +26,5 @@ export const peaksKey = (year: number | null) => ['my-peaks', year] as const;
 
 export function fetchPeaks(year: number | null, signal?: AbortSignal): Promise<ReachedPeaks> {
   const query = year === null ? '' : `?year=${year}`;
-  return apiFetch(`/me/peaks${query}`, { schema: peaksSchema, signal });
+  return apiFetch(`/api/v1/me/peaks${query}`, { schema: peaksSchema, signal });
 }
