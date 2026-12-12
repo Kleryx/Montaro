@@ -7,6 +7,7 @@ service of `GET /api/v1/trails`. The model never writes descriptions or facts ab
 import hashlib
 import time
 import uuid
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -185,31 +186,87 @@ async def ai_search(db: Database, llm: LLMClient, query: str, locale: str) -> Ai
     return await answer_from(db, await extract_filters(llm, query, locale), locale)
 
 
-async def answer_from(db: Database, extraction: Extraction, locale: str) -> AiSearchResponse:
-    """Trails for the filters of an extraction (fresh from the model or from the cache)."""
+# --- Progress events -------------------------------------------------------------------------
+# The streaming endpoint reports the steps the service really takes, in the order it takes them.
+# Nothing here is estimated: a step is "running" while its work is awaited and "done" when that
+# work returned. A step that does not happen for a question (no area named, no order asked for)
+# is not announced at all.
+
+STEP_UNDERSTAND = "understand"
+STEP_AREA = "area"
+STEP_FILTER = "filter"
+STEP_SORT = "sort"
+
+Event = dict[str, Any]
+
+
+def step_event(step: str, status: str, **data: Any) -> Event:
+    return {"type": "step", "step": step, "status": status, **data}
+
+
+def result_event(response: AiSearchResponse) -> Event:
+    return {"type": "result", "response": response}
+
+
+async def answer_events(
+    db: Database, extraction: Extraction, locale: str, *, cached: bool = False
+) -> AsyncIterator[Event]:
+    """Trails for the filters of an extraction (fresh from the model or from the cache), as
+    progress events followed by the `result` event."""
+    yield step_event(STEP_UNDERSTAND, "done", cached=cached)
     filters = extraction.filters.as_dict()
     unsupported = list(extraction.unsupported)
     area_id: uuid.UUID | None = None
     if "area_name" in filters:
-        area = await resolve_area(db, filters["area_name"])
+        asked = filters["area_name"]
+        yield step_event(STEP_AREA, "running", name=asked)
+        area = await resolve_area(db, asked)
         if area is None:
-            if filters["area_name"] not in unsupported:
-                unsupported.append(filters["area_name"])
+            if asked not in unsupported:
+                unsupported.append(asked)
             del filters["area_name"]
+            yield step_event(STEP_AREA, "done", name=asked, found=False)
         else:
             area_id, filters["area_name"] = area
             filters["area_id"] = str(area_id)
+            yield step_event(STEP_AREA, "done", name=filters["area_name"], found=True)
+    yield step_event(STEP_FILTER, "running")
     page = await list_trails(db, trail_filters(filters, area_id), PAGE_SIZE, None)
-    return AiSearchResponse(
-        filters=filters,
-        chips=chips_of(filters),
-        unsupported=unsupported,
-        results=AiSearchResults(
-            items=await summaries(db, page.trails, locale), next_cursor=page.next_cursor
-        ),
-        provider=extraction.provider,
-        model=extraction.model,
+    yield step_event(
+        STEP_FILTER, "done", count=len(page.trails), has_more=page.next_cursor is not None
     )
+    sort = filters.get("sort")
+    if sort:
+        # The order is applied by the same query; the step is announced once the list is back.
+        yield step_event(STEP_SORT, "done", sort=sort)
+    items = await summaries(db, page.trails, locale)
+    yield result_event(
+        AiSearchResponse(
+            filters=filters,
+            chips=chips_of(filters),
+            unsupported=unsupported,
+            results=AiSearchResults(items=items, next_cursor=page.next_cursor),
+            provider=extraction.provider,
+            model=extraction.model,
+            cached=cached,
+        )
+    )
+
+
+async def last_response(events: AsyncIterator[Event]) -> AiSearchResponse:
+    """The response carried by the final `result` event of a stream of events."""
+    response: AiSearchResponse | None = None
+    async for event in events:
+        if event["type"] == "result":
+            response = event["response"]
+    if response is None:  # pragma: no cover - every stream ends with a result
+        raise AppError("internal_error", 500, "The search produced no result.")
+    return response
+
+
+async def answer_from(db: Database, extraction: Extraction, locale: str) -> AiSearchResponse:
+    """Trails for the filters of an extraction (fresh from the model or from the cache)."""
+    return await last_response(answer_events(db, extraction, locale))
 
 
 async def check_rate_limit(redis: Redis, user_id: uuid.UUID | None, client_ip: str) -> None:
@@ -278,6 +335,67 @@ async def fallback_search(
     )
 
 
+async def guarded_ai_search_events(
+    db: Database,
+    redis: Redis,
+    settings: AiSettings,
+    llm: LLMClient,
+    user_id: uuid.UUID | None,
+    client_ip: str,
+    query: str,
+    locale: str,
+    turnstile_token: str | None,
+) -> AsyncIterator[Event]:
+    """AI search with the bot check (no account), the daily limit of the plan, the 24-hour cache
+    and the daily cost ceiling. Order: bot check, cache, ceiling, limit, model.
+
+    Yields the progress events and ends with the `result` event. The bot check, the ceiling and
+    the limit run before the first event, so their errors are raised before anything is yielded.
+    An error after that (a failed step) is raised too; the caller reports it.
+    """
+    if user_id is None:
+        await verify_turnstile(settings, turnstile_token, client_ip)
+    name, identity = limit_name(user_id), identity_of(user_id, client_ip)
+    ent = await entitlements.entitlements_of(db, user_id)
+    key = cache_key(query, locale, llm.model)
+    cached = await get_cached(redis, key)
+    if cached is None and await budget.is_exhausted(redis, settings):
+        # Nothing was spent, so the use is not counted either.
+        quota = quota_of(await entitlements.usage(redis, ent, name, identity))
+        yield result_event(await fallback_search(db, query, locale, "budget_exhausted", quota))
+        return
+    quota = quota_of(await entitlements.consume(redis, ent, name, identity))
+    if cached is not None:
+        extraction = Extraction(cached.filters, cached.unsupported, cached.provider, cached.model)
+        async for event in answer_events(db, extraction, locale, cached=True):
+            if event["type"] == "result":
+                event["response"].quota = quota
+            yield event
+        return
+    yield step_event(STEP_UNDERSTAND, "running")
+    try:
+        extraction = await extract_filters(llm, query, locale)
+    except AppError as exc:
+        if exc.code != "provider_unavailable" or exc.status != 502:
+            raise
+        yield step_event(STEP_UNDERSTAND, "error", code=exc.code, message=exc.message)
+        yield result_event(await fallback_search(db, query, locale, "provider_unavailable", quota))
+        return
+    await budget.record_call(redis, settings, extraction.usage)
+    await put_cached(
+        redis,
+        key,
+        CachedExtraction(
+            extraction.filters, extraction.unsupported, extraction.provider, extraction.model
+        ),
+        settings.cache_ttl_s,
+    )
+    async for event in answer_events(db, extraction, locale):
+        if event["type"] == "result":
+            event["response"].quota = quota
+        yield event
+
+
 async def guarded_ai_search(
     db: Database,
     redis: Redis,
@@ -289,40 +407,9 @@ async def guarded_ai_search(
     locale: str,
     turnstile_token: str | None,
 ) -> AiSearchResponse:
-    """AI search with the bot check (no account), the daily limit of the plan, the 24-hour cache
-    and the daily cost ceiling. Order: bot check, cache, ceiling, limit, model."""
-    if user_id is None:
-        await verify_turnstile(settings, turnstile_token, client_ip)
-    name, identity = limit_name(user_id), identity_of(user_id, client_ip)
-    ent = await entitlements.entitlements_of(db, user_id)
-    key = cache_key(query, locale, llm.model)
-    cached = await get_cached(redis, key)
-    if cached is None and await budget.is_exhausted(redis, settings):
-        # Nothing was spent, so the use is not counted either.
-        quota = quota_of(await entitlements.usage(redis, ent, name, identity))
-        return await fallback_search(db, query, locale, "budget_exhausted", quota)
-    quota = quota_of(await entitlements.consume(redis, ent, name, identity))
-    if cached is not None:
-        extraction = Extraction(cached.filters, cached.unsupported, cached.provider, cached.model)
-        response = await answer_from(db, extraction, locale)
-        response.cached = True
-        response.quota = quota
-        return response
-    try:
-        extraction = await extract_filters(llm, query, locale)
-    except AppError as exc:
-        if exc.code != "provider_unavailable" or exc.status != 502:
-            raise
-        return await fallback_search(db, query, locale, "provider_unavailable", quota)
-    await budget.record_call(redis, settings, extraction.usage)
-    await put_cached(
-        redis,
-        key,
-        CachedExtraction(
-            extraction.filters, extraction.unsupported, extraction.provider, extraction.model
-        ),
-        settings.cache_ttl_s,
+    """The same as `guarded_ai_search_events`, for the caller that only wants the answer."""
+    return await last_response(
+        guarded_ai_search_events(
+            db, redis, settings, llm, user_id, client_ip, query, locale, turnstile_token
+        )
     )
-    response = await answer_from(db, extraction, locale)
-    response.quota = quota
-    return response
