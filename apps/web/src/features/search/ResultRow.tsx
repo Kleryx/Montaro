@@ -7,26 +7,53 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { SearchItem, SearchType } from './api';
 import { formatLength, trailMarkingText } from './hit';
 
-const ICONS: Record<SearchType, string> = {
-  trail: 'M3 17l5-8 4 5 3-4 6 7z',
-  poi: 'M12 21s-7-6.5-7-11.5a7 7 0 0 1 14 0C19 14.5 12 21 12 21z',
-  area: 'M4 5h16v14H4zM4 12h16M12 5v14',
+/** Inner SVG shapes per type, drawn in the app's outline style (24x24, currentColor). */
+const ICONS: Record<SearchType | 'all', React.ReactNode> = {
+  // A trail: a winding path between a start dot and an end dot.
+  trail: (
+    <>
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="5" r="2" />
+      <path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16" strokeDasharray="2.5 2.5" />
+    </>
+  ),
+  poi: (
+    <path d="M12 21s-7-6.5-7-11.5a7 7 0 0 1 14 0C19 14.5 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" />
+  ),
+  area: <path d="M4 5h16v14H4zM4 12h16M12 5v14" />,
+  all: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </>
+  ),
 };
 
-export function TypeIcon({ type }: { type: SearchType }) {
+export function TypeIcon({
+  type,
+  size = 20,
+  className = 'shrink-0 text-text-muted',
+}: {
+  type: SearchType | 'all';
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg
       aria-hidden="true"
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
+      strokeLinecap="round"
       strokeLinejoin="round"
-      className="shrink-0 text-text-muted"
+      className={className}
     >
-      <path d={ICONS[type]} />
+      {ICONS[type]}
     </svg>
   );
 }
