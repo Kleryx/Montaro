@@ -47,28 +47,68 @@ interface Waypoint {
   altitude: number | null;
 }
 
+/** The first index whose value is not below `value` (`values` is sorted); `length` if none. */
+function lowerBound(values: readonly number[], value: number): number {
+  let lo = 0;
+  let hi = values.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((values[mid] as number) < value) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** The first index whose value is above `value` (`values` is sorted); `length` if none. */
+function upperBound(values: readonly number[], value: number): number {
+  let lo = 0;
+  let hi = values.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((values[mid] as number) <= value) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 /** Elevation at `at` metres, interpolated between samples; `null` if either neighbour is unknown. */
 function elevationAt(profile: TrailProfile | null, at: number): number | null {
   if (!profile) return null;
   const d = profile.distances_m;
   const e = profile.elevations_m;
-  for (let i = 0; i < d.length; i++) {
-    const here = d[i] as number;
-    if (Math.abs(here - at) < 1e-6) return e[i] ?? null;
-    if (here > at) {
-      if (i === 0) return null;
-      const a = e[i - 1] ?? null;
-      const b = e[i] ?? null;
-      if (a === null || b === null) return null;
-      const from = d[i - 1] as number;
-      return a + ((b - a) * (at - from)) / (here - from);
-    }
+  // Binary search: a trail of thousands of samples has hundreds of places to look up.
+  const i = lowerBound(d, at - 1e-6);
+  if (i >= d.length) return null;
+  const here = d[i] as number;
+  if (Math.abs(here - at) < 1e-6) return e[i] ?? null;
+  if (i === 0) return null;
+  const a = e[i - 1] ?? null;
+  const b = e[i] ?? null;
+  if (a === null || b === null) return null;
+  const from = d[i - 1] as number;
+  return a + ((b - a) * (at - from)) / (here - from);
+}
+
+const partIndexCache = new WeakMap<TrailProfile, Int32Array>();
+
+/** The part of every sample (`-1` = in no part), computed once per profile. */
+function partIndexes(profile: TrailProfile): Int32Array {
+  const cached = partIndexCache.get(profile);
+  if (cached) return cached;
+  const result = new Int32Array(profile.distances_m.length).fill(-1);
+  // From the last part to the first, so that the first matching part wins, as `findIndex` does.
+  for (let k = profile.parts.length - 1; k >= 0; k--) {
+    const part = profile.parts[k];
+    if (!part) continue;
+    const end = Math.min(part.end_index, result.length - 1);
+    for (let i = Math.max(part.start_index, 0); i <= end; i++) result[i] = k;
   }
-  return null;
+  partIndexCache.set(profile, result);
+  return result;
 }
 
 function partOf(profile: TrailProfile, index: number): number {
-  return profile.parts.findIndex((p) => index >= p.start_index && index <= p.end_index);
+  return partIndexes(profile)[index] ?? -1;
 }
 
 /**
@@ -85,14 +125,11 @@ function climb(
   const startE = elevationAt(profile, from);
   const endE = elevationAt(profile, to);
   const d = profile.distances_m;
-  const firstInside = d.findIndex((x) => x > from);
-  let lastInside = -1;
-  d.forEach((x, i) => {
-    if (x < to) lastInside = i;
-  });
+  const firstInside = upperBound(d, from);
+  const lastInside = lowerBound(d, to) - 1;
   const inside: number[] = [];
-  if (firstInside !== -1) for (let i = firstInside; i <= lastInside; i++) inside.push(i);
-  const before = firstInside === -1 ? d.length - 1 : firstInside - 1;
+  if (firstInside < d.length) for (let i = firstInside; i <= lastInside; i++) inside.push(i);
+  const before = firstInside >= d.length ? d.length - 1 : firstInside - 1;
   points.push({ at: from, e: startE, part: partOf(profile, Math.max(0, before)) });
   for (const i of inside)
     points.push({
@@ -100,11 +137,11 @@ function climb(
       e: profile.elevations_m[i] ?? null,
       part: partOf(profile, i),
     });
-  const afterIdx = d.findIndex((x) => x >= to);
+  const afterIdx = lowerBound(d, to);
   points.push({
     at: to,
     e: endE,
-    part: partOf(profile, afterIdx === -1 ? d.length - 1 : afterIdx),
+    part: partOf(profile, afterIdx >= d.length ? d.length - 1 : afterIdx),
   });
 
   let ascent = 0;

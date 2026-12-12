@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import { AssistantSection } from '@/features/trail-assistant/AssistantSection';
 import { AccessibilitySection } from '@/features/trail-accessibility/AccessibilitySection';
 import { AlertsBanner } from '@/features/trail-alerts/AlertsBanner';
@@ -44,73 +46,90 @@ import { TrailTabs } from './TrailTabs';
  */
 export function TrailView({ trail }: { trail: TrailDetail }) {
   const { selectedPoi } = useTrailPage();
+  // The page state changes on every pointer move over the map or the profile. These parts depend
+  // only on the trail, so they keep the same elements and React skips rendering them again; only
+  // the parts that read the page state themselves (map layers, profile, places, steps) do.
+  const panels = useMemo(
+    () => ({
+      overview: (
+        <>
+          <TrailNotes trail={trail} />
+          <TrailCover trail={trail} />
+          <ProfileSection trail={trail} />
+          <PoiList trail={trail} />
+          <TrailDescription trail={trail} />
+          <NarrativeSection trail={trail} />
+          <TrailRelations trail={trail} />
+        </>
+      ),
+      conditions: (
+        <>
+          <PreDepartureCard trail={trail} />
+          <WeatherSection trail={trail} />
+          <WarningsSection trail={trail} />
+          <AvalancheSection trail={trail} />
+          <DaylightSection trail={trail} />
+        </>
+      ),
+      safety: (
+        <>
+          <HazardsSection trail={trail} />
+          <ReportsSection trail={trail} />
+          <ExitsSection trail={trail} />
+          <AreaRulesSection trail={trail} />
+        </>
+      ),
+      access: (
+        <>
+          <TransitSection trail={trail} />
+          <AccessibilitySection trail={trail} />
+          <RunningSection trail={trail} />
+        </>
+      ),
+      photos: <PhotosSection trail={trail} />,
+      reviews: (
+        <>
+          <ReviewsSection trail={trail} />
+          <QaSection trail={trail} />
+          <AssistantSection trail={trail} />
+        </>
+      ),
+      gear: <GearSection trail={trail} />,
+      more: (
+        <>
+          <SimilarSection trail={trail} />
+          <TrailSource trail={trail} />
+        </>
+      ),
+    }),
+    [trail],
+  );
+  const footer = useMemo(() => <SafetyNote />, []);
+  const top = useMemo(
+    () => (
+      <>
+        <TrailHeader trail={trail} />
+        <TrailStats trail={trail} />
+        <AlertsBanner trail={trail} />
+        <TrailActions trail={trail} />
+      </>
+    ),
+    [trail],
+  );
+  const map = useMemo(() => <TrailMap trail={trail} />, [trail]);
   return (
     <div className="flex flex-col gap-4">
       <BackLink />
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,34%)] lg:items-start lg:gap-8">
         <div className="-mx-4 h-[260px] md:mx-0 md:h-[340px] md:overflow-hidden md:rounded-card lg:sticky lg:top-[4.5rem] lg:order-2 lg:h-[calc(100dvh-6rem)]">
-          <TrailMap trail={trail} />
+          {map}
         </div>
         <div className="flex min-w-0 flex-col gap-5 lg:order-1">
-          <TrailHeader trail={trail} />
-          <TrailStats trail={trail} />
-          <AlertsBanner trail={trail} />
-          <TrailActions trail={trail} />
+          {top}
           <TrailTabs
             focusPoi={selectedPoi}
-            footer={<SafetyNote />}
-            panels={{
-              overview: (
-                <>
-                  <TrailNotes trail={trail} />
-                  <TrailCover trail={trail} />
-                  <ProfileSection trail={trail} />
-                  <PoiList trail={trail} />
-                  <TrailDescription trail={trail} />
-                  <NarrativeSection trail={trail} />
-                  <TrailRelations trail={trail} />
-                </>
-              ),
-              conditions: (
-                <>
-                  <PreDepartureCard trail={trail} />
-                  <WeatherSection trail={trail} />
-                  <WarningsSection trail={trail} />
-                  <AvalancheSection trail={trail} />
-                  <DaylightSection trail={trail} />
-                </>
-              ),
-              safety: (
-                <>
-                  <HazardsSection trail={trail} />
-                  <ReportsSection trail={trail} />
-                  <ExitsSection trail={trail} />
-                  <AreaRulesSection trail={trail} />
-                </>
-              ),
-              access: (
-                <>
-                  <TransitSection trail={trail} />
-                  <AccessibilitySection trail={trail} />
-                  <RunningSection trail={trail} />
-                </>
-              ),
-              photos: <PhotosSection trail={trail} />,
-              reviews: (
-                <>
-                  <ReviewsSection trail={trail} />
-                  <QaSection trail={trail} />
-                  <AssistantSection trail={trail} />
-                </>
-              ),
-              gear: <GearSection trail={trail} />,
-              more: (
-                <>
-                  <SimilarSection trail={trail} />
-                  <TrailSource trail={trail} />
-                </>
-              ),
-            }}
+            footer={footer}
+            panels={panels}
           />
         </div>
       </div>

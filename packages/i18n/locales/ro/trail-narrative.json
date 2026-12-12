@@ -15,5 +15,6 @@
   "descentUnknown": "coborâre necunoscută",
   "stage": "De la {from} ({fromAltitude}) la {to} ({toAltitude}): {distance}, {ascent}, {descent}.",
   "gap": "Între km {from} și km {to}, datele OSM sunt întrerupte.",
-  "summary": "În total: lungime {length}, urcare {ascent}, coborâre {descent}, {hasDuration, select, yes {durată estimată {hours, plural, =0 {} other {# h }}{minutes} min} other {durată estimată necunoscută}}."
+  "summary": "În total: lungime {length}, urcare {ascent}, coborâre {descent}, {hasDuration, select, yes {durată estimată {hours, plural, =0 {} other {# h }}{minutes} min} other {durată estimată necunoscută}}.",
+  "showMore": "Arată mai mult ({count, plural, one {# pas rămas} few {# pași rămași} other {# de pași rămași}})"
 }
