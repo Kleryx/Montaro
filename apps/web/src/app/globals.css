@@ -8,6 +8,29 @@
   --font-sans: var(--font-quicksand), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Review stars: warm amber when filled, light grey when empty. Amber is deeper on light
+   backgrounds so the filled star keeps 3:1 contrast; the rating is also written as text. */
+:root,
+[data-theme='light'],
+[data-theme='sun'] {
+  --mt-star: #c77700;
+  --mt-star-empty: #b8bfb7;
+}
+[data-theme='dark'] {
+  --mt-star: #f2b134;
+  --mt-star-empty: #6b746a;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    --mt-star: #f2b134;
+    --mt-star-empty: #6b746a;
+  }
+}
+@theme inline {
+  --color-star: var(--mt-star);
+  --color-star-empty: var(--mt-star-empty);
+}
+
 /* A see-through tint of the current text colour: hover and selected states that read on any
    background, the white header over the landing photo included. */
 @utility bg-tint {
