@@ -22,6 +22,23 @@ export function totalLength(parts: readonly (readonly Position[])[]): number {
   return total;
 }
 
+/** The length of every segment of every part, computed once per geometry (the hover is hot). */
+const segmentLengths = new WeakMap<object, Float64Array[]>();
+
+function lengthsOf(parts: readonly (readonly Position[])[]): Float64Array[] {
+  let cached = segmentLengths.get(parts);
+  if (!cached) {
+    cached = parts.map((part) => {
+      const lengths = new Float64Array(Math.max(0, part.length - 1));
+      for (let i = 1; i < part.length; i += 1)
+        lengths[i - 1] = haversine(part[i - 1] as Position, part[i] as Position);
+      return lengths;
+    });
+    segmentLengths.set(parts, cached);
+  }
+  return cached;
+}
+
 /**
  * The distance along the trail (parts walked in order, gaps skipped) of the point of the line
  * closest to `lngLat`. Used to move the profile cursor when the pointer is over the trail on the map.
@@ -33,11 +50,13 @@ export function nearestDistanceAlong(
   let walked = 0;
   let best: { score: number; distance: number } | null = null;
   const cosLat = Math.cos(lngLat[1] * RAD);
-  for (const part of parts) {
+  const lengths = lengthsOf(parts);
+  for (const [partIndex, part] of parts.entries()) {
+    const partLengths = lengths[partIndex] as Float64Array;
     for (let i = 1; i < part.length; i += 1) {
       const a = part[i - 1] as Position;
       const b = part[i] as Position;
-      const length = haversine(a, b);
+      const length = partLengths[i - 1] as number;
       // Local planar projection (degrees scaled by cos(lat)); fine for segments of tens of metres.
       const ax = (a[0] as number) * cosLat;
       const ay = a[1] as number;

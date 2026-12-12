@@ -2,6 +2,7 @@
 
 import { MARKING_FILL } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
+import { memo, useMemo } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
@@ -62,128 +63,183 @@ function timelineColor(trail: TrailDetail): string {
 /** Stretches shorter than this between two places are not described. */
 const MIN_SEGMENT_M = 50;
 
+interface PoiRowData {
+  key: string;
+  distance: number | null;
+  mark: string;
+  poi: TrailDetail['pois'][number] | null;
+  name: string;
+}
+
 export function PoiList({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
-  const format = useFormatter();
   const { highlightDistance, direction, activePoiId, setActivePoiId, selectPoi } = useTrailPage();
-  if (trail.pois.length === 0) return null;
-  const pois = [...trail.pois].sort((a, b) => a.distance_along_m - b.distance_along_m);
-  const length = (meters: number) =>
-    formatLength(meters, (value, options) => format.number(value, options));
-  const color = timelineColor(trail);
-  const enter = (poi: TrailDetail['pois'][number]) => {
-    highlightDistance(poi.distance_along_m);
-    setActivePoiId(poi.id);
-  };
-  const leave = () => {
-    highlightDistance(null);
-    setActivePoiId(null);
-  };
+  const pois = useMemo(
+    () => [...trail.pois].sort((a, b) => a.distance_along_m - b.distance_along_m),
+    [trail.pois],
+  );
   // One stretch per pair of consecutive rows, in the same order (start, POIs by distance, end).
-  const segments = trail.segments.length === pois.length + 1 ? trail.segments : [];
-  const rows = [
-    {
-      key: 'start',
-      distance: 0,
-      mark: t('map.startShort'),
-      poi: null,
-      name: trail.from_name ?? t('map.start'),
-    },
-    ...pois.map((poi, index) => ({
-      key: poi.id,
-      distance: poi.distance_along_m,
-      mark: String(index + 1),
-      poi,
-      // A place without a name is called by its kind ("Izvor"), never "unknown".
-      name: poi.name ?? t(`pois.category.${poiCategory(poi.category)}`),
-    })),
-    {
-      key: 'end',
-      distance: trail.length_m,
-      mark: t('map.endShort'),
-      poi: null,
-      name: trail.to_name ?? t('map.end'),
-    },
-  ];
+  const segments = useMemo(
+    () => (trail.segments.length === pois.length + 1 ? trail.segments : []),
+    [trail.segments, pois.length],
+  );
+  const rows = useMemo<PoiRowData[]>(
+    () => [
+      {
+        key: 'start',
+        distance: 0,
+        mark: t('map.startShort'),
+        poi: null,
+        name: trail.from_name ?? t('map.start'),
+      },
+      ...pois.map((poi, index) => ({
+        key: poi.id,
+        distance: poi.distance_along_m,
+        mark: String(index + 1),
+        poi,
+        // A place without a name is called by its kind ("Izvor"), never "unknown".
+        name: poi.name ?? t(`pois.category.${poiCategory(poi.category)}`),
+      })),
+      {
+        key: 'end',
+        distance: trail.length_m,
+        mark: t('map.endShort'),
+        poi: null,
+        name: trail.to_name ?? t('map.end'),
+      },
+    ],
+    [t, pois, trail.from_name, trail.to_name, trail.length_m],
+  );
+  const color = timelineColor(trail);
+  if (trail.pois.length === 0) return null;
   return (
     <section aria-labelledby="trail-pois-title" className="flex flex-col gap-2">
       <h2 id="trail-pois-title" className="text-xl font-semibold">
         {t('pois.title')}
       </h2>
       <ol aria-label={t('pois.timeline')} className="flex flex-col">
-        {rows.map((row, index) => {
-          const first = index === 0;
-          const last = index === rows.length - 1;
-          const poi = row.poi;
-          const distance = row.distance === null ? t('unknown') : length(row.distance);
-          return (
-            <li
-              key={row.key}
-              id={poi ? `trail-poi-${poi.id}` : undefined}
-              data-active={poi && activePoiId === poi.id ? 'true' : undefined}
-              className="grid scroll-mt-24 grid-cols-[4.5rem_2rem_minmax(0,1fr)] gap-x-3 rounded-md data-[active=true]:bg-surface-muted data-[active=true]:outline-2 data-[active=true]:outline-offset-2 data-[active=true]:outline-brand"
-              onMouseEnter={poi ? () => enter(poi) : undefined}
-              onMouseLeave={poi ? leave : undefined}
-              onFocus={poi ? () => enter(poi) : undefined}
-              onBlur={poi ? leave : undefined}
-            >
-              <span className="pt-3 text-right text-sm font-semibold tabular-nums">
-                {distance}
-                <span className="sr-only"> {t('pois.fromStartShort')}</span>
-              </span>
-              <span aria-hidden="true" className="relative flex justify-center">
-                <span
-                  className={`absolute left-1/2 w-1 -translate-x-1/2 ${first ? 'top-5' : 'top-0'} ${last ? 'h-5' : 'bottom-0'}`}
-                  style={{ backgroundColor: color }}
-                />
-                <span className="relative mt-2 flex size-7 items-center justify-center rounded-full border-2 border-surface bg-brand text-xs font-bold text-on-brand">
-                  {row.mark}
-                </span>
-              </span>
-              <div className="flex min-w-0 flex-col pb-3">
-                {poi ? (
-                  <Link
-                    href={`/places/${encodeURIComponent(poi.id)}`}
-                    className="inline-flex min-h-11 items-center gap-2 font-medium no-underline"
-                  >
-                    <span aria-hidden="true">{poiIcon(poi.category)}</span>
-                    <span className="underline">{row.name}</span>
-                  </Link>
-                ) : (
-                  <span className="inline-flex min-h-11 items-center font-medium">{row.name}</span>
-                )}
-                {poi ? (
-                  <button
-                    type="button"
-                    onClick={() => selectPoi(poi.id)}
-                    aria-label={t('pois.showOnMapNamed', { name: row.name })}
-                    className="mt-press inline-flex min-h-11 w-fit items-center rounded-control px-2 text-sm font-semibold text-brand underline hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                  >
-                    {t('pois.showOnMap')}
-                  </button>
-                ) : null}
-                {poi ? (
-                  <span className="text-sm text-text-muted">
-                    {/* An unnamed place already shows its kind as its name. */}
-                    {[
-                      poi.name ? t(`pois.category.${poiCategory(poi.category)}`) : null,
-                      poi.ele_m === null ? null : `${format.number(Math.round(poi.ele_m))} m`,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                ) : null}
-                {last ? null : (
-                  <SegmentInfo segment={segments[index]} reversed={direction === 'reverse'} />
-                )}
-              </div>
-            </li>
-          );
-        })}
+        {rows.map((row, index) => (
+          <PoiRow
+            key={row.key}
+            row={row}
+            first={index === 0}
+            last={index === rows.length - 1}
+            active={row.poi !== null && activePoiId === row.poi.id}
+            color={color}
+            segment={segments[index]}
+            reversed={direction === 'reverse'}
+            highlightDistance={highlightDistance}
+            setActivePoiId={setActivePoiId}
+            selectPoi={selectPoi}
+          />
+        ))}
       </ol>
     </section>
   );
 }
+
+/**
+ * One row of the timeline. Memoized: a trail like EuroVelo 6 has hundreds of places, and the page
+ * state changes on every pointer move, but only the row that becomes (in)active must be rendered.
+ */
+const PoiRow = memo(function PoiRow({
+  row,
+  first,
+  last,
+  active,
+  color,
+  segment,
+  reversed,
+  highlightDistance,
+  setActivePoiId,
+  selectPoi,
+}: {
+  row: PoiRowData;
+  first: boolean;
+  last: boolean;
+  active: boolean;
+  color: string;
+  segment: TrailSegment | undefined;
+  reversed: boolean;
+  highlightDistance: (meters: number | null) => void;
+  setActivePoiId: (id: string | null) => void;
+  selectPoi: (id: string) => void;
+}) {
+  const t = useTranslations('trail-page');
+  const format = useFormatter();
+  const poi = row.poi;
+  const length = (meters: number) =>
+    formatLength(meters, (value, options) => format.number(value, options));
+  const distance = row.distance === null ? t('unknown') : length(row.distance);
+  const enter = (item: NonNullable<PoiRowData['poi']>) => {
+    highlightDistance(item.distance_along_m);
+    setActivePoiId(item.id);
+  };
+  const leave = () => {
+    highlightDistance(null);
+    setActivePoiId(null);
+  };
+  return (
+    <li
+      id={poi ? `trail-poi-${poi.id}` : undefined}
+      data-active={active ? 'true' : undefined}
+      className="grid scroll-mt-24 grid-cols-[4.5rem_2rem_minmax(0,1fr)] gap-x-3 rounded-md data-[active=true]:bg-surface-muted data-[active=true]:outline-2 data-[active=true]:outline-offset-2 data-[active=true]:outline-brand"
+      onMouseEnter={poi ? () => enter(poi) : undefined}
+      onMouseLeave={poi ? leave : undefined}
+      onFocus={poi ? () => enter(poi) : undefined}
+      onBlur={poi ? leave : undefined}
+    >
+      <span className="pt-3 text-right text-sm font-semibold tabular-nums">
+        {distance}
+        <span className="sr-only"> {t('pois.fromStartShort')}</span>
+      </span>
+      <span aria-hidden="true" className="relative flex justify-center">
+        <span
+          className={`absolute left-1/2 w-1 -translate-x-1/2 ${first ? 'top-5' : 'top-0'} ${last ? 'h-5' : 'bottom-0'}`}
+          style={{ backgroundColor: color }}
+        />
+        <span className="relative mt-2 flex size-7 items-center justify-center rounded-full border-2 border-surface bg-brand text-xs font-bold text-on-brand">
+          {row.mark}
+        </span>
+      </span>
+      <div className="flex min-w-0 flex-col pb-3">
+        {poi ? (
+          <Link
+            href={`/places/${encodeURIComponent(poi.id)}`}
+            className="inline-flex min-h-11 items-center gap-2 font-medium no-underline"
+          >
+            <span aria-hidden="true">{poiIcon(poi.category)}</span>
+            <span className="underline">{row.name}</span>
+          </Link>
+        ) : (
+          <span className="inline-flex min-h-11 items-center font-medium">{row.name}</span>
+        )}
+        {poi ? (
+          <button
+            type="button"
+            onClick={() => selectPoi(poi.id)}
+            aria-label={t('pois.showOnMapNamed', { name: row.name })}
+            className="mt-press inline-flex min-h-11 w-fit items-center rounded-control px-2 text-sm font-semibold text-brand underline hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {t('pois.showOnMap')}
+          </button>
+        ) : null}
+        {poi ? (
+          <span className="text-sm text-text-muted">
+            {/* An unnamed place already shows its kind as its name. */}
+            {[
+              poi.name ? t(`pois.category.${poiCategory(poi.category)}`) : null,
+              poi.ele_m === null ? null : `${format.number(Math.round(poi.ele_m))} m`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        ) : null}
+        {last ? null : <SegmentInfo segment={segment} reversed={reversed} />}
+      </div>
+    </li>
+  );
+});
 
 /**
  * The stretch to the next place (#634): estimated walking time, length, ascent and descent. The
