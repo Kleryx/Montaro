@@ -11,7 +11,7 @@ import { TrailHeatLayer } from './trail-heat/TrailHeatLayer';
 import { WaterPointNote } from './water/WaterPointNote';
 import { SunShadowLayer, useSunShadow } from '@/features/map-terrain';
 import { LayersPanel } from './LayersPanel';
-import { useLayerChoices } from './useLayerChoices';
+import { useSharedLayerChoices } from './LayerChoicesProvider';
 import { useSnow } from './snow/useSnow';
 import { useWeather } from './weather/useWeather';
 
@@ -30,7 +30,7 @@ function LayersIcon() {
  */
 export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
   const t = useTranslations('map-layers');
-  const layers = useLayerChoices();
+  const layers = useSharedLayerChoices();
   // Here and not in the panel, so the weather layer stays on the map when the panel closes.
   const weather = useWeather();
   const snow = useSnow();

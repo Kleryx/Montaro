@@ -82,6 +82,8 @@ export function contentSecurityPolicy(): string {
     'font-src': ["'self'", 'data:'],
     'connect-src': sources(
       "'self'",
+      // MapLibre loads the fade image around Romania (`@montaro/map-style`, mask) from a data: URL.
+      'data:',
       apiSource,
       tilesSource,
       glitchtipSource,

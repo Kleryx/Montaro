@@ -45,6 +45,10 @@ export function groundLayers(light: MapPalette): Layer[] {
       'source-layer': 'landcover',
       paint: {
         'fill-color': ['match', ['get', 'class'], ['wood', 'forest'], light.forest, light.land],
+        // Tile-urile au acoperirea terenului doar de la z7. În 3D, tile-urile din depărtare vin la
+        // un zoom mai mic decât cele din față, iar harta se rupea într-o bandă verde și una albă.
+        // Acoperirea apare treptat după zoom-ul camerei, deci la fel pe toată harta.
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, 1],
       },
     }),
     tag('basemap', {
