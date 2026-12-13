@@ -15,6 +15,7 @@ it was; the PMTiles is then written from everything saved so far.
 import json
 import os
 import shutil
+import time
 import warnings
 from collections.abc import Callable, Iterator
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -26,6 +27,7 @@ from typing import Any
 import httpx
 import numpy as np
 import rasterio  # type: ignore[import-untyped]
+import rasterio.errors  # type: ignore[import-untyped]
 from numpy.typing import NDArray
 from pmtiles.tile import Compression, TileType, zxy_to_tileid
 from pmtiles.writer import Writer
@@ -184,6 +186,22 @@ class _Sources:
             self._open[href] = rasterio.open(href)
         return self._open[href]
 
+    def warp(
+        self, href: str, bands: list[int], zoom: int, x: int, y: int, method: Any
+    ) -> NDArray[Any]:
+        """`_warp` on a remote dataset, reopened and retried when a read comes back short."""
+        for attempt, delay in enumerate((5, 20, 60, 0)):
+            try:
+                return _warp(self.get(href), bands, zoom, x, y, method)
+            except rasterio.errors.RasterioError:
+                dataset = self._open.pop(href, None)
+                if dataset is not None:
+                    dataset.close()
+                if attempt == 3:
+                    raise
+                time.sleep(delay)
+        raise AssertionError("unreachable")
+
     def close(self) -> None:
         for dataset in self._open.values():
             dataset.close()
@@ -215,11 +233,11 @@ def render_tile(
     for scene in scenes:
         if not _intersects(scene.bbox, area):
             continue
-        rgb = _warp(sources.get(scene.visual), [1, 2, 3], zoom, x, y, Resampling.bilinear)
+        rgb = sources.warp(scene.visual, [1, 2, 3], zoom, x, y, Resampling.bilinear)
         has_data = rgb.any(axis=0)
         if not has_data.any():
             continue
-        scl = _warp(sources.get(scene.scl), [1], zoom, x, y, Resampling.nearest)[0]
+        scl = sources.warp(scene.scl, [1], zoom, x, y, Resampling.nearest)[0]
         clear = has_data & np.isin(scl, CLEAR_CLASSES)
         if fallback is None:
             fallback = rgb

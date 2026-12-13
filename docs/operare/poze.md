@@ -58,6 +58,27 @@ Pozele importate intră ca `pending_review`, în coada de moderare existentă. U
 - aprobă în masă după traseu, loc sau zonă: `POST /api/v1/photos/imported/approve` cu `{"target_type": "trail" | "poi" | "area", "target_id": "..."}` (rol `editor` sau `admin`);
 - ascunde o poză nepotrivită prin coada de moderare (`hide`).
 
+## Curățenie
+
+Commons întoarce multe poze fără legătură cu muntele: poze din spațiu, muzee, interioare, evenimente, străzi din orașe. Pe 12 decembrie 2026, din ~17.000 de poze importate au rămas vizibile ~3.300.
+
+**Reguli pe titlu.** Importul nu descarcă pozele al căror titlu de pe Commons se potrivește cu o regulă din `importer.py` (`TITLE_RULES`): spațiu (`ISS…`, „View of Earth”), muzee, interioare (în afară de cetăți și ziduri), evenimente (festivaluri, concerte, mitinguri, raliuri), primării și palate, orașe de șes (Cluj, Oradea, Arad, Galați, Giurgiu, Alba Iulia, Deva, Constanța și altele). Raportul le numără la `title:<regulă>`.
+
+**Verificare vizuală.** Regulile nu prind tot, așa că pozele noi se verifică vizual înainte de aprobare, pe planșe de câte 25. Grupele sunt doar trei: „scot”, „la limită” și „păstrez”. Rămân doar pozele clar de munte sau natură (vârfuri, creste, văi, lacuri, păduri, poteci, cabane în peisaj); „la limită” se scot și ele.
+
+**Ce se întâmplă cu pozele scoase.**
+
+- În bază rămân cu `status: rejected` și `rejected_reason` care începe cu `curatenie:` (de exemplu `curatenie:vizual`). Rândurile nu se șterg: sunt lista de refuz a importului, care sare peste orice `import_key` existent.
+- Fișierele lor (original, mediu, miniatură) se șterg din R2, din bucket-ul de media.
+- Rândurile se pot șterge abia când nu mai facem importuri din Commons.
+
+**Reluare și rulări lungi.**
+
+- `MONTARO_PHOTO_RESUME_FILE=data/photos-resume.txt`: fiecare căutare terminată se scrie în fișier, iar o repornire sare peste ele. `data/` e în `.gitignore`.
+- `MONTARO_PHOTO_SKIP_FIRST=N` sare primele N căutări, pentru rulări pornite înainte de fișier.
+- Lista de trasee, locuri și zone se citește complet la început: Atlas închide un cursor ținut deschis ore întregi.
+- Urcarea în R2 se reîncearcă de 5 ori, cu pauze de la 5 secunde la 2 minute, înainte ca importul să se oprească.
+
 ## Limite cunoscute
 
 - Commons nu dă direcția fotografiei prin API: `heading` rămâne gol, nu se inventează.
