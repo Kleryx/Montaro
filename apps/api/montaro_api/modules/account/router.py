@@ -12,6 +12,7 @@ from montaro_api.modules.account.schemas import (
     ChangeEmailRequest,
     ChangePasswordRequest,
     ConfirmEmailRequest,
+    MapPreferences,
     SessionList,
     UpdateProfileRequest,
 )
@@ -71,3 +72,14 @@ async def revoke_session(session_id: str, request: Request, user: UserDep, db: D
     current = await service.current_session_id(db, request_token(request))
     await service.revoke_other_session(db, user.id, current, session_id)
     return Response(status_code=204)
+
+
+@router.get("/map-preferences", response_model=MapPreferences)
+async def get_map_preferences(user: UserDep, db: DbDep) -> dict[str, object]:
+    """The base map and layer switches saved on the account, so they follow the user."""
+    return await service.map_preferences(db, user.id)
+
+
+@router.put("/map-preferences", response_model=MapPreferences)
+async def put_map_preferences(body: MapPreferences, user: UserDep, db: DbDep) -> dict[str, object]:
+    return await service.save_map_preferences(db, user.id, body.basemap, body.layers)

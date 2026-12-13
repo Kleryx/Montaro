@@ -53,3 +53,15 @@ class SessionOut(BaseModel):
 
 class SessionList(BaseModel):
     items: list[SessionOut]
+
+
+LayerId = Annotated[str, StringConstraints(pattern=r"^[a-z_]{1,40}(:[a-z_]{1,40})?$")]
+
+
+class MapPreferences(BaseModel):
+    """The map settings of a logged-in user: base map and layer switches (owner, 12.12.2026)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    basemap: Literal["map", "winter", "hybrid"] | None = None
+    layers: dict[LayerId, bool] = Field(default_factory=dict, max_length=60)

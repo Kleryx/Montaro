@@ -18,7 +18,7 @@ import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
 import { FullscreenButton } from '../map/MapControls';
-import { LegendButton } from '../map-layers';
+import { LegendButton, MapLayers } from '../map-layers';
 import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
 import { CompareBar } from '../trail-compare/CompareBar';
@@ -293,6 +293,7 @@ export function ExplorePage() {
         glass
         controls={
           <>
+            <MapLayers icon />
             <TerrainToggle glass />
             <LegendButton open={legendOpen} onOpenChange={changeLegend} />
             <FullscreenButton />

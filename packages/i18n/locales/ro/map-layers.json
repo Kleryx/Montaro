@@ -14,7 +14,7 @@
     "map": "Hartă",
     "winter": "Iarnă",
     "satellite": "Satelit",
-    "hybrid": "Satelit cu nume"
+    "hybrid": "Satelit"
   },
   "groups": {
     "label": "Straturi afișate pe hartă",
@@ -173,5 +173,8 @@
     "truncated": "Sunt mai multe poze în zonă decât se pot arăta. Mărește harta ca să le vezi pe toate.",
     "point": "Poză pe hartă",
     "legend": "Poză cu locul în care a fost făcută. Apasă ca să o deschizi."
+  },
+  "preferences": {
+    "saveFailed": "Setările hărții nu s-au putut salva în cont. Rămân salvate în acest browser."
   }
 }

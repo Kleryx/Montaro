@@ -1,6 +1,8 @@
 'use client';
 
 import { Input, Slider, Switch } from '@montaro/ui';
+
+import { LayerThumb } from './LayerPreview';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -46,11 +48,15 @@ export function SunShadowGroup({ shadow }: { shadow: SunShadowState }) {
       aria-label={t('shadow.title')}
       className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
     >
-      <Switch
-        label={t('shadow.title')}
-        checked={shadow.enabled}
-        onCheckedChange={shadow.setEnabled}
-      />
+      <div className="flex items-center gap-3">
+        <LayerThumb id="shadow" active={shadow.enabled} />
+        <Switch
+          label={t('shadow.title')}
+          checked={shadow.enabled}
+          onCheckedChange={shadow.setEnabled}
+          className="flex-1"
+        />
+      </div>
       {shadow.enabled ? (
         <>
           <Input

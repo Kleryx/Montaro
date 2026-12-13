@@ -242,3 +242,21 @@ async def revoke_other_session(
     await db[SESSIONS].update_one(
         {"_id": target, "revoked_at": None}, {"$set": {"revoked_at": m.now()}}
     )
+
+
+# --- map preferences --------------------------------------------------------------------------
+
+
+async def map_preferences(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
+    """The saved map settings; empty when the user never changed them."""
+    document = await db[m.USERS].find_one({"_id": user_id}, {"map_preferences": 1})
+    saved = (document or {}).get("map_preferences") or {}
+    return {"basemap": saved.get("basemap"), "layers": saved.get("layers") or {}}
+
+
+async def save_map_preferences(
+    db: Database, user_id: uuid.UUID, basemap: str | None, layers: dict[str, bool]
+) -> dict[str, Any]:
+    value = {"basemap": basemap, "layers": layers}
+    await db[m.USERS].update_one({"_id": user_id}, {"$set": m.touch({"map_preferences": value})})
+    return value

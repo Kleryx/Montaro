@@ -16,13 +16,14 @@ export const LAYER_TOGGLES: readonly LayerToggle[] = [
   { id: 'protected_areas', groups: ['protected_areas'] },
   { id: 'alerts', groups: ['alerts'] },
   { id: 'hazards', groups: ['hazards'] },
-  { id: 'slope', groups: ['slope'] },
+  // Off until the user turns it on (owner, 12.12.2026); the winter map still turns it on.
+  { id: 'slope', groups: ['slope'], defaultShown: false },
   { id: 'signal', groups: ['signal'] },
   { id: 'transport', groups: ['transport'] },
   // Most walked trails (#717): off until the user turns it on.
   { id: 'trail_heat', groups: ['trail_heat'], defaultShown: false },
-  // Photos by position (#749): off until the user turns it on.
-  { id: 'photos', groups: ['photos'], defaultShown: false },
+  // Photos by position (#749): on by default (owner, 12.12.2026).
+  { id: 'photos', groups: ['photos'] },
 ];
 
 /**
@@ -33,6 +34,10 @@ export const LAYER_TOGGLES: readonly LayerToggle[] = [
 export const BASEMAPS = ['map', 'winter', 'satellite', 'hybrid'] as const;
 /** The base maps that need the satellite source. */
 export const SATELLITE_BASEMAPS: readonly Basemap[] = ['satellite', 'hybrid'];
+/** The base maps offered in the panel: the image always comes with the names (owner, 12.12.2026). */
+export const BASEMAP_CHOICES: readonly Basemap[] = ['map', 'winter', 'hybrid'];
+/** Always on, without a switch: trails and places are the point of the map (owner, 12.12.2026). */
+export const ALWAYS_SHOWN: ReadonlySet<string> = new Set(['trails', 'pois']);
 export type Basemap = (typeof BASEMAPS)[number];
 
 /**

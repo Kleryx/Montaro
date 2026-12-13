@@ -4,7 +4,11 @@ import { GROUP_METADATA_KEY } from '@montaro/map-style';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMap } from '@/features/map';
+import { useSession } from '@/lib/session';
+
+import { fetchMapPreferences, saveMapPreferences } from './api';
 import {
+  ALWAYS_SHOWN,
   type Basemap,
   LAYER_TOGGLES,
   POI_CATEGORY_GROUPS,
@@ -46,6 +50,7 @@ const WINTER_ONLY_GROUPS = new Set(['avalanche']);
 
 /** The user's choice for a switch, else its default (shown unless `defaultShown: false`). */
 function shownFor(choices: LayerChoices, id: string, basemap: Basemap): boolean {
+  if (ALWAYS_SHOWN.has(id) || id.startsWith(poiChoiceId(''))) return true;
   const choice = choices[id];
   if (choice !== undefined) return choice;
   if (basemap === 'winter' && WINTER_DEFAULTS.has(id)) return true;
@@ -65,6 +70,8 @@ export interface LayerChoicesState {
   setShown: (id: string, shown: boolean) => void;
   /** Whether the style has the satellite image (its source is configured). */
   hasSatellite: boolean;
+  /** Logged in, the settings are kept on the account; this is set when saving there failed. */
+  saveFailed: boolean;
   basemap: Basemap;
   setBasemap: (basemap: Basemap) => void;
 }
@@ -167,17 +174,70 @@ export function useLayerChoices(): LayerChoicesState {
     (id: string) => shownFor(choices, id, shownBasemap),
     [choices, shownBasemap],
   );
-  const setShown = useCallback((id: string, shown: boolean) => {
-    const next = { ...choicesRef.current, [id]: shown };
-    choicesRef.current = next;
-    setChoices(next);
-    writeChoices(next);
-  }, []);
-  const setBasemap = useCallback((next: Basemap) => {
-    basemapRef.current = next;
-    setBasemapState(next);
-    writeBasemap(next);
-  }, []);
+  // Logged in, the settings live on the account (and in this browser as a copy); otherwise only in
+  // this browser (owner, 12.12.2026).
+  const { status } = useSession();
+  const loggedIn = status === 'authenticated';
+  const [saveFailed, setSaveFailed] = useState(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const saveToAccount = useCallback(() => {
+    if (!loggedIn) return;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      saveMapPreferences({ basemap: basemapRef.current, layers: choicesRef.current }).then(
+        () => setSaveFailed(false),
+        () => setSaveFailed(true),
+      );
+    }, 600);
+  }, [loggedIn]);
+  useEffect(() => () => clearTimeout(saveTimer.current), []);
+
+  useEffect(() => {
+    if (!loggedIn) return;
+    const controller = new AbortController();
+    fetchMapPreferences(controller.signal).then(
+      (saved) => {
+        const empty = saved.basemap === null && Object.keys(saved.layers).length === 0;
+        if (empty) {
+          // First time on this account: it keeps what this browser already had.
+          saveToAccount();
+          return;
+        }
+        choicesRef.current = saved.layers;
+        setChoices(saved.layers);
+        writeChoices(saved.layers);
+        if (saved.basemap) {
+          basemapRef.current = saved.basemap;
+          setBasemapState(saved.basemap);
+          writeBasemap(saved.basemap);
+        }
+      },
+      () => {
+        if (!controller.signal.aborted) setSaveFailed(true);
+      },
+    );
+    return () => controller.abort();
+  }, [loggedIn, saveToAccount]);
+
+  const setShown = useCallback(
+    (id: string, shown: boolean) => {
+      const next = { ...choicesRef.current, [id]: shown };
+      choicesRef.current = next;
+      setChoices(next);
+      writeChoices(next);
+      saveToAccount();
+    },
+    [saveToAccount],
+  );
+  const setBasemap = useCallback(
+    (next: Basemap) => {
+      basemapRef.current = next;
+      setBasemapState(next);
+      writeBasemap(next);
+      saveToAccount();
+    },
+    [saveToAccount],
+  );
 
   const available = LAYER_TOGGLES.filter((toggle) =>
     toggle.groups.some((group) => present.includes(group)),
@@ -200,13 +260,9 @@ export function useLayerChoices(): LayerChoicesState {
       (!WINTER_ONLY_GROUPS.has(group) || shownBasemap === 'winter'),
   );
 
-  const hiddenPoiCategories = POI_CATEGORY_GROUPS.filter(
-    (group) => choices[poiChoiceId(group.id)] === false,
-  ).flatMap((group) => group.categories);
-
-  const shownPoiCategories = POI_CATEGORY_GROUPS.filter(
-    (group) => choices[poiChoiceId(group.id)] !== false,
-  ).flatMap((group) => group.categories);
+  // Points of interest are always shown, every category (owner, 12.12.2026).
+  const hiddenPoiCategories: string[] = [];
+  const shownPoiCategories = POI_CATEGORY_GROUPS.flatMap((group) => group.categories);
 
   return {
     available,
@@ -216,6 +272,7 @@ export function useLayerChoices(): LayerChoicesState {
     shownPoiCategories,
     setShown,
     hasSatellite,
+    saveFailed,
     basemap: shownBasemap,
     setBasemap,
   };
