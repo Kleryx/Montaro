@@ -94,15 +94,24 @@ export function localizedName(locale: MapLocale): Expression {
     : ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name']];
 }
 
-const PEAK_PREFIX: Record<MapLocale, string> = { ro: 'Vârful ', en: 'Peak ' };
-
-/** Vârfuri: „Vârful X · 2505 m”; restul punctelor doar cu numele. */
+/** Punctele de interes, fără vârfuri: doar numele. */
 export function poiLabel(locale: MapLocale): Expression {
+  return localizedName(locale);
+}
+
+/**
+ * Vârfuri: numele, iar dedesubt altitudinea, mai mică („Moșu” / „2302 m”). Fără nume rămâne doar altitudinea;
+ * fără altitudine, doar numele.
+ */
+export function peakLabel(locale: MapLocale): Expression {
   const name = localizedName(locale);
+  const ele: Expression = ['concat', ['to-string', ['get', 'ele_m']], ' m'];
   return [
     'case',
-    ['all', ['==', ['get', 'category'], 'peak'], ['has', 'ele']],
-    ['concat', PEAK_PREFIX[locale], name, ' · ', ['to-string', ['get', 'ele']], ' m'],
-    name,
+    ['all', ['has', 'ele_m'], ['!', ['has', 'name']]],
+    ['format', ele, { 'font-scale': 0.85 }],
+    ['has', 'ele_m'],
+    ['format', name, {}, '\n', {}, ele, { 'font-scale': 0.85 }],
+    ['format', name, {}],
   ];
 }

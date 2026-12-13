@@ -37,6 +37,7 @@ export const SPRITE_NAMES: readonly string[] = [
   'marking-unknown',
   ...POI_NAMES,
   'cluster',
+  'peak-mark',
   'mtb-bicycle',
   'winter-ski',
   'winter-snowshoe',

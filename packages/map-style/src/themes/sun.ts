@@ -18,5 +18,6 @@ export const sun: MapPalette = {
   cluster: '#000000',
   clusterText: '#FFFFFF',
   hillshade: { shadow: '#4A5A4E', highlight: '#FFFFFF', exaggeration: 0.3 },
+  contourOpacity: 0.6,
   trailWidthScale: 1.5,
 };
