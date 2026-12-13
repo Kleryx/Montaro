@@ -19,7 +19,7 @@ import {
   trailLayers,
 } from './layers/core';
 import * as hazards from './layers/hazards';
-import { MASK_SOURCE, maskLayers, maskSource } from './layers/mask';
+import { MASK_FADE_SOURCE, MASK_SOURCE, maskFadeSource, maskLayers, maskSource } from './layers/mask';
 import * as mtb from './layers/mtb';
 import * as satellite from './layers/satellite';
 import * as signal from './layers/signal';
@@ -77,7 +77,7 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
   const { locale, config } = options;
   const enabled = new Set(options.enabledGroups ?? ALL_LAYER_GROUPS);
   const available = (id: string | undefined): boolean =>
-    id === undefined || id === MASK_SOURCE || typeof config.sources[id] === 'string';
+    id === undefined || id === MASK_SOURCE || id === MASK_FADE_SOURCE || typeof config.sources[id] === 'string';
 
   const layers = orderedLayers({ locale, palette: paletteFor(options.theme) }).filter((layer) => {
     const group = groupOf(layer);
@@ -94,6 +94,10 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
     if (!('source' in layer) || typeof layer.source !== 'string' || sources[layer.source]) continue;
     if (layer.source === MASK_SOURCE) {
       sources[MASK_SOURCE] = maskSource; // Inline in the style, not served by Martin.
+      continue;
+    }
+    if (layer.source === MASK_FADE_SOURCE) {
+      sources[MASK_FADE_SOURCE] = maskFadeSource;
       continue;
     }
     const url = config.sources[layer.source];

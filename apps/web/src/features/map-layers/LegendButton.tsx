@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Legend } from './Legend';
-import { useLayerChoices } from './useLayerChoices';
+import { useSharedLayerChoices } from './LayerChoicesProvider';
 
 /**
  * The legend button for the white map-button column (`MapView glass` `controls`, #624) and its
@@ -22,7 +22,7 @@ export function LegendButton({
   onOpenChange?: (open: boolean) => void;
 } = {}) {
   const t = useTranslations('map-layers');
-  const layers = useLayerChoices();
+  const layers = useSharedLayerChoices();
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
   const setOpen = (value: boolean) => {

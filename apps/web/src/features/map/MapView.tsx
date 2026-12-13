@@ -180,6 +180,10 @@ export function MapView({
   useEffect(() => {
     if (!map || !style || appliedStyle.current === style) return;
     appliedStyle.current = style;
+    // With the 3D relief on, MapLibre drew the terrain in the frame between the old and the new
+    // style, before the new style had a projection, and the map crashed (`shaderPreludeCode`).
+    // The relief is turned off here; `TerrainToggle` turns it on again after `style.load`.
+    if (map.getTerrain()) map.setTerrain(null);
     map.setStyle(style, { diff: false });
   }, [map, style]);
 
