@@ -87,7 +87,11 @@ export function ExploreMap({
   const { map, reducedMotion } = useMap();
   const config = useMapConfig();
   const [moved, setMoved] = useState(false);
-  const [selected, setSelected] = useState<{ id: string | null; slug: string | null } | null>(null);
+  const [selected, setSelected] = useState<{
+    id: string | null;
+    slug: string | null;
+    name: string | null;
+  } | null>(null);
 
   const trailsUrl = config.data ? withDataVersion(config.data).sources.trails : null;
   const starts = useMemo(() => startsCollection(trails), [trails]);
@@ -263,8 +267,10 @@ export function ExploreMap({
   useMapClick([STARTS_LAYER, ...TRAIL_LINE_LAYERS], (event: MapLayerMouseEvent) => {
     const feature: MapGeoJSONFeature | undefined = event.features?.[0];
     if (!feature) return;
-    const props = feature.properties as { trail_id?: string; slug?: string };
-    setSelected({ id: props.trail_id ?? null, slug: props.slug ?? null });
+    const props = feature.properties as { trail_id?: string; slug?: string; name?: string };
+    // The tile feature carries the trail's name, for trails outside the loaded list (#932).
+    const name = typeof props.name === 'string' && props.name.trim() ? props.name.trim() : null;
+    setSelected({ id: props.trail_id ?? null, slug: props.slug ?? null, name });
   });
 
   const previewOpen = Boolean(selected);
@@ -305,6 +311,7 @@ export function ExploreMap({
       {selected && (preview || selected.slug) ? (
         <Preview
           trail={preview}
+          tileName={selected.name}
           slug={selected.slug ?? preview?.slug ?? ''}
           onClose={() => setSelected(null)}
         />
@@ -315,10 +322,12 @@ export function ExploreMap({
 
 function Preview({
   trail,
+  tileName,
   slug,
   onClose,
 }: {
   trail: TrailSummary | null;
+  tileName: string | null;
   slug: string;
   onClose: () => void;
 }) {
@@ -332,7 +341,7 @@ function Preview({
       className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-3 top-[100px] z-10 flex max-h-[calc(100%-100px-96px)] flex-col gap-3 overflow-y-auto rounded-md p-4 mr-[60px] md:mr-0 md:right-auto md:bottom-[88px] md:left-[408px] md:top-auto md:max-h-[calc(100%-88px-84px)] md:w-80`}
     >
       <div className="flex items-start gap-2">
-        <h2 className="flex-1 text-base font-semibold">{trail?.name ?? t('preview.unnamed')}</h2>
+        <h2 className="flex-1 text-base font-semibold">{trail?.name ?? tileName ?? t('preview.unnamed')}</h2>
         <button
           type="button"
           aria-label={t('preview.close')}
