@@ -1,7 +1,8 @@
 """Clients of the official photo APIs. Each one returns only photos with an accepted licence.
 
-Nothing here scrapes: Wikimedia Commons API, Flickr API (licence filter) and Mapillary API.
-Openverse has no search by coordinates, so it cannot place a photo; see `OpenverseSource`.
+Nothing here scrapes: Wikimedia Commons API, Flickr API (licence filter), Mapillary API and the
+Openverse API. Openverse has no coordinates, so it searches by the name of a place or an area and
+the photo is tied to that target; see `OpenverseSource`.
 """
 
 import html
@@ -15,6 +16,8 @@ from typing import Any
 
 import httpx
 
+from montaro_api.core.text import normalize
+
 from montaro_pipelines.common.http import make_client, with_retries
 from montaro_pipelines.photos.config import ImportSettings
 from montaro_pipelines.photos.licenses import License, make, parse
@@ -24,8 +27,21 @@ SOURCE_NAMES = ("commons", "flickr", "openverse", "mapillary")
 
 
 @dataclass(frozen=True)
+class NameTarget:
+    """A place or an area searched by its name (sources without coordinates)."""
+
+    type: str  # "poi" | "area"
+    id: Any  # uuid.UUID
+    name: str
+    label: str  # category (poi) or kind (area)
+
+
+@dataclass(frozen=True)
 class Candidate:
-    """A photo found in a source, with real coordinates, before any download."""
+    """A photo found in a source, before any download.
+
+    Coordinate sources give real coordinates; a name source gives none and names its `target`.
+    """
 
     provider: str
     source_id: str
@@ -41,6 +57,7 @@ class Candidate:
     camera: tuple[float, float] | None  # (lon, lat)
     subject: tuple[float, float] | None  # (lon, lat)
     heading: float | None  # degrees clockwise from north, when the source tells it
+    target: NameTarget | None = None  # set only by name sources
 
     @property
     def point(self) -> tuple[float, float]:
@@ -65,8 +82,13 @@ class RateLimitedError(RuntimeError):
     pass
 
 
+class DailyLimitError(RuntimeError):
+    """The source allows no more requests today; the run stops and resumes another day."""
+
+
 class Source:
     name = ""
+    by_name = False  # True: searched with `search_name`, by the names of places and areas
     max_radius_m = 5000
     min_interval_s = 0.5
 
@@ -89,6 +111,12 @@ class Source:
     def search(self, lon: float, lat: float, radius_m: int) -> list[Candidate]:
         raise NotImplementedError
 
+    def search_name(self, target: NameTarget) -> list[Candidate]:
+        raise NotImplementedError
+
+    def _check_response(self, response: httpx.Response) -> None:
+        """Hook for limits a source reports in its own way."""
+
     def _get_json(self, url: str, params: dict[str, Any]) -> Any:
         def once() -> Any:
             wait = self._last + self.min_interval_s - time.monotonic()
@@ -96,6 +124,7 @@ class Source:
                 self._sleep(wait)
             self._last = time.monotonic()
             response = self.client.get(url, params=params)
+            self._check_response(response)
             if response.status_code == 429:
                 raise RateLimitedError(f"{self.name}: prea multe cereri (429)")
             response.raise_for_status()
@@ -408,21 +437,131 @@ class MapillarySource(Source):
 # --- Openverse -------------------------------------------------------------------------------
 
 
-class OpenverseSource(Source):
-    """Openverse has no search by coordinates and its records carry none.
+# Words before a name that say what the place is; the rest of the name is what identifies it.
+GENERIC_WORDS = frozenset(
+    "varful varf vf muntii muntele masivul masiv lacul lac cabana cabane refugiul refugiu "
+    "cascada pestera pesterii saua sa culmea creasta platoul cheile valea parcul national "
+    "natural rezervatia refugiul refugiu cantonul colții coltii coltul".split()
+)
+# Words that place a photo in Romania, searched in the title, the tags and the description.
+ROMANIA_HINTS = ("romania", "rumania", "roumanie", "rumanien", "rumunia", "carpat", "transilvan",
+                 "transylvan", "carpath", "karpat")  # fmt: skip
+OPENVERSE_LICENSES = ("by", "by-sa", "cc0", "pdm")
+_FLICKR_PAGE = re.compile(r"flickr\.com/photos/([^/]+)/(\d+)")
 
-    A photo can only be tied to a trail or a place through real coordinates, so nothing from
-    Openverse can be used. The photos it indexes from Commons and Flickr are reached through
-    those two sources directly. The source stays selectable so the choice is explicit.
+
+def name_matches(name: str, text: str) -> bool:
+    """True when a photo's text names the target, not only a word that also means something else.
+
+    The whole name is enough. Otherwise its distinctive part (without words like „Vârful” or
+    „Lacul”) must appear together with a word that places the photo in Romania.
+    """
+    full = normalize(name) or ""
+    words = (normalize(text) or "").split()
+    haystack = " ".join(words)
+    if full and f" {full} " in f" {haystack} ":
+        return True
+    core = [w for w in full.split() if w not in GENERIC_WORDS]
+    if not core or len(" ".join(core)) < 5:
+        return False
+    joined = "".join(words)  # Flickr tags are glued: „bucegimountains”
+    if not all(w in joined for w in core):
+        return False
+    return any(hint in haystack for hint in ROMANIA_HINTS)
+
+
+class OpenverseSource(Source):
+    """Flickr photos with a free licence, found through Openverse by the name of a place or area.
+
+    Openverse has no coordinates, so nothing can be tied to a trail. A photo is tied to the place
+    or the area whose name it carries, and only when its title, tags or description really name
+    it (`name_matches`). Only the Flickr part is used: the Wikimedia part comes through Commons.
+    The photo keeps its Flickr ID, so the same photo is never imported twice, whatever the source.
+    Without an account Openverse allows 100 requests a minute and 1000 a day.
     """
 
     name = "openverse"
+    by_name = True
+    min_interval_s = 0.7
+    URL = "https://api.openverse.org/v1/images/"
+    PAGE_SIZE = 20  # the most an anonymous client may ask for
+    PAGES = {"area": 3, "poi": 1}
 
-    def unavailable_reason(self) -> str | None:
-        return "Openverse API nu are căutare după coordonate: pozele lui vin prin Commons și Flickr"
+    def _check_response(self, response: httpx.Response) -> None:
+        if response.status_code == 429 and response.headers.get(
+            "x-ratelimit-available-anon_sustained"
+        ) == "0":
+            raise DailyLimitError("openverse: limita zilnică de cereri a fost atinsă")
 
     def search(self, lon: float, lat: float, radius_m: int) -> list[Candidate]:
-        raise RuntimeError("openverse nu poate căuta după coordonate")
+        raise RuntimeError("openverse caută doar după nume")
+
+    def search_name(self, target: NameTarget) -> list[Candidate]:
+        texts = [target.name]
+        plain = normalize(target.name)
+        if plain and plain != target.name.lower():
+            texts.append(plain)  # titles are often written without diacritics
+        out: dict[str, Candidate] = {}
+        for text in texts:
+            for page in range(1, self.PAGES.get(target.type, 1) + 1):
+                data = self._get_json(
+                    self.URL,
+                    {"q": f'"{text}"', "source": "flickr", "license_type": "commercial",
+                     "mature": "false", "page_size": self.PAGE_SIZE, "page": page},
+                )  # fmt: skip
+                for item in data.get("results", []):
+                    candidate = self._candidate(item, target)
+                    if candidate is not None:
+                        out.setdefault(candidate.source_id, candidate)
+                if page >= int(data.get("page_count") or 1):
+                    break
+        self.stats.queries += 1
+        return list(out.values())
+
+    def _candidate(self, item: dict[str, Any], target: NameTarget) -> Candidate | None:
+        if item.get("mature") or item.get("unstable__sensitivity"):
+            self.stats.reject("sensitive")
+            return None
+        found = _FLICKR_PAGE.search(item.get("foreign_landing_url") or "")
+        if item.get("source") != "flickr" or found is None:
+            self.stats.reject("not_flickr")
+            return None
+        code = str(item.get("license") or "")
+        licence = make(code, item.get("license_version")) if code in OPENVERSE_LICENSES else None
+        if licence is None:
+            self.stats.reject("license_not_allowed")
+            return None
+        tags = " ".join(str(t.get("name") or "") for t in item.get("tags") or [])
+        text = " ".join(filter(None, [item.get("title"), item.get("description"), tags]))
+        if not name_matches(target.name, text):
+            self.stats.reject("name_mismatch")
+            return None
+        width, height = int(item.get("width") or 0), int(item.get("height") or 0)
+        if max(width, height) < MIN_SIDE_PX:
+            self.stats.reject("too_small")
+            return None
+        author = _text(item.get("creator"))
+        if licence.attribution_required and author is None:
+            self.stats.reject("no_author")
+            return None
+        owner, photo_id = found.groups()
+        return Candidate(
+            provider="flickr",
+            source_id=photo_id,
+            source_url=f"https://www.flickr.com/photos/{owner}/{photo_id}",
+            image_url=str(item["url"]),
+            width=width,
+            height=height,
+            license=licence,
+            author=author,
+            author_url=item.get("creator_url") or f"https://www.flickr.com/people/{owner}/",
+            title=_text(item.get("title")),
+            taken_at=None,
+            camera=None,
+            subject=None,
+            heading=None,
+            target=target,
+        )
 
 
 def make_sources(

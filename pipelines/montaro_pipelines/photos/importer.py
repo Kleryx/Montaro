@@ -21,7 +21,7 @@ from pymongo.errors import DuplicateKeyError
 from montaro_pipelines.common.http import NetworkUnavailableError, with_retries
 from montaro_pipelines.photos import targets
 from montaro_pipelines.photos.coverage import Coverage
-from montaro_pipelines.photos.sources import MIN_SIDE_PX, Candidate, Source
+from montaro_pipelines.photos.sources import MIN_SIDE_PX, Candidate, DailyLimitError, Source
 from montaro_pipelines.photos.targets import Link, Query, Scope
 
 Document = dict[str, Any]
@@ -166,6 +166,9 @@ class Importer:
             self._run_source(source)
 
     def _run_source(self, source: Source) -> None:
+        if source.by_name:
+            self._run_name_source(source)
+            return
         errors = 0
         done = 0
         queries = iter_queries(self.db, self.scope, source.max_radius_m, self.stats.warnings)
@@ -219,6 +222,56 @@ class Importer:
                 "pot lipsi poze în zonele foarte aglomerate."
             )
 
+    def _run_name_source(self, source: Source) -> None:
+        """A source without coordinates: one search per place or area name, with resume."""
+        errors = 0
+        done = 0
+        resume_path = os.environ.get("MONTARO_PHOTO_RESUME_FILE")
+        searched: set[str] = set()
+        if resume_path and os.path.exists(resume_path):
+            with open(resume_path) as fh:
+                searched = {line.strip() for line in fh if line.strip()}
+        resume = open(resume_path, "a") if resume_path else None  # noqa: SIM115
+        todo = [
+            t for t in targets.name_targets(self.db, self.scope)
+            if f"{source.name}:{t.type}:{t.id}" not in searched
+        ]  # fmt: skip
+        self.log(f"[{source.name}] {len(todo)} nume de căutat")
+        for target in todo:
+            try:
+                candidates = source.search_name(target)
+                errors = 0
+            except DailyLimitError as exc:
+                self.stats.warnings.append(
+                    f"{exc}; rularea s-a oprit după {done} nume și continuă de aici la o nouă "
+                    "pornire (cu MONTARO_PHOTO_RESUME_FILE)."
+                )
+                self.log(f"[{source.name}] {exc}")
+                break
+            except (httpx.HTTPError, NetworkUnavailableError, RuntimeError, ValueError) as exc:
+                errors += 1
+                self.stats.source_errors.setdefault(source.name, []).append(str(exc)[:200])
+                self.log(f"[{source.name}] eroare la căutarea „{target.name}”: {exc}")
+                if errors >= MAX_CONSECUTIVE_ERRORS:
+                    reason = f"oprită după {errors} erori la rând; ultima: {exc}"
+                    self.stats.disabled_sources[source.name] = reason
+                    self.log(f"[{source.name}] {reason}")
+                    return
+                continue
+            done += 1
+            for candidate in candidates:
+                self._handle(candidate)
+            if resume is not None:
+                resume.write(f"{source.name}:{target.type}:{target.id}\n")
+                resume.flush()
+            if done % 100 == 0:
+                self.log(
+                    f"[{source.name}] {done} nume; potrivite {self.coverage.matched}, "
+                    f"importate {self.stats.imported}"
+                )
+        for reason, count in source.stats.rejected.items():
+            self.stats.skipped[f"{source.name}:{reason}"] = count
+
     def _handle(self, candidate: Candidate) -> None:
         key = import_key(candidate.provider, candidate.source_id)
         if key in self._seen:
@@ -232,8 +285,12 @@ class Importer:
         if not self.dry_run and self.db[PHOTOS].count_documents({"import_key": key}, limit=1):
             self.stats.already_imported += 1
             return
-        lon, lat = candidate.point
-        links = targets.find_links(self.db, lon, lat)
+        if candidate.target is not None and candidate.camera is None and candidate.subject is None:
+            t = candidate.target
+            links = [Link(t.type, t.id, 0.0, "name", t.label)]
+        else:
+            lon, lat = candidate.point
+            links = targets.find_links(self.db, lon, lat)
         if not links:
             self.stats.unmatched += 1
             self.coverage.unmatched += 1

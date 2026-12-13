@@ -23,7 +23,7 @@ Doar API-uri oficiale, cu limitele lor de cereri (comanda își ține singură p
 | `commons` (Wikimedia Commons API) | nu cere | coordonatele aparatului și, când există, ale subiectului |
 | `flickr` (Flickr API, filtru de licență) | `FLICKR_API_KEY` | doar CC BY, CC BY-SA, CC0, domeniu public; doar locație de nivel stradă sau mai bun |
 | `mapillary` (Mapillary API) | `MAPILLARY_ACCESS_TOKEN` | imagini la nivelul străzii (CC BY-SA 4.0), cu direcția aparatului |
-| `openverse` | nu are | API-ul Openverse nu poate căuta după coordonate și înregistrările lui nu au coordonate, deci nimic nu poate fi legat de un traseu. Sursa e sărită cu mesaj; pozele lui de pe Commons și Flickr vin prin acele două surse |
+| `openverse` (Openverse API, doar partea Flickr) | nu cere | poze Flickr cu licență liberă (CC BY, CC BY-SA, CC0, domeniu public), **fără coordonate**: se caută după nume, vezi mai jos |
 
 Fără cheie, sursa respectivă e sărită cu un mesaj clar. Dacă nicio sursă nu poate rula, comanda iese cu eroare.
 
@@ -42,6 +42,8 @@ Căutarea în API-uri se face în cercuri; legătura se decide apoi din coordona
 - **Locuri:** în raza categoriei: vârf 1000 m, lac 600, șa 500, belvedere 500, cascadă 400, cabană 400, refugiu (`wilderness_hut`) 400, adăpost (`shelter`) 300, peșteră 300.
 - **Zone** (arii protejate și masive): poza e în interiorul conturului (`$geoIntersects`).
 - O poză fără nicio potrivire se ignoră; nu se ghicește nicio legătură.
+
+**Openverse caută după nume**, pentru că pozele lui nu au coordonate. Se caută, în ordine, numele masivelor și ariilor protejate, apoi al locurilor cu nume: cabane, refugii, cascade, lacuri, peșteri, șei și vârfuri (cele mai înalte întâi). Numelor din OSM fără „Vârful”, „Lacul”, „Cabana”… li se pune cuvântul în față („Omu” → „Vârful Omu”). Un nume pe care îl au mai multe locuri depărtate din țară (de exemplu „Vârful Mare”) se sare, pentru că poza ar putea fi de oriunde. O poză se păstrează doar dacă titlul, etichetele sau descrierea ei conțin numele întreg, sau partea lui specifică împreună cu un cuvânt care o pune în România („romania”, „carpat”…). Poza se leagă doar de acel loc sau acea zonă (`via: "name"`, distanța 0, fără `location`), niciodată de un traseu. Păstrează ID-ul Flickr, deci aceeași poză nu intră de două ori, oricare ar fi sursa.
 
 Poza are un singur țel principal (`target_type`, `target_id`): cel mai apropiat traseu, altfel cel mai apropiat loc, altfel o zonă. Toate legăturile, cu distanța, stau în `links` și poza apare la oricare dintre ele în `GET /api/v1/photos`.
 
@@ -84,4 +86,6 @@ Commons întoarce multe poze fără legătură cu muntele: poze din spațiu, muz
 - Commons nu dă direcția fotografiei prin API: `heading` rămâne gol, nu se inventează.
 - La căutările care ating limita API-ului (500 la Commons, 1000 la Flickr, 2000 la Mapillary) comanda scrie o atenționare; în zonele foarte aglomerate pot lipsi poze.
 - O zonă foarte mare e căutată cu cel mult 500 de cercuri; comanda o spune.
+- Openverse permite fără cont 100 de cereri pe minut și 1000 pe zi și dă cel mult 240 de rezultate pe căutare. La limita zilnică rularea se oprește cu o atenționare; cu `MONTARO_PHOTO_RESUME_FILE` continuă a doua zi de la numele următor. Pozele lui au cel mult 1024 px.
+- Căutarea după nume aduce mai mult zgomot decât cea după coordonate (oameni, biciclete, parcări): verificarea vizuală e obligatorie înainte de aprobare.
 - Rularea nu scrie în `import_runs` (tipurile de rulare sunt în `core`, în afara acestui task).
