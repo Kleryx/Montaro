@@ -1,15 +1,10 @@
 'use client';
 
-import { SegmentedControl, Switch, Tabs } from '@montaro/ui';
+import { cn, Switch, Tabs } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 
-import {
-  BASEMAPS,
-  type Basemap,
-  POI_CATEGORY_GROUPS,
-  poiChoiceId,
-  SATELLITE_BASEMAPS,
-} from './groups';
+import { ALWAYS_SHOWN, BASEMAP_CHOICES, type Basemap, SATELLITE_BASEMAPS } from './groups';
+import { LayerThumb, previewSrc } from './LayerPreview';
 import { Legend } from './Legend';
 import { SnowGroup } from './snow/SnowGroup';
 import type { SnowState } from './snow/useSnow';
@@ -25,16 +20,12 @@ export function LayersPanel({
   weather,
   snow,
   shadow,
-  onlyOpenHuts,
-  setOnlyOpenHuts,
 }: {
   layers: LayerChoicesState;
   weather: WeatherState;
   /** Missing means no snow group (the panel is then as before #714). */
   snow?: SnowState;
   shadow: SunShadowState;
-  onlyOpenHuts: boolean;
-  setOnlyOpenHuts: (value: boolean) => void;
 }) {
   const t = useTranslations('map-layers');
   return (
@@ -46,50 +37,77 @@ export function LayersPanel({
           label: t('tabs.layers'),
           content: (
             <>
-              <SegmentedControl
-                label={t('basemap.label')}
-                options={BASEMAPS.filter(
+              <div
+                role="radiogroup"
+                aria-label={t('basemap.label')}
+                className="mb-4 grid auto-cols-fr grid-flow-col gap-2"
+              >
+                {BASEMAP_CHOICES.filter(
                   (value) => layers.hasSatellite || !SATELLITE_BASEMAPS.includes(value),
-                ).map((value) => ({ value, label: t(`basemap.${value}`) }))}
-                value={layers.basemap}
-                onValueChange={(value) => layers.setBasemap(value as Basemap)}
-                fullWidth
-                className="mb-3"
-              />
-              <ul aria-label={t('groups.label')} className="flex flex-col">
-                {layers.available.map((id) => (
-                  <li key={id}>
-                    <Switch
-                      label={t(`groups.${id}`)}
-                      checked={layers.isShown(id)}
-                      onCheckedChange={(checked) => layers.setShown(id, checked)}
-                    />
-                    {id === 'pois' && layers.isShown(id) ? (
-                      <div className="mb-2 ml-4 border-l-2 border-border pl-3">
-                        <ul aria-label={t('poiCategories.label')} className="flex flex-col">
-                          {POI_CATEGORY_GROUPS.map((group) => (
-                            <li key={group.id}>
-                              <Switch
-                                label={t(`poiCategories.${group.id}`)}
-                                checked={layers.isShown(poiChoiceId(group.id))}
-                                onCheckedChange={(checked) =>
-                                  layers.setShown(poiChoiceId(group.id), checked)
-                                }
-                              />
-                            </li>
-                          ))}
-                        </ul>
-                        <Switch
-                          label={t('huts.onlyOpen')}
-                          checked={onlyOpenHuts}
-                          onCheckedChange={setOnlyOpenHuts}
+                ).map((value) => {
+                  const selected = layers.basemap === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => layers.setBasemap(value as Basemap)}
+                      className={cn(
+                        'group flex cursor-pointer flex-col items-stretch gap-1.5 rounded-[14px] p-1 text-sm font-medium text-text-muted outline-none transition-colors duration-150 hover:text-text focus-visible:ring-2 focus-visible:ring-focus motion-reduce:transition-none',
+                        selected && 'text-text',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'relative block aspect-[4/3] overflow-hidden rounded-[10px] ring-1 ring-border transition-[box-shadow,transform] duration-200 group-hover:-translate-y-px motion-reduce:transition-none',
+                          selected && 'shadow-raised ring-2 ring-[#458134]',
+                        )}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static pictures */}
+                        <img
+                          src={previewSrc(value)}
+                          alt=""
+                          width={96}
+                          height={72}
+                          className="size-full object-cover"
                         />
-                        <p className="text-xs text-text-muted">{t('huts.onlyOpenHint')}</p>
-                      </div>
-                    ) : null}
-                  </li>
-                ))}
+                        {selected ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-[#458134] text-white shadow"
+                          >
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                              <path d="M2.5 6.2 5 8.5l4.5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="text-center">{t(`basemap.${value}`)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <ul aria-label={t('groups.label')} className="flex flex-col">
+                {layers.available
+                  .filter((id) => !ALWAYS_SHOWN.has(id))
+                  .map((id) => (
+                    <li key={id} className="flex items-center gap-3">
+                      <LayerThumb id={id} active={layers.isShown(id)} />
+                      <Switch
+                        label={t(`groups.${id}`)}
+                        checked={layers.isShown(id)}
+                        onCheckedChange={(checked) => layers.setShown(id, checked)}
+                        className="flex-1"
+                      />
+                    </li>
+                  ))}
               </ul>
+              {layers.saveFailed ? (
+                <p role="status" className="mt-2 text-sm text-error">
+                  {t('preferences.saveFailed')}
+                </p>
+              ) : null}
               <WeatherGroup weather={weather} />
               {snow ? <SnowGroup snow={snow} /> : null}
               <SunShadowGroup shadow={shadow} />

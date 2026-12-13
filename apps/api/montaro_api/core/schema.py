@@ -56,6 +56,7 @@ VALIDATORS: dict[str, Schema] = {
             "display_name": {"bsonType": "string", "minLength": 2, "maxLength": 50},
             "locale": _enum(m.USER_LOCALES),
             "password_hash": _nullable("string"),
+            "map_preferences": _nullable("object"),
         },
     ),
     m.USER_ROLES: _object(

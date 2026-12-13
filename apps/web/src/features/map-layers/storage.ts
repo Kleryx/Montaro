@@ -39,6 +39,8 @@ export function writeChoices(choices: LayerChoices): void {
 export function readBasemap(): Basemap {
   try {
     const raw = window.localStorage.getItem(BASEMAP_STORAGE_KEY);
+    // The image alone is no longer offered: a saved `satellite` becomes the image with names.
+    if (raw === 'satellite') return 'hybrid';
     if (raw && (BASEMAPS as readonly string[]).includes(raw)) return raw as Basemap;
     return readChoices().satellite === true ? 'hybrid' : 'map';
   } catch {

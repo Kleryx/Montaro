@@ -14,7 +14,7 @@
     "map": "Map",
     "winter": "Winter",
     "satellite": "Satellite",
-    "hybrid": "Satellite with names"
+    "hybrid": "Satellite"
   },
   "groups": {
     "label": "Layers shown on the map",
@@ -173,5 +173,8 @@
     "truncated": "The area has more photos than can be shown. Zoom in to see them all.",
     "point": "Photo on the map",
     "legend": "A photo with the place where it was taken. Tap to open it."
+  },
+  "preferences": {
+    "saveFailed": "The map settings could not be saved to your account. They stay saved in this browser."
   }
 }
