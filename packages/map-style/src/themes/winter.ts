@@ -21,5 +21,6 @@ export const winter: MapPalette = {
   cluster: '#1D2C38',
   clusterText: '#FFFFFF',
   hillshade: { shadow: '#2F4A66', highlight: '#FFFFFF', exaggeration: 0.65 },
+  contourOpacity: 0.6,
   trailWidthScale: 0.7,
 };

@@ -5,6 +5,7 @@ import {
   KNOWN_COLOR,
   localizedName,
   markingIcon,
+  peakLabel,
   poiLabel,
   trailColor,
   trailLabel,
@@ -32,25 +33,46 @@ function tag<T extends Layer>(group: string, layer: T): T {
 
 /** Fundal, acoperirea terenului și ape: sub umbrirea reliefului. */
 export function groundLayers(light: MapPalette): Layer[] {
+  const { topo } = light;
   return [
     tag('basemap', {
       id: 'background',
       type: 'background',
       paint: { 'background-color': light.background },
     }),
+    ...(topo
+      ? [
+          tag('basemap', {
+            id: 'relief-color',
+            type: 'color-relief',
+            source: 'terrain',
+            paint: {
+              'color-relief-color': [
+                'interpolate',
+                ['linear'],
+                ['elevation'],
+                ...topo.elevation.flat(),
+              ] as unknown as string,
+            },
+          } as Layer),
+        ]
+      : []),
     tag('basemap', {
       id: 'landcover',
       type: 'fill',
       source: BASEMAP,
       'source-layer': 'landcover',
+      ...(topo ? { filter: ['in', ['get', 'subclass'], ['literal', ['forest', 'scrub', 'bare_rock', 'scree']]] } : {}),
       paint: {
-        'fill-color': ['match', ['get', 'class'], ['wood', 'forest'], light.forest, light.land],
+        'fill-color': topo
+          ? ['match', ['get', 'subclass'], 'forest', light.forest, 'scrub', topo.scrub, topo.rock]
+          : ['match', ['get', 'class'], ['wood', 'forest'], light.forest, light.land],
         // Tile-urile au acoperirea terenului doar de la z7. În 3D, tile-urile din depărtare vin la
         // un zoom mai mic decât cele din față, iar harta se rupea într-o bandă verde și una albă.
         // Acoperirea apare treptat după zoom-ul camerei, deci la fel pe toată harta.
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, 1],
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, topo?.coverOpacity ?? 1],
       },
-    }),
+    } as Layer),
     tag('basemap', {
       id: 'water',
       type: 'fill',
@@ -112,7 +134,7 @@ export function contourLayers(light: MapPalette): Layer[] {
       minzoom: 11,
       paint: {
         'line-color': light.contour,
-        'line-opacity': 0.6,
+        'line-opacity': light.contourOpacity,
         'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 16, 1],
       },
     }),
@@ -286,6 +308,7 @@ export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
       source: 'pois',
       'source-layer': 'pois',
       minzoom: 11,
+      filter: ['!=', ['get', 'category'], 'peak'],
       layout: {
         'icon-image': ['concat', 'poi-', ['get', 'category']],
         'text-field': poiLabel(locale),
@@ -294,6 +317,33 @@ export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
         'text-anchor': 'top',
         'text-offset': [0, 0.8],
         'text-optional': true,
+      },
+      paint: {
+        'text-color': light.text,
+        'text-halo-color': light.textHalo,
+        'text-halo-width': light.textHaloWidth,
+      },
+    }),
+    // Vârfurile: un triunghi mic și text negru, cu altitudinea dedesubt, ca pe hărțile de munte tipărite.
+    tag('pois', {
+      id: 'peaks',
+      type: 'symbol',
+      source: 'pois',
+      'source-layer': 'pois',
+      minzoom: 11,
+      filter: ['==', ['get', 'category'], 'peak'],
+      layout: {
+        'icon-image': 'peak-mark',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.75, 15, 1],
+        'text-field': peakLabel(locale) as unknown as string,
+        'text-font': FONT_BOLD,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 15, 13],
+        'text-line-height': 1.1,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.5],
+        'text-optional': true,
+        // Vârfurile înalte (rank 1) câștigă locul în fața celor mici.
+        'symbol-sort-key': ['get', 'rank'],
       },
       paint: {
         'text-color': light.text,

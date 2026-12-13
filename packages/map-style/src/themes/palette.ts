@@ -18,6 +18,13 @@ export interface MapPalette {
   cluster: string;
   clusterText: string;
   hillshade: { shadow: string; highlight: string; exaggeration: number };
+  /** Opacitatea curbelor de nivel. */
+  contourOpacity: number;
+  /**
+   * Hartă topo (varianta B): terenul colorat după altitudine (perechi metri → culoare), iar peste el doar pădurea,
+   * tufărișul și stânca. Fără ea, tot terenul are culoarea `land`.
+   */
+  topo?: { elevation: Array<[number, string]>; scrub: string; rock: string; coverOpacity: number };
   /** Înmulțitorul lățimii liniilor de traseu (1 = lățimea de bază). */
   trailWidthScale: number;
 }

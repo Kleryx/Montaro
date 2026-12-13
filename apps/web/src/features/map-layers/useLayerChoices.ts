@@ -30,7 +30,7 @@ const NAME_LAYERS = new Set(['roads', 'places']);
 /** The image already has its own light and shadow. */
 const HIDDEN_ON_SATELLITE_GROUPS = new Set(['hillshade']);
 /** Labels that get light text on a dark halo over the image, so they read on light and dark ground. */
-const HYBRID_LABELS = new Set(['places', 'pois', 'trails-labels']);
+const HYBRID_LABELS = new Set(['places', 'pois', 'peaks', 'trails-labels']);
 const HYBRID_TEXT = { 'text-color': '#FFFFFF', 'text-halo-color': '#1B1F1C', 'text-halo-width': 1.8 };
 type LabelPaint = keyof typeof HYBRID_TEXT;
 

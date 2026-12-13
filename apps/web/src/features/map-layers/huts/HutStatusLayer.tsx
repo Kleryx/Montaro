@@ -14,6 +14,8 @@ import { apiFetch } from '@/lib/api';
 
 /** The points of interest layer of the style; huts are drawn by this layer instead (#715). */
 const POI_LAYER = 'pois';
+/** The style's own filter on the points layer: peaks are drawn by the `peaks` layer (`@montaro/map-style`). */
+const NOT_A_PEAK = ['!=', ['get', 'category'], 'peak'];
 const SOURCE_ID = 'hut-status';
 const ICON_ID = 'hut-status-icons';
 const BADGE_ID = 'hut-status-badge';
@@ -164,21 +166,18 @@ export function HutStatusLayer({
     // Once the statuses are here, the huts are drawn only by this layer. The categories the user
     // switched off are left out of the points layer too (#716).
     if (map.getLayer(POI_LAYER)) {
-      const clauses: unknown[] = [];
+      const clauses: unknown[] = [NOT_A_PEAK];
       if (query.data) clauses.push(NOT_A_HUT);
       if (hiddenKey) {
         clauses.push(['!', ['in', ['get', 'category'], ['literal', hiddenKey.split(',')]]]);
       }
-      map.setFilter(
-        POI_LAYER,
-        clauses.length === 0 ? null : ((clauses.length === 1 ? clauses[0] : ['all', ...clauses]) as never),
-      );
+      map.setFilter(POI_LAYER, (clauses.length === 1 ? clauses[0] : ['all', ...clauses]) as never);
     }
   }, [map, styleVersion, data, query.data, hiddenKey]);
 
   useEffect(
     () => () => {
-      if (map?.getLayer(POI_LAYER)) map.setFilter(POI_LAYER, null);
+      if (map?.getStyle() && map.getLayer(POI_LAYER)) map.setFilter(POI_LAYER, NOT_A_PEAK as never);
     },
     [map],
   );

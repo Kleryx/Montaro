@@ -17,5 +17,6 @@ export const dark: MapPalette = {
   cluster: '#F7F8F3',
   clusterText: '#101915',
   hillshade: { shadow: '#000000', highlight: '#3A4A40', exaggeration: 0.35 },
+  contourOpacity: 0.6,
   trailWidthScale: 1,
 };
