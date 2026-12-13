@@ -29,7 +29,7 @@ ca `null`, iar clienții îl ascund.
 | `trailheads`, `pois` | puncte de plecare și puncte de interes | `pipelines/montaro_pipelines/tiles/points.py` (`write_pmtiles`) | în R2 |
 | `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
 | `slope` | panta | `montaro-pipelines tiles slope` | în R2 |
-| `satellite` | harta de satelit: mozaic propriu Copernicus Sentinel-2 L2A, vara anului ales, fără nori (#644); înainte, copia EOX 2016 (#643). Raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --source sentinel2 --year <an>` | nu există încă: generarea pentru toată țara și urcarea în R2 sunt în Human-todo |
+| `satellite` | harta de satelit: mozaic propriu Copernicus Sentinel-2 L2A, vara anului ales, fără nori (#644); înainte, copia EOX 2016 (#643). Raster JPEG, zoom 5–14 | `montaro-pipelines tiles satellite --source sentinel2 --year <an>` | în R2 (`satellite.pmtiles`, ~2,5 GB, vara 2025), urcat pe 13.12.2026 |
 | `contours` | curbe de nivel, zoom 11–16 | `montaro-pipelines tiles contours` | în R2, toată țara (2800/2800 bucăți, 1,29 milioane de curbe, ~1,3 GB, 2026-12-10) |
 | `alerts`, `hazards`, `signal` | straturi viitoare | – | nu există încă |
 | vreme (`weather/…`) | prognoza ECMWF: temperatură, vânt, precipitații, nori, pe 48 de ore | `montaro-pipelines tiles weather` | nu există încă: rularea programată, urcarea în R2 și CORS sunt în Human-todo #674 (vezi „Vremea” mai jos) |

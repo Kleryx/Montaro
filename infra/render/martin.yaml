@@ -26,6 +26,8 @@ pmtiles:
     terrain: ${MONTARO_TILES_BASE_URL}/terrain.pmtiles
     slope: ${MONTARO_TILES_BASE_URL}/slope.pmtiles
     contours: ${MONTARO_TILES_BASE_URL}/contours.pmtiles
+    # Mozaicul propriu Sentinel-2 L2A, vara 2025 (#644, #672).
+    satellite: ${MONTARO_TILES_BASE_URL}/satellite.pmtiles
 
 sprites:
   sources:
