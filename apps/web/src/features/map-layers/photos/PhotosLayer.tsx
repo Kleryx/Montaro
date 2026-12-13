@@ -22,6 +22,8 @@ const FONT = ['Noto Sans Bold'];
 const MIN_ZOOM = 10;
 /** Boxes are snapped to this grid (degrees), so a small pan does not ask again. */
 const GRID = 0.05;
+/** Width taken by the photo panel on a wide screen (panel width plus its margins). */
+const PANEL_SIDE_PX = 496;
 const BUBBLE_COLOR = '#0B5C7A';
 /** From this zoom the photos show as pins with their thumbnail; below it, the small icon. */
 const PIN_ZOOM = 13;
@@ -169,7 +171,7 @@ function loadThumb(url: string): Promise<HTMLImageElement> {
  */
 export function PhotosLayer({ enabled }: { enabled: boolean }) {
   const t = useTranslations('map-layers');
-  const { map, styleVersion } = useMap();
+  const { map, styleVersion, reducedMotion } = useMap();
   const [box, setBox] = useState<Box | null>(null);
   const [zoomedOut, setZoomedOut] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -218,6 +220,39 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
     () => (enabled && query.data ? query.data.items.filter((p) => photoPosition(p) && p.urls) : []),
     [enabled, query.data],
   );
+  const selectedIndex = selected === null ? -1 : photos.findIndex((p) => p.id === selected);
+  const selectedPosition = selectedIndex === -1 ? null : photoPosition(photos[selectedIndex]);
+  const selectedLon = selectedPosition?.lon;
+  const selectedLat = selectedPosition?.lat;
+  const open = selectedIndex !== -1;
+
+  // The panel covers part of the map: the camera keeps the open photo in the middle of what is left.
+  useEffect(() => {
+    if (!map || !open || selectedLon === undefined || selectedLat === undefined) return;
+    const wide = window.matchMedia('(min-width: 768px)').matches;
+    const padding = wide
+      ? { top: 0, bottom: 0, left: 0, right: Math.min(window.innerWidth * 0.5, PANEL_SIDE_PX) }
+      : { top: 0, left: 0, right: 0, bottom: Math.round(window.innerHeight * 0.5) };
+    map.easeTo({
+      center: [selectedLon, selectedLat],
+      padding,
+      duration: reducedMotion ? 0 : 500,
+      animate: !reducedMotion,
+    });
+  }, [map, open, selectedLon, selectedLat, reducedMotion]);
+
+  // When the panel closes the map gets its full area back, without the view jumping.
+  useEffect(() => {
+    if (!map || !open) return;
+    return () => {
+      const padding = map.getPadding();
+      if (!padding.top && !padding.bottom && !padding.left && !padding.right) return;
+      const canvas = map.getCanvas();
+      const center = map.unproject([canvas.clientWidth / 2, canvas.clientHeight / 2]);
+      map.jumpTo({ center, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+    };
+  }, [map, open]);
+
   const data = useMemo<FeatureCollection>(() => {
     if (photos.length === 0) return EMPTY;
     return {
@@ -381,10 +416,9 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
       ) : null}
       <PhotoLightbox
         photos={photos}
-        initialPhotoId={selected}
-        onIndexChange={(index) => {
-          if (index === null) setSelected(null);
-        }}
+        presentation="panel"
+        index={open ? selectedIndex : null}
+        onIndexChange={(index) => setSelected(index === null ? null : (photos[index]?.id ?? null))}
       />
     </>
   );
