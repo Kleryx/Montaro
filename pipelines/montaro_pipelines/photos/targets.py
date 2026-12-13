@@ -17,6 +17,8 @@ from pymongo.database import Database
 from shapely.geometry import Point, shape
 from shapely.prepared import prep
 
+from montaro_pipelines.photos.sources import GENERIC_WORDS, NameTarget
+
 Document = dict[str, Any]
 
 TRAIL_MAX_DISTANCE_M = 300
@@ -55,7 +57,7 @@ class Link:
     type: str  # "trail" | "poi" | "area"
     id: uuid.UUID
     distance_m: float
-    via: str  # "line" | "point" | "inside"
+    via: str  # "line" | "point" | "inside" | "name" (found by the name of the place or area)
     label: str  # category (poi), kind (area) or "trail"; only used in reports
 
 
@@ -113,6 +115,78 @@ def pois(db: Database[Document], scope: Scope) -> Iterator[Document]:
 def areas(db: Database[Document], scope: Scope) -> Iterator[Document]:
     query: Document = {"status": "active", "kind": {"$in": AREA_KINDS}, **scope.filter("geom")}
     return db[m.AREAS].find(query, {"geom": 1, "name": 1, "kind": 1})
+
+
+# Places searched by name (sources without coordinates), in this order: the best known first,
+# so a run cut short by a daily limit has spent its requests where photos are most likely.
+NAME_POI_CATEGORIES = (
+    "alpine_hut", "wilderness_hut", "waterfall", "lake", "cave_entrance", "saddle", "peak",
+)  # fmt: skip
+
+
+# The word that says what a place is, added when its name lacks one: OSM names a peak „Omu”, but
+# photos call it „Vârful Omu”, and „Omu” alone matches far too much.
+NAME_PREFIX = {
+    "peak": "Vârful", "saddle": "Șaua", "lake": "Lacul", "waterfall": "Cascada",
+    "cave_entrance": "Peștera", "alpine_hut": "Cabana", "wilderness_hut": "Refugiul",
+}  # fmt: skip
+
+
+def searched_name(name: str, category: str) -> str:
+    """The name as photos write it: with „Vârful”, „Lacul”… in front when OSM left it out."""
+    words = (normalize(name) or "").split()
+    if any(w in GENERIC_WORDS for w in words) or category not in NAME_PREFIX:
+        return name
+    return f"{NAME_PREFIX[category]} {name}"
+
+
+# Copies of a place closer than this are the same place (OSM often maps a hut twice).
+SAME_PLACE_M = 5000
+
+
+def name_targets(db: Database[Document], scope: Scope) -> list[NameTarget]:
+    """Areas, then named places by category (peaks highest first), for name sources.
+
+    A name is searched once. A name that several distant places share in Romania (for example
+    „Vârful Mare” or „Grota”) is left out: a photo found by it could be of any of them.
+    """
+    out: list[NameTarget] = []
+    for area in db[m.AREAS].find(
+        {"status": "active", "kind": {"$in": AREA_KINDS}, **scope.filter("geom")},
+        {"name": 1, "kind": 1},
+    ):
+        if area.get("name"):
+            out.append(NameTarget("area", area["_id"], area["name"], area["kind"]))
+    everywhere: dict[str, list[tuple[float, float]]] = {}
+    for row in db[m.POIS].find(
+        {"status": "active", "category": {"$in": list(NAME_POI_CATEGORIES)},
+         "name_normalized": {"$nin": [None, ""]}},
+        {"name_normalized": 1, "geom": 1},
+    ):  # fmt: skip
+        everywhere.setdefault(row["name_normalized"], []).append(tuple(row["geom"]["coordinates"]))
+
+    def unique(name: str) -> bool:
+        points = everywhere.get(name, [])
+        return all(_haversine_m(points[0], p) <= SAME_PLACE_M for p in points[1:])
+
+    seen: set[str] = set()
+    for category in NAME_POI_CATEGORIES:
+        rows = db[m.POIS].find(
+            {
+                "status": "active",
+                "category": category,
+                "name": {"$nin": [None, ""]},
+                **scope.poi_filter(),
+            },
+            {"name": 1, "name_normalized": 1, "ele_m": 1},
+        )
+        for r in sorted(rows, key=lambda r: -(r.get("ele_m") or 0)):
+            key = r.get("name_normalized") or ""
+            if not key or key in seen or not unique(key):
+                continue
+            seen.add(key)
+            out.append(NameTarget("poi", r["_id"], searched_name(r["name"], category), category))
+    return out
 
 
 # --- query points ------------------------------------------------------------------------------
