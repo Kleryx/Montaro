@@ -1,5 +1,8 @@
 """Runs the import: search, link, download, process, upload and save (or only count, dry-run)."""
 
+import os
+import re
+import time
 import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -23,6 +26,40 @@ from montaro_pipelines.photos.targets import Link, Query, Scope
 
 Document = dict[str, Any]
 MAX_CONSECUTIVE_ERRORS = 5
+
+# Titles that are never hiking photos (found while cleaning the first import by hand):
+# shots from the ISS, museums, interiors, events and lowland cities. A photo whose
+# title matches is not downloaded.
+TITLE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (name, re.compile(rx))
+    for name, rx in (
+        ("spatiu", r"^ISS\d+-E|View of (Earth|Romania)"),
+        ("muzeu", r"(?i)muze|museum|múzeum"),
+        ("eveniment", r"(?i)\bfest\b|festival|concert|koncert|rockstadt|miting|electoral|\bPSD\b|\bPNL\b|ponta|raliul|\brally\b|parada"),
+        ("cladire_oras", r"(?i)primări|city hall|\bpalatul\b|palace of"),
+        (
+            "oras_de_ses",
+            r"(?i)cluj|kolozsvár|oradea|nagyvárad|\barad\b|galați|galati|giurgiu|alba iulia|alba carolina"
+            r"|gyulafehérvár|turnu severin|târgu mureș|targu mures|marosvásárhely|\bdeva\b|mamaia|constanța|constanta",
+        ),
+    )
+)
+INTERIOR = re.compile(r"(?i)interior|inside|innen|belső")
+INTERIOR_EXCEPT = re.compile(r"(?i)cetat|fortress|citadel|\bzid|wall")
+
+
+def unwanted_title(title: str | None) -> str | None:
+    """The rule a Commons title breaks, or None when the photo may be imported."""
+    if not title:
+        return None
+    for name, rx in TITLE_RULES:
+        if rx.search(title):
+            return name
+    if INTERIOR.search(title) and not INTERIOR_EXCEPT.search(title):
+        return "interior"
+    return None
+
+
 Log = Callable[[str], None]
 
 
@@ -35,17 +72,24 @@ class MediaStore:
         self.client = client
         self.bucket = bucket
 
+    #: Pauzele dintre încercări (secunde): o cădere scurtă de rețea nu oprește importul.
+    RETRY_DELAYS = (5, 15, 30, 60, 120)
+
     def put(self, key: str, data: bytes) -> None:
-        try:
-            self.client.put_object(
-                Bucket=self.bucket,
-                Key=key,
-                Body=data,
-                ContentType="image/webp",
-                CacheControl="public, max-age=31536000, immutable",
-            )
-        except Exception as exc:  # boto3 raises several families of errors
-            raise StoreError(f"Nu pot scrie în bucket-ul {self.bucket}: {exc}") from exc
+        for attempt in range(len(self.RETRY_DELAYS) + 1):
+            try:
+                self.client.put_object(
+                    Bucket=self.bucket,
+                    Key=key,
+                    Body=data,
+                    ContentType="image/webp",
+                    CacheControl="public, max-age=31536000, immutable",
+                )
+                return
+            except Exception as exc:  # boto3 raises several families of errors
+                if attempt == len(self.RETRY_DELAYS):
+                    raise StoreError(f"Nu pot scrie în bucket-ul {self.bucket}: {exc}") from exc
+                time.sleep(self.RETRY_DELAYS[attempt])
 
 
 @dataclass
@@ -76,13 +120,15 @@ def iter_queries(
         seen.add(key)
         return True
 
-    for trail in targets.trails(db, scope):
+    # Cursoarele se citesc întâi complet: căutările la surse durează ore, iar Atlas închide
+    # un cursor lăsat deschis atât (CursorNotFound).
+    for trail in list(targets.trails(db, scope)):
         yield from (q for q in targets.trail_queries(trail, max_radius_m) if fresh(q))
-    for poi in targets.pois(db, scope):
+    for poi in list(targets.pois(db, scope)):
         query = targets.poi_query(poi, max_radius_m)
         if fresh(query):
             yield query
-    for area in targets.areas(db, scope):
+    for area in list(targets.areas(db, scope)):
         grid, cut = targets.area_queries(area, max_radius_m)
         if cut:
             warnings.append(
@@ -123,7 +169,24 @@ class Importer:
         errors = 0
         done = 0
         queries = iter_queries(self.db, self.scope, source.max_radius_m, self.stats.warnings)
+        # Reluare locală, opțională: cercurile deja căutate se scriu într-un fișier și se sar la
+        # rularea următoare. MONTARO_PHOTO_SKIP_FIRST sare primele N căutări (ordinea naturală din
+        # bază), pentru rulările de dinainte de fișier.
+        resume_path = os.environ.get("MONTARO_PHOTO_RESUME_FILE")
+        searched: set[str] = set()
+        if resume_path and os.path.exists(resume_path):
+            with open(resume_path) as fh:
+                searched = {line.strip() for line in fh if line.strip()}
+        resume = open(resume_path, "a") if resume_path else None  # noqa: SIM115
+        skip_first = int(os.environ.get("MONTARO_PHOTO_SKIP_FIRST", "0"))
+        if searched or skip_first:
+            self.log(f"[{source.name}] reluare: sar {len(searched)} cercuri și primele {skip_first}")
+        position = 0
         for query in queries:
+            position += 1
+            qkey = f"{source.name}:{query.lon:.4f}:{query.lat:.4f}:{query.radius_m}"
+            if position <= skip_first or qkey in searched:
+                continue
             try:
                 candidates = source.search(query.lon, query.lat, query.radius_m)
                 errors = 0
@@ -140,6 +203,9 @@ class Importer:
             done += 1
             for candidate in candidates:
                 self._handle(candidate)
+            if resume is not None:
+                resume.write(qkey + "\n")
+                resume.flush()
             if done % 200 == 0:
                 self.log(
                     f"[{source.name}] {done} căutări; potrivite {self.coverage.matched}, "
@@ -159,6 +225,10 @@ class Importer:
             return
         self._seen.add(key)
         self.stats.found += 1
+        rule = unwanted_title(candidate.title)
+        if rule:
+            self.stats.skip(f"title:{rule}")
+            return
         if not self.dry_run and self.db[PHOTOS].count_documents({"import_key": key}, limit=1):
             self.stats.already_imported += 1
             return
