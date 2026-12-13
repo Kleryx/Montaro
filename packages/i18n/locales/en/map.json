@@ -8,7 +8,8 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "locate": "Show my location",
-    "compass": "Point the map north"
+    "compass": "Point the map north",
+    "wholeCountry": "Whole country"
   },
   "location": {
     "denied": "We don't have access to your location",

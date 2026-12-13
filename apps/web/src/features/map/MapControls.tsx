@@ -58,6 +58,13 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
     );
   };
 
+  // The bounds of the country come from the map configuration (the same `max_bounds` the map opens on).
+  const showCountry = () => {
+    const bounds = map.getMaxBounds();
+    if (!bounds) return;
+    map.fitBounds(bounds, { padding: 24, bearing: 0, pitch: 0, animate });
+  };
+
   const error = locateError ? (
     <p
       role="alert"
@@ -83,6 +90,7 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
         onClick: () => map.resetNorthPitch({ animate }),
       },
       { label: t('controls.locate'), icon: <LocateIcon />, onClick: locate },
+      { label: t('controls.wholeCountry'), icon: <WholeCountryIcon />, onClick: showCountry },
     ];
     return (
       <div role="group" aria-label={t('controls.label')} className="relative flex flex-col">
@@ -134,6 +142,12 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
           className={buttonClass}
           onClick={() => map.zoomOut({ animate })}
         />
+        <IconButton
+          label={t('controls.wholeCountry')}
+          icon={<WholeCountryIcon />}
+          className={buttonClass}
+          onClick={showCountry}
+        />
       </div>
     </div>
   );
@@ -149,6 +163,15 @@ const iconProps = {
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 };
+
+/** „Toată țara”: four corner brackets pointing outwards (expand). */
+function WholeCountryIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" />
+    </svg>
+  );
+}
 
 function EnterFullscreenIcon() {
   return (
