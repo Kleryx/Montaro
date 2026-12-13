@@ -221,7 +221,8 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
     [enabled, query.data],
   );
   const selectedIndex = selected === null ? -1 : photos.findIndex((p) => p.id === selected);
-  const selectedPosition = selectedIndex === -1 ? null : photoPosition(photos[selectedIndex]);
+  const selectedPhoto = selectedIndex === -1 ? undefined : photos[selectedIndex];
+  const selectedPosition = selectedPhoto ? photoPosition(selectedPhoto) : null;
   const selectedLon = selectedPosition?.lon;
   const selectedLat = selectedPosition?.lat;
   const open = selectedIndex !== -1;

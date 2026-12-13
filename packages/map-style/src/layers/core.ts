@@ -54,7 +54,7 @@ export function groundLayers(light: MapPalette): Layer[] {
                 ...topo.elevation.flat(),
               ] as unknown as string,
             },
-          } as Layer),
+          } as unknown as Layer),
         ]
       : []),
     tag('basemap', {
