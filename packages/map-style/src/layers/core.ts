@@ -229,7 +229,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       minzoom: 13,
       layout: {
         'symbol-placement': 'line',
-        'symbol-spacing': 160,
+        'symbol-spacing': 320,
         'icon-image': markingIcon(),
         // Plăcuța e de 32 px: mai mică la zoom mic, ca să nu acopere traseul, mai mare când se apropie.
         'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.75, 16, 1],
