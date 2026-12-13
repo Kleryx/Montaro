@@ -1,6 +1,6 @@
 'use client';
 
-import type { MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
+import type { Map as MapLibreMap, MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -16,7 +16,6 @@ import {
   useMap,
   useMapClick,
   useMapConfig,
-  useMapHover,
   useMapLayer,
   withDataVersion,
 } from '../map';
@@ -36,6 +35,78 @@ export const TRAIL_LINE_LAYERS = [
   'trails-line-other',
   'trails-line-alternative',
 ];
+
+/** How far from a trail line (in pixels) a click or a hover still picks it; more on touch screens. */
+const PICK_RADIUS_MOUSE = 10;
+const PICK_RADIUS_TOUCH = 18;
+
+function pickRadius(): number {
+  const coarse =
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  return coarse ? PICK_RADIUS_TOUCH : PICK_RADIUS_MOUSE;
+}
+
+/** Squared pixel distance from point `p` to the segment `a`-`b`. */
+function segmentDistance2(
+  p: { x: number; y: number },
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+  const x = a.x + t * dx - p.x;
+  const y = a.y + t * dy - p.y;
+  return x * x + y * y;
+}
+
+function lineDistance2(map: MapLibreMap, point: { x: number; y: number }, geometry: unknown): number {
+  const geo = geometry as { type?: string; coordinates?: unknown } | undefined;
+  let lines: number[][][] = [];
+  if (geo?.type === 'LineString') lines = [geo.coordinates as number[][]];
+  else if (geo?.type === 'MultiLineString') lines = geo.coordinates as number[][][];
+  let best = Infinity;
+  for (const line of lines) {
+    let prev: { x: number; y: number } | null = null;
+    for (const c of line) {
+      const projected = map.project([c[0] ?? 0, c[1] ?? 0]);
+      if (prev) best = Math.min(best, segmentDistance2(point, prev, projected));
+      prev = projected;
+    }
+  }
+  return best;
+}
+
+/**
+ * The trail line closest to `point`, within a few pixels of it (not only exactly under it), so a
+ * trail is easy to hit with a finger or a mouse (#936).
+ */
+function nearestTrailFeature(
+  map: MapLibreMap,
+  point: { x: number; y: number },
+): MapGeoJSONFeature | undefined {
+  const layers = TRAIL_LINE_LAYERS.filter((id) => map.getLayer(id));
+  if (layers.length === 0) return undefined;
+  const radius = pickRadius();
+  const found = map.queryRenderedFeatures(
+    [
+      [point.x - radius, point.y - radius],
+      [point.x + radius, point.y + radius],
+    ],
+    { layers },
+  );
+  let best: MapGeoJSONFeature | undefined;
+  let bestDistance = radius * radius;
+  for (const feature of found) {
+    const distance = lineDistance2(map, point, feature.geometry);
+    if (distance <= bestDistance) {
+      best = feature;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
 
 const NOTHING: ['==', ['get', 'trail_id'], string] = ['==', ['get', 'trail_id'], ''];
 
@@ -178,10 +249,30 @@ export function ExploreMap({
 
   // The trail under the pointer, on the map.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  useMapHover([STARTS_LAYER, ...TRAIL_LINE_LAYERS], (event) => {
-    const id = event?.features?.[0]?.properties?.trail_id as string | undefined;
-    setHoveredId(id ?? null);
-  });
+  useEffect(() => {
+    if (!map) return;
+    const canvas = map.getCanvas();
+    const onMove = (event: MapLayerMouseEvent) => {
+      const starts = map.getLayer(STARTS_LAYER)
+        ? map.queryRenderedFeatures(event.point, { layers: [STARTS_LAYER] })
+        : [];
+      const feature = starts[0] ?? nearestTrailFeature(map, event.point);
+      canvas.style.cursor = feature ? 'pointer' : '';
+      const id = feature?.properties?.trail_id as string | undefined;
+      setHoveredId((previous) => (previous === (id ?? null) ? previous : (id ?? null)));
+    };
+    const onLeave = () => {
+      canvas.style.cursor = '';
+      setHoveredId(null);
+    };
+    map.on('mousemove', onMove);
+    map.on('mouseout', onLeave);
+    return () => {
+      map.off('mousemove', onMove);
+      map.off('mouseout', onLeave);
+      canvas.style.cursor = '';
+    };
+  }, [map]);
   usePoiHover();
 
   // The highlight follows the focused card, the hovered trail and the selected one.
@@ -264,14 +355,32 @@ export function ExploreMap({
     });
   });
 
-  useMapClick([STARTS_LAYER, ...TRAIL_LINE_LAYERS], (event: MapLayerMouseEvent) => {
-    const feature: MapGeoJSONFeature | undefined = event.features?.[0];
+  // A click on a start point, or a few pixels from a trail line, opens the short summary.
+  useMapClick([STARTS_LAYER], (event: MapLayerMouseEvent) => {
+    selectFeature(event.features?.[0]);
+  });
+  useEffect(() => {
+    if (!map) return;
+    const onClick = (event: MapLayerMouseEvent) => {
+      const onPoint = [CLUSTERS_LAYER, STARTS_LAYER].some(
+        (id) => map.getLayer(id) && map.queryRenderedFeatures(event.point, { layers: [id] }).length > 0,
+      );
+      if (onPoint) return;
+      selectFeature(nearestTrailFeature(map, event.point));
+    };
+    map.on('click', onClick);
+    return () => {
+      map.off('click', onClick);
+    };
+  }, [map]);
+
+  function selectFeature(feature: MapGeoJSONFeature | undefined) {
     if (!feature) return;
     const props = feature.properties as { trail_id?: string; slug?: string; name?: string };
     // The tile feature carries the trail's name, for trails outside the loaded list (#932).
     const name = typeof props.name === 'string' && props.name.trim() ? props.name.trim() : null;
     setSelected({ id: props.trail_id ?? null, slug: props.slug ?? null, name });
-  });
+  }
 
   // The card closes on a click on the map outside any trail (a drag or zoom does not fire `click`)
   // and on Escape. A click on a trail or cluster is handled by the handlers above.
