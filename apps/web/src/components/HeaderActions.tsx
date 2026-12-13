@@ -11,7 +11,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { BoldSafeLabel } from './BoldSafeLabel';
 
 /**
- * The search magnifier (phones and tablets), the pricing link, the notifications and the account menu (with theme and language inside): the
+ * The search magnifier (all widths), the pricing link, the notifications and the account menu (with theme and language inside): the
  * right side of the header. The link shows for every visitor, on desktop and on phones.
  */
 export function HeaderActions({
@@ -35,10 +35,7 @@ export function HeaderActions({
   );
   return (
     <div className="flex items-center gap-1 sm:gap-2">
-      {/* From 1280 px the pill in the middle of the bar replaces the magnifier. */}
-      <div className="xl:hidden">
-        <SearchIconButton />
-      </div>
+      <SearchIconButton />
       {pricingLast ? null : pricingLink}
       <NotificationsBell />
       <UserMenu theme={theme} />

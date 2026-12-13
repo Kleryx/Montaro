@@ -307,6 +307,15 @@ export function ExplorePage() {
           aria-label={t('toolbar')}
           className="absolute top-3 left-3 z-10 flex items-center rounded-control bg-surface text-text shadow-raised"
         >
+          <MapButton
+            buttonRef={searchButtonRef}
+            label={hasQuery && !searchOpen ? t('search.active') : t('search.open')}
+            pressed={searchOpen}
+            badge={hasQuery && !searchOpen ? <Badge /> : null}
+            onClick={() => (searchOpen ? closeSearch(true) : openSearch())}
+          >
+            <SearchIcon />
+          </MapButton>
           <button
             type="button"
             aria-pressed={listShown}
@@ -318,15 +327,6 @@ export function ExplorePage() {
             <ListIcon />
             <span className="hidden min-[400px]:inline">{t('list.title')}</span>
           </button>
-          <MapButton
-            buttonRef={searchButtonRef}
-            label={hasQuery && !searchOpen ? t('search.active') : t('search.open')}
-            pressed={searchOpen}
-            badge={hasQuery && !searchOpen ? <Badge /> : null}
-            onClick={() => (searchOpen ? closeSearch(true) : openSearch())}
-          >
-            <SearchIcon />
-          </MapButton>
           <MapButton
             buttonRef={filtersButtonRef}
             label={
