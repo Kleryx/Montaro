@@ -273,6 +273,32 @@ export function ExploreMap({
     setSelected({ id: props.trail_id ?? null, slug: props.slug ?? null, name });
   });
 
+  // The card closes on a click on the map outside any trail (a drag or zoom does not fire `click`)
+  // and on Escape. A click on a trail or cluster is handled by the handlers above.
+  const cardOpen = selected !== null;
+  useEffect(() => {
+    if (!map || !cardOpen) return;
+    const onMapClick = (event: { point: { x: number; y: number } }) => {
+      const layers = [CLUSTERS_LAYER, STARTS_LAYER, ...TRAIL_LINE_LAYERS].filter((id) =>
+        map.getLayer(id),
+      );
+      const hit = layers.length > 0 && map.queryRenderedFeatures(
+        [event.point.x, event.point.y],
+        { layers },
+      ).length > 0;
+      if (!hit) setSelected(null);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelected(null);
+    };
+    map.on('click', onMapClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      map.off('click', onMapClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [map, cardOpen]);
+
   const previewOpen = Boolean(selected);
   useEffect(() => {
     onPreviewChange?.(previewOpen);
