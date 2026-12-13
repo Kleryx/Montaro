@@ -8,7 +8,8 @@
     "zoomIn": "Mărește",
     "zoomOut": "Micșorează",
     "locate": "Arată locația mea",
-    "compass": "Orientează harta spre nord"
+    "compass": "Orientează harta spre nord",
+    "wholeCountry": "Toată țara"
   },
   "location": {
     "denied": "Nu avem acces la locația ta",
