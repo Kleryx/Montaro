@@ -82,7 +82,7 @@ export function ExploreActions({ theme }: { theme: ThemePreference }) {
         hidden={!open}
         className="rounded-md p-1.5"
       >
-        <HeaderActions theme={theme} />
+        <HeaderActions theme={theme} pricingLast />
       </GlassSurface>
     </div>
   );
