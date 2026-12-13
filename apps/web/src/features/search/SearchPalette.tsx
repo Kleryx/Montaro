@@ -292,7 +292,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
                   type="button"
                   aria-label={t('palette.close')}
                   onClick={onClose}
-                  className="mt-ease flex size-11 shrink-0 items-center justify-center rounded-full text-text-muted hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand"
+                  className="mt-ease flex size-11 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-border hover:text-text focus-visible:bg-border focus-visible:text-text focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand"
                 >
                   <svg
                     aria-hidden="true"
