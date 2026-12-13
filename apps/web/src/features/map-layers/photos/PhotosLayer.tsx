@@ -23,6 +23,11 @@ const MIN_ZOOM = 10;
 /** Boxes are snapped to this grid (degrees), so a small pan does not ask again. */
 const GRID = 0.05;
 const BUBBLE_COLOR = '#0B5C7A';
+/** From this zoom the photos show as pins with their thumbnail; below it, the small icon. */
+const PIN_ZOOM = 13;
+/** At most this many thumbnails are loaded at once (the ones closest to the map center). */
+const MAX_PINS = 120;
+const PIN_ICON_PREFIX = 'montaro-photo-pin-';
 
 export const PHOTOS_LEGEND: LegendEntry[] = [
   { color: BUBBLE_COLOR, labelKey: 'map-layers.photosMap.legend' },
@@ -35,7 +40,7 @@ interface FeatureCollection {
   features: {
     type: 'Feature';
     geometry: { type: 'Point'; coordinates: [number, number] };
-    properties: { id: string };
+    properties: { id: string; icon: string };
   }[];
 }
 
@@ -97,8 +102,69 @@ function drawPhotoIcon(stack: boolean): { width: number; height: number; data: U
 }
 
 /**
- * Photos on the map (#749): small bubbles at the position of each visible photo in the area on
- * screen; a click opens the photo. Only photos with a position appear: a user's photo has one only
+ * A pin: a square with the thumbnail (cover-fitted) in a white frame and a white triangle below it
+ * that marks the place. The tip of the triangle is the bottom center of the image.
+ */
+function drawPinIcon(image: CanvasImageSource, width: number, height: number) {
+  const ratio = 2;
+  const box = 48;
+  const frame = 3;
+  const tip = 9;
+  const w = box + 4;
+  const h = box + tip + 4;
+  const canvas = document.createElement('canvas');
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.scale(ratio, ratio);
+  const x = 2;
+  const y = 2;
+  ctx.save();
+  ctx.shadowColor = 'rgba(16, 32, 24, 0.45)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 1;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(x, y, box, box, 6);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 8, y + box - 1);
+  ctx.lineTo(w / 2 + 8, y + box - 1);
+  ctx.lineTo(w / 2, y + box + tip);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  const inner = box - frame * 2;
+  const scale = Math.max(inner / width, inner / height);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x + frame, y + frame, inner, inner, 4);
+  ctx.clip();
+  ctx.drawImage(
+    image,
+    x + frame + (inner - width * scale) / 2,
+    y + frame + (inner - height * scale) / 2,
+    width * scale,
+    height * scale,
+  );
+  ctx.restore();
+  return { width: w * ratio, height: h * ratio, data: ctx.getImageData(0, 0, w * ratio, h * ratio).data };
+}
+
+function loadThumb(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('thumbnail failed'));
+    img.src = url;
+  });
+}
+
+/**
+ * Photos on the map (#749, #933): at the position of each visible photo in the area on screen, a small
+ * icon when zoomed out and a pin with its thumbnail (never the large file) from zoom 13; a click
+ * opens the photo. Only photos with a position appear: a user's photo has one only
  * when they chose to share it, and the API never sends pending or rejected photos here.
  */
 export function PhotosLayer({ enabled }: { enabled: boolean }) {
@@ -107,11 +173,14 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
   const [box, setBox] = useState<Box | null>(null);
   const [zoomedOut, setZoomedOut] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [pinsZoom, setPinsZoom] = useState(false);
+  const [pins, setPins] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     if (!map || !enabled) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const read = () => {
+      setPinsZoom(map.getZoom() >= PIN_ZOOM);
       if (map.getZoom() < MIN_ZOOM) {
         setZoomedOut(true);
         setBox(null);
@@ -163,13 +232,16 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
                   type: 'Point' as const,
                   coordinates: [position.lon, position.lat] as [number, number],
                 },
-                properties: { id: photo.id },
+                properties: {
+                  id: photo.id,
+                  icon: pins.has(photo.id) ? `${PIN_ICON_PREFIX}${photo.id}` : PHOTO_ICON,
+                },
               },
             ]
           : [];
       }),
     };
-  }, [photos]);
+  }, [photos, pins]);
 
   // The icons are drawn in the page: they must exist before the layers ask for them.
   useEffect(() => {
@@ -178,13 +250,54 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
     if (!map.hasImage(STACK_ICON)) map.addImage(STACK_ICON, drawPhotoIcon(true), { pixelRatio: 2 });
   }, [map, styleVersion]);
 
+  // Thumbnails become pin images. A thumbnail that fails to load keeps the small icon: no fake pin.
+  useEffect(() => {
+    if (!map || styleVersion === 0 || !enabled || !pinsZoom) return;
+    let cancelled = false;
+    const center = map.getCenter();
+    const wanted = photos
+      .flatMap((photo) => {
+        const position = photoPosition(photo);
+        return position && photo.urls
+          ? [
+              {
+                id: photo.id,
+                url: photo.urls.thumb_400,
+                distance: Math.hypot(position.lon - center.lng, position.lat - center.lat),
+              },
+            ]
+          : [];
+      })
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, MAX_PINS);
+    for (const item of wanted) {
+      const name = `${PIN_ICON_PREFIX}${item.id}`;
+      if (map.hasImage(name)) {
+        setPins((current) => (current.has(item.id) ? current : new Set(current).add(item.id)));
+        continue;
+      }
+      loadThumb(item.url)
+        .then((img) => {
+          if (cancelled || map.hasImage(name)) return;
+          map.addImage(name, drawPinIcon(img, img.naturalWidth, img.naturalHeight), {
+            pixelRatio: 2,
+          });
+          setPins((current) => new Set(current).add(item.id));
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [map, styleVersion, enabled, pinsZoom, photos]);
+
   useMapLayer({
     id: SOURCE_ID,
     source: {
       type: 'geojson',
       data: EMPTY as never,
       cluster: true,
-      clusterRadius: 36,
+      clusterRadius: 56,
       clusterMaxZoom: 16,
     },
     group: PHOTOS_GROUP,
@@ -213,7 +326,18 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
         id: CIRCLE_ID,
         type: 'symbol',
         filter: ['!', ['has', 'point_count']],
-        layout: { 'icon-image': PHOTO_ICON, 'icon-size': 1, 'icon-allow-overlap': true },
+        layout: {
+          'icon-image': ['step', ['zoom'], PHOTO_ICON, PIN_ZOOM, ['get', 'icon']],
+          'icon-anchor': [
+            'step',
+            ['zoom'],
+            'center',
+            PIN_ZOOM,
+            ['case', ['==', ['get', 'icon'], PHOTO_ICON], 'center', 'bottom'],
+          ],
+          'icon-size': 1,
+          'icon-allow-overlap': true,
+        },
       },
     ],
   });
