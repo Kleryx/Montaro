@@ -16,6 +16,12 @@ import { PLAN_INTERVALS, type Plan, type PlanColumn } from './schemas';
 type Interval = (typeof PLAN_INTERVALS)[number];
 
 const FREE_ITEMS = ['maps', 'planning', 'safety', 'ai_search'] as const;
+/** Hover/press feedback: lift and shadow only with motion allowed; colour change always. */
+const CARD_MOTION =
+  'transition-[transform,box-shadow,border-color,filter] duration-200 ease-out motion-safe:hover:-translate-y-1 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.99]';
+const BUTTON_MOTION =
+  'transition-[transform,box-shadow,background-color,filter] duration-150 ease-out hover:shadow-card active:brightness-90 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-brand';
+
 const FAQ = ['invoices', 'cancel', 'data', 'trial'] as const;
 
 /** Lowercases and drops diacritics so "intrebari" finds "întrebări". */
@@ -180,7 +186,10 @@ function Faq() {
       {shown.length > 0 ? (
         <ul className="grid gap-4 md:grid-cols-2">
           {shown.map((key) => (
-            <li key={key} className="flex flex-col gap-2 rounded-lg border border-border p-4">
+            <li
+              key={key}
+              className={`flex flex-col gap-2 rounded-lg border border-border p-4 hover:border-brand hover:bg-surface-muted ${CARD_MOTION}`}
+            >
               <h3 className="font-semibold">{t(`${key}.q`)}</h3>
               <p>{t(`${key}.a`)}</p>
             </li>
@@ -251,7 +260,9 @@ export function Pricing() {
 
       {plans.isSuccess && items.length > 0 ? (
         <ul className="grid items-stretch gap-6 md:grid-cols-2 md:items-stretch">
-          <li className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6">
+          <li
+            className={`flex flex-col gap-4 rounded-xl border border-border bg-surface p-6 hover:border-brand hover:shadow-card ${CARD_MOTION}`}
+          >
             <h2 className="text-xl font-semibold">{t('pricing.plan.free')}</h2>
             <p className="text-3xl font-semibold">{t('pricing.price.free')}</p>
             <h3 className="font-semibold text-text-muted">{t('pricing.includes')}</h3>
@@ -267,7 +278,7 @@ export function Pricing() {
           {paidColumns.map((column) => (
             <li
               key={column.id}
-              className="flex flex-col gap-4 rounded-xl border-2 border-brand bg-brand p-6 text-on-brand shadow-card md:p-8"
+              className={`flex flex-col gap-4 rounded-xl border-2 border-brand bg-brand p-6 text-on-brand shadow-card hover:brightness-110 hover:shadow-xl md:p-8 ${CARD_MOTION}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl font-semibold">
@@ -310,7 +321,7 @@ export function Pricing() {
                   <Button
                     asChild
                     size="lg"
-                    className="w-full bg-on-brand text-brand md:w-auto md:self-start"
+                    className={`w-full bg-on-brand text-brand hover:bg-surface md:w-auto md:self-start ${BUTTON_MOTION}`}
                   >
                     <Link href="/account/billing">{t('pricing.manage')}</Link>
                   </Button>
@@ -319,7 +330,7 @@ export function Pricing() {
                 <Button
                   type="button"
                   size="lg"
-                  className="w-full bg-on-brand text-brand md:w-auto md:self-start"
+                  className={`w-full bg-on-brand text-brand hover:bg-surface md:w-auto md:self-start ${BUTTON_MOTION}`}
                   disabled={checkout.isPending || !selected}
                   onClick={() => selected && checkout.mutate(selected.id)}
                 >
