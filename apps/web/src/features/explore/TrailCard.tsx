@@ -256,7 +256,7 @@ const iconProps = {
   strokeLinejoin: 'round',
 } as const;
 
-function RouteIcon() {
+export function RouteIcon() {
   return (
     <svg {...iconProps} aria-hidden="true">
       <circle cx="6" cy="19" r="2" />
@@ -266,7 +266,7 @@ function RouteIcon() {
   );
 }
 
-function AscentIcon() {
+export function AscentIcon() {
   return (
     <svg {...iconProps} aria-hidden="true">
       <path d="M3 20l6-11 4 7 3-5 5 9z" />
@@ -274,7 +274,7 @@ function AscentIcon() {
   );
 }
 
-function ClockIcon() {
+export function ClockIcon() {
   return (
     <svg {...iconProps} aria-hidden="true">
       <circle cx="12" cy="12" r="9" />
@@ -284,7 +284,7 @@ function ClockIcon() {
 }
 
 /** The effort as a coloured dot: green, amber, orange, red. The words say the same. */
-function EffortDot({ level }: { level: number }) {
+export function EffortDot({ level }: { level: number }) {
   const color =
     level <= 1
       ? 'bg-accent'

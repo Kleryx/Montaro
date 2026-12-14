@@ -20,8 +20,6 @@ export const LAYER_TOGGLES: readonly LayerToggle[] = [
   { id: 'slope', groups: ['slope'], defaultShown: false },
   { id: 'signal', groups: ['signal'] },
   { id: 'transport', groups: ['transport'] },
-  // Most walked trails (#717): off until the user turns it on.
-  { id: 'trail_heat', groups: ['trail_heat'], defaultShown: false },
   // Photos by position (#749): on by default (owner, 12.12.2026).
   { id: 'photos', groups: ['photos'] },
 ];

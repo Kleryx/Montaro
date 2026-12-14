@@ -344,7 +344,6 @@ export function PhotosLayer({
   const t = useTranslations('map-layers');
   const { map, styleVersion, reducedMotion } = useMap();
   const [box, setBox] = useState<Box | null>(null);
-  const [zoomedOut, setZoomedOut] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [pinsZoom, setPinsZoom] = useState(false);
   const [pins, setPins] = useState<ReadonlySet<string>>(new Set());
@@ -358,11 +357,9 @@ export function PhotosLayer({
     const read = () => {
       setPinsZoom(map.getZoom() >= PIN_ZOOM);
       if (map.getZoom() < MIN_ZOOM) {
-        setZoomedOut(true);
         setBox(null);
         return;
       }
-      setZoomedOut(false);
       const [[west, south], [east, north]] = map.getBounds().toArray() as [
         [number, number],
         [number, number],
@@ -746,14 +743,6 @@ export function PhotosLayer({
       {enabled && query.isError ? (
         <p role="alert" className={note}>
           {t('photosMap.loadFailed')}
-        </p>
-      ) : enabled && zoomedOut ? (
-        <p role="status" className={note}>
-          {t('photosMap.zoomIn')}
-        </p>
-      ) : enabled && query.data?.truncated ? (
-        <p role="status" className={note}>
-          {t('photosMap.truncated')}
         </p>
       ) : null}
       <PhotoLightbox

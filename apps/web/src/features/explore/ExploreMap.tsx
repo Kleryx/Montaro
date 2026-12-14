@@ -1,14 +1,14 @@
 'use client';
 
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { glassToneClass, useGlassTone } from '@/components/glass';
 import { Link } from '@/i18n/navigation';
-import { Button, MarkingBadge } from '@montaro/ui';
-import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { useLocale } from 'next-intl';
+import { Button } from '@montaro/ui';
+import { fetchTrail, trailKey } from '@/features/trail-page/api';
 
 import { trailColor, trailWidth } from '@montaro/map-style';
 
@@ -23,6 +23,7 @@ import { TRAIL_ALERTS_ANCHOR, TrailAlertWarning } from '@/features/trail-page/Tr
 
 import { usePoiHover } from './usePoiHover';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
+import { MapTrailCard } from './MapTrailCard';
 
 export const HIGHLIGHT_SOURCE = 'explore-highlight';
 export const HIGHLIGHT_LINE = 'explore-highlight-line';
@@ -363,6 +364,7 @@ export function ExploreMap({
           trail={preview}
           tileName={selected.name}
           slug={selected.slug ?? preview?.slug ?? ''}
+          leftInset={leftPanelOpen ? 408 : 0}
           onClose={() => setSelected(null)}
         />
       ) : null}
@@ -374,44 +376,68 @@ function Preview({
   trail,
   tileName,
   slug,
+  leftInset,
   onClose,
 }: {
   trail: TrailSummary | null;
   tileName: string | null;
   slug: string;
+  leftInset: number;
   onClose: () => void;
 }) {
   const t = useTranslations('explore');
   const tone = useGlassTone();
-  const locale = useLocale() as MarkingLocale;
-  const marking = trail?.marking ?? null;
+  // A trail outside the loaded list (another area, a later page, filtered out): its details come
+  // from the API, with the same query the trail page uses, so opening it next is instant.
+  const query = useQuery({
+    queryKey: trailKey(slug),
+    queryFn: ({ signal }) => fetchTrail(slug, signal),
+    enabled: !trail && slug !== '',
+    staleTime: 5 * 60_000,
+  });
+  const summary: TrailSummary | null =
+    trail ?? (query.data ? { ...query.data, start: null, dog_policy: 'unknown' } : null);
   return (
     <section
       aria-label={t('preview.label')}
-      className={`${glassToneClass(tone)} mt-glass-sheet absolute inset-x-3 top-[100px] z-10 flex max-h-[calc(100%-100px-96px)] flex-col gap-3 overflow-y-auto rounded-md p-4 mr-[60px] md:mr-0 md:right-auto md:bottom-[88px] md:left-[408px] md:top-auto md:max-h-[calc(100%-88px-84px)] md:w-80`}
+      // At the bottom, in the middle of the free part of the map (between the open list and the
+      // button column). On phones, the width of the screen above the bottom bar.
+      style={{ ['--card-left' as string]: `${leftInset}px` }}
+      className={`${glassToneClass(tone)} absolute inset-x-3 bottom-[96px] z-10 mr-[60px] flex max-h-[calc(100%-100px-96px)] flex-col gap-2 overflow-y-auto rounded-md p-3 shadow-raised md:inset-x-auto md:bottom-6 md:mr-0 md:max-h-[calc(100%-48px)] md:w-[min(760px,calc(100%-var(--card-left)-100px))] md:left-[calc(var(--card-left)+(100%-var(--card-left)-76px)/2)] md:-translate-x-1/2`}
     >
-      <div className="flex items-start gap-2">
-        <h2 className="flex-1 text-base font-semibold">{trail?.name ?? tileName ?? t('preview.unnamed')}</h2>
-        <button
-          type="button"
-          aria-label={t('preview.close')}
-          onClick={onClose}
-          className="mt-press inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <span aria-hidden="true">✕</span>
-        </button>
-      </div>
-      {trail ? (
-        <MarkingBadge size="sm" marking={marking} label={markingLabel(marking, locale)} />
-      ) : null}
-      <TrailAlertWarning
-        slug={slug}
-        href={`/trails/${encodeURIComponent(slug)}#${TRAIL_ALERTS_ANCHOR}`}
-        showFailure
+      <MapTrailCard
+        trail={summary}
+        name={tileName ?? t('preview.unnamed')}
+        error={query.isError}
+        header={
+          <div className="-mt-1 -mr-1 flex items-center gap-2">
+            <h2 className="flex-1 truncate text-sm font-semibold text-text-muted">
+              {t('preview.label')}
+            </h2>
+            <button
+              type="button"
+              aria-label={t('preview.close')}
+              onClick={onClose}
+              className="mt-press inline-flex size-9 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
+          </div>
+        }
+        footer={
+          <div className="flex flex-col gap-2">
+            <TrailAlertWarning
+              slug={slug}
+              href={`/trails/${encodeURIComponent(slug)}#${TRAIL_ALERTS_ANCHOR}`}
+              showFailure
+            />
+            <Button asChild variant="glassPrimary" className="w-full">
+              <Link href={`/trails/${encodeURIComponent(slug)}`}>{t('preview.open')}</Link>
+            </Button>
+          </div>
+        }
       />
-      <Button asChild variant="glassPrimary" size="xl">
-        <Link href={`/trails/${encodeURIComponent(slug)}`}>{t('preview.open')}</Link>
-      </Button>
     </section>
   );
 }
+

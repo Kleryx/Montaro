@@ -90,7 +90,6 @@ export function SunShadowGroup({ shadow }: { shadow: SunShadowState }) {
             </p>
           ) : null}
           {!close ? <p className="text-sm text-text">{t('shadow.zoomIn')}</p> : null}
-          <p className="text-xs text-text-muted">{t('shadow.note')}</p>
         </>
       ) : null}
     </section>

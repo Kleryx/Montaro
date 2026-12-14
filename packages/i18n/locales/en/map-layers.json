@@ -174,8 +174,6 @@
   "photosMap": {
     "label": "Photos on the map",
     "loadFailed": "The photos on the map could not be loaded.",
-    "zoomIn": "Zoom in to see the photos of the area.",
-    "truncated": "The area has more photos than can be shown. Zoom in to see them all.",
     "point": "Photo on the map",
     "legend": "A photo with the place where it was taken. Tap to open it."
   },

@@ -155,7 +155,6 @@ function DaylightHour({ daylight, day }: { daylight: DaylightState; day: Day }) 
         <span>{t('daylight.sunrise', { time: formatTime(day.sunrise) })}</span>
         <span>{t('daylight.sunset', { time: formatTime(day.sunset) })}</span>
       </p>
-      <p className="text-xs text-text-muted">{t('daylight.note')}</p>
     </>
   );
 }
