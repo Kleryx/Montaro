@@ -371,8 +371,10 @@ export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
         'text-font': FONT_BOLD,
         'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 15, 13],
         'text-line-height': 1.1,
-        'text-anchor': 'top',
-        'text-offset': [0, 0.5],
+        // Eticheta stă deasupra triunghiului (#1087). Triunghiul are 12 px și e centrat pe punct, deci
+        // urcă 6 px; 0,7 em (7,7–9,1 px la 11–13 px) lasă un mic spațiu între el și text.
+        'text-anchor': 'bottom',
+        'text-offset': [0, -0.7],
         'text-optional': true,
         // Vârfurile înalte (rank 1) câștigă locul în fața celor mici.
         'symbol-sort-key': ['get', 'rank'],
