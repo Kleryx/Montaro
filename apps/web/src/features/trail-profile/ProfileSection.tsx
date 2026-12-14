@@ -46,7 +46,8 @@ export function ProfileSection({ trail }: { trail: TrailDetail }) {
     queryFn: ({ signal }) => fetchProfile(trail.slug, direction, signal),
     retry: false,
   });
-  const profile = query.data;
+  // Only a profile for the chosen direction is drawn: never the one of the other direction.
+  const profile = query.data?.direction === direction ? query.data : undefined;
   const total = profile?.distances_m.at(-1) ?? 0;
 
   // The page context holds metres along the forward geometry (what the map marker uses); the
@@ -68,6 +69,7 @@ export function ProfileSection({ trail }: { trail: TrailDetail }) {
       <div className="flex flex-col gap-1">
         <ProfilePhotos trail={trail} direction={direction} />
         <ElevationProfile
+          key={`${trail.slug}-${direction}`}
           distances={profile.distances_m}
           elevations={profile.elevations_m}
           parts={profile.parts}
