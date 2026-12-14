@@ -21,6 +21,18 @@ const ICON_ID = 'hut-status-icons';
 const BADGE_ID = 'hut-status-badge';
 /** Same zoom as the points of interest. */
 const MIN_ZOOM = 11;
+/**
+ * The badge sits on the bottom-right corner of the hut icon, in screen pixels, so it stays there
+ * when the map is rotated or tilted (#1024). Positive y is down on the screen.
+ */
+const BADGE_OFFSET: [number, number] = [8, 8];
+/**
+ * The name stays this far from the icon's centre, past the badge, so the badge never covers it
+ * (#1024); in ems of 12 px. Below the icon first; when another marker is there (the map turned),
+ * above it or beside it, so the name is still read instead of hidden.
+ */
+const LABEL_DISTANCE = 1.5;
+const LABEL_ANCHORS: ('top' | 'bottom' | 'left' | 'right')[] = ['top', 'bottom', 'left', 'right'];
 export const HUT_CATEGORIES = ['alpine_hut', 'wilderness_hut'] as const;
 
 /** Badge colours: open, closed, unknown. */
@@ -120,8 +132,8 @@ export function HutStatusLayer({
           'text-field': ['get', 'name'],
           'text-font': ['Noto Sans Regular'],
           'text-size': 12,
-          'text-anchor': 'top',
-          'text-offset': [0, 0.8],
+          'text-variable-anchor': LABEL_ANCHORS,
+          'text-radial-offset': LABEL_DISTANCE,
           'text-optional': true,
         },
         paint: { 'text-color': '#1B1F1C', 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.5 },
@@ -132,7 +144,8 @@ export function HutStatusLayer({
         minzoom: MIN_ZOOM,
         paint: {
           'circle-radius': 5,
-          'circle-translate': [10, -10],
+          'circle-translate': BADGE_OFFSET,
+          'circle-translate-anchor': 'viewport',
           'circle-color': [
             'match',
             ['get', 'status'],
