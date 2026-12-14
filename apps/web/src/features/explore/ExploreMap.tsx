@@ -107,6 +107,50 @@ function nearestTrailFeature(
   return best;
 }
 
+/**
+ * Every trail drawn on the nearest line to `point` (#1085): on a common stretch the trails share
+ * one line, so all of them are equally near. One feature per trail, in the order of the map.
+ */
+function trailsOnNearestLine(
+  map: MapLibreMap,
+  point: { x: number; y: number },
+): MapGeoJSONFeature[] {
+  const layers = TRAIL_LINE_LAYERS.filter((id) => map.getLayer(id));
+  if (layers.length === 0) return [];
+  const radius = pickRadius();
+  const found = map.queryRenderedFeatures(
+    [
+      [point.x - radius, point.y - radius],
+      [point.x + radius, point.y + radius],
+    ],
+    { layers },
+  );
+  const scored = found
+    .map((feature) => ({ feature, distance: lineDistance2(map, point, feature.geometry) }))
+    .filter((item) => item.distance <= radius * radius);
+  if (scored.length === 0) return [];
+  const best = Math.min(...scored.map((item) => item.distance));
+  const seen = new Set<string>();
+  const result: MapGeoJSONFeature[] = [];
+  // Within half a pixel of the nearest: the same shared line, not a neighbouring path.
+  for (const { feature, distance } of scored) {
+    if (distance > best + 0.25) continue;
+    const id = String(feature.properties?.trail_id ?? '');
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    result.push(feature);
+  }
+  return result;
+}
+
+/** The trail whose marking symbol is under `point`: on a common stretch it names one trail exactly. */
+function markingFeatureAt(map: MapLibreMap, point: { x: number; y: number }) {
+  if (!map.getLayer(MARKING_LAYER)) return undefined;
+  return map.queryRenderedFeatures([point.x, point.y], { layers: [MARKING_LAYER] })[0];
+}
+
+const MARKING_LAYER = 'trails-marking-symbols';
+
 const NOTHING: ['==', ['get', 'trail_id'], string] = ['==', ['get', 'trail_id'], ''];
 
 interface ExploreMapProps {
@@ -277,12 +321,27 @@ export function ExploreMap({
     );
   }, [map, bbox, framing, trails, reducedMotion]);
 
+  const selectedIdRef = useRef<string | null>(null);
+  selectedIdRef.current = selected?.id ?? null;
+
   useEffect(() => {
     if (!map) return;
     const onClick = (event: MapLayerMouseEvent) => {
       // A click on a photo opens the photo only, not the trail under it as well.
       if (photoFeatureNear(map, event.point)) return;
-      selectFeature(nearestTrailFeature(map, event.point));
+      // A marking symbol names its own trail; on a common stretch the symbols stand in a row.
+      const marking = markingFeatureAt(map, event.point);
+      if (marking) {
+        selectFeature(marking);
+        return;
+      }
+      // On a shared line every click shows the next trail that runs there (#1085).
+      const trails = trailsOnNearestLine(map, event.point);
+      if (trails.length === 0) return;
+      const current = trails.findIndex(
+        (feature) => String(feature.properties?.trail_id ?? '') === selectedIdRef.current,
+      );
+      selectFeature(trails[(current + 1) % trails.length]);
     };
     map.on('click', onClick);
     return () => {
@@ -307,10 +366,10 @@ export function ExploreMap({
       const layers = [...TRAIL_LINE_LAYERS].filter((id) =>
         map.getLayer(id),
       );
-      const hit = layers.length > 0 && map.queryRenderedFeatures(
-        [event.point.x, event.point.y],
-        { layers },
-      ).length > 0;
+      const hit =
+        (layers.length > 0 &&
+          map.queryRenderedFeatures([event.point.x, event.point.y], { layers }).length > 0) ||
+        markingFeatureAt(map, event.point) !== undefined;
       if (!hit) setSelected(null);
     };
     const onKey = (event: KeyboardEvent) => {

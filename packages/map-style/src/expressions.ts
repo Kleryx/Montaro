@@ -44,6 +44,30 @@ export function trailOffset(scale = 1): Expression {
   ] as Expression;
 }
 
+/** The widest common stretch the marking row is spread for; past it the extra symbols share the ends. */
+const MAX_MARKING_ROW = 8;
+/** Horizontal distance between the centres of two marking symbols in a row (the drawings are 22 px). */
+const MARKING_STEP_PX = 24;
+
+/**
+ * Where the marking symbol of one trail sits on a common stretch (#1085): all the trails of a way
+ * share one line, and their symbols stand side by side in a row centred on it, in the order of
+ * `offset_index`, so every marking of the path can be read. A way with one trail: no offset.
+ */
+export function markingOffset(): Expression {
+  const count: Expression = ['to-number', ['get', 'offset_count'], 1];
+  const index: Expression = ['to-number', ['get', 'offset_index'], 0];
+  const cases: unknown[] = [];
+  for (let n = 2; n <= MAX_MARKING_ROW; n += 1) {
+    const positions: unknown[] = [];
+    for (let i = 0; i < n; i += 1) {
+      positions.push(i, ['literal', [(i - (n - 1) / 2) * MARKING_STEP_PX, 0]]);
+    }
+    cases.push(n, ['match', index, ...positions, ['literal', [0, 0]]]);
+  }
+  return ['match', count, ...cases, ['literal', [0, 0]]] as Expression;
+}
+
 export function trailColor(): Expression {
   return [
     'match',
