@@ -63,7 +63,23 @@ function Logo() {
       height={22}
       alt=""
       decoding="async"
-      className="block h-[22px] w-auto select-none"
+      className="hidden h-[22px] w-auto select-none min-[360px]:block"
+      draggable={false}
+    />
+  );
+}
+
+/** On very narrow phones there is no room for the whole name: only the mountain M is shown. */
+function LogoMark() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/brand/muntaro-favicon.svg"
+      width={28}
+      height={28}
+      alt=""
+      decoding="async"
+      className="block size-7 select-none min-[360px]:hidden"
       draggable={false}
     />
   );
@@ -190,6 +206,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             className="flex min-h-11 shrink-0 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70"
           >
             <Logo />
+            <LogoMark />
           </Link>
           <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
             <ul className="flex lg:gap-1">
