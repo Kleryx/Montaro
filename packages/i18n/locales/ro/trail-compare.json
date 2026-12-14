@@ -15,7 +15,7 @@
   },
   "invalid": {
     "title": "Alege 2 sau 3 trasee",
-    "message": "Caută mai sus un traseu după nume și adaugă-l. Pentru comparație ai nevoie de cel puțin 2 trasee, cel mult 3.",
+    "message": "Alege din lista de carduri de mai sus 2 sau 3 trasee (sau caută-le după nume). Pentru comparație ai nevoie de cel puțin 2 trasee, cel mult 3.",
     "tooMany": "Adresa conține mai mult de 3 trasee. Sunt comparate doar primele 3."
   },
   "unknown": "necunoscut",
@@ -107,5 +107,22 @@
     "locating": "Se caută locația…",
     "denied": "Locația nu a putut fi folosită, deci distanța la start rămâne necunoscută.",
     "note": "Distanța la start e în linie dreaptă, de la locația ta. Locația nu e salvată."
+  },
+  "pick": {
+    "searchLabel": "Caută un traseu",
+    "searchHint": "Scrie cel puțin 2 litere din numele traseului sau alege un card din listă.",
+    "results": "Rezultate",
+    "saved": "Trasee salvate",
+    "recent": "Recente",
+    "groups": "Pe grupe montane",
+    "loading": "Se încarcă…",
+    "error": "Lista de trasee nu a putut fi încărcată.",
+    "empty": "Niciun traseu de afișat.",
+    "more": "Arată mai multe",
+    "trailCount": "{count, plural, one {# traseu} other {# trasee}}",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "duration": "Durată",
+    "difficulty": "Dificultate"
   }
 }

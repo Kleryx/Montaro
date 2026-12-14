@@ -15,7 +15,7 @@
   },
   "invalid": {
     "title": "Choose 2 or 3 trails",
-    "message": "Search for a trail by name above and add it. To compare you need at least 2 trails and at most 3.",
+    "message": "Pick 2 or 3 trails from the cards above (or search them by name). To compare you need at least 2 trails and at most 3.",
     "tooMany": "The address has more than 3 trails. Only the first 3 are compared."
   },
   "unknown": "unknown",
@@ -107,5 +107,22 @@
     "locating": "Finding your location…",
     "denied": "The location could not be used, so the distance to the start stays unknown.",
     "note": "The distance to the start is in a straight line from your location. The location is not saved."
+  },
+  "pick": {
+    "searchLabel": "Search for a trail",
+    "searchHint": "Type at least 2 letters of the trail name, or pick a card from the list.",
+    "results": "Results",
+    "saved": "Saved trails",
+    "recent": "Recent",
+    "groups": "By mountain group",
+    "loading": "Loading…",
+    "error": "The trail list could not be loaded.",
+    "empty": "No trails to show.",
+    "more": "Show more",
+    "trailCount": "{count, plural, one {# trail} other {# trails}}",
+    "length": "Length",
+    "ascent": "Ascent",
+    "duration": "Duration",
+    "difficulty": "Difficulty"
   }
 }
