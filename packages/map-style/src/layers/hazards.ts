@@ -10,7 +10,15 @@ import type { LegendEntry } from '../types';
  */
 export const group = 'hazards';
 
-export const HAZARD_TYPES = ['bear', 'sheepdog', 'infrastructure', 'rockfall', 'other'] as const;
+export const HAZARD_TYPES = [
+  'bear',
+  'sheepdog',
+  'infrastructure',
+  'rockfall',
+  'fallen_tree',
+  'flooding',
+  'other',
+] as const;
 export type HazardType = (typeof HAZARD_TYPES)[number];
 
 /** Culoarea de umplere a fiecărui tip; tipul se vede și din icon și din etichetă, nu doar din culoare. */
@@ -19,6 +27,8 @@ export const HAZARD_COLORS: Record<HazardType, string> = {
   sheepdog: '#B45309',
   infrastructure: '#6D28D9',
   rockfall: '#475569',
+  fallen_tree: '#3F6212',
+  flooding: '#1D4ED8',
   other: '#0F766E',
 };
 
@@ -35,6 +45,8 @@ export const HAZARD_LABELS: Record<HazardType, string> = {
   sheepdog: 'Câini de stână · Sheepdogs',
   infrastructure: 'Infrastructură · Infrastructure',
   rockfall: 'Căderi de pietre · Rockfall',
+  fallen_tree: 'Copac căzut · Fallen tree',
+  flooding: 'Zonă inundată · Flooded area',
   other: 'Alt pericol · Other hazard',
 };
 

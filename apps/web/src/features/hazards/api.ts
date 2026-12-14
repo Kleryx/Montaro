@@ -2,7 +2,15 @@ import { z } from 'zod';
 
 import { apiFetch } from '@/lib/api';
 
-export const HAZARD_TYPES = ['bear', 'sheepdog', 'infrastructure', 'rockfall', 'other'] as const;
+export const HAZARD_TYPES = [
+  'bear',
+  'sheepdog',
+  'infrastructure',
+  'rockfall',
+  'fallen_tree',
+  'flooding',
+  'other',
+] as const;
 export type HazardType = (typeof HAZARD_TYPES)[number];
 
 const pointSchema = z.object({
