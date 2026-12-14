@@ -50,20 +50,21 @@ function useOverLandingHero(landing: boolean): boolean {
   return over;
 }
 
-/** The Montaro logo (transparent background, cream letters): made for the dark bar. */
+/** The Muntaro logo (transparent background, cream letters): made for the dark bar. */
 function Logo() {
   return (
     // A plain <img>: a small static file, sized here, with no layout shift.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src="/brand/montaro-logo.webp"
-      srcSet="/brand/montaro-logo.webp 291w, /brand/montaro-logo@2x.webp 582w"
-      sizes="146px"
-      width={146}
-      height={32}
+      srcSet="/brand/montaro-logo.webp 115w, /brand/montaro-logo@2x.webp 229w"
+      sizes="115px"
+      width={115}
+      height={22}
       alt=""
       decoding="async"
-      className="block h-8 w-auto"
+      className="block h-[22px] w-auto select-none"
+      draggable={false}
     />
   );
 }
@@ -186,7 +187,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
           <Link
             href="/"
             aria-label={t('nav.logo')}
-            className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70"
+            className="flex min-h-11 shrink-0 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70"
           >
             <Logo />
           </Link>
