@@ -90,5 +90,9 @@
     "close": "Închide căutarea",
     "active": "Căutare activă",
     "toolbar": "Căutare și filtre rapide"
+  },
+  "poiName": {
+    "trailhead": "Start de traseu",
+    "unknown": "Punct de interes"
   }
 }

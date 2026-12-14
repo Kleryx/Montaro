@@ -90,5 +90,9 @@
     "close": "Close search",
     "active": "Search in progress",
     "toolbar": "Search and quick filters"
+  },
+  "poiName": {
+    "trailhead": "Trailhead",
+    "unknown": "Point of interest"
   }
 }
