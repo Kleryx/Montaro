@@ -278,7 +278,7 @@ export function Pricing() {
           {paidColumns.map((column) => (
             <li
               key={column.id}
-              className={`flex flex-col gap-4 rounded-xl border-2 border-brand bg-brand p-6 text-on-brand shadow-card hover:brightness-110 hover:shadow-xl md:p-8 ${CARD_MOTION}`}
+              className={`mt-plus flex flex-col gap-4 rounded-xl border-2 border-brand bg-brand p-6 text-on-brand shadow-card hover:brightness-110 hover:shadow-xl md:p-8 ${CARD_MOTION}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl font-semibold">
@@ -286,7 +286,7 @@ export function Pricing() {
                     ? t(`pricing.plan.${column.id}`)
                     : t('pricing.plan.other')}
                 </h2>
-                <span className="rounded-full bg-on-brand px-3 py-1 text-sm font-semibold text-brand">
+                <span className="mt-plus-badge rounded-full bg-on-brand px-3 py-1 text-sm font-semibold text-brand">
                   {t('pricing.recommended')}
                 </span>
               </div>
@@ -321,7 +321,7 @@ export function Pricing() {
                   <Button
                     asChild
                     size="lg"
-                    className={`w-full bg-on-brand text-brand hover:bg-surface md:w-auto md:self-start ${BUTTON_MOTION}`}
+                    className={`mt-plus-cta w-full bg-on-brand text-brand hover:bg-surface md:w-auto md:self-start ${BUTTON_MOTION}`}
                   >
                     <Link href="/account/billing">{t('pricing.manage')}</Link>
                   </Button>
@@ -330,7 +330,7 @@ export function Pricing() {
                 <Button
                   type="button"
                   size="lg"
-                  className={`w-full bg-on-brand text-brand hover:bg-surface md:w-auto md:self-start ${BUTTON_MOTION}`}
+                  className={`mt-plus-cta w-full bg-on-brand text-brand hover:bg-surface md:w-auto md:self-start ${BUTTON_MOTION}`}
                   disabled={checkout.isPending || !selected}
                   onClick={() => selected && checkout.mutate(selected.id)}
                 >
