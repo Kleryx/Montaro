@@ -50,14 +50,21 @@ function useOverLandingHero(landing: boolean): boolean {
   return over;
 }
 
-/** Simple mark drawn for Montaro: a peak with a trail-marking band across it. */
-function LogoMark() {
+/** The Montaro logo (transparent background, cream letters): made for the dark bar. */
+function Logo() {
   return (
-    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <path d="M2 27 13 7l5 9 3-4 9 15z" fill="currentColor" />
-      <path d="M8.2 18.2 13 9.6l3.4 6.2L13.5 18z" fill="#fff" fillOpacity="0.9" />
-      <path d="M6 22h20" stroke="#d93a3a" strokeWidth="2.6" strokeLinecap="square" />
-    </svg>
+    // A plain <img>: a small static file, sized here, with no layout shift.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/brand/montaro-logo.webp"
+      srcSet="/brand/montaro-logo.webp 291w, /brand/montaro-logo@2x.webp 582w"
+      sizes="146px"
+      width={146}
+      height={32}
+      alt=""
+      decoding="async"
+      className="block h-8 w-auto"
+    />
   );
 }
 
@@ -181,8 +188,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             aria-label={t('nav.logo')}
             className="flex min-h-11 items-center gap-2 rounded-control text-xl font-bold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70"
           >
-            <LogoMark />
-            {t('app.name')}
+            <Logo />
           </Link>
           <nav aria-label={t('nav.main')} className="ml-auto hidden min-w-0 md:block">
             <ul className="flex lg:gap-1">
