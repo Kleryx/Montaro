@@ -1,6 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { Callout } from '@montaro/ui';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 
 import type { TrailDetail } from '@/features/trail-page/api';
@@ -14,14 +15,56 @@ type Target =
   | { kind: 'heading'; namespace: 'daylight' }
   | null;
 
-const ITEMS: { id: string; target: (slug: string) => Target }[] = [
-  { id: 'forecast', target: () => ({ kind: 'anchor', href: '#trail-weather-title' }) },
-  { id: 'alerts', target: () => null },
-  { id: 'daylight', target: () => ({ kind: 'heading', namespace: 'daylight' }) },
-  { id: 'tripPlan', target: () => ({ kind: 'route', href: '/safety/trip-plans' }) },
-  { id: 'offline', target: (slug) => ({ kind: 'route', href: `/trails/${slug}/card` }) },
-  { id: 'battery', target: () => null },
-  { id: 'gear', target: () => ({ kind: 'anchor', href: '#gear-title' }) },
+/**
+ * The official source of every item, read on `verifiedOn` (YYYY-MM-DD). The Salvamont România
+ * recommendations page covers all of them: the 24 h forecast, finding out about the trail, the
+ * time the trail needs, telling someone the route, the map, a spare battery and the equipment.
+ * Change the date only after reading the page again.
+ */
+export const SALVAMONT_RECOMMENDATIONS = {
+  url: 'https://www.salvamontromania.ro/recomandari-turist-montan.php',
+  name: 'Salvamont România – Recomandări pentru turistul montan',
+  verifiedOn: '2026-12-14',
+} as const;
+
+type Source = { url: string; name: string; verifiedOn: string };
+
+const ITEMS: { id: string; target: (slug: string) => Target; source: Source }[] = [
+  {
+    id: 'forecast',
+    target: () => ({ kind: 'anchor', href: '#trail-weather-title' }),
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
+  {
+    id: 'alerts',
+    target: () => null,
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
+  {
+    id: 'daylight',
+    target: () => ({ kind: 'heading', namespace: 'daylight' }),
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
+  {
+    id: 'tripPlan',
+    target: () => ({ kind: 'route', href: '/safety/trip-plans' }),
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
+  {
+    id: 'offline',
+    target: (slug) => ({ kind: 'route', href: `/trails/${slug}/card` }),
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
+  {
+    id: 'battery',
+    target: () => null,
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
+  {
+    id: 'gear',
+    target: () => ({ kind: 'anchor', href: '#gear-title' }),
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
 ];
 
 const LINK_CLASS =
@@ -63,6 +106,7 @@ function ItemLink({ target, label }: { target: Target; label: string }) {
 /** A short checklist before leaving. It helps not to forget; it never blocks anything. */
 export function PreDepartureCard({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('pre-departure');
+  const format = useFormatter();
   const titleId = useId();
   const progressId = useId();
   const [checked, setChecked] = useState<string[]>([]);
@@ -112,10 +156,30 @@ export function PreDepartureCard({ trail }: { trail: TrailDetail }) {
               {item.target(trail.slug) ? (
                 <ItemLink target={item.target(trail.slug)} label={t(`links.${item.id}`)} />
               ) : null}
+              <p className="w-full pb-1 pl-8 text-xs text-text-muted">
+                <a
+                  href={item.source.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  className="underline"
+                  title={item.source.name}
+                >
+                  {t('source')}
+                </a>
+                {' · '}
+                {t('verifiedOn', {
+                  date: format.dateTime(new Date(`${item.source.verifiedOn}T12:00:00`), {
+                    dateStyle: 'long',
+                  }),
+                })}
+              </p>
             </li>
           );
         })}
       </ul>
+      <Callout variant="warning" title={t('warning.title')}>
+        {t('warning.text', { source: SALVAMONT_RECOMMENDATIONS.name })}
+      </Callout>
       <p className="text-sm text-text-muted">{t('disclaimer')}</p>
     </section>
   );

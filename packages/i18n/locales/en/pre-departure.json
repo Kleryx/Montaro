@@ -17,5 +17,11 @@
     "tripPlan": "Leave a trip plan",
     "offline": "Open the card",
     "gear": "See the gear"
+  },
+  "source": "Official source",
+  "verifiedOn": "checked on {date}",
+  "warning": {
+    "title": "This information is not guaranteed",
+    "text": "The items follow the recommendations in “{source}” (in Romanian). Check the source before you leave; the page may change."
   }
 }
