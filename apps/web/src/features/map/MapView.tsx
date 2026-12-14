@@ -135,6 +135,9 @@ export function MapView({
           attributionControl: false,
           keyboard: false,
           fadeDuration: motionRef.current ? 0 : 300,
+          // In 3D, a tilted view needs many more tiles (and DEM tiles) in view; a larger cache
+          // avoids re-decoding them on every pan (#968).
+          maxTileCacheSize: 256,
         });
       } catch {
         setStatus('no-webgl');

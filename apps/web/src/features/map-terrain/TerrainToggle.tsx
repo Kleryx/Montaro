@@ -17,6 +17,12 @@ const FLAT_PITCH = 15;
 /** Close in, between the mountains, the view may tilt almost to the horizon (MapLibre's limit). */
 const VALLEY_ZOOM = 12;
 const VALLEY_PITCH = 85;
+/**
+ * In 3D every frame draws the terrain mesh, the hillshade and all layers draped over it, so the
+ * cost grows with the pixel count. On dense (retina) screens the canvas is capped at this ratio
+ * while the relief is on; in 2D the screen's own ratio comes back (#968).
+ */
+const TERRAIN_MAX_PIXEL_RATIO = 1.5;
 
 /** The most the map may tilt at a zoom: little for the whole country, nearly flat in a valley. */
 export function pitchLimit(zoom: number): number {
@@ -77,6 +83,15 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
     }
     pitch.current = target;
   }, [map, styleVersion, available, active, reducedMotion]);
+
+  // In 3D the canvas is drawn at a capped pixel ratio, which keeps the frame time low on retina.
+  useEffect(() => {
+    if (!map || !active) return;
+    const device = window.devicePixelRatio || 1;
+    if (device <= TERRAIN_MAX_PIXEL_RATIO) return;
+    map.setPixelRatio(TERRAIN_MAX_PIXEL_RATIO);
+    return () => map.setPixelRatio(device);
+  }, [map, active]);
 
   // In 3D the allowed tilt follows the zoom, so zoomed out the map never shows its cut edge.
   useEffect(() => {
