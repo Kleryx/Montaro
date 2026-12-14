@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 
 import { fetchLandmarks } from './landmarks';
 import { ContactSources } from './ContactSources';
+import { LiveShareSection } from './LiveShareSection';
 import { SavedAreaAlerts } from './SavedAreaAlerts';
 import { SafetySections } from './SafetySections';
 import {
@@ -202,6 +203,8 @@ export function EmergencyPage() {
           <CallButton key={contact.id} contact={contact} />
         ))}
       </section>
+
+      <LiveShareSection lastPosition={position} />
 
       <Callout variant="info" title={t('guide.title')}>
         {t('guide.text')}
