@@ -68,7 +68,11 @@
     "label": "Trail summary",
     "unnamed": "Unnamed trail",
     "open": "Open the trail",
-    "close": "Close the summary"
+    "close": "Close the summary",
+    "loading": "Loading the trail details…",
+    "profile": "How the trail climbs and descends",
+    "error": "The trail details could not be loaded. Open the trail page or try again.",
+    "profileUnknown": "Elevation profile: unknown"
   },
   "massifs": {
     "title": "Choose a mountain group",

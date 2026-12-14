@@ -68,7 +68,11 @@
     "label": "Fișa traseului",
     "unnamed": "Traseu fără nume",
     "open": "Deschide traseul",
-    "close": "Închide fișa"
+    "close": "Închide fișa",
+    "loading": "Se încarcă datele traseului…",
+    "profile": "Cum urcă și coboară traseul",
+    "error": "Datele traseului nu s-au putut încărca. Deschide pagina traseului sau încearcă din nou.",
+    "profileUnknown": "Profilul de altitudine: necunoscut"
   },
   "massifs": {
     "title": "Alege grupa montană",

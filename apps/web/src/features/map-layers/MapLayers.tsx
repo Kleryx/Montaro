@@ -7,7 +7,6 @@ import { type ReactNode, useState } from 'react';
 import { AvalancheLayer } from './avalanche/AvalancheLayer';
 import { HutStatusLayer } from './huts/HutStatusLayer';
 import { PhotosLayer } from './photos/PhotosLayer';
-import { TrailHeatLayer } from './trail-heat/TrailHeatLayer';
 import { WaterPointNote } from './water/WaterPointNote';
 import { SunShadowLayer, useDaylight, useSunShadow } from '@/features/map-terrain';
 import { LayersPanel, type PanelTab } from './LayersPanel';
@@ -84,7 +83,6 @@ export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
       <SunShadowLayer state={shadow} />
       <HutStatusLayer onlyOpen={false} hiddenCategories={layers.hiddenPoiCategories} />
       <WaterPointNote enabled={layers.isShown('pois')} />
-      <TrailHeatLayer enabled={layers.isShown('trail_heat')} />
       {/* The layers panel closes when a photo opens, so the photo is not left under it. */}
       <PhotosLayer enabled={layers.isShown('photos')} onPhotoOpen={() => setOpen(false)} />
       <AvalancheLayer enabled={layers.basemap === 'winter'} />

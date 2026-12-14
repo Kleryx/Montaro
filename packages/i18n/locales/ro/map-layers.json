@@ -174,8 +174,6 @@
   "photosMap": {
     "label": "Poze pe hartă",
     "loadFailed": "Pozele de pe hartă nu au putut fi încărcate.",
-    "zoomIn": "Mărește harta ca să vezi pozele din zonă.",
-    "truncated": "Sunt mai multe poze în zonă decât se pot arăta. Mărește harta ca să le vezi pe toate.",
     "point": "Poză pe hartă",
     "legend": "Poză cu locul în care a fost făcută. Apasă ca să o deschizi."
   },
