@@ -263,8 +263,8 @@ export function trailLayers(light: MapPalette): Layer[] {
         'symbol-placement': 'line',
         'symbol-spacing': 320,
         'icon-image': markingIcon(),
-        // Plăcuța e de 32 px, la fel pentru toate formele (bulină, cruce, bandă, triunghi): mică la zoom mic, ca să nu acopere traseul, crește moderat.
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.6, 16, 0.8, 18, 0.95],
+        // Fără scalare: desenele au deja mărimea de pe ecran, așa că conturul de 1 px rămâne o singură linie clară.
+        'icon-size': 1,
         'icon-allow-overlap': true,
         'icon-rotation-alignment': 'viewport',
       },
@@ -284,6 +284,8 @@ export function trailLabelLayers({ locale, palette: light }: LayerContext): Laye
         'text-field': trailLabel(locale),
         'text-font': FONT,
         'text-size': 12,
+        // Lângă linie, nu pe ea: altfel textul trece prin plăcuțele de marcaj și pare un al doilea contur.
+        'text-offset': [0, 1.9],
       },
       paint: {
         'text-color': light.text,
