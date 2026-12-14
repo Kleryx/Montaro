@@ -13,7 +13,8 @@
   },
   "location": {
     "denied": "We don't have access to your location",
-    "unavailable": "Your location is not available right now"
+    "unavailable": "Your location is not available right now",
+    "here": "Your position"
   },
   "attribution": {
     "show": "Show map attribution",
