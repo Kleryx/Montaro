@@ -1,19 +1,142 @@
 'use client';
 
 import { Button, Callout, Input } from '@montaro/ui';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { fetchMassifs, fetchTrailPage, type TrailSummary } from '@/features/explore/api';
+import { fetchSavedPage, savedListKey } from '@/features/saved-trails/api';
 import { MIN_QUERY } from '@/features/search/api';
-import { useSearch } from '@/features/search/useSearch';
 
 import { type CompareColumn, columnName } from './columns';
 import { SeriesSwatch, seriesAt } from './palette';
+import { addRecent, loadRecent } from './recent';
 import { MAX_COMPARE } from './selection';
+import { TrailPickCard } from './TrailPickCard';
 
 const DEBOUNCE_MS = 250;
 
-/** Search a trail by name and add it to the comparison; the chosen trails can be removed. */
+type PickProps = {
+  chosen: Set<string>;
+  full: boolean;
+  onPick: (trail: TrailSummary) => void;
+};
+
+function Grid({ trails, chosen, full, onPick }: PickProps & { trails: TrailSummary[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {trails.map((trail) => (
+        <TrailPickCard
+          key={trail.id}
+          trail={trail}
+          added={chosen.has(trail.slug)}
+          disabled={full}
+          onPick={onPick}
+        />
+      ))}
+    </ul>
+  );
+}
+
+/** A page-by-page list of trails: loading, error with retry, empty, and "load more". */
+function PagedGrid({
+  queryKey,
+  fetchPage,
+  enabled = true,
+  hideWhenEmpty = false,
+  ...pick
+}: PickProps & {
+  queryKey: readonly unknown[];
+  fetchPage: (cursor: string | null, signal?: AbortSignal) => Promise<{
+    items: TrailSummary[];
+    next_cursor: string | null;
+  }>;
+  enabled?: boolean;
+  hideWhenEmpty?: boolean;
+}) {
+  const t = useTranslations('trail-compare');
+  const query = useInfiniteQuery({
+    queryKey,
+    queryFn: ({ pageParam, signal }) => fetchPage(pageParam, signal),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next_cursor,
+    enabled,
+    retry: false,
+  });
+  if (!enabled) return null;
+  if (query.isPending) return <p role="status">{t('pick.loading')}</p>;
+  if (query.isError) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <p role="alert">{t('pick.error')}</p>
+        <Button type="button" variant="secondary" onClick={() => void query.refetch()}>
+          {t('retry')}
+        </Button>
+      </div>
+    );
+  }
+  const trails = query.data.pages.flatMap((page) => page.items);
+  if (trails.length === 0) return hideWhenEmpty ? null : <p className="text-text-muted">{t('pick.empty')}</p>;
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Grid trails={trails} {...pick} />
+      {query.hasNextPage ? (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
+          {query.isFetchingNextPage ? t('pick.loading') : t('pick.more')}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h3 className="text-lg font-semibold">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** One mountain group; its trails load only when it is opened. */
+function MassifGroup({
+  id,
+  name,
+  count,
+  ...pick
+}: PickProps & { id: string; name: string; count: number }) {
+  const t = useTranslations('trail-compare');
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      className="rounded-md border border-border p-3"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="min-h-11 cursor-pointer font-medium">
+        {name} <span className="text-text-muted">({t('pick.trailCount', { count })})</span>
+      </summary>
+      <div className="pt-3">
+        <PagedGrid
+          queryKey={['compare-pick', 'massif', id]}
+          fetchPage={(cursor, signal) => fetchTrailPage(`area_id=${encodeURIComponent(id)}`, cursor, signal)}
+          enabled={open}
+          {...pick}
+        />
+      </div>
+    </details>
+  );
+}
+
+/**
+ * Chooses the trails of the comparison: the chosen ones (removable), a search over the names, and
+ * a list of trail cards (saved, recent, then by mountain group). One click on a card adds it.
+ */
 export function CompareSearch({
   columns,
   onAdd,
@@ -30,58 +153,40 @@ export function CompareSearch({
     const timer = setTimeout(() => setDebounced(text.trim()), DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [text]);
+  const [recent, setRecent] = useState<TrailSummary[]>([]);
+  useEffect(() => setRecent(loadRecent()), []);
 
   const full = columns.length >= MAX_COMPARE;
-  const search = useSearch(debounced, ['trail']);
-  const long = text.trim().length >= MIN_QUERY;
-  const waiting = long && debounced !== text.trim();
-  const items = (search.data?.items ?? []).filter((item) => item.type === 'trail' && item.slug);
   const chosen = new Set(columns.map((column) => column.slug));
+  const searching = debounced.length >= MIN_QUERY;
+  const short = text.trim().length > 0 && text.trim().length < MIN_QUERY;
 
-  const listId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  useEffect(() => setActive(-1), [debounced, text]);
-
-  const ready = long && !waiting;
-  const failed = ready && search.isError;
-  const empty = ready && search.isSuccess && items.length === 0;
-  const showPanel = open && (failed || empty || (ready && items.length > 0));
-  const activeId = showPanel && items[active] ? `${listId}-${active}` : undefined;
-
-  const choose = (index: number) => {
-    const item = items[index];
-    const slug = item?.slug;
-    if (!slug || chosen.has(slug)) return;
-    onAdd(slug);
-    setText('');
-    setOpen(false);
-    setActive(-1);
+  const onPick = (trail: TrailSummary) => {
+    if (chosen.has(trail.slug) || full) return;
+    setRecent(addRecent(trail));
+    onAdd(trail.slug);
   };
+  const pick: PickProps = { chosen, full, onPick };
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      setOpen(true);
-      if (!ready || items.length === 0) return;
-      const down = event.key === 'ArrowDown';
-      setActive((current) => {
-        if (current < 0) return down ? 0 : items.length - 1;
-        return (current + (down ? 1 : -1) + items.length) % items.length;
-      });
-    } else if (event.key === 'Enter') {
-      if (showPanel) event.preventDefault();
-      if (active >= 0) choose(active);
-    } else if (event.key === 'Escape') {
-      if (showPanel) event.preventDefault();
-      setOpen(false);
-      setActive(-1);
-    }
-  };
+  const massifs = useQuery({
+    queryKey: ['explore-massifs'],
+    queryFn: ({ signal }) => fetchMassifs(signal),
+    staleTime: 5 * 60_000,
+    enabled: !searching,
+  });
+  // Saved trails need an account; for a visitor (or on an error) the section is simply left out.
+  const saved = useInfiniteQuery({
+    queryKey: savedListKey,
+    queryFn: ({ pageParam, signal }) => fetchSavedPage(pageParam, signal),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next_cursor,
+    retry: false,
+    enabled: !searching,
+  });
+  const savedTrails = saved.data?.pages.flatMap((page) => page.items.map((item) => item.trail)) ?? [];
 
   return (
-    <section aria-labelledby="compare-search-title" className="flex flex-col gap-3">
+    <section aria-labelledby="compare-search-title" className="flex flex-col gap-4">
       <h2 id="compare-search-title" className="text-xl font-semibold">
         {t('search.title')}
       </h2>
@@ -106,90 +211,75 @@ export function CompareSearch({
           ))}
         </ul>
       ) : null}
-      {full ? (
-        <Callout variant="info">{t('toggle.limit')}</Callout>
-      ) : (
-        <div
-          ref={rootRef}
-          className="relative max-w-xl"
-          onBlur={(event) => {
-            if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
-          }}
-        >
-          <Input
-            label={t('search.label')}
-            hint={t('search.hint')}
-            type="search"
-            value={text}
-            autoComplete="off"
-            role="combobox"
-            aria-expanded={showPanel}
-            aria-controls={listId}
-            aria-autocomplete="list"
-            aria-activedescendant={activeId}
-            onChange={(event) => {
-              setText(event.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onKeyDown={onKeyDown}
+      {full ? <Callout variant="info">{t('toggle.limit')}</Callout> : null}
+      <div className="max-w-xl">
+        <Input
+          label={t('pick.searchLabel')}
+          hint={t('pick.searchHint')}
+          type="search"
+          value={text}
+          autoComplete="off"
+          onChange={(event) => setText(event.target.value)}
+        />
+      </div>
+      {short ? <p className="text-text-muted">{t('search.hint')}</p> : null}
+      {searching ? (
+        <Section title={t('pick.results')}>
+          <PagedGrid
+            queryKey={['compare-pick', 'search', debounced]}
+            fetchPage={(cursor, signal) => fetchTrailPage(`q=${encodeURIComponent(debounced)}`, cursor, signal)}
+            {...pick}
           />
-          {showPanel ? (
-            <div className="absolute z-30 mt-1 w-full rounded-md border border-border bg-surface shadow-lg">
-              {failed ? (
-                <div role="alert" className="px-3 py-2">
-                  <Callout variant="critical">{t('search.error')}</Callout>
-                </div>
+        </Section>
+      ) : (
+        <>
+          {savedTrails.length > 0 ? (
+            <Section title={t('pick.saved')}>
+              <Grid trails={savedTrails} {...pick} />
+              {saved.hasNextPage ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="self-start"
+                  disabled={saved.isFetchingNextPage}
+                  onClick={() => void saved.fetchNextPage()}
+                >
+                  {t('pick.more')}
+                </Button>
               ) : null}
-              {empty ? <p className="px-3 py-2 text-text-muted">{t('search.empty')}</p> : null}
-              <ul
-                id={listId}
-                role="listbox"
-                aria-label={t('search.results')}
-                className={items.length > 0 ? 'max-h-80 overflow-auto' : 'hidden'}
-              >
-                {items.map((item, index) => {
-                  const already = chosen.has(item.slug as string);
-                  const selected = index === active;
-                  return (
-                    // Keyboard use goes through the input (aria-activedescendant).
-                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-                    <li
-                      key={item.id}
-                      id={`${listId}-${index}`}
-                      role="option"
-                      aria-selected={selected}
-                      aria-disabled={already || undefined}
-                      aria-label={t(already ? 'search.addedAria' : 'search.addAria', {
-                        name: item.name,
-                      })}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onMouseMove={() => setActive(index)}
-                      onClick={() => choose(index)}
-                      className={`flex min-h-11 items-center justify-between gap-2 px-3 py-2 ${
-                        already ? 'cursor-not-allowed text-text-muted' : 'cursor-pointer'
-                      } ${
-                        selected
-                          ? 'bg-surface-muted outline outline-2 -outline-offset-2 outline-brand'
-                          : 'hover:bg-surface-muted'
-                      }`}
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium">{item.name}</span>
-                        {item.subtitle ? (
-                          <span className="block truncate text-sm text-text-muted">
-                            {item.subtitle}
-                          </span>
-                        ) : null}
-                      </span>
-                      {already ? <span className="shrink-0 text-sm">{t('search.added')}</span> : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            </Section>
           ) : null}
-        </div>
+          {recent.length > 0 ? (
+            <Section title={t('pick.recent')}>
+              <Grid trails={recent} {...pick} />
+            </Section>
+          ) : null}
+          <Section title={t('pick.groups')}>
+            {massifs.isPending ? <p role="status">{t('pick.loading')}</p> : null}
+            {massifs.isError ? (
+              <div className="flex flex-col items-start gap-2">
+                <p role="alert">{t('pick.error')}</p>
+                <Button type="button" variant="secondary" onClick={() => void massifs.refetch()}>
+                  {t('retry')}
+                </Button>
+              </div>
+            ) : null}
+            {massifs.data?.items.length === 0 ? (
+              <p className="text-text-muted">{t('pick.empty')}</p>
+            ) : null}
+            <div className="flex flex-col gap-2">
+              {massifs.data?.items.map((massif) => (
+                <MassifGroup
+                  key={massif.id}
+                  id={massif.id}
+                  name={massif.name}
+                  count={massif.trail_count}
+                  {...pick}
+                />
+              ))}
+            </div>
+          </Section>
+        </>
       )}
     </section>
   );
