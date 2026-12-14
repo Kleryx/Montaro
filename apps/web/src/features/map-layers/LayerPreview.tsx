@@ -17,6 +17,7 @@ const PREVIEWS = new Set([
   'trail_heat',
   'photos',
   'shadow',
+  'daylight',
 ]);
 
 export function hasPreview(id: string): boolean {

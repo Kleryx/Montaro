@@ -2,13 +2,11 @@ import type { LayerSpecification, SourceSpecification } from '@maplibre/maplibre
 
 import type { MapPalette } from '../themes';
 
-import { FADE_BOUNDS, FADE_PNG, ROMANIA_RING } from './mask-rings';
+import { ROMANIA_RING } from './mask-rings';
+import { OUTSIDE_RELIEF_BOUNDS, OUTSIDE_RELIEF_WEBP } from './outside-relief';
 
 export const MASK_SOURCE = 'country-mask';
-export const MASK_FADE_SOURCE = 'country-mask-fade';
-
-/** Culoarea din afara țării, aceeași pe toate hărțile (și în imaginea `FADE_PNG`). */
-const OUTSIDE = '#0e1210';
+export const MASK_FADE_SOURCE = 'outside-relief';
 
 const WORLD: [number, number][] = [
   [-180, -85],
@@ -18,43 +16,24 @@ const WORLD: [number, number][] = [
   [-180, -85],
 ];
 
-const { west, east, south, north } = FADE_BOUNDS;
-
-/** k=0: lumea fără România, pentru graniță. k=1: lumea fără dreptunghiul imaginii, opacă. */
+/** Lumea fără România: din ea se desenează granița. */
 export const maskSource: SourceSpecification = {
   type: 'geojson',
   data: {
     type: 'FeatureCollection',
-    features: [
-      { type: 'Feature', properties: { k: 0 }, geometry: { type: 'Polygon', coordinates: [WORLD, ROMANIA_RING] } },
-      {
-        type: 'Feature',
-        properties: { k: 1 },
-        geometry: {
-          type: 'Polygon',
-          coordinates: [
-            WORLD,
-            [
-              [west, south],
-              [west, north],
-              [east, north],
-              [east, south],
-              [west, south],
-            ],
-          ],
-        },
-      },
-    ],
+    features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [WORLD, ROMANIA_RING] } }],
   },
 };
 
+const { west, east, south, north } = OUTSIDE_RELIEF_BOUNDS;
+
 /**
- * Trecerea lină de la țară la exterior: o imagine transparentă în România care se întunecă pe
- * 33 km de la graniță. Fiind o imagine, harta o netezește la orice zoom, fără trepte.
+ * În afara țării doar relieful, ca imagine 2D (Natural Earth): fără orașe, drumuri sau trasee.
+ * Imaginea e transparentă în România, deci harta noastră rămâne neatinsă.
  */
 export const maskFadeSource: SourceSpecification = {
   type: 'image',
-  url: FADE_PNG,
+  url: OUTSIDE_RELIEF_WEBP,
   coordinates: [
     [west, north],
     [east, north],
@@ -63,27 +42,24 @@ export const maskFadeSource: SourceSpecification = {
   ],
 };
 
-/** Întunecă tot ce e în afara țării, lin de la graniță, și desenează granița. */
+/** Relieful din afara țării și granița. */
 export function maskLayers(palette: MapPalette): LayerSpecification[] {
   return [
     {
-      id: 'country-mask-fade',
+      id: 'outside-relief',
       type: 'raster',
       source: MASK_FADE_SOURCE,
-      paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
-    },
-    {
-      id: 'country-mask',
-      type: 'fill',
-      source: MASK_SOURCE,
-      filter: ['==', ['get', 'k'], 1],
-      paint: { 'fill-color': OUTSIDE, 'fill-opacity': 1, 'fill-antialias': false },
+      // Imaginea are ~1,5 km pe pixel: de aproape devine neclară, așa că se estompează după zoom 8.
+      paint: {
+        'raster-fade-duration': 0,
+        'raster-resampling': 'linear',
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 8, 1, 10.5, 0.25],
+      },
     },
     {
       id: 'country-border',
       type: 'line',
       source: MASK_SOURCE,
-      filter: ['==', ['get', 'k'], 0],
       paint: {
         'line-color': palette.text,
         'line-opacity': 0.35,

@@ -167,29 +167,6 @@ export function Legend({
         </ul>
       </section>
 
-      <section aria-labelledby="legend-starts">
-        <h3 id="legend-starts" className="mb-2 text-sm font-semibold text-text">
-          {t('legend.starts')}
-        </h3>
-        <ul className="flex flex-col gap-1">
-          <li className="flex min-h-8 items-center gap-3 text-sm text-text">
-            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
-              <circle cx="14" cy="14" r="12" fill="#26332B" stroke="#FFFFFF" strokeWidth="2" />
-              <text x="14" y="18" textAnchor="middle" fontSize="11" fontWeight="700" fill="#FFFFFF">
-                12
-              </text>
-            </svg>
-            <span>{t('legend.startsGroup')}</span>
-          </li>
-          <li className="flex min-h-8 items-center gap-3 text-sm text-text">
-            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
-              <circle cx="14" cy="14" r="6" fill="#1E5BB8" stroke="#FFFFFF" strokeWidth="2" />
-            </svg>
-            <span>{t('legend.startPoint')}</span>
-          </li>
-        </ul>
-      </section>
-
       {shownPois.length > 0 ? (
         <section aria-labelledby="legend-poi">
           <h3 id="legend-poi" className="mb-2 text-sm font-semibold text-text">

@@ -2,19 +2,51 @@
 
 import type { LegendEntry } from '@montaro/map-style';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { GeoJSONSource } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { useMap, useMapClick, useMapHover, useMapLayer } from '@/features/map';
+import { useMap, useMapLayer } from '@/features/map';
 import { fetchMapPhotos, photoPosition } from '@/features/trail-photos/api';
-import { PhotoLightbox } from '@/features/trail-photos/PhotoLightbox';
+import { PhotoLightbox, type PhotoPopoverAnchor } from '@/features/trail-photos/PhotoLightbox';
 
 /** Group of the layer: its switch is in the layers panel, off until the user turns it on. */
 export const PHOTOS_GROUP = 'photos';
 const SOURCE_ID = 'map-photos';
 const CIRCLE_ID = 'map-photos-circle';
 const CLUSTER_ID = 'map-photos-cluster';
+/** The photo layers on the map: a click on them belongs to the photos, not to a trail below. */
+export const PHOTO_LAYER_IDS = [CIRCLE_ID, CLUSTER_ID] as const;
+/** How far (px) around a click a photo or a stack still counts as hit: the icons are small. */
+const HIT_RADIUS = 12;
+
+/** The photo or stack closest to `point` within `HIT_RADIUS`, or `undefined`. */
+export function photoFeatureNear(
+  map: MapLibreMap,
+  point: { x: number; y: number },
+): MapGeoJSONFeature | undefined {
+  const layers = PHOTO_LAYER_IDS.filter((id) => map.getLayer(id));
+  if (layers.length === 0) return undefined;
+  const hits = map.queryRenderedFeatures(
+    [
+      [point.x - HIT_RADIUS, point.y - HIT_RADIUS],
+      [point.x + HIT_RADIUS, point.y + HIT_RADIUS],
+    ],
+    { layers: [...layers] },
+  );
+  let best: MapGeoJSONFeature | undefined;
+  let bestDistance = Infinity;
+  for (const hit of hits) {
+    if (hit.geometry.type !== 'Point') continue;
+    const at = map.project(hit.geometry.coordinates as [number, number]);
+    const distance = Math.hypot(at.x - point.x, at.y - point.y);
+    if (distance < bestDistance) {
+      best = hit;
+      bestDistance = distance;
+    }
+  }
+  return best ?? hits[0];
+}
 const PHOTO_ICON = 'montaro-photo';
 const STACK_ICON = 'montaro-photo-stack';
 const FONT = ['Noto Sans Bold'];
@@ -22,13 +54,49 @@ const FONT = ['Noto Sans Bold'];
 const MIN_ZOOM = 10;
 /** Boxes are snapped to this grid (degrees), so a small pan does not ask again. */
 const GRID = 0.05;
-/** Width taken by the photo panel on a wide screen (panel width plus its margins). */
-const PANEL_SIDE_PX = 496;
 const BUBBLE_COLOR = '#0B5C7A';
 /** From this zoom the photos show as pins with their thumbnail; below it, the small icon. */
-const PIN_ZOOM = 13;
+const PIN_ZOOM = 12;
 /** At most this many thumbnails are loaded at once (the ones closest to the map center). */
-const MAX_PINS = 120;
+const MAX_PINS = 40;
+/** One thumbnail per square of this size (px) on screen; the other photos keep the small icon. */
+const FEATURE_CELL = 200;
+/** How much a photo or a stack grows under the pointer. */
+const HOVER_SIZE = 1.18;
+
+/** The stack layer's look: the thumbnail pin only for the featured stacks, the icon for the rest. */
+function stackLayout(featured: ReadonlySet<string>) {
+  const isFeatured = ['in', ['get', 'cover'], ['literal', [...featured]]];
+  return {
+    'icon-image': [
+      'step',
+      ['zoom'],
+      STACK_ICON,
+      PIN_ZOOM,
+      [
+        'case',
+        isFeatured,
+        ['concat', STACK_PIN_PREFIX, ['get', 'cover'], '|', ['get', 'point_count_abbreviated']],
+        STACK_ICON,
+      ],
+    ],
+    'icon-anchor': ['step', ['zoom'], 'center', PIN_ZOOM, ['case', isFeatured, 'bottom', 'center']],
+    // On a thumbnail pin the count is drawn on the pin itself.
+    'text-field': [
+      'step',
+      ['zoom'],
+      ['get', 'point_count_abbreviated'],
+      PIN_ZOOM,
+      ['case', isFeatured, '', ['get', 'point_count_abbreviated']],
+    ],
+  } as const;
+}
+
+function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const value of a) if (!b.has(value)) return false;
+  return true;
+}
 const PIN_ICON_PREFIX = 'montaro-photo-pin-';
 
 export const PHOTOS_LEGEND: LegendEntry[] = [
@@ -153,6 +221,91 @@ function drawPinIcon(image: CanvasImageSource, width: number, height: number) {
   return { width: w * ratio, height: h * ratio, data: ctx.getImageData(0, 0, w * ratio, h * ratio).data };
 }
 
+/** Prefix of a stack's pin image: `<prefix><cover photo id>|<count>`, drawn when the map asks. */
+const STACK_PIN_PREFIX = 'montaro-photo-stackpin-';
+
+/**
+ * A stack of photos at close zoom: the pin of one photo of the stack (its thumbnail, or a plain
+ * frame while it loads) with a second card behind it and the number of photos in a badge.
+ * The size never changes, so the frame can be replaced by the thumbnail in place.
+ */
+function drawStackPin(image: HTMLImageElement | null, count: string) {
+  const ratio = 2;
+  const box = 48;
+  const frame = 3;
+  const tip = 9;
+  const w = box + 14;
+  const h = box + tip + 12;
+  const canvas = document.createElement('canvas');
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.scale(ratio, ratio);
+  const x = 2;
+  const y = 10;
+  ctx.save();
+  ctx.shadowColor = 'rgba(16, 32, 24, 0.45)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 1;
+  // The card behind is only a white outline: no second thumbnail is loaded for it.
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(x + 5, y - 5, box, box, 6);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(16, 32, 24, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(x, y, box, box, 6);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x + box / 2 - 8, y + box - 1);
+  ctx.lineTo(x + box / 2 + 8, y + box - 1);
+  ctx.lineTo(x + box / 2, y + box + tip);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  const inner = box - frame * 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x + frame, y + frame, inner, inner, 4);
+  ctx.clip();
+  if (image) {
+    const scale = Math.max(inner / image.naturalWidth, inner / image.naturalHeight);
+    ctx.drawImage(
+      image,
+      x + frame + (inner - image.naturalWidth * scale) / 2,
+      y + frame + (inner - image.naturalHeight * scale) / 2,
+      image.naturalWidth * scale,
+      image.naturalHeight * scale,
+    );
+  } else {
+    ctx.fillStyle = '#DDE3DF';
+    ctx.fillRect(x + frame, y + frame, inner, inner);
+  }
+  ctx.restore();
+  // The count, in the top right corner.
+  ctx.font = 'bold 11px "Noto Sans", system-ui, sans-serif';
+  const label = count;
+  const badgeW = Math.max(18, ctx.measureText(label).width + 10);
+  const bx = w - badgeW - 1;
+  const by = 1;
+  ctx.fillStyle = BUBBLE_COLOR;
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, badgeW, 18, 9);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, bx + badgeW / 2, by + 9.5);
+  return { width: w * ratio, height: h * ratio, data: ctx.getImageData(0, 0, w * ratio, h * ratio).data };
+}
+
 function loadThumb(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -165,7 +318,7 @@ function loadThumb(url: string): Promise<HTMLImageElement> {
 
 /**
  * Photos on the map (#749, #933): at the position of each visible photo in the area on screen, a small
- * icon when zoomed out and a pin with its thumbnail (never the large file) from zoom 13; a click
+ * icon when zoomed out and a pin with its thumbnail (never the large file) from zoom 12; a click
  * opens the photo. Only photos with a position appear: a user's photo has one only
  * when they chose to share it, and the API never sends pending or rejected photos here.
  */
@@ -184,6 +337,9 @@ export function PhotosLayer({
   const [selected, setSelected] = useState<string | null>(null);
   const [pinsZoom, setPinsZoom] = useState(false);
   const [pins, setPins] = useState<ReadonlySet<string>>(new Set());
+  // The photos (or stack covers) shown as thumbnails: one per screen square, the rest as icons, so
+  // the map stays light. Those already shown are kept while they stay in view.
+  const [featured, setFeatured] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     if (!map || !enabled) return;
@@ -234,32 +390,47 @@ export function PhotosLayer({
   const selectedLat = selectedPosition?.lat;
   const open = selectedIndex !== -1;
 
-  // The panel covers part of the map: the camera keeps the open photo in the middle of what is left.
+  // The window opens next to the photo's pin: the map moves only when the pin is not in view (after the
+  // arrows go to a photo elsewhere), and the window follows the pin while the map moves.
+  const [anchor, setAnchor] = useState<PhotoPopoverAnchor | null>(null);
   useEffect(() => {
-    if (!map || !open || selectedLon === undefined || selectedLat === undefined) return;
-    const wide = window.matchMedia('(min-width: 768px)').matches;
-    const padding = wide
-      ? { top: 0, bottom: 0, left: 0, right: Math.min(window.innerWidth * 0.5, PANEL_SIDE_PX) }
-      : { top: 0, left: 0, right: 0, bottom: Math.round(window.innerHeight * 0.5) };
-    map.easeTo({
-      center: [selectedLon, selectedLat],
-      padding,
-      duration: reducedMotion ? 0 : 500,
-      animate: !reducedMotion,
-    });
-  }, [map, open, selectedLon, selectedLat, reducedMotion]);
-
-  // When the panel closes the map gets its full area back, without the view jumping.
-  useEffect(() => {
-    if (!map || !open) return;
-    return () => {
-      const padding = map.getPadding();
-      if (!padding.top && !padding.bottom && !padding.left && !padding.right) return;
-      const canvas = map.getCanvas();
-      const center = map.unproject([canvas.clientWidth / 2, canvas.clientHeight / 2]);
-      map.jumpTo({ center, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+    if (!map || !open || selectedLon === undefined || selectedLat === undefined) {
+      setAnchor(null);
+      return;
+    }
+    const canvas = map.getCanvas();
+    const margin = 60;
+    const point = map.project([selectedLon, selectedLat]);
+    if (
+      point.x < margin ||
+      point.y < margin ||
+      point.x > canvas.clientWidth - margin ||
+      point.y > canvas.clientHeight - margin
+    ) {
+      map.easeTo({ center: [selectedLon, selectedLat], duration: reducedMotion ? 0 : 500, animate: !reducedMotion });
+    }
+    const update = () => {
+      const rect = canvas.getBoundingClientRect();
+      const at = map.project([selectedLon, selectedLat]);
+      // A pin with a photo stands above its point; a plain icon is centred on it.
+      const pin = map.getZoom() >= PIN_ZOOM;
+      setAnchor({
+        x: rect.left + at.x,
+        y: rect.top + at.y,
+        above: pin ? 70 : 16,
+        below: 16,
+        // The bar at the top of the page covers the top of the map.
+        area: { top: Math.max(rect.top, 64), right: rect.right, bottom: rect.bottom, left: rect.left },
+      });
     };
-  }, [map, open]);
+    update();
+    map.on('move', update);
+    window.addEventListener('resize', update);
+    return () => {
+      map.off('move', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [map, open, selectedLon, selectedLat, reducedMotion]);
 
   // The panel closes with Escape (also when focus is on the map or the page) and with a click on the
   // map that is not on a photo or a stack (#972).
@@ -278,10 +449,7 @@ export function PhotosLayer({
   useEffect(() => {
     if (!map || !open) return;
     const onMapClick = (event: { point: { x: number; y: number } }) => {
-      const hit = map.queryRenderedFeatures([event.point.x, event.point.y] as [number, number], {
-        layers: [CIRCLE_ID, CLUSTER_ID].filter((id) => map.getLayer(id)),
-      });
-      if (hit.length === 0) setSelected(null);
+      if (!photoFeatureNear(map, event.point)) setSelected(null);
     };
     map.on('click', onMapClick);
     return () => {
@@ -305,14 +473,92 @@ export function PhotosLayer({
                 },
                 properties: {
                   id: photo.id,
-                  icon: pins.has(photo.id) ? `${PIN_ICON_PREFIX}${photo.id}` : PHOTO_ICON,
+                  icon:
+                    featured.has(photo.id) && pins.has(photo.id) ? `${PIN_ICON_PREFIX}${photo.id}` : PHOTO_ICON,
                 },
               },
             ]
           : [];
       }),
     };
-  }, [photos, pins]);
+  }, [photos, pins, featured]);
+
+  // Picks the featured photos once the map has drawn: per screen square the one already featured,
+  // otherwise the largest stack.
+  useEffect(() => {
+    if (!map || !enabled) return;
+    const pick = () => {
+      if (map.getZoom() < PIN_ZOOM) {
+        setFeatured((previous) => (previous.size === 0 ? previous : new Set()));
+        return;
+      }
+      const layers = PHOTO_LAYER_IDS.filter((id) => map.getLayer(id));
+      if (layers.length === 0) return;
+      const features = map.queryRenderedFeatures({ layers: [...layers] });
+      setFeatured((previous) => {
+        const cells = new Map<string, { key: string; kept: boolean; weight: number }>();
+        for (const feature of features) {
+          if (feature.geometry.type !== 'Point') continue;
+          const props = feature.properties ?? {};
+          const key = typeof props.cluster_id === 'number' ? props.cover : props.id;
+          if (typeof key !== 'string') continue;
+          const at = map.project(feature.geometry.coordinates as [number, number]);
+          const cell = `${Math.floor(at.x / FEATURE_CELL)}:${Math.floor(at.y / FEATURE_CELL)}`;
+          const candidate = {
+            key,
+            kept: previous.has(key),
+            weight: typeof props.point_count === 'number' ? props.point_count : 1,
+          };
+          const current = cells.get(cell);
+          if (
+            !current ||
+            (candidate.kept && !current.kept) ||
+            (candidate.kept === current.kept && candidate.weight > current.weight)
+          ) {
+            cells.set(cell, candidate);
+          }
+        }
+        const next = new Set([...cells.values()].map((item) => item.key));
+        return sameSet(previous, next) ? previous : next;
+      });
+    };
+    pick();
+    map.on('idle', pick);
+    return () => {
+      map.off('idle', pick);
+    };
+  }, [map, enabled]);
+
+  useEffect(() => {
+    if (!map || styleVersion === 0 || !map.getLayer(CLUSTER_ID)) return;
+    for (const [name, value] of Object.entries(stackLayout(featured))) {
+      map.setLayoutProperty(CLUSTER_ID, name, value as never);
+    }
+  }, [map, styleVersion, featured]);
+
+  // A stack's pin is drawn when the map first asks for it: a frame at once, then the thumbnail of
+  // its cover photo in place. A thumbnail that fails to load leaves the frame with the count.
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
+  useEffect(() => {
+    if (!map) return;
+    const onMissing = (event: { id: string }) => {
+      if (!event.id.startsWith(STACK_PIN_PREFIX) || map.hasImage(event.id)) return;
+      const [cover, count = ''] = event.id.slice(STACK_PIN_PREFIX.length).split('|');
+      map.addImage(event.id, drawStackPin(null, count), { pixelRatio: 2 });
+      const url = photosRef.current.find((photo) => photo.id === cover)?.urls?.thumb_400;
+      if (!url) return;
+      loadThumb(url)
+        .then((img) => {
+          if (map.hasImage(event.id)) map.updateImage(event.id, drawStackPin(img, count));
+        })
+        .catch(() => {});
+    };
+    map.on('styleimagemissing', onMissing);
+    return () => {
+      map.off('styleimagemissing', onMissing);
+    };
+  }, [map]);
 
   // The icons are drawn in the page: they must exist before the layers ask for them.
   useEffect(() => {
@@ -325,8 +571,8 @@ export function PhotosLayer({
   useEffect(() => {
     if (!map || styleVersion === 0 || !enabled || !pinsZoom) return;
     let cancelled = false;
-    const center = map.getCenter();
     const wanted = photos
+      .filter((photo) => featured.has(photo.id))
       .flatMap((photo) => {
         const position = photoPosition(photo);
         return position && photo.urls
@@ -334,12 +580,10 @@ export function PhotosLayer({
               {
                 id: photo.id,
                 url: photo.urls.thumb_400,
-                distance: Math.hypot(position.lon - center.lng, position.lat - center.lat),
               },
             ]
           : [];
       })
-      .sort((a, b) => a.distance - b.distance)
       .slice(0, MAX_PINS);
     for (const item of wanted) {
       const name = `${PIN_ICON_PREFIX}${item.id}`;
@@ -360,7 +604,7 @@ export function PhotosLayer({
     return () => {
       cancelled = true;
     };
-  }, [map, styleVersion, enabled, pinsZoom, photos]);
+  }, [map, styleVersion, enabled, pinsZoom, photos, featured]);
 
   useMapLayer({
     id: SOURCE_ID,
@@ -370,6 +614,8 @@ export function PhotosLayer({
       cluster: true,
       clusterRadius: 56,
       clusterMaxZoom: 16,
+      // The first photo of a stack is its cover: its thumbnail is drawn on the stack's pin.
+      clusterProperties: { cover: [['accumulated'], ['get', 'id']] },
     },
     group: PHOTOS_GROUP,
     layers: [
@@ -378,10 +624,9 @@ export function PhotosLayer({
         type: 'symbol',
         filter: ['has', 'point_count'],
         layout: {
-          'icon-image': STACK_ICON,
+          ...stackLayout(new Set()),
           'icon-size': 1,
           'icon-allow-overlap': true,
-          'text-field': ['get', 'point_count_abbreviated'],
           'text-font': FONT,
           'text-size': 11,
           'text-offset': [1.25, -1.2],
@@ -418,23 +663,70 @@ export function PhotosLayer({
     (map.getSource(SOURCE_ID) as GeoJSONSource | undefined)?.setData(data as never);
   }, [map, styleVersion, data]);
 
-  useMapClick([CIRCLE_ID], (event) => {
-    const id = event.features?.[0]?.properties?.id;
-    if (typeof id === 'string') {
-      setSelected(id);
-      onPhotoOpen?.();
+  // One click handler for photos and stacks, with a margin around the small icons, so they are
+  // easy to hit; the closest one wins.
+  const onPhotoOpenRef = useRef(onPhotoOpen);
+  onPhotoOpenRef.current = onPhotoOpen;
+  useEffect(() => {
+    if (!map) return;
+    const onClick = (event: { point: { x: number; y: number } }) => {
+      const feature = photoFeatureNear(map, event.point);
+      if (!feature) return;
+      const props = feature.properties ?? {};
+      // A stack opens its front photo; the viewer goes on to the others with its arrows.
+      const photoId = typeof props.cluster_id === 'number' ? props.cover : props.id;
+      if (typeof photoId === 'string') {
+        setSelected(photoId);
+        onPhotoOpenRef.current?.();
+      }
+    };
+    map.on('click', onClick);
+    return () => {
+      map.off('click', onClick);
+    };
+  }, [map]);
+  // Under the pointer a photo or a stack grows a little, so it is clear it can be clicked.
+  const [hovered, setHovered] = useState<{ stack: boolean; id: string | number } | null>(null);
+  useEffect(() => {
+    if (!map) return;
+    const canvas = map.getCanvas();
+    let over = false;
+    const onMove = (event: { point: { x: number; y: number } }) => {
+      const feature = photoFeatureNear(map, event.point);
+      const props = feature?.properties ?? {};
+      const next =
+        typeof props.cluster_id === 'number'
+          ? { stack: true, id: props.cluster_id as number }
+          : typeof props.id === 'string'
+            ? { stack: false, id: props.id as string }
+            : null;
+      if (next) canvas.style.cursor = 'pointer';
+      else if (over) canvas.style.cursor = '';
+      over = next !== null;
+      setHovered((current) =>
+        current?.stack === next?.stack && current?.id === next?.id ? current : next,
+      );
+    };
+    const onLeave = () => setHovered(null);
+    map.on('mousemove', onMove);
+    map.on('mouseout', onLeave);
+    return () => {
+      map.off('mousemove', onMove);
+      map.off('mouseout', onLeave);
+    };
+  }, [map]);
+  useEffect(() => {
+    if (!map || styleVersion === 0) return;
+    const grow = (match: unknown) => ['case', match, HOVER_SIZE, 1];
+    if (map.getLayer(CIRCLE_ID)) {
+      const id = hovered && !hovered.stack ? hovered.id : '';
+      map.setLayoutProperty(CIRCLE_ID, 'icon-size', grow(['==', ['get', 'id'], id]) as never);
     }
-  });
-  // A stack of photos opens zoomed in until the photos come apart.
-  useMapClick([CLUSTER_ID], (event) => {
-    const feature = event.features?.[0];
-    const clusterId = feature?.properties?.cluster_id;
-    const source = map?.getSource(SOURCE_ID) as GeoJSONSource | undefined;
-    if (!map || !source || typeof clusterId !== 'number' || feature?.geometry.type !== 'Point') return;
-    const center = feature.geometry.coordinates as [number, number];
-    void source.getClusterExpansionZoom(clusterId).then((zoom) => map.easeTo({ center, zoom }));
-  });
-  useMapHover([CIRCLE_ID, CLUSTER_ID], () => {});
+    if (map.getLayer(CLUSTER_ID)) {
+      const id = hovered?.stack ? hovered.id : -1;
+      map.setLayoutProperty(CLUSTER_ID, 'icon-size', grow(['==', ['get', 'cluster_id'], id]) as never);
+    }
+  }, [map, styleVersion, hovered]);
 
   const note =
     'fixed bottom-4 left-4 z-40 max-w-[calc(100vw-2rem)] rounded-control bg-surface px-3 py-2 text-sm text-text shadow-raised md:w-80';
@@ -455,7 +747,8 @@ export function PhotosLayer({
       ) : null}
       <PhotoLightbox
         photos={photos}
-        presentation="panel"
+        presentation="popover"
+        anchor={anchor}
         index={open ? selectedIndex : null}
         onIndexChange={(index) => setSelected(index === null ? null : (photos[index]?.id ?? null))}
       />

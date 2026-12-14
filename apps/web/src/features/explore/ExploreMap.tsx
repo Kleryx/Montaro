@@ -2,7 +2,7 @@
 
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { glassToneClass, useGlassTone } from '@/components/glass';
 import { Link } from '@/i18n/navigation';
@@ -14,21 +14,18 @@ import { trailColor, trailWidth } from '@montaro/map-style';
 
 import {
   useMap,
-  useMapClick,
   useMapConfig,
   useMapLayer,
   withDataVersion,
 } from '../map';
+import { photoFeatureNear } from '@/features/map-layers/photos/PhotosLayer';
+
 import { usePoiHover } from './usePoiHover';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
 
 export const HIGHLIGHT_SOURCE = 'explore-highlight';
 export const HIGHLIGHT_LINE = 'explore-highlight-line';
 export const HIGHLIGHT_CASING = 'explore-highlight-casing';
-export const STARTS_SOURCE = 'explore-starts';
-export const CLUSTERS_LAYER = 'explore-clusters';
-export const STARTS_LAYER = 'explore-start-points';
-export const STARTS_HIGHLIGHT_LAYER = 'explore-start-highlight';
 /** The lines of the base style: a click on one opens the short summary. */
 export const TRAIL_LINE_LAYERS = [
   'trails-line-solid',
@@ -110,23 +107,6 @@ function nearestTrailFeature(
 
 const NOTHING: ['==', ['get', 'trail_id'], string] = ['==', ['get', 'trail_id'], ''];
 
-function startsCollection(trails: readonly TrailSummary[]) {
-  return {
-    type: 'FeatureCollection' as const,
-    features: trails.flatMap((trail) =>
-      trail.start
-        ? [
-            {
-              type: 'Feature' as const,
-              geometry: { type: 'Point' as const, coordinates: trail.start.coordinates },
-              properties: { trail_id: trail.id, slug: trail.slug },
-            },
-          ]
-        : [],
-    ),
-  };
-}
-
 interface ExploreMapProps {
   trails: readonly TrailSummary[];
   highlightedId: string | null;
@@ -165,7 +145,6 @@ export function ExploreMap({
   } | null>(null);
 
   const trailsUrl = config.data ? withDataVersion(config.data).sources.trails : null;
-  const starts = useMemo(() => startsCollection(trails), [trails]);
 
   // The highlight of the focused card: the trail line, found by `trail_id` in the vector tiles.
   useMapLayer({
@@ -198,65 +177,19 @@ export function ExploreMap({
       : [],
   });
 
-  useMapLayer({
-    id: STARTS_SOURCE,
-    group: 'trailheads',
-    // Fewer, larger groups that open into start points from zoom 10 (#626).
-    source: { type: 'geojson', data: starts, cluster: true, clusterRadius: 80, clusterMaxZoom: 9 },
-    layers: [
-      {
-        id: CLUSTERS_LAYER,
-        type: 'circle',
-        filter: ['has', 'point_count'],
-        paint: {
-          'circle-color': '#1e5bb8',
-          'circle-stroke-color': '#ffffff',
-          'circle-stroke-width': 2,
-          'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 50, 24],
-        },
-      },
-      {
-        id: STARTS_LAYER,
-        type: 'circle',
-        filter: ['!', ['has', 'point_count']],
-        paint: {
-          'circle-color': '#1e5bb8',
-          'circle-stroke-color': '#ffffff',
-          'circle-stroke-width': 2,
-          'circle-radius': 6,
-        },
-      },
-      {
-        id: STARTS_HIGHLIGHT_LAYER,
-        type: 'circle',
-        filter: NOTHING,
-        paint: {
-          'circle-color': '#ffffff',
-          'circle-stroke-color': '#101915',
-          'circle-stroke-width': 3,
-          'circle-radius': 10,
-        },
-      },
-    ],
-  });
-
-  // New data for the start points.
-  useEffect(() => {
-    const source = map?.getSource(STARTS_SOURCE) as
-      { setData?: (data: unknown) => void } | undefined;
-    source?.setData?.(starts);
-  }, [map, starts]);
-
   // The trail under the pointer, on the map.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   useEffect(() => {
     if (!map) return;
     const canvas = map.getCanvas();
     const onMove = (event: MapLayerMouseEvent) => {
-      const starts = map.getLayer(STARTS_LAYER)
-        ? map.queryRenderedFeatures(event.point, { layers: [STARTS_LAYER] })
-        : [];
-      const feature = starts[0] ?? nearestTrailFeature(map, event.point);
+      // Over a photo the photo wins: no trail highlight under it.
+      if (photoFeatureNear(map, event.point)) {
+        canvas.style.cursor = 'pointer';
+        setHoveredId(null);
+        return;
+      }
+      const feature = nearestTrailFeature(map, event.point);
       canvas.style.cursor = feature ? 'pointer' : '';
       const id = feature?.properties?.trail_id as string | undefined;
       setHoveredId((previous) => (previous === (id ?? null) ? previous : (id ?? null)));
@@ -284,7 +217,7 @@ export function ExploreMap({
       Boolean(id),
     );
     const filter = ids.length > 0 ? ['in', ['get', 'trail_id'], ['literal', ids]] : NOTHING;
-    for (const layer of [HIGHLIGHT_CASING, HIGHLIGHT_LINE, STARTS_HIGHLIGHT_LAYER]) {
+    for (const layer of [HIGHLIGHT_CASING, HIGHLIGHT_LINE]) {
       if (map.getLayer(layer)) map.setFilter(layer, filter as never);
     }
   }, [map, styleVersion, highlightedId, hoveredId, selectedId]);
@@ -342,30 +275,11 @@ export function ExploreMap({
     );
   }, [map, bbox, framing, trails, reducedMotion]);
 
-  useMapClick([CLUSTERS_LAYER], (event: MapLayerMouseEvent) => {
-    const feature = event.features?.[0];
-    const clusterId = feature?.properties?.cluster_id as number | undefined;
-    const source = map?.getSource(STARTS_SOURCE) as
-      { getClusterExpansionZoom?: (id: number) => Promise<number> } | undefined;
-    if (!map || clusterId === undefined || !source?.getClusterExpansionZoom) return;
-    const center = (feature?.geometry as { coordinates: [number, number] }).coordinates;
-    void source.getClusterExpansionZoom(clusterId).then((zoom) => {
-      ownMove.current = true;
-      map.easeTo({ center, zoom, animate: !reducedMotion });
-    });
-  });
-
-  // A click on a start point, or a few pixels from a trail line, opens the short summary.
-  useMapClick([STARTS_LAYER], (event: MapLayerMouseEvent) => {
-    selectFeature(event.features?.[0]);
-  });
   useEffect(() => {
     if (!map) return;
     const onClick = (event: MapLayerMouseEvent) => {
-      const onPoint = [CLUSTERS_LAYER, STARTS_LAYER].some(
-        (id) => map.getLayer(id) && map.queryRenderedFeatures(event.point, { layers: [id] }).length > 0,
-      );
-      if (onPoint) return;
+      // A click on a photo opens the photo only, not the trail under it as well.
+      if (photoFeatureNear(map, event.point)) return;
       selectFeature(nearestTrailFeature(map, event.point));
     };
     map.on('click', onClick);
@@ -383,12 +297,12 @@ export function ExploreMap({
   }
 
   // The card closes on a click on the map outside any trail (a drag or zoom does not fire `click`)
-  // and on Escape. A click on a trail or cluster is handled by the handlers above.
+  // and on Escape. A click on a trail is handled by the handlers above.
   const cardOpen = selected !== null;
   useEffect(() => {
     if (!map || !cardOpen) return;
     const onMapClick = (event: { point: { x: number; y: number } }) => {
-      const layers = [CLUSTERS_LAYER, STARTS_LAYER, ...TRAIL_LINE_LAYERS].filter((id) =>
+      const layers = [...TRAIL_LINE_LAYERS].filter((id) =>
         map.getLayer(id),
       );
       const hit = layers.length > 0 && map.queryRenderedFeatures(

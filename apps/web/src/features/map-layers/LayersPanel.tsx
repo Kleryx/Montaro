@@ -10,9 +10,16 @@ import { SnowGroup } from './snow/SnowGroup';
 import type { SnowState } from './snow/useSnow';
 import { SunShadowGroup } from './SunShadowGroup';
 import type { LayerChoicesState } from './useLayerChoices';
-import { SHADOW_GROUP, type SunShadowState } from '@/features/map-terrain';
+import {
+  DaylightGroup,
+  type DaylightState,
+  SHADOW_GROUP,
+  type SunShadowState,
+} from '@/features/map-terrain';
 import type { WeatherState } from './weather/useWeather';
 import { WeatherGroup } from './weather/WeatherGroup';
+
+export type PanelTab = 'layers' | 'legend';
 
 /** The two tabs of the panel: the switches (with the weather group) and the legend. */
 export function LayersPanel({
@@ -20,17 +27,26 @@ export function LayersPanel({
   weather,
   snow,
   shadow,
+  daylight,
+  tab,
+  onTabChange,
 }: {
   layers: LayerChoicesState;
   weather: WeatherState;
   /** Missing means no snow group (the panel is then as before #714). */
   snow?: SnowState;
   shadow: SunShadowState;
+  /** „Lumina zilei”, on /explore; missing means no daylight group. */
+  daylight?: DaylightState;
+  /** The open tab, when the page chooses it (the legend button opens the legend tab). */
+  tab?: PanelTab;
+  onTabChange?: (tab: PanelTab) => void;
 }) {
   const t = useTranslations('map-layers');
   return (
     <Tabs
       label={t('tabs.label')}
+      {...(tab ? { value: tab, onValueChange: (value: string) => onTabChange?.(value as PanelTab) } : {})}
       items={[
         {
           value: 'layers',
@@ -111,6 +127,12 @@ export function LayersPanel({
               <WeatherGroup weather={weather} />
               {snow ? <SnowGroup snow={snow} /> : null}
               <SunShadowGroup shadow={shadow} />
+              {daylight ? (
+                <DaylightGroup
+                  daylight={daylight}
+                  thumb={<LayerThumb id="daylight" active={daylight.day !== null} />}
+                />
+              ) : null}
             </>
           ),
         },

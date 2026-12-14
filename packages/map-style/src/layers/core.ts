@@ -92,10 +92,42 @@ export function roadAndBuildingLayers(light: MapPalette): Layer[] {
       source: BASEMAP,
       'source-layer': 'transportation',
       minzoom: 8,
+      // Paths and forest tracks are drawn apart (below): white and wide, they looked like trails.
+      filter: ['!', ['in', ['get', 'class'], ['literal', ['path', 'track']]]],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': light.road,
         'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.5, 14, 2, 18, 8],
+      },
+    }),
+    // OSM paths and forest tracks that are not Montaro trails: thin and dashed, quiet under the
+    // trails, so they are not taken for routes (they cannot be clicked).
+    tag('basemap', {
+      id: 'roads-track',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 12,
+      filter: ['==', ['get', 'class'], 'track'],
+      paint: {
+        'line-color': '#9C8B6E',
+        'line-opacity': 0.75,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 1.4, 18, 2],
+        'line-dasharray': [3, 2],
+      },
+    }),
+    tag('basemap', {
+      id: 'roads-path',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 13,
+      filter: ['==', ['get', 'class'], 'path'],
+      paint: {
+        'line-color': '#7D7466',
+        'line-opacity': 0.6,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 16, 1, 18, 1.6],
+        'line-dasharray': [2, 2],
       },
     }),
     tag('basemap', {

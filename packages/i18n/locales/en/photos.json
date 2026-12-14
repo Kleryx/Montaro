@@ -62,7 +62,9 @@
     "title": "Photo {index, number} of {total, number}",
     "close": "Close photo",
     "previous": "Previous photo",
-    "next": "Next photo"
+    "next": "Next photo",
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen"
   },
   "credit": {
     "label": "Author and licence",

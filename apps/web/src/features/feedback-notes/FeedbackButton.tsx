@@ -252,7 +252,7 @@ export function FeedbackButton() {
       ref={setLayer}
       popover="manual"
       {...keepInside}
-      className="pointer-events-none fixed top-auto right-4 bottom-[calc(104px+env(safe-area-inset-bottom))] left-auto z-[100] m-0 flex h-auto w-auto flex-col items-end gap-2 overflow-visible border-0 bg-transparent p-0 print:hidden"
+      className="pointer-events-none fixed top-auto right-auto bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 z-[100] m-0 flex h-auto w-auto -translate-x-1/2 flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 print:hidden"
     >
       {open ? (
         <section

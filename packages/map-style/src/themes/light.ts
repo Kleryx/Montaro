@@ -22,12 +22,14 @@ export const light: MapPalette = {
   // Culori după altitudine: verde în văi, bej la mijloc, aproape alb pe creste.
   topo: {
     elevation: [
-      [300, '#CFE0B4'],
-      [700, '#DCE6BC'],
-      [1100, '#E9E9C6'],
-      [1500, '#EFE5C8'],
-      [1900, '#F3EDE0'],
-      [2300, '#FBFAF6'],
+      // Câmpia deschisă, dealurile și munții mici mai închiși, ca relieful să se vadă de departe.
+      [100, '#EEEBD3'],
+      [350, '#D6DFB4'],
+      [700, '#AECB8E'],
+      [1200, '#C3CF98'],
+      [1600, '#DDD6AE'],
+      [2000, '#EDE6D6'],
+      [2400, '#FBFAF6'],
     ],
     scrub: '#B5D39C',
     rock: '#E2DFD8',

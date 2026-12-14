@@ -1,9 +1,9 @@
 'use client';
 
 import { sunTimes } from '@montaro/geo';
-import { IconButton, Slider } from '@montaro/ui';
+import { IconButton, Slider, Switch } from '@montaro/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { useMap, useMapConfig } from '../map';
 import { sunPosition } from './sunPosition';
@@ -50,25 +50,33 @@ function SunIcon() {
   );
 }
 
+export interface DaylightState {
+  /** Whether the map has relief to light (the terrain source is configured). */
+  available: boolean;
+  /** Today's sunrise and sunset while the light follows the sun; `null` when it is off. */
+  day: Day | null;
+  /** Minutes after sunrise. */
+  minute: number;
+  setMinute: (minute: number) => void;
+  setEnabled: (enabled: boolean) => void;
+}
+
 /**
- * „Lumina zilei”: while open, the light on the relief comes from where the sun is at the chosen
- * hour of today (sunrise to sunset at the centre of the map). Closed, the map goes back to the
+ * „Lumina zilei”: while on, the light on the relief comes from where the sun is at the chosen
+ * hour of today (sunrise to sunset at the centre of the map). Off, the map goes back to the
  * style's fixed light. Only the look of the relief: it says nothing about sun or shade on a trail.
  * The light properties are not animated by MapLibre, so moving the slider never animates.
+ * Kept outside the layers panel, so the light stays when the panel closes.
  */
-export function DaylightControl({ glass = false }: { glass?: boolean }) {
-  const t = useTranslations('map-terrain');
-  const locale = useLocale();
+export function useDaylight(): DaylightState {
   const { map, styleVersion } = useMap();
   const config = useMapConfig();
-  const panelId = useId();
   const [day, setDay] = useState<Day | null>(null);
   const [minute, setMinute] = useState(0);
   // Whether this control changed the light of the current style.
   const applied = useRef(false);
 
-  const available = Boolean(config.data?.sources.terrain);
-  const open = day !== null;
+  const available = Boolean(map && config.data?.sources.terrain);
 
   useEffect(() => {
     if (!map || !map.getLayer(HILLSHADE_LAYER)) {
@@ -98,17 +106,8 @@ export function DaylightControl({ glass = false }: { glass?: boolean }) {
     }
   }, [map, styleVersion, day, minute]);
 
-  if (!map || !available) return null;
-
-  const formatTime = (ms: number) =>
-    new Intl.DateTimeFormat(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: TIME_ZONE,
-    }).format(new Date(ms));
-
-  const toggle = () => {
-    if (open) {
+  const setEnabled = (enabled: boolean) => {
+    if (!enabled || !map) {
       setDay(null);
       return;
     }
@@ -123,31 +122,33 @@ export function DaylightControl({ glass = false }: { glass?: boolean }) {
     setDay(today);
   };
 
-  const length = day ? Math.floor((day.sunset - day.sunrise) / 60_000) : 0;
-  const panel = day ? (
-    <div
-      id={panelId}
-      role="group"
-      aria-label={t('daylight.title')}
-      className={`mt-pop z-10 flex w-64 flex-col gap-2 rounded-card bg-surface p-3 text-sm text-text shadow-raised ${
-        glass ? 'absolute top-0 right-full mr-2' : ''
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold">{t('daylight.title')}</p>
-        <IconButton
-          label={t('daylight.close')}
-          icon={<span aria-hidden="true">×</span>}
-          onClick={() => setDay(null)}
-        />
-      </div>
+  return { available, day, minute, setMinute, setEnabled };
+}
+
+function useFormatTime() {
+  const locale = useLocale();
+  return (ms: number) =>
+    new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: TIME_ZONE,
+    }).format(new Date(ms));
+}
+
+/** The hour slider with sunrise and sunset under it. */
+function DaylightHour({ daylight, day }: { daylight: DaylightState; day: Day }) {
+  const t = useTranslations('map-terrain');
+  const formatTime = useFormatTime();
+  const length = Math.floor((day.sunset - day.sunrise) / 60_000);
+  return (
+    <>
       <Slider
         label={t('daylight.hour')}
         min={0}
         max={length}
         step={STEP_MINUTES}
-        value={[minute]}
-        onValueChange={([value]) => setMinute(value ?? 0)}
+        value={[daylight.minute]}
+        onValueChange={([value]) => daylight.setMinute(value ?? 0)}
         formatValue={(value) => formatTime(day.sunrise + value * 60_000)}
       />
       <p className="flex justify-between text-xs text-text-muted">
@@ -155,48 +156,78 @@ export function DaylightControl({ glass = false }: { glass?: boolean }) {
         <span>{t('daylight.sunset', { time: formatTime(day.sunset) })}</span>
       </p>
       <p className="text-xs text-text-muted">{t('daylight.note')}</p>
-    </div>
-  ) : null;
-
-  const button = glass ? (
-    <button
-      type="button"
-      aria-label={t('daylight.toggle')}
-      title={t('daylight.toggle')}
-      aria-expanded={open}
-      aria-controls={open ? panelId : undefined}
-      onClick={toggle}
-      className="mt-press inline-flex size-12 items-center justify-center rounded-control hover:bg-surface-muted aria-expanded:bg-brand aria-expanded:text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-    >
-      <SunIcon />
-    </button>
-  ) : (
-    <button
-      type="button"
-      aria-label={t('daylight.toggle')}
-      title={t('daylight.toggle')}
-      aria-expanded={open}
-      aria-controls={open ? panelId : undefined}
-      onClick={toggle}
-      className={`mt-press inline-flex size-11 items-center justify-center rounded-full border-2 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-        open
-          ? 'border-brand bg-brand text-on-brand'
-          : 'border-border-strong bg-surface text-text hover:bg-surface-muted'
-      }`}
-    >
-      <SunIcon />
-    </button>
+    </>
   );
+}
 
-  return glass ? (
-    <div className="relative">
-      {panel}
-      {button}
-    </div>
-  ) : (
+/** „Lumina zilei” in the layers panel: a switch, and the hour while it is on. */
+export function DaylightGroup({ daylight, thumb }: { daylight: DaylightState; thumb?: ReactNode }) {
+  const t = useTranslations('map-terrain');
+  if (!daylight.available) return null;
+  const day = daylight.day;
+  return (
+    <section
+      aria-label={t('daylight.title')}
+      className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
+    >
+      <div className="flex items-center gap-3">
+        {thumb}
+        <Switch
+          label={t('daylight.title')}
+          checked={day !== null}
+          onCheckedChange={daylight.setEnabled}
+          className="flex-1"
+        />
+      </div>
+      {day ? <DaylightHour daylight={daylight} day={day} /> : null}
+    </section>
+  );
+}
+
+/** The sun button with its own small panel, for maps without a layers panel. */
+export function DaylightControl() {
+  const t = useTranslations('map-terrain');
+  const panelId = useId();
+  const daylight = useDaylight();
+  if (!daylight.available) return null;
+  const day = daylight.day;
+  const open = day !== null;
+
+  return (
     <div className="flex flex-col items-end gap-2">
-      {button}
-      {panel}
+      <button
+        type="button"
+        aria-label={t('daylight.toggle')}
+        title={t('daylight.toggle')}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        onClick={() => daylight.setEnabled(!open)}
+        className={`mt-press inline-flex size-11 items-center justify-center rounded-full border-2 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+          open
+            ? 'border-brand bg-brand text-on-brand'
+            : 'border-border-strong bg-surface text-text hover:bg-surface-muted'
+        }`}
+      >
+        <SunIcon />
+      </button>
+      {day ? (
+        <div
+          id={panelId}
+          role="group"
+          aria-label={t('daylight.title')}
+          className="mt-pop z-10 flex w-64 flex-col gap-2 rounded-card bg-surface p-3 text-sm text-text shadow-raised"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-semibold">{t('daylight.title')}</p>
+            <IconButton
+              label={t('daylight.close')}
+              icon={<span aria-hidden="true">×</span>}
+              onClick={() => daylight.setEnabled(false)}
+            />
+          </div>
+          <DaylightHour daylight={daylight} day={day} />
+        </div>
+      ) : null}
     </div>
   );
 }

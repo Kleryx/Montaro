@@ -10,28 +10,14 @@ import { readTerrainPreference, writeTerrainPreference } from './storage';
 export const TERRAIN_SOURCE = 'terrain';
 export const TERRAIN_EXAGGERATION = 1.3;
 export const TERRAIN_PITCH = 60;
-/** Below this zoom the tilted map would show the edge of its data (a rectangle around Romania). */
-const FLAT_ZOOM = 6.5;
-const FULL_PITCH_ZOOM = 9;
-const FLAT_PITCH = 15;
-/** Close in, between the mountains, the view may tilt almost to the horizon (MapLibre's limit). */
-const VALLEY_ZOOM = 12;
-const VALLEY_PITCH = 85;
+/** In 3D the map may tilt almost to the horizon (MapLibre's limit), at any zoom. */
+const MAX_TERRAIN_PITCH = 85;
 /**
  * In 3D every frame draws the terrain mesh, the hillshade and all layers draped over it, so the
  * cost grows with the pixel count. On dense (retina) screens the canvas is capped at this ratio
  * while the relief is on; in 2D the screen's own ratio comes back (#968).
  */
 const TERRAIN_MAX_PIXEL_RATIO = 1.5;
-
-/** The most the map may tilt at a zoom: little for the whole country, nearly flat in a valley. */
-export function pitchLimit(zoom: number): number {
-  const ramp = (from: number, to: number) => Math.min(1, Math.max(0, (zoom - from) / (to - from)));
-  if (zoom <= FULL_PITCH_ZOOM) {
-    return Math.round(FLAT_PITCH + ramp(FLAT_ZOOM, FULL_PITCH_ZOOM) * (TERRAIN_PITCH - FLAT_PITCH));
-  }
-  return Math.round(TERRAIN_PITCH + ramp(FULL_PITCH_ZOOM, VALLEY_ZOOM) * (VALLEY_PITCH - TERRAIN_PITCH));
-}
 
 /**
  * The „3D” map control: turns on the terrain (the `terrain` source, with the hillshade layers of
@@ -54,7 +40,7 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
   // A new style (first load, theme or language) drops the terrain, so it is applied again.
   useEffect(() => {
     if (!map || !available) return;
-    const target = active ? Math.min(TERRAIN_PITCH, pitchLimit(map.getZoom())) : 0;
+    const target = active ? TERRAIN_PITCH : 0;
     if (active) {
       map.setTerrain({ source: TERRAIN_SOURCE, exaggeration: TERRAIN_EXAGGERATION });
       // Tilted, the far edge of the map data (a rectangle around Romania) would show as a cut;
@@ -82,6 +68,9 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
       map.easeTo({ pitch: target, animate });
     }
     pitch.current = target;
+    // Opened straight at a close zoom with 3D on, the map asked for no tiles until it was moved.
+    // Once the sources are ready (the map goes idle), a move in place makes them load the view.
+    if (active) map.once('idle', () => map.jumpTo({ center: map.getCenter() }));
   }, [map, styleVersion, available, active, reducedMotion]);
 
   // In 3D the canvas is drawn at a capped pixel ratio, which keeps the frame time low on retina.
@@ -93,18 +82,11 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
     return () => map.setPixelRatio(device);
   }, [map, active]);
 
-  // In 3D the allowed tilt follows the zoom, so zoomed out the map never shows its cut edge.
+  // In 3D the map may tilt up to the horizon at any zoom; back in 2D the usual limit returns.
   useEffect(() => {
     if (!map || !active) return;
-    const limit = () => {
-      const max = pitchLimit(map.getZoom());
-      map.setMaxPitch(max);
-      if (map.getPitch() > max) map.setPitch(max);
-    };
-    limit();
-    map.on('zoom', limit);
+    map.setMaxPitch(MAX_TERRAIN_PITCH);
     return () => {
-      map.off('zoom', limit);
       map.setMaxPitch(TERRAIN_PITCH);
     };
   }, [map, active]);
@@ -144,7 +126,6 @@ export function TerrainToggle({ glass = false }: { glass?: boolean }) {
             <span aria-hidden="true">{t('label3d')}</span>
           </button>
         </div>
-        <DaylightControl glass />
       </>
     );
   }
