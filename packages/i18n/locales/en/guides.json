@@ -43,5 +43,14 @@
     "notFound": "This profile does not exist or is no longer public.",
     "profileTitle": "The profile did not load",
     "profile": "The guide's profile could not be loaded."
+  },
+  "faq": {
+    "title": "Frequently asked questions about Salvamont",
+    "intro": "What people most often ask the mountain rescue service, with answers only from official public sources.",
+    "warning": "The information is not guaranteed. Check the source and, in an emergency, call 112.",
+    "pending": "The answers are being checked against official sources and will appear here, each with a link to its source and the date it was verified.",
+    "source": "Source:",
+    "verifiedOn": "verified on {date}",
+    "items": {}
   }
 }
