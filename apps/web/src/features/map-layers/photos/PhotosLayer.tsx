@@ -2,7 +2,12 @@
 
 import type { LegendEntry } from '@montaro/map-style';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature } from 'maplibre-gl';
+import type {
+  GeoJSONSource,
+  Map as MapLibreMap,
+  LayerSpecification,
+  MapGeoJSONFeature,
+} from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -64,8 +69,13 @@ const FEATURE_CELL = 200;
 /** How much a photo or a stack grows under the pointer. */
 const HOVER_SIZE = 1.18;
 
+/** The layout of a symbol layer, as useMapLayer accepts it. */
+type SymbolLayout = NonNullable<Extract<LayerSpecification, { type: 'symbol' }>['layout']>;
+
 /** The stack layer's look: the thumbnail pin only for the featured stacks, the icon for the rest. */
-function stackLayout(featured: ReadonlySet<string>) {
+function stackLayout(
+  featured: ReadonlySet<string>,
+): SymbolLayout {
   const isFeatured = ['in', ['get', 'cover'], ['literal', [...featured]]];
   return {
     'icon-image': [
@@ -89,7 +99,8 @@ function stackLayout(featured: ReadonlySet<string>) {
       PIN_ZOOM,
       ['case', isFeatured, '', ['get', 'point_count_abbreviated']],
     ],
-  } as const;
+    // The expressions are built at runtime; MapLibre's tuple types cannot follow them.
+  } as unknown as SymbolLayout;
 }
 
 function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
