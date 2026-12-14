@@ -405,3 +405,114 @@ input[type='search']::-webkit-search-cancel-button {
     -webkit-text-fill-color: currentColor;
   }
 }
+
+/* The Plus card on /pricing (#1058): a dark night gradient with three coloured lights, a turning
+   gradient ring and a light that sweeps across now and then. Its own dark --mt-brand keeps white
+   text at AA on every theme; `sun` (maximum contrast) keeps the plain card with no decoration. */
+.mt-plus {
+  --mt-brand: #10190f;
+  --mt-on-brand: #ffffff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: transparent;
+  background-color: var(--mt-brand);
+  background-image:
+    radial-gradient(60% 55% at 0% 0%, rgb(148 244 119 / 0.34), transparent 70%),
+    radial-gradient(55% 60% at 100% 8%, rgb(139 92 246 / 0.42), transparent 70%),
+    radial-gradient(70% 60% at 85% 100%, rgb(45 212 191 / 0.32), transparent 70%),
+    linear-gradient(160deg, #13241a, #0e1a22 55%, #1d1636);
+}
+/* The ring: only the 2px border shows the turning accent gradient. */
+.mt-plus::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: var(--glow-accent);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: mt-ring-turn 9s linear infinite;
+  pointer-events: none;
+}
+/* The sheen: a soft diagonal light that crosses the card every 7 s. */
+.mt-plus::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  z-index: -1;
+  width: 45%;
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgb(255 255 255 / 0.13) 45%,
+    rgb(255 255 255 / 0.2) 50%,
+    rgb(255 255 255 / 0.13) 55%,
+    transparent
+  );
+  transform: skewX(-12deg);
+  animation: mt-plus-sheen 7s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes mt-plus-sheen {
+  0%,
+  55% {
+    left: -60%;
+  }
+  85%,
+  100% {
+    left: 130%;
+  }
+}
+/* The "recommended" badge: the accent gradient, light enough for dark text. */
+.mt-plus-badge {
+  background-image: linear-gradient(100deg, #b6f7a0, #7ee8d8 50%, #d2c6ff);
+  color: #0b1215;
+  box-shadow: 0 0 18px rgb(45 212 191 / 0.35);
+}
+/* The main button: white with a faint coloured glow under it. */
+.mt-plus-cta {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 6px 24px rgb(139 92 246 / 0.35);
+}
+[data-theme='sun'] .mt-plus {
+  --mt-brand: #000000;
+  background-image: none;
+  border-color: #000000;
+}
+[data-theme='sun'] .mt-plus::before,
+[data-theme='sun'] .mt-plus::after {
+  display: none;
+}
+[data-theme='sun'] .mt-plus-badge {
+  background-image: none;
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+[data-theme='sun'] .mt-plus-cta {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-plus::before {
+    animation: none;
+  }
+  .mt-plus::after {
+    display: none;
+  }
+}
+/* On hover the button stays light on every theme (the theme's surface can be dark). */
+.mt-plus .mt-plus-cta:hover {
+  background-color: #e9f6e4;
+}
+[data-theme='sun'] .mt-plus .mt-plus-cta:hover {
+  background-color: #ffffff;
+}
