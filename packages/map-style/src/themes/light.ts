@@ -10,6 +10,7 @@ export const light: MapPalette = {
   roadCasing: '#C9C2B0',
   protectedArea: '#2E7D4F',
   contour: '#9A7448',
+  trailLine: '#7B2D8E',
   trailCasing: '#FFFFFF',
   text: '#26332B',
   // Halou subțire, în culoarea fundalului: textul se citește peste linii fără contur alb vizibil.

@@ -11,6 +11,7 @@ export const sun: MapPalette = {
   roadCasing: '#6B6B6B',
   protectedArea: '#1B5E37',
   contour: '#7A5A2B',
+  trailLine: '#5A0F73',
   trailCasing: '#000000',
   text: '#000000',
   textHalo: '#FFFFFF',

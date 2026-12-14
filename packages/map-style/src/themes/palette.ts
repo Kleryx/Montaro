@@ -9,6 +9,8 @@ export interface MapPalette {
   roadCasing: string;
   protectedArea: string;
   contour: string;
+  /** Linia traseelor: o singură culoare, oricare ar fi marcajul (#1084). Culorile marcajului rămân pe simboluri. */
+  trailLine: string;
   /** Conturul traseelor. */
   trailCasing: string;
   text: string;

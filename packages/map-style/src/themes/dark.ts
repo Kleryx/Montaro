@@ -10,6 +10,7 @@ export const dark: MapPalette = {
   roadCasing: '#101915',
   protectedArea: '#5FBF86',
   contour: '#9C8458',
+  trailLine: '#D9A6F0',
   trailCasing: '#101915',
   text: '#F7F8F3',
   textHalo: '#101915',
