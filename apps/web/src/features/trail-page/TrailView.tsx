@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { AssistantSection } from '@/features/trail-assistant/AssistantSection';
 import { AccessibilitySection } from '@/features/trail-accessibility/AccessibilitySection';
 import { AlertsBanner } from '@/features/trail-alerts/AlertsBanner';
+import { TRAIL_ALERTS_ANCHOR, TrailAlertWarning } from '@/features/trail-page/TrailAlertWarning';
 import { AreaRulesSection } from '@/features/trail-area-rules/AreaRulesSection';
 import { AvalancheSection } from '@/features/trail-avalanche/AvalancheSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
@@ -118,6 +119,7 @@ export function TrailView({ trail }: { trail: TrailDetail }) {
   return (
     <div className="flex flex-col gap-4">
       <BackLink />
+      <TrailAlertWarning slug={trail.slug} href={`#${TRAIL_ALERTS_ANCHOR}`} />
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,34%)] lg:items-start lg:gap-8">
         <div className="-mx-4 h-[260px] md:mx-0 md:h-[340px] md:overflow-hidden md:rounded-card lg:sticky lg:top-[4.5rem] lg:order-2 lg:h-[calc(100dvh-6rem)]">
           {map}
