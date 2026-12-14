@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { trailSummarySchema } from '@/features/explore/api';
 import { apiFetch } from '@/lib/api';
 
 export const SEARCH_TYPES = ['trail', 'poi', 'area'] as const;
@@ -47,4 +48,25 @@ export function fetchSearch(
     schema: searchResponseSchema,
     signal,
   });
+}
+
+/** `GET /api/v1/search/question` (#1023): the area and the conditions written in a question. */
+export const questionResultsSchema = z.object({
+  understood: z.boolean(),
+  filters: z.record(z.string(), z.unknown()),
+  chips: z.array(z.object({ field: z.string(), value: z.unknown() })),
+  unsupported: z.array(z.string()),
+  items: z.array(trailSummarySchema),
+  nearby: z.array(trailSummarySchema),
+  nearby_kind: z.enum(['same_area', 'any_area']).nullable(),
+});
+export type QuestionResults = z.infer<typeof questionResultsSchema>;
+
+export function fetchQuestion(
+  q: string,
+  locale: string,
+  signal?: AbortSignal,
+): Promise<QuestionResults> {
+  const params = new URLSearchParams({ q, locale });
+  return apiFetch(`/api/v1/search/question?${params}`, { schema: questionResultsSchema, signal });
 }

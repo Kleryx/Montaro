@@ -76,5 +76,12 @@
     "submit": "Caută",
     "aiPrompt": "Descrie tura în cuvinte și apasă „Caută”.",
     "tooShortAi": "Pentru căutarea AI scrie cel puțin {min} caractere."
+  },
+  "question": {
+    "areaNotFound": "Nu am găsit zona «{name}» în Muntaro, deci nu avem rezultate exacte pentru ea.",
+    "noneExact": "Niciun traseu nu îndeplinește toate condițiile din căutare.",
+    "nearSameArea": "Rezultate apropiate: trasee din {area}, fără celelalte condiții",
+    "nearAnyArea": "Rezultate apropiate: trasee cu aceleași condiții, din alte zone",
+    "nearbyList": "Rezultate apropiate"
   }
 }

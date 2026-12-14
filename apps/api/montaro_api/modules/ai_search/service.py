@@ -39,7 +39,7 @@ from montaro_api.modules.ai_search.schemas import (
 from montaro_api.modules.ai_search.settings import AiSettings
 from montaro_api.modules.ai_search.turnstile import verify_turnstile
 from montaro_api.modules.entitlements import service as entitlements
-from montaro_api.modules.search.service import search
+from montaro_api.modules.search.service import find_massif, search
 from montaro_api.modules.trails.service import TrailFilters, list_trails, summaries
 
 log = get_logger("montaro.ai_search")
@@ -145,7 +145,10 @@ async def extract_filters(llm: LLMClient, query: str, locale: str) -> Extraction
 
 
 async def resolve_area(db: Database, name: str) -> tuple[uuid.UUID, str] | None:
-    """The best-matching area for `name`, when the search is confident enough."""
+    """The area for `name`: a massif by its name first ("Bucegi" is not in the search index,
+    #1023), then the best-matching area when the search is confident enough."""
+    if massif := await find_massif(db, [name]):
+        return massif
     hits = await search(db, name, ("area",), None, 1)
     if not hits or hits[0].score < AREA_MIN_SCORE:
         return None

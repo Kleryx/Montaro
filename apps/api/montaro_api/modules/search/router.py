@@ -1,15 +1,17 @@
 """GET /api/v1/search: trails, places and areas, with or without diacritics."""
 
 import math
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
+from montaro_api.modules.search.question import answer_question
 from montaro_api.modules.search.schema import DOC_TYPES
 from montaro_api.modules.search.service import search
+from montaro_api.modules.trails.schemas import TrailSummary
 
 MIN_QUERY = 2
 MAX_QUERY = 100
@@ -103,3 +105,49 @@ async def search_endpoint(
             }
         )
     return SearchResults.model_validate({"items": items})
+
+
+QUESTION_MAX = 300
+
+
+class QuestionChip(BaseModel):
+    field: str
+    value: Any
+
+
+class QuestionResults(BaseModel):
+    """`understood` is false when the text names no known area and no condition: then the web
+    shows the plain name search. `nearby` is filled only when no trail meets every condition."""
+
+    understood: bool
+    filters: dict[str, Any]
+    chips: list[QuestionChip]
+    unsupported: list[str]
+    items: list[TrailSummary]
+    nearby: list[TrailSummary]
+    nearby_kind: Literal["same_area", "any_area"] | None
+
+
+@router.get("/question", response_model=QuestionResults)
+async def question_endpoint(
+    db: Annotated[Database, Depends(get_db)],
+    q: Annotated[str, Query()],
+    locale: Annotated[Literal["ro", "en"], Query()] = "ro",
+) -> QuestionResults:
+    """Exact results for a question in words (#1023): the area and the conditions written in it
+    are filters, without AI."""
+    text = " ".join(q.split())
+    if len(text) < MIN_QUERY:
+        raise AppError("query_too_short", 422, "The search text is too short.", {"min": MIN_QUERY})
+    if len(text) > QUESTION_MAX:
+        raise AppError("query_too_long", 422, "The search text is too long.", {"max": QUESTION_MAX})
+    answer = await answer_question(db, text, locale)
+    return QuestionResults(
+        understood=answer.understood,
+        filters=answer.filters,
+        chips=[QuestionChip(field=c.field, value=c.value) for c in answer.chips],
+        unsupported=answer.unsupported,
+        items=answer.items,
+        nearby=answer.nearby,
+        nearby_kind=answer.nearby_kind,
+    )

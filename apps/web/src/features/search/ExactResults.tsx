@@ -9,6 +9,8 @@ import { Link } from '@/i18n/navigation';
 import { PAGE_LIMIT, SEARCH_TYPES, type SearchItem, type SearchType } from './api';
 import { hitHref } from './hit';
 import { Highlight } from './Highlight';
+import { QuestionResults } from './QuestionResults';
+import { looksLikeQuestion } from './question';
 import { ResultRow, TypeIcon } from './ResultRow';
 import './search.css';
 import { useSearch } from './useSearch';
@@ -48,13 +50,27 @@ function ResultCards({ items, query }: { items: SearchItem[]; query: string }) {
   );
 }
 
-/** The exact results of `/search?q=`: every result (up to 25), with a tab per type. */
+/**
+ * The exact results of `/search?q=`. A question in words ("traseu ușor în Bucegi, sub 10 km") is
+ * read for its area and conditions, which filter the trails (#1023); a name gets the name search.
+ */
 export function ExactResults({ q }: { q: string }) {
+  const t = useTranslations('search');
+  const query = q.trim();
+
+  if (query.length < 2) return <p className="text-text-muted">{t('hint', { min: 2 })}</p>;
+  if (looksLikeQuestion(query)) {
+    return <QuestionResults q={query} fallback={<NameResults q={query} />} />;
+  }
+  return <NameResults q={query} />;
+}
+
+/** Every result of the name search (up to 25), with a tab per type. */
+function NameResults({ q }: { q: string }) {
   const t = useTranslations('search');
   const search = useSearch(q, SEARCH_TYPES, PAGE_LIMIT);
   const query = q.trim();
 
-  if (query.length < 2) return <p className="text-text-muted">{t('hint', { min: 2 })}</p>;
   if (search.isError) {
     return (
       <div role="alert" className="space-y-2">
