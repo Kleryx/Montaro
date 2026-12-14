@@ -477,7 +477,9 @@ class OpenverseSource(Source):
     or the area whose name it carries, and only when its title, tags or description really name
     it (`name_matches`). Only the Flickr part is used: the Wikimedia part comes through Commons.
     The photo keeps its Flickr ID, so the same photo is never imported twice, whatever the source.
-    Without an account Openverse allows 100 requests a minute and 1000 a day.
+    Without an account Openverse allows 100 requests a minute and 1000 a day. With an application
+    registered at Openverse (`OPENVERSE_CLIENT_ID` and `OPENVERSE_CLIENT_SECRET`, email confirmed)
+    the limits are higher; the access token is fetched here and fetched again when it expires.
     """
 
     name = "openverse"
@@ -487,10 +489,43 @@ class OpenverseSource(Source):
     PAGE_SIZE = 20  # the most an anonymous client may ask for
     PAGES = {"area": 3, "poi": 1}
 
+    TOKEN_URL = "https://api.openverse.org/v1/auth_tokens/token/"
+    _token: str | None = None
+    _token_until = 0.0
+
+    def _auth_headers(self) -> dict[str, str]:
+        """Bearer token of the registered application, or nothing when no key is set."""
+        client_id = self.settings.openverse_client_id
+        secret = self.settings.openverse_client_secret
+        if not client_id or not secret:
+            return {}
+        if self._token is None or time.monotonic() >= self._token_until:
+            response = self.client.post(
+                self.TOKEN_URL,
+                data={"grant_type": "client_credentials", "client_id": client_id,
+                      "client_secret": secret},
+            )  # fmt: skip
+            response.raise_for_status()
+            data = response.json()
+            self._token = str(data["access_token"])
+            # A few minutes early, so a long search never runs on an expired token.
+            self._token_until = time.monotonic() + max(60, int(data.get("expires_in") or 3600) - 300)
+        return {"Authorization": f"Bearer {self._token}"}
+
+    def _get_json(self, url: str, params: dict[str, Any]) -> Any:
+        headers = self._auth_headers()
+        if headers:
+            self.client.headers.update(headers)
+        return super()._get_json(url, params)
+
     def _check_response(self, response: httpx.Response) -> None:
-        if response.status_code == 429 and response.headers.get(
-            "x-ratelimit-available-anon_sustained"
-        ) == "0":
+        if response.status_code == 401 and self._token is not None:
+            self._token = None  # expired early: the next attempt fetches a new one
+        if response.status_code == 429 and any(
+            name.endswith("_sustained") and value == "0"
+            for name, value in response.headers.items()
+            if name.startswith("x-ratelimit-available-")
+        ):
             raise DailyLimitError("openverse: limita zilnică de cereri a fost atinsă")
 
     def search(self, lon: float, lat: float, radius_m: int) -> list[Candidate]:

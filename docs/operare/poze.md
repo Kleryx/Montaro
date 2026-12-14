@@ -23,7 +23,7 @@ Doar API-uri oficiale, cu limitele lor de cereri (comanda își ține singură p
 | `commons` (Wikimedia Commons API) | nu cere | coordonatele aparatului și, când există, ale subiectului |
 | `flickr` (Flickr API, filtru de licență) | `FLICKR_API_KEY` | doar CC BY, CC BY-SA, CC0, domeniu public; doar locație de nivel stradă sau mai bun |
 | `mapillary` (Mapillary API) | `MAPILLARY_ACCESS_TOKEN` | imagini la nivelul străzii (CC BY-SA 4.0), cu direcția aparatului |
-| `openverse` (Openverse API, doar partea Flickr) | nu cere | poze Flickr cu licență liberă (CC BY, CC BY-SA, CC0, domeniu public), **fără coordonate**: se caută după nume, vezi mai jos |
+| `openverse` (Openverse API, doar partea Flickr) | opțional `OPENVERSE_CLIENT_ID` și `OPENVERSE_CLIENT_SECRET` | poze Flickr cu licență liberă (CC BY, CC BY-SA, CC0, domeniu public), **fără coordonate**: se caută după nume, vezi mai jos |
 
 Fără cheie, sursa respectivă e sărită cu un mesaj clar. Dacă nicio sursă nu poate rula, comanda iese cu eroare.
 
@@ -86,6 +86,6 @@ Commons întoarce multe poze fără legătură cu muntele: poze din spațiu, muz
 - Commons nu dă direcția fotografiei prin API: `heading` rămâne gol, nu se inventează.
 - La căutările care ating limita API-ului (500 la Commons, 1000 la Flickr, 2000 la Mapillary) comanda scrie o atenționare; în zonele foarte aglomerate pot lipsi poze.
 - O zonă foarte mare e căutată cu cel mult 500 de cercuri; comanda o spune.
-- Openverse permite fără cont 100 de cereri pe minut și 1000 pe zi și dă cel mult 240 de rezultate pe căutare. La limita zilnică rularea se oprește cu o atenționare; cu `MONTARO_PHOTO_RESUME_FILE` continuă a doua zi de la numele următor. Pozele lui au cel mult 1024 px.
+- Openverse permite fără cheie 100 de cereri pe minut și 1000 pe zi. Cu o aplicație înregistrată la Openverse și emailul confirmat, limita e de 10.000 pe zi: puneți `OPENVERSE_CLIENT_ID` și `OPENVERSE_CLIENT_SECRET` în `.env`, iar importerul cere singur tokenul și îl reînnoiește când expiră. Aplicația se înregistrează o singură dată, cu `POST https://api.openverse.org/v1/auth_tokens/register/` (`name`, `description`, `email`), apoi se apasă linkul din email; secretul se primește o singură dată și nu se mai poate recupera. Openverse dă cel mult 240 de rezultate pe căutare. La limita zilnică rularea se oprește cu o atenționare; cu `MONTARO_PHOTO_RESUME_FILE` continuă a doua zi de la numele următor. Pozele lui au cel mult 1024 px.
 - Căutarea după nume aduce mai mult zgomot decât cea după coordonate (oameni, biciclete, parcări): verificarea vizuală e obligatorie înainte de aprobare.
 - Rularea nu scrie în `import_runs` (tipurile de rulare sunt în `core`, în afara acestui task).
