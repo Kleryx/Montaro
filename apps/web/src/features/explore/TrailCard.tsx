@@ -103,8 +103,9 @@ export function TrailCard({
         t(`card.effortValue.${trail.effort}` as 'card.effortValue.1')
       : null;
   const areaName = trail.areas.find((area) => area.name)?.name ?? null;
-  // Only the three non-allowed values get a badge; a missing field is not shown as "unknown".
-  const dogPolicy = trail.dog_policy && trail.dog_policy !== 'allowed' ? trail.dog_policy : null;
+  // Only a known restriction (forbidden, on a leash) gets a badge; "unknown" is not shown in the list.
+  const dogPolicy =
+    trail.dog_policy && trail.dog_policy !== 'allowed' && trail.dog_policy !== 'unknown' ? trail.dog_policy : null;
 
   const known = [
     ascent

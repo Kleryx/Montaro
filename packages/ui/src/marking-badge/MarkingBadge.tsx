@@ -13,38 +13,58 @@ export const MARKING_FILL: Record<MarkingColor, string> = {
 /** px. `lg` is the plate at the start of a trail card (#604). */
 const SIZES = { sm: 20, md: 24, lg: 52 } as const;
 
-/** The black outline around the coloured symbol, as on the painted plates (#727). */
-const OUTLINE = { stroke: '#101915', strokeLinejoin: 'round' } as const;
+const INK = '#101915';
+const PAPER = '#FFFFFF';
 
-function Symbol({ marking, outline }: { marking: Marking | null; outline: number }) {
+/**
+ * The painted plate, drawn on a 32×32 grid like the map sprite (`packages/map-style/sprites/svg`):
+ * stripe and cross fill a white square edge to edge; the dot sits in a white circle and the
+ * triangle in a white triangle, each outlined in black.
+ */
+function Plate({ marking, outline }: { marking: Marking | null; outline: number }) {
   const fill = MARKING_FILL[marking?.color ?? 'unknown'];
-  const stroke = { ...OUTLINE, strokeWidth: outline };
+  const square = (
+    <rect x="1" y="1" width="30" height="30" fill="none" stroke={INK} strokeWidth={outline} />
+  );
   switch (marking?.shape) {
     case 'stripe':
       return (
-        <rect data-symbol="stripe" x="8" y="0.5" width="8" height="23" fill={fill} {...stroke} />
+        <>
+          <rect x="1" y="1" width="30" height="30" fill={PAPER} />
+          <rect data-symbol="stripe" x="11" y="1" width="10" height="30" fill={fill} />
+          {square}
+        </>
       );
     case 'cross':
       return (
-        <path data-symbol="cross" d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" fill={fill} {...stroke} />
+        <>
+          <rect x="1" y="1" width="30" height="30" fill={PAPER} />
+          <path data-symbol="cross" d="M11 1h10v10h10v10H21v10H11V21H1V11h10z" fill={fill} />
+          {square}
+        </>
       );
     case 'triangle':
-      return <path data-symbol="triangle" d="M12 4 20 19H4z" fill={fill} {...stroke} />;
+      return (
+        <>
+          <path d="M16 2.5 30.5 28.5H1.5z" fill={PAPER} stroke={INK} strokeWidth={outline} strokeLinejoin="round" />
+          <path data-symbol="triangle" d="M16 12 23.5 25H8.5z" fill={fill} />
+        </>
+      );
     case 'dot':
-      return <circle data-symbol="dot" cx="12" cy="12" r="6" fill={fill} {...stroke} />;
+      return (
+        <>
+          <circle cx="16" cy="16" r="14.5" fill={PAPER} stroke={INK} strokeWidth={outline} />
+          <circle data-symbol="dot" cx="16" cy="16" r="8" fill={fill} />
+        </>
+      );
     default:
       return (
-        <text
-          data-symbol="unknown"
-          x="12"
-          y="17"
-          textAnchor="middle"
-          fontSize="14"
-          fontWeight="700"
-          fill={fill}
-        >
-          ?
-        </text>
+        <>
+          <rect x="1" y="1" width="30" height="30" rx="2" fill={PAPER} stroke={INK} strokeWidth={outline} />
+          <text data-symbol="unknown" x="16" y="22.5" textAnchor="middle" fontSize="18" fontWeight="700" fill={fill}>
+            ?
+          </text>
+        </>
       );
   }
 }
@@ -60,8 +80,8 @@ export interface MarkingBadgeProps {
 }
 
 /**
- * A trail marking as painted in the mountains: a white square with the coloured symbol, outlined in
- * black like the real plates.
+ * A trail marking as painted in the mountains: a white square (stripe, cross), circle (dot) or
+ * triangle (triangle) with the coloured symbol, outlined in black like the real plates.
  */
 export function MarkingBadge({
   marking,
@@ -75,23 +95,13 @@ export function MarkingBadge({
     <svg
       width={px}
       height={px}
-      viewBox="0 0 24 24"
+      viewBox="0 0 32 32"
       data-shape={marking?.shape ?? 'none'}
       data-color={marking?.color ?? 'none'}
       {...(showLabel ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
       className="shrink-0"
     >
-      <rect
-        x="0.5"
-        y="0.5"
-        width="23"
-        height="23"
-        rx="2"
-        fill="#FFFFFF"
-        stroke={size === 'lg' ? '#8C948F' : '#101915'}
-        strokeWidth={size === 'lg' ? 0.5 : 1}
-      />
-      <Symbol marking={marking} outline={size === 'lg' ? 0.6 : 1} />
+      <Plate marking={marking} outline={1} />
     </svg>
   );
   return (

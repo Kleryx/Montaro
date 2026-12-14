@@ -110,6 +110,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Fără butonul „N” al Next.js în colțul paginii, în dezvoltare locală.
+  devIndicators: false,
   reactStrictMode: true,
   // Imaginea Docker de producție rulează `server.js` din `.next/standalone`; rădăcina monorepo-ului
   // intră în urmărirea fișierelor ca să ajungă și pachetele `@montaro/*`.

@@ -14,7 +14,6 @@ import {
   poiLayers,
   protectedAreaLayers,
   roadAndBuildingLayers,
-  trailheadLayers,
   trailLabelLayers,
   trailLayers,
 } from './layers/core';
@@ -49,7 +48,6 @@ function orderedLayers(context: LayerContext): LayerSpecification[] {
     ...trailLayers(palette),
     ...trailLabelLayers(context),
     ...OVERLAYS_ABOVE_TRAILS.flatMap((module) => module.layers),
-    ...trailheadLayers(palette),
     ...poiLayers(context),
     ...placeLayers(context),
   ];

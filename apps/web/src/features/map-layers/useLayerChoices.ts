@@ -26,7 +26,7 @@ import {
 /** Basemap layers that only make sense on the drawn map; hidden over the satellite image. */
 const MAP_ONLY_LAYERS = new Set(['buildings']);
 /** Names and roads, hidden on the plain satellite image and kept on the hybrid one. */
-const NAME_LAYERS = new Set(['roads', 'places']);
+const NAME_LAYERS = new Set(['roads', 'roads-track', 'roads-path', 'places']);
 /** The image already has its own light and shadow. */
 const HIDDEN_ON_SATELLITE_GROUPS = new Set(['hillshade']);
 /** Labels that get light text on a dark halo over the image, so they read on light and dark ground. */

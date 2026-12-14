@@ -2,18 +2,29 @@
 
 import { Button, Sheet, type SheetSnap } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { AvalancheLayer } from './avalanche/AvalancheLayer';
 import { HutStatusLayer } from './huts/HutStatusLayer';
 import { PhotosLayer } from './photos/PhotosLayer';
 import { TrailHeatLayer } from './trail-heat/TrailHeatLayer';
 import { WaterPointNote } from './water/WaterPointNote';
-import { SunShadowLayer, useSunShadow } from '@/features/map-terrain';
-import { LayersPanel } from './LayersPanel';
+import { SunShadowLayer, useDaylight, useSunShadow } from '@/features/map-terrain';
+import { LayersPanel, type PanelTab } from './LayersPanel';
 import { useSharedLayerChoices } from './LayerChoicesProvider';
 import { useSnow } from './snow/useSnow';
 import { useWeather } from './weather/useWeather';
+
+function LegendIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="4" height="4" rx="0.5" />
+      <rect x="3" y="10" width="4" height="4" rx="0.5" />
+      <rect x="3" y="16" width="4" height="4" rx="0.5" />
+      <path d="M10 6h11M10 12h11M10 18h11" />
+    </svg>
+  );
+}
 
 function LayersIcon() {
   return (
@@ -26,7 +37,8 @@ function LayersIcon() {
 
 /**
  * The „Straturi” button and its panel: a bottom sheet on small screens, a side panel on large ones.
- * `icon`: an icon-only button for the white map-button column of `MapView glass` (/explore).
+ * `icon`: icon-only buttons for the white map-button column of `MapView glass` (/explore): layers,
+ * then the legend, which opens the same panel on its legend tab.
  */
 export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
   const t = useTranslations('map-layers');
@@ -35,8 +47,37 @@ export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
   const weather = useWeather();
   const snow = useSnow();
   const shadow = useSunShadow();
+  const daylight = useDaylight();
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<PanelTab>('layers');
   const [snap, setSnap] = useState<SheetSnap>(50);
+  const openOn = (next: PanelTab) => {
+    // The same button again closes the panel; the other one switches the tab.
+    if (open && tab === next) {
+      setOpen(false);
+      return;
+    }
+    setTab(next);
+    setOpen(true);
+  };
+  const iconButton = (which: PanelTab, label: string, glyph: ReactNode) => {
+    const pressed = open && tab === which;
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-haspopup="dialog"
+        aria-expanded={pressed}
+        onClick={() => openOn(which)}
+        className={`mt-press inline-flex size-12 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
+          pressed ? 'bg-brand text-on-brand' : 'text-text hover:bg-surface-muted'
+        }`}
+      >
+        {glyph}
+      </button>
+    );
+  };
 
   return (
     <>
@@ -48,26 +89,20 @@ export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
       <PhotosLayer enabled={layers.isShown('photos')} onPhotoOpen={() => setOpen(false)} />
       <AvalancheLayer enabled={layers.basemap === 'winter'} />
       {icon ? (
-        <button
-          type="button"
-          aria-label={t('open')}
-          title={t('open')}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          onClick={() => setOpen(true)}
-          className={`mt-press inline-flex size-12 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
-            open ? 'bg-brand text-on-brand' : 'text-text hover:bg-surface-muted'
-          }`}
-        >
-          <LayersIcon />
-        </button>
+        <>
+          {iconButton('layers', t('open'), <LayersIcon />)}
+          {iconButton('legend', t('legend.open'), <LegendIcon />)}
+        </>
       ) : (
         <Button
           variant="secondary"
           className="shadow-sm"
           aria-haspopup="dialog"
           aria-expanded={open}
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setTab('layers');
+            setOpen(true);
+          }}
         >
           {t('open')}
         </Button>
@@ -92,6 +127,9 @@ export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
           weather={weather}
           snow={snow}
           shadow={shadow}
+          daylight={icon ? daylight : undefined}
+          tab={tab}
+          onTabChange={setTab}
         />
       </Sheet>
     </>

@@ -18,7 +18,7 @@ import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
 import { FullscreenButton } from '../map/MapControls';
-import { LayerChoicesProvider, LegendButton, MapLayers } from '../map-layers';
+import { LayerChoicesProvider, MapLayers } from '../map-layers';
 import { TerrainToggle } from '../map-terrain';
 import { SearchBox } from '../search/SearchBox';
 import { CompareBar } from '../trail-compare/CompareBar';
@@ -122,15 +122,15 @@ const EXPLORE_SHEET_PLACEMENT: SheetPlacement = { solid: FILTERS_PLACEMENT };
  *
  * Layout (#696, #728), 12 px margin. A toolbar at the top left holds what finds trails: the list
  * of trails (with its name), the search and the filters. One column of equal 48 px buttons on the
- * right edge holds what is on the map: layers (3D) and legend, then, grouped below, zoom, north
- * and my location. On phones the column starts at 76 px, under the floating header menu. The
+ * right edge holds what is on the map: layers, legend (the same panel, on its legend tab), 3D and
+ * full screen; then zoom with the whole country; then north and my location. On phones the column starts at 76 px, under the floating header menu. The
  * search bar is a panel that opens from its button (top of the map; on phones over the whole
  * width, from 768 px right of the toolbar and the list). The attribution and the scale
  * sit at the top-left on phones and bottom-right from 768 px. From 768 px the list is a 384 px
  * panel on the left (`EXPLORE_PANEL_OFFSET`), under the top bar; the rest moves to its right.
  *
- * Only one panel of the button column is open at a time (#722): opening the search bar, the
- * filters or the legend closes the other two, and Escape or a click outside closes the open one.
+ * Opening the search bar closes the filters and the other way round (#722); Escape or a click
+ * outside closes the open one.
  * On phones the list also steps aside for the search bar. Stacking order: map < map buttons and
  * cards (z-10) < search bar and side panels (z-20) < compare bar (z-30) < legend and bottom
  * navigation (z-40).
@@ -148,12 +148,11 @@ export function ExplorePage() {
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [legendOpen, setLegendOpen] = useState(false);
   const [hasQuery, setHasQuery] = useState(false);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchPanelRef = useRef<HTMLDivElement>(null);
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
-  // Escape closes the search bar or the legend; the list (non-modal) must not close with it.
+  // Escape closes the search bar; the list (non-modal) must not close with it.
   const escapeForPanel = useRef(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -168,7 +167,6 @@ export function ExplorePage() {
 
   // Opening one panel of the button column closes the others (#722).
   const openSearch = () => {
-    setLegendOpen(false);
     setFiltersOpen(false);
     setSearchOpen(true);
   };
@@ -178,15 +176,7 @@ export function ExplorePage() {
   }, []);
   const openFilters = () => {
     setSearchOpen(false);
-    setLegendOpen(false);
     setFiltersOpen(true);
-  };
-  const changeLegend = (open: boolean) => {
-    setLegendOpen(open);
-    if (open) {
-      setSearchOpen(false);
-      setFiltersOpen(false);
-    }
   };
   // On phones a trail's short summary sits at the top: the list steps down to its smallest height.
   const onPreviewChange = useCallback(
@@ -229,9 +219,9 @@ export function ExplorePage() {
     };
   }, [searchOpen, closeSearch]);
 
-  // While the search bar or the legend is open, Escape is theirs: the list keeps its place.
+  // While the search bar is open, Escape is its: the list keeps its place.
   useEffect(() => {
-    if (!searchOpen && !legendOpen) return;
+    if (!searchOpen) return;
     const markEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       escapeForPanel.current = true;
@@ -241,7 +231,7 @@ export function ExplorePage() {
     };
     window.addEventListener('keydown', markEscape, true);
     return () => window.removeEventListener('keydown', markEscape, true);
-  }, [searchOpen, legendOpen]);
+  }, [searchOpen]);
 
   // The list steps aside while the filters are open (same place) and, on phones, while the search
   // bar is (it would cover the suggestions).
@@ -295,7 +285,6 @@ export function ExplorePage() {
           <LayerChoicesProvider>
             <MapLayers icon />
             <TerrainToggle glass />
-            <LegendButton open={legendOpen} onOpenChange={changeLegend} />
             <FullscreenButton />
           </LayerChoicesProvider>
         }

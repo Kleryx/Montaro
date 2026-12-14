@@ -62,7 +62,9 @@
     "title": "Fotografia {index, number} din {total, number}",
     "close": "Închide fotografia",
     "previous": "Fotografia anterioară",
-    "next": "Fotografia următoare"
+    "next": "Fotografia următoare",
+    "fullScreen": "Ecran complet",
+    "exitFullScreen": "Ieși din ecranul complet"
   },
   "credit": {
     "label": "Autor și licență",

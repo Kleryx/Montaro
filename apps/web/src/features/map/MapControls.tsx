@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { CompassIcon, LocateIcon, MinusIcon, PlusIcon } from './icons';
+import { BOUNDS_MARGIN_LAT, BOUNDS_MARGIN_LON, countryViewBounds } from './countryView';
 import { useMap } from './MapContext';
 
 const LOCATE_ZOOM = 14;
@@ -18,7 +19,14 @@ const buttonClass = 'bg-surface shadow-sm';
  * Zoom, location and compass, stacked in the bottom-right corner (44×44 px targets). `glass`: the
  * 48×48 buttons of the full-screen map, without their own surface (MapView groups them).
  */
-export function MapControls({ glass = false }: { glass?: boolean }) {
+export function MapControls({
+  glass = false,
+  part = 'all',
+}: {
+  glass?: boolean;
+  /** In the glass column, zoom (+, − and the whole country) sits in its own group: `zoom` or `rest`. */
+  part?: 'all' | 'zoom' | 'rest';
+}) {
   const t = useTranslations('map');
   const { map, reducedMotion } = useMap();
   const [bearing, setBearing] = useState(0);
@@ -58,11 +66,17 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
     );
   };
 
-  // The bounds of the country come from the map configuration (the same `max_bounds` the map opens on).
+  // Back to the same view the map opens on. `maxBounds` holds the configured bounds plus a margin.
   const showCountry = () => {
     const bounds = map.getMaxBounds();
     if (!bounds) return;
-    map.fitBounds(bounds, { padding: 24, bearing: 0, pitch: 0, animate });
+    const box: [number, number, number, number] = [
+      bounds.getWest() + BOUNDS_MARGIN_LON,
+      bounds.getSouth() + BOUNDS_MARGIN_LAT,
+      bounds.getEast() - BOUNDS_MARGIN_LON,
+      bounds.getNorth() - BOUNDS_MARGIN_LAT,
+    ];
+    map.fitBounds(countryViewBounds(box), { padding: 0, bearing: 0, pitch: 0, animate });
   };
 
   const error = locateError ? (
@@ -81,20 +95,24 @@ export function MapControls({ glass = false }: { glass?: boolean }) {
   if (glass) {
     // The buttons only: MapView puts them in one white column with the other map buttons (#604).
     // A location error opens to the left of the column.
-    const buttons = [
+    const zoomButtons = [
       { label: t('controls.zoomIn'), icon: <PlusIcon />, onClick: () => map.zoomIn({ animate }) },
       { label: t('controls.zoomOut'), icon: <MinusIcon />, onClick: () => map.zoomOut({ animate }) },
+      { label: t('controls.wholeCountry'), icon: <WholeCountryIcon />, onClick: showCountry },
+    ];
+    const otherButtons = [
       {
         label: t('controls.compass'),
         icon: <CompassIcon bearing={bearing} />,
         onClick: () => map.resetNorthPitch({ animate }),
       },
       { label: t('controls.locate'), icon: <LocateIcon />, onClick: locate },
-      { label: t('controls.wholeCountry'), icon: <WholeCountryIcon />, onClick: showCountry },
     ];
+    const buttons =
+      part === 'zoom' ? zoomButtons : part === 'rest' ? otherButtons : [...zoomButtons, ...otherButtons];
     return (
       <div role="group" aria-label={t('controls.label')} className="relative flex flex-col">
-        {error ? <div className="absolute top-0 right-full mr-2 w-60">{error}</div> : null}
+        {error && part !== 'zoom' ? <div className="absolute top-0 right-full mr-2 w-60">{error}</div> : null}
         {buttons.map((button) => (
           <Fragment key={button.label}>
             <button

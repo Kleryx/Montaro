@@ -30,6 +30,8 @@ import { formatMapHash, parseMapHash } from './url';
 import { useMapConfig } from './useMapConfig';
 import { hasWebGL } from './webgl';
 import { enableTrackpadPan } from './trackpadPan';
+import { enableMiddleDragRotate } from './middleDragRotate';
+import { BOUNDS_MARGIN_LAT, BOUNDS_MARGIN_LON, countryViewBounds } from './countryView';
 
 /** Pixels moved by one arrow key press. */
 const PAN_STEP = 100;
@@ -116,6 +118,7 @@ export function MapView({
     let instance: MapLibreMap | null = null;
     let loaded = false;
     let stopTrackpadPan: (() => void) | null = null;
+    let stopMiddleRotate: (() => void) | null = null;
 
     void import('maplibre-gl').then(({ Map }) => {
       if (cancelled) return;
@@ -125,13 +128,19 @@ export function MapView({
         instance = new Map({
           container,
           style: initialStyle,
+          // Room around the country, so the whole of Romania fits with a margin and the map can
+          // zoom out a little; outside the border only the relief image is drawn.
           maxBounds: [
-            [west, south],
-            [east, north],
+            [west - BOUNDS_MARGIN_LON, south - BOUNDS_MARGIN_LAT],
+            [east + BOUNDS_MARGIN_LON, north + BOUNDS_MARGIN_LAT],
           ],
           ...(camera
             ? { center: camera.center, zoom: camera.zoom }
-            : { bounds: [west, south, east, north] }),
+            : {
+                // `max_bounds` has a margin around the border; the first view frames the country itself.
+                bounds: countryViewBounds(maxBounds),
+                fitBoundsOptions: { padding: 0 },
+              }),
           attributionControl: false,
           keyboard: false,
           fadeDuration: motionRef.current ? 0 : 300,
@@ -145,6 +154,9 @@ export function MapView({
       }
       appliedStyle.current = initialStyle;
       const created = instance;
+      // No zooming out past the view that frames the whole country.
+      const countryView = created.cameraForBounds(countryViewBounds(maxBounds), { padding: 0 });
+      if (countryView?.zoom !== undefined) created.setMinZoom(countryView.zoom);
       created.on('style.load', () => {
         loaded = true;
         setStyleVersion((version) => version + 1);
@@ -155,7 +167,11 @@ export function MapView({
         if (!loaded) setStatus('error');
       });
       if (syncUrl) {
+        // Only on the page that holds the map: a move that ends after a click to another page
+        // would otherwise write `#map=…` onto that page's address.
+        const mapPath = window.location.pathname;
         created.on('moveend', () => {
+          if (cancelled || window.location.pathname !== mapPath) return;
           const center = created.getCenter();
           const hash = formatMapHash(window.location.hash, {
             zoom: created.getZoom(),
@@ -165,12 +181,14 @@ export function MapView({
         });
       }
       stopTrackpadPan = enableTrackpadPan(created);
+      stopMiddleRotate = enableMiddleDragRotate(created);
       setMap(created);
     });
 
     return () => {
       cancelled = true;
       stopTrackpadPan?.();
+      stopMiddleRotate?.();
       instance?.remove();
       appliedStyle.current = null;
       setMap(null);
@@ -267,12 +285,15 @@ export function MapView({
         ) : null}
         {status === 'ready' && glass ? (
           <>
-            {/* The map buttons in one column (#604), in two groups: the page's own (the view), then zoom,
-                north and my location. */}
+            {/* The map buttons in one column (#604), in three groups: the page's own (the view), zoom
+                (with the whole country), then north and my location. */}
             <div className={`flex flex-col gap-2 ${controlsClassName}`}>
               {controls ? <GlassSurface className="flex flex-col items-center gap-1 p-1">{controls}</GlassSurface> : null}
               <GlassSurface className="flex flex-col items-center gap-1 p-1">
-                <MapControls glass />
+                <MapControls glass part="zoom" />
+              </GlassSurface>
+              <GlassSurface className="flex flex-col items-center gap-1 p-1">
+                <MapControls glass part="rest" />
               </GlassSurface>
             </div>
             <div className={`flex flex-col items-start gap-2 ${infoClassName}`}>

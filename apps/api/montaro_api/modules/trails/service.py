@@ -429,11 +429,36 @@ async def _forbidden_among(db: Database, trail_ids: list[Any]) -> set[Any]:
 async def summaries(db: Database, trails: list[Document], locale: str) -> list[TrailSummary]:
     """Summaries for a page of trails: loads their areas and bounding boxes in two queries."""
     ids = [t["_id"] for t in trails]
+    # The bbox is computed in the database: a trail's full geometry is large and slow to send.
+    points = {
+        "$reduce": {
+            "input": {"$ifNull": ["$geom.coordinates", []]},
+            "initialValue": [],
+            "in": {"$concatArrays": ["$$value", "$$this"]},
+        }
+    }
+    lons = {"$map": {"input": "$$p", "as": "c", "in": {"$arrayElemAt": ["$$c", 0]}}}
+    lats = {"$map": {"input": "$$p", "as": "c", "in": {"$arrayElemAt": ["$$c", 1]}}}
+    bbox = {
+        "$let": {
+            "vars": {"p": points},
+            "in": {
+                "$cond": [
+                    {"$gt": [{"$size": "$$p"}, 0]},
+                    [{"$min": lons}, {"$min": lats}, {"$max": lons}, {"$max": lats}],
+                    None,
+                ]
+            },
+        }
+    }
     extras = {
         doc["_id"]: doc
-        for doc in await db[m.TRAILS]
-        .find({"_id": {"$in": ids}}, {"geom": 1, "tags.dog": 1})
-        .to_list(None)
+        async for doc in await db[m.TRAILS].aggregate(
+            [
+                {"$match": {"_id": {"$in": ids}}},
+                {"$project": {"bbox": bbox, "tags.dog": 1}},
+            ]
+        )
     }
     forbidden = await _forbidden_among(db, ids)
     links = await db[m.TRAIL_AREAS].find({"trail_id": {"$in": ids}}).to_list(None)
@@ -454,7 +479,7 @@ async def summaries(db: Database, trails: list[Document], locale: str) -> list[T
     for trail in trails:
         trail_areas = sorted(by_trail.get(trail["_id"], []), key=lambda a: a.get("name") or "")
         extra = extras.get(trail["_id"], {})
-        full = {**trail, "geom": extra.get("geom"), "tags": extra.get("tags") or trail.get("tags")}
+        full = {**trail, "bbox": extra.get("bbox"), "tags": extra.get("tags") or trail.get("tags")}
         summary = to_summary(full, trail_areas, locale, trail["_id"] in forbidden)
         summary.cover = covers.get(trail["_id"])
         result.append(summary)
@@ -463,7 +488,10 @@ async def summaries(db: Database, trails: list[Document], locale: str) -> list[T
 
 async def massif_counts(db: Database, activity: str = "hiking") -> list[tuple[Document, int]]:
     """Active massifs with their number of active trails of the activity (the count of the list)."""
-    massifs = await db[m.AREAS].find({"kind": "massif", "status": "active"}).to_list(None)
+    # Only the names: a massif's outline can be megabytes and is not needed here.
+    massifs = await db[m.AREAS].find(
+        {"kind": "massif", "status": "active"}, {"name": 1, "name_normalized": 1}
+    ).to_list(None)
     if not massifs:
         return []
     rows = await db[m.TRAIL_AREAS].aggregate(
@@ -474,6 +502,7 @@ async def massif_counts(db: Database, activity: str = "hiking") -> list[tuple[Do
                     "from": m.TRAILS,
                     "localField": "trail_id",
                     "foreignField": "_id",
+                    "pipeline": [{"$project": {"status": 1, "activity": 1}}],
                     "as": "t",
                 }
             },
