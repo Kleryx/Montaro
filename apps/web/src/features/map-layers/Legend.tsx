@@ -19,11 +19,15 @@ const SHAPE_COLOR = 'red';
 const COLOR_SHAPE = 'dot';
 const UNKNOWN_MARKING: Marking = { shape: 'unknown', color: 'unknown' };
 
-/** The trail lines as the map draws them (`trailLayers` in `@montaro/map-style`). */
+/**
+ * The trail lines as the map draws them (`trailLayers` in `@montaro/map-style`): one colour for
+ * every trail (`trailLine` of the light theme, #1084); the marking colours are on the symbols only.
+ */
+const TRAIL_LINE = '#7B2D8E';
 const LINES = [
-  { key: 'trailSolid', color: '#D7263D', dash: undefined },
-  { key: 'trailOther', color: '#6B7A70', dash: '4 4' },
-  { key: 'trailAlternative', color: '#1E5BB8', dash: '6 4' },
+  { key: 'trailSolid', color: TRAIL_LINE, dash: undefined },
+  { key: 'trailOther', color: TRAIL_LINE, dash: '4 4' },
+  { key: 'trailAlternative', color: TRAIL_LINE, dash: '6 4' },
 ] as const;
 
 function svgUrl(svg: string): string {

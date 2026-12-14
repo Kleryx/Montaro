@@ -7,7 +7,6 @@ import {
   markingIcon,
   peakLabel,
   poiLabel,
-  trailColor,
   trailLabel,
   trailOffset,
   trailWidth,
@@ -220,7 +219,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       filter: ['all', ['!', IS_ALTERNATIVE], KNOWN_COLOR],
       layout: LINE_LAYOUT,
       paint: {
-        'line-color': trailColor(),
+        'line-color': light.trailLine,
         'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),
@@ -233,7 +232,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       filter: ['all', ['!', IS_ALTERNATIVE], ['!', KNOWN_COLOR]],
       layout: { 'line-join': 'round' },
       paint: {
-        'line-color': trailColor(),
+        'line-color': light.trailLine,
         'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),
@@ -247,7 +246,7 @@ export function trailLayers(light: MapPalette): Layer[] {
       filter: IS_ALTERNATIVE,
       layout: { 'line-join': 'round' },
       paint: {
-        'line-color': trailColor(),
+        'line-color': light.trailLine,
         'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
         'line-offset': trailOffset(light.trailWidthScale),

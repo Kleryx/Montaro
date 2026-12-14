@@ -14,6 +14,7 @@ export const winter: MapPalette = {
   roadCasing: '#B3C1CE',
   protectedArea: '#2B6A7C',
   contour: '#56789A',
+  trailLine: '#7B2D8E',
   trailCasing: '#FFFFFF',
   text: '#1D2C38',
   textHalo: '#FFFFFF',
