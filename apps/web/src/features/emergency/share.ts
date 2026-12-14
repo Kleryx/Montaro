@@ -7,6 +7,34 @@ export interface Position {
   accuracy: number;
   /** Time of the fix. */
   at: Date;
+  /** Altitude in metres above sea level, when the device reports it. */
+  altitude?: number | null;
+  /** Vertical accuracy in metres, when the device reports it. */
+  altitudeAccuracy?: number | null;
+}
+
+/** A fix older than this is shown as stale. */
+export const STALE_AFTER_MS = 2 * 60_000;
+/** A horizontal accuracy worse than this is shown as imprecise. */
+export const IMPRECISE_ABOVE_M = 100;
+
+/** Whole minutes since the fix, never negative. */
+export function ageMinutes(position: Position, now: Date): number {
+  return Math.max(0, Math.floor((now.getTime() - position.at.getTime()) / 60_000));
+}
+
+export function isStale(position: Position, now: Date): boolean {
+  return now.getTime() - position.at.getTime() > STALE_AFTER_MS;
+}
+
+export function isImprecise(position: Position): boolean {
+  return position.accuracy > IMPRECISE_ABOVE_M;
+}
+
+/** Altitude rounded to the metre, or null when the device did not give one. */
+export function altitudeOf(position: Position): number | null {
+  const value = position.altitude;
+  return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : null;
 }
 
 export function formatTime(date: Date): string {
