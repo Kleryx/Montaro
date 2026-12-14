@@ -20,6 +20,7 @@ from montaro_api.modules.moderation.schemas import (
     FlagIn,
     Item,
     ItemPage,
+    NOT_FLAGGABLE,
     Preview,
     PreviewAuthor,
     Target,
@@ -59,6 +60,11 @@ async def create_flag(
     db: Database, handlers: Handlers, user_id: uuid.UUID, payload: FlagIn
 ) -> Document:
     target = payload.target
+    if target.type in NOT_FLAGGABLE:
+        raise AppError(
+            "not_flaggable", 422, "This kind of content cannot be flagged.",
+            {"fields": [{"field": "target.type", "issue": "not_flaggable"}]},
+        )  # fmt: skip
     handler = handler_for(handlers, target.type)
     if await handler.preview(db, target.id) is None:
         raise AppError("not_found", 404, "The content does not exist.")
@@ -128,13 +134,16 @@ async def create_flag(
 # --- queue -----------------------------------------------------------------------------------
 
 
-async def _sync_pending(db: Database, handlers: Handlers) -> None:
-    """Content that waits for pre-moderation gets a queue item too (one per target)."""
+async def _sync_pending(db: Database, handlers: Handlers) -> dict[str, list[uuid.UUID]]:
+    """Content that waits for pre-moderation gets a queue item too (one per target). Returns the
+    ids waiting, by type."""
+    waiting: dict[str, list[uuid.UUID]] = {}
     for target_type, handler in handlers.items():
         list_pending = getattr(handler, "list_pending", None)
         if list_pending is None:
             continue
         for pending in await list_pending(db, PENDING_LIMIT):
+            waiting.setdefault(target_type, []).append(pending["id"])
             await db[MODERATION_ITEMS].update_one(
                 {"target_type": target_type, "target_id": pending["id"]},
                 {
@@ -149,6 +158,7 @@ async def _sync_pending(db: Database, handlers: Handlers) -> None:
                 },
                 upsert=True,
             )
+    return waiting
 
 
 async def _preview(db: Database, handlers: Handlers, item: Document) -> Preview | None:
@@ -201,10 +211,22 @@ async def list_queue(
     target_type: str | None,
 ) -> ItemPage:
     """Open items are oldest first; resolved ones newest first."""
+    waiting: dict[str, list[uuid.UUID]] = {}
     if status == "open":
-        await _sync_pending(db, handlers)
+        waiting = await _sync_pending(db, handlers)
     direction = 1 if status == "open" else -1
     query: dict[str, Any] = {"status": status}
+    if status == "open":
+        # Old flags on content that is not flagged any more (photos, #1025) stay in the database
+        # but leave the queue; content of that kind that waits for pre-moderation stays.
+        query["$nor"] = [
+            {
+                "target_type": kind,
+                "flags_count": {"$gt": 0},
+                "target_id": {"$nin": waiting.get(kind, [])},
+            }
+            for kind in sorted(NOT_FLAGGABLE)
+        ]
     if target_type:
         query["target_type"] = target_type
     if page.cursor is not None:

@@ -12,7 +12,6 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { FlagButton } from '@/features/flag-content/FlagButton';
 
 import type { Photo } from './api';
 import { FramedPhoto } from './PhotoImage';
@@ -321,9 +320,6 @@ export function PhotoLightbox({
           </figure>
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
             {arrows('size-11 min-h-11 min-w-11', true)}
-            <div className="rounded-full bg-white/90 text-text">
-              <FlagButton target={{ type: 'photo', id: photo.id }} />
-            </div>
           </div>
         </section>,
         document.body,
@@ -386,7 +382,6 @@ export function PhotoLightbox({
           </figure>
           <div className="relative flex items-center justify-between gap-2">
             {arrows('size-9 min-h-9 min-w-9', false)}
-            <FlagButton target={{ type: 'photo', id: photo.id }} />
           </div>
         </section>
       );
@@ -430,7 +425,6 @@ export function PhotoLightbox({
         </figure>
         <div className="flex items-center justify-between gap-3">
           {arrows(arrow.replace(' px-0', ''), false)}
-          <FlagButton target={{ type: 'photo', id: photo.id }} />
         </div>
       </section>
     );
@@ -495,7 +489,6 @@ export function PhotoLightbox({
             <span className="sr-only">{t('lightbox.next')}</span>
           </Button>
         </div>
-        <FlagButton target={{ type: 'photo', id: photo.id }} />
       </div>
     </Dialog>
   );

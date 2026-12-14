@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { apiFetch } from '@/lib/api';
 
+/** Photos are not flagged any more (#1025): they are checked before they are shown. */
 export const FLAG_TARGET_TYPES = [
   'review',
-  'photo',
   'report',
   'hazard',
   'question',
