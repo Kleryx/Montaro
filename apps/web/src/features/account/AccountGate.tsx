@@ -50,7 +50,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   if (me.data === null) return <p className="p-6">{t('access.redirecting')}</p>;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:p-6">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:flex-row md:p-6">
       <aside className="md:w-64 md:shrink-0">
         <AccountNav />
       </aside>

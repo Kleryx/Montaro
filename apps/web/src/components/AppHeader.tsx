@@ -198,7 +198,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
           {t('app.skipToContent')}
         </a>
         <div
-          className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4 lg:gap-6"
+          className="mx-auto flex h-full max-w-[1440px] items-center gap-3 px-4 lg:gap-6"
         >
           <Link
             href="/"

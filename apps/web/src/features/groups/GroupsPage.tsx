@@ -64,7 +64,7 @@ export function GroupsPage() {
   return (
     <GroupsGate next="/groups">
       {() => (
-        <div className="mx-auto flex max-w-2xl flex-col gap-6">
+        <div className="mx-auto flex max-w-4xl flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-3xl font-bold">{t('title')}</h1>
             <Link

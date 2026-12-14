@@ -72,5 +72,16 @@
     "text": "Date din OpenStreetMap.",
     "link": "Vezi locul pe OpenStreetMap",
     "attribution": "© OpenStreetMap contributors"
+  },
+  "water": {
+    "title": "Cea mai apropiată sursă de apă",
+    "loading": "Se caută sursa de apă…",
+    "failed": "Sursa de apă nu a putut fi căutată.",
+    "retry": "Încearcă din nou",
+    "none": "Nicio sursă de apă cunoscută pe o rază de {km} km",
+    "meters": "{value} m",
+    "km": "{value} km",
+    "direction": "spre {cardinal}",
+    "notice": "Izvoarele și punctele de apă vin din OpenStreetMap. Pot seca, iar apa nu e garantată potabilă: verifică la fața locului și ia apă cu tine."
   }
 }

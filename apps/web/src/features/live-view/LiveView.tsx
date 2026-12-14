@@ -61,7 +61,7 @@ export function LiveView({ token }: { token: string }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-4">
       {body}
       <EmergencyNote />
     </div>

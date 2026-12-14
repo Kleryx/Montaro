@@ -89,7 +89,7 @@ export function GuideProfilePage({ id }: { id: string }) {
   } else body = <Loaded guide={query.data} />;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
       <Link href="/guides" className="inline-flex min-h-11 items-center underline">
         {t('profile.back')}
       </Link>

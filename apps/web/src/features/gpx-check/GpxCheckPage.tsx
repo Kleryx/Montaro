@@ -200,7 +200,7 @@ export function GpxCheckPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold md:text-3xl">{t('title')}</h1>
         <p className="text-text-muted">{t('description')}</p>

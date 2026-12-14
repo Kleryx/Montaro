@@ -90,7 +90,7 @@ export function SearchPage({ q, ai }: { q: string; ai: boolean }) {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 py-2">
+    <div className="mx-auto max-w-7xl space-y-5 py-2">
       <header className="space-y-1">
         <h1 className="text-3xl font-semibold text-balance">{t('title')}</h1>
         <p className="text-text-muted">{ta('disclaimer')}</p>

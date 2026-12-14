@@ -140,7 +140,13 @@ async def _trails(db: Database, poi: Document, locale: str) -> list[PoiTrail]:
     if not links:
         return []
     away = {link["trail_id"]: link["distance_from_trail_m"] for link in links}
-    trails = await db[m.TRAILS].find({"_id": {"$in": list(away)}, "status": "active"}).to_list(None)
+    # Without the geometry: a long trail's line is hundreds of KB and the summary only needs its
+    # bounding box, which `summaries` computes in the database.
+    trails = (
+        await db[m.TRAILS]
+        .find({"_id": {"$in": list(away)}, "status": "active"}, {"geom": 0})
+        .to_list(None)
+    )
     result = [
         PoiTrail(trail=summary, distance_from_trail_m=away[trail["_id"]])
         for trail, summary in zip(trails, await summaries(db, trails, locale), strict=True)

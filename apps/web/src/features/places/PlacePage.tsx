@@ -1,9 +1,8 @@
 'use client';
 
-import { Button, Callout, Card, EmptyState, UnknownValue } from '@montaro/ui';
+import { Button, Callout, EmptyState, UnknownValue } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { HutStatusSection } from '@/features/hut-status/HutStatusSection';
@@ -14,67 +13,11 @@ import { useOnlineStatus } from '@/lib/online';
 import { iconPath, isHut, isPlaceCategory } from './categories';
 import { ClimbingFacts } from './Climbing';
 import { fetchPlace, placeKey } from './client';
+import { NearestWater } from './NearestWater';
 import { PlaceMap } from './PlaceMap';
 import { PlacePhotos } from './PlacePhotos';
 import type { Place } from './schemas';
 import { TrailCard } from './TrailCard';
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-      <dt className="font-medium sm:w-48">{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
-function Facts({ place }: { place: Place }) {
-  const t = useTranslations('places');
-  const { facts } = place;
-  const unknown = <UnknownValue label={t('facts.unknown')} />;
-  return (
-    <Card title={t('facts.title')} headingLevel={2}>
-      <dl className="flex flex-col gap-3">
-        <Fact label={t('facts.openingHours')}>{facts.opening_hours ?? unknown}</Fact>
-        <Fact label={t('facts.website')}>
-          {facts.website ? (
-            <a
-              href={facts.website}
-              rel="noopener noreferrer nofollow"
-              className="inline-flex min-h-11 items-center break-all underline"
-            >
-              {facts.website}
-            </a>
-          ) : (
-            unknown
-          )}
-        </Fact>
-        <Fact label={t('facts.phone')}>
-          {facts.phone ? (
-            <a
-              href={`tel:${facts.phone.replace(/[^+\d]/g, '')}`}
-              className="inline-flex min-h-11 items-center underline"
-            >
-              {facts.phone}
-            </a>
-          ) : (
-            unknown
-          )}
-        </Fact>
-        <Fact label={t('facts.capacity')}>
-          {facts.capacity === null ? unknown : t('facts.capacityValue', { count: facts.capacity })}
-        </Fact>
-        <Fact label={t('facts.drinkingWater')}>
-          {facts.drinking_water === null
-            ? unknown
-            : facts.drinking_water
-              ? t('facts.yes')
-              : t('facts.no')}
-        </Fact>
-      </dl>
-    </Card>
-  );
-}
 
 function Header({ place }: { place: Place }) {
   const t = useTranslations('places');
@@ -117,15 +60,15 @@ function Loaded({ place }: { place: Place }) {
   const [lon, lat] = place.geometry.coordinates;
   const name = place.name ?? t('unnamed');
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <Header place={place} />
       <PlaceMap lon={lon} lat={lat} name={name} />
+      <VisiblePeaksSection placeId={place.id} />
       <PlacePhotos placeId={place.id} name={name} />
       {isHut(place.category) ? <Callout variant="info" title={t('hutNotice')} /> : null}
-      <Facts place={place} />
       {place.category === 'climbing_crag' ? <ClimbingFacts place={place} /> : null}
       <HutStatusSection placeId={place.id} />
-      <VisiblePeaksSection placeId={place.id} />
+      <NearestWater placeId={place.id} lon={lon} lat={lat} />
       <section aria-labelledby="place-areas" className="flex flex-col gap-2">
         <h2 id="place-areas" className="text-xl font-semibold">
           {t('areas.title')}
