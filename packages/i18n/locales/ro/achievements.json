@@ -1,0 +1,541 @@
+{
+  "title": "Realizări",
+  "intro": "Realizările se calculează din activitățile tale și le vezi doar tu. Nu există clasamente, iar nimic de aici nu cere viteză sau riscuri: contează drumul, nu recordul. Realizările deblocate rămân ale tale.",
+  "summary": "{unlocked} din {total} deblocate",
+  "loading": "Se încarcă realizările…",
+  "loadFailed": "Realizările nu s-au putut încărca.",
+  "retry": "Încearcă din nou",
+  "all": "Toate",
+  "filter": "Grup",
+  "status": "Stare",
+  "statusAll": "Toate",
+  "statusUnlocked": "Deblocate",
+  "statusLocked": "Blocate",
+  "unlocked": "Deblocată",
+  "unlockedOn": "Deblocată pe {date}",
+  "locked": "Blocată",
+  "new": "Nouă",
+  "newBanner": "{count, plural, one {Ai deblocat o realizare nouă!} few {Ai deblocat # realizări noi!} other {Ai deblocat # de realizări noi!}}",
+  "progress": "{current} din {target} {unit}",
+  "units": {
+    "count": "",
+    "km": "km",
+    "m": "m",
+    "h": "ore",
+    "weeks": "săptămâni",
+    "months": "luni",
+    "years": "ani"
+  },
+  "tiers": {
+    "bronze": "bronz",
+    "silver": "argint",
+    "gold": "aur",
+    "platinum": "platină",
+    "special": "specială"
+  },
+  "empty": "Nicio realizare în această selecție.",
+  "groups": {
+    "peaks": {
+      "name": "Vârfuri",
+      "description": "Câte vârfuri diferite ai atins."
+    },
+    "repeat": {
+      "name": "Întoarceri",
+      "description": "Vârfurile pe care le revezi."
+    },
+    "altitude": {
+      "name": "Altitudine",
+      "description": "Cât de sus ai ajuns."
+    },
+    "specific": {
+      "name": "Vârfuri cunoscute",
+      "description": "Câteva vârfuri pe care mulți le au pe listă."
+    },
+    "massifs": {
+      "name": "Grupe montane",
+      "description": "Munții pe care i-ai străbătut."
+    },
+    "distance": {
+      "name": "Distanță",
+      "description": "Kilometri adunați, fără grabă."
+    },
+    "ascent": {
+      "name": "Urcare cumulată",
+      "description": "Metri urcați, pe îndelete."
+    },
+    "activities": {
+      "name": "Activități",
+      "description": "Câte ieșiri ai la activ și pe câte trasee."
+    },
+    "seasons": {
+      "name": "Sezoane",
+      "description": "Munții în toate anotimpurile, cu cap."
+    },
+    "streaks": {
+      "name": "Regularitate",
+      "description": "Seriile tale cele mai lungi. Pauzele sunt normale."
+    },
+    "types": {
+      "name": "Feluri de ture",
+      "description": "Mersul pe jos, alergarea, bicicleta."
+    },
+    "time": {
+      "name": "Timp în mișcare",
+      "description": "Ore petrecute afară."
+    }
+  },
+  "items": {
+    "peaks_distinct_1": {
+      "name": "Primul vârf",
+      "description": "Ajungi la 1 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_3": {
+      "name": "Trio de vârfuri",
+      "description": "Ajungi la 3 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_5": {
+      "name": "Mâna de vârfuri",
+      "description": "Ajungi la 5 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_10": {
+      "name": "Zece vârfuri",
+      "description": "Ajungi la 10 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_15": {
+      "name": "Colecționar de culmi",
+      "description": "Ajungi la 15 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_25": {
+      "name": "Sfert de sută",
+      "description": "Ajungi la 25 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_50": {
+      "name": "Jumătate de sută",
+      "description": "Ajungi la 50 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_75": {
+      "name": "Trei sferturi",
+      "description": "Ajungi la 75 vârfuri diferite, din activitățile tale."
+    },
+    "peaks_distinct_100": {
+      "name": "Suta de vârfuri",
+      "description": "Ajungi la 100 vârfuri diferite, din activitățile tale."
+    },
+    "peak_max_visits_3": {
+      "name": "Te-ai întors",
+      "description": "Ajungi pe același vârf în 3 activități diferite."
+    },
+    "peak_max_visits_5": {
+      "name": "Prieten al vârfului",
+      "description": "Ajungi pe același vârf în 5 activități diferite."
+    },
+    "peak_max_visits_10": {
+      "name": "Vecin de creastă",
+      "description": "Ajungi pe același vârf în 10 activități diferite."
+    },
+    "max_ele_1000": {
+      "name": "Peste o mie",
+      "description": "Ajungi pe un vârf cu altitudinea de cel puțin 1.000 m."
+    },
+    "max_ele_1500": {
+      "name": "Mia cinci sute",
+      "description": "Ajungi pe un vârf cu altitudinea de cel puțin 1.500 m."
+    },
+    "max_ele_2000": {
+      "name": "Pe plafonul de 2.000",
+      "description": "Ajungi pe un vârf cu altitudinea de cel puțin 2.000 m."
+    },
+    "max_ele_2300": {
+      "name": "Aproape de cer",
+      "description": "Ajungi pe un vârf cu altitudinea de cel puțin 2.300 m."
+    },
+    "max_ele_2500": {
+      "name": "Acoperișul țării",
+      "description": "Ajungi pe un vârf cu altitudinea de cel puțin 2.500 m."
+    },
+    "peaks_above_2000_1": {
+      "name": "Primul de peste 2.000",
+      "description": "Ajungi la 1 vârfuri diferite de cel puțin 2.000 m."
+    },
+    "peaks_above_2000_5": {
+      "name": "Cinci de peste 2.000",
+      "description": "Ajungi la 5 vârfuri diferite de cel puțin 2.000 m."
+    },
+    "peaks_above_2000_10": {
+      "name": "Zece de peste 2.000",
+      "description": "Ajungi la 10 vârfuri diferite de cel puțin 2.000 m."
+    },
+    "peaks_above_2000_25": {
+      "name": "Cetățean al înălțimilor",
+      "description": "Ajungi la 25 vârfuri diferite de cel puțin 2.000 m."
+    },
+    "peaks_above_1500_5": {
+      "name": "Cinci la 1.500",
+      "description": "Ajungi la 5 vârfuri diferite de cel puțin 1.500 m."
+    },
+    "peaks_above_1500_10": {
+      "name": "Zece la 1.500",
+      "description": "Ajungi la 10 vârfuri diferite de cel puțin 1.500 m."
+    },
+    "peaks_above_1500_25": {
+      "name": "Douăzeci și cinci la 1.500",
+      "description": "Ajungi la 25 vârfuri diferite de cel puțin 1.500 m."
+    },
+    "massifs_count_3": {
+      "name": "Trei munți",
+      "description": "Ajungi pe un vârf în 3 dintre grupele montane din catalog."
+    },
+    "massifs_count_5": {
+      "name": "Cinci munți",
+      "description": "Ajungi pe un vârf în 5 dintre grupele montane din catalog."
+    },
+    "massifs_count_10": {
+      "name": "Zece munți",
+      "description": "Ajungi pe un vârf în 10 dintre grupele montane din catalog."
+    },
+    "dist_total_km_50": {
+      "name": "Primii 50 km",
+      "description": "Însumezi 50 km în activitățile tale."
+    },
+    "dist_total_km_100": {
+      "name": "Suta de kilometri",
+      "description": "Însumezi 100 km în activitățile tale."
+    },
+    "dist_total_km_250": {
+      "name": "Drumeț de drum lung",
+      "description": "Însumezi 250 km în activitățile tale."
+    },
+    "dist_total_km_500": {
+      "name": "Cinci sute de kilometri",
+      "description": "Însumezi 500 km în activitățile tale."
+    },
+    "dist_total_km_1000": {
+      "name": "Mii de pași",
+      "description": "Însumezi 1.000 km în activitățile tale."
+    },
+    "dist_total_km_2500": {
+      "name": "Ocolul munților",
+      "description": "Însumezi 2.500 km în activitățile tale."
+    },
+    "dist_single_km_10": {
+      "name": "Zece kilometri într-o zi",
+      "description": "O singură activitate de cel puțin 10 km. Ritmul nu contează."
+    },
+    "dist_single_km_20": {
+      "name": "Douăzeci într-o tură",
+      "description": "O singură activitate de cel puțin 20 km. Ritmul nu contează."
+    },
+    "dist_single_km_30": {
+      "name": "Tură de treizeci",
+      "description": "O singură activitate de cel puțin 30 km. Ritmul nu contează."
+    },
+    "ascent_total_m_1000": {
+      "name": "Primul kilometru în sus",
+      "description": "Însumezi 1.000 m de urcare cumulată."
+    },
+    "ascent_total_m_5000": {
+      "name": "Cinci kilometri de urcuș",
+      "description": "Însumezi 5.000 m de urcare cumulată."
+    },
+    "ascent_total_m_10000": {
+      "name": "Zece mii de metri",
+      "description": "Însumezi 10.000 m de urcare cumulată."
+    },
+    "ascent_total_m_25000": {
+      "name": "Douăzeci și cinci de mii",
+      "description": "Însumezi 25.000 m de urcare cumulată."
+    },
+    "ascent_total_m_50000": {
+      "name": "Cincizeci de mii în sus",
+      "description": "Însumezi 50.000 m de urcare cumulată."
+    },
+    "ascent_total_m_100000": {
+      "name": "O sută de mii de metri",
+      "description": "Însumezi 100.000 m de urcare cumulată."
+    },
+    "ascent_single_m_500": {
+      "name": "Urcuș de 500",
+      "description": "O singură activitate cu cel puțin 500 m de urcare. Ritmul nu contează."
+    },
+    "ascent_single_m_1000": {
+      "name": "Urcuș de 1.000",
+      "description": "O singură activitate cu cel puțin 1.000 m de urcare. Ritmul nu contează."
+    },
+    "ascent_single_m_1500": {
+      "name": "Urcuș de 1.500",
+      "description": "O singură activitate cu cel puțin 1.500 m de urcare. Ritmul nu contează."
+    },
+    "activities_count_1": {
+      "name": "Prima activitate",
+      "description": "Salvezi 1 activități."
+    },
+    "activities_count_5": {
+      "name": "Cinci ieșiri",
+      "description": "Salvezi 5 activități."
+    },
+    "activities_count_10": {
+      "name": "Zece ieșiri",
+      "description": "Salvezi 10 activități."
+    },
+    "activities_count_25": {
+      "name": "Douăzeci și cinci",
+      "description": "Salvezi 25 activități."
+    },
+    "activities_count_50": {
+      "name": "Cincizeci de ieșiri",
+      "description": "Salvezi 50 activități."
+    },
+    "activities_count_100": {
+      "name": "O sută de ieșiri",
+      "description": "Salvezi 100 activități."
+    },
+    "activities_count_250": {
+      "name": "Veteran de munte",
+      "description": "Salvezi 250 activități."
+    },
+    "peaks_per_activity_2": {
+      "name": "Două vârfuri într-o tură",
+      "description": "Ajungi la 2 vârfuri diferite în aceeași activitate."
+    },
+    "peaks_per_activity_3": {
+      "name": "Trei vârfuri într-o tură",
+      "description": "Ajungi la 3 vârfuri diferite în aceeași activitate."
+    },
+    "trails_distinct_5": {
+      "name": "Cinci trasee",
+      "description": "Parcurgi 5 trasee diferite, legate de activități."
+    },
+    "trails_distinct_10": {
+      "name": "Zece trasee",
+      "description": "Parcurgi 10 trasee diferite, legate de activități."
+    },
+    "trails_distinct_25": {
+      "name": "Douăzeci și cinci de trasee",
+      "description": "Parcurgi 25 trasee diferite, legate de activități."
+    },
+    "trail_activities_5": {
+      "name": "Pe cărări marcate",
+      "description": "5 activități legate de un traseu marcat."
+    },
+    "trail_activities_25": {
+      "name": "Fidel traseelor",
+      "description": "25 activități legate de un traseu marcat."
+    },
+    "months_distinct_6": {
+      "name": "Jumătate de an",
+      "description": "Ai activități în 6 luni diferite ale anului."
+    },
+    "months_distinct_12": {
+      "name": "Toate lunile",
+      "description": "Ai activități în 12 luni diferite ale anului."
+    },
+    "years_active_2": {
+      "name": "Al doilea an",
+      "description": "Ai activități în 2 ani diferiți."
+    },
+    "years_active_3": {
+      "name": "Al treilea an",
+      "description": "Ai activități în 3 ani diferiți."
+    },
+    "years_active_5": {
+      "name": "Cinci ani la munte",
+      "description": "Ai activități în 5 ani diferiți."
+    },
+    "week_streak_2": {
+      "name": "Două săptămâni la rând",
+      "description": "2 săptămâni consecutive cu cel puțin o activitate. Se ține cont de cea mai lungă serie a ta, iar pauzele nu iau nimic."
+    },
+    "week_streak_4": {
+      "name": "O lună de săptămâni",
+      "description": "4 săptămâni consecutive cu cel puțin o activitate. Se ține cont de cea mai lungă serie a ta, iar pauzele nu iau nimic."
+    },
+    "week_streak_8": {
+      "name": "Opt săptămâni la rând",
+      "description": "8 săptămâni consecutive cu cel puțin o activitate. Se ține cont de cea mai lungă serie a ta, iar pauzele nu iau nimic."
+    },
+    "week_streak_12": {
+      "name": "Un anotimp de săptămâni",
+      "description": "12 săptămâni consecutive cu cel puțin o activitate. Se ține cont de cea mai lungă serie a ta, iar pauzele nu iau nimic."
+    },
+    "month_streak_3": {
+      "name": "Trei luni la rând",
+      "description": "3 luni consecutive cu cel puțin o activitate. Se ține cont de cea mai lungă serie a ta, iar pauzele nu iau nimic."
+    },
+    "month_streak_6": {
+      "name": "Șase luni la rând",
+      "description": "6 luni consecutive cu cel puțin o activitate. Se ține cont de cea mai lungă serie a ta, iar pauzele nu iau nimic."
+    },
+    "month_streak_12": {
+      "name": "Un an fără pauză",
+      "description": "12 luni consecutive cu cel puțin o activitate. Se ține cont de cea mai lungă serie a ta, iar pauzele nu iau nimic."
+    },
+    "types_distinct_2": {
+      "name": "Două feluri de ture",
+      "description": "Ai activități de 2 tipuri diferite."
+    },
+    "types_distinct_3": {
+      "name": "Trei feluri de ture",
+      "description": "Ai activități de 3 tipuri diferite."
+    },
+    "types_distinct_4": {
+      "name": "Om al tuturor sporturilor",
+      "description": "Ai activități de 4 tipuri diferite."
+    },
+    "type_count_hiking_10": {
+      "name": "Zece drumeții",
+      "description": "10 activități de drumeție."
+    },
+    "type_count_hiking_50": {
+      "name": "Cincizeci de drumeții",
+      "description": "50 activități de drumeție."
+    },
+    "hours_total_10": {
+      "name": "Zece ore pe cărare",
+      "description": "Însumezi 10 ore în mișcare."
+    },
+    "hours_total_50": {
+      "name": "Cincizeci de ore",
+      "description": "Însumezi 50 ore în mișcare."
+    },
+    "hours_total_100": {
+      "name": "O sută de ore",
+      "description": "Însumezi 100 ore în mișcare."
+    },
+    "hours_total_250": {
+      "name": "Două sute cincizeci de ore",
+      "description": "Însumezi 250 ore în mișcare."
+    },
+    "hours_single_4": {
+      "name": "Patru ore în mers",
+      "description": "O singură activitate de cel puțin 4 ore în mișcare. Ritmul nu contează."
+    },
+    "hours_single_8": {
+      "name": "Opt ore în mers",
+      "description": "O singură activitate de cel puțin 8 ore în mișcare. Ritmul nu contează."
+    },
+    "peak_moldoveanu": {
+      "name": "Moldoveanu",
+      "description": "Ajungi pe Moldoveanu (Munții Făgăraș). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "peak_negoiu": {
+      "name": "Negoiu",
+      "description": "Ajungi pe Negoiu (Munții Făgăraș). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "peak_omu": {
+      "name": "Vârful Omu",
+      "description": "Ajungi pe Vârful Omu (Bucegi). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "peak_peleaga": {
+      "name": "Peleaga",
+      "description": "Ajungi pe Peleaga (Retezat). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "peak_parangul_mare": {
+      "name": "Parângul Mare",
+      "description": "Ajungi pe Parângul Mare (Parâng). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "peak_pietrosul_rodnei": {
+      "name": "Pietrosul Rodnei",
+      "description": "Ajungi pe Pietrosul Rodnei (Rodna). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "peak_toaca": {
+      "name": "Toaca",
+      "description": "Ajungi pe Toaca (Ceahlău). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "peak_la_om": {
+      "name": "La Om",
+      "description": "Ajungi pe La Om (Piatra Craiului). Se potrivește după numele din date, deci un vârf scris altfel nu apare."
+    },
+    "massif_retezat": {
+      "name": "Pe munții Retezat",
+      "description": "Ajungi pe un vârf cu nume din masivul Retezat."
+    },
+    "massif_fagaras": {
+      "name": "Pe munții Făgăraș",
+      "description": "Ajungi pe un vârf cu nume din masivul Făgăraș."
+    },
+    "massif_bucegi": {
+      "name": "Pe munții Bucegi",
+      "description": "Ajungi pe un vârf cu nume din masivul Bucegi."
+    },
+    "massif_piatra_craiului": {
+      "name": "Pe munții Piatra Craiului",
+      "description": "Ajungi pe un vârf cu nume din masivul Piatra Craiului."
+    },
+    "massif_rodna": {
+      "name": "Pe munții Rodna",
+      "description": "Ajungi pe un vârf cu nume din masivul Rodna."
+    },
+    "massif_parang": {
+      "name": "Pe munții Parâng",
+      "description": "Ajungi pe un vârf cu nume din masivul Parâng."
+    },
+    "massif_ceahlau": {
+      "name": "Pe munții Ceahlău",
+      "description": "Ajungi pe un vârf cu nume din masivul Ceahlău."
+    },
+    "massif_calimani": {
+      "name": "Pe munții Călimani",
+      "description": "Ajungi pe un vârf cu nume din masivul Călimani."
+    },
+    "massif_ciucas": {
+      "name": "Pe munții Ciucaș",
+      "description": "Ajungi pe un vârf cu nume din masivul Ciucaș."
+    },
+    "massif_piatra_mare": {
+      "name": "Pe munții Piatra Mare",
+      "description": "Ajungi pe un vârf cu nume din masivul Piatra Mare."
+    },
+    "massif_baiului": {
+      "name": "Pe munții Baiu",
+      "description": "Ajungi pe un vârf cu nume din masivul Baiu."
+    },
+    "massif_vladeasa": {
+      "name": "Pe munții Vlădeasa",
+      "description": "Ajungi pe un vârf cu nume din masivul Vlădeasa."
+    },
+    "massif_tarcu": {
+      "name": "Pe munții Țarcu",
+      "description": "Ajungi pe un vârf cu nume din masivul Țarcu."
+    },
+    "massif_semenic": {
+      "name": "Pe munții Semenic",
+      "description": "Ajungi pe un vârf cu nume din masivul Semenic."
+    },
+    "massif_hasmas": {
+      "name": "Pe munții Hășmaș",
+      "description": "Ajungi pe un vârf cu nume din masivul Hășmaș."
+    },
+    "season_spring": {
+      "name": "Vârf de primăvară",
+      "description": "Ajungi pe un vârf în martie, aprilie sau mai."
+    },
+    "season_summer": {
+      "name": "Vârf de vară",
+      "description": "Ajungi pe un vârf în iunie, iulie sau august."
+    },
+    "season_autumn": {
+      "name": "Vârf de toamnă",
+      "description": "Ajungi pe un vârf în septembrie, octombrie sau noiembrie."
+    },
+    "seasons_three": {
+      "name": "Trei anotimpuri, același an",
+      "description": "În același an, ajungi pe vârfuri în primăvară, vară și toamnă."
+    },
+    "type_running_10": {
+      "name": "Zece alergări",
+      "description": "10 activități de alergare."
+    },
+    "type_bicycle_10": {
+      "name": "Zece ture pe bicicletă",
+      "description": "10 activități cu bicicleta."
+    },
+    "type_mtb_10": {
+      "name": "Zece ture MTB",
+      "description": "10 activități de mountain bike."
+    },
+    "type_snowshoe_1": {
+      "name": "Pe rachete",
+      "description": "Prima activitate cu rachete de zăpadă."
+    }
+  }
+}
