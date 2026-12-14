@@ -304,5 +304,26 @@
       "bag_liner": "Cearșaf pentru sac de dormit",
       "camp_pillow": "Pernă de camping"
     }
+  },
+  "checklist": {
+    "title": "Checklist pe tipuri de tură",
+    "intro": "Alege tipul turei și vezi o listă generică de echipament de verificat. Filtrele se pot combina. Lista e orientativă, nu garantează că ești pregătit: verifică prognoza, traseul și condițiile înainte de plecare.",
+    "filters": "Filtre",
+    "filter": {
+      "winter": "Iarnă",
+      "summer": "Vară",
+      "long": "Tură lungă",
+      "short": "Tură scurtă",
+      "difficult": "Dificilă",
+      "technical": "Tehnică"
+    },
+    "clear": "Șterge filtrele",
+    "none": "Nu ai ales niciun filtru: vezi doar lista de bază.",
+    "empty": "Nu avem elemente pentru filtrele alese.",
+    "count": "{checked} din {total} bifate",
+    "base": "De bază",
+    "disclaimer": "Listă generică, nu recomandare personalizată. Nu e suficientă și nu garantează siguranța; unele elemente cer experiență sau ghid.",
+    "saveError": "Nu am putut salva bifele în cont. Rămân salvate pe acest dispozitiv.",
+    "loginHint": "Intră în cont ca să păstrezi bifele și pe contul tău."
   }
 }

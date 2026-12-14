@@ -304,5 +304,26 @@
       "bag_liner": "Sleeping bag liner",
       "camp_pillow": "Camp pillow"
     }
+  },
+  "checklist": {
+    "title": "Checklist by trip type",
+    "intro": "Pick the trip type to see a generic list of gear to check. Filters can be combined. The list is indicative and does not mean you are prepared: check the forecast, the route and the conditions before you leave.",
+    "filters": "Filters",
+    "filter": {
+      "winter": "Winter",
+      "summer": "Summer",
+      "long": "Long trip",
+      "short": "Short trip",
+      "difficult": "Difficult",
+      "technical": "Technical"
+    },
+    "clear": "Clear filters",
+    "none": "No filter selected: you only see the base list.",
+    "empty": "No items for the selected filters.",
+    "count": "{checked} of {total} checked",
+    "base": "Base",
+    "disclaimer": "Generic list, not a personalised recommendation. It is not sufficient and does not guarantee safety; some items need experience or a guide.",
+    "saveError": "Could not save your checks to your account. They stay saved on this device.",
+    "loginHint": "Log in to keep your checks on your account too."
   }
 }
