@@ -8,7 +8,7 @@ import {
   peakLabel,
   poiLabel,
   trailLabel,
-  trailOffset,
+  markingOffset,
   trailWidth,
 } from '../expressions';
 import { GROUP_METADATA_KEY } from '../groups';
@@ -209,7 +209,6 @@ export function trailLayers(light: MapPalette): Layer[] {
         'line-color': light.trailCasing,
         'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(casingExtra, light.trailWidthScale),
-        'line-offset': trailOffset(light.trailWidthScale),
       },
     }),
     tag('trails', {
@@ -222,7 +221,6 @@ export function trailLayers(light: MapPalette): Layer[] {
         'line-color': light.trailLine,
         'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
-        'line-offset': trailOffset(light.trailWidthScale),
       },
     }),
     tag('trails', {
@@ -235,7 +233,6 @@ export function trailLayers(light: MapPalette): Layer[] {
         'line-color': light.trailLine,
         'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
-        'line-offset': trailOffset(light.trailWidthScale),
         'line-dasharray': [2, 2],
       },
     }),
@@ -249,7 +246,6 @@ export function trailLayers(light: MapPalette): Layer[] {
         'line-color': light.trailLine,
         'line-opacity': TRAIL_OPACITY,
         'line-width': trailWidth(0, light.trailWidthScale),
-        'line-offset': trailOffset(light.trailWidthScale),
         'line-dasharray': [3, 2],
       },
     }),
@@ -266,6 +262,9 @@ export function trailLayers(light: MapPalette): Layer[] {
         'icon-size': 1,
         'icon-allow-overlap': true,
         'icon-rotation-alignment': 'viewport',
+        // The trails of a common stretch share one line (no `line-offset`, #1085); their markings
+        // stand in a row across it instead of on top of each other.
+        'icon-offset': markingOffset(),
       },
     }),
   ];
