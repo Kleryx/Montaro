@@ -14,6 +14,7 @@ import { WeekOverview } from './WeekOverview';
 import { forecastDays, formatHourMinute, TIME_ZONE } from './time';
 import { describeCode } from './wmo';
 import { WeatherIcon } from './WeatherIcon';
+import { TemperatureBadge, TemperatureLegend } from './temperature-scale';
 
 /** The forecast of a trail: day selector, a card per point, hourly chart and table. */
 export function TrailWeatherPanel({
@@ -182,6 +183,11 @@ function Forecast({ weather, maxEleM }: { weather: TrailWeather; maxEleM: number
           <PointCard key={point.kind} point={point} />
         ))}
       </ul>
+      <TemperatureLegend
+        label={t('temperatureScale')}
+        from={t('valueTemperature', { value: '≤ -10' })}
+        to={t('valueTemperature', { value: '≥ 30' })}
+      />
       <MountainRisks weather={weather} maxEleM={maxEleM} />
       {selected ? (
         <PointDetail points={weather.points} selected={selected} onSelect={setSelectedKind} />
@@ -229,8 +235,11 @@ function useValueFormatters() {
   return {
     unknown,
     number,
-    temperature: (v: number | null): ReactNode =>
-      v === null ? unknown : t('valueTemperature', { value: number(v) }),
+    temperature: (v: number | null): ReactNode => (
+      <TemperatureBadge celsius={v} fallback={unknown}>
+        {v === null ? null : t('valueTemperature', { value: number(v) })}
+      </TemperatureBadge>
+    ),
     precipitation: (v: number | null): ReactNode =>
       v === null ? unknown : t('valuePrecipitation', { value: number(v) }),
     gusts: (v: number | null): ReactNode =>

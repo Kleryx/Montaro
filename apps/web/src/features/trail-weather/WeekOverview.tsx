@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 
 import { ApiError } from '@/lib/api';
 
+import { TemperatureBadge } from './temperature-scale';
 import { fetchWeek, type WeekDay, type WeekFlag, weekKey } from './api';
 
 const FLAG_ICONS: Record<WeekFlag, string> = {
@@ -148,6 +149,15 @@ function DayRow({
           min: number(day.temperature_min_c, 1),
           max: number(day.temperature_max_c, 1),
         });
+  const temperatureNode: ReactNode =
+    day.temperature_min_c === null || day.temperature_max_c === null ? (
+      unknown
+    ) : (
+      // The badge takes the colour of the day's maximum.
+      <TemperatureBadge celsius={day.temperature_max_c} fallback={unknown}>
+        {temperature}
+      </TemperatureBadge>
+    );
   return (
     <tr className="border-b border-border" data-date={day.date}>
       <th scope="row" className="py-1 pr-3 font-medium">
@@ -161,7 +171,7 @@ function DayRow({
           {short}
         </button>
       </th>
-      <td className="py-1 pr-3">{temperature}</td>
+      <td className="py-1 pr-3">{temperatureNode}</td>
       <td className="py-1 pr-3">
         {day.precipitation_sum_mm === null
           ? unknown

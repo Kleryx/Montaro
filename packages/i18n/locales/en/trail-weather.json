@@ -15,6 +15,7 @@
   "precipitation": "Precipitation",
   "gusts": "Maximum gusts",
   "freezingLevel": "Freezing level",
+  "temperatureScale": "Temperature scale:",
   "valueTemperature": "{value} °C",
   "valuePrecipitation": "{value} mm",
   "valueGusts": "{value} km/h",
