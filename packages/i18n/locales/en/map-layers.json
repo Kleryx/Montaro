@@ -33,6 +33,11 @@
   },
   "legend": {
     "markings": "Markings",
+    "markingShapes": "Shapes",
+    "markingColors": "Colours",
+    "huts": "Huts",
+    "shape": { "stripe": "Stripe", "cross": "Cross", "triangle": "Triangle", "dot": "Dot" },
+    "color": { "red": "Red", "blue": "Blue", "yellow": "Yellow", "other": "Other colour" },
     "poi": "Points of interest",
     "parallel": "Parallel lines",
     "parallelText": "Parallel lines show trails that share the same path",

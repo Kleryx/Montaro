@@ -33,6 +33,11 @@
   },
   "legend": {
     "markings": "Marcaje",
+    "markingShapes": "Forme",
+    "markingColors": "Culori",
+    "huts": "Cabane",
+    "shape": { "stripe": "Bandă", "cross": "Cruce", "triangle": "Triunghi", "dot": "Punct" },
+    "color": { "red": "Roșu", "blue": "Albastru", "yellow": "Galben", "other": "Altă culoare" },
     "poi": "Puncte de interes",
     "parallel": "Linii paralele",
     "parallelText": "Liniile paralele arată trasee care împart aceeași potecă",
