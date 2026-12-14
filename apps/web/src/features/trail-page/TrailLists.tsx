@@ -1,6 +1,22 @@
 'use client';
 
-import { MARKING_FILL } from '@montaro/ui';
+import {
+  BusIcon,
+  ClockIcon,
+  DotIcon,
+  DropIcon,
+  EyeIcon,
+  HutIcon,
+  MARKING_FILL,
+  MountainIcon,
+  ParkingIcon,
+  RulerIcon,
+  TentIcon,
+  TrendDownIcon,
+  TrendUpIcon,
+  WavesIcon,
+} from '@montaro/ui';
+import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { memo, useMemo } from 'react';
 
@@ -261,9 +277,6 @@ function SegmentInfo({
   const seconds = reversed ? segment.duration_reverse_s : segment.duration_s;
   const ascent = reversed ? segment.descent_m : segment.ascent_m;
   const descent = reversed ? segment.ascent_m : segment.descent_m;
-  const parts = [formatLength(segment.length_m, number)];
-  if (ascent !== null) parts.push(`↗ ${number(ascent)} m`);
-  if (descent !== null) parts.push(`↘ ${number(descent)} m`);
   const split = seconds === null ? null : splitDuration(seconds);
   const time =
     split === null
@@ -274,9 +287,30 @@ function SegmentInfo({
   return (
     <p className="mt-1 flex flex-wrap items-center gap-x-2 rounded-md bg-surface-muted px-2 py-1 text-sm text-text-muted">
       <span className="sr-only">{t('segments.toNext')} </span>
-      <span className={split === null ? 'italic' : 'font-semibold text-text'}>{time}</span>
-      <span aria-hidden="true">·</span>
-      <span className="tabular-nums">{parts.join(' · ')}</span>
+      <span
+        className={`inline-flex items-center gap-1 ${split === null ? 'italic' : 'font-semibold text-text'}`}
+      >
+        <span aria-hidden="true" className="inline-flex">
+          <ClockIcon size={14} />
+        </span>
+        {time}
+      </span>
+      <span className="inline-flex items-center gap-1 tabular-nums">
+        <RulerIcon size={14} />
+        {formatLength(segment.length_m, number)}
+      </span>
+      {ascent !== null ? (
+        <span className="inline-flex items-center gap-1 tabular-nums">
+          <TrendUpIcon size={14} />
+          {number(ascent)} m
+        </span>
+      ) : null}
+      {descent !== null ? (
+        <span className="inline-flex items-center gap-1 tabular-nums">
+          <TrendDownIcon size={14} />
+          {number(descent)} m
+        </span>
+      ) : null}
     </p>
   );
 }
@@ -303,22 +337,22 @@ function poiCategory(category: string): Category {
   return (CATEGORIES as readonly string[]).includes(category) ? (category as Category) : 'other';
 }
 
-const ICONS: Partial<Record<Category, string>> = {
-  peak: '▲',
-  saddle: '⌄',
-  alpine_hut: '⌂',
-  wilderness_hut: '⌂',
-  shelter: '⌂',
-  camp_site: '△',
-  spring: '◇',
-  drinking_water: '◇',
-  viewpoint: '◉',
-  waterfall: '≋',
-  lake: '≈',
-  parking: 'P',
-  bus_stop: 'B',
+const ICONS: Partial<Record<Category, ReactNode>> = {
+  peak: <MountainIcon size={18} />,
+  saddle: <MountainIcon size={18} />,
+  alpine_hut: <HutIcon size={18} />,
+  wilderness_hut: <HutIcon size={18} />,
+  shelter: <HutIcon size={18} />,
+  camp_site: <TentIcon size={18} />,
+  spring: <DropIcon size={18} />,
+  drinking_water: <DropIcon size={18} />,
+  viewpoint: <EyeIcon size={18} />,
+  waterfall: <WavesIcon size={18} />,
+  lake: <WavesIcon size={18} />,
+  parking: <ParkingIcon size={18} />,
+  bus_stop: <BusIcon size={18} />,
 };
 
-function poiIcon(category: string): string {
-  return ICONS[poiCategory(category)] ?? '•';
+function poiIcon(category: string): ReactNode {
+  return ICONS[poiCategory(category)] ?? <DotIcon size={18} />;
 }

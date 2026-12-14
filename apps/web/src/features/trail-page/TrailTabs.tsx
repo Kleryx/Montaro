@@ -1,6 +1,17 @@
 'use client';
 
+import {
+  BackpackIcon,
+  CameraIcon,
+  CarIcon,
+  CloudIcon,
+  ListIcon,
+  MoreIcon,
+  ShieldIcon,
+  StarIcon,
+} from '@montaro/ui';
 import { useTranslations } from 'next-intl';
+import { HeadingIcons } from './HeadingIcons';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export const TRAIL_TABS = [
@@ -25,53 +36,22 @@ function tabFromHash(): TrailTab {
   return isTab(hash) ? hash : 'overview';
 }
 
+const TAB_ICONS: Record<TrailTab, ReactNode> = {
+  overview: <ListIcon />,
+  conditions: <CloudIcon />,
+  safety: <ShieldIcon />,
+  access: <CarIcon />,
+  photos: <CameraIcon />,
+  reviews: <StarIcon />,
+  gear: <BackpackIcon />,
+  more: <MoreIcon />,
+};
+
 function TabIcon({ tab }: { tab: TrailTab }) {
-  const paths: Record<TrailTab, ReactNode> = {
-    overview: <path d="M4 6h16M4 12h16M4 18h10" />,
-    conditions: (
-      <>
-        <path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.5A3.5 3.5 0 1 1 17 18z" />
-      </>
-    ),
-    safety: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />,
-    access: (
-      <>
-        <rect x="5" y="4" width="14" height="12" rx="3" />
-        <path d="M5 11h14M8 20l2-4M16 20l-2-4" />
-      </>
-    ),
-    photos: (
-      <>
-        <rect x="3" y="6" width="18" height="14" rx="2" />
-        <circle cx="12" cy="13" r="3.5" />
-        <path d="M8 6l1.5-2h5L16 6" />
-      </>
-    ),
-    reviews: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
-    gear: <path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l-1 14H6z" />,
-    more: (
-      <>
-        <circle cx="5" cy="12" r="1.5" />
-        <circle cx="12" cy="12" r="1.5" />
-        <circle cx="19" cy="12" r="1.5" />
-      </>
-    ),
-  };
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      {paths[tab]}
-    </svg>
+    <span aria-hidden="true" className="inline-flex shrink-0">
+      {TAB_ICONS[tab]}
+    </span>
   );
 }
 
@@ -239,6 +219,7 @@ export function TrailTabs({
             {panels[tab]}
           </div>
         ))}
+        <HeadingIcons root={panelsRef} />
         {footer ? <div className="mt-6">{footer}</div> : null}
       </div>
     </div>
