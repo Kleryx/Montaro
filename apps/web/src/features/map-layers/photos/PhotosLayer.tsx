@@ -169,7 +169,14 @@ function loadThumb(url: string): Promise<HTMLImageElement> {
  * opens the photo. Only photos with a position appear: a user's photo has one only
  * when they chose to share it, and the API never sends pending or rejected photos here.
  */
-export function PhotosLayer({ enabled }: { enabled: boolean }) {
+export function PhotosLayer({
+  enabled,
+  onPhotoOpen,
+}: {
+  enabled: boolean;
+  /** Called when a photo is opened from the map, e.g. so the layers panel can close and not cover it. */
+  onPhotoOpen?: () => void;
+}) {
   const t = useTranslations('map-layers');
   const { map, styleVersion, reducedMotion } = useMap();
   const [box, setBox] = useState<Box | null>(null);
@@ -385,7 +392,10 @@ export function PhotosLayer({ enabled }: { enabled: boolean }) {
 
   useMapClick([CIRCLE_ID], (event) => {
     const id = event.features?.[0]?.properties?.id;
-    if (typeof id === 'string') setSelected(id);
+    if (typeof id === 'string') {
+      setSelected(id);
+      onPhotoOpen?.();
+    }
   });
   // A stack of photos opens zoomed in until the photos come apart.
   useMapClick([CLUSTER_ID], (event) => {

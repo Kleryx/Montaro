@@ -44,7 +44,8 @@ export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
       <HutStatusLayer onlyOpen={false} hiddenCategories={layers.hiddenPoiCategories} />
       <WaterPointNote enabled={layers.isShown('pois')} />
       <TrailHeatLayer enabled={layers.isShown('trail_heat')} />
-      <PhotosLayer enabled={layers.isShown('photos')} />
+      {/* The layers panel closes when a photo opens, so the photo is not left under it. */}
+      <PhotosLayer enabled={layers.isShown('photos')} onPhotoOpen={() => setOpen(false)} />
       <AvalancheLayer enabled={layers.basemap === 'winter'} />
       {icon ? (
         <button
