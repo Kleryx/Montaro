@@ -1,5 +1,6 @@
 'use client';
 
+import { ClockIcon, DatabaseIcon, FlagIcon, PinIcon } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -51,17 +52,29 @@ export function TrailSource({ trail }: { trail: TrailDetail }) {
         {t('source.title')}
       </h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-        <dt className="text-text-muted">{t('source.osmObject')}</dt>
+        <dt className="flex items-center gap-1.5 text-text-muted">
+          <PinIcon size={16} />
+          {t('source.osmObject')}
+        </dt>
         <dd>
           {trail.source.osm_type} {trail.source.osm_id}
         </dd>
-        <dt className="text-text-muted">{t('source.osmTimestamp')}</dt>
+        <dt className="flex items-center gap-1.5 text-text-muted">
+          <ClockIcon size={16} />
+          {t('source.osmTimestamp')}
+        </dt>
         <dd>{date(trail.source.osm_timestamp)}</dd>
-        <dt className="text-text-muted">{t('source.importedAt')}</dt>
+        <dt className="flex items-center gap-1.5 text-text-muted">
+          <DatabaseIcon size={16} />
+          {t('source.importedAt')}
+        </dt>
         <dd>{date(trail.source.imported_at)}</dd>
         {trail.operator ? (
           <>
-            <dt className="text-text-muted">{t('source.operator')}</dt>
+            <dt className="flex items-center gap-1.5 text-text-muted">
+          <FlagIcon size={16} />
+          {t('source.operator')}
+        </dt>
             <dd>{trail.operator}</dd>
           </>
         ) : null}
