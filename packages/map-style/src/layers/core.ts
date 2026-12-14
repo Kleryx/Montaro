@@ -231,8 +231,8 @@ export function trailLayers(light: MapPalette): Layer[] {
         'symbol-placement': 'line',
         'symbol-spacing': 320,
         'icon-image': markingIcon(),
-        // Plăcuța e de 32 px: mai mică la zoom mic, ca să nu acopere traseul, mai mare când se apropie.
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.75, 16, 1],
+        // Plăcuța e de 32 px, la fel pentru toate formele (bulină, cruce, bandă, triunghi): mică la zoom mic, ca să nu acopere traseul, crește moderat.
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.6, 16, 0.8, 18, 0.95],
         'icon-allow-overlap': true,
         'icon-rotation-alignment': 'viewport',
       },
