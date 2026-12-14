@@ -14,11 +14,10 @@ import { TRAIL_HEAT_GROUP, TRAIL_HEAT_LEGEND } from './trail-heat/TrailHeatLayer
 
 const SHAPES = ['stripe', 'cross', 'triangle', 'dot'] as const;
 const COLORS = MARKING_COLORS.filter((color) => color !== 'unknown');
-
-const MARKINGS: Array<Marking | null> = [
-  ...SHAPES.flatMap((shape) => COLORS.map((color): Marking => ({ shape, color }))),
-  { shape: 'unknown', color: 'unknown' },
-];
+/** The shapes are shown in one colour and the colours on one shape: two rows instead of one row per combination. */
+const SHAPE_COLOR = 'red';
+const COLOR_SHAPE = 'dot';
+const UNKNOWN_MARKING: Marking = { shape: 'unknown', color: 'unknown' };
 
 /** The trail lines as the map draws them (`trailLayers` in `@montaro/map-style`). */
 const LINES = [
@@ -29,6 +28,19 @@ const LINES = [
 
 function svgUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * A hut as the map draws it (`HutStatusLayer`): the icon with the status circle at its top right
+ * (radius 5, offset 10 px right and 10 px up, white outline).
+ */
+function hutStatusSvg(iconSvg: string, color: string): string {
+  const inner = iconSvg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="40" viewBox="0 0 44 40">' +
+    `<g transform="translate(4 12)">${inner}</g>` +
+    `<circle cx="28" cy="16" r="5" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/></svg>`
+  );
 }
 
 /** One entry of `getLegendEntries`; the text comes from `labelKey` = `<namespace>.<key>`. */
@@ -70,13 +82,6 @@ export function Legend({
     ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
     ...(activeGroups.includes(TRAIL_HEAT_GROUP) ? TRAIL_HEAT_LEGEND : []),
     ...(activeGroups.includes(PHOTOS_GROUP) ? PHOTOS_LEGEND : []),
-    // The status badge of the huts, drawn by `HutStatusLayer` (#715).
-    ...(activeGroups.includes('pois') && HUT_CATEGORIES.some((c) => poiCategories.includes(c))
-      ? (['open', 'closed', 'unknown'] as const).map((status) => ({
-          color: HUT_STATUS_COLORS[status],
-          labelKey: `map-layers.huts.legend.${status}`,
-        }))
-      : []),
     // The shade is drawn by `SunShadowLayer`, not by the style (#713).
     ...(activeGroups.includes(SHADOW_GROUP)
       ? [{ color: '#18264A', labelKey: 'map-terrain.shadow.legend' }]
@@ -88,21 +93,48 @@ export function Legend({
     ? Object.entries(POI_ICON_SVG).filter(([category]) => poiCategories.includes(category))
     : [];
 
+  // The status badge of the huts, drawn by `HutStatusLayer` (#715): shown with the hut icon of the map (#974).
+  const hutCategory = activeGroups.includes('pois')
+    ? HUT_CATEGORIES.find((c) => poiCategories.includes(c))
+    : undefined;
+  const hutIcon = hutCategory ? POI_ICON_SVG[hutCategory] : undefined;
+
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="legend-markings">
         <h3 id="legend-markings" className="mb-2 text-sm font-semibold text-text">
           {t('legend.markings')}
         </h3>
-        <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-          {MARKINGS.map((marking) => {
-            const label = markingLabel(marking, locale);
-            return (
-              <li key={label}>
-                <MarkingBadge size="sm" marking={marking} label={label} />
-              </li>
-            );
-          })}
+        <p className="mb-1 text-xs text-text-muted">{t('legend.markingShapes')}</p>
+        <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
+          {SHAPES.map((shape) => (
+            <li key={shape}>
+              <MarkingBadge
+                size="sm"
+                marking={{ shape, color: SHAPE_COLOR }}
+                label={t(`legend.shape.${shape}`)}
+              />
+            </li>
+          ))}
+        </ul>
+        <p className="mb-1 text-xs text-text-muted">{t('legend.markingColors')}</p>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          {COLORS.map((color) => (
+            <li key={color}>
+              <MarkingBadge
+                size="sm"
+                marking={{ shape: COLOR_SHAPE, color }}
+                label={t(`legend.color.${color}`)}
+              />
+            </li>
+          ))}
+          <li>
+            <MarkingBadge
+              size="sm"
+              marking={UNKNOWN_MARKING}
+              label={markingLabel(UNKNOWN_MARKING, locale)}
+            />
+          </li>
         </ul>
       </section>
 
@@ -168,6 +200,28 @@ export function Legend({
               <li key={category} className="flex min-h-8 items-center gap-2 text-sm text-text">
                 <img src={svgUrl(svg)} alt="" width={24} height={24} className="shrink-0" />
                 <span>{t(`poi.${category}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {hutIcon ? (
+        <section aria-labelledby="legend-huts">
+          <h3 id="legend-huts" className="mb-2 text-sm font-semibold text-text">
+            {t('legend.huts')}
+          </h3>
+          <ul className="flex flex-col gap-1">
+            {(['open', 'closed', 'unknown'] as const).map((status) => (
+              <li key={status} className="flex min-h-8 items-center gap-2 text-sm text-text">
+                <img
+                  src={svgUrl(hutStatusSvg(hutIcon, HUT_STATUS_COLORS[status]))}
+                  alt=""
+                  width={33}
+                  height={30}
+                  className="shrink-0"
+                />
+                <span>{t(`huts.legend.${status}`)}</span>
               </li>
             ))}
           </ul>
