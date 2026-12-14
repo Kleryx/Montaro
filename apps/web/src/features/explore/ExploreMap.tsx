@@ -22,6 +22,7 @@ import { photoFeatureNear } from '@/features/map-layers/photos/PhotosLayer';
 import { TRAIL_ALERTS_ANCHOR, TrailAlertWarning } from '@/features/trail-page/TrailAlertWarning';
 
 import { usePoiHover } from './usePoiHover';
+import { usePoiLongPress } from './usePoiLongPress';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
 import { MapTrailCard } from './MapTrailCard';
 
@@ -253,6 +254,7 @@ export function ExploreMap({
     };
   }, [map]);
   usePoiHover();
+  usePoiLongPress();
 
   // The highlight follows the focused card, the hovered trail and the selected one.
   const { styleVersion } = useMap();
