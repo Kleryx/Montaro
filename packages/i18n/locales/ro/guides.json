@@ -51,6 +51,35 @@
     "pending": "Răspunsurile sunt în curs de verificare la sursele oficiale și vor apărea aici, fiecare cu link spre sursă și data verificării.",
     "source": "Sursa:",
     "verifiedOn": "verificat la {date}",
-    "items": {}
+    "items": {
+      "contact": {
+        "question": "Pe ce numere pot anunța Salvamontul?",
+        "answer": "Salvamont România indică Dispeceratul Național Salvamont, la 0SALVAMONT (0725 826 668), sau numărul unic de urgență SNAU 112. Tot ei precizează că echipele Salvamont sunt singurele structuri abilitate legal pentru intervenția în salvarea montană."
+      },
+      "ce-spun": {
+        "question": "Ce spun la telefon când anunț un accident?",
+        "answer": "Apelul trebuie să cuprindă: datele celui care sună, natura evenimentului (accident, bolnavi, rătăciți), locul și ora producerii și numărul de persoane afectate, starea accidentaților și condițiile meteo locale. După apel, rămâi într-o zonă cu semnal GSM, ca echipele să te poată contacta până ajung."
+      },
+      "aplicatie": {
+        "question": "Există o aplicație oficială Salvamont?",
+        "answer": "Da. Aplicația Salvamont este aplicația oficială a Asociației Naționale a Salvatorilor Montani din România. Are o secțiune de informații utile și o secțiune SOS, care anunță în timp real dispeceratul despre traseul, coordonatele, altitudinea și bateria telefonului tău. Funcționează doar pentru numere de telefon înregistrate în România."
+      },
+      "echipament": {
+        "question": "Ce recomandă Salvamont să pun în rucsac?",
+        "answer": "Salvamont recomandă echipament adecvat vremii, traseului și activității: haine de schimb, haine de protecție împotriva vântului și ploii și haine mai groase. În rucsac, printre altele: lanternă, busolă, hartă, ochelari de soare cu protecție UV, cremă de protecție UV, trusă de prim ajutor și o pungă pentru gunoi. Rucsacul nu se încarcă peste limite rezonabile."
+      },
+      "informare": {
+        "question": "Cum mă informez înainte de tură?",
+        "answer": "Salvamont recomandă să te informezi despre itinerar, gradul de dificultate, starea marcajului, porțiunile periculoase și starea vremii, la salvamontiști, cabanieri, pădurari sau ciobani. Verifică prognoza meteo pentru următoarele 24 de ore și evită deplasarea pe timp nefavorabil."
+      },
+      "itinerar": {
+        "question": "Cui las traseul și ora de întoarcere?",
+        "answer": "Salvamont recomandă să informezi cabanierul, familia sau prietenii despre traseul pe care vrei să-l urmezi și să te înscrii în Registrul de trafic al turiștilor. Mai recomandă să nu pleci singur, ci într-un grup de cel puțin trei persoane, dintre care una să cunoască zona."
+      },
+      "ratacire": {
+        "question": "Ce fac dacă mă rătăcesc?",
+        "answer": "Salvamont recomandă: păstrează unitatea grupului, rămâi treaz și conștient, mișcă-te pe loc ca să previi hipotermia, nu consuma alcool și anunță Salvamontul. Mai recomandă să folosești doar trasee marcate și să nu te abați de la traseu."
+      }
+    }
   }
 }
