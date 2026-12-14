@@ -44,26 +44,39 @@ export function trailOffset(scale = 1): Expression {
   ] as Expression;
 }
 
-/** The widest common stretch the marking row is spread for; past it the extra symbols share the ends. */
-const MAX_MARKING_ROW = 8;
-/** Horizontal distance between the centres of two marking symbols in a row (the drawings are 22 px). */
+/** How many marking symbols stand in one row; more trails on a way get more rows. */
+const MARKING_ROW = 6;
+/** The most trails a way is laid out for; past it the extra symbols share the last place. */
+const MAX_MARKINGS = 24;
+/** Distance between the centres of two marking symbols (the drawings are 22 px): they never touch. */
 const MARKING_STEP_PX = 24;
 
+/** The [x, y] place of symbol `i` of `n` in a grid of rows of `MARKING_ROW`, centred on the line. */
+function markingPlace(i: number, n: number): [number, number] {
+  const rows = Math.ceil(n / MARKING_ROW);
+  const row = Math.floor(i / MARKING_ROW);
+  const inRow = Math.min(MARKING_ROW, n - row * MARKING_ROW);
+  const column = i % MARKING_ROW;
+  return [
+    (column - (inRow - 1) / 2) * MARKING_STEP_PX,
+    (row - (rows - 1) / 2) * MARKING_STEP_PX,
+  ];
+}
+
 /**
- * Where the marking symbol of one trail sits on a common stretch (#1085): all the trails of a way
- * share one line, and their symbols stand side by side in a row centred on it, in the order of
- * `offset_index`, so every marking of the path can be read. A way with one trail: no offset.
+ * Where the marking symbol of one trail sits on a common stretch (#1085, #1086): all the trails of
+ * a way share one line, and their symbols stand side by side, centred on it, in the order of
+ * `offset_index`, in rows of six when there are many, so no symbol is drawn over another and
+ * every marking of the path can be read. A way with one trail: no offset.
  */
 export function markingOffset(): Expression {
-  const count: Expression = ['to-number', ['get', 'offset_count'], 1];
-  const index: Expression = ['to-number', ['get', 'offset_index'], 0];
+  const count: Expression = ['min', ['to-number', ['get', 'offset_count'], 1], MAX_MARKINGS];
+  const index: Expression = ['min', ['to-number', ['get', 'offset_index'], 0], MAX_MARKINGS - 1];
   const cases: unknown[] = [];
-  for (let n = 2; n <= MAX_MARKING_ROW; n += 1) {
+  for (let n = 2; n <= MAX_MARKINGS; n += 1) {
     const positions: unknown[] = [];
-    for (let i = 0; i < n; i += 1) {
-      positions.push(i, ['literal', [(i - (n - 1) / 2) * MARKING_STEP_PX, 0]]);
-    }
-    cases.push(n, ['match', index, ...positions, ['literal', [0, 0]]]);
+    for (let i = 0; i < n; i += 1) positions.push(i, ['literal', markingPlace(i, n)]);
+    cases.push(n, ['match', index, ...positions, ['literal', markingPlace(n - 1, n)]]);
   }
   return ['match', count, ...cases, ['literal', [0, 0]]] as Expression;
 }
