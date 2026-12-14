@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import './landing.css';
-import { blurOf, SLIDES } from './photos';
+import { SLIDES } from './photos';
 import { MountainRidge } from './MountainRidge';
 
 /** How long one photo stays before the next one fades in. */
@@ -101,6 +101,7 @@ export function HeroCarousel({
                 name: t(`photos.${photo.key}`),
               })}
               aria-hidden={i !== index}
+              style={{ backgroundColor: photo.color }}
               className={`absolute inset-0 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${
                 i === index ? 'opacity-100' : 'opacity-0'
               }`}
@@ -115,9 +116,12 @@ export function HeroCarousel({
                     : t('photos.alt', { name: t(`photos.${photo.key}`) })
                 }
                 sizes="100vw"
+                // All photos load up front: a hidden slide is not "visible" to lazy loading, so it
+                // would only start loading as it fades in, showing next/image's blurred placeholder,
+                // whose soft edges looked like a frame for a second (#1059). The slide's own colour
+                // stands in while a photo loads.
                 priority={i === 0}
-                placeholder="blur"
-                blurDataURL={blurOf(photo.color)}
+                loading={i === 0 ? undefined : 'eager'}
                 className="h-full w-full object-cover"
               />
             </div>
