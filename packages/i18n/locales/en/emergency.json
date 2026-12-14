@@ -28,14 +28,27 @@
     "meters": "±{value} m",
     "time": "Time",
     "landmarksLoading": "Looking for landmarks nearby…",
-    "noLandmarks": "No landmarks found nearby. Use the coordinates."
+    "noLandmarks": "No landmarks found nearby. Use the coordinates.",
+    "refresh": "Update my position",
+    "unknown": "unknown",
+    "altitude": "Altitude",
+    "altitudeValue": "{value} m",
+    "altitudeWithAccuracy": "{value} m (±{accuracy} m)",
+    "ageNow": "read just now",
+    "ageMinutes": "read {count, plural, one {# minute} other {# minutes}} ago",
+    "staleTitle": "The position is old",
+    "staleText": "It was read {count, plural, one {# minute} other {# minutes}} ago. If you have moved, press “Update my position”.",
+    "impreciseTitle": "The position is imprecise",
+    "impreciseText": "The accuracy is ±{value} m. You can try again, and tell the dispatcher how precise it is.",
+    "readHint": "Read these details to the dispatcher when you call 112. Montaro does not send your position to anyone and does not alert emergency services."
   },
   "share": {
     "copy": "Copy",
     "send": "Send",
     "copied": "Position copied.",
     "copyFailed": "We could not copy. Write the coordinates down manually.",
-    "text": "I am at {lat}, {lon} (±{accuracy} m), time {time}. {link}"
+    "text": "I am at {lat}, {lon} (±{accuracy} m), time {time}. {link}",
+    "altitude": "Altitude {value} m."
   },
   "links": {
     "nav": "Safety",

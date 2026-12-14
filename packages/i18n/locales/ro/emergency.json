@@ -28,14 +28,27 @@
     "meters": "±{value} m",
     "time": "Ora",
     "landmarksLoading": "Se caută repere în apropiere…",
-    "noLandmarks": "Nu am găsit repere în apropiere. Folosește coordonatele."
+    "noLandmarks": "Nu am găsit repere în apropiere. Folosește coordonatele.",
+    "refresh": "Actualizează poziția",
+    "unknown": "necunoscut",
+    "altitude": "Altitudine",
+    "altitudeValue": "{value} m",
+    "altitudeWithAccuracy": "{value} m (±{accuracy} m)",
+    "ageNow": "citită acum",
+    "ageMinutes": "citită acum {count, plural, one {# minut} few {# minute} other {# de minute}}",
+    "staleTitle": "Poziția e veche",
+    "staleText": "A fost citită acum {count, plural, one {# minut} few {# minute} other {# de minute}}. Dacă te-ai mișcat, apasă „Actualizează poziția”.",
+    "impreciseTitle": "Poziția e imprecisă",
+    "impreciseText": "Precizia e de ±{value} m. Poți încerca din nou și spune-i dispecerului cât de precisă e.",
+    "readHint": "Citește aceste date dispecerului când suni la 112. Montaro nu trimite poziția nimănui și nu anunță serviciile de urgență."
   },
   "share": {
     "copy": "Copiază",
     "send": "Trimite",
     "copied": "Poziția a fost copiată.",
     "copyFailed": "Nu am putut copia. Scrie coordonatele manual.",
-    "text": "Sunt la {lat}, {lon} (±{accuracy} m), ora {time}. {link}"
+    "text": "Sunt la {lat}, {lon} (±{accuracy} m), ora {time}. {link}",
+    "altitude": "Altitudine {value} m."
   },
   "links": {
     "nav": "Siguranță",

@@ -9,7 +9,16 @@ import { useEffect, useState } from 'react';
 import { fetchLandmarks } from './landmarks';
 import { SavedAreaAlerts } from './SavedAreaAlerts';
 import { SafetySections } from './SafetySections';
-import { formats, formatTime, type Position, shareText } from './share';
+import {
+  ageMinutes,
+  altitudeOf,
+  formats,
+  formatTime,
+  isImprecise,
+  isStale,
+  type Position,
+  shareText,
+} from './share';
 
 type Status = 'idle' | 'locating' | 'denied' | 'unavailable';
 
@@ -38,6 +47,8 @@ export function EmergencyPage() {
           lon: result.coords.longitude,
           accuracy: result.coords.accuracy,
           at: new Date(result.timestamp),
+          altitude: result.coords.altitude,
+          altitudeAccuracy: result.coords.altitudeAccuracy,
         });
         setStatus('idle');
       },
@@ -65,7 +76,13 @@ export function EmergencyPage() {
     return () => controller.abort();
   }, [position, locale]);
 
-  const description = landmarks.state === 'ready' ? landmarks.text : '';
+  const altitude = position ? altitudeOf(position) : null;
+  const description = [
+    altitude === null ? '' : t('share.altitude', { value: altitude }),
+    landmarks.state === 'ready' ? landmarks.text : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   const text = position
     ? shareText(
         position,
@@ -126,7 +143,11 @@ export function EmergencyPage() {
           onClick={locate}
           disabled={status === 'locating'}
         >
-          {status === 'locating' ? t('position.locating') : t('position.show')}
+          {status === 'locating'
+            ? t('position.locating')
+            : position
+              ? t('position.refresh')
+              : t('position.show')}
         </Button>
         <div role="status">
           {status === 'denied' ? <p>{t('position.denied')}</p> : null}
@@ -154,6 +175,16 @@ export function EmergencyPage() {
   );
 }
 
+/** Re-renders every 15 s so the age of the fix stays current on screen. */
+function useNow(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
 function PositionDetails({
   position,
   landmarks,
@@ -166,21 +197,59 @@ function PositionDetails({
   onShare: () => void;
 }) {
   const t = useTranslations('emergency');
+  const now = useNow();
   const f = formats(position);
+  const minutes = ageMinutes(position, now);
+  const stale = isStale(position, now);
+  const imprecise = isImprecise(position);
+  const altitude = altitudeOf(position);
+  const altitudeAccuracy =
+    typeof position.altitudeAccuracy === 'number' && Number.isFinite(position.altitudeAccuracy)
+      ? Math.round(position.altitudeAccuracy)
+      : null;
+
+  const altitudeText =
+    altitude === null
+      ? t('position.unknown')
+      : altitudeAccuracy === null
+        ? t('position.altitudeValue', { value: altitude })
+        : t('position.altitudeWithAccuracy', { value: altitude, accuracy: altitudeAccuracy });
+  const ageText =
+    minutes === 0 ? t('position.ageNow') : t('position.ageMinutes', { count: minutes });
+
   const rows: [string, string][] = [
-    [t('position.decimal'), f.decimal],
+    [t('position.altitude'), altitudeText],
+    [t('position.accuracy'), t('position.meters', { value: Math.round(position.accuracy) })],
+    [t('position.time'), `${formatTime(position.at)} (${ageText})`],
     [t('position.dms'), f.dms],
     [t('position.utm'), f.utm],
-    [t('position.accuracy'), t('position.meters', { value: Math.round(position.accuracy) })],
-    [t('position.time'), formatTime(position.at)],
   ];
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-border p-4">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    <div className="flex flex-col gap-4 rounded-md border-2 border-border p-4">
+      {stale ? (
+        <Callout variant="warning" title={t('position.staleTitle')}>
+          {t('position.staleText', { count: minutes })}
+        </Callout>
+      ) : null}
+      {imprecise ? (
+        <Callout variant="warning" title={t('position.impreciseTitle')}>
+          {t('position.impreciseText', { value: Math.round(position.accuracy) })}
+        </Callout>
+      ) : null}
+      <div>
+        <p className="text-sm font-medium uppercase tracking-wide">{t('position.decimal')}</p>
+        <p
+          className="text-3xl font-extrabold leading-tight tabular-nums break-words sm:text-4xl"
+          data-testid="position-decimal"
+        >
+          {f.decimal}
+        </p>
+      </div>
+      <dl className="flex flex-col gap-3">
         {rows.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="font-medium">{label}</dt>
-            <dd>{value}</dd>
+          <div key={label}>
+            <dt className="text-sm font-medium uppercase tracking-wide">{label}</dt>
+            <dd className="text-xl font-semibold tabular-nums break-words">{value}</dd>
           </div>
         ))}
       </dl>
@@ -189,6 +258,7 @@ function PositionDetails({
         {landmarks.state === 'failed' ? t('position.noLandmarks') : null}
         {landmarks.state === 'ready' ? landmarks.text : null}
       </p>
+      <p className="text-sm">{t('position.readHint')}</p>
       <div className="flex gap-3">
         <Button variant="secondary" onClick={onCopy}>
           {t('share.copy')}
