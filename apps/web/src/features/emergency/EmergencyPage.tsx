@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, buttonVariants, Callout } from '@montaro/ui';
+import { Button, Callout } from '@montaro/ui';
 import { describePosition } from '@montaro/geo';
 import { CONTACTS } from '@montaro/safety-data';
 import { useLocale, useTranslations } from 'next-intl';
@@ -24,6 +24,88 @@ import {
 type Status = 'idle' | 'locating' | 'denied' | 'unavailable';
 
 const bigButton = 'h-auto min-h-16 w-full gap-1 py-4 text-xl font-bold leading-tight';
+
+/**
+ * The slow pulse around the 112 icon (#1026): it draws the eye without hurrying anyone, and it
+ * stops when the system asks for reduced motion.
+ */
+const PULSE_CSS = `
+@keyframes emergency-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  70% { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.emergency-pulse { animation: emergency-pulse 2.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .emergency-pulse { animation: none; opacity: 0; }
+}
+`;
+
+function PhoneIcon() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+
+/** One call button: a large red card with the icon, what it does, the number and who answers. */
+function CallButton({ contact }: { contact: (typeof CONTACTS)[number] }) {
+  const t = useTranslations('emergency');
+  const pulse = contact.id === '112';
+  return (
+    <a
+      href={contact.tel}
+      className="flex min-h-24 w-full min-w-0 items-center gap-3 rounded-card bg-critical-strong px-4 py-4 min-[360px]:gap-4 min-[360px]:px-5 text-on-critical-strong shadow-card transition hover:shadow-raised focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-critical-strong active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+    >
+      <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-white/20 min-[360px]:size-14">
+        {pulse ? (
+          <span
+            aria-hidden="true"
+            className="emergency-pulse absolute inset-0 rounded-full border-2 border-white"
+          />
+        ) : null}
+        <PhoneIcon />
+      </span>
+      <span className="flex min-w-0 flex-col items-start text-left">
+        <span className="text-base font-semibold">{t(`contacts.${contact.id}.action`)}</span>
+        <span className="whitespace-nowrap text-2xl font-extrabold leading-tight tracking-wide tabular-nums min-[400px]:text-3xl">
+          {contact.phone}
+        </span>
+        <span className="text-sm opacity-90">{t(`sources.contacts.${contact.id}`)}</span>
+      </span>
+    </a>
+  );
+}
 
 type Landmarks = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; text: string };
 
@@ -114,19 +196,10 @@ export function EmergencyPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('title')}</h1>
 
-      <section
-        aria-label={t('call.title')}
-        className="grid gap-3 rounded-card border-2 border-critical-strong p-4 sm:grid-cols-2"
-      >
+      <style>{PULSE_CSS}</style>
+      <section aria-label={t('call.title')} className="grid gap-3 sm:grid-cols-2">
         {CONTACTS.map((contact) => (
-          <a
-            key={contact.id}
-            href={contact.tel}
-            className={`${buttonVariants({ variant: 'danger', size: 'lg' })} ${bigButton} flex-col`}
-          >
-            <span className="text-base font-semibold opacity-90">{t(`contacts.${contact.id}.action`)}</span>
-            <span className="text-3xl font-extrabold tracking-wide tabular-nums">{contact.phone}</span>
-          </a>
+          <CallButton key={contact.id} contact={contact} />
         ))}
       </section>
 
@@ -140,10 +213,11 @@ export function EmergencyPage() {
         </h2>
         <Button
           variant="secondary"
-          className={bigButton}
+          className={`${bigButton} flex-row gap-3 border-2 border-critical-strong`}
           onClick={locate}
           disabled={status === 'locating'}
         >
+          <PinIcon />
           {status === 'locating'
             ? t('position.locating')
             : position
