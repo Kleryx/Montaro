@@ -51,6 +51,35 @@
     "pending": "The answers are being checked against official sources and will appear here, each with a link to its source and the date it was verified.",
     "source": "Source:",
     "verifiedOn": "verified on {date}",
-    "items": {}
+    "items": {
+      "contact": {
+        "question": "Which numbers can I use to alert Salvamont?",
+        "answer": "Salvamont România points to the National Salvamont Dispatch, at 0SALVAMONT (0725 826 668), or the single emergency number SNAU 112. It also states that Salvamont teams are the only structures legally authorised to carry out mountain rescue."
+      },
+      "ce-spun": {
+        "question": "What do I say on the phone when I report an accident?",
+        "answer": "The call should include: the caller's details, the nature of the event (accident, ill or lost people), the place and time it happened and the number of people affected, the condition of the injured and the local weather. After the call, stay in an area with GSM signal so the rescue teams can reach you until they arrive."
+      },
+      "aplicatie": {
+        "question": "Is there an official Salvamont app?",
+        "answer": "Yes. The Salvamont app is the official app of the National Association of Mountain Rescuers of Romania. It has a useful-information section and an SOS section that tells the dispatch in real time your route, coordinates, altitude and phone battery level. It only works for phone numbers registered in Romania."
+      },
+      "echipament": {
+        "question": "What does Salvamont recommend packing?",
+        "answer": "Salvamont recommends gear suited to the weather, the route and the activity: a change of clothes, clothing that protects against wind and rain, and warmer clothing. In the backpack, among other things: a torch, a compass, a map, UV sunglasses, UV sunscreen, a first-aid kit and a rubbish bag. The backpack should not be loaded beyond reasonable limits."
+      },
+      "informare": {
+        "question": "How do I get informed before a hike?",
+        "answer": "Salvamont recommends finding out about the itinerary, difficulty, state of the markings, dangerous sections and the weather, from mountain rescuers, hut keepers, foresters or shepherds. Check the weather forecast for the next 24 hours and avoid setting out in bad weather."
+      },
+      "itinerar": {
+        "question": "Who should I tell my route and return time to?",
+        "answer": "Salvamont recommends telling the hut keeper, your family or your friends the route you intend to follow and signing the tourist traffic register. It also recommends not going alone, but in a group of at least three people, one of whom knows the area."
+      },
+      "ratacire": {
+        "question": "What do I do if I get lost?",
+        "answer": "Salvamont recommends: keep the group together, stay awake and alert, keep moving on the spot to prevent hypothermia, do not drink alcohol and alert Salvamont. It also recommends using only marked trails and not leaving the trail."
+      }
+    }
   }
 }
