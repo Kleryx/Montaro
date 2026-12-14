@@ -87,5 +87,28 @@
       "text": "Avalanche alerts; each trail's bulletin is on the trail page."
     },
     "disclaimer": "No trail is safe. The information here does not replace the guidance of the authorities and Salvamont."
+  },
+  "sources": {
+    "title": "Emergency numbers and apps: sources",
+    "warningTitle": "This information is not guaranteed",
+    "warningText": "We took it from official sources, but it may change. Check the source. In an emergency, call 112.",
+    "source": "Source:",
+    "verifiedOn": "Checked on: {date}",
+    "readOn": "read on {date}",
+    "linkCheckedOn": "link checked on {date}",
+    "unknownDate": "unknown",
+    "notConfirmed": "not yet confirmed by the Montaro team",
+    "contacts": {
+      "112": "Single emergency number",
+      "salvamont": "National Salvamont dispatch"
+    },
+    "app": {
+      "title": "The Salvamont app",
+      "text": "The official app of Salvamont România. Its SOS section sends the phone's position to the Salvamont dispatch. According to the official page, it works only for phone numbers registered in Romania."
+    },
+    "teams": {
+      "title": "Local Salvamont teams, by area",
+      "text": "Numbers of the local teams: unknown in Montaro, we have no checked data. Salvamont România publishes the territorial distribution of its teams (in Romanian)."
+    }
   }
 }

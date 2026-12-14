@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { fetchLandmarks } from './landmarks';
+import { ContactSources } from './ContactSources';
 import { SavedAreaAlerts } from './SavedAreaAlerts';
 import { SafetySections } from './SafetySections';
 import {
@@ -169,6 +170,8 @@ export function EmergencyPage() {
       <SavedAreaAlerts />
 
       <SafetySections />
+
+      <ContactSources />
 
       <p className="text-sm text-text-muted">{t('offlineNote')}</p>
     </div>

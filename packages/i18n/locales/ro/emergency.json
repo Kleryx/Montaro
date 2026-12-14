@@ -87,5 +87,28 @@
       "text": "Alertele de avalanșă; buletinul fiecărui traseu e pe pagina traseului."
     },
     "disclaimer": "Niciun traseu nu e sigur. Informațiile de aici nu înlocuiesc indicațiile autorităților și ale Salvamont."
+  },
+  "sources": {
+    "title": "Numere și aplicații de urgență: surse",
+    "warningTitle": "Datele nu sunt garantate",
+    "warningText": "Le-am preluat din surse oficiale, dar se pot schimba. Verifică la sursă. În caz de urgență, sună la 112.",
+    "source": "Sursa:",
+    "verifiedOn": "Data verificării: {date}",
+    "readOn": "citită pe {date}",
+    "linkCheckedOn": "link verificat pe {date}",
+    "unknownDate": "necunoscută",
+    "notConfirmed": "neconfirmat încă de echipa Montaro",
+    "contacts": {
+      "112": "Numărul unic de urgență",
+      "salvamont": "Dispeceratul Național Salvamont"
+    },
+    "app": {
+      "title": "Aplicația Salvamont",
+      "text": "Aplicația oficială a Salvamont România. Are o secțiune SOS care trimite dispeceratului Salvamont poziția telefonului. După pagina oficială, funcționează doar pentru numerele de telefon înregistrate în România."
+    },
+    "teams": {
+      "title": "Echipele Salvamont locale, pe zone",
+      "text": "Numerele echipelor locale: necunoscut în Montaro, nu avem date verificate. Salvamont România publică repartiția teritorială a echipelor."
+    }
   }
 }
