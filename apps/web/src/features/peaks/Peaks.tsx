@@ -94,7 +94,7 @@ export function Peaks() {
   }
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <Link href="/activities" className="underline">

@@ -53,7 +53,7 @@ function Body({ group, me }: { group: Group; me: string }) {
   const history = group.roll_calls ?? taken;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div>
         <p>
           <Link href="/groups" className="underline">

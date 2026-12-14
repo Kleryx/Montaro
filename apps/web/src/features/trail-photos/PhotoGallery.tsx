@@ -17,6 +17,9 @@ import { orderAlongTrail } from './order';
 
 /** With a trail line, the gallery loads up to this many pages so it can be ordered start to end. */
 const MAX_ORDERED_PAGES = 10;
+/** Height of the one-row strip: follows the window's height, within these bounds. */
+const STRIP_HEIGHT = 'clamp(140px, 24vh, 260px)';
+const STRIP_GAP = 12;
 
 function StatusBadge({ status }: { status: Photo['status'] }) {
   const t = useTranslations('photos');
@@ -69,6 +72,23 @@ export function PhotoGallery({
   const { user, status } = useSession();
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  // Folded, the photos fill exactly one row; "See all" opens the full grid.
+  const [expanded, setExpanded] = useState(false);
+  const strip = useRef<HTMLUListElement | null>(null);
+  const [fits, setFits] = useState(4);
+  useEffect(() => {
+    const element = strip.current;
+    if (!element || expanded) return;
+    const measure = () => {
+      const { width, height } = element.getBoundingClientRect();
+      // 4:3 photos at the strip's height; the ones that fit are stretched to fill the row.
+      setFits(Math.max(1, Math.floor((width + STRIP_GAP) / (height * (4 / 3) + STRIP_GAP))));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
   const opener = useRef<HTMLElement | null>(null);
 
   function openPhoto(index: number | null) {
@@ -154,8 +174,40 @@ export function PhotoGallery({
         />
       ) : null}
 
-      {photos.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {photos.length > 0 && !expanded ? (
+        <ul
+          ref={strip}
+          className="flex overflow-hidden"
+          style={{ height: STRIP_HEIGHT, gap: STRIP_GAP }}
+        >
+          {photos.slice(0, fits).map((photo, index) => (
+            <li key={photo.id} className="relative h-full min-w-0 flex-1">
+              <button
+                type="button"
+                disabled={!photo.urls}
+                aria-label={t('gallery.open', {
+                  description: photoDescription(photo, fallbackAlt),
+                })}
+                onClick={() => openPhoto(index)}
+                className="group block h-full w-full overflow-hidden rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-200 motion-safe:[&_img]:ease-out motion-safe:hover:[&_img]:scale-105 motion-safe:focus-visible:[&_img]:scale-105"
+              >
+                <FramedPhoto
+                  photo={photo}
+                  variant="thumb"
+                  sizes="(min-width: 1024px) 20rem, 50vw"
+                  fallbackAlt={fallbackAlt}
+                  className="h-full w-full rounded-md"
+                />
+              </button>
+              <StatusBadge status={photo.status} />
+              <PhotoCredit credit={photo.credit} uploaderName={photo.author.display_name} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {photos.length > 0 && expanded ? (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {photos.map((photo, index) => (
             <li key={photo.id} className="flex flex-col gap-1">
               <div className="relative">
@@ -166,12 +218,12 @@ export function PhotoGallery({
                     description: photoDescription(photo, fallbackAlt),
                   })}
                   onClick={() => openPhoto(index)}
-                  className="group block min-h-11 w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-200 motion-safe:[&_img]:ease-out motion-safe:hover:[&_img]:scale-105 motion-safe:focus-visible:[&_img]:scale-105"
+                  className="group block min-h-11 w-full overflow-hidden rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-200 motion-safe:[&_img]:ease-out motion-safe:hover:[&_img]:scale-105 motion-safe:focus-visible:[&_img]:scale-105"
                 >
                   <FramedPhoto
                     photo={photo}
                     variant="thumb"
-                    sizes="(min-width: 768px) 12rem, (min-width: 640px) 33vw, 50vw"
+                    sizes="(min-width: 1024px) 16rem, (min-width: 640px) 33vw, 50vw"
                     fallbackAlt={fallbackAlt}
                     className="aspect-[4/3] w-full rounded-md"
                   />
@@ -185,15 +237,26 @@ export function PhotoGallery({
         </ul>
       ) : null}
 
-      {query.hasNextPage ? (
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={query.isFetchingNextPage}
-          onClick={() => void query.fetchNextPage()}
-        >
-          {t('gallery.loadMore')}
-        </Button>
+      {photos.length > 0 && (expanded || photos.length > fits || query.hasNextPage) ? (
+        <div className="flex flex-wrap gap-3">
+          {expanded && query.hasNextPage ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={query.isFetchingNextPage}
+              onClick={() => void query.fetchNextPage()}
+            >
+              {t('gallery.loadMore')}
+            </Button>
+          ) : null}
+          <Button type="button" variant="secondary" onClick={() => setExpanded((value) => !value)}>
+            {expanded
+              ? t('gallery.showLess')
+              : query.hasNextPage
+                ? t('gallery.showAllMany')
+                : t('gallery.showAll', { count: photos.length })}
+          </Button>
+        </div>
       ) : null}
 
       <PhotoLightbox

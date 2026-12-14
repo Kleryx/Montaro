@@ -98,7 +98,7 @@ export function ComparePage() {
   const failed = trails.some((query) => query.isError && stateOf(query.error).kind === 'error');
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 p-4">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold md:text-3xl">{t('title')}</h1>
         <p className="text-text-muted">{t('description')}</p>

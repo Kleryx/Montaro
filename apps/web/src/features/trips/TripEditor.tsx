@@ -78,7 +78,7 @@ function LoginPrompt({ next }: { next: string }) {
 function PageShell({ title, children }: { title: string; children: React.ReactNode }) {
   const t = useTranslations('trips');
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4">
       <Link href="/saved" className="inline-flex min-h-11 items-center self-start underline">
         {t('editor.back')}
       </Link>

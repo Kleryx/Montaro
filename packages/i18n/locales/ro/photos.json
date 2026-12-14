@@ -56,7 +56,10 @@
     "pendingReview": "În verificare",
     "rejected": "Respinsă",
     "unavailable": "Imaginea nu e disponibilă încă",
-    "placeAlt": "Fotografie de la {name}"
+    "placeAlt": "Fotografie de la {name}",
+    "showAll": "Vezi toate cele {count} fotografii",
+    "showAllMany": "Vezi toate fotografiile",
+    "showLess": "Arată mai puține"
   },
   "lightbox": {
     "title": "Fotografia {index, number} din {total, number}",

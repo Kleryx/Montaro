@@ -22,7 +22,7 @@ export function SupportOrgs({ organizations }: { organizations: Organization[] }
   const t = useTranslations('support-orgs');
   const format = useFormatter();
   return (
-    <section className="mx-auto max-w-3xl p-4 md:p-6">
+    <section className="mx-auto max-w-5xl p-4 md:p-6">
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <p className="mt-2 text-text-muted">{t('notice')}</p>
       {organizations.length === 0 ? (

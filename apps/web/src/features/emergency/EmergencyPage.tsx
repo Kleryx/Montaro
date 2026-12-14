@@ -111,7 +111,7 @@ export function EmergencyPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('title')}</h1>
 
       <section

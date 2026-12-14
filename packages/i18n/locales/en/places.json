@@ -72,5 +72,16 @@
     "text": "Data from OpenStreetMap.",
     "link": "View the place on OpenStreetMap",
     "attribution": "© OpenStreetMap contributors"
+  },
+  "water": {
+    "title": "Nearest water source",
+    "loading": "Looking for water…",
+    "failed": "The water source could not be looked up.",
+    "retry": "Try again",
+    "none": "No known water source within {km} km",
+    "meters": "{value} m",
+    "km": "{value} km",
+    "direction": "to the {cardinal}",
+    "notice": "Springs and water points come from OpenStreetMap. They can dry up and the water is not guaranteed to be drinkable: check on the spot and carry water."
   }
 }

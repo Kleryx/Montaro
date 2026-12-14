@@ -56,7 +56,10 @@
     "pendingReview": "Under review",
     "rejected": "Rejected",
     "unavailable": "The image is not available yet",
-    "placeAlt": "Photo from {name}"
+    "placeAlt": "Photo from {name}",
+    "showAll": "See all {count} photos",
+    "showAllMany": "See all photos",
+    "showLess": "Show fewer"
   },
   "lightbox": {
     "title": "Photo {index, number} of {total, number}",

@@ -230,7 +230,7 @@ export function Pricing() {
     format.number(value, { style: 'currency', currency: 'RON', maximumFractionDigits: 0 });
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-10">
+    <div className="mx-auto flex max-w-6xl flex-col gap-10">
       <header className="flex flex-col gap-3 text-center md:items-center">
         <h1 className="text-3xl font-semibold md:text-4xl">{t('pricing.title')}</h1>
         <p className="max-w-2xl text-lg text-text-muted">{t('pricing.intro')}</p>

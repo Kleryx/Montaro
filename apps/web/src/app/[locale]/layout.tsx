@@ -61,7 +61,7 @@ export default async function LocaleLayout({
             <main
               id="continut"
               tabIndex={-1}
-              className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-8"
+              className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-8"
             >
               {children}
             </main>

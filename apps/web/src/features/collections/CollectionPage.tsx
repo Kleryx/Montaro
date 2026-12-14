@@ -57,7 +57,7 @@ export function CollectionPage({ id }: { id: string }) {
   if (query.isError) {
     const missing = query.error instanceof ApiError && query.error.status === 404;
     return (
-      <div className="mx-auto max-w-2xl p-4">
+      <div className="mx-auto max-w-4xl p-4">
         <Callout variant="critical" title={missing ? t('page.notFound') : t('page.loadFailed')} />
       </div>
     );
@@ -78,7 +78,7 @@ export function CollectionPage({ id }: { id: string }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4">
+    <div className="mx-auto flex max-w-4xl flex-col gap-4 p-4">
       <header className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold">{collection.name}</h1>
         {collection.description ? <p>{collection.description}</p> : null}

@@ -7,10 +7,6 @@
   "elevation": "{value} m",
   "distance": "{value} km",
   "direction": "{cardinal} ({degrees}°)",
-  "band": {
-    "label": "{count, plural, one {Bandă panoramică 0–360°, cu # vârf marcat pe direcția lui} few {Bandă panoramică 0–360°, cu # vârfuri marcate pe direcția lor} other {Bandă panoramică 0–360°, cu # de vârfuri marcate pe direcția lor}}",
-    "caption": "Panorama 0–360°: numerele corespund listei de mai jos."
-  },
   "cardinal": {
     "n": "N",
     "ne": "NE",
@@ -26,5 +22,17 @@
     "load": "Vârfurile vizibile nu au putut fi încărcate."
   },
   "retry": "Reîncearcă",
-  "attribution": "Date: © OpenStreetMap contributors (ODbL), Copernicus DEM GLO-30."
+  "attribution": "Date: © OpenStreetMap contributors (ODbL), Copernicus DEM GLO-30.",
+  "compass": {
+    "label": "{count, plural, one {Vedere de sus: # vârf, pe direcția și la distanța lui} few {Vedere de sus: # vârfuri, pe direcția și la distanța lor} other {Vedere de sus: # de vârfuri, pe direcția și la distanța lor}}",
+    "above": "peste orizontul tău",
+    "below": "sub orizontul tău",
+    "caption": "Nordul e sus; tu ești în centru."
+  },
+  "profile": {
+    "label": "{count, plural, one {Grafic: # vârf, după distanță și altitudine} few {Grafic: # vârfuri, după distanță și altitudine} other {Grafic: # de vârfuri, după distanță și altitudine}}",
+    "you": "Tu, {value} m",
+    "caption": "Cât de departe și cât de sus e fiecare vârf. Linia punctată e altitudinea ta."
+  },
+  "open": "Deschide pagina vârfului {name}"
 }
