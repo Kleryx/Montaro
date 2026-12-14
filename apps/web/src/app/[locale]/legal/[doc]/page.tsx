@@ -19,7 +19,7 @@ export async function generateMetadata({
 }) {
   const { locale, doc } = await params;
   if (!isLegalDoc(doc)) return {};
-  return { title: `${loadLegalDocument(doc, locale).meta.title} · Montaro` };
+  return { title: `${loadLegalDocument(doc, locale).meta.title} · Muntaro` };
 }
 
 export default async function Page({

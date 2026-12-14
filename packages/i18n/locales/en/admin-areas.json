@@ -51,7 +51,7 @@
     "needMore": "At least 3 points are needed for an outline.",
     "selfIntersecting": "The outline crosses itself. Remove the last point or start again.",
     "duplicate": "The points must be distinct.",
-    "outsideCoverage": "A point is outside the area covered by Montaro.",
+    "outsideCoverage": "A point is outside the area covered by Muntaro.",
     "valid": "The drawn outline is valid. The server also checks the area (at most 5000 km²).",
     "existingUnsupported": "The outline of this massif has several parts or holes and cannot be edited here. You can change the name or draw a new outline to replace it.",
     "existingKept": "The existing outline stays unchanged until you draw a new one."
@@ -70,7 +70,7 @@
     "invalid_name": "The name has 2 to 80 characters.",
     "name_taken": "A massif with this name already exists.",
     "invalid_geometry": "The drawn outline is not a valid polygon.",
-    "outside_coverage": "The outline is outside the area covered by Montaro.",
+    "outside_coverage": "The outline is outside the area covered by Muntaro.",
     "area_too_large": "The outline exceeds 5000 km². Draw a smaller massif.",
     "not_editable": "Massifs imported from OpenStreetMap cannot be changed.",
     "forbidden": "You are not allowed to change massifs.",

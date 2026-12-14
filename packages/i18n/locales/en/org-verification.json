@@ -1,5 +1,5 @@
 {
-  "manualNotice": "Verification is done by hand by the Montaro team. We may ask for more documents by e-mail.",
+  "manualNotice": "Verification is done by hand by the Muntaro team. We may ask for more documents by e-mail.",
   "orgTypes": {
     "park_admin": "Park administration",
     "hut_keeper": "Mountain hut",
@@ -33,7 +33,7 @@
   },
   "account": {
     "title": "Organization",
-    "intro": "Park administrations, Salvamont, mountain huts, mountain clubs and guides can ask for special permissions in Montaro.",
+    "intro": "Park administrations, Salvamont, mountain huts, mountain clubs and guides can ask for special permissions in Muntaro.",
     "loading": "Loading your requests…",
     "loadError": "We could not load your requests.",
     "retry": "Try again",

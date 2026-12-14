@@ -28,7 +28,7 @@
     },
     "autoPause": "Auto-pause",
     "autoPauseHint": "Pauses by itself after 60 seconds under 0.3 m/s and resumes when you move.",
-    "permissionNote": "To record your activity with the screen locked, Montaro asks for location access in the background too. Positions stay on your phone until you save the activity.",
+    "permissionNote": "To record your activity with the screen locked, Muntaro asks for location access in the background too. Positions stay on your phone until you save the activity.",
     "start": "Start recording"
   },
   "permission": {
@@ -87,7 +87,7 @@
     "storage_failed": "We could not write to your phone. The activity may be incomplete."
   },
   "notification": {
-    "title": "Montaro is recording your activity",
+    "title": "Muntaro is recording your activity",
     "body": "Recording continues with the screen locked."
   },
   "map": {

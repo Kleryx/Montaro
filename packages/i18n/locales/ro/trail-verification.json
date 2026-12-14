@@ -1,7 +1,7 @@
 {
   "badge": {
     "label": "Verificarea datelor traseului",
-    "field": "Date verificate pe teren de echipa Montaro ({date})",
+    "field": "Date verificate pe teren de echipa Muntaro ({date})",
     "official_source": "Date verificate după o sursă oficială ({date})",
     "source": "Sursa: {host}",
     "sourceLink": "Deschide sursa verificării: {host}",
@@ -29,7 +29,7 @@
       "none": "Traseul nu are nicio verificare.",
       "loadFailed": "Verificarea traseului nu s-a putut încărca.",
       "method": "Metoda verificării",
-      "methodField": "Pe teren, de echipa Montaro",
+      "methodField": "Pe teren, de echipa Muntaro",
       "methodOfficial": "După o sursă oficială",
       "sourceUrl": "Adresa sursei (https)",
       "sourceUrlHint": "Obligatorie pentru o sursă oficială.",

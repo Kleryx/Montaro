@@ -1,6 +1,6 @@
 {
   "title": "Connections",
-  "intro": "Connect your Strava, Garmin or other accounts so we can bring your activities into Montaro.",
+  "intro": "Connect your Strava, Garmin or other accounts so we can bring your activities into Muntaro.",
   "privacy": "We only import your activities: the GPS track, the times and the type. We do not import heart rate or other health data. Imported activities are private.",
   "loading": "Loading services…",
   "loadError": "We could not load the services.",
@@ -10,7 +10,7 @@
   "poweredByStrava": "Powered by Strava",
   "lastSync": "Last sync: {date}",
   "unavailableHint": "Connecting to this service is not available right now.",
-  "disconnected": "Your {name} account was disconnected. Imported activities stay in Montaro.",
+  "disconnected": "Your {name} account was disconnected. Imported activities stay in Muntaro.",
   "syncStarted": "Sync with {name} has started. New activities appear in a few minutes.",
   "status": {
     "disconnected": "Not connected",
@@ -31,7 +31,7 @@
   },
   "confirm": {
     "title": "Disconnect {name}?",
-    "description": "We stop importing new activities and remove Montaro's access to the account. Activities already imported stay in Montaro.",
+    "description": "We stop importing new activities and remove Muntaro's access to the account. Activities already imported stay in Muntaro.",
     "submit": "Disconnect",
     "submitting": "Disconnecting…",
     "cancel": "Cancel"

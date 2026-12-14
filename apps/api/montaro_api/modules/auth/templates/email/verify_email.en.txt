@@ -1,4 +1,4 @@
-Hello, welcome to Montaro!
+Hello, welcome to Muntaro!
 
 Confirm your e-mail address by opening the link below. The link is valid for {{ hours }} hours.
 

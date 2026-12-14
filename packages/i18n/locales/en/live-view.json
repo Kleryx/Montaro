@@ -39,7 +39,7 @@
   },
   "emergency": {
     "label": "Emergency",
-    "text": "Montaro does not automatically alert the emergency services. If you are worried, call 112.",
+    "text": "Muntaro does not automatically alert the emergency services. If you are worried, call 112.",
     "call": "Call 112"
   }
 }

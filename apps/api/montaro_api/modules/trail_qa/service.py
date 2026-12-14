@@ -37,8 +37,8 @@ ANSWERS_PER_DAY = 20
 BADGES: tuple[Badge, ...] = ("park_admin", "hut_keeper", "guide")
 
 SUBJECTS = {
-    "ro": "Cineva a răspuns la întrebarea ta pe Montaro",
-    "en": "Someone answered your question on Montaro",
+    "ro": "Cineva a răspuns la întrebarea ta pe Muntaro",
+    "en": "Someone answered your question on Muntaro",
 }
 
 

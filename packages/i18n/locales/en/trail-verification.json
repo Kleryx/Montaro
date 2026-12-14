@@ -1,7 +1,7 @@
 {
   "badge": {
     "label": "Trail data verification",
-    "field": "Data verified on the ground by the Montaro team ({date})",
+    "field": "Data verified on the ground by the Muntaro team ({date})",
     "official_source": "Data verified against an official source ({date})",
     "source": "Source: {host}",
     "sourceLink": "Open the verification source: {host}",
@@ -29,7 +29,7 @@
       "none": "The trail has no verification.",
       "loadFailed": "The verification of the trail could not be loaded.",
       "method": "Verification method",
-      "methodField": "On the ground, by the Montaro team",
+      "methodField": "On the ground, by the Muntaro team",
       "methodOfficial": "Against an official source",
       "sourceUrl": "Source address (https)",
       "sourceUrlHint": "Required for an official source.",

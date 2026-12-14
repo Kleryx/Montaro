@@ -37,9 +37,9 @@ The **dot inside a circle** also marks secondary trails.
 
 ## What about the colours?
 
-The official text only requires the sign to be red, yellow or blue. What a colour means differs from one massif to another and we cannot confirm it from an official source, so Montaro does not infer it. Check local signposts and ask at huts.
+The official text only requires the sign to be red, yellow or blue. What a colour means differs from one massif to another and we cannot confirm it from an official source, so Muntaro does not infer it. Check local signposts and ask at huts.
 
-## How they appear in Montaro
+## How they appear in Muntaro
 
 On a trail page the marking appears as on the ground: a white square with the coloured sign, always with text next to it. If we have no marking information it says "unknown". No marking guarantees that a trail is in good condition.
 

@@ -1,6 +1,6 @@
 {
   "title": "Conexiuni",
-  "intro": "Conectează-ți contul de Strava, Garmin sau alte servicii ca să îți aducem activitățile în Montaro.",
+  "intro": "Conectează-ți contul de Strava, Garmin sau alte servicii ca să îți aducem activitățile în Muntaro.",
   "privacy": "Importăm doar activitățile tale: traseul GPS, timpii și tipul. Nu importăm date de puls sau alte date de sănătate. Activitățile importate sunt private.",
   "loading": "Se încarcă serviciile…",
   "loadError": "Nu am putut încărca serviciile.",
@@ -10,7 +10,7 @@
   "poweredByStrava": "Powered by Strava",
   "lastSync": "Ultima sincronizare: {date}",
   "unavailableHint": "Conectarea la acest serviciu nu e disponibilă momentan.",
-  "disconnected": "Contul {name} a fost deconectat. Activitățile importate rămân în Montaro.",
+  "disconnected": "Contul {name} a fost deconectat. Activitățile importate rămân în Muntaro.",
   "syncStarted": "Sincronizarea cu {name} a pornit. Activitățile noi apar în câteva minute.",
   "status": {
     "disconnected": "Neconectat",
@@ -31,7 +31,7 @@
   },
   "confirm": {
     "title": "Deconectezi {name}?",
-    "description": "Nu mai importăm activități noi și ștergem accesul Montaro la cont. Activitățile deja importate rămân în Montaro.",
+    "description": "Nu mai importăm activități noi și ștergem accesul Muntaro la cont. Activitățile deja importate rămân în Muntaro.",
     "submit": "Deconectează",
     "submitting": "Se deconectează…",
     "cancel": "Anulează"

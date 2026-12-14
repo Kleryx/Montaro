@@ -4,4 +4,4 @@ Gear that is expiring
 {% endfor %}
 Check or replace it before your next outing.
 
-Open your inventory in Montaro: {{ app_url }}
+Open your inventory in Muntaro: {{ app_url }}

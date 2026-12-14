@@ -1,5 +1,5 @@
 {
-  "manualNotice": "Verificarea se face manual de echipa Montaro. Putem cere documente suplimentare prin e-mail.",
+  "manualNotice": "Verificarea se face manual de echipa Muntaro. Putem cere documente suplimentare prin e-mail.",
   "orgTypes": {
     "park_admin": "Administrație de parc",
     "hut_keeper": "Cabană",
@@ -33,7 +33,7 @@
   },
   "account": {
     "title": "Organizație",
-    "intro": "Administrațiile de parc, Salvamont, cabanele, cluburile montane și ghizii pot cere drepturi speciale în Montaro.",
+    "intro": "Administrațiile de parc, Salvamont, cabanele, cluburile montane și ghizii pot cere drepturi speciale în Muntaro.",
     "loading": "Se încarcă cererile…",
     "loadError": "Nu am putut încărca cererile tale.",
     "retry": "Încearcă din nou",

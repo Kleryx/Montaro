@@ -12,4 +12,4 @@ Plecare: {{ start }}
 Numere utile:
 {% for c in emergency %}- {{ c.label }}: {{ c.phone }}
 {% endfor %}
-Montaro nu anunță automat serviciile de urgență. Dacă ești îngrijorat, sună la 112.
+Muntaro nu anunță automat serviciile de urgență. Dacă ești îngrijorat, sună la 112.

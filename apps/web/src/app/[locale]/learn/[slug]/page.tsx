@@ -19,7 +19,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   if (!isGuideSlug(slug)) return {};
   const guide = loadGuide(slug, locale);
-  return { title: `${guide.title} · Montaro`, description: guide.description };
+  return { title: `${guide.title} · Muntaro`, description: guide.description };
 }
 
 export default async function Page({

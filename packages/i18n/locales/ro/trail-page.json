@@ -7,7 +7,7 @@
   },
   "notFound": {
     "title": "Acest traseu nu există.",
-    "description": "Linkul poate fi greșit sau traseul nu mai este în Montaro.",
+    "description": "Linkul poate fi greșit sau traseul nu mai este în Muntaro.",
     "search": "Caută un traseu"
   },
   "retired": {
@@ -159,7 +159,7 @@
     "title": "Sursa datelor",
     "osmObject": "Obiect OpenStreetMap",
     "osmTimestamp": "Ultima modificare în OpenStreetMap",
-    "importedAt": "Importat în Montaro",
+    "importedAt": "Importat în Muntaro",
     "operator": "Administrator",
     "viewOnOsm": "Vezi în OpenStreetMap",
     "attribution": "Atribuire",

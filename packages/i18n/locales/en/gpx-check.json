@@ -31,8 +31,8 @@
     "toPlanner": "Go to the planner"
   },
   "coverage": {
-    "partly": "Part of the file is outside Romania. Montaro has maps and trails for Romania only.",
-    "outside": "The file is outside Romania. Montaro has maps and trails for Romania only."
+    "partly": "Part of the file is outside Romania. Muntaro has maps and trails for Romania only.",
+    "outside": "The file is outside Romania. Muntaro has maps and trails for Romania only."
   },
   "warnings": {
     "lineTooShort": "“{name}” has a single point and cannot be drawn as a line.",

@@ -30,14 +30,14 @@ USER_AGENT_MAX = 200
 SUBJECTS = {
     "verify_email": {"ro": "Confirmă adresa de e-mail", "en": "Confirm your e-mail address"},
     "already_registered": {
-        "ro": "Ai deja un cont Montaro",
-        "en": "You already have a Montaro account",
+        "ro": "Ai deja un cont Muntaro",
+        "en": "You already have a Muntaro account",
     },
-    "reset_password": {"ro": "Resetează parola Montaro", "en": "Reset your Montaro password"},
+    "reset_password": {"ro": "Resetează parola Muntaro", "en": "Reset your Muntaro password"},
     "password_changed": {"ro": "Parola ta a fost schimbată", "en": "Your password was changed"},
     "no_password_account": {
-        "ro": "Contul tău Montaro nu are parolă",
-        "en": "Your Montaro account has no password",
+        "ro": "Contul tău Muntaro nu are parolă",
+        "en": "Your Muntaro account has no password",
     },
 }
 

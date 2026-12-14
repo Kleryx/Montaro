@@ -2,7 +2,7 @@
   "button": "Raportează marcajul",
   "title": "Raportează un marcaj deteriorat",
   "close": "Închide",
-  "intro": "Montaro nu repară marcajele. Transmitem rapoartele administratorilor de trasee.",
+  "intro": "Muntaro nu repară marcajele. Transmitem rapoartele administratorilor de trasee.",
   "kinds": {
     "missing": "Marcaj lipsă",
     "damaged": "Marcaj deteriorat",
@@ -48,7 +48,7 @@
     "unauthorized": "Intră în cont ca să raportezi un marcaj.",
     "email_not_verified": "Verifică-ți adresa de e-mail ca să poți raporta marcaje.",
     "rate_limited": "Ai trimis deja 10 rapoarte astăzi. Încearcă din nou mâine.",
-    "outside_coverage": "Locul ales e în afara zonei acoperite de Montaro.",
+    "outside_coverage": "Locul ales e în afara zonei acoperite de Muntaro.",
     "invalid_geometry": "Locul ales nu e valid. Alege-l din nou.",
     "validation_error": "Raportul nu e valid. Verifică datele și încearcă din nou.",
     "not_found": "Traseul nu a fost găsit.",

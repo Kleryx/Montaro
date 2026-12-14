@@ -40,8 +40,8 @@ MAX_POIS = 60
 MAX_DESCRIPTION = 1000
 
 REFUSAL = {
-    "ro": "Nu am informații despre asta în datele Montaro.",
-    "en": "I have no information about that in the Montaro data.",
+    "ro": "Nu am informații despre asta în datele Muntaro.",
+    "en": "I have no information about that in the Muntaro data.",
 }
 SAFETY_ANSWER = {
     "ro": (
@@ -74,7 +74,7 @@ ANSWER_TOOL = Tool(
 )
 
 SYSTEM_PROMPT = """\
-You answer a hiker's question about one trail of Montaro, an app for the mountains of Romania. \
+You answer a hiker's question about one trail of Muntaro, an app for the mountains of Romania. \
 Answer only by calling the answer_trail_question tool, exactly once.
 
 Rules:

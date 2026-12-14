@@ -40,14 +40,14 @@ SUBJECTS = {
 
 README = {
     "ro": (
-        "Exportul datelor tale din Montaro\n\n"
+        "Exportul datelor tale din Muntaro\n\n"
         "profile.json: datele contului tău (fără parolă).\n"
         "<modul>.json: datele fiecărui modul al aplicației.\n"
         "<modul>/: fișierele atașate datelor (de exemplu GPX), dacă există.\n"
         "Datele sunt în format JSON, citibil și reutilizabil.\n"
     ),
     "en": (
-        "Your Montaro data export\n\n"
+        "Your Muntaro data export\n\n"
         "profile.json: your account data (without password).\n"
         "<module>.json: the data of each application module.\n"
         "<module>/: files attached to the data (for example GPX), if any.\n"

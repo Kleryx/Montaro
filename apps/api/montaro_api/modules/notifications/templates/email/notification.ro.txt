@@ -4,4 +4,4 @@
 
 {{ button }}: {{ url }}
 
-Primești acest mesaj pentru că ai activat notificările în Montaro. Le poți schimba din setările contului.
+Primești acest mesaj pentru că ai activat notificările în Muntaro. Le poți schimba din setările contului.

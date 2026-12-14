@@ -2,7 +2,7 @@
   "title": "Trip plans",
   "explanation": {
     "title": "How it works",
-    "text": "If you do not confirm your return within 60 minutes after the set time, we email your contact person. Montaro does not notify Salvamont or 112."
+    "text": "If you do not confirm your return within 60 minutes after the set time, we email your contact person. Muntaro does not notify Salvamont or 112."
   },
   "form": {
     "title": "New plan",
@@ -74,7 +74,7 @@
     "invalid": "This link is not valid.",
     "expired": "The link has expired.",
     "failed": "We could not send your answer. Try again.",
-    "noEmergencyService": "Montaro does not notify Salvamont or 112.",
+    "noEmergencyService": "Muntaro does not notify Salvamont or 112.",
     "confirm": {
       "title": "Do you want to be the contact person?",
       "text": "Someone chose you as the contact person for a mountain trip. If you accept, you will get an email only if they do not confirm their return within 60 minutes after the set time.",
@@ -113,6 +113,6 @@
     "copied": "The text was copied.",
     "copyFailed": "Could not copy the text. Select it and copy it by hand.",
     "emergencyLink": "What to do in an emergency",
-    "disclaimer": "Montaro does not alert Salvamont or 112. These details say nothing about how safe the trail is."
+    "disclaimer": "Muntaro does not alert Salvamont or 112. These details say nothing about how safe the trail is."
   }
 }

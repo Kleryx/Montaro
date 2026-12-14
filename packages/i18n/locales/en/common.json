@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Montaro",
+    "name": "Muntaro",
     "skipToContent": "Skip to content"
   },
   "nav": {
@@ -32,7 +32,7 @@
       "guides": "Guides",
       "learn": "Learn"
     },
-    "logo": "Montaro – home",
+    "logo": "Muntaro – home",
     "submenu": "Shortcuts: {name}"
   },
   "pages": {

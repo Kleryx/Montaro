@@ -37,9 +37,9 @@ Conform HG 77/2003, anexa 3, se folosesc aceste semne:
 
 ## Și culorile?
 
-Textul oficial cere doar ca semnul să fie roșu, galben sau albastru. Semnificația unei culori diferă de la masiv la masiv și nu o putem confirma dintr-o sursă oficială, așa că Montaro nu o deduce. Verifică indicatoarele locale și informațiile de la cabane.
+Textul oficial cere doar ca semnul să fie roșu, galben sau albastru. Semnificația unei culori diferă de la masiv la masiv și nu o putem confirma dintr-o sursă oficială, așa că Muntaro nu o deduce. Verifică indicatoarele locale și informațiile de la cabane.
 
-## Cum apar în Montaro
+## Cum apar în Muntaro
 
 Pe pagina unui traseu, marcajul apare ca pe teren: un pătrat alb cu semnul colorat, însoțit mereu de text. Dacă nu avem informații despre marcaj, scrie „necunoscut”. Niciun marcaj nu garantează că un traseu este în stare bună.
 

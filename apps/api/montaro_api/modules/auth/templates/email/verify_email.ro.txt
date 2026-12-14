@@ -1,4 +1,4 @@
-Bună, bine ai venit la Montaro!
+Bună, bine ai venit la Muntaro!
 
 Confirmă adresa de e-mail deschizând linkul de mai jos. Linkul e valabil {{ hours }} de ore.
 

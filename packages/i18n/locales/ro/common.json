@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Montaro",
+    "name": "Muntaro",
     "skipToContent": "Sari la conținut"
   },
   "nav": {
@@ -32,7 +32,7 @@
       "guides": "Ghiduri",
       "learn": "Învață"
     },
-    "logo": "Montaro – pagina principală",
+    "logo": "Muntaro – pagina principală",
     "submenu": "Scurtături: {name}"
   },
   "pages": {

@@ -12,7 +12,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   return {
     ...config,
-    name: 'Montaro',
+    name: 'Muntaro',
     slug: 'montaro',
     scheme: 'montaro',
     version: packageJson.version,
@@ -33,13 +33,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       infoPlist: {
         UIBackgroundModes: ['location', 'fetch', 'remote-notification'],
         NSLocationWhenInUseUsageDescription:
-          'Montaro folosește locația ta pentru a-ți arăta poziția pe hartă.',
+          'Muntaro folosește locația ta pentru a-ți arăta poziția pe hartă.',
         NSLocationAlwaysAndWhenInUseUsageDescription:
-          'Montaro folosește locația în fundal doar cât înregistrezi o activitate.',
+          'Muntaro folosește locația în fundal doar cât înregistrezi o activitate.',
         NSCameraUsageDescription:
-          'Montaro folosește camera pentru lanternă, coduri QR și fotografii.',
+          'Muntaro folosește camera pentru lanternă, coduri QR și fotografii.',
         NSPhotoLibraryUsageDescription:
-          'Montaro îți arată fotografiile pe care alegi să le atașezi.',
+          'Muntaro îți arată fotografiile pe care alegi să le atașezi.',
       },
     },
     android: {
@@ -68,9 +68,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           isAndroidForegroundServiceEnabled: true,
           isIosBackgroundLocationEnabled: true,
           locationAlwaysAndWhenInUsePermission:
-            'Montaro folosește locația în fundal doar cât înregistrezi o activitate.',
+            'Muntaro folosește locația în fundal doar cât înregistrezi o activitate.',
           locationWhenInUsePermission:
-            'Montaro folosește locația ta pentru a-ți arăta poziția pe hartă.',
+            'Muntaro folosește locația ta pentru a-ți arăta poziția pe hartă.',
         },
       ],
       'expo-task-manager',
@@ -81,7 +81,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         'expo-camera',
         {
-          cameraPermission: 'Montaro folosește camera pentru lanternă, coduri QR și fotografii.',
+          cameraPermission: 'Muntaro folosește camera pentru lanternă, coduri QR și fotografii.',
           recordAudioAndroid: false,
         },
       ],
@@ -93,9 +93,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         '@kingstinct/react-native-healthkit',
         {
           NSHealthShareUsageDescription:
-            'Montaro salvează turele tale ca antrenamente în Apple Health, doar dacă activezi opțiunea.',
+            'Muntaro salvează turele tale ca antrenamente în Apple Health, doar dacă activezi opțiunea.',
           NSHealthUpdateUsageDescription:
-            'Montaro salvează turele tale ca antrenamente în Apple Health, doar dacă activezi opțiunea.',
+            'Muntaro salvează turele tale ca antrenamente în Apple Health, doar dacă activezi opțiunea.',
           background: false,
         },
       ],

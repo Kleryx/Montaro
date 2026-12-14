@@ -1,6 +1,6 @@
 Bună,
 
-Cineva a încercat să creeze un cont Montaro cu această adresă, dar ai deja unul. Te poți autentifica aici:
+Cineva a încercat să creeze un cont Muntaro cu această adresă, dar ai deja unul. Te poți autentifica aici:
 
 {{ web_url }}/login
 

@@ -92,7 +92,7 @@
     "invalid_validity": "Data de încheiere trebuie să fie după data de început.",
     "invalid_published_at": "Data publicării nu poate fi în viitor.",
     "invalid_geometry": "Zona desenată nu este o geometrie validă.",
-    "outside_coverage": "Zona desenată este în afara teritoriului acoperit de Montaro.",
+    "outside_coverage": "Zona desenată este în afara teritoriului acoperit de Muntaro.",
     "forbidden": "Nu ai voie să publici alerte în afara ariei tale.",
     "unknown_trail": "Unul dintre traseele alese nu mai există.",
     "unknown_area": "Una dintre ariile alese nu mai există.",
@@ -123,7 +123,7 @@
     "needMore": "Mai trebuie cel puțin {count} puncte pentru această formă.",
     "selfIntersecting": "Poligonul se intersectează singur. Șterge ultimul punct sau reia desenul.",
     "duplicate": "Punctele trebuie să fie distincte.",
-    "outsideCoverage": "Un punct este în afara teritoriului acoperit de Montaro.",
+    "outsideCoverage": "Un punct este în afara teritoriului acoperit de Muntaro.",
     "valid": "Zona desenată este un {kind} valid.",
     "kind": {
       "point": "punct",

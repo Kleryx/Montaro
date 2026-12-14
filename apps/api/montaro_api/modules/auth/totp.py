@@ -13,7 +13,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from montaro_api.core.errors import AppError
 from montaro_api.modules.auth.settings import get_auth_settings
 
-ISSUER = "Montaro"
+ISSUER = "Muntaro"
 STEP_S = 30
 DIGITS = 6
 SECRET_BYTES = 20

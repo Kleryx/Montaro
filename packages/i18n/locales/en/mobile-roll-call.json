@@ -82,7 +82,7 @@
     "cancel": "Cancel",
     "invite": "Create invitation",
     "inviteShare": "Invitation code (valid until {time}):",
-    "inviteMessage": "Join my group on Montaro: {url}",
+    "inviteMessage": "Join my group on Muntaro: {url}",
     "send": "Send invitation",
     "checkpoints": "Checkpoints ({count})",
     "noCheckpoints": "There are no checkpoints.",
@@ -105,12 +105,12 @@
     "start": "Turn on notifications",
     "stop": "Turn off notifications",
     "on": "Checkpoint notifications are on.",
-    "notifications_off": "Notifications are off for Montaro. Turn them on in the phone settings.",
+    "notifications_off": "Notifications are off for Muntaro. Turn them on in the phone settings.",
     "location_denied": "Without the location permission I cannot announce checkpoints.",
     "failed": "Could not start following your position.",
     "settings": "Open settings",
     "serviceTitle": "Checkpoints",
-    "serviceBody": "Montaro tells you when you get near a checkpoint.",
+    "serviceBody": "Muntaro tells you when you get near a checkpoint.",
     "notification": "You have arrived at {point}. Take the roll call."
   },
   "rollCall": {

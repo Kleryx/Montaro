@@ -1,6 +1,6 @@
 {
-  "title": "Montaro Plus",
-  "intro": "Montaro are un plan gratuit și Montaro Plus. Siguranța și navigarea (alerte, vreme, urgență, plan de tură, partajare live, GPX și trasee salvate offline) rămân gratuite pentru toți; Plus adaugă funcțiile AI și comoditatea.",
+  "title": "Muntaro Plus",
+  "intro": "Muntaro are un plan gratuit și Muntaro Plus. Siguranța și navigarea (alerte, vreme, urgență, plan de tură, partajare live, GPX și trasee salvate offline) rămân gratuite pentru toți; Plus adaugă funcțiile AI și comoditatea.",
   "badge": "Plus",
   "loading": "Se încarcă…",
   "redirecting": "Te ducem mai departe…",
@@ -38,7 +38,7 @@
     },
     "empty": "Nu există planuri disponibile acum.",
     "loadError": "Nu am putut încărca planurile.",
-    "note": "Plata se face la furnizorul de plăți; Montaro nu vede datele cardului."
+    "note": "Plata se face la furnizorul de plăți; Muntaro nu vede datele cardului."
   },
   "benefits": {
     "supporter_badge": "Insigna „Susținător” în contul tău",
@@ -53,7 +53,7 @@
     "rate_limited": "Prea multe încercări. Încearcă din nou mai târziu.",
     "network_error": "Nu ai conexiune sau serverul nu răspunde. Încearcă din nou.",
     "csrf_failed": "Sesiunea paginii a expirat. Reîncarcă pagina și încearcă din nou.",
-    "plan_required": "Această funcție necesită Montaro Plus.",
+    "plan_required": "Această funcție necesită Muntaro Plus.",
     "plan_limit_reached": "Ai atins limita planului tău. Încearcă din nou mai târziu sau treci la Plus."
   },
   "result": {
@@ -64,14 +64,14 @@
     },
     "cancel": {
       "title": "Abonarea a fost anulată",
-      "description": "Nu s-a încasat nimic. Montaro rămâne gratuit și poți reveni oricând.",
+      "description": "Nu s-a încasat nimic. Muntaro rămâne gratuit și poți reveni oricând.",
       "action": "Înapoi la planuri"
     }
   },
   "account": {
     "title": "Abonament",
     "loadError": "Nu am putut încărca starea abonamentului.",
-    "active": "Montaro Plus e activ.",
+    "active": "Muntaro Plus e activ.",
     "validUntil": "Valabil până la {date}.",
     "validUnknown": "Valabilitate: necunoscut.",
     "manage": "Gestionează abonamentul",
@@ -79,13 +79,13 @@
     "becomePlus": "Treci la Plus"
   },
   "gate": {
-    "needsPlus": "Această funcție face parte din Montaro Plus.",
+    "needsPlus": "Această funcție face parte din Muntaro Plus.",
     "upgrade": "Treci la Plus"
   },
   "pricing": {
     "title": "Prețuri",
-    "metaDescription": "Montaro are un plan Gratuit și Montaro Plus. Siguranța e gratuită pentru toți.",
-    "intro": "Alege planul potrivit. Poți folosi Montaro gratuit, iar Plus adaugă funcțiile AI și comoditatea.",
+    "metaDescription": "Muntaro are un plan Gratuit și Muntaro Plus. Siguranța e gratuită pentru toți.",
+    "intro": "Alege planul potrivit. Poți folosi Muntaro gratuit, iar Plus adaugă funcțiile AI și comoditatea.",
     "period": {
       "label": "Perioadă de facturare",
       "month": "Lunar",
@@ -136,7 +136,7 @@
     "limitTbd": "de stabilit",
     "trial": "{days, plural, one {# zi} few {# zile} other {# de zile}} de probă gratuită la primul abonament.",
     "cancelAnytime": "Anulezi oricând din portalul de abonament.",
-    "current": "Ai deja Montaro Plus.",
+    "current": "Ai deja Muntaro Plus.",
     "manage": "Gestionează abonamentul",
     "checkoutNotConfigured": "Plata nu e configurată încă, deci nu te putem abona acum. Nu s-a încasat nimic.",
     "faq": {
@@ -168,7 +168,7 @@
     "limitUnknown": "necunoscut",
     "comparison": {
       "title": "Compară planurile",
-      "caption": "Comparația funcțiilor dintre planul Gratuit și Montaro Plus",
+      "caption": "Comparația funcțiilor dintre planul Gratuit și Muntaro Plus",
       "feature": "Funcție",
       "included": "Inclus",
       "notIncluded": "Neinclus"

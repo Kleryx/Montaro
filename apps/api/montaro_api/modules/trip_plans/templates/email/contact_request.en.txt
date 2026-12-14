@@ -14,4 +14,4 @@ The plan becomes active only if you accept.
 Accept: {{ confirm_url }}
 Decline: {{ decline_url }}
 
-If {{ user_name }} does not confirm their return by {{ return_at }} + 60 minutes, we will let you know. Montaro does not notify the emergency services.
+If {{ user_name }} does not confirm their return by {{ return_at }} + 60 minutes, we will let you know. Muntaro does not notify the emergency services.

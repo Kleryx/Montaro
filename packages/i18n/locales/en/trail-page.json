@@ -7,7 +7,7 @@
   },
   "notFound": {
     "title": "This trail does not exist.",
-    "description": "The link may be wrong, or the trail is no longer in Montaro.",
+    "description": "The link may be wrong, or the trail is no longer in Muntaro.",
     "search": "Search for a trail"
   },
   "retired": {
@@ -159,7 +159,7 @@
     "title": "Data source",
     "osmObject": "OpenStreetMap object",
     "osmTimestamp": "Last changed in OpenStreetMap",
-    "importedAt": "Imported into Montaro",
+    "importedAt": "Imported into Muntaro",
     "operator": "Operator",
     "viewOnOsm": "View on OpenStreetMap",
     "attribution": "Attribution",

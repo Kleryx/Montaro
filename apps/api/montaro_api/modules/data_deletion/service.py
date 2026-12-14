@@ -30,12 +30,12 @@ ERROR_MAX = 500
 
 SUBJECTS = {
     "deletion_scheduled": {
-        "ro": "Contul tău Montaro va fi șters",
-        "en": "Your Montaro account will be deleted",
+        "ro": "Contul tău Muntaro va fi șters",
+        "en": "Your Muntaro account will be deleted",
     },
     "deletion_failed": {
-        "ro": "Ștergerea unui cont Montaro eșuează",
-        "en": "Deleting a Montaro account keeps failing",
+        "ro": "Ștergerea unui cont Muntaro eșuează",
+        "en": "Deleting a Muntaro account keeps failing",
     },
 }
 

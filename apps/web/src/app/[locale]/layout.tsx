@@ -29,7 +29,7 @@ const quicksand = Quicksand({
   display: 'swap',
 });
 
-export const metadata: Metadata = { title: 'Montaro' };
+export const metadata: Metadata = { title: 'Muntaro' };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

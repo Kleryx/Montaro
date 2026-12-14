@@ -58,7 +58,7 @@
     "severity": "Severity",
     "code": "Code",
     "osm": "OSM object",
-    "trail": "Montaro trail",
+    "trail": "Muntaro trail",
     "details": "Details",
     "osmLink": "{type, select, node {Node} way {Way} relation {Relation} other {Object}} {id} on OpenStreetMap",
     "noOsm": "—",

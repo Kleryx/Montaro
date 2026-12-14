@@ -40,7 +40,7 @@
     "staleText": "A fost citită acum {count, plural, one {# minut} few {# minute} other {# de minute}}. Dacă te-ai mișcat, apasă „Actualizează poziția”.",
     "impreciseTitle": "Poziția e imprecisă",
     "impreciseText": "Precizia e de ±{value} m. Poți încerca din nou și spune-i dispecerului cât de precisă e.",
-    "readHint": "Citește aceste date dispecerului când suni la 112. Montaro nu trimite poziția nimănui și nu anunță serviciile de urgență."
+    "readHint": "Citește aceste date dispecerului când suni la 112. Muntaro nu trimite poziția nimănui și nu anunță serviciile de urgență."
   },
   "share": {
     "copy": "Copiază",
@@ -97,7 +97,7 @@
     "readOn": "citită pe {date}",
     "linkCheckedOn": "link verificat pe {date}",
     "unknownDate": "necunoscută",
-    "notConfirmed": "neconfirmat încă de echipa Montaro",
+    "notConfirmed": "neconfirmat încă de echipa Muntaro",
     "contacts": {
       "112": "Numărul unic de urgență",
       "salvamont": "Dispeceratul Național Salvamont"
@@ -108,7 +108,7 @@
     },
     "teams": {
       "title": "Echipele Salvamont locale, pe zone",
-      "text": "Numerele echipelor locale: necunoscut în Montaro, nu avem date verificate. Salvamont România publică repartiția teritorială a echipelor."
+      "text": "Numerele echipelor locale: necunoscut în Muntaro, nu avem date verificate. Salvamont România publică repartiția teritorială a echipelor."
     }
   }
 }
