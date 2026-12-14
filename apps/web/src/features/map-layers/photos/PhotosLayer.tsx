@@ -261,6 +261,34 @@ export function PhotosLayer({
     };
   }, [map, open]);
 
+  // The panel closes with Escape (also when focus is on the map or the page) and with a click on the
+  // map that is not on a photo or a stack (#972).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="combobox"]')) return;
+      setSelected(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (!map || !open) return;
+    const onMapClick = (event: { point: { x: number; y: number } }) => {
+      const hit = map.queryRenderedFeatures([event.point.x, event.point.y] as [number, number], {
+        layers: [CIRCLE_ID, CLUSTER_ID].filter((id) => map.getLayer(id)),
+      });
+      if (hit.length === 0) setSelected(null);
+    };
+    map.on('click', onMapClick);
+    return () => {
+      map.off('click', onMapClick);
+    };
+  }, [map, open]);
+
   const data = useMemo<FeatureCollection>(() => {
     if (photos.length === 0) return EMPTY;
     return {
