@@ -76,5 +76,12 @@
     "submit": "Search",
     "aiPrompt": "Describe the hike in words and press “Search”.",
     "tooShortAi": "Write at least {min} characters for AI search."
+  },
+  "question": {
+    "areaNotFound": "We could not find the area «{name}» in Muntaro, so there are no exact results for it.",
+    "noneExact": "No trail meets every condition of the search.",
+    "nearSameArea": "Close results: trails in {area}, without the other conditions",
+    "nearAnyArea": "Close results: trails with the same conditions, in other areas",
+    "nearbyList": "Close results"
   }
 }

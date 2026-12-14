@@ -327,3 +327,34 @@ async def search(
             best[key] = hit
     ranked = sorted(best.values(), key=lambda h: (-h.score, h.row["name"], str(h.row["ref_id"])))
     return ranked[:limit]
+
+
+# --- massifs ----------------------------------------------------------------------------------
+
+# Words that only say "mountains" in a massif's name ("Munții Făgăraș" is "Făgăraș").
+MASSIF_PREFIX = re.compile(r"^(?:muntii|muntele|masivul|masivului|mountains?) ")
+
+
+def _massif_key(name: str) -> str:
+    return MASSIF_PREFIX.sub("", search_normalize(name)).strip()
+
+
+async def find_massif(db: Database, places: list[str]) -> tuple[uuid.UUID, str] | None:
+    """The massif named in the question ("Bucegi", "Munții Făgăraș", "Piatra Craiului"). Massifs
+    are what hikers name, and the general search index does not hold them, so they are matched
+    here by name: the whole name, without "Munții", one part of a double name ("Gurghiu"), or the
+    name inside a longer one ("Parcul Natural Bucegi")."""
+    massifs = await db[m.AREAS].find(
+        {"kind": "massif", "status": "active"}, {"name": 1}
+    ).to_list(None)
+    keys = [(area, _massif_key(area["name"])) for area in massifs]
+    for place in places:
+        wanted = _massif_key(place)
+        if not wanted:
+            continue
+        for area, key in keys:
+            parts = [part.strip() for part in key.split(" - ")]
+            # The massif's name as whole words inside the place ("Parcul Natural Bucegi").
+            if wanted == key or wanted in parts or f" {key} " in f" {wanted} ":
+                return area["_id"], str(area["name"])
+    return None
