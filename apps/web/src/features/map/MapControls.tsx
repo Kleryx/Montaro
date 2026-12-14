@@ -2,7 +2,8 @@
 
 import { IconButton } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import type { Marker } from 'maplibre-gl';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { CompassIcon, LocateIcon, MinusIcon, PlusIcon } from './icons';
 import { BOUNDS_MARGIN_LAT, BOUNDS_MARGIN_LON, countryViewBounds } from './countryView';
@@ -12,6 +13,23 @@ const LOCATE_ZOOM = 14;
 const PERMISSION_DENIED = 1;
 
 type LocateError = 'denied' | 'unavailable';
+
+/**
+ * The "you are here" dot (#1083): blue with a white edge and a soft halo, so it reads on every map
+ * style. The halo pulses only when motion is allowed. Built as a DOM element for a MapLibre Marker.
+ */
+function positionElement(label: string): HTMLElement {
+  const root = document.createElement('div');
+  root.setAttribute('role', 'img');
+  root.setAttribute('aria-label', label);
+  root.title = label;
+  root.className = 'pointer-events-none relative flex size-7 items-center justify-center';
+  root.innerHTML =
+    '<span class="absolute inset-0 rounded-full bg-[#1a73e8]/25"></span>' +
+    '<span class="absolute inset-0 rounded-full bg-[#1a73e8]/30 motion-safe:animate-ping motion-reduce:hidden"></span>' +
+    '<span class="relative size-4 rounded-full border-[3px] border-white bg-[#1a73e8] shadow-[0_1px_4px_rgba(0,0,0,0.45)]"></span>';
+  return root;
+}
 
 const buttonClass = 'bg-surface shadow-sm';
 
@@ -31,6 +49,16 @@ export function MapControls({
   const { map, reducedMotion } = useMap();
   const [bearing, setBearing] = useState(0);
   const [locateError, setLocateError] = useState<LocateError | null>(null);
+  const marker = useRef<Marker | null>(null);
+
+  // The dot leaves the map with the controls.
+  useEffect(
+    () => () => {
+      marker.current?.remove();
+      marker.current = null;
+    },
+    [map],
+  );
 
   useEffect(() => {
     if (!map) return;
@@ -55,6 +83,20 @@ export function MapControls({
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { longitude, latitude } = position.coords;
+        // Only drawn here, in the browser: the position is never sent anywhere.
+        if (marker.current) marker.current.setLngLat([longitude, latitude]);
+        else {
+          const label = t('location.here');
+          void import('maplibre-gl').then(({ Marker: MapMarker }) => {
+            if (marker.current) {
+              marker.current.setLngLat([longitude, latitude]);
+              return;
+            }
+            marker.current = new MapMarker({ element: positionElement(label) })
+              .setLngLat([longitude, latitude])
+              .addTo(map);
+          });
+        }
         map.easeTo({
           center: [longitude, latitude],
           zoom: Math.max(map.getZoom(), LOCATE_ZOOM),

@@ -13,7 +13,8 @@
   },
   "location": {
     "denied": "Nu avem acces la locația ta",
-    "unavailable": "Locația ta nu este disponibilă acum"
+    "unavailable": "Locația ta nu este disponibilă acum",
+    "here": "Poziția ta"
   },
   "attribution": {
     "show": "Arată atribuirea hărții",
