@@ -17,5 +17,11 @@
     "tripPlan": "Lasă un plan de tură",
     "offline": "Deschide cartonașul",
     "gear": "Vezi echipamentul"
+  },
+  "source": "Sursa oficială",
+  "verifiedOn": "verificat pe {date}",
+  "warning": {
+    "title": "Informațiile nu sunt garantate",
+    "text": "Punctele urmează recomandările din „{source}”. Verifică la sursă înainte de plecare; pagina se poate schimba."
   }
 }
