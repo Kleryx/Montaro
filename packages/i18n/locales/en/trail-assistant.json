@@ -26,8 +26,8 @@
   },
   "limit": {
     "title": "You used today’s questions",
-    "anonymous": "Without an account you can ask only a few questions a day. A free account gives you more, and Montaro Plus many more.",
-    "signedIn": "You used all of today’s assistant questions. They reset tomorrow; Montaro Plus gives you many more.",
+    "anonymous": "Without an account you can ask only a few questions a day. A free account gives you more, and Muntaro Plus many more.",
+    "signedIn": "You used all of today’s assistant questions. They reset tomorrow; Muntaro Plus gives you many more.",
     "makeAccount": "Create an account",
     "goPlus": "Go to Plus",
     "safetyStillWorks": "Safety questions still get the fixed answer, and the data on this page stays available."

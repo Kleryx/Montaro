@@ -1,6 +1,6 @@
 Exportul datelor tale este gata
 
-Arhiva cu datele tale din Montaro poate fi descărcată până pe {{ expires }}.
+Arhiva cu datele tale din Muntaro poate fi descărcată până pe {{ expires }}.
 
 Descarcă exportul: {{ url }}
 

@@ -56,12 +56,12 @@ LIMIT_ANONYMOUS = "ai_search_anon_per_day"
 
 FILTER_TOOL = Tool(
     name="set_trail_filters",
-    description="Set the filters of the Montaro trail list for the user's request.",
+    description="Set the filters of the Muntaro trail list for the user's request.",
     input_schema=TOOL_SCHEMA,
 )
 
 SYSTEM_PROMPT = """\
-You turn a hiker's request into filters for the trail list of Montaro, an app for the mountains \
+You turn a hiker's request into filters for the trail list of Muntaro, an app for the mountains \
 of Romania. Answer only by calling the set_trail_filters tool, exactly once.
 
 Rules:

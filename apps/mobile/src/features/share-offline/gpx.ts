@@ -32,7 +32,7 @@ export function buildGpx(name: string, lines: readonly (readonly (readonly numbe
   const attribution = escapeXml(OSM_ATTRIBUTION);
   return (
     '<?xml version="1.0" encoding="UTF-8"?>' +
-    '<gpx version="1.1" creator="Montaro" xmlns="http://www.topografix.com/GPX/1/1">' +
+    '<gpx version="1.1" creator="Muntaro" xmlns="http://www.topografix.com/GPX/1/1">' +
     `<metadata><name>${escapeXml(name)}</name>` +
     `<desc>${attribution}. Data: ODbL 1.0, https://www.openstreetmap.org/copyright</desc>` +
     `<copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/1-0/</license></copyright>` +

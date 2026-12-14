@@ -13,7 +13,7 @@ sources:
     url: "https://www.salvamontromania.ro/recomandari-turist-montan.php"
 ---
 
-General guide, not reviewed by an expert. The official forecast comes from Meteo România; Montaro does not invent conditions.
+General guide, not reviewed by an expert. The official forecast comes from Meteo România; Muntaro does not invent conditions.
 
 ## Why it matters
 

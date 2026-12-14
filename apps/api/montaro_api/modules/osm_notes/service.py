@@ -24,7 +24,7 @@ from montaro_api.modules.trails.service import get_active_trail_by_slug, osm_url
 
 DAILY_LIMIT = 3
 RATE_WINDOW = timedelta(days=1)
-NOTE_PREFIX = "[Montaro] "
+NOTE_PREFIX = "[Muntaro] "
 NOTE_URL = "https://www.openstreetmap.org/note/{note_id}"
 
 _EMAIL = re.compile(r"[^\s@<>()\[\]]+@[^\s@<>()\[\]]+\.[^\s@<>()\[\]]{2,}", re.IGNORECASE)

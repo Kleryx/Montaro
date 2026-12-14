@@ -5,7 +5,7 @@ import { LiveView } from '@/features/live-view/LiveView';
 
 // The link is a secret: never indexed, and never sent on as a referrer.
 export const metadata: Metadata = {
-  title: 'Montaro',
+  title: 'Muntaro',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 };

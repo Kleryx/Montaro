@@ -31,8 +31,8 @@
     "toPlanner": "Mergi la planificator"
   },
   "coverage": {
-    "partly": "O parte din fișier e în afara României. Montaro are hărți și trasee doar pentru România.",
-    "outside": "Fișierul e în afara României. Montaro are hărți și trasee doar pentru România."
+    "partly": "O parte din fișier e în afara României. Muntaro are hărți și trasee doar pentru România.",
+    "outside": "Fișierul e în afara României. Muntaro are hărți și trasee doar pentru România."
   },
   "warnings": {
     "lineTooShort": "„{name}” are un singur punct și nu poate fi desenat ca linie.",

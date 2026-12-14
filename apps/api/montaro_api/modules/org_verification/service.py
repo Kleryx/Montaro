@@ -46,12 +46,12 @@ SCOPE_COLLECTION = {"area": m.AREAS, "poi": m.POIS}
 
 SUBJECTS = {
     "org_request_approved": {
-        "ro": "Cererea ta de verificare Montaro a fost aprobată",
-        "en": "Your Montaro verification request was approved",
+        "ro": "Cererea ta de verificare Muntaro a fost aprobată",
+        "en": "Your Muntaro verification request was approved",
     },
     "org_request_rejected": {
-        "ro": "Cererea ta de verificare Montaro a fost respinsă",
-        "en": "Your Montaro verification request was rejected",
+        "ro": "Cererea ta de verificare Muntaro a fost respinsă",
+        "en": "Your Muntaro verification request was rejected",
     },
 }
 

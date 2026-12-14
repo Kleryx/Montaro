@@ -32,7 +32,7 @@ ACTIVITY_TYPES = {
 }
 #: A course longer than this is thinned (the first and last points always stay).
 MAX_POINTS = 4000
-ATTRIBUTION = "© OpenStreetMap contributors (ODbL). Sent from Montaro."
+ATTRIBUTION = "© OpenStreetMap contributors (ODbL). Sent from Muntaro."
 
 
 class CourseIn(BaseModel):

@@ -1,6 +1,6 @@
 Hello {{ display_name }},
 
-Your verification request for "{{ org_name }}" was rejected by the Montaro team.
+Your verification request for "{{ org_name }}" was rejected by the Muntaro team.
 
 Reason: {{ note }}
 

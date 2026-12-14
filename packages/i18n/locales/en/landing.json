@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Montaro: marked trails in Romania's mountains",
+    "title": "Muntaro: marked trails in Romania's mountains",
     "description": "Search marked trails in Romania's mountains, see the marking, length, ascent and estimated time, then plan your hike."
   },
   "hero": {
@@ -62,24 +62,24 @@
     "saveError": "Could not save"
   },
   "features": {
-    "title": "What you can do with Montaro",
+    "title": "What you can do with Muntaro",
     "planner": {
       "title": "Plan your hike",
       "body": "Pick a trail, see its elevation profile and leave your plan with someone.",
       "link": "Open the planner",
-      "alt": "Montaro screenshot: the hike planner"
+      "alt": "Muntaro screenshot: the hike planner"
     },
     "times": {
       "title": "Times between points",
       "body": "On the trail page you see the estimated time between huts, peaks and junctions.",
       "link": "Pick a trail",
-      "alt": "Montaro screenshot: a trail page with the times between points"
+      "alt": "Muntaro screenshot: a trail page with the times between points"
     },
     "offline": {
       "title": "Offline maps",
       "body": "In the mobile app you download the trail map and keep it where there is no signal.",
       "link": "Find the trail on the map",
-      "alt": "Montaro screenshot: a trail page with its map and facts"
+      "alt": "Muntaro screenshot: a trail page with its map and facts"
     }
   },
   "discover": {
@@ -104,14 +104,14 @@
   },
   "longest": {
     "title": "The longest trails",
-    "lead": "From the trails in Montaro, the ones with the greatest length.",
+    "lead": "From the trails in Muntaro, the ones with the greatest length.",
     "more": "See all trails"
   },
   "app": {
     "button": "Get the app",
     "badge": "Coming soon",
     "title": "The mobile app is coming soon",
-    "body": "The Montaro phone app is not published yet and cannot be downloaded from any store. Until then, you can use Montaro right in your browser, on your phone or your computer."
+    "body": "The Muntaro phone app is not published yet and cannot be downloaded from any store. Until then, you can use Muntaro right in your browser, on your phone or your computer."
   },
   "search": {
     "label": "Describe the hike you are looking for",
@@ -124,7 +124,7 @@
     "untitled": "Unnamed trail",
     "unknown": "unknown",
     "seeAll": "See all results",
-    "disclaimer": "Trails come only from Montaro; the AI only turns the description into filters.",
+    "disclaimer": "Trails come only from Muntaro; the AI only turns the description into filters.",
     "unavailable": "AI search is not set up right now. Taking you to the regular search.",
     "fallbackLink": "Use the regular search",
     "errors": {
@@ -144,11 +144,11 @@
     "clear": "Clear text"
   },
   "ai": {
-    "title": "AI in Montaro",
-    "lead": "Three things the AI does in Montaro, all using the data in the app. It does not invent trails and does not call any trail safe.",
+    "title": "AI in Muntaro",
+    "lead": "Three things the AI does in Muntaro, all using the data in the app. It does not invent trails and does not call any trail safe.",
     "search": {
       "title": "Search in your own words",
-      "body": "You describe the hike and the search turns it into filters. Trails come only from Montaro.",
+      "body": "You describe the hike and the search turns it into filters. Trails come only from Muntaro.",
       "link": "Try the AI search"
     },
     "ask": {
@@ -163,7 +163,7 @@
     }
   },
   "all": {
-    "title": "Everything you can do in Montaro",
+    "title": "Everything you can do in Muntaro",
     "lead": "From the first search to getting back home.",
     "items": {
       "explore": {
@@ -213,9 +213,9 @@
     }
   },
   "journey": {
-    "title": "A hike through Montaro",
+    "title": "A hike through Muntaro",
     "lead": "Follow the trail down: every stop is a part of the app, from the first idea to getting home.",
-    "summit": "You reached the peak. Get Montaro on your phone too.",
+    "summit": "You reached the peak. Get Muntaro on your phone too.",
     "stops": {
       "choose": {
         "label": "Stop 1 · The signpost",

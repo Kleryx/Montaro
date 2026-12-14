@@ -37,4 +37,4 @@ async def _migrate() -> int:
 @app.command("migrate-supporter-to-plus")
 def migrate_supporter_to_plus() -> None:
     """Turn the old Supporter subscriptions into Montaro Plus (same prices, nothing else changes)."""
-    typer.echo(f"{asyncio.run(_migrate())} subscriptions moved to Montaro Plus.")
+    typer.echo(f"{asyncio.run(_migrate())} subscriptions moved to Muntaro Plus.")

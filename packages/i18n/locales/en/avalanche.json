@@ -10,7 +10,7 @@
     "source": "Source:",
     "sourceLink": "{name} (opens in a new tab)",
     "note": "Note from the bulletin:",
-    "notice": "Information taken from the official avalanche bulletin. Montaro does not give instructions for moving in avalanche terrain.",
+    "notice": "Information taken from the official avalanche bulletin. Muntaro does not give instructions for moving in avalanche terrain.",
     "loadFailed": "The avalanche bulletin could not be loaded. This does not mean there is no active bulletin.",
     "retry": "Try again"
   },
@@ -23,7 +23,7 @@
   },
   "admin": {
     "title": "Avalanche bulletins",
-    "intro": "Enter the official bulletin here (ANM or another official source), exactly as published. Montaro only shows it on trail pages: it does not calculate or estimate risk. Every bulletin needs a source (https address) and a period.",
+    "intro": "Enter the official bulletin here (ANM or another official source), exactly as published. Muntaro only shows it on trail pages: it does not calculate or estimate risk. Every bulletin needs a source (https address) and a period.",
     "new": "New bulletin",
     "retry": "Try again",
     "loading": "Loading bulletins…",

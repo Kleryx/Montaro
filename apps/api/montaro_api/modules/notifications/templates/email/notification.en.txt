@@ -4,4 +4,4 @@
 
 {{ button }}: {{ url }}
 
-You receive this message because you turned on notifications in Montaro. You can change this in your account settings.
+You receive this message because you turned on notifications in Muntaro. You can change this in your account settings.

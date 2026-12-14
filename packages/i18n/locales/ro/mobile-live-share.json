@@ -35,11 +35,11 @@
     "again": "Pornește o nouă partajare"
   },
   "share": {
-    "message": "Urmărește-mi poziția live pe Montaro: {url}"
+    "message": "Urmărește-mi poziția live pe Muntaro: {url}"
   },
   "notification": {
     "title": "Îți partajezi locația",
-    "body": "Persoanele cu linkul îți văd poziția. Deschide Montaro ca să oprești."
+    "body": "Persoanele cu linkul îți văd poziția. Deschide Muntaro ca să oprești."
   },
   "errors": {
     "permission_denied": "Fără acces la locație, inclusiv în fundal, partajarea nu poate porni.",

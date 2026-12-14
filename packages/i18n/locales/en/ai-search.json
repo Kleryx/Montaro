@@ -15,7 +15,7 @@
     "seven": "Day loop with a hut halfway",
     "eight": "Hike I can reach by public transport, no car needed"
   },
-  "disclaimer": "Results come only from the trails in Montaro. The AI only turns the question into filters.",
+  "disclaimer": "Results come only from the trails in Muntaro. The AI only turns the question into filters.",
   "understoodTitle": "What I understood",
   "noFilters": "I found no filter in the question. Try describing it differently.",
   "unsupported": "I cannot filter by: {items}",
@@ -79,9 +79,9 @@
     }
   },
   "results": {
-    "title": "Trails in Montaro",
+    "title": "Trails in Muntaro",
     "count": "{count, plural, =0 {No trails} one {# trail} other {# trails}}",
-    "empty": "No trail in Montaro matches these filters. Remove a filter to see more trails.",
+    "empty": "No trail in Muntaro matches these filters. Remove a filter to see more trails.",
     "more": "Show more",
     "loadingMore": "Loading…",
     "loading": "Loading trails…",
@@ -110,8 +110,8 @@
   },
   "limit": {
     "title": "You used today’s AI searches",
-    "anonymous": "Without an account you get only a few AI searches a day. A free account gives you more, and Montaro Plus many more.",
-    "signedIn": "You used all of today’s AI searches. They reset tomorrow; Montaro Plus gives you many more.",
+    "anonymous": "Without an account you get only a few AI searches a day. A free account gives you more, and Muntaro Plus many more.",
+    "signedIn": "You used all of today’s AI searches. They reset tomorrow; Muntaro Plus gives you many more.",
     "makeAccount": "Create an account",
     "goPlus": "Go to Plus",
     "orRegular": "The regular search stays free and unlimited."
@@ -123,7 +123,7 @@
     "credit": "Photo: {author}, {license}"
   },
   "steps": {
-    "title": "What Montaro is doing",
+    "title": "What Muntaro is doing",
     "understand": {
       "running": "Understanding what you want",
       "done": "Understood what you want",
@@ -135,7 +135,7 @@
       "notFound": "Could not find the area {name}"
     },
     "filter": {
-      "running": "Filtering Montaro trails",
+      "running": "Filtering Muntaro trails",
       "done": "{count, plural, =0 {Filtering: no trail matches} one {Filtering: # trail matches} other {Filtering: # trails match}}",
       "doneMore": "Filtering: the first {count} of more trails"
     },
@@ -143,10 +143,10 @@
       "done": "Ordering as you asked: {sort}"
     },
     "failed": "The step failed: {message}",
-    "working": "Montaro is working on your search",
+    "working": "Muntaro is working on your search",
     "finished": "The search is done"
   },
   "unsupportedTitle": "What I could not filter",
   "unsupportedNote": "These wishes cannot be used as filters, so they did not affect the results.",
-  "startPrompt": "Describe the hike in words and press “Search”. Results come only from Montaro trails."
+  "startPrompt": "Describe the hike in words and press “Search”. Results come only from Muntaro trails."
 }

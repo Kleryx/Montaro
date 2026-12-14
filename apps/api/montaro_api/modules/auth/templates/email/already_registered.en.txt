@@ -1,6 +1,6 @@
 Hello,
 
-Someone tried to create a Montaro account with this address, but you already have one. You can sign in here:
+Someone tried to create a Muntaro account with this address, but you already have one. You can sign in here:
 
 {{ web_url }}/login
 

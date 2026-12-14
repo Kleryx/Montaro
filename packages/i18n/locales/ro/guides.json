@@ -1,11 +1,11 @@
 {
-  "disclaimer": "Montaro a verificat identitatea și atestatul declarat.",
+  "disclaimer": "Muntaro a verificat identitatea și atestatul declarat.",
   "unknown": "necunoscut",
   "loading": "Se încarcă…",
   "retry": "Reîncearcă",
   "list": {
     "title": "Ghizi montani",
-    "intro": "Ghizi montani cu identitatea și atestatul verificate de Montaro. Îi contactezi direct, prin linkul din profilul lor.",
+    "intro": "Ghizi montani cu identitatea și atestatul verificate de Muntaro. Îi contactezi direct, prin linkul din profilul lor.",
     "area": "Zona",
     "allAreas": "Toate zonele",
     "results": "Ghizi",
@@ -26,7 +26,7 @@
     "certifications": "Atestatul declarat",
     "contact": "Contact",
     "contactLink": "Site-ul ghidului: {url}",
-    "external": "Montaro nu intermediază rezervări sau plăți: înțelegerea e între tine și ghid."
+    "external": "Muntaro nu intermediază rezervări sau plăți: înțelegerea e între tine și ghid."
   },
   "languages": {
     "ro": "română",

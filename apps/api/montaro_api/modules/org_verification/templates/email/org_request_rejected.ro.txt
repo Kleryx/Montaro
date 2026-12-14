@@ -1,6 +1,6 @@
 Bună, {{ display_name }},
 
-Cererea ta de verificare pentru „{{ org_name }}” a fost respinsă de echipa Montaro.
+Cererea ta de verificare pentru „{{ org_name }}” a fost respinsă de echipa Muntaro.
 
 Motivul: {{ note }}
 

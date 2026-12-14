@@ -27,7 +27,7 @@ EXPO_BATCH = 100
 RECEIPT_BATCH = 300
 RECEIPT_DELAY = timedelta(minutes=15)
 RECEIPT_TTL = timedelta(hours=24)
-BUTTON = {"ro": "Deschide în Montaro", "en": "Open in Montaro"}
+BUTTON = {"ro": "Deschide în Muntaro", "en": "Open in Muntaro"}
 
 # kind -> preference; `trip_plan_*` and `community_*` match by prefix.
 KIND_PREFERENCES = {

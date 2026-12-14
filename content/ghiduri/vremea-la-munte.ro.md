@@ -13,7 +13,7 @@ sources:
     url: "https://www.salvamontromania.ro/recomandari-turist-montan.php"
 ---
 
-Ghid general, nerevizuit de un expert. Prognoza oficială o dă Meteo România; Montaro nu inventă condiții.
+Ghid general, nerevizuit de un expert. Prognoza oficială o dă Meteo România; Muntaro nu inventă condiții.
 
 ## De ce contează
 

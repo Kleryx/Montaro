@@ -51,7 +51,7 @@
     "needMore": "Mai trebuie cel puțin 3 puncte pentru un contur.",
     "selfIntersecting": "Conturul se intersectează singur. Șterge ultimul punct sau reia desenul.",
     "duplicate": "Punctele trebuie să fie distincte.",
-    "outsideCoverage": "Un punct este în afara teritoriului acoperit de Montaro.",
+    "outsideCoverage": "Un punct este în afara teritoriului acoperit de Muntaro.",
     "valid": "Conturul desenat este valid. Serverul verifică și suprafața (cel mult 5000 km²).",
     "existingUnsupported": "Conturul acestui masiv are mai multe părți sau goluri și nu poate fi editat aici. Poți schimba numele sau desena un contur nou care îl înlocuiește.",
     "existingKept": "Conturul existent rămâne neschimbat până desenezi unul nou."
@@ -70,7 +70,7 @@
     "invalid_name": "Numele are între 2 și 80 de caractere.",
     "name_taken": "Există deja un masiv cu acest nume.",
     "invalid_geometry": "Conturul desenat nu este un poligon valid.",
-    "outside_coverage": "Conturul este în afara teritoriului acoperit de Montaro.",
+    "outside_coverage": "Conturul este în afara teritoriului acoperit de Muntaro.",
     "area_too_large": "Conturul depășește 5000 km². Desenează un masiv mai mic.",
     "not_editable": "Masivele importate din OpenStreetMap nu se pot modifica.",
     "forbidden": "Nu ai voie să modifici masivele.",

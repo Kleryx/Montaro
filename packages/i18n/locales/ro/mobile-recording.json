@@ -28,7 +28,7 @@
     },
     "autoPause": "Pauză automată",
     "autoPauseHint": "Pune pauză singură după 60 de secunde sub 0,3 m/s și reia când te miști.",
-    "permissionNote": "Ca să înregistrăm tura cu ecranul blocat, Montaro îți cere accesul la locație și în fundal. Pozițiile rămân pe telefon până salvezi tura.",
+    "permissionNote": "Ca să înregistrăm tura cu ecranul blocat, Muntaro îți cere accesul la locație și în fundal. Pozițiile rămân pe telefon până salvezi tura.",
     "start": "Începe înregistrarea"
   },
   "permission": {
@@ -87,7 +87,7 @@
     "storage_failed": "Nu am putut scrie pe telefon. Tura poate fi incompletă."
   },
   "notification": {
-    "title": "Montaro înregistrează tura",
+    "title": "Muntaro înregistrează tura",
     "body": "Înregistrarea continuă și cu ecranul blocat."
   },
   "map": {

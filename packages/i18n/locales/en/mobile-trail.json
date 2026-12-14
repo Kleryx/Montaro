@@ -7,7 +7,7 @@
   },
   "notFound": {
     "title": "This trail does not exist.",
-    "description": "The link may be wrong or the trail is no longer in Montaro."
+    "description": "The link may be wrong or the trail is no longer in Muntaro."
   },
   "retired": {
     "title": "Retired trail",
@@ -175,7 +175,7 @@
     "navigate": "Navigate",
     "share": "Share",
     "shareFailed": "The link could not be shared.",
-    "shareMessage": "{name} on Montaro: {url}",
+    "shareMessage": "{name} on Muntaro: {url}",
     "saveOffline": "Save offline",
     "saveOfflineSoon": "Saving offline is not available yet.",
     "contribute": "Contribute",
@@ -185,7 +185,7 @@
     "title": "Data source",
     "osmObject": "OpenStreetMap object",
     "osmTimestamp": "Last change in OpenStreetMap",
-    "importedAt": "Imported into Montaro",
+    "importedAt": "Imported into Muntaro",
     "operator": "Operator",
     "viewOnOsm": "View on OpenStreetMap",
     "attribution": "Attribution",

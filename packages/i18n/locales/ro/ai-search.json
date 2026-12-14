@@ -15,7 +15,7 @@
     "seven": "Traseu în buclă cu cabană la mijloc, într-o zi",
     "eight": "Tură la care pot ajunge cu transportul public, fără mașină"
   },
-  "disclaimer": "Rezultatele vin doar din traseele din Montaro. AI-ul doar transformă întrebarea în filtre.",
+  "disclaimer": "Rezultatele vin doar din traseele din Muntaro. AI-ul doar transformă întrebarea în filtre.",
   "understoodTitle": "Ce am înțeles",
   "noFilters": "Nu am găsit niciun filtru în întrebare. Încearcă să o descrii altfel.",
   "unsupported": "Nu pot filtra după: {items}",
@@ -79,9 +79,9 @@
     }
   },
   "results": {
-    "title": "Trasee din Montaro",
+    "title": "Trasee din Muntaro",
     "count": "{count, plural, =0 {Niciun traseu} one {# traseu} few {# trasee} other {# de trasee}}",
-    "empty": "Niciun traseu din Montaro nu se potrivește cu aceste filtre. Elimină un filtru ca să vezi mai multe trasee.",
+    "empty": "Niciun traseu din Muntaro nu se potrivește cu aceste filtre. Elimină un filtru ca să vezi mai multe trasee.",
     "more": "Arată mai multe",
     "loadingMore": "Se încarcă…",
     "loading": "Se încarcă traseele…",
@@ -110,8 +110,8 @@
   },
   "limit": {
     "title": "Ai folosit căutările AI de azi",
-    "anonymous": "Fără cont poți face doar câteva căutări AI pe zi. Cu un cont gratuit ai mai multe, iar cu Montaro Plus și mai multe.",
-    "signedIn": "Ai folosit toate căutările AI de azi. Se reîncarcă mâine; cu Montaro Plus ai mult mai multe.",
+    "anonymous": "Fără cont poți face doar câteva căutări AI pe zi. Cu un cont gratuit ai mai multe, iar cu Muntaro Plus și mai multe.",
+    "signedIn": "Ai folosit toate căutările AI de azi. Se reîncarcă mâine; cu Muntaro Plus ai mult mai multe.",
     "makeAccount": "Fă-ți cont",
     "goPlus": "Treci la Plus",
     "orRegular": "Căutarea obișnuită rămâne gratuită și fără limită."
@@ -123,7 +123,7 @@
     "credit": "Foto: {author}, {license}"
   },
   "steps": {
-    "title": "Ce face Montaro acum",
+    "title": "Ce face Muntaro acum",
     "understand": {
       "running": "Înțeleg ce cauți",
       "done": "Am înțeles ce cauți",
@@ -135,7 +135,7 @@
       "notFound": "Nu am găsit zona {name}"
     },
     "filter": {
-      "running": "Filtrez traseele din Montaro",
+      "running": "Filtrez traseele din Muntaro",
       "done": "{count, plural, =0 {Filtrez: niciun traseu se potrivește} one {Filtrez: # traseu se potrivește} few {Filtrez: # trasee se potrivesc} other {Filtrez: # de trasee se potrivesc}}",
       "doneMore": "Filtrez: primele {count} dintre mai multe trasee"
     },
@@ -143,10 +143,10 @@
       "done": "Ordonez după ce ai cerut: {sort}"
     },
     "failed": "Pasul a eșuat: {message}",
-    "working": "Montaro lucrează la căutarea ta",
+    "working": "Muntaro lucrează la căutarea ta",
     "finished": "Căutarea e gata"
   },
   "unsupportedTitle": "Ce n-am putut filtra",
   "unsupportedNote": "Aceste dorințe nu pot fi folosite ca filtre, deci nu au influențat rezultatele.",
-  "startPrompt": "Descrie tura în cuvinte și apasă „Caută”. Rezultatele vin doar din traseele din Montaro."
+  "startPrompt": "Descrie tura în cuvinte și apasă „Caută”. Rezultatele vin doar din traseele din Muntaro."
 }

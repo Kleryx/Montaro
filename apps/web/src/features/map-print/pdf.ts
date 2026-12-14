@@ -98,7 +98,7 @@ export function buildPrintPdf(input: PrintPdfInput): jsPDF {
   doc.addFont('NotoSans-Regular.ttf', FONT, 'normal');
   doc.addFileToVFS('NotoSans-Bold.ttf', input.fonts.bold);
   doc.addFont('NotoSans-Bold.ttf', FONT, 'bold');
-  doc.setProperties({ title: content.title, creator: 'Montaro' });
+  doc.setProperties({ title: content.title, creator: 'Muntaro' });
 
   const { map } = layout;
   const textWidth = map.width - scaleBar(scale).mm - 8;

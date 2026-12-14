@@ -10,7 +10,7 @@
     "source": "Sursa:",
     "sourceLink": "{name} (se deschide într-o filă nouă)",
     "note": "Notă din buletin:",
-    "notice": "Informație preluată din buletinul nivometeorologic oficial. Montaro nu oferă instrucțiuni pentru deplasarea în teren avalanșos.",
+    "notice": "Informație preluată din buletinul nivometeorologic oficial. Muntaro nu oferă instrucțiuni pentru deplasarea în teren avalanșos.",
     "loadFailed": "Buletinul nivometeorologic nu a putut fi încărcat. Nu înseamnă că nu există un buletin activ.",
     "retry": "Încearcă din nou"
   },
@@ -23,7 +23,7 @@
   },
   "admin": {
     "title": "Buletine nivometeorologice",
-    "intro": "Introdu aici buletinul oficial (ANM sau altă sursă oficială), exact cum este publicat. Montaro doar îl redă pe paginile traseelor: nu calculează și nu estimează riscul. Fiecare buletin are o sursă (adresă https) și o perioadă.",
+    "intro": "Introdu aici buletinul oficial (ANM sau altă sursă oficială), exact cum este publicat. Muntaro doar îl redă pe paginile traseelor: nu calculează și nu estimează riscul. Fiecare buletin are o sursă (adresă https) și o perioadă.",
     "new": "Buletin nou",
     "retry": "Încearcă din nou",
     "loading": "Se încarcă buletinele…",

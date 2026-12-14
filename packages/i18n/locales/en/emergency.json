@@ -40,7 +40,7 @@
     "staleText": "It was read {count, plural, one {# minute} other {# minutes}} ago. If you have moved, press “Update my position”.",
     "impreciseTitle": "The position is imprecise",
     "impreciseText": "The accuracy is ±{value} m. You can try again, and tell the dispatcher how precise it is.",
-    "readHint": "Read these details to the dispatcher when you call 112. Montaro does not send your position to anyone and does not alert emergency services."
+    "readHint": "Read these details to the dispatcher when you call 112. Muntaro does not send your position to anyone and does not alert emergency services."
   },
   "share": {
     "copy": "Copy",
@@ -97,7 +97,7 @@
     "readOn": "read on {date}",
     "linkCheckedOn": "link checked on {date}",
     "unknownDate": "unknown",
-    "notConfirmed": "not yet confirmed by the Montaro team",
+    "notConfirmed": "not yet confirmed by the Muntaro team",
     "contacts": {
       "112": "Single emergency number",
       "salvamont": "National Salvamont dispatch"
@@ -108,7 +108,7 @@
     },
     "teams": {
       "title": "Local Salvamont teams, by area",
-      "text": "Numbers of the local teams: unknown in Montaro, we have no checked data. Salvamont România publishes the territorial distribution of its teams (in Romanian)."
+      "text": "Numbers of the local teams: unknown in Muntaro, we have no checked data. Salvamont România publishes the territorial distribution of its teams (in Romanian)."
     }
   }
 }

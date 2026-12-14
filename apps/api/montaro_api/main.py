@@ -27,7 +27,7 @@ def create_app(modules_package: str = MODULES_PACKAGE) -> FastAPI:
     configure_logging()
     init_error_tracking()
     app = FastAPI(
-        title="Montaro API",
+        title="Muntaro API",
         version=__version__,
         openapi_url=f"{API_PREFIX}/openapi.json",
         docs_url="/api/docs",

@@ -7,7 +7,7 @@
   },
   "notFound": {
     "title": "Acest traseu nu există.",
-    "description": "Linkul poate fi greșit sau traseul nu mai este în Montaro."
+    "description": "Linkul poate fi greșit sau traseul nu mai este în Muntaro."
   },
   "retired": {
     "title": "Traseu retras",
@@ -175,7 +175,7 @@
     "navigate": "Navighează",
     "share": "Partajează",
     "shareFailed": "Linkul nu a putut fi partajat.",
-    "shareMessage": "{name} pe Montaro: {url}",
+    "shareMessage": "{name} pe Muntaro: {url}",
     "saveOffline": "Salvează offline",
     "saveOfflineSoon": "Salvarea offline nu e disponibilă încă.",
     "contribute": "Contribuie",
@@ -185,7 +185,7 @@
     "title": "Sursa datelor",
     "osmObject": "Obiect OpenStreetMap",
     "osmTimestamp": "Ultima modificare în OpenStreetMap",
-    "importedAt": "Importat în Montaro",
+    "importedAt": "Importat în Muntaro",
     "operator": "Administrator",
     "viewOnOsm": "Vezi în OpenStreetMap",
     "attribution": "Atribuire",

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Montaro: trasee marcate în munții României",
+    "title": "Muntaro: trasee marcate în munții României",
     "description": "Caută trasee marcate în munții României, vezi marcajul, lungimea, urcarea și durata estimată, apoi planifică tura."
   },
   "hero": {
@@ -62,24 +62,24 @@
     "saveError": "Nu s-a putut salva"
   },
   "features": {
-    "title": "Ce poți face cu Montaro",
+    "title": "Ce poți face cu Muntaro",
     "planner": {
       "title": "Planifică tura",
       "body": "Alege traseul, vezi profilul de altitudine și lasă cuiva planul turei.",
       "link": "Deschide planificatorul",
-      "alt": "Captură din Montaro: planificatorul de ture"
+      "alt": "Captură din Muntaro: planificatorul de ture"
     },
     "times": {
       "title": "Timpii între puncte",
       "body": "Pe pagina traseului vezi durata estimată între cabane, vârfuri și răscruci.",
       "link": "Alege un traseu",
-      "alt": "Captură din Montaro: pagina unui traseu cu timpii între puncte"
+      "alt": "Captură din Muntaro: pagina unui traseu cu timpii între puncte"
     },
     "offline": {
       "title": "Hărți offline",
       "body": "În aplicația mobilă descarci harta traseului și o ai și unde nu e semnal.",
       "link": "Găsește traseul pe hartă",
-      "alt": "Captură din Montaro: pagina unui traseu, cu harta și datele lui"
+      "alt": "Captură din Muntaro: pagina unui traseu, cu harta și datele lui"
     }
   },
   "discover": {
@@ -104,14 +104,14 @@
   },
   "longest": {
     "title": "Cele mai lungi trasee",
-    "lead": "Din traseele aflate în Montaro, cele cu lungimea cea mai mare.",
+    "lead": "Din traseele aflate în Muntaro, cele cu lungimea cea mai mare.",
     "more": "Vezi toate traseele"
   },
   "app": {
     "button": "Ia aplicația",
     "badge": "În curând",
     "title": "Aplicația mobilă vine în curând",
-    "body": "Aplicația Montaro pentru telefon nu este publicată încă și nu poate fi descărcată din niciun magazin. Până atunci, poți folosi Montaro direct în browser, de pe telefon sau de pe calculator."
+    "body": "Aplicația Muntaro pentru telefon nu este publicată încă și nu poate fi descărcată din niciun magazin. Până atunci, poți folosi Muntaro direct în browser, de pe telefon sau de pe calculator."
   },
   "search": {
     "label": "Descrie tura pe care o cauți",
@@ -124,7 +124,7 @@
     "untitled": "Traseu fără nume",
     "unknown": "necunoscut",
     "seeAll": "Vezi toate rezultatele",
-    "disclaimer": "Traseele vin doar din Montaro; AI-ul doar transformă descrierea în filtre.",
+    "disclaimer": "Traseele vin doar din Muntaro; AI-ul doar transformă descrierea în filtre.",
     "unavailable": "Căutarea AI nu e configurată acum. Te ducem la căutarea obișnuită.",
     "fallbackLink": "Caută cu căutarea obișnuită",
     "errors": {
@@ -144,11 +144,11 @@
     "clear": "Șterge textul"
   },
   "ai": {
-    "title": "AI în Montaro",
-    "lead": "Trei lucruri pe care le face AI-ul în Montaro, toate cu datele din aplicație. Nu inventează trasee și nu declară niciun traseu sigur.",
+    "title": "AI în Muntaro",
+    "lead": "Trei lucruri pe care le face AI-ul în Muntaro, toate cu datele din aplicație. Nu inventează trasee și nu declară niciun traseu sigur.",
     "search": {
       "title": "Căutare în cuvintele tale",
-      "body": "Descrii tura, iar căutarea o transformă în filtre. Traseele vin doar din Montaro.",
+      "body": "Descrii tura, iar căutarea o transformă în filtre. Traseele vin doar din Muntaro.",
       "link": "Încearcă căutarea AI"
     },
     "ask": {
@@ -163,7 +163,7 @@
     }
   },
   "all": {
-    "title": "Tot ce poți face în Montaro",
+    "title": "Tot ce poți face în Muntaro",
     "lead": "De la prima căutare până la întoarcerea acasă.",
     "items": {
       "explore": {
@@ -213,9 +213,9 @@
     }
   },
   "journey": {
-    "title": "O tură prin Montaro",
+    "title": "O tură prin Muntaro",
     "lead": "Coboară pe potecă: fiecare oprire e o parte din aplicație, de la prima idee până acasă.",
-    "summit": "Ai ajuns pe vârf. Ia Montaro și pe telefon.",
+    "summit": "Ai ajuns pe vârf. Ia Muntaro și pe telefon.",
     "stops": {
       "choose": {
         "label": "Oprirea 1 · Stâlpul indicator",

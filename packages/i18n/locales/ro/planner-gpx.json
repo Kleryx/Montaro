@@ -19,7 +19,7 @@
     "button": "Exportă GPX",
     "working": "Se pregătește fișierul…",
     "needsRoute": "Exportul e disponibil după ce planul are o rută.",
-    "defaultName": "Traseu Montaro"
+    "defaultName": "Traseu Muntaro"
   },
   "warnings": {
     "trackSimplified": "Traseul a fost simplificat de la {from, number} la {to, plural, one {# punct} few {# puncte} other {# de puncte}}."

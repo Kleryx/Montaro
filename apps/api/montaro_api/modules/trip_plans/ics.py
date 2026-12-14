@@ -14,14 +14,14 @@ TEXTS = {
     "ro": {
         "summary": "Tură: {name}",
         "unknown": "necunoscut",
-        "confirm": "Confirmă întoarcerea în Montaro",
-        "alarm": "Confirmă întoarcerea în Montaro",
+        "confirm": "Confirmă întoarcerea în Muntaro",
+        "alarm": "Confirmă întoarcerea în Muntaro",
     },
     "en": {
         "summary": "Trip: {name}",
         "unknown": "unknown",
-        "confirm": "Confirm your return in Montaro",
-        "alarm": "Confirm your return in Montaro",
+        "confirm": "Confirm your return in Muntaro",
+        "alarm": "Confirm your return in Muntaro",
     },
 }
 

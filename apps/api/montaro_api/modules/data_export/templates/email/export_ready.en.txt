@@ -1,6 +1,6 @@
 Your data export is ready
 
-The archive with your Montaro data can be downloaded until {{ expires }}.
+The archive with your Muntaro data can be downloaded until {{ expires }}.
 
 Download your export: {{ url }}
 

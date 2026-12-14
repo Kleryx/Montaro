@@ -14,4 +14,4 @@ Planul devine activ doar dacă accepți.
 Accept: {{ confirm_url }}
 Refuz: {{ decline_url }}
 
-Dacă {{ user_name }} nu confirmă întoarcerea până la {{ return_at }} + 60 de minute, te anunțăm. Montaro nu anunță serviciile de urgență.
+Dacă {{ user_name }} nu confirmă întoarcerea până la {{ return_at }} + 60 de minute, te anunțăm. Muntaro nu anunță serviciile de urgență.

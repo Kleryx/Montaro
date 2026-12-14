@@ -422,9 +422,9 @@ async def send_reminders(db: Database, now: datetime | None = None) -> dict[str,
                 "en": "Time to confirm your return",
             },
             body={
-                "ro": f"Ora estimată de întoarcere e {clock}. Confirmă întoarcerea în Montaro "
+                "ro": f"Ora estimată de întoarcere e {clock}. Confirmă întoarcerea în Muntaro "
                 f"sau prelungește planul; contactul tău e anunțat dacă nu confirmi.",
-                "en": f"Your expected return time is {clock}. Check in on Montaro or extend "
+                "en": f"Your expected return time is {clock}. Check in on Muntaro or extend "
                 f"the plan; your contact is told if you do not check in.",
             },
             url="/trip-plans",

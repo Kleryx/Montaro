@@ -4,4 +4,4 @@ Echipament care expiră
 {% endfor %}
 Verifică-l sau înlocuiește-l înainte de următoarea tură.
 
-Deschide inventarul în Montaro: {{ app_url }}
+Deschide inventarul în Muntaro: {{ app_url }}

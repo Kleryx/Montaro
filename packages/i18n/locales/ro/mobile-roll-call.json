@@ -82,7 +82,7 @@
     "cancel": "Anulează",
     "invite": "Creează invitație",
     "inviteShare": "Cod invitație (valabil până la {time}):",
-    "inviteMessage": "Intră în grupul meu pe Montaro: {url}",
+    "inviteMessage": "Intră în grupul meu pe Muntaro: {url}",
     "send": "Trimite invitația",
     "checkpoints": "Puncte de control ({count})",
     "noCheckpoints": "Nu există puncte de control.",
@@ -105,12 +105,12 @@
     "start": "Pornește notificările",
     "stop": "Oprește notificările",
     "on": "Notificările pentru puncte sunt pornite.",
-    "notifications_off": "Notificările sunt oprite pentru Montaro. Pornește-le din setările telefonului.",
+    "notifications_off": "Notificările sunt oprite pentru Muntaro. Pornește-le din setările telefonului.",
     "location_denied": "Fără permisiunea de locație nu pot anunța punctele de control.",
     "failed": "Nu am putut porni urmărirea poziției.",
     "settings": "Deschide setările",
     "serviceTitle": "Puncte de control",
-    "serviceBody": "Montaro te anunță la apropierea de un punct de control.",
+    "serviceBody": "Muntaro te anunță la apropierea de un punct de control.",
     "notification": "Ai ajuns la {point}. Fă apelul."
   },
   "rollCall": {

@@ -2,7 +2,7 @@
   "title": "Via ferrata and climbing",
   "viaFerrata": "Via ferrata (hatched line)",
   "crag": "Climbing area",
-  "disclaimer": "Data from OpenStreetMap. Montaro gives no technical instructions. Without experience, go with a licensed guide.",
+  "disclaimer": "Data from OpenStreetMap. Muntaro gives no technical instructions. Without experience, go with a licensed guide.",
   "unknown": "unknown",
   "climbing": {
     "title": "Climbing and via ferrata",
@@ -13,6 +13,6 @@
     "routesValue": "{count, plural, one {# route} other {# routes}}",
     "scale": "OSM via_ferrata_scale",
     "scaleValue": "{scale} out of 6",
-    "notice": "Montaro gives no technical instructions. Without experience, go with a licensed guide."
+    "notice": "Muntaro gives no technical instructions. Without experience, go with a licensed guide."
   }
 }

@@ -14,7 +14,7 @@
   },
   "cookies": {
     "tableTitle": "Cookie-uri și date păstrate local",
-    "noAnalytics": "Montaro nu folosește cookie-uri de analiză sau de publicitate.",
+    "noAnalytics": "Muntaro nu folosește cookie-uri de analiză sau de publicitate.",
     "columns": {
       "name": "Nume",
       "type": "Tip",

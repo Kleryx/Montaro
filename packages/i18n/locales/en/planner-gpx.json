@@ -19,7 +19,7 @@
     "button": "Export GPX",
     "working": "Preparing the file…",
     "needsRoute": "Export is available once the plan has a route.",
-    "defaultName": "Montaro route"
+    "defaultName": "Muntaro route"
   },
   "warnings": {
     "trackSimplified": "The track was simplified from {from, number} to {to, plural, one {# point} other {# points}}."

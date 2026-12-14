@@ -92,7 +92,7 @@
     "invalid_validity": "The end date must be after the start date.",
     "invalid_published_at": "The publication date cannot be in the future.",
     "invalid_geometry": "The drawn zone is not a valid geometry.",
-    "outside_coverage": "The drawn zone is outside the territory Montaro covers.",
+    "outside_coverage": "The drawn zone is outside the territory Muntaro covers.",
     "forbidden": "You are not allowed to publish alerts outside your area.",
     "unknown_trail": "One of the chosen trails no longer exists.",
     "unknown_area": "One of the chosen areas no longer exists.",
@@ -123,7 +123,7 @@
     "needMore": "At least {count} points are needed for this shape.",
     "selfIntersecting": "The polygon crosses itself. Remove the last point or start again.",
     "duplicate": "The points must be distinct.",
-    "outsideCoverage": "A point is outside the territory Montaro covers.",
+    "outsideCoverage": "A point is outside the territory Muntaro covers.",
     "valid": "The drawn zone is a valid {kind}.",
     "kind": {
       "point": "point",

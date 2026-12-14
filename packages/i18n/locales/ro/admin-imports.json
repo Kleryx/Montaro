@@ -58,7 +58,7 @@
     "severity": "Gravitate",
     "code": "Cod",
     "osm": "Obiect OSM",
-    "trail": "Traseu Montaro",
+    "trail": "Traseu Muntaro",
     "details": "Detalii",
     "osmLink": "{type, select, node {Nodul} way {Calea} relation {Relația} other {Obiectul}} {id} pe OpenStreetMap",
     "noOsm": "—",

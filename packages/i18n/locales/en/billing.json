@@ -1,6 +1,6 @@
 {
-  "title": "Montaro Plus",
-  "intro": "Montaro has a free plan and Montaro Plus. Safety and navigation (alerts, weather, emergency, trip plan, live sharing, GPX and trails saved offline) stay free for everyone; Plus adds the AI features and convenience.",
+  "title": "Muntaro Plus",
+  "intro": "Muntaro has a free plan and Muntaro Plus. Safety and navigation (alerts, weather, emergency, trip plan, live sharing, GPX and trails saved offline) stay free for everyone; Plus adds the AI features and convenience.",
   "badge": "Plus",
   "loading": "Loading…",
   "redirecting": "Taking you there…",
@@ -38,7 +38,7 @@
     },
     "empty": "No plans are available right now.",
     "loadError": "We could not load the plans.",
-    "note": "Payment is handled by the payment provider; Montaro never sees your card details."
+    "note": "Payment is handled by the payment provider; Muntaro never sees your card details."
   },
   "benefits": {
     "supporter_badge": "A “Supporter” badge on your account",
@@ -53,7 +53,7 @@
     "rate_limited": "Too many attempts. Please try again later.",
     "network_error": "You are offline or the server is not responding. Please try again.",
     "csrf_failed": "The page session expired. Reload the page and try again.",
-    "plan_required": "This feature needs Montaro Plus.",
+    "plan_required": "This feature needs Muntaro Plus.",
     "plan_limit_reached": "You reached the limit of your plan. Try again later or upgrade to Plus."
   },
   "result": {
@@ -64,14 +64,14 @@
     },
     "cancel": {
       "title": "Subscription cancelled",
-      "description": "Nothing was charged. Montaro stays free and you can come back any time.",
+      "description": "Nothing was charged. Muntaro stays free and you can come back any time.",
       "action": "Back to plans"
     }
   },
   "account": {
     "title": "Subscription",
     "loadError": "We could not load the subscription status.",
-    "active": "Montaro Plus is active.",
+    "active": "Muntaro Plus is active.",
     "validUntil": "Valid until {date}.",
     "validUnknown": "Validity: unknown.",
     "manage": "Manage subscription",
@@ -79,13 +79,13 @@
     "becomePlus": "Upgrade to Plus"
   },
   "gate": {
-    "needsPlus": "This feature is part of Montaro Plus.",
+    "needsPlus": "This feature is part of Muntaro Plus.",
     "upgrade": "Upgrade to Plus"
   },
   "pricing": {
     "title": "Pricing",
-    "metaDescription": "Montaro has a Free plan and Montaro Plus. Safety is free for everyone.",
-    "intro": "Pick the plan that fits. You can use Montaro for free, and Plus adds the AI features and convenience.",
+    "metaDescription": "Muntaro has a Free plan and Muntaro Plus. Safety is free for everyone.",
+    "intro": "Pick the plan that fits. You can use Muntaro for free, and Plus adds the AI features and convenience.",
     "period": {
       "label": "Billing period",
       "month": "Monthly",
@@ -136,7 +136,7 @@
     "limitTbd": "to be decided",
     "trial": "{days, plural, one {# day} other {# days}} free trial on your first subscription.",
     "cancelAnytime": "Cancel any time from the subscription portal.",
-    "current": "You already have Montaro Plus.",
+    "current": "You already have Muntaro Plus.",
     "manage": "Manage subscription",
     "checkoutNotConfigured": "Payment is not configured yet, so we cannot subscribe you now. Nothing was charged.",
     "faq": {
@@ -168,7 +168,7 @@
     "limitUnknown": "unknown",
     "comparison": {
       "title": "Compare the plans",
-      "caption": "Feature comparison between the Free plan and Montaro Plus",
+      "caption": "Feature comparison between the Free plan and Muntaro Plus",
       "feature": "Feature",
       "included": "Included",
       "notIncluded": "Not included"

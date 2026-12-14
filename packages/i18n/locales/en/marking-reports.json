@@ -2,7 +2,7 @@
   "button": "Report a marking",
   "title": "Report a damaged marking",
   "close": "Close",
-  "intro": "Montaro does not repair markings. We pass reports on to trail administrators.",
+  "intro": "Muntaro does not repair markings. We pass reports on to trail administrators.",
   "kinds": {
     "missing": "Missing marking",
     "damaged": "Damaged marking",
@@ -48,7 +48,7 @@
     "unauthorized": "Log in to report a marking.",
     "email_not_verified": "Verify your email address to report markings.",
     "rate_limited": "You already sent 10 reports today. Try again tomorrow.",
-    "outside_coverage": "The chosen place is outside the area Montaro covers.",
+    "outside_coverage": "The chosen place is outside the area Muntaro covers.",
     "invalid_geometry": "The chosen place is not valid. Choose it again.",
     "validation_error": "The report is not valid. Check the details and try again.",
     "not_found": "The trail was not found.",

@@ -28,8 +28,8 @@ SUBJECTS = {
         "en": "Confirm your new e-mail address",
     },
     "email_in_use": {
-        "ro": "Există deja un cont Montaro cu această adresă",
-        "en": "A Montaro account with this address already exists",
+        "ro": "Există deja un cont Muntaro cu această adresă",
+        "en": "A Muntaro account with this address already exists",
     },
     "email_changed": {
         "ro": "Adresa contului a fost schimbată",

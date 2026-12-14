@@ -23,7 +23,7 @@ SIMPLIFY_TOLERANCE_M = 2.0
 GPX_NAMESPACES = ("http://www.topografix.com/GPX/1/1", "http://www.topografix.com/GPX/1/0")
 OSM_ATTRIBUTION = "© OpenStreetMap contributors"
 OSM_LICENSE = "https://opendatacommons.org/licenses/odbl/"
-CREATOR = "Montaro"
+CREATOR = "Muntaro"
 
 _GEOD = Geod(ellps="WGS84")
 

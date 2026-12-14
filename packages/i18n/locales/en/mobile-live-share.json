@@ -35,11 +35,11 @@
     "again": "Start a new share"
   },
   "share": {
-    "message": "Follow my live position on Montaro: {url}"
+    "message": "Follow my live position on Muntaro: {url}"
   },
   "notification": {
     "title": "You are sharing your location",
-    "body": "People with the link can see your position. Open Montaro to stop."
+    "body": "People with the link can see your position. Open Muntaro to stop."
   },
   "errors": {
     "permission_denied": "Sharing cannot start without location access, including in the background.",

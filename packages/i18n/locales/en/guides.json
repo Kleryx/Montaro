@@ -1,11 +1,11 @@
 {
-  "disclaimer": "Montaro has verified the identity and the declared certification.",
+  "disclaimer": "Muntaro has verified the identity and the declared certification.",
   "unknown": "unknown",
   "loading": "Loading…",
   "retry": "Try again",
   "list": {
     "title": "Mountain guides",
-    "intro": "Mountain guides whose identity and certification Montaro has verified. You contact them directly, through the link in their profile.",
+    "intro": "Mountain guides whose identity and certification Muntaro has verified. You contact them directly, through the link in their profile.",
     "area": "Area",
     "allAreas": "All areas",
     "results": "Guides",
@@ -26,7 +26,7 @@
     "certifications": "Declared certification",
     "contact": "Contact",
     "contactLink": "Guide's website: {url}",
-    "external": "Montaro does not handle bookings or payments: the arrangement is between you and the guide."
+    "external": "Muntaro does not handle bookings or payments: the arrangement is between you and the guide."
   },
   "languages": {
     "ro": "Romanian",

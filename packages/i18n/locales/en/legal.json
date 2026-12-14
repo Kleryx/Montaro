@@ -14,7 +14,7 @@
   },
   "cookies": {
     "tableTitle": "Cookies and locally stored data",
-    "noAnalytics": "Montaro does not use analytics or advertising cookies.",
+    "noAnalytics": "Muntaro does not use analytics or advertising cookies.",
     "columns": {
       "name": "Name",
       "type": "Type",

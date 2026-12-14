@@ -275,7 +275,7 @@ class MetNorwayProvider:
 
     @property
     def user_agent(self) -> str:
-        return f"Montaro/1.0 {self.settings.met_contact}"
+        return f"Muntaro/1.0 {self.settings.met_contact}"
 
     async def forecast(
         self,

@@ -12,4 +12,4 @@ Expected return: {{ return_at }}
 Useful numbers:
 {% for c in emergency %}- {{ c.label }}: {{ c.phone }}
 {% endfor %}
-Montaro does not automatically notify the emergency services. If you are worried, call 112.
+Muntaro does not automatically notify the emergency services. If you are worried, call 112.
