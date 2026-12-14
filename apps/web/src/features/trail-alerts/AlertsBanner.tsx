@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import { AlertCard } from '@/features/alerts/AlertCard';
 import { fetchTrailAlerts, isActive, sortBySeverity, trailAlertsKey } from '@/features/alerts/api';
 import type { TrailDetail } from '@/features/trail-page/api';
+import { TRAIL_ALERTS_ANCHOR } from '@/features/trail-page/TrailAlertWarning';
 
 /**
  * The official alerts that apply to the trail, most severe first. With no alerts it says so, and
@@ -46,7 +47,11 @@ export function AlertsBanner({ trail }: { trail: TrailDetail }) {
     return <p className="text-sm text-text-muted">{t('banner.none')}</p>;
   }
   return (
-    <section aria-label={t('banner.heading')} className="flex flex-col gap-3">
+    <section
+      id={TRAIL_ALERTS_ANCHOR}
+      aria-label={t('banner.heading')}
+      className="flex scroll-mt-24 flex-col gap-3"
+    >
       {alerts.map((alert) => (
         <AlertCard key={alert.id} alert={alert} />
       ))}

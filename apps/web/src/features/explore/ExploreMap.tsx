@@ -19,6 +19,7 @@ import {
   withDataVersion,
 } from '../map';
 import { photoFeatureNear } from '@/features/map-layers/photos/PhotosLayer';
+import { TRAIL_ALERTS_ANCHOR, TrailAlertWarning } from '@/features/trail-page/TrailAlertWarning';
 
 import { usePoiHover } from './usePoiHover';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
@@ -403,6 +404,11 @@ function Preview({
       {trail ? (
         <MarkingBadge size="sm" marking={marking} label={markingLabel(marking, locale)} />
       ) : null}
+      <TrailAlertWarning
+        slug={slug}
+        href={`/trails/${encodeURIComponent(slug)}#${TRAIL_ALERTS_ANCHOR}`}
+        showFailure
+      />
       <Button asChild variant="glassPrimary" size="xl">
         <Link href={`/trails/${encodeURIComponent(slug)}`}>{t('preview.open')}</Link>
       </Button>
