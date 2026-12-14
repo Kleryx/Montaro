@@ -95,5 +95,24 @@
     "calendarFailed": "Could not download the calendar file. Try again.",
     "actionFailed": "The action failed. Try again.",
     "searchFailed": "The search did not work. Try again."
+  },
+  "callSheet": {
+    "open": "Details for a call",
+    "close": "Hide details for a call",
+    "title": "Trip details",
+    "hint": "Read them out or show them on your phone if you call for help. They are only what you wrote in the plan.",
+    "trail": "Trail",
+    "start": "Departure",
+    "return": "Expected return",
+    "people": "People",
+    "notes": "Notes",
+    "unknown": "unknown",
+    "peopleInput": "How many people are you",
+    "peopleHint": "Stays on this screen only. It is not saved or sent.",
+    "copy": "Copy the text",
+    "copied": "The text was copied.",
+    "copyFailed": "Could not copy the text. Select it and copy it by hand.",
+    "emergencyLink": "What to do in an emergency",
+    "disclaimer": "Montaro does not alert Salvamont or 112. These details say nothing about how safe the trail is."
   }
 }

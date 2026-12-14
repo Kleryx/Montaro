@@ -95,5 +95,24 @@
     "calendarFailed": "Nu am putut descărca fișierul pentru calendar. Încearcă din nou.",
     "actionFailed": "Acțiunea nu a reușit. Încearcă din nou.",
     "searchFailed": "Căutarea nu a funcționat. Încearcă din nou."
+  },
+  "callSheet": {
+    "open": "Date pentru apel",
+    "close": "Ascunde datele pentru apel",
+    "title": "Date despre tură",
+    "hint": "Citește-le sau arată-le la telefon dacă suni după ajutor. Sunt doar datele pe care le-ai scris în plan.",
+    "trail": "Traseu",
+    "start": "Plecare",
+    "return": "Întoarcere estimată",
+    "people": "Persoane",
+    "notes": "Note",
+    "unknown": "necunoscut",
+    "peopleInput": "Câte persoane sunteți",
+    "peopleHint": "Rămâne doar pe acest ecran. Nu se salvează și nu se trimite.",
+    "copy": "Copiază textul",
+    "copied": "Textul a fost copiat.",
+    "copyFailed": "Nu am putut copia textul. Selectează-l și copiază-l manual.",
+    "emergencyLink": "Ce faci în caz de urgență",
+    "disclaimer": "Montaro nu anunță Salvamont sau 112. Datele nu spun nimic despre cât de sigur e traseul."
   }
 }
