@@ -6,6 +6,8 @@ const SHAPES: Record<HazardType, string> = {
   sheepdog: 'M4 18l3-8 4 3 3-5 6 10H4z',
   infrastructure: 'M4 19h16M6 19V8h12v11M9 8V5h6v3',
   rockfall: 'M12 4l6 5-2 8H8L6 9l6-5z',
+  fallen_tree: 'M3 17l18-6M7 15.7V20M15 13v7M17 9l2-4M13 10.5l-1-4',
+  flooding: 'M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0',
   other: 'M12 4l9 16H3L12 4zM12 10v4M12 17v.5',
 };
 

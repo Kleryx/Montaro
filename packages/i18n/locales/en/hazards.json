@@ -4,6 +4,8 @@
     "sheepdog": "Sheepdogs",
     "infrastructure": "Damaged infrastructure",
     "rockfall": "Rockfall",
+    "fallen_tree": "Fallen tree",
+    "flooding": "Flooded area",
     "other": "Other hazard"
   },
   "unverified": "Community report, unverified",

@@ -6,7 +6,9 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
-HazardType = Literal["bear", "sheepdog", "infrastructure", "rockfall", "other"]
+HazardType = Literal[
+    "bear", "sheepdog", "infrastructure", "rockfall", "fallen_tree", "flooding", "other"
+]
 
 
 class HazardIn(BaseModel):

@@ -27,6 +27,8 @@ DURATIONS = {
     "sheepdog": timedelta(days=30),
     "infrastructure": timedelta(days=14),
     "rockfall": timedelta(days=14),
+    "fallen_tree": timedelta(days=14),
+    "flooding": timedelta(days=14),
     "other": timedelta(days=14),
 }
 MAX_AGE = timedelta(days=7)

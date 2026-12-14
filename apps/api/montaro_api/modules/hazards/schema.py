@@ -8,7 +8,7 @@ from pymongo import ASCENDING, GEOSPHERE, IndexModel
 
 HAZARDS = "hazards"
 HAZARD_CONFIRMATIONS = "hazard_confirmations"
-TYPES = ("bear", "sheepdog", "infrastructure", "rockfall", "other")
+TYPES = ("bear", "sheepdog", "infrastructure", "rockfall", "fallen_tree", "flooding", "other")
 STATUSES = ("visible", "hidden")
 
 _UUID = {"bsonType": "binData"}
