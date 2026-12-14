@@ -21,6 +21,7 @@ import {
   parseWeight,
   validateInventory,
 } from './inventoryForm';
+import { GearItemIcon, INVENTORY_ICON } from './catalog';
 import { ExpiryBadge } from './ExpiryBadge';
 import { LoginRequired } from './LoginRequired';
 import { INVENTORY_CATEGORIES, type InventoryCategory, type InventoryItem } from './schemas';
@@ -110,7 +111,8 @@ function InventoryRow({
       aria-labelledby={titleId}
       className="flex flex-col gap-2 rounded-md border border-border p-3"
     >
-      <h3 id={titleId} className="font-semibold">
+      <h3 id={titleId} className="flex items-center gap-2 font-semibold">
+        <GearItemIcon itemKey={INVENTORY_ICON[item.category] ?? 'backpack'} />
         {item.name}
       </h3>
       <ExpiryBadge expiresOn={item.expires_on} />

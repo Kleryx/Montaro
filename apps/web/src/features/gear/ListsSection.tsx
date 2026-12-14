@@ -3,7 +3,7 @@
 import { Button, Callout, EmptyState, Input } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 
 import { ApiError } from '@/lib/api';
 
@@ -16,6 +16,8 @@ import {
   type ListItemInput,
   toInput,
 } from './client';
+import { CATALOG, GearItemIcon, PICKER_CATEGORIES } from './catalog';
+import { GearPicker } from './GearPicker';
 import { LoginRequired } from './LoginRequired';
 import type { GearList } from './schemas';
 import { useWeight } from './weight';
@@ -175,6 +177,23 @@ function ListCard({ list }: { list: GearList }) {
   });
 
   const current = toInput(list);
+  const iconByName = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const category of PICKER_CATEGORIES) {
+      for (const key of CATALOG[category]) map.set(t(`catalog.items.${key}`), key);
+    }
+    return map;
+  }, [t]);
+  const selectedNames = new Set(list.items.map((item) => item.name));
+
+  function togglePicked(name: string) {
+    const existing = current.find((item) => item.name === name);
+    save.mutate(
+      existing
+        ? current.filter((item) => item !== existing)
+        : [...current, { name, checked: false, inventory_item_id: null, weight_g: null }],
+    );
+  }
   const checked = list.items.filter((item) => item.checked).length;
 
   function toggle(id: string) {
@@ -233,6 +252,7 @@ function ListCard({ list }: { list: GearList }) {
                 aria-describedby={`gear-item-${item.id}-weight`}
                 onChange={() => toggle(item.id)}
               />
+              <GearItemIcon itemKey={iconByName.get(item.name) ?? 'backpack'} />
               <label
                 htmlFor={`gear-item-${item.id}`}
                 className="flex min-h-11 flex-1 cursor-pointer flex-col justify-center"
@@ -255,7 +275,9 @@ function ListCard({ list }: { list: GearList }) {
           ))}
         </ul>
       )}
+      <GearPicker selectedNames={selectedNames} disabled={save.isPending} onToggle={togglePicked} />
       <form onSubmit={add} noValidate className="flex flex-col gap-2 print:hidden">
+        <p className="text-sm text-text-muted">{t('catalog.customHint')}</p>
         <Input
           label={t('lists.addItemLabel')}
           value={newItem}
