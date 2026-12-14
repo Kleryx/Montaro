@@ -38,6 +38,17 @@ const PAN_STEP = 100;
 
 type Status = 'loading' | 'ready' | 'error' | 'no-webgl';
 
+/** The source every view needs: without it the map is only a white background (#1022). */
+const BASE_SOURCE = 'basemap';
+/**
+ * Automatic new tries when the base map does not answer. The tile server sleeps on the free plan and
+ * its first answers after a pause can fail while it starts (#1022); after these, the error shows.
+ */
+const BASE_RETRY_DELAYS_MS = [3_000, 10_000, 20_000];
+
+/** State of the base map source: waiting, loaded, or failed. */
+type BaseState = 'pending' | 'ok' | 'failed';
+
 export interface MapViewProps {
   /** Keeps `#map=<zoom>/<lat>/<lon>` in the URL in sync with the camera. */
   syncUrl?: boolean;
@@ -84,6 +95,8 @@ export function MapView({
   const [styleVersion, setStyleVersion] = useState(0);
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [base, setBase] = useState<BaseState>('pending');
+  const [autoRetries, setAutoRetries] = useState(0);
 
   const style = useMemo<StyleSpecification | null>(
     () =>
@@ -114,9 +127,13 @@ export function MapView({
       return;
     }
     setStatus('loading');
+    // A style without the base map (no `basemap` in the configuration) has nothing to wait for.
+    const hasBase = Boolean(initialStyle.sources?.[BASE_SOURCE]);
+    setBase(hasBase ? 'pending' : 'ok');
     let cancelled = false;
     let instance: MapLibreMap | null = null;
     let loaded = false;
+    let baseLoaded = !hasBase;
     let stopTrackpadPan: (() => void) | null = null;
     let stopMiddleRotate: (() => void) | null = null;
 
@@ -162,9 +179,24 @@ export function MapView({
         setStyleVersion((version) => version + 1);
         setStatus('ready');
       });
-      // A style that cannot be loaded; tile errors after the first load are not fatal.
-      created.on('error', () => {
-        if (!loaded) setStatus('error');
+      // The base map answered: its description (TileJSON) arrived. Only `metadata` says so:
+      // after a failed request MapLibre also marks the source as loaded (`isSourceLoaded`).
+      created.on('sourcedata', (event) => {
+        if (baseLoaded || event.sourceId !== BASE_SOURCE) return;
+        if (event.sourceDataType === 'metadata') {
+          baseLoaded = true;
+          setBase('ok');
+        }
+      });
+      // A style that cannot be loaded is fatal. After that, only the base map matters: if it fails
+      // before it ever loaded, the map would stay white (#1022). Other tile errors are not fatal.
+      created.on('error', (event) => {
+        if (!loaded) {
+          setStatus('error');
+          return;
+        }
+        const sourceId = (event as { sourceId?: string }).sourceId;
+        if (!baseLoaded && sourceId === BASE_SOURCE) setBase('failed');
       });
       if (syncUrl) {
         // Only on the page that holds the map: a move that ends after a click to another page
@@ -212,11 +244,31 @@ export function MapView({
   const configFailed = config.isError && !config.data;
   const retry = useCallback(() => {
     if (configFailed) void config.refetch();
-    else setAttempt((value) => value + 1);
+    else {
+      // Asked by the person: a new round of automatic tries if the base map fails again.
+      setAutoRetries(0);
+      setAttempt((value) => value + 1);
+    }
   }, [config, configFailed]);
 
+  // The base map did not answer: the map is created again after a pause, a few times, while the
+  // tile server starts. Meanwhile the page says the map is loading; only then the error shows.
+  const baseRetrying = base === 'failed' && autoRetries < BASE_RETRY_DELAYS_MS.length;
+  useEffect(() => {
+    if (!baseRetrying) return;
+    const timer = setTimeout(() => {
+      setAutoRetries((value) => value + 1);
+      setAttempt((value) => value + 1);
+    }, BASE_RETRY_DELAYS_MS[autoRetries]);
+    return () => clearTimeout(timer);
+  }, [baseRetrying, autoRetries]);
+  // Once the base map loads, a later failure (a new theme, a new try) starts with all tries again.
+  useEffect(() => {
+    if (base === 'ok') setAutoRetries(0);
+  }, [base]);
+
   // Back online after a failure: try again.
-  const failed = configFailed || status === 'error';
+  const failed = configFailed || status === 'error' || (base === 'failed' && !baseRetrying);
   const wasOnline = useRef(online);
   useEffect(() => {
     if (online && !wasOnline.current && failed) retry();
@@ -257,7 +309,7 @@ export function MapView({
         <Button onClick={retry}>{t('retry')}</Button>
       </div>
     );
-  } else if (status !== 'ready') {
+  } else if (status !== 'ready' || base !== 'ok') {
     overlay = <p role="status">{t('loading')}</p>;
   }
 
