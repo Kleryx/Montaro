@@ -1,0 +1,541 @@
+{
+  "title": "Achievements",
+  "intro": "Achievements are computed from your own activities and only you see them. There are no rankings, and nothing here asks for speed or risk: the journey matters, not the record. Unlocked achievements stay yours.",
+  "summary": "{unlocked} of {total} unlocked",
+  "loading": "Loading achievements…",
+  "loadFailed": "Achievements could not be loaded.",
+  "retry": "Try again",
+  "all": "All",
+  "filter": "Group",
+  "status": "Status",
+  "statusAll": "All",
+  "statusUnlocked": "Unlocked",
+  "statusLocked": "Locked",
+  "unlocked": "Unlocked",
+  "unlockedOn": "Unlocked on {date}",
+  "locked": "Locked",
+  "new": "New",
+  "newBanner": "{count, plural, one {You unlocked a new achievement!} other {You unlocked # new achievements!}}",
+  "progress": "{current} of {target} {unit}",
+  "units": {
+    "count": "",
+    "km": "km",
+    "m": "m",
+    "h": "hours",
+    "weeks": "weeks",
+    "months": "months",
+    "years": "years"
+  },
+  "tiers": {
+    "bronze": "bronze",
+    "silver": "silver",
+    "gold": "gold",
+    "platinum": "platinum",
+    "special": "special"
+  },
+  "empty": "No achievements in this selection.",
+  "groups": {
+    "peaks": {
+      "name": "Peaks",
+      "description": "How many different peaks you reached."
+    },
+    "repeat": {
+      "name": "Returns",
+      "description": "Peaks you visit again."
+    },
+    "altitude": {
+      "name": "Altitude",
+      "description": "How high you have been."
+    },
+    "specific": {
+      "name": "Well-known peaks",
+      "description": "A few peaks many people have on their list."
+    },
+    "massifs": {
+      "name": "Mountain ranges",
+      "description": "The ranges you have been to."
+    },
+    "distance": {
+      "name": "Distance",
+      "description": "Kilometres added up, no rush."
+    },
+    "ascent": {
+      "name": "Total ascent",
+      "description": "Metres climbed, at your own pace."
+    },
+    "activities": {
+      "name": "Activities",
+      "description": "How many outings you have and on how many trails."
+    },
+    "seasons": {
+      "name": "Seasons",
+      "description": "The mountains in every season, sensibly."
+    },
+    "streaks": {
+      "name": "Regularity",
+      "description": "Your longest runs. Breaks are normal."
+    },
+    "types": {
+      "name": "Kinds of outings",
+      "description": "Hiking, running, cycling."
+    },
+    "time": {
+      "name": "Moving time",
+      "description": "Hours spent outdoors."
+    }
+  },
+  "items": {
+    "peaks_distinct_1": {
+      "name": "First Summit",
+      "description": "Reach 1 different peaks in your activities."
+    },
+    "peaks_distinct_3": {
+      "name": "Summit Trio",
+      "description": "Reach 3 different peaks in your activities."
+    },
+    "peaks_distinct_5": {
+      "name": "A Handful of Peaks",
+      "description": "Reach 5 different peaks in your activities."
+    },
+    "peaks_distinct_10": {
+      "name": "Ten Summits",
+      "description": "Reach 10 different peaks in your activities."
+    },
+    "peaks_distinct_15": {
+      "name": "Ridge Collector",
+      "description": "Reach 15 different peaks in your activities."
+    },
+    "peaks_distinct_25": {
+      "name": "Quarter Century of Peaks",
+      "description": "Reach 25 different peaks in your activities."
+    },
+    "peaks_distinct_50": {
+      "name": "Fifty Summits",
+      "description": "Reach 50 different peaks in your activities."
+    },
+    "peaks_distinct_75": {
+      "name": "Three Quarters of a Hundred",
+      "description": "Reach 75 different peaks in your activities."
+    },
+    "peaks_distinct_100": {
+      "name": "The Hundred Peaks",
+      "description": "Reach 100 different peaks in your activities."
+    },
+    "peak_max_visits_3": {
+      "name": "You Came Back",
+      "description": "Reach the same peak in 3 different activities."
+    },
+    "peak_max_visits_5": {
+      "name": "Friend of the Peak",
+      "description": "Reach the same peak in 5 different activities."
+    },
+    "peak_max_visits_10": {
+      "name": "Ridge Neighbour",
+      "description": "Reach the same peak in 10 different activities."
+    },
+    "max_ele_1000": {
+      "name": "Above a Thousand",
+      "description": "Reach a peak at 1,000 m or higher."
+    },
+    "max_ele_1500": {
+      "name": "Fifteen Hundred",
+      "description": "Reach a peak at 1,500 m or higher."
+    },
+    "max_ele_2000": {
+      "name": "The 2,000 m Roof",
+      "description": "Reach a peak at 2,000 m or higher."
+    },
+    "max_ele_2300": {
+      "name": "Near the Sky",
+      "description": "Reach a peak at 2,300 m or higher."
+    },
+    "max_ele_2500": {
+      "name": "Roof of the Country",
+      "description": "Reach a peak at 2,500 m or higher."
+    },
+    "peaks_above_2000_1": {
+      "name": "First Above 2,000",
+      "description": "Reach 1 different peaks of at least 2,000 m."
+    },
+    "peaks_above_2000_5": {
+      "name": "Five Above 2,000",
+      "description": "Reach 5 different peaks of at least 2,000 m."
+    },
+    "peaks_above_2000_10": {
+      "name": "Ten Above 2,000",
+      "description": "Reach 10 different peaks of at least 2,000 m."
+    },
+    "peaks_above_2000_25": {
+      "name": "Citizen of the Heights",
+      "description": "Reach 25 different peaks of at least 2,000 m."
+    },
+    "peaks_above_1500_5": {
+      "name": "Five at 1,500",
+      "description": "Reach 5 different peaks of at least 1,500 m."
+    },
+    "peaks_above_1500_10": {
+      "name": "Ten at 1,500",
+      "description": "Reach 10 different peaks of at least 1,500 m."
+    },
+    "peaks_above_1500_25": {
+      "name": "Twenty-Five at 1,500",
+      "description": "Reach 25 different peaks of at least 1,500 m."
+    },
+    "massifs_count_3": {
+      "name": "Three Ranges",
+      "description": "Reach a peak in 3 of the ranges in the catalog."
+    },
+    "massifs_count_5": {
+      "name": "Five Ranges",
+      "description": "Reach a peak in 5 of the ranges in the catalog."
+    },
+    "massifs_count_10": {
+      "name": "Ten Ranges",
+      "description": "Reach a peak in 10 of the ranges in the catalog."
+    },
+    "dist_total_km_50": {
+      "name": "First 50 km",
+      "description": "Add up 50 km across your activities."
+    },
+    "dist_total_km_100": {
+      "name": "The Hundred Kilometres",
+      "description": "Add up 100 km across your activities."
+    },
+    "dist_total_km_250": {
+      "name": "Long-Haul Walker",
+      "description": "Add up 250 km across your activities."
+    },
+    "dist_total_km_500": {
+      "name": "Five Hundred Kilometres",
+      "description": "Add up 500 km across your activities."
+    },
+    "dist_total_km_1000": {
+      "name": "A Thousand Kilometres",
+      "description": "Add up 1,000 km across your activities."
+    },
+    "dist_total_km_2500": {
+      "name": "Around the Mountains",
+      "description": "Add up 2,500 km across your activities."
+    },
+    "dist_single_km_10": {
+      "name": "Ten Kilometres in a Day",
+      "description": "A single activity of at least 10 km. Pace does not matter."
+    },
+    "dist_single_km_20": {
+      "name": "Twenty in One Outing",
+      "description": "A single activity of at least 20 km. Pace does not matter."
+    },
+    "dist_single_km_30": {
+      "name": "A Thirty-Kilometre Outing",
+      "description": "A single activity of at least 30 km. Pace does not matter."
+    },
+    "ascent_total_m_1000": {
+      "name": "First Kilometre Up",
+      "description": "Add up 1,000 m of total ascent."
+    },
+    "ascent_total_m_5000": {
+      "name": "Five Kilometres of Climbing",
+      "description": "Add up 5,000 m of total ascent."
+    },
+    "ascent_total_m_10000": {
+      "name": "Ten Thousand Metres",
+      "description": "Add up 10,000 m of total ascent."
+    },
+    "ascent_total_m_25000": {
+      "name": "Twenty-Five Thousand",
+      "description": "Add up 25,000 m of total ascent."
+    },
+    "ascent_total_m_50000": {
+      "name": "Fifty Thousand Up",
+      "description": "Add up 50,000 m of total ascent."
+    },
+    "ascent_total_m_100000": {
+      "name": "One Hundred Thousand Metres",
+      "description": "Add up 100,000 m of total ascent."
+    },
+    "ascent_single_m_500": {
+      "name": "A 500 m Climb",
+      "description": "A single activity with at least 500 m of ascent. Pace does not matter."
+    },
+    "ascent_single_m_1000": {
+      "name": "A 1,000 m Climb",
+      "description": "A single activity with at least 1,000 m of ascent. Pace does not matter."
+    },
+    "ascent_single_m_1500": {
+      "name": "A 1,500 m Climb",
+      "description": "A single activity with at least 1,500 m of ascent. Pace does not matter."
+    },
+    "activities_count_1": {
+      "name": "First Activity",
+      "description": "Save 1 activities."
+    },
+    "activities_count_5": {
+      "name": "Five Outings",
+      "description": "Save 5 activities."
+    },
+    "activities_count_10": {
+      "name": "Ten Outings",
+      "description": "Save 10 activities."
+    },
+    "activities_count_25": {
+      "name": "Twenty-Five Outings",
+      "description": "Save 25 activities."
+    },
+    "activities_count_50": {
+      "name": "Fifty Outings",
+      "description": "Save 50 activities."
+    },
+    "activities_count_100": {
+      "name": "A Hundred Outings",
+      "description": "Save 100 activities."
+    },
+    "activities_count_250": {
+      "name": "Mountain Veteran",
+      "description": "Save 250 activities."
+    },
+    "peaks_per_activity_2": {
+      "name": "Two Peaks in One Outing",
+      "description": "Reach 2 different peaks in the same activity."
+    },
+    "peaks_per_activity_3": {
+      "name": "Three Peaks in One Outing",
+      "description": "Reach 3 different peaks in the same activity."
+    },
+    "trails_distinct_5": {
+      "name": "Five Trails",
+      "description": "Walk 5 different trails linked to your activities."
+    },
+    "trails_distinct_10": {
+      "name": "Ten Trails",
+      "description": "Walk 10 different trails linked to your activities."
+    },
+    "trails_distinct_25": {
+      "name": "Twenty-Five Trails",
+      "description": "Walk 25 different trails linked to your activities."
+    },
+    "trail_activities_5": {
+      "name": "On Marked Paths",
+      "description": "5 activities linked to a marked trail."
+    },
+    "trail_activities_25": {
+      "name": "True to the Trails",
+      "description": "25 activities linked to a marked trail."
+    },
+    "months_distinct_6": {
+      "name": "Half a Year of Months",
+      "description": "Have activities in 6 different calendar months."
+    },
+    "months_distinct_12": {
+      "name": "Every Month",
+      "description": "Have activities in 12 different calendar months."
+    },
+    "years_active_2": {
+      "name": "Second Year",
+      "description": "Have activities in 2 different years."
+    },
+    "years_active_3": {
+      "name": "Third Year",
+      "description": "Have activities in 3 different years."
+    },
+    "years_active_5": {
+      "name": "Five Years in the Mountains",
+      "description": "Have activities in 5 different years."
+    },
+    "week_streak_2": {
+      "name": "Two Weeks in a Row",
+      "description": "2 consecutive weeks with at least one activity. Your longest run counts, and breaks never take anything away."
+    },
+    "week_streak_4": {
+      "name": "Four Weeks in a Row",
+      "description": "4 consecutive weeks with at least one activity. Your longest run counts, and breaks never take anything away."
+    },
+    "week_streak_8": {
+      "name": "Eight Weeks in a Row",
+      "description": "8 consecutive weeks with at least one activity. Your longest run counts, and breaks never take anything away."
+    },
+    "week_streak_12": {
+      "name": "A Season of Weeks",
+      "description": "12 consecutive weeks with at least one activity. Your longest run counts, and breaks never take anything away."
+    },
+    "month_streak_3": {
+      "name": "Three Months in a Row",
+      "description": "3 consecutive months with at least one activity. Your longest run counts, and breaks never take anything away."
+    },
+    "month_streak_6": {
+      "name": "Six Months in a Row",
+      "description": "6 consecutive months with at least one activity. Your longest run counts, and breaks never take anything away."
+    },
+    "month_streak_12": {
+      "name": "A Year Without a Break",
+      "description": "12 consecutive months with at least one activity. Your longest run counts, and breaks never take anything away."
+    },
+    "types_distinct_2": {
+      "name": "Two Kinds of Outings",
+      "description": "Have activities of 2 different types."
+    },
+    "types_distinct_3": {
+      "name": "Three Kinds of Outings",
+      "description": "Have activities of 3 different types."
+    },
+    "types_distinct_4": {
+      "name": "All-Round Outdoorsman",
+      "description": "Have activities of 4 different types."
+    },
+    "type_count_hiking_10": {
+      "name": "Ten Hikes",
+      "description": "10 hiking activities."
+    },
+    "type_count_hiking_50": {
+      "name": "Fifty Hikes",
+      "description": "50 hiking activities."
+    },
+    "hours_total_10": {
+      "name": "Ten Hours on the Trail",
+      "description": "Add up 10 hours of moving time."
+    },
+    "hours_total_50": {
+      "name": "Fifty Hours",
+      "description": "Add up 50 hours of moving time."
+    },
+    "hours_total_100": {
+      "name": "A Hundred Hours",
+      "description": "Add up 100 hours of moving time."
+    },
+    "hours_total_250": {
+      "name": "Two Hundred Fifty Hours",
+      "description": "Add up 250 hours of moving time."
+    },
+    "hours_single_4": {
+      "name": "Four Hours Moving",
+      "description": "A single activity of at least 4 hours of moving time. Pace does not matter."
+    },
+    "hours_single_8": {
+      "name": "Eight Hours Moving",
+      "description": "A single activity of at least 8 hours of moving time. Pace does not matter."
+    },
+    "peak_moldoveanu": {
+      "name": "Moldoveanu",
+      "description": "Reach Moldoveanu (Munții Făgăraș). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "peak_negoiu": {
+      "name": "Negoiu",
+      "description": "Reach Negoiu (Munții Făgăraș). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "peak_omu": {
+      "name": "Omu Peak",
+      "description": "Reach Omu Peak (Bucegi). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "peak_peleaga": {
+      "name": "Peleaga",
+      "description": "Reach Peleaga (Retezat). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "peak_parangul_mare": {
+      "name": "Parângul Mare",
+      "description": "Reach Parângul Mare (Parâng). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "peak_pietrosul_rodnei": {
+      "name": "Pietrosul Rodnei",
+      "description": "Reach Pietrosul Rodnei (Rodna). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "peak_toaca": {
+      "name": "Toaca",
+      "description": "Reach Toaca (Ceahlău). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "peak_la_om": {
+      "name": "La Om",
+      "description": "Reach La Om (Piatra Craiului). It is matched by the name in the data, so a differently spelled peak will not show up."
+    },
+    "massif_retezat": {
+      "name": "In the Retezat",
+      "description": "Reach a named peak in the Retezat massif."
+    },
+    "massif_fagaras": {
+      "name": "In the Făgăraș",
+      "description": "Reach a named peak in the Făgăraș massif."
+    },
+    "massif_bucegi": {
+      "name": "In the Bucegi",
+      "description": "Reach a named peak in the Bucegi massif."
+    },
+    "massif_piatra_craiului": {
+      "name": "In the Piatra Craiului",
+      "description": "Reach a named peak in the Piatra Craiului massif."
+    },
+    "massif_rodna": {
+      "name": "In the Rodna",
+      "description": "Reach a named peak in the Rodna massif."
+    },
+    "massif_parang": {
+      "name": "In the Parâng",
+      "description": "Reach a named peak in the Parâng massif."
+    },
+    "massif_ceahlau": {
+      "name": "In the Ceahlău",
+      "description": "Reach a named peak in the Ceahlău massif."
+    },
+    "massif_calimani": {
+      "name": "In the Călimani",
+      "description": "Reach a named peak in the Călimani massif."
+    },
+    "massif_ciucas": {
+      "name": "In the Ciucaș",
+      "description": "Reach a named peak in the Ciucaș massif."
+    },
+    "massif_piatra_mare": {
+      "name": "In the Piatra Mare",
+      "description": "Reach a named peak in the Piatra Mare massif."
+    },
+    "massif_baiului": {
+      "name": "In the Baiu",
+      "description": "Reach a named peak in the Baiu massif."
+    },
+    "massif_vladeasa": {
+      "name": "In the Vlădeasa",
+      "description": "Reach a named peak in the Vlădeasa massif."
+    },
+    "massif_tarcu": {
+      "name": "In the Țarcu",
+      "description": "Reach a named peak in the Țarcu massif."
+    },
+    "massif_semenic": {
+      "name": "In the Semenic",
+      "description": "Reach a named peak in the Semenic massif."
+    },
+    "massif_hasmas": {
+      "name": "In the Hășmaș",
+      "description": "Reach a named peak in the Hășmaș massif."
+    },
+    "season_spring": {
+      "name": "Spring Summit",
+      "description": "Reach a peak in March, April or May."
+    },
+    "season_summer": {
+      "name": "Summer Summit",
+      "description": "Reach a peak in June, July or August."
+    },
+    "season_autumn": {
+      "name": "Autumn Summit",
+      "description": "Reach a peak in September, October or November."
+    },
+    "seasons_three": {
+      "name": "Three Seasons, One Year",
+      "description": "In the same year, reach peaks in spring, summer and autumn."
+    },
+    "type_running_10": {
+      "name": "Ten Runs",
+      "description": "10 running activities."
+    },
+    "type_bicycle_10": {
+      "name": "Ten Bike Rides",
+      "description": "10 bicycle activities."
+    },
+    "type_mtb_10": {
+      "name": "Ten MTB Rides",
+      "description": "10 mountain bike activities."
+    },
+    "type_snowshoe_1": {
+      "name": "On Snowshoes",
+      "description": "Your first snowshoe activity."
+    }
+  }
+}
