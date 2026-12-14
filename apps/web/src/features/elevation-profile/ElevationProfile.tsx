@@ -236,6 +236,7 @@ export function ElevationProfile({
           {meters(total)}
         </text>
         <path
+          key={path}
           d={path}
           fill="none"
           strokeWidth={2.5}
