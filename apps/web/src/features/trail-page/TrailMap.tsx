@@ -3,7 +3,7 @@
 import { MARKING_FILL } from '@montaro/ui';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { MapView, useMap, useMapLayer } from '@/features/map';
 import { TerrainToggle } from '@/features/map-terrain';
@@ -244,6 +244,114 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
   return null;
 }
 
+const fullscreenIcon = {
+  width: 22,
+  height: 22,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+};
+
+const subscribeFullscreen = (onChange: () => void) => {
+  document.addEventListener('fullscreenchange', onChange);
+  return () => document.removeEventListener('fullscreenchange', onChange);
+};
+
+/**
+ * „Ecran complet” of the trail map (#970): puts the map itself (not the whole page) on the screen
+ * and fits the trail again; Esc or the same button leaves. Hidden where the browser has no
+ * Fullscreen API (e.g. Safari on iPhone). An error of the API is shown, not swallowed.
+ */
+function TrailFullscreenButton({ trail }: { trail: TrailDetail }) {
+  // The „fullscreen” texts already exist in the map namespace (ro and en).
+  const t = useTranslations('map');
+  const { map, reducedMotion } = useMap();
+  const [error, setError] = useState<string | null>(null);
+  const supported = useSyncExternalStore(
+    () => () => {},
+    () => document.fullscreenEnabled === true,
+    () => false,
+  );
+  const mapElement = map?.getContainer().parentElement ?? null;
+  const active = useSyncExternalStore(
+    subscribeFullscreen,
+    () => mapElement !== null && document.fullscreenElement === mapElement,
+    () => false,
+  );
+
+  useEffect(() => {
+    if (!map) return;
+    const bbox = trail.bbox;
+    // The layout settles after the event: resize now and on the next frame, then fit the trail.
+    const refit = () => {
+      setError(null);
+      map.resize();
+      requestAnimationFrame(() => {
+        map.resize();
+        if (!bbox || bbox.length < 4) return;
+        const [west, south, east, north] = bbox as [number, number, number, number];
+        map.fitBounds(
+          [
+            [west, south],
+            [east, north],
+          ],
+          { padding: 32, animate: !reducedMotion },
+        );
+      });
+    };
+    document.addEventListener('fullscreenchange', refit);
+    return () => document.removeEventListener('fullscreenchange', refit);
+  }, [map, trail.bbox, reducedMotion]);
+
+  if (!supported || !mapElement) return null;
+
+  const toggle = () => {
+    setError(null);
+    const request =
+      document.fullscreenElement === mapElement
+        ? document.exitFullscreen()
+        : mapElement.requestFullscreen();
+    request.catch((reason: unknown) => {
+      const detail = reason instanceof Error && reason.message ? reason.message : null;
+      const message = t('fullscreen.error');
+      setError(detail ? `${message} (${detail})` : message);
+    });
+  };
+
+  const label = active ? t('fullscreen.exit') : t('fullscreen.enter');
+  return (
+    <div className="relative">
+      {error ? (
+        <p
+          role="alert"
+          className="absolute top-0 right-full mr-2 w-60 rounded-control bg-surface px-3 py-2 text-sm text-text shadow-raised"
+        >
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-pressed={active}
+        className="mt-press inline-flex size-12 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        onClick={toggle}
+      >
+        <span aria-hidden="true" className="inline-flex">
+          <svg {...fullscreenIcon}>
+            <path
+              d={active ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}
+            />
+          </svg>
+        </span>
+      </button>
+    </div>
+  );
+}
+
 /**
  * The trail map: the line in the marking colour (parts across gaps drawn apart), start/end and
  * numbered POI, with 3D on top (#604).
@@ -255,7 +363,12 @@ export function TrailMap({ trail }: { trail: TrailDetail }) {
     <MapView
       glass
       className="h-full md:rounded-md"
-      controls={<TerrainToggle glass />}
+      controls={
+        <>
+          <TrailFullscreenButton trail={trail} />
+          <TerrainToggle glass />
+        </>
+      }
       controlsClassName="absolute top-2 right-2"
       infoClassName="absolute bottom-16 left-2 md:bottom-2"
     >
