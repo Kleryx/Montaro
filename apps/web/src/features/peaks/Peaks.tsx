@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
+import { Achievements } from './Achievements';
 import { fetchPeaks, peaksKey, type ReachedPeak } from './api';
 import { PeaksMap } from './PeaksMap';
 
@@ -114,6 +115,7 @@ export function Peaks() {
       <div aria-live="polite" className="flex flex-col gap-4">
         {body}
       </div>
+      {anonymous ? null : <Achievements />}
     </main>
   );
 }
