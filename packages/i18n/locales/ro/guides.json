@@ -43,5 +43,14 @@
     "notFound": "Acest profil nu există sau nu mai este public.",
     "profileTitle": "Profilul nu s-a încărcat",
     "profile": "Profilul ghidului nu s-a putut încărca."
+  },
+  "faq": {
+    "title": "Întrebări frecvente despre Salvamont",
+    "intro": "Ce întreabă oamenii cel mai des Salvamontul, cu răspunsuri doar din surse publice oficiale.",
+    "warning": "Informațiile nu sunt garantate. Verifică la sursă și, în caz de urgență, sună la 112.",
+    "pending": "Răspunsurile sunt în curs de verificare la sursele oficiale și vor apărea aici, fiecare cu link spre sursă și data verificării.",
+    "source": "Sursa:",
+    "verifiedOn": "verificat la {date}",
+    "items": {}
   }
 }

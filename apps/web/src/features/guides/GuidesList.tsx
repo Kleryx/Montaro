@@ -10,6 +10,7 @@ import { Link } from '@/i18n/navigation';
 import { type GuideSummary, areasOf, fetchGuides, guidesKey } from './api';
 import { GuidesDisclaimer } from './Disclaimer';
 import { useLanguageNames } from './languages';
+import { SalvamontFaq } from './SalvamontFaq';
 
 function GuideRow({ guide }: { guide: GuideSummary }) {
   const t = useTranslations('guides');
@@ -102,6 +103,8 @@ export function GuidesList() {
           </>
         )}
       </section>
+
+      <SalvamontFaq />
     </div>
   );
 }
