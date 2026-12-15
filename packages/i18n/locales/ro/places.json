@@ -70,8 +70,11 @@
   },
   "trails": {
     "title": "Trasee în apropiere",
-    "empty": "Niciun traseu cunoscut nu trece la mai puțin de 100 m de acest loc.",
+    "empty": "Niciun traseu cunoscut nu trece la mai puțin de {radius} de acest loc.",
     "count": "{count, plural, =0 {Niciun traseu} one {# traseu} few {# trasee} other {# de trasee}}",
+    "radius": "Raza „în apropiere”",
+    "loading": "Se încarcă traseele…",
+    "error": "Traseele din apropiere nu s-au putut încărca.",
     "away": "la {distance} de traseu",
     "unknownLength": "lungime necunoscută",
     "lengthLabel": "Lungime"

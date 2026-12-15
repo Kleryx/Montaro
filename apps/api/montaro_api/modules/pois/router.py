@@ -7,12 +7,15 @@ from fastapi import APIRouter, Depends, Query
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
-from montaro_api.modules.pois.schemas import NearbyPage, PoiDetail
+from montaro_api.modules.pois.schemas import NearbyPage, PoiDetail, PoiTrailsPage
 from montaro_api.modules.pois.service import (
+    DEFAULT_TRAILS_RADIUS_M,
     MAX_RADIUS_M,
+    MAX_TRAILS_RADIUS_M,
     get_active_poi,
     nearby_pois,
     poi_detail,
+    trails_near_poi,
 )
 from montaro_api.modules.trails.router import request_locale
 
@@ -57,3 +60,15 @@ async def poi_get(
     """Everything the place page needs; missing facts are `null`."""
     poi = await get_active_poi(db, poi_id)
     return await poi_detail(db, poi, locale)
+
+
+@router.get("/{poi_id}/trails", response_model=PoiTrailsPage)
+async def poi_trails(
+    poi_id: str,
+    db: Annotated[Database, Depends(get_db)],
+    locale: Annotated[str, Depends(request_locale)],
+    radius_m: Annotated[int, Query(ge=1, le=MAX_TRAILS_RADIUS_M)] = DEFAULT_TRAILS_RADIUS_M,
+) -> PoiTrailsPage:
+    """Active trails within `radius_m` (default 200) of the place, nearest first."""
+    poi = await get_active_poi(db, poi_id)
+    return PoiTrailsPage(radius_m=radius_m, items=await trails_near_poi(db, poi, radius_m, locale))

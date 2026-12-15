@@ -13,6 +13,13 @@ const trailSummary = z.object({
   length_m: z.number().nullable(),
 });
 
+export const placeTrailSchema = z.object({ trail: trailSummary, distance_from_trail_m: z.number() });
+
+export const placeTrailsSchema = z.object({
+  radius_m: z.number(),
+  items: z.array(placeTrailSchema),
+});
+
 export const placeSchema = z.object({
   id: z.string(),
   category: z.string(),
@@ -30,10 +37,11 @@ export const placeSchema = z.object({
     climbing_routes: z.number().nullable().optional(),
   }),
   areas: z.array(z.object({ id: z.string(), kind: z.string(), name: z.string().nullable() })),
-  trails: z.array(z.object({ trail: trailSummary, distance_from_trail_m: z.number() })),
+  trails: z.array(placeTrailSchema),
   source: z.object({ osm_type: z.string(), osm_id: z.number(), osm_url: z.string() }),
   attribution: z.array(z.string()).optional(),
 });
 
 export type Place = z.infer<typeof placeSchema>;
+export type PlaceTrails = z.infer<typeof placeTrailsSchema>;
 export type PlaceTrail = Place['trails'][number];
