@@ -9,6 +9,7 @@ import { ApiError } from '@/lib/api';
 
 import { exportGpx, parseGpx, type GpxTrack, type ParseResult } from './api';
 import { gpxFileName, sampleUniform } from './geometry';
+import { GpxVerification } from './GpxVerification';
 
 type ImportError = 'tooLarge' | 'invalid' | 'empty' | 'failed';
 
@@ -40,26 +41,22 @@ function fileStem(name: string): string {
   return name.replace(/\.gpx$/i, '').trim();
 }
 
-interface Pending {
+interface Imported {
   fileName: string;
   candidates: Candidate[];
   selected: number;
+  mode: 'exact' | 'snap';
 }
 
-/**
- * Planner panel slot: imports a GPX file (read by the server) as an exact line or as points snapped
- * to trails, and exports the current plan as GPX.
- */
 export function PlannerGpx() {
   const t = useTranslations('planner-gpx');
   const format = useFormatter();
   const headingId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [parsing, setParsing] = useState(false);
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [imported, setImported] = useState<Imported | null>(null);
   const [warnings, setWarnings] = useState<ParseResult['warnings']>([]);
   const [importError, setImportError] = useState<ImportError | null>(null);
-  const [loaded, setLoaded] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
 
@@ -73,10 +70,9 @@ export function PlannerGpx() {
     event.target.value = '';
     if (!file) return;
     setParsing(true);
-    setPending(null);
+    setImported(null);
     setWarnings([]);
     setImportError(null);
-    setLoaded(null);
     try {
       const result = await parseGpx(file);
       const candidates = candidatesOf(result);
@@ -84,13 +80,22 @@ export function PlannerGpx() {
         setImportError('empty');
         return;
       }
-      setPending({ fileName: file.name, candidates, selected: 0 });
       setWarnings(result.warnings);
+      // The line shows on the map at once, as an exact line; the check opens next to it.
+      load({ fileName: file.name, candidates, selected: 0, mode: 'exact' });
     } catch (error) {
       setImportError(importErrorKey(error));
     } finally {
       setParsing(false);
     }
+  }
+
+  const selected = imported ? (imported.candidates[imported.selected] ?? null) : null;
+
+  function loadedName(value: Imported): string {
+    const candidate = value.candidates[value.selected];
+    if (!candidate) return value.fileName;
+    return candidate.track.name ?? (fileStem(value.fileName) || candidateName(candidate));
   }
 
   function candidateName(candidate: Candidate): string {
@@ -102,18 +107,17 @@ export function PlannerGpx() {
     );
   }
 
-  function apply(mode: 'exact' | 'snap') {
-    if (!pending) return;
-    const candidate = pending.candidates[pending.selected];
+  function load(next: Imported) {
+    const candidate = next.candidates[next.selected];
     if (!candidate) return;
     const line = candidate.track.geometry.coordinates;
-    const name = candidate.track.name ?? (fileStem(pending.fileName) || candidateName(candidate));
+    const name = candidate.track.name ?? (fileStem(next.fileName) || candidateName(candidate));
     const { loadPlan, profile } = usePlannerStore.getState();
     const toPoint = (position: number[] | undefined) => ({
       lon: position?.[0] ?? 0,
       lat: position?.[1] ?? 0,
     });
-    if (mode === 'exact') {
+    if (next.mode === 'exact') {
       loadPlan({
         name,
         waypoints: [toPoint(line[0]), toPoint(line.at(-1))],
@@ -123,8 +127,7 @@ export function PlannerGpx() {
     } else {
       loadPlan({ name, waypoints: sampleUniform(line).map(toPoint), geometry: null, profile });
     }
-    setPending(null);
-    setLoaded(name);
+    setImported(next);
   }
 
   async function onExport() {
@@ -162,7 +165,7 @@ export function PlannerGpx() {
           {t('import.button')}
         </Button>
         <Button
-          variant="secondary"
+          variant="primary"
           disabled={!canExport || exporting}
           onClick={() => void onExport()}
         >
@@ -198,12 +201,17 @@ export function PlannerGpx() {
         ) : null,
       )}
 
-      {pending ? (
+      {imported ? (
         <div className="space-y-3">
-          {pending.candidates.length > 1 ? (
+          <p role="status">
+            {t('import.loaded', {
+              name: loadedName(imported),
+            })}
+          </p>
+          {imported.candidates.length > 1 ? (
             <fieldset className="space-y-2">
               <legend className="font-semibold">{t('import.choose')}</legend>
-              {pending.candidates.map((candidate, index) => (
+              {imported.candidates.map((candidate, index) => (
                 <label
                   key={`${candidate.kind}-${candidate.n}`}
                   className="flex min-h-11 cursor-pointer items-center gap-3"
@@ -212,8 +220,8 @@ export function PlannerGpx() {
                     type="radio"
                     name={`${headingId}-track`}
                     className="size-5"
-                    checked={pending.selected === index}
-                    onChange={() => setPending({ ...pending, selected: index })}
+                    checked={imported.selected === index}
+                    onChange={() => load({ ...imported, selected: index })}
                   />
                   <span>
                     {t('import.option', {
@@ -231,18 +239,34 @@ export function PlannerGpx() {
           <fieldset className="space-y-2">
             <legend className="font-semibold">{t('import.mode')}</legend>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => apply('exact')}>{t('import.exact')}</Button>
-              <Button onClick={() => apply('snap')}>{t('import.snap')}</Button>
-              <Button variant="secondary" onClick={() => setPending(null)}>
-                {t('import.cancel')}
+              <Button
+                variant={imported.mode === 'exact' ? 'primary' : 'secondary'}
+                aria-pressed={imported.mode === 'exact'}
+                onClick={() => load({ ...imported, mode: 'exact' })}
+              >
+                {t('import.exact')}
+              </Button>
+              <Button
+                variant={imported.mode === 'snap' ? 'primary' : 'secondary'}
+                aria-pressed={imported.mode === 'snap'}
+                onClick={() => load({ ...imported, mode: 'snap' })}
+              >
+                {t('import.snap')}
               </Button>
             </div>
             <p className="text-sm text-text-muted">{t('import.modeHint')}</p>
           </fieldset>
+          {selected ? (
+            <GpxVerification
+              track={selected.track}
+              kind={selected.kind}
+              n={selected.n}
+              mode={imported.mode}
+              warnings={warnings}
+            />
+          ) : null}
         </div>
       ) : null}
-
-      {loaded ? <p role="status">{t('import.loaded', { name: loaded })}</p> : null}
     </section>
   );
 }

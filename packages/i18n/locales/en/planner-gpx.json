@@ -30,5 +30,29 @@
     "empty": "The file has no points",
     "failed": "The import failed. Please try again.",
     "exportFailed": "The export failed. Please try again."
+  },
+  "check": {
+    "title": "File check",
+    "disclaimer": "What was measured from the file. The check does not guarantee the route is safe or passable: look up conditions and judge for yourself.",
+    "unknown": "unknown",
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "duration": "Estimated duration",
+    "durationHint": "The planner works out the duration only for a route aligned to trails; for the exact line of the file it is unknown.",
+    "onTrails": "On marked trails",
+    "onTrailsValue": "{percent}% of the route ({length}) follows trails in Muntaro.",
+    "onTrailsHint": "Choose \"Snap to trails\" to see how much of it follows trails.",
+    "exits": "Where it leaves the trails: unknown, we do not yet compare the line of the file with the trail network.",
+    "profile": "Elevation profile",
+    "noElevation": "The file has no elevation for every point: the profile and the ascent are unknown.",
+    "coverage": {
+      "partly": "Part of the file is outside Romania. Muntaro has maps and trails only for Romania.",
+      "outside": "The file is outside Romania. Muntaro has maps and trails only for Romania."
+    },
+    "warnings": {
+      "lineTooShort": "A line in the file has a single point and cannot be drawn.",
+      "elevationIncomplete": "Some points have no elevation, so the ascent cannot be calculated."
+    }
   }
 }
