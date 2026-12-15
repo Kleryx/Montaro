@@ -38,4 +38,20 @@ export const light: MapPalette = {
   },
   // Trasee subțiri în culoarea marcajului; relieful duce harta (direcția A, #604).
   trailWidthScale: 0.7,
+  detail: {
+    roadMajor: '#E3A867',
+    roadPrimary: '#EBC98F',
+    roadSecondary: '#F2E1B6',
+    track: '#9C8B6E',
+    path: '#7D7466',
+    rail: '#5A5F5C',
+    railTie: '#FFFFFF',
+    aerialway: '#4A4036',
+    cliff: '#6E6A63',
+    ridge: '#8A8478',
+    scrub: '#A9C98F',
+    rock: '#D9D4C8',
+    wetland: '#9CC3DB',
+    wetlandLine: '#4F8DB5',
+  },
 };

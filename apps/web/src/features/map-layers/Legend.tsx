@@ -4,6 +4,7 @@ import { getLegendEntries, type LegendEntry } from '@montaro/map-style';
 import { MARKING_COLORS, type Marking, markingLabel } from '@montaro/geo';
 import { MarkingBadge } from '@montaro/ui';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
@@ -44,6 +45,171 @@ function hutStatusSvg(iconSvg: string, color: string): string {
     '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="40" viewBox="0 0 44 40">' +
     `<g transform="translate(4 12)">${inner}</g>` +
     `<circle cx="28" cy="16" r="5" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/></svg>`
+  );
+}
+
+
+/**
+ * What the base map draws without a switch of its own (#1077): small drawings like the ones on the
+ * map (`packages/map-style`, light theme). Contour spacing is the one of the `contours` tiles
+ * (`INTERVAL_M` = 20 m, `INDEX_INTERVAL_M` = 100 m in the pipeline).
+ */
+const MAP_ROWS = [
+  'aerialwaySolid',
+  'aerialwayDashed',
+  'rail',
+  'roadMajor',
+  'roadPrimary',
+  'roadSecondary',
+  'roadMinor',
+  'track',
+  'path',
+  'scree',
+  'scrub',
+  'wetland',
+  'cliff',
+  'ridge',
+  'water',
+  'forest',
+  'building',
+  'contour',
+  'contourIndex',
+  'protectedArea',
+  'peak',
+  'saddle',
+] as const;
+type MapRow = (typeof MAP_ROWS)[number];
+
+/** The spacing of the contour lines in the `contours` tiles (pipeline: `INTERVAL_M`, `INDEX_INTERVAL_M`). */
+const CONTOUR_INTERVAL_M = 20;
+const CONTOUR_INDEX_M = 100;
+
+const W = 40;
+const H = 16;
+const MID = H / 2;
+const LINE = `M2 ${MID} H${W - 2}`;
+
+function MapSwatch({ row }: { row: MapRow }) {
+  const line = (stroke: string, width: number, extra: Record<string, string | number> = {}) => (
+    <path d={LINE} stroke={stroke} strokeWidth={width} fill="none" {...extra} />
+  );
+  let body: ReactNode;
+  switch (row) {
+    case 'aerialwaySolid':
+    case 'aerialwayDashed':
+      body = (
+        <>
+          {line('#4A4036', 1.2, row === 'aerialwayDashed' ? { strokeDasharray: '4 2' } : {})}
+          {line('#4A4036', 5, { strokeDasharray: '0.4 5' })}
+        </>
+      );
+      break;
+    case 'rail':
+      body = (
+        <>
+          {line('#5A5F5C', 3)}
+          {line('#FFFFFF', 1.6, { strokeDasharray: '3 3' })}
+        </>
+      );
+      break;
+    case 'roadMajor':
+      body = line('#E3A867', 4, { strokeLinecap: 'round' });
+      break;
+    case 'roadPrimary':
+      body = line('#EBC98F', 3.4, { strokeLinecap: 'round' });
+      break;
+    case 'roadSecondary':
+      body = line('#F2E1B6', 2.6, { strokeLinecap: 'round' });
+      break;
+    case 'roadMinor':
+      body = (
+        <>
+          {line('#C9C2B0', 3, { strokeLinecap: 'round' })}
+          {line('#FFFFFF', 1.8, { strokeLinecap: 'round' })}
+        </>
+      );
+      break;
+    case 'track':
+      body = line('#9C8B6E', 1.4, { strokeDasharray: '3 2', opacity: 0.85 });
+      break;
+    case 'path':
+      body = line('#7D7466', 1, { strokeDasharray: '2 2', opacity: 0.8 });
+      break;
+    case 'scree':
+      body = <rect x="2" y="2" width={W - 4} height={H - 4} rx="2" fill="#E2DFD8" stroke="#B9B4A8" />;
+      break;
+    case 'scrub':
+      body = <rect x="2" y="2" width={W - 4} height={H - 4} rx="2" fill="#B5D39C" />;
+      break;
+    case 'wetland':
+      body = (
+        <>
+          <rect x="2" y="2" width={W - 4} height={H - 4} rx="2" fill="#9CC3DB" opacity="0.5" />
+          <rect
+            x="2"
+            y="2"
+            width={W - 4}
+            height={H - 4}
+            rx="2"
+            fill="none"
+            stroke="#4F8DB5"
+            strokeDasharray="1 2"
+          />
+        </>
+      );
+      break;
+    case 'cliff':
+      body = (
+        <>
+          {line('#6E6A63', 1)}
+          <path
+            d={`M2 ${MID + 2} H${W - 2}`}
+            stroke="#6E6A63"
+            strokeWidth="3"
+            strokeDasharray="0.4 3"
+          />
+        </>
+      );
+      break;
+    case 'ridge':
+      body = line('#8A8478', 0.9);
+      break;
+    case 'water':
+      body = <rect x="2" y="2" width={W - 4} height={H - 4} rx="3" fill="#A9CCE3" />;
+      break;
+    case 'forest':
+      body = <rect x="2" y="2" width={W - 4} height={H - 4} rx="2" fill="#8FBF7A" />;
+      break;
+    case 'building':
+      body = <rect x="12" y="3" width="16" height="10" fill="#D8D2C4" stroke="#B9B2A2" />;
+      break;
+    case 'contour':
+      body = line('#9A7448', 0.8, { opacity: 0.6 });
+      break;
+    case 'contourIndex':
+      body = line('#9A7448', 1.6, { opacity: 0.8 });
+      break;
+    case 'protectedArea':
+      body = line('#2E7D4F', 1.5, { strokeDasharray: '4 2' });
+      break;
+    case 'peak':
+      body = <path d={`M${W / 2 - 6} ${H - 3} L${W / 2} 3 L${W / 2 + 6} ${H - 3} Z`} fill="#26332B" />;
+      break;
+    case 'saddle':
+      body = (
+        <path
+          d={`M${W / 2 - 7} 3 Q${W / 2} ${H - 3} ${W / 2 + 7} 3`}
+          stroke="#26332B"
+          strokeWidth="1.6"
+          fill="none"
+        />
+      );
+      break;
+  }
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="shrink-0">
+      {body}
+    </svg>
   );
 }
 
@@ -166,6 +332,24 @@ export function Legend({
                 />
               </svg>
               <span>{t(`legend.${line.key}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="legend-map">
+        <h3 id="legend-map" className="mb-2 text-sm font-semibold text-text">
+          {t('legend.map.title')}
+        </h3>
+        <ul className="flex flex-col gap-1">
+          {MAP_ROWS.map((row) => (
+            <li key={row} className="flex min-h-8 items-center gap-3 text-sm text-text">
+              <MapSwatch row={row} />
+              <span>
+                {row === 'contour' || row === 'contourIndex'
+                  ? t(`legend.map.${row}`, { interval: CONTOUR_INTERVAL_M, index: CONTOUR_INDEX_M })
+                  : t(`legend.map.${row}`)}
+              </span>
             </li>
           ))}
         </ul>

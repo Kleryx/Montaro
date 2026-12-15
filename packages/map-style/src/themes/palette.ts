@@ -29,6 +29,26 @@ export interface MapPalette {
   topo?: { elevation: Array<[number, string]>; scrub: string; rock: string; coverOpacity: number };
   /** Înmulțitorul lățimii liniilor de traseu (1 = lățimea de bază). */
   trailWidthScale: number;
+  /**
+   * Ce există deja în tile-urile de bază și se desenează discret (#1077): drumuri pe tipuri, cale ferată,
+   * transport pe cablu, abrupturi, creste, teren. Culori calme, ca traseele marcate să rămână cele mai vizibile.
+   */
+  detail: {
+    roadMajor: string;
+    roadPrimary: string;
+    roadSecondary: string;
+    track: string;
+    path: string;
+    rail: string;
+    railTie: string;
+    aerialway: string;
+    cliff: string;
+    ridge: string;
+    scrub: string;
+    rock: string;
+    wetland: string;
+    wetlandLine: string;
+  };
 }
 
 /** Marcajele turistice: identice în toate temele (#103). */
