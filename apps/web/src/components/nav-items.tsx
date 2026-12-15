@@ -157,7 +157,10 @@ export const NAV_ITEMS: NavItem[] = [
     // Each page of the menu (Trails, Peaks, Tutorials...) adds its own entry to `shortcuts`.
     href: '/trails',
     key: 'explore',
-    shortcuts: [{ href: '/trails', key: 'trails' }],
+    shortcuts: [
+      { href: '/trails', key: 'trails' },
+      { href: '/peaks', key: 'peaks' },
+    ],
     alsoActive: ['/search', '/compare'],
     icon: (
       <svg {...iconProps}>

@@ -1,0 +1,39 @@
+{
+  "title": "Vârfuri",
+  "intro": "Vârfurile cu nume din munții României, din OpenStreetMap. Deschide un vârf ca să vezi harta și traseele din apropiere.",
+  "search": {
+    "label": "Caută după nume",
+    "placeholder": "de exemplu Moldoveanu"
+  },
+  "sort": {
+    "label": "Sortează după",
+    "ele": "Altitudine",
+    "name": "Nume",
+    "distance": "Distanță față de mine"
+  },
+  "massif": {
+    "label": "Masiv",
+    "all": "Toate masivele"
+  },
+  "minEle": {
+    "label": "Altitudine minimă",
+    "any": "Oricare",
+    "option": "{ele} m"
+  },
+  "useLocation": "Folosește locația mea",
+  "locating": "Se caută locația…",
+  "locationHint": "Locația se folosește doar pentru sortarea după distanță și nu se salvează.",
+  "locationFailed": "Nu am putut afla locația ta. Sortarea după distanță nu e disponibilă.",
+  "count": "{count, plural, one {# vârf} few {# vârfuri} other {# de vârfuri}}",
+  "ele": "{ele} m",
+  "eleUnknown": "altitudine necunoscută",
+  "massifUnknown": "masiv necunoscut",
+  "distance": "{km} km",
+  "climbed": "Urcat",
+  "loading": "Se încarcă vârfurile…",
+  "loadFailed": "Vârfurile nu s-au putut încărca.",
+  "retry": "Încearcă din nou",
+  "more": "Arată mai multe",
+  "empty": "Nu am găsit vârfuri cu aceste filtre.",
+  "attribution": "Date: © contributorii OpenStreetMap (ODbL). Altitudinea apare doar când există în OpenStreetMap."
+}

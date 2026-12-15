@@ -1,0 +1,39 @@
+{
+  "title": "Peaks",
+  "intro": "Named peaks in the Romanian mountains, from OpenStreetMap. Open a peak to see its map and the trails nearby.",
+  "search": {
+    "label": "Search by name",
+    "placeholder": "for example Moldoveanu"
+  },
+  "sort": {
+    "label": "Sort by",
+    "ele": "Elevation",
+    "name": "Name",
+    "distance": "Distance from me"
+  },
+  "massif": {
+    "label": "Massif",
+    "all": "All massifs"
+  },
+  "minEle": {
+    "label": "Minimum elevation",
+    "any": "Any",
+    "option": "{ele} m"
+  },
+  "useLocation": "Use my location",
+  "locating": "Finding your location…",
+  "locationHint": "Your location is only used to sort by distance and is not stored.",
+  "locationFailed": "We could not get your location. Sorting by distance is not available.",
+  "count": "{count, plural, one {# peak} other {# peaks}}",
+  "ele": "{ele} m",
+  "eleUnknown": "elevation unknown",
+  "massifUnknown": "massif unknown",
+  "distance": "{km} km",
+  "climbed": "Climbed",
+  "loading": "Loading peaks…",
+  "loadFailed": "The peaks could not be loaded.",
+  "retry": "Try again",
+  "more": "Show more",
+  "empty": "No peaks found with these filters.",
+  "attribution": "Data: © OpenStreetMap contributors (ODbL). Elevation is shown only when OpenStreetMap has it."
+}
