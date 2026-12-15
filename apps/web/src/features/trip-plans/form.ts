@@ -51,3 +51,31 @@ export function toLocalInput(iso: string): string {
 export function addHours(iso: string, hours: number): string {
   return new Date(new Date(iso).getTime() + hours * 3_600_000).toISOString();
 }
+
+/** `YYYY-MM-DD` of a local date. */
+export function ymd(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
+/** The date part of a `datetime-local` value; empty when not set. */
+export function datePart(local: string): string {
+  return /^\d{4}-\d{2}-\d{2}/.test(local) ? local.slice(0, 10) : '';
+}
+
+/** The time part (`HH:MM`) of a `datetime-local` value; empty when not set. */
+export function timePart(local: string): string {
+  return /T\d{2}:\d{2}/.test(local) ? local.slice(11, 16) : '';
+}
+
+/** Puts a date and a time together; empty until both are known. */
+export function joinLocal(date: string, time: string): string {
+  return date && time ? `${date}T${time}` : '';
+}
+
+/** The notes sent to the API: the chosen gear (one line) followed by the typed notes. */
+export function composeNotes(gearLine: string, notes: string): string {
+  const typed = notes.trim();
+  if (!gearLine) return notes;
+  return typed ? `${gearLine}\n${typed}` : gearLine;
+}

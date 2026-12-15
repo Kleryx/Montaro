@@ -20,7 +20,28 @@
     "notes": "Notes (optional)",
     "save": "Save plan",
     "saving": "Saving…",
-    "created": "The plan was saved. It waits for your contact to accept: we sent them an email."
+    "created": "The plan was saved. It waits for your contact to accept: we sent them an email.",
+    "stepTrail": "Choose the trail",
+    "stepStart": "Choose the day you leave",
+    "stepReturn": "Choose when you return",
+    "stepGear": "Choose your gear",
+    "stepContact": "Choose your contact person",
+    "areaStep": "Area",
+    "trailStep": "Trail",
+    "trailCount": "{count, plural, one {# trail} other {# trails}}",
+    "noAreas": "There are no areas to choose from yet. You can type the trail name.",
+    "useCards": "Choose from cards",
+    "typeIt": "Type it instead",
+    "startDay": "Departure day",
+    "startTime": "Departure time",
+    "returnDay": "Return day",
+    "returnTime": "Return time",
+    "otherTime": "Other time:",
+    "pickDayFirst": "Press a day in the calendar first.",
+    "gearHint": "Press the cards of the gear you are taking. Press again to take it off.",
+    "gearTypeHint": "Write your gear in the notes field below.",
+    "gearPrefix": "Gear",
+    "knownContacts": "Contacts used before"
   },
   "validation": {
     "trail_required": "Choose a trail.",
@@ -94,7 +115,8 @@
     "listFailed": "We could not load the plans.",
     "calendarFailed": "Could not download the calendar file. Try again.",
     "actionFailed": "The action failed. Try again.",
-    "searchFailed": "The search did not work. Try again."
+    "searchFailed": "The search did not work. Try again.",
+    "areasFailed": "We could not load the areas. You can type the trail name."
   },
   "callSheet": {
     "open": "Details for a call",
@@ -114,5 +136,9 @@
     "copyFailed": "Could not copy the text. Select it and copy it by hand.",
     "emergencyLink": "What to do in an emergency",
     "disclaimer": "Muntaro does not alert Salvamont or 112. These details say nothing about how safe the trail is."
+  },
+  "calendar": {
+    "previous": "Previous month",
+    "next": "Next month"
   }
 }
