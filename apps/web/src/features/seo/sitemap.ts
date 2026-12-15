@@ -4,7 +4,8 @@ import { trailPageSchema } from '@/features/explore/api';
 import { apiFetch } from '@/lib/api';
 import { routing } from '@/i18n/routing';
 
-import { trailUrl } from './site';
+import { collectMassifSlugs } from './massif';
+import { massifUrl, trailUrl } from './site';
 
 export const PAGE_LIMIT = 100;
 /** The sitemap protocol allows 50,000 URLs in one file. */
@@ -42,7 +43,24 @@ export function buildSitemap(slugs: readonly string[]): MetadataRoute.Sitemap {
   return entries;
 }
 
+/** One entry per massif page and language (#1035). */
+export function buildMassifSitemap(slugs: readonly string[]): MetadataRoute.Sitemap {
+  const entries: MetadataRoute.Sitemap = [];
+  for (const slug of slugs) {
+    const languages = Object.fromEntries(
+      routing.locales.map((locale) => [locale, massifUrl(locale, slug)]),
+    );
+    for (const locale of routing.locales) {
+      entries.push({ url: massifUrl(locale, slug), alternates: { languages } });
+    }
+  }
+  return entries;
+}
+
 export async function trailSitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = await collectTrailSlugs(Math.floor(MAX_URLS / routing.locales.length));
-  return buildSitemap(slugs);
+  const massifs = buildMassifSitemap(await collectMassifSlugs());
+  const slugs = await collectTrailSlugs(
+    Math.floor((MAX_URLS - massifs.length) / routing.locales.length),
+  );
+  return [...massifs, ...buildSitemap(slugs)];
 }
