@@ -63,6 +63,28 @@ class MassifCount(BaseModel):
     id: str
     name: str
     trail_count: int
+    # The path segment of the massif's page (`/trails/massif/{slug}`), #1035.
+    slug: str | None = None
+
+
+class MassifHut(BaseModel):
+    id: str
+    category: str
+    name: str | None
+    ele_m: int | None
+    geometry: dict[str, Any]
+
+
+class MassifDetail(BaseModel):
+    """What the massif page is made of; `None` means unknown, never 0."""
+
+    id: str
+    slug: str
+    name: str
+    bbox: list[float] | None
+    trail_count: int
+    max_ele_m: int | None
+    huts: list[MassifHut]
 
 
 class MassifList(BaseModel):

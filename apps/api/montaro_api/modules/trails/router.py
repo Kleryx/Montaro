@@ -15,12 +15,14 @@ from montaro_api.modules.trails.schemas import (
     MarkingColor,
     MarkingShape,
     MassifCount,
+    MassifDetail,
     MassifList,
     SacScale,
     Sort,
     TrailDetail,
     TrailPage,
 )
+from montaro_api.modules.trails.massif import massif_by_slug, massif_detail, massif_slug
 from montaro_api.modules.trails.service import (
     TrailFilters,
     etag_matches,
@@ -111,8 +113,26 @@ async def massif_list(
     """The editorial massifs (`areas.kind = massif`) with their trail counts; empty if none exist."""
     rows = await massif_counts(db, activity)
     return MassifList(
-        items=[MassifCount(id=str(a["_id"]), name=a["name"], trail_count=n) for a, n in rows]
+        items=[
+            MassifCount(
+                id=str(a["_id"]),
+                name=a["name"],
+                trail_count=n,
+                slug=massif_slug(a["name"]) or None,
+            )
+            for a, n in rows
+        ]
     )
+
+
+@router.get("/areas/{slug}", response_model=MassifDetail)
+async def massif_get(
+    slug: str,
+    db: Annotated[Database, Depends(get_db)],
+    activity: Activity = "hiking",
+) -> MassifDetail:
+    """The massif with this slug (`fagaras`), its trail count, highest point and huts; or 404."""
+    return await massif_detail(db, await massif_by_slug(db, slug), activity)
 
 
 @router.get("/{slug}", response_model=TrailDetail, responses={304: {"description": "Not modified"}})
