@@ -13,7 +13,17 @@ MarkingShape = Literal["stripe", "cross", "triangle", "dot", "unknown"]
 MarkingColor = Literal["red", "blue", "yellow", "other", "unknown"]
 DogFilter = Literal["allowed"]
 DogPolicy = Literal["allowed", "leashed", "forbidden", "unknown"]
-Sort = Literal["relevance", "length_asc", "length_desc", "ascent_asc", "ascent_desc", "distance"]
+Sort = Literal[
+    "relevance",
+    "length_asc",
+    "length_desc",
+    "ascent_asc",
+    "ascent_desc",
+    "duration_asc",
+    "duration_desc",
+    "popularity",
+    "distance",
+]
 
 
 class Marking(BaseModel):

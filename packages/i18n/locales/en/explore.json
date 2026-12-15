@@ -112,5 +112,21 @@
     "label": "Trails on this stretch",
     "title": "{count} trails on this stretch",
     "close": "Close the list"
+  },
+  "trailsPage": {
+    "title": "Trails",
+    "intro": "All active trails, with filters and sorting. Missing data is shown as “unknown”.",
+    "searchLabel": "Search a trail by name or marking",
+    "searchPlaceholder": "Search by name, marking or places",
+    "searchSubmit": "Search",
+    "searchTooShort": "Type at least {min} characters.",
+    "clearSearch": "Clear search",
+    "filters": "Filters",
+    "filtersWithCount": "Filters ({count})",
+    "locate": "Sort by distance from me",
+    "locating": "Finding your location…",
+    "locationDenied": "Could not get your location. Check the location permission in your browser.",
+    "locationNote": "Your location is asked for only after you press the button. The link keeps a rounded position, about one kilometre wide.",
+    "clearLocation": "Stop using my location"
   }
 }

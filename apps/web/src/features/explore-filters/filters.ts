@@ -20,6 +20,9 @@ export const SORTS = [
   'length_desc',
   'ascent_asc',
   'ascent_desc',
+  'duration_asc',
+  'duration_desc',
+  'popularity',
   'distance',
 ] as const;
 export const EFFORTS = [1, 2, 3, 4] as const;

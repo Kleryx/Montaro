@@ -105,6 +105,9 @@
     "length_desc": "Length, descending",
     "ascent_asc": "Ascent, ascending",
     "ascent_desc": "Ascent, descending",
+    "popularity": "Popularity",
+    "duration_asc": "Duration, ascending",
+    "duration_desc": "Duration, descending",
     "distance": "Distance from me"
   },
   "family": {

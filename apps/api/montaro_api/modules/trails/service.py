@@ -15,6 +15,7 @@ from montaro_api.core.pagination import Cursor, encode_cursor
 from montaro_api.core.text import normalize
 from montaro_api.modules.photos.covers import covers_for
 from montaro_api.modules.photos.schemas import Cover
+from montaro_api.modules.saved_trails.schema import SAVED_TRAILS
 from montaro_api.modules.trails.accessibility import trail_accessibility, wheelchair_condition
 from montaro_api.modules.trails.segments import trail_segments
 from montaro_api.modules.trails.schemas import (
@@ -238,8 +239,14 @@ def sort_keys(f: TrailFilters) -> tuple[Document, list[tuple[str, int]]]:
     """Computed sort fields (never null) and their directions; `_id` ascending breaks ties."""
     if f.sort == "distance":
         return {}, [("_dist", 1)]
-    if f.sort in ("length_asc", "length_desc", "ascent_asc", "ascent_desc"):
-        path = "$length_m" if f.sort.startswith("length") else "$ascent_m"
+    if f.sort == "popularity":
+        # The number of people who saved the trail (`_pop`, from the lookup in `list_trails`).
+        # Trails nobody saved come last, in name order; nothing is ranked by a made-up score.
+        return {"_v": {"$ifNull": [{"$first": "$_pop.n"}, 0]}}, [("_v", -1)]
+    if f.sort in ("length_asc", "length_desc", "ascent_asc", "ascent_desc", "duration_asc", "duration_desc"):
+        path = {"length": "$length_m", "ascent": "$ascent_m", "duration": "$duration_s"}[
+            f.sort.split("_")[0]
+        ]
         direction = 1 if f.sort.endswith("asc") else -1
         # Unknown values always come last, whatever the direction.
         fields = {"_n": _null_flag(path), "_v": {"$ifNull": [path, 0]}}
@@ -319,6 +326,20 @@ async def list_trails(
         count_query = query
     # The geometry is only needed for the bbox of the returned page.
     pipeline.append({"$project": {"geom": 0, "tags": 0}})
+    if f.sort == "popularity":
+        pipeline.append(
+            {
+                "$lookup": {
+                    "from": SAVED_TRAILS,
+                    "let": {"trail": "$_id"},
+                    "pipeline": [
+                        {"$match": {"$expr": {"$eq": ["$trail_id", "$$trail"]}}},
+                        {"$count": "n"},
+                    ],
+                    "as": "_pop",
+                }
+            }
+        )
     if fields:
         pipeline.append({"$addFields": fields})
     if cursor is not None:
