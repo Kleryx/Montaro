@@ -348,6 +348,7 @@ export function ExplorePage() {
               <div className="min-w-0 flex-1">
                 <PanelSearch />
               </div>
+              <SortSelect />
               <MapButton
                 buttonRef={filtersButtonRef}
                 label={
@@ -362,7 +363,6 @@ export function ExplorePage() {
                 <FiltersIcon />
               </MapButton>
             </div>
-            <SortSelect />
           </div>
           {filtersOpen ? (
             <FiltersPanel
