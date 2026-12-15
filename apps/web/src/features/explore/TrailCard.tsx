@@ -16,7 +16,7 @@ import type { TrailSummary } from './api';
 import { useMediaQuery } from './useMediaQuery';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 96;
+export const CARD_HEIGHT = 112;
 
 type TitleSource = Pick<TrailSummary, 'name'> &
   Partial<Pick<TrailSummary, 'from_name' | 'to_name'>> & { marking?: Marking | null };
@@ -178,7 +178,7 @@ export function TrailCard({
         <div className="flex items-start gap-2.5">
           <TrailThumb trail={trail} />
           <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-2 text-base leading-snug font-bold">
+            <h3 className="line-clamp-2 text-sm leading-snug font-bold">
               <Link
                 href={`/trails/${encodeURIComponent(trail.slug)}`}
                 className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -186,13 +186,13 @@ export function TrailCard({
                 {title}
               </Link>
             </h3>
-            <p className="truncate text-sm text-text-muted">{subtitle}</p>
+            <p className="truncate text-xs text-text-muted">{subtitle}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {length ? (
               <p className="text-right">
                 <span className="sr-only">{t('card.length')}: </span>
-                <span className="inline-flex items-center gap-1 text-lg leading-none font-bold whitespace-nowrap tabular-nums">
+                <span className="inline-flex items-center gap-1 text-base leading-none font-bold whitespace-nowrap tabular-nums">
                   <RouteIcon />
                   {length}
                 </span>
