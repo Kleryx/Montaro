@@ -44,6 +44,11 @@ export function initials(name: string): string {
 }
 
 const linkClass = 'flex w-full items-center gap-2.5';
+/**
+ * Muntaro Plus stands out without looking selected: a dark card with the plus in lime, unlike the
+ * lime fill of the current page.
+ */
+const plusClass = `${linkClass} my-1 bg-chrome font-semibold text-on-chrome shadow-sm ring-1 ring-inset ring-accent/50 data-[highlighted]:!bg-chrome data-[highlighted]:!text-on-chrome hover:!bg-chrome hover:!text-on-chrome data-[highlighted]:ring-accent [&_svg]:!text-accent`;
 
 function MenuIcon({ children }: { children: ReactNode }) {
   return (
@@ -166,7 +171,7 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/pricing" className={linkClass}>
+            <Link href="/pricing" className={plusClass}>
               {ICONS.plus}
               {t('nav.plus')}
             </Link>
@@ -239,7 +244,7 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/pricing" className={linkClass}>
+          <Link href="/pricing" className={plusClass}>
             {ICONS.plus}
             {planBadge ? a('menu.manageSubscription') : t('nav.plus')}
           </Link>

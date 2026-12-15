@@ -17,7 +17,7 @@ export function Switch({ label, className, ...props }: SwitchProps) {
       </label>
       <RadixSwitch.Root
         id={id}
-        className={`group relative h-7 w-[46px] shrink-0 cursor-pointer rounded-full bg-border-strong/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] transition-colors duration-200 hover:bg-border-strong/80 data-[state=checked]:bg-chrome data-[state=checked]:shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--mt-on-chrome)_55%,transparent)] data-[state=checked]:hover:bg-chrome disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${focusRing}`}
+        className={`group relative h-7 w-[46px] shrink-0 cursor-pointer rounded-full bg-border-strong/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] transition-colors duration-200 hover:bg-border-strong/80 data-[state=checked]:bg-chrome data-[state=checked]:shadow-none data-[state=checked]:hover:bg-chrome disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${focusRing}`}
         {...props}
       >
         {/* The thumb springs across and stretches a little while pressed; a tick shows when on. */}

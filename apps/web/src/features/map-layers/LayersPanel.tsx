@@ -106,7 +106,7 @@ export function LayersPanel({
                   );
                 })}
               </div>
-              <ul aria-label={t('groups.label')} className="flex flex-col">
+              <ul aria-label={t('groups.label')} className="flex flex-col gap-2">
                 {layers.available
                   .filter((id) => !ALWAYS_SHOWN.has(id))
                   .map((id) => (

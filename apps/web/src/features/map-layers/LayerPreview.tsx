@@ -28,14 +28,14 @@ export function previewSrc(id: string): string {
   return `/map-previews/${id}.webp`;
 }
 
-/** The square picture next to a switch (80 px, from the 96 px captures; #1169); decorative, the switch has its own name. */
+/** The square picture next to a switch (48 px, from the 192 px captures of the current map); decorative, the switch has its own name. */
 export function LayerThumb({ id, active, className }: { id: string; active: boolean; className?: string }) {
-  if (!hasPreview(id)) return <span aria-hidden="true" className={cn('size-20 shrink-0', className)} />;
+  if (!hasPreview(id)) return <span aria-hidden="true" className={cn('size-12 shrink-0', className)} />;
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'relative size-20 shrink-0 overflow-hidden rounded-xl bg-surface-muted ring-1 transition-shadow duration-200 motion-reduce:transition-none',
+        'relative size-12 shrink-0 overflow-hidden rounded-lg bg-surface-muted ring-1 transition-shadow duration-200 motion-reduce:transition-none',
         active ? 'ring-focus/50' : 'ring-border',
         className,
       )}
