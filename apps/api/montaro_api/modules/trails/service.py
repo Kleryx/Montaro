@@ -145,6 +145,40 @@ async def _trail_ids_near_pois(db: Database, categories: tuple[str, ...]) -> set
     )
 
 
+# Named places a trail passes by, searched together with the trail's own name: "Negoiu" finds the
+# ridge trail over Vf. Negoiu even though its name does not mention the peak.
+PASSED_PLACE_CATEGORIES = (
+    "peak",
+    "saddle",
+    "alpine_hut",
+    "wilderness_hut",
+    "shelter",
+    "lake",
+    "waterfall",
+    "viewpoint",
+)
+
+
+async def _trail_ids_passing_place(db: Database, nq: str) -> list[Any]:
+    """Trails within NEARBY_POI_M of a mountain place whose name contains the search text."""
+    if len(nq) < 3:
+        return []
+    poi_ids = await db[m.POIS].distinct(
+        "_id",
+        {
+            "name_normalized": {"$regex": re.escape(nq)},
+            "category": {"$in": PASSED_PLACE_CATEGORIES},
+            "status": "active",
+        },
+    )
+    if not poi_ids:
+        return []
+    return await db[m.TRAIL_POIS].distinct(
+        "trail_id",
+        {"poi_id": {"$in": poi_ids[:200]}, "distance_from_trail_m": {"$lte": NEARBY_POI_M}},
+    )
+
+
 async def _trail_ids_with_forbidden_way(db: Database) -> set[Any]:
     """Trails with at least one member way tagged `dog=no` (SQL: join of members and ways)."""
     way_ids = await db[m.TRAIL_WAYS].distinct("_id", {"tags.dog": "no"})
@@ -225,6 +259,9 @@ async def build_query(db: Database, f: TrailFilters) -> Document:
             {"from_name": loose},
             {"to_name": loose},
         ]
+        passing = await _trail_ids_passing_place(db, nq)
+        if passing:
+            query["$or"].append({"_id": {"$in": passing}})
     return query
 
 
