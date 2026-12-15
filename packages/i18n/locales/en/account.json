@@ -108,5 +108,27 @@
     "email": "E-mail",
     "save": "Save preferences",
     "saved": "Your preferences have been saved."
+  },
+  "avatar": {
+    "title": "Avatar",
+    "hint": "Pick a mountain drawing. It shows next to your name, in the top bar.",
+    "remove": "No avatar",
+    "names": {
+      "drumet": "Hiker",
+      "varf": "Peak",
+      "indicator": "Signpost",
+      "capra": "Chamois",
+      "cabana": "Hut",
+      "padure": "Forest",
+      "alpinist": "Climber",
+      "floare": "Flower",
+      "cort": "Tent",
+      "telecabina": "Cable car",
+      "lup": "Wolf",
+      "vultur": "Eagle",
+      "pietre": "Rocks",
+      "rau": "Stream",
+      "poteca": "Trail"
+    }
   }
 }

@@ -22,6 +22,14 @@ export function updateProfile(input: { display_name?: string; locale?: 'ro' | 'e
   return apiFetch('/api/v1/me', { method: 'PATCH', body: input, schema: accountMeSchema });
 }
 
+/** Session query that feeds the header menu; it carries the avatar, so it uses the account shape. */
+export const headerMeKey = ['session', 'me', 'account'] as const;
+
+/** Saves the chosen avatar id; `null` goes back to no avatar. Unknown ids get a 422. */
+export function setAvatar(avatar: string | null) {
+  return apiFetch('/api/v1/me/avatar', { method: 'PUT', body: { avatar }, schema: accountMeSchema });
+}
+
 export function changePassword(input: { current_password: string; new_password: string }) {
   return apiFetch('/api/v1/me/password', { method: 'POST', body: input, schema: emptySchema });
 }

@@ -9,7 +9,11 @@ export { fieldErrors } from '@/features/auth/schemas';
  * `Me` as the account pages read it. `has_password` is not in the contract yet (#111):
  * when the API leaves it out the account is treated as having a password.
  */
-export const accountMeSchema = meSchema.extend({ has_password: z.boolean().optional() });
+export const accountMeSchema = meSchema.extend({
+  has_password: z.boolean().optional(),
+  /** Id of the chosen drawing (see `avatars.ts`); missing or `null` means none chosen. */
+  avatar: z.string().nullable().optional(),
+});
 export type AccountMe = z.infer<typeof accountMeSchema>;
 
 export const sessionSchema = z.object({
