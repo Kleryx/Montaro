@@ -3,6 +3,7 @@ import type { MapPalette } from './palette';
 export const dark: MapPalette = {
   background: '#101915',
   land: '#16221C',
+  outsideRelief: { brightnessMax: 0.2, saturation: -0.5, contrast: 0.1 },
   forest: '#1C3025',
   water: '#1B3A52',
   building: '#26332B',

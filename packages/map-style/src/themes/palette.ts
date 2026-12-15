@@ -20,6 +20,11 @@ export interface MapPalette {
   cluster: string;
   clusterText: string;
   hillshade: { shadow: string; highlight: string; exaggeration: number };
+  /**
+   * Cum se întunecă relieful din afara țării (o imagine luminoasă, aceeași în toate temele).
+   * Fără el, imaginea apare așa cum e.
+   */
+  outsideRelief?: { brightnessMax: number; saturation: number; contrast: number };
   /** Opacitatea curbelor de nivel. */
   contourOpacity: number;
   /**

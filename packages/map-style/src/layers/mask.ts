@@ -54,6 +54,13 @@ export function maskLayers(palette: MapPalette): LayerSpecification[] {
         'raster-fade-duration': 0,
         'raster-resampling': 'linear',
         'raster-opacity': ['interpolate', ['linear'], ['zoom'], 8, 1, 10.5, 0.25],
+        ...(palette.outsideRelief
+          ? {
+              'raster-brightness-max': palette.outsideRelief.brightnessMax,
+              'raster-saturation': palette.outsideRelief.saturation,
+              'raster-contrast': palette.outsideRelief.contrast,
+            }
+          : {}),
       },
     },
     {
