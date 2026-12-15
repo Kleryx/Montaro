@@ -162,13 +162,21 @@ export function roadAndBuildingLayers(light: MapPalette): Layer[] {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': byRoadClass(detail.roadMajor, detail.roadPrimary, detail.roadSecondary, light.road),
-        'line-opacity': ['match', ['get', 'class'], ['minor', 'service'], ['step', ['zoom'], 0, 12, 1], 1],
-        'line-width': byRoadClass(
-          ['interpolate', ['linear'], ['zoom'], 8, 1.2, 14, 3.5, 18, 12],
-          ['interpolate', ['linear'], ['zoom'], 8, 0.9, 14, 3, 18, 10],
-          ['interpolate', ['linear'], ['zoom'], 9, 0.6, 14, 2.4, 18, 8],
-          ['interpolate', ['linear'], ['zoom'], 12, 0.5, 14, 1.6, 18, 6],
-        ),
+        // `zoom` poate fi doar intrarea unui `step`/`interpolate` de nivel superior: `match`-ul pe clasă stă în ieșiri.
+        'line-opacity': ['step', ['zoom'], ['match', ['get', 'class'], ['minor', 'service'], 0, 1], 12, 1],
+        'line-width': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          8,
+          byRoadClass(1.2, 0.9, 0.6, 0.5),
+          12,
+          byRoadClass(2.7, 2.3, 1.7, 0.5),
+          14,
+          byRoadClass(3.5, 3, 2.4, 1.6),
+          18,
+          byRoadClass(12, 10, 8, 6),
+        ],
       },
     } as Layer),
     tag('basemap', {
