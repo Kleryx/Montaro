@@ -1,13 +1,14 @@
-"""GET /api/v1/news: the latest mountain news from public feeds (title, source, date, link)."""
+"""GET /api/v1/news: articles from public feeds (news, Salvamont, guides, blogs): title, source, date, link."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
 from montaro_api.core.db import Database, get_db
+from montaro_api.core.errors import AppError
 from montaro_api.modules.news import service
 from montaro_api.modules.news.schemas import NewsItemOut, NewsList, NewsSourceOut
-from montaro_api.modules.news.sources import load_config
+from montaro_api.modules.news.sources import SOURCE_TYPES, load_config
 
 router = APIRouter(tags=["news"])
 
@@ -18,11 +19,15 @@ async def list_news(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     cursor: str | None = None,
     source: Annotated[str | None, Query(max_length=40)] = None,
+    type: Annotated[str | None, Query(max_length=20)] = None,
 ) -> NewsList:
     """Newest first. Each item links to the original article; the text is never copied."""
     config = load_config()
     by_id = {s.id: s for s in config.sources}
-    docs, next_cursor = await service.list_items(db, limit, cursor, source)
+    if type is not None and type not in SOURCE_TYPES:
+        raise AppError("invalid_type", 422, "The source type is not valid.")
+    source_ids = [s.id for s in config.sources if s.type == type] if type else None
+    docs, next_cursor = await service.list_items(db, limit, cursor, source, source_ids)
     items = []
     for doc in docs:
         src = by_id.get(doc["source_id"])
@@ -34,6 +39,7 @@ async def list_news(
                 source_id=src.id,
                 source_name=src.name,
                 source_url=src.homepage,
+                source_type=src.type,
                 title=doc["title"],
                 url=doc["url"],
                 summary=doc.get("summary"),
@@ -43,5 +49,7 @@ async def list_news(
     return NewsList(
         items=items,
         next_cursor=next_cursor,
-        sources=[NewsSourceOut(id=s.id, name=s.name, url=s.homepage) for s in config.sources],
+        sources=[NewsSourceOut(
+                id=s.id, name=s.name, url=s.homepage, type=s.type, verified_at=s.verified_at
+            ) for s in config.sources],
     )

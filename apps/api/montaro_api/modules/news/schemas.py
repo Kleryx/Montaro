@@ -10,6 +10,7 @@ class NewsItemOut(BaseModel):
     source_id: str
     source_name: str
     source_url: str
+    source_type: str  # news, salvamont, guide or blog
     title: str
     url: str
     summary: str | None
@@ -20,6 +21,8 @@ class NewsSourceOut(BaseModel):
     id: str
     name: str
     url: str
+    type: str
+    verified_at: str | None  # null means the feed was not checked yet
 
 
 class NewsList(BaseModel):
