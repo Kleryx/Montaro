@@ -193,7 +193,8 @@
     "loading": "Se încarcă fotografiile…",
     "loadError": "Fotografiile nu s-au putut încărca. Încearcă din nou.",
     "none": "Traseul nu are încă fotografii aprobate.",
-    "error": "Coperta nu s-a putut schimba. Încearcă din nou."
+    "error": "Coperta nu s-a putut schimba. Încearcă din nou.",
+    "saving": "Se salvează…"
   },
   "tabs": {
     "label": "Secțiunile traseului",

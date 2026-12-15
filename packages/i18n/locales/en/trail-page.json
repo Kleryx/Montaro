@@ -193,7 +193,8 @@
     "loading": "Loading the photos…",
     "loadError": "The photos could not be loaded. Try again.",
     "none": "The trail has no approved photos yet.",
-    "error": "The cover could not be changed. Try again."
+    "error": "The cover could not be changed. Try again.",
+    "saving": "Saving…"
   },
   "tabs": {
     "label": "Trail sections",
