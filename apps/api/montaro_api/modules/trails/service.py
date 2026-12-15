@@ -65,6 +65,7 @@ class TrailFilters:
     length_max: int | None = None
     ascent_min: int | None = None
     ascent_max: int | None = None
+    duration_min: int | None = None
     duration_max: int | None = None
     effort: list[int] = field(default_factory=list)
     sac_max: str | None = None
@@ -162,7 +163,7 @@ async def build_query(db: Database, f: TrailFilters) -> Document:
     for name, low, high in (
         ("length_m", f.length_min, f.length_max),
         ("ascent_m", f.ascent_min, f.ascent_max),
-        ("duration_s", None, f.duration_max),
+        ("duration_s", f.duration_min, f.duration_max),
     ):
         bounds = {}
         if low is not None:
