@@ -110,13 +110,13 @@ function CheckRow({
   );
 }
 
-/** A small text button of the legend, at least 44 × 44 px. */
+/** A real button of the legend (background and border, #1176), at least 44 × 44 px. */
 function ActionButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="min-h-11 min-w-11 rounded-control px-2 text-sm font-medium text-accent underline hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-border bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
     >
       {children}
     </button>
