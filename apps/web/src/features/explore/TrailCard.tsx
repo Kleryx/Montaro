@@ -213,7 +213,7 @@ export function TrailCard({
             />
           </div>
         </div>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className={`flex min-w-0 items-center gap-2 ${compare ? 'pr-28' : ''}`}>
           <div className="min-w-0 flex-1">
             {known.length || dogPolicy ? (
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
@@ -239,13 +239,15 @@ export function TrailCard({
               <p className="line-clamp-1 text-sm text-text-muted">{missingText}</p>
             ) : null}
           </div>
-          {/* The button is 44 px tall for touch; negative margins keep the row as high as the text. */}
-          {compare ? (
-            <div className="-my-3 shrink-0">
-              <CompareToggle slug={trail.slug} name={title} />
-            </div>
-          ) : null}
         </div>
+        {/* Pinned to the bottom right corner, inside the card's padding (#1273), whatever the
+            height of the title; the row above keeps room for it (`pr-28`). The touch target stays
+            44 px tall (`compact`). */}
+        {compare ? (
+          <div className="absolute right-2.5 bottom-2.5">
+            <CompareToggle slug={trail.slug} name={title} compact />
+          </div>
+        ) : null}
       </article>
       {anchor
         ? createPortal(
