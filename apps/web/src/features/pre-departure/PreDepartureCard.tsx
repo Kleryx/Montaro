@@ -54,7 +54,7 @@ const ITEMS: { id: string; target: (trail: TrailDetail) => Target; source: Sourc
   },
   {
     id: 'tripPlan',
-    target: () => null,
+    target: () => ({ kind: 'route', href: '/plan' }),
     source: SALVAMONT_RECOMMENDATIONS,
   },
   {

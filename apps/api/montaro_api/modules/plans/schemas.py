@@ -109,3 +109,66 @@ class PlanPage(BaseModel):
 
 def waypoint_dicts(points: list[Waypoint]) -> list[dict[str, Any]]:
     return [{"lon": p.lon, "lat": p.lat} for p in points]
+
+
+# --- sharing (#1243) ---------------------------------------------------------------------------
+
+
+class PersonOut(BaseModel):
+    """An account the plan can be shared with: name and avatar only, never the e-mail."""
+
+    id: uuid.UUID
+    display_name: str
+    avatar: str | None = None
+
+
+class LinkOut(BaseModel):
+    active: bool
+    # Only in the answer that starts the link: the server keeps a hash and cannot show it again.
+    url: str | None
+    expires_at: datetime | None
+
+
+class SharedWith(BaseModel):
+    people: list[PersonOut]
+    link: LinkOut
+
+
+class ShareIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    recipient_id: uuid.UUID
+
+
+class LinkIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expires_in_days: int = Field(default=7, ge=1, le=30)
+
+
+class ReceivedPlan(BaseModel):
+    plan: PlanSummary
+    from_user: PersonOut | None
+    shared_at: datetime
+
+
+class ReceivedList(BaseModel):
+    items: list[ReceivedPlan]
+
+
+class PeopleList(BaseModel):
+    items: list[PersonOut]
+
+
+class PublicPlan(BaseModel):
+    """What the public page of a link shows. No owner, no e-mail, no ids."""
+
+    name: str
+    description: str | None
+    profile: Profile
+    stats: PlanStats
+    waypoints: list[Waypoint]
+    geometry: LineStringGeometry
+    created_at: datetime
+    updated_at: datetime
+    expires_at: datetime

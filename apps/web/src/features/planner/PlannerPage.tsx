@@ -8,6 +8,7 @@ import { MapView } from '@/features/map';
 import { PlannerDaylight } from '@/features/planner-daylight/PlannerDaylight';
 import { PlannerGpx } from '@/features/planner-gpx/PlannerGpx';
 import { PlannerLoop } from '@/features/planner-loop/PlannerLoop';
+import { MyPlansPanel } from '@/features/plans-list/MyPlansPanel';
 import { PlannerSave } from '@/features/planner-save/PlannerSave';
 import { PlannerStats } from '@/features/planner-stats/PlannerStats';
 import { PlannerStatsMarker } from '@/features/planner-stats/PlannerStatsMarker';
@@ -84,6 +85,7 @@ export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null })
           <WaypointList />
           <PlannerStats />
           <PlannerSave />
+          <MyPlansPanel />
           <PlannerGpx />
           <PlannerDaylight />
           <PlannerLoop />

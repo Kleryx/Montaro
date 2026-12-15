@@ -20,7 +20,7 @@ from montaro_api.core.config import get_settings
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
-from montaro_api.modules.plans.schema import PLANS
+from montaro_api.modules.plans.schema import PLAN_SHARES, PLANS
 from montaro_api.modules.plans.schemas import (
     Plan,
     PlanCreate,
@@ -158,8 +158,17 @@ async def create(db: Database, user_id: uuid.UUID, payload: PlanCreate) -> Plan:
 async def get(db: Database, plan_id: uuid.UUID, user_id: uuid.UUID | None) -> Plan:
     """The owner, or anyone when the plan is shared by link. Otherwise it does not exist."""
     doc = await db[PLANS].find_one({"_id": plan_id})
-    if doc is None or (doc["user_id"] != user_id and doc["visibility"] != "link"):
+    if doc is None:
         raise _not_found()
+    if doc["user_id"] != user_id and doc["visibility"] != "link":
+        # A plan shared with this account (#1243) is readable by them.
+        shared = (
+            user_id is not None
+            and await db[PLAN_SHARES].find_one({"plan_id": plan_id, "recipient_id": user_id})
+            is not None
+        )
+        if not shared:
+            raise _not_found()
     return to_plan(doc)
 
 
@@ -204,6 +213,7 @@ async def delete(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID) -> None:
     result = await db[PLANS].delete_one({"_id": plan_id, "user_id": user_id})
     if result.deleted_count == 0:
         raise _not_found()
+    await db[PLAN_SHARES].delete_many({"plan_id": plan_id})
 
 
 def _after(cursor: Cursor) -> Document:

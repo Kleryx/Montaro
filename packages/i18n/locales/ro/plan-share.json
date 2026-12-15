@@ -1,0 +1,80 @@
+{
+  "title": "Trimite planul",
+  "privateByDefault": "Planul este privat. Se trimite doar când îl dai cuiva sau pornești un link.",
+  "people": {
+    "title": "Cu oameni din aplicație",
+    "search": "Numele sau e-mailul unui cont Muntaro",
+    "find": "Caută",
+    "hint": "Scrie cel puțin {min} caractere. E-mailul trebuie scris întreg.",
+    "none": "Nu am găsit niciun cont.",
+    "results": "Conturi găsite",
+    "send": "Trimite",
+    "sendLabel": "Trimite planul lui {name}",
+    "sharedWith": "Planul a fost trimis lui",
+    "stop": "Oprește",
+    "stopLabel": "Oprește trimiterea către {name}",
+    "empty": "Nu ai trimis planul nimănui."
+  },
+  "link": {
+    "title": "Prin link",
+    "explanation": "Oricine are linkul vede harta, profilul, durata și data planului, fără cont. Linkul expiră și îl poți opri oricând.",
+    "active": "Un link este activ până la {date}.",
+    "inactive": "Nu există niciun link activ.",
+    "onlyNow": "Copiază-l acum: nu mai poate fi afișat. Un link nou îl înlocuiește pe cel vechi.",
+    "copy": "Copiază linkul",
+    "copied": "Link copiat",
+    "expiresIn": "Linkul expiră în",
+    "days": "{count, plural, one {# zi} few {# zile} other {# de zile}}",
+    "create": "Creează link",
+    "replace": "Creează un link nou",
+    "stop": "Oprește linkul"
+  },
+  "safety": {
+    "title": "Anunță-l dacă nu mă întorc până la …",
+    "explanation": "Alege o persoană de contact și o oră de întoarcere. Dacă nu confirmi întoarcerea, contactul primește un e-mail. Muntaro nu anunță Salvamont sau 112, iar niciun traseu nu este sigur în sine."
+  },
+  "errors": {
+    "loadFailed": "Nu am putut încărca detaliile de trimitere. Încearcă din nou.",
+    "failed": "Acțiunea a eșuat. Încearcă din nou.",
+    "offline": "Nu am putut contacta serverul. Verifică conexiunea și încearcă din nou.",
+    "limit": "Un plan poate fi trimis la cel mult 50 de conturi.",
+    "rateLimited": "Prea multe căutări. Așteaptă un minut și încearcă din nou.",
+    "notFound": "Planul sau contul nu a fost găsit.",
+    "copyFailed": "Nu am putut copia linkul."
+  },
+  "mine": {
+    "title": "Planurile mele",
+    "loading": "Se încarcă…",
+    "loadFailed": "Nu am putut încărca planurile tale.",
+    "retry": "Încearcă din nou",
+    "saved": "Salvate de mine",
+    "empty": "Nu ai salvat încă niciun plan.",
+    "received": "Primite",
+    "receivedEmpty": "Nimeni nu ți-a trimis un plan.",
+    "from": "de la {name}, {date}",
+    "fromUnknown": "primit pe {date}",
+    "open": "Deschide",
+    "openLabel": "Deschide planul: {name}",
+    "leave": "Scoate",
+    "leaveLabel": "Scoate planul primit: {name}",
+    "leaveFailed": "Nu am putut scoate planul. Încearcă din nou."
+  },
+  "public": {
+    "loading": "Se încarcă planul…",
+    "gone": "Acest link nu funcționează. Poate a expirat sau l-a oprit cel care l-a creat.",
+    "profile": "Profil",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "duration": "Durată estimată",
+    "km": "{value} km",
+    "m": "{value} m",
+    "hm": "{hours} h {minutes} min",
+    "unknown": "necunoscut",
+    "savedOn": "Salvat pe {date}.",
+    "expiresOn": "Linkul funcționează până pe {date}.",
+    "notSafe": "Acesta este doar un plan. Muntaro nu spune că un traseu este sigur: verifică singur condițiile.",
+    "openPlanner": "Deschide planificatorul",
+    "dateNote": "Dată"
+  }
+}
