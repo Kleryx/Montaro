@@ -130,8 +130,6 @@
   },
   "variants": {
     "label": "Trails on this stretch",
-    "title": "{count} trails on this stretch",
-    "hint": "Choose the trail you want to see.",
-    "back": "Options"
+    "title": "{count} trails on this stretch"
   }
 }

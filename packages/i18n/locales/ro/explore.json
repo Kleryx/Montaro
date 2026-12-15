@@ -130,8 +130,6 @@
   },
   "variants": {
     "label": "Traseele de pe această porțiune",
-    "title": "{count} trasee pe această porțiune",
-    "hint": "Alege traseul pe care vrei să-l vezi.",
-    "back": "Variante"
+    "title": "{count} trasee pe această porțiune"
   }
 }
