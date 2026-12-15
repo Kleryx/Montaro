@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 import { MapView } from '@/features/map';
+import { LayerChoicesProvider, MapLayers } from '@/features/map-layers';
+import { TerrainToggle } from '@/features/map-terrain';
 import { PlannerDaylight } from '@/features/planner-daylight/PlannerDaylight';
 import { PlannerGpx } from '@/features/planner-gpx/PlannerGpx';
 import { PlannerLoop } from '@/features/planner-loop/PlannerLoop';
@@ -67,11 +69,22 @@ export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null })
       {trail.isLoading ? <p role="status">{t('fromTrail.loading')}</p> : null}
       {trail.isError ? <Callout variant="critical" title={t('fromTrail.error')} /> : null}
       {trail.noGeometry ? <Callout variant="warning" title={t('fromTrail.noGeometry')} /> : null}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        {/* The map in a card (#639): rounded corners, a border and the raised shadow of the tokens. */}
-        <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-2 shadow-raised sm:p-3">
+      {/* The map is a little narrower than the panel's free space (#1274): the panel is wider. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_26rem]">
+        {/* The map in a card (#639): rounded corners, a border and the raised shadow of the tokens.
+            On a large screen it stays in view (sticky) while the panel with the points scrolls. */}
+        <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-2 shadow-raised sm:p-3 lg:sticky lg:top-[4.5rem] lg:self-start">
           <div className="h-[60vh] min-h-96 overflow-hidden rounded-md border border-border">
-            <MapView>
+            {/* The same 3D, layers and legend as the Explore map (#1274). */}
+            <MapView
+              glass
+              controls={
+                <LayerChoicesProvider>
+                  <MapLayers icon />
+                  <TerrainToggle glass />
+                </LayerChoicesProvider>
+              }
+            >
               <PlannerMap />
               <PlannerStatsMarker />
             </MapView>
