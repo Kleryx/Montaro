@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ChecklistSection } from './ChecklistSection';
 import { InventorySection } from './InventorySection';
 import { ListsSection } from './ListsSection';
+import { VideoTutorialsSection } from './VideoTutorialsSection';
 
 export function GearPage() {
   const t = useTranslations('gear');
@@ -14,6 +15,7 @@ export function GearPage() {
       <ChecklistSection />
       <ListsSection />
       <InventorySection />
+      <VideoTutorialsSection />
     </div>
   );
 }
