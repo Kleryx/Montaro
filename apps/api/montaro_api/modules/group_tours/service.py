@@ -1,15 +1,18 @@
-"""Public group tours: publishing, joining while there are seats, the chat and reports.
+"""Guided tours (#1244, from the public group tours of #1040): only verified guides create them;
+people ask for a seat and the guide confirms or declines; the chat and the reports.
 
 Privacy: a tour is seen by others only after the organizer publishes it. Participants never share
 a position here (nothing in this module stores one). The organizer sees the display names and the
-declared levels of the participants; everyone else sees only how many seats are left. The chat is
-for the organizer and the participants of a tour. Nothing marks a tour as safe: the difficulty is
+declared levels of the people who asked for a seat; everyone else sees only how many seats are
+left. The chat is for the organizer and the confirmed participants of a tour. Muntaro does not
+charge anything: the price is shown and the guide collects it directly. Nothing marks a tour as safe: the difficulty is
 declared by the organizer and the web page says so.
 """
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
+from pydantic import BaseModel
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
@@ -25,14 +28,18 @@ from montaro_api.modules.group_tours.schema import (
     GROUP_TOURS,
     LEVELS,
 )
+from montaro_api.modules.guide_applications.schema import GUIDE_APPLICATIONS
+from montaro_api.modules.plans.schema import PLANS
 from montaro_api.modules.group_tours.schemas import (
     DecisionIn,
+    GuideStatus,
     JoinIn,
     Message,
     MessageIn,
     MessagePage,
     Participant,
     Person,
+    PlanRef,
     ReportIn,
     ReportItem,
     ReportPage,
@@ -63,6 +70,41 @@ def _invalid(field: str, code: str) -> AppError:
     return AppError("validation_error", 422, "The request is not valid.", details={field: code})
 
 
+# --- verified guides ----------------------------------------------------------------------------
+
+
+def _confirmed(doc: Document) -> bool:
+    """Seats written before #1244 have no status and are confirmed."""
+    return doc.get("status", "confirmed") == "confirmed"
+
+
+async def verified_since(db: Database, user_ids: set[uuid.UUID]) -> dict[uuid.UUID, datetime]:
+    """When the verification of each guide was approved; people without an approved application
+    (never applied, refused, revoked) are not in the answer."""
+    if not user_ids:
+        return {}
+    rows = db[GUIDE_APPLICATIONS].find(
+        {"user_id": {"$in": list(user_ids)}, "status": "approved", "verified_at": {"$ne": None}},
+        {"user_id": 1, "verified_at": 1},
+    )
+    return {r["user_id"]: r["verified_at"] async for r in rows}
+
+
+async def guide_status(db: Database, user_id: uuid.UUID) -> GuideStatus:
+    since = (await verified_since(db, {user_id})).get(user_id)
+    return GuideStatus(verified=since is not None, verified_at=since)
+
+
+async def _require_guide(db: Database, user_id: uuid.UUID) -> None:
+    """Checked here, not only in the interface: any other account gets 403."""
+    if user_id not in await verified_since(db, {user_id}):
+        raise AppError(
+            "guide_verification_required",
+            403,
+            "Only verified guides can organize guided tours.",
+        )
+
+
 # --- building answers ---------------------------------------------------------------------------
 
 
@@ -78,6 +120,12 @@ async def _build(db: Database, tours: list[Document], user_id: uuid.UUID, locale
         return []
     tour_ids = [t["_id"] for t in tours]
     names = await _names(db, {t["organizer_id"] for t in tours})
+    guides = await verified_since(db, {t["organizer_id"] for t in tours})
+    plan_ids = [t["plan_id"] for t in tours if t.get("plan_id")]
+    plans = {
+        p["_id"]: p["name"]
+        async for p in db[PLANS].find({"_id": {"$in": plan_ids}}, {"name": 1}) if plan_ids
+    }
     trail_ids = [t["trail_id"] for t in tours if t["trail_id"]]
     trails = {
         t["_id"]: t async for t in db[m.TRAILS].find({"_id": {"$in": trail_ids}}) if trail_ids
@@ -103,39 +151,52 @@ async def _build(db: Database, tours: list[Document], user_id: uuid.UUID, locale
         trail = trails.get(t["trail_id"]) if t["trail_id"] else None
         is_organizer = t["organizer_id"] == user_id
         rows = details.get(t["_id"], [])
+        seats = [p for p in rows if _confirmed(p)]
+        my = mine.get(t["_id"])
+        plan_id = t.get("plan_id")
         out.append(
             Tour(
                 id=t["_id"],
                 title=t["title"],
                 organizer=Person(id=t["organizer_id"], display_name=names.get(t["organizer_id"], "")),
+                guide_verified_at=guides.get(t["organizer_id"]),
                 trail=TrailRef(id=trail["_id"], name=trail_display_name(trail, locale))
                 if trail
                 else None,
+                plan=PlanRef(id=plan_id, name=plans[plan_id]) if plan_id in plans else None,
                 start_at=t["start_at"],
                 meeting_point=t["meeting_point"],
                 difficulty=t["difficulty"],
+                required_level=t.get("required_level"),
+                language=t.get("language"),
                 capacity=t["capacity"],
                 participant_count=t["participant_count"],
                 seats_left=max(t["capacity"] - t["participant_count"], 0),
                 cost=t["cost"],
+                included=t.get("included"),
                 gear=t["gear"],
                 description=t["description"],
                 status=t["status"],
                 is_organizer=is_organizer,
-                joined=t["_id"] in mine,
-                my_level=mine[t["_id"]]["level"] if t["_id"] in mine else None,
+                joined=my is not None and _confirmed(my),
+                my_status=my.get("status", "confirmed") if my else None,
+                my_level=my["level"] if my else None,
                 participants=[
                     Participant(
                         user_id=p["user_id"],
                         display_name=people.get(p["user_id"], ""),
                         level=p["level"],
+                        status=p.get("status", "confirmed"),
                         joined_at=p["joined_at"],
                     )
                     for p in rows
                 ]
                 if is_organizer
                 else None,
-                levels={lv: sum(1 for p in rows if p["level"] == lv) for lv in LEVELS}
+                pending_count=sum(1 for p in rows if p.get("status") == "pending")
+                if is_organizer
+                else None,
+                levels={lv: sum(1 for p in seats if p["level"] == lv) for lv in LEVELS}
                 if is_organizer
                 else None,
             )
@@ -158,8 +219,12 @@ async def _load(db: Database, tour_id: uuid.UUID, user_id: uuid.UUID) -> Documen
 
 
 async def _is_participant(db: Database, tour_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+    """A confirmed seat: a request still waiting, or declined, is not a participant."""
     return (
-        await db[GROUP_TOUR_PARTICIPANTS].find_one({"tour_id": tour_id, "user_id": user_id}, {"_id": 1})
+        await db[GROUP_TOUR_PARTICIPANTS].find_one(
+            {"tour_id": tour_id, "user_id": user_id, "status": {"$nin": ["pending", "declined"]}},
+            {"_id": 1},
+        )
         is not None
     )
 
@@ -178,9 +243,50 @@ def _after(cursor: Cursor) -> Document:
     }
 
 
-async def list_public(db: Database, user_id: uuid.UUID, page: PageParams, locale: str) -> TourPage:
+class TourFilters(BaseModel):
+    """Filters of the list: dates are calendar days (inclusive, UTC), the price is per person."""
+
+    date_from: date | None = None
+    date_to: date | None = None
+    area_id: uuid.UUID | None = None
+    free: bool = False
+    price_max: float | None = None
+    currency: str = "RON"
+    seats: bool = False
+    organizer_id: uuid.UUID | None = None
+
+
+def _filter_query(f: TourFilters) -> Document:
+    now = _now()
+    start: Document = {"$gte": now}
+    if f.date_from is not None:
+        start["$gte"] = max(now, datetime.combine(f.date_from, time.min, tzinfo=UTC))
+    if f.date_to is not None:
+        start["$lt"] = datetime.combine(f.date_to + timedelta(days=1), time.min, tzinfo=UTC)
+    query: Document = {"status": "published", "start_at": start}
+    if f.area_id is not None:
+        query["area_ids"] = f.area_id
+    if f.organizer_id is not None:
+        query["organizer_id"] = f.organizer_id
+    if f.free:
+        query["cost.amount"] = 0
+    elif f.price_max is not None:
+        query["cost.currency"] = f.currency
+        query["cost.amount"] = {"$lte": f.price_max}
+    if f.seats:
+        query["$expr"] = {"$lt": ["$participant_count", "$capacity"]}
+    return query
+
+
+async def list_public(
+    db: Database,
+    user_id: uuid.UUID,
+    page: PageParams,
+    locale: str,
+    filters: TourFilters | None = None,
+) -> TourPage:
     """Published tours that have not started yet, soonest first."""
-    query: Document = {"status": "published", "start_at": {"$gte": _now()}}
+    query = _filter_query(filters or TourFilters())
     if page.cursor:
         query = {"$and": [query, _after(page.cursor)]}
     rows = (
@@ -220,7 +326,18 @@ async def get(db: Database, tour_id: uuid.UUID, user_id: uuid.UUID, locale: str)
 # --- creating, publishing, cancelling -----------------------------------------------------------
 
 
+async def _massifs_of(db: Database, trail_id: uuid.UUID) -> list[uuid.UUID]:
+    """The massifs (areas of kind `massif`) the trail runs through, for the massif filter."""
+    area_ids = await db[m.TRAIL_AREAS].distinct("area_id", {"trail_id": trail_id})
+    if not area_ids:
+        return []
+    return await db[m.AREAS].distinct("_id", {"_id": {"$in": area_ids}, "kind": "massif"})
+
+
 async def create(db: Database, user_id: uuid.UUID, body: TourCreate, locale: str) -> Tour:
+    await _require_guide(db, user_id)
+    if (body.trail_id is None) == (body.plan_id is None):
+        raise _invalid("trail_id", "exactly_one_route")
     now = _now()
     point = body.meeting_point
     if not (
@@ -237,17 +354,28 @@ async def create(db: Database, user_id: uuid.UUID, body: TourCreate, locale: str
         is None
     ):
         raise _not_found("Trail")
+    if (
+        body.plan_id is not None
+        and await db[PLANS].find_one({"_id": body.plan_id, "user_id": user_id}, {"_id": 1}) is None
+    ):
+        # Someone else's plan is not revealed.
+        raise _not_found("Plan")
     doc: Document = {
         "_id": uuid.uuid4(),
         "organizer_id": user_id,
         "title": body.title,
         "trail_id": body.trail_id,
+        "plan_id": body.plan_id,
+        "area_ids": await _massifs_of(db, body.trail_id) if body.trail_id else [],
         "start_at": body.start_at.replace(microsecond=body.start_at.microsecond // 1000 * 1000),
         "meeting_point": {"lon": point.lon, "lat": point.lat, "label": point.label},
         "difficulty": body.difficulty,
+        "required_level": body.required_level,
+        "language": body.language,
         "capacity": body.capacity,
         "participant_count": 0,
-        "cost": body.cost.model_dump() if body.cost else None,
+        "cost": body.cost.model_dump(),
+        "included": body.included or None,
         "gear": body.gear or None,
         "description": body.description or None,
         "status": "published" if body.publish else "draft",
@@ -274,6 +402,7 @@ async def publish(db: Database, user_id: uuid.UUID, tour_id: uuid.UUID, locale: 
         raise AppError("conflict", 409, "This tour is hidden by moderation.")
     if tour["status"] == "cancelled":
         raise AppError("conflict", 409, "A cancelled tour cannot be published again.")
+    await _require_guide(db, user_id)
     if tour["start_at"] <= _now():
         raise _invalid("start_at", "in_the_past")
     now = _now()
@@ -287,19 +416,23 @@ async def publish(db: Database, user_id: uuid.UUID, tour_id: uuid.UUID, locale: 
 
 
 async def unpublish(db: Database, user_id: uuid.UUID, tour_id: uuid.UUID, locale: str) -> Tour:
-    """Back to a draft: only possible while nobody has joined."""
+    """Back to a draft: only possible while nobody has asked for a seat (or all were declined)."""
     tour = await _own(db, tour_id, user_id)
     if tour["status"] == "hidden":
         raise AppError("conflict", 409, "This tour is hidden by moderation.")
     if tour["status"] != "published":
         return (await _build(db, [tour], user_id, locale))[0]
+    if await db[GROUP_TOUR_PARTICIPANTS].find_one(
+        {"tour_id": tour_id, "status": "pending"}, {"_id": 1}
+    ):
+        raise AppError("conflict", 409, "People already asked for a seat: cancel the tour instead.")
     updated = await db[GROUP_TOURS].find_one_and_update(
         {"_id": tour_id, "status": "published", "participant_count": 0},
         {"$set": {"status": "draft", "updated_at": _now()}},
         return_document=ReturnDocument.AFTER,
     )
     if updated is None:
-        raise AppError("conflict", 409, "People already joined: cancel the tour instead.")
+        raise AppError("conflict", 409, "People already asked for a seat: cancel the tour instead.")
     return (await _build(db, [updated], user_id, locale))[0]
 
 
@@ -328,14 +461,14 @@ async def delete(db: Database, user_id: uuid.UUID, tour_id: uuid.UUID) -> None:
     await delete_tour_data(db, tour_id)
 
 
-# --- joining ------------------------------------------------------------------------------------
+# --- asking for a seat --------------------------------------------------------------------------
 
 
 async def join(
     db: Database, user_id: uuid.UUID, tour_id: uuid.UUID, body: JoinIn, locale: str
 ) -> Tour:
-    """Takes a seat. The counter is raised only while it is below the capacity, in one atomic
-    update, so two people cannot take the last seat together."""
+    """Asks for a seat with the level the person declares. No seat is taken yet: the guide
+    confirms or declines. A tour with no free seat takes no new requests."""
     tour = await db[GROUP_TOURS].find_one({"_id": tour_id})
     if tour is None or tour["status"] != "published":
         raise _not_found()
@@ -343,18 +476,7 @@ async def join(
         raise AppError("conflict", 409, "You organize this tour.")
     if tour["start_at"] <= _now():
         raise AppError("tour_started", 422, "This tour has already started.")
-    if await _is_participant(db, tour_id, user_id):
-        raise AppError("already_joined", 409, "You already joined this tour.")
-    taken = await db[GROUP_TOURS].find_one_and_update(
-        {
-            "_id": tour_id,
-            "status": "published",
-            "$expr": {"$lt": ["$participant_count", "$capacity"]},
-        },
-        {"$inc": {"participant_count": 1}, "$set": {"updated_at": _now()}},
-        return_document=ReturnDocument.AFTER,
-    )
-    if taken is None:
+    if tour["participant_count"] >= tour["capacity"]:
         raise AppError("tour_full", 422, "There are no free seats left.")
     try:
         await db[GROUP_TOUR_PARTICIPANTS].insert_one(
@@ -363,24 +485,76 @@ async def join(
                 "tour_id": tour_id,
                 "user_id": user_id,
                 "level": body.level,
+                "status": "pending",
                 "joined_at": _now(),
+                "decided_at": None,
             }
         )
     except DuplicateKeyError as exc:
-        await db[GROUP_TOURS].update_one({"_id": tour_id}, {"$inc": {"participant_count": -1}})
-        raise AppError("already_joined", 409, "You already joined this tour.") from exc
-    return (await _build(db, [taken], user_id, locale))[0]
+        raise AppError("already_joined", 409, "You already asked for a seat on this tour.") from exc
+    return (await _build(db, [tour], user_id, locale))[0]
 
 
 async def leave(db: Database, user_id: uuid.UUID, tour_id: uuid.UUID, locale: str) -> Tour:
-    removed = await db[GROUP_TOUR_PARTICIPANTS].delete_one({"tour_id": tour_id, "user_id": user_id})
-    if not removed.deleted_count:
-        raise AppError("not_a_participant", 403, "You did not join this tour.")
-    tour = await db[GROUP_TOURS].find_one_and_update(
-        {"_id": tour_id}, {"$inc": {"participant_count": -1}}, return_document=ReturnDocument.AFTER
+    """Withdraws the request or gives the seat back."""
+    seat = await db[GROUP_TOUR_PARTICIPANTS].find_one_and_delete(
+        {"tour_id": tour_id, "user_id": user_id}
     )
+    if seat is None:
+        raise AppError("not_a_participant", 403, "You did not ask for a seat on this tour.")
+    if _confirmed(seat):
+        tour = await db[GROUP_TOURS].find_one_and_update(
+            {"_id": tour_id}, {"$inc": {"participant_count": -1}}, return_document=ReturnDocument.AFTER
+        )
+    else:
+        tour = await db[GROUP_TOURS].find_one({"_id": tour_id})
     assert tour is not None
     return (await _build(db, [tour], user_id, locale))[0]
+
+
+async def _decide_request(
+    db: Database, organizer_id: uuid.UUID, tour_id: uuid.UUID, person_id: uuid.UUID, confirm: bool
+) -> Document:
+    tour = await _own(db, tour_id, organizer_id)
+    if tour["status"] != "published":
+        raise AppError("conflict", 409, "Only a published tour takes decisions on requests.")
+    pending: Document = {"tour_id": tour_id, "user_id": person_id, "status": "pending"}
+    if await db[GROUP_TOUR_PARTICIPANTS].find_one(pending, {"_id": 1}) is None:
+        raise AppError("request_not_pending", 409, "This request was already answered or withdrawn.")
+    if confirm:
+        # The counter grows only while below the capacity, in one atomic update, so the last
+        # seat cannot be confirmed twice.
+        taken = await db[GROUP_TOURS].find_one_and_update(
+            {"_id": tour_id, "$expr": {"$lt": ["$participant_count", "$capacity"]}},
+            {"$inc": {"participant_count": 1}, "$set": {"updated_at": _now()}},
+            return_document=ReturnDocument.AFTER,
+        )
+        if taken is None:
+            raise AppError("tour_full", 422, "There are no free seats left.")
+        tour = taken
+    changed = await db[GROUP_TOUR_PARTICIPANTS].update_one(
+        pending,
+        {"$set": {"status": "confirmed" if confirm else "declined", "decided_at": _now()}},
+    )
+    if not changed.matched_count:
+        if confirm:  # the person withdrew meanwhile: give the seat back
+            await db[GROUP_TOURS].update_one({"_id": tour_id}, {"$inc": {"participant_count": -1}})
+        raise AppError("request_not_pending", 409, "This request was already answered or withdrawn.")
+    return tour
+
+
+async def confirm_request(
+    db: Database, organizer_id: uuid.UUID, tour_id: uuid.UUID, person_id: uuid.UUID, locale: str
+) -> Tour:
+    tour = await _decide_request(db, organizer_id, tour_id, person_id, True)
+    return (await _build(db, [tour], organizer_id, locale))[0]
+
+
+async def decline_request(
+    db: Database, organizer_id: uuid.UUID, tour_id: uuid.UUID, person_id: uuid.UUID, locale: str
+) -> Tour:
+    tour = await _decide_request(db, organizer_id, tour_id, person_id, False)
+    return (await _build(db, [tour], organizer_id, locale))[0]
 
 
 # --- chat ---------------------------------------------------------------------------------------

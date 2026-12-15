@@ -44,6 +44,7 @@ async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
                 "title": titles[s["tour_id"]]["title"],
                 "start_at": _iso(titles[s["tour_id"]]["start_at"]),
                 "declared_level": s["level"],
+                "status": s.get("status", "confirmed"),
                 "joined_at": _iso(s["joined_at"]),
             }
             for s in seats

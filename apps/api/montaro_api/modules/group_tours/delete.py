@@ -1,5 +1,5 @@
 """Account deletion: the tours the user organizes are deleted with their chat; the user leaves
-the tours of other people and their chat messages go (the former `ON DELETE CASCADE`)."""
+the tours of other people (a seat only counts down when it was confirmed) and their chat messages go (the former `ON DELETE CASCADE`)."""
 
 import uuid
 
@@ -18,7 +18,7 @@ async def delete_user_data(db: Database, user_id: uuid.UUID) -> None:
         await delete_tour_data(db, tour_id)
     for seat in await db[GROUP_TOUR_PARTICIPANTS].find({"user_id": user_id}).to_list(None):
         removed = await db[GROUP_TOUR_PARTICIPANTS].delete_one({"_id": seat["_id"]})
-        if removed.deleted_count:
+        if removed.deleted_count and seat.get("status", "confirmed") == "confirmed":
             await db[GROUP_TOURS].update_one(
                 {"_id": seat["tour_id"]}, {"$inc": {"participant_count": -1}}
             )

@@ -1,4 +1,4 @@
-"""Collections of public group tours (issue #1040, ADR 0002).
+"""Collections of guided tours (issues #1040 and #1244, ADR 0002).
 
 Besides the private groups of `modules/groups` (by invitation, which stay as they are), an
 organizer can publish a tour that anyone signed in can join while there are free seats. Four
@@ -9,6 +9,11 @@ and `group_tour_reports` (reports of a tour or of a message, for moderators).
 number of seats holds when several people join at once. The unique key `(tour_id, user_id)` makes a
 second join of the same person impossible. Nothing here stores a position of a participant: the
 meeting point is a place the organizer typed in, a plain `lon`/`lat` read together with its tour.
+
+Guided tours (#1244): only a guide whose application was approved and verified (`guide_applications`)
+creates tours, and a person asks for a seat: the participant row starts `pending`, the guide
+confirms (the seat counter grows, in one conditional update) or declines. Rows written before
+#1244 have no `status` and count as confirmed. The price is only shown: Muntaro does not charge.
 """
 
 from pymongo import ASCENDING, DESCENDING, IndexModel
@@ -25,6 +30,10 @@ LEVELS = ("beginner", "intermediate", "experienced")
 # `draft` is seen only by the organizer; `published` by everyone signed in; `cancelled` stays
 # readable by its organizer and participants; `hidden` is set by moderation.
 STATUSES = ("draft", "published", "cancelled", "hidden")
+# `pending` is a request the guide has not answered; only `confirmed` takes a seat and sees the chat.
+SEAT_STATUSES = ("pending", "confirmed", "declined")
+LANGUAGES = ("ro", "en", "hu", "de", "fr", "it", "es")
+MAX_INCLUDED = 1000
 MESSAGE_STATUSES = ("visible", "hidden")
 TARGET_TYPES = ("tour", "message")
 REASONS = ("spam", "offensive", "dangerous", "personal_data", "other")
@@ -87,6 +96,11 @@ VALIDATORS = {
                     },
                 },
                 "gear": {"bsonType": ["string", "null"], "maxLength": 1000},
+                "included": {"bsonType": ["string", "null"], "maxLength": MAX_INCLUDED},
+                "required_level": {"enum": [*LEVELS, None]},
+                "language": {"enum": [*LANGUAGES, None]},
+                "plan_id": {"bsonType": ["binData", "null"]},
+                "area_ids": {"bsonType": "array", "items": _UUID},
                 "description": {"bsonType": ["string", "null"], "maxLength": 2000},
                 "status": {"enum": list(STATUSES)},
                 "report_count": {"bsonType": ["int", "long"], "minimum": 0},
@@ -105,7 +119,9 @@ VALIDATORS = {
                 "tour_id": _UUID,
                 "user_id": _UUID,
                 "level": {"enum": list(LEVELS)},
+                "status": {"enum": list(SEAT_STATUSES)},
                 "joined_at": {"bsonType": "date"},
+                "decided_at": {"bsonType": ["date", "null"]},
             },
         }
     },
@@ -146,6 +162,7 @@ INDEXES = {
     GROUP_TOURS: [
         IndexModel([("status", ASCENDING), ("start_at", ASCENDING)], name="ix_group_tours_listing"),
         IndexModel([("organizer_id", ASCENDING)], name="ix_group_tours_organizer"),
+        IndexModel([("area_ids", ASCENDING)], name="ix_group_tours_areas"),
     ],
     GROUP_TOUR_PARTICIPANTS: [
         IndexModel(
@@ -154,6 +171,7 @@ INDEXES = {
             unique=True,
         ),
         IndexModel([("user_id", ASCENDING)], name="ix_group_tour_participants_user"),
+        IndexModel([("tour_id", ASCENDING), ("status", ASCENDING)], name="ix_group_tour_participants_status"),
     ],
     GROUP_TOUR_MESSAGES: [
         IndexModel([("tour_id", ASCENDING), ("created_at", DESCENDING)], name="ix_group_tour_messages")
