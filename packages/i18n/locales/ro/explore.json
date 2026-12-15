@@ -126,7 +126,6 @@
     "locate": "Sortează după distanța față de mine",
     "locating": "Se caută locația…",
     "locationDenied": "Nu am putut afla locația. Verifică permisiunea locației din browser.",
-    "locationNote": "Locația se cere doar după ce apeși butonul. În link se păstrează o poziție rotunjită, la aproximativ un kilometru.",
     "clearLocation": "Nu mai folosi locația"
   }
 }
