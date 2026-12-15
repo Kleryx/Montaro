@@ -107,5 +107,10 @@
     "sac": "Dificultate tehnică (SAC)",
     "dogs": "Câini",
     "dogAllowed": "Câini: permiși"
+  },
+  "picker": {
+    "label": "Trasee pe acest tronson",
+    "title": "{count} trasee pe acest tronson",
+    "close": "Închide lista"
   }
 }
