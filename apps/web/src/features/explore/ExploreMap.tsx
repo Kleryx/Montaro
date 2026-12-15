@@ -3,7 +3,7 @@
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { glassToneClass, useGlassTone } from '@/components/glass';
 import { Link } from '@/i18n/navigation';
@@ -154,6 +154,58 @@ const MARKING_LAYER = 'trails-marking-symbols';
 
 const NOTHING: ['==', ['get', 'trail_id'], string] = ['==', ['get', 'trail_id'], ''];
 
+/**
+ * The highlight of the focused card, the hovered trail and the selected one: the whole trail line,
+ * found by `trail_id` in the vector tiles. It is its own component, rendered only once the tiles
+ * URL is known: a page opened straight on an area (`area_id`) gets the map config after the style
+ * is ready, and the layers must not be registered before that (#1185).
+ */
+function TrailHighlight({ trailsUrl, ids }: { trailsUrl: string; ids: readonly string[] }) {
+  const { map, styleVersion } = useMap();
+
+  useMapLayer({
+    id: HIGHLIGHT_SOURCE,
+    group: 'trails',
+    // Under the marking symbols and the points of interest, so the icons stay on top.
+    beforeId: 'trails-marking-symbols',
+    source: { type: 'vector', url: trailsUrl },
+    layers: [
+      {
+        id: HIGHLIGHT_CASING,
+        type: 'line',
+        'source-layer': 'trail_lines',
+        filter: NOTHING,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': trailWidth(6) as never },
+      },
+      {
+        id: HIGHLIGHT_LINE,
+        type: 'line',
+        'source-layer': 'trail_lines',
+        filter: NOTHING,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        // The trail's own marking colour, opaque and clearly wider than the see-through trails
+        // under it (#637, #1185).
+        paint: {
+          'line-color': trailColor() as never,
+          'line-opacity': 1,
+          'line-width': trailWidth(3) as never,
+        },
+      },
+    ],
+  });
+
+  useEffect(() => {
+    if (!map || styleVersion === 0) return;
+    const filter = ids.length > 0 ? ['in', ['get', 'trail_id'], ['literal', [...ids]]] : NOTHING;
+    for (const layer of [HIGHLIGHT_CASING, HIGHLIGHT_LINE]) {
+      if (map.getLayer(layer)) map.setFilter(layer, filter as never);
+    }
+  }, [map, styleVersion, ids]);
+
+  return null;
+}
+
 interface ExploreMapProps {
   trails: readonly TrailSummary[];
   highlightedId: string | null;
@@ -193,37 +245,6 @@ export function ExploreMap({
 
   const trailsUrl = config.data ? withDataVersion(config.data).sources.trails : null;
 
-  // The highlight of the focused card: the trail line, found by `trail_id` in the vector tiles.
-  useMapLayer({
-    id: HIGHLIGHT_SOURCE,
-    group: 'trails',
-    // Under the marking symbols and the points of interest, so the icons stay on top.
-    beforeId: 'trails-marking-symbols',
-    source: { type: 'vector', url: trailsUrl ?? '' },
-    layers: trailsUrl
-      ? [
-          {
-            id: HIGHLIGHT_CASING,
-            type: 'line',
-            'source-layer': 'trail_lines',
-            filter: NOTHING,
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': '#ffffff', 'line-width': trailWidth(4) as never },
-          },
-          {
-            id: HIGHLIGHT_LINE,
-            type: 'line',
-            'source-layer': 'trail_lines',
-            filter: NOTHING,
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-            // The trail's own marking colour, opaque and a little wider than the see-through
-            // trails under it (#637).
-            paint: { 'line-color': trailColor() as never, 'line-width': trailWidth(1.5) as never },
-          },
-        ]
-      : [],
-  });
-
   // The trail under the pointer, on the map.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   useEffect(() => {
@@ -256,19 +277,11 @@ export function ExploreMap({
   usePoiHover();
   usePoiLongPress();
 
-  // The highlight follows the focused card, the hovered trail and the selected one.
-  const { styleVersion } = useMap();
   const selectedId = selected?.id ?? null;
-  useEffect(() => {
-    if (!map || styleVersion === 0) return;
-    const ids = [...new Set([highlightedId, hoveredId, selectedId])].filter((id): id is string =>
-      Boolean(id),
-    );
-    const filter = ids.length > 0 ? ['in', ['get', 'trail_id'], ['literal', ids]] : NOTHING;
-    for (const layer of [HIGHLIGHT_CASING, HIGHLIGHT_LINE]) {
-      if (map.getLayer(layer)) map.setFilter(layer, filter as never);
-    }
-  }, [map, styleVersion, highlightedId, hoveredId, selectedId]);
+  const highlightIds = useMemo(
+    () => [...new Set([highlightedId, hoveredId, selectedId])].filter((id): id is string => Boolean(id)),
+    [highlightedId, hoveredId, selectedId],
+  );
 
   // "Search this area" appears after the user moves the map (drag, keys, zoom buttons), not after
   // the camera moves made here (`ownMove`).
@@ -404,6 +417,7 @@ export function ExploreMap({
 
   return (
     <>
+      {trailsUrl ? <TrailHighlight trailsUrl={trailsUrl} ids={highlightIds} /> : null}
       {moved && !hideSearchArea && !selected ? (
         // At the top, under the phone attribution. Centred on the map; with a panel open on the left (from
         // 768 px: 408 px, plus the 76 px button column on the right) centred in the part left free.
