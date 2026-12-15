@@ -93,5 +93,9 @@
   "trails_count": "{count, plural, one {# trail} other {# trails}}",
   "language": {
     "label": "Language"
+  },
+  "settings": {
+    "open": "Settings: theme and language",
+    "title": "Settings"
   }
 }
