@@ -63,3 +63,23 @@ class NearbyPoi(BaseModel):
 
 class NearbyPage(BaseModel):
     items: list[NearbyPoi]
+
+
+class PeakListItem(BaseModel):
+    """A named peak of the index. `ele_m` is `None` when OSM has no altitude: never a guess."""
+
+    id: str
+    name: str
+    ele_m: int | None
+    geometry: dict[str, Any]
+    massif: str | None
+    # Only when the request has the user's position (`lon` and `lat`).
+    distance_m: int | None = None
+
+
+class PeakListPage(BaseModel):
+    items: list[PeakListItem]
+    total: int
+    offset: int
+    limit: int
+    attribution: list[str]

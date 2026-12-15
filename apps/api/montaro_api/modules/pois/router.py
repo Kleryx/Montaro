@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, Query
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
-from montaro_api.modules.pois.schemas import NearbyPage, PoiDetail, PoiTrailsPage
+from montaro_api.modules.pois.peaks import SORTS, list_peaks
+from montaro_api.modules.pois.schemas import NearbyPage, PeakListPage, PoiDetail, PoiTrailsPage
 from montaro_api.modules.pois.service import (
     DEFAULT_TRAILS_RADIUS_M,
     MAX_RADIUS_M,
@@ -49,6 +50,26 @@ async def poi_nearby(
     """Active places around a point, nearest first, with distance and bearing from the point."""
     wanted = parse_categories(categories)
     return NearbyPage(items=await nearby_pois(db, lon, lat, radius_m, wanted, limit))
+
+
+@router.get("/peaks", response_model=PeakListPage)
+async def poi_peaks(
+    db: Annotated[Database, Depends(get_db)],
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    massif_id: str | None = None,
+    min_ele_m: Annotated[int | None, Query(ge=0, le=9000)] = None,
+    sort: Annotated[str, Query(description=f"One of: {', '.join(SORTS)}.")] = "ele",
+    lon: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+) -> PeakListPage:
+    """Named peaks, paginated: filter by name, massif and minimum altitude; sort by altitude,
+    name or distance from (`lon`, `lat`). Peaks without altitude have `ele_m: null`."""
+    return await list_peaks(
+        db, q=q, massif_id=massif_id, min_ele_m=min_ele_m, sort=sort,
+        lon=lon, lat=lat, offset=offset, limit=limit,
+    )  # fmt: skip
 
 
 @router.get("/{poi_id}", response_model=PoiDetail)
