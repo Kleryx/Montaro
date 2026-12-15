@@ -36,6 +36,17 @@ export const POI_CATEGORIES = [
   'gorge',
 ] as const;
 
+/** Rapoartele comunitare de pericol (#1295): disc colorat pe tip, pictogramă albă. */
+export const HAZARD_TYPES = [
+  'bear',
+  'sheepdog',
+  'infrastructure',
+  'rockfall',
+  'fallen_tree',
+  'flooding',
+  'other',
+] as const;
+
 export const MARKING_NAMES: readonly string[] = MARKING_SHAPES.flatMap((shape) =>
   MARKING_COLORS.map((color) => `marking-${shape}-${color}`),
 );
@@ -46,6 +57,7 @@ export const SPRITE_NAMES: readonly string[] = [
   ...MARKING_NAMES,
   'marking-unknown',
   ...POI_NAMES,
+  ...HAZARD_TYPES.map((type) => `hazard-${type}`),
   'cluster',
   'peak-mark',
   'mtb-bicycle',

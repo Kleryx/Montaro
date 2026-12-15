@@ -13,6 +13,8 @@ import { POI_CATEGORY_GROUPS } from './groups';
 import { useSession } from '@/lib/session';
 import type { SymbolFilter } from './useLayerChoices';
 import { LAYER_ICON_SVG, POI_ICON_SVG } from './poiIcons';
+import type { HazardType } from '@/features/hazards/api';
+import { HAZARD_ICON_SVG } from '@/features/hazards/hazardIcons';
 import { PHOTOS_GROUP, PHOTOS_LEGEND } from './photos/PhotosLayer';
 import { TRAIL_HEAT_GROUP, TRAIL_HEAT_LEGEND } from './trail-heat/TrailHeatLayer';
 
@@ -407,7 +409,9 @@ function EntryRow({ entry }: { entry: LegendEntry }) {
   const lineSymbol = LINE_SYMBOLS[iconName];
   const icon = lineSymbol
     ? lineSymbolSvg(lineSymbol)
-    : (POI_ICON_SVG[iconName.replace(/^poi-/, '')] ?? LAYER_ICON_SVG[iconName]);
+    : iconName.startsWith('hazard-')
+      ? HAZARD_ICON_SVG[iconName.slice('hazard-'.length) as HazardType]
+      : (POI_ICON_SVG[iconName.replace(/^poi-/, '')] ?? LAYER_ICON_SVG[iconName]);
   const wide = Boolean(lineSymbol);
   return (
     <li className="flex min-h-8 items-center gap-2 text-sm text-text">

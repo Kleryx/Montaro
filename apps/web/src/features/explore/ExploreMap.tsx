@@ -23,6 +23,7 @@ import { TRAIL_ALERTS_ANCHOR, TrailAlertWarning } from '@/features/trail-page/Tr
 
 import { usePoiHover } from './usePoiHover';
 import { usePoiLongPress } from './usePoiLongPress';
+import { ReportIncident } from './ReportIncident';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
 import { MapTrailCard } from './MapTrailCard';
 
@@ -601,6 +602,8 @@ export function ExploreMap({
   return (
     <>
       {trailsUrl ? <TrailHighlight trailsUrl={trailsUrl} ids={highlightIds} /> : null}
+      {/* Report a bear, rockfall, flooding… from the map (#1295); hidden while a trail card is open. */}
+      <ReportIncident leftInset={leftPanelOpen ? 408 : 0} hidden={Boolean(selected) || Boolean(picker)} />
       {picker ? (
         <TrailPickerList
           map={map}
