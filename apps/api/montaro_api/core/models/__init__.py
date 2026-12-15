@@ -41,7 +41,8 @@ POI_CATEGORIES = (
     "peak", "saddle", "alpine_hut", "wilderness_hut", "shelter", "camp_site", "spring",
     "drinking_water", "viewpoint", "waterfall", "cave_entrance", "lake", "parking",
     "bus_stop", "mountain_rescue", "picnic_site", "information", "guidepost",
-    "place", "climbing_crag",
+    "place", "climbing_crag", "wayside_cross", "ruins", "mast", "weather_station",
+    "barrier", "via_ferrata", "couloir", "sinkhole", "gorge",
 )  # fmt: skip
 IMPORT_KINDS = ("osm", "dem", "tiles", "routing")
 IMPORT_STATUSES = ("running", "succeeded", "failed", "aborted")

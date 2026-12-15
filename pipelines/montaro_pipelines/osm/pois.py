@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import osmium
-from shapely.geometry import MultiPolygon, Point, Polygon
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 
 ELE_MIN_M = -500
@@ -43,6 +43,12 @@ _SHELTER_TYPES = frozenset({"basic_hut", "weather_shelter", "lean_to"})
 _PLACES = frozenset({"city", "town", "village", "hamlet"})
 _LAKES = frozenset({"lake", "reservoir"})
 _TYPE_ORDER = {"n": 0, "w": 1, "r": 2}
+_RUINS = frozenset({"ruins", "castle", "fort", "archaeological_site"})
+_MASTS = frozenset({"mast", "communications_tower"})
+_BARRIERS = frozenset({"lift_gate", "gate", "chain"})
+_TRACKS = frozenset({"track", "path"})
+#: Categories that OSM maps as lines too (open ways); the POI is one point on the line (#1078).
+_LINE_CATEGORIES = frozenset({"via_ferrata", "couloir", "gorge"})
 
 
 class Poi(NamedTuple):
@@ -73,6 +79,26 @@ def _is_climbing(tags: Mapping[str, str]) -> bool:
     return tags.get("sport") == "climbing" or tags.get("climbing") in {"crag", "area"}
 
 
+def _is_wayside_cross(tags: Mapping[str, str]) -> bool:
+    return (
+        tags.get("historic") in {"wayside_cross", "wayside_shrine"}
+        or tags.get("man_made") == "cross"
+        or tags.get("summit:cross") == "yes"
+    )
+
+
+def _is_weather_station(tags: Mapping[str, str]) -> bool:
+    if tags.get("man_made") != "monitoring_station":
+        return False
+    name = (tags.get("name") or "").lower()
+    return tags.get("monitoring:weather") == "yes" or "meteo" in name or "weather" in name
+
+
+def _is_mast(tags: Mapping[str, str]) -> bool:
+    man_made = tags.get("man_made")
+    return man_made in _MASTS or (man_made == "tower" and tags.get("tower:type") == "communication")
+
+
 # Ordinea contează: un obiect primește prima categorie care se potrivește.
 _CATEGORIES: tuple[tuple[str, Callable[[Mapping[str, str]], bool]], ...] = (
     ("peak", lambda t: t.get("natural") == "peak"),
@@ -101,6 +127,14 @@ _CATEGORIES: tuple[tuple[str, Callable[[Mapping[str, str]], bool]], ...] = (
     ),
     ("place", lambda t: t.get("place") in _PLACES),
     ("climbing_crag", _is_climbing),
+    ("wayside_cross", _is_wayside_cross),
+    ("ruins", lambda t: t.get("historic") in _RUINS),
+    ("weather_station", _is_weather_station),
+    ("mast", _is_mast),
+    ("via_ferrata", lambda t: t.get("highway") == "via_ferrata"),
+    ("couloir", lambda t: t.get("natural") == "couloir"),
+    ("sinkhole", lambda t: t.get("natural") == "sinkhole"),
+    ("gorge", lambda t: t.get("natural") == "gorge"),
 )
 
 _UNIT = re.compile(r"\s*m(?:etri|eters?)?\.?$", re.IGNORECASE)
@@ -108,11 +142,17 @@ _THOUSANDS = re.compile(r"^-?\d{1,3}(?:[.,]\d{3})+$")
 _DECIMAL = re.compile(r"^-?\d+(?:[.,]\d+)?$")
 
 
-def categorize(tags: Mapping[str, str]) -> str | None:
-    """Prima categorie din tabel potrivită etichetelor, sau `None`."""
+def categorize(tags: Mapping[str, str], *, on_track: bool = False) -> str | None:
+    """Prima categorie din tabel potrivită etichetelor, sau `None`.
+
+    `on_track`: nodul e pe un `highway=track` sau `highway=path`; doar atunci o barieră
+    (`lift_gate`, `gate`, `chain`) e punct de interes (porțile din sate nu sunt).
+    """
     for category, matches in _CATEGORIES:
         if matches(tags):
             return category
+    if on_track and tags.get("barrier") in _BARRIERS:
+        return "barrier"
     return None
 
 
@@ -172,20 +212,59 @@ def _inside_point(geometry: BaseGeometry) -> Point:
     return centroid if geometry.contains(centroid) else geometry.representative_point()
 
 
+def _line_point(category: str, coords: list[tuple[float, float]]) -> Point | None:
+    """Un punct pe o linie deschisă: capătul de jos (via ferrata), de sus (horn), mijlocul (chei).
+
+    Presupune convenția OSM de a desena linia în sensul urcării; fără altitudinea nodurilor nu
+    se poate verifica, așa că pentru linii desenate invers punctul cade la celălalt capăt.
+    """
+    if len(coords) < 2:
+        return None
+    if category == "via_ferrata":
+        return Point(*coords[0])
+    if category == "couloir":
+        return Point(*coords[-1])
+    return LineString(coords).interpolate(0.5, normalized=True)
+
+
+def _barrier_nodes_on_tracks(pbf_path: Path) -> frozenset[int]:
+    """Id-urile nodurilor cu `barrier=lift_gate|gate|chain` care sunt pe un drum sau o potecă."""
+    barriers: set[int] = set()
+    for node in osmium.FileProcessor(pbf_path, osmium.osm.NODE):
+        if node.tags.get("barrier") in _BARRIERS:
+            barriers.add(node.id)
+    if not barriers:
+        return frozenset()
+    found: set[int] = set()
+    for way in osmium.FileProcessor(pbf_path, osmium.osm.WAY):
+        if way.tags.get("highway") in _TRACKS:
+            found.update(ref.ref for ref in way.nodes if ref.ref in barriers)
+    return frozenset(found)
+
+
 def extract_pois(pbf_path: str | Path) -> list[Poi]:
     """Punctele de interes din `pbf_path`, sortate după tip (nod, potecă, relație) și id."""
     # Suprafețele se construiesc din poteci și relații, deci trebuie citite și ele.
     entities = osmium.osm.NODE | osmium.osm.WAY | osmium.osm.RELATION | osmium.osm.AREA
+    on_tracks = _barrier_nodes_on_tracks(Path(pbf_path))
     processor = osmium.FileProcessor(Path(pbf_path), entities)
     pois: list[Poi] = []
     for obj in processor.with_locations().with_areas():
         tags = {tag.k: tag.v for tag in obj.tags}
         if not tags:
             continue
-        category = categorize(tags)
+        on_track = isinstance(obj, osmium.osm.Node) and obj.id in on_tracks
+        category = categorize(tags, on_track=on_track)
         if category is None:
             continue
-        if isinstance(obj, osmium.osm.Node):
+        if isinstance(obj, osmium.osm.Way):
+            # Liniile deschise (via ferrata, horn, chei); cele închise vin ca suprafețe.
+            if category in _LINE_CATEGORIES and not obj.is_closed():
+                coords = [(n.lon, n.lat) for n in obj.nodes if n.location.valid()]
+                point = _line_point(category, coords)
+                if point is not None:
+                    pois.append(_poi("w", obj.id, tags, category, point.x, point.y))
+        elif isinstance(obj, osmium.osm.Node):
             if obj.location.valid():
                 pois.append(_poi("n", obj.id, tags, category, obj.lon, obj.lat))
         elif isinstance(obj, osmium.osm.Area):
