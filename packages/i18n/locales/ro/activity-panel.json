@@ -1,0 +1,16 @@
+{
+  "title": "Panou de activitate",
+  "intro": "Tot ce ai făcut, într-un singur loc. Doar tu vezi aceste date.",
+  "tabsLabel": "Secțiunile panoului",
+  "tabs": {
+    "summary": "Rezumat",
+    "journal": "Activități",
+    "peaks": "Vârfuri urcate",
+    "favorites": "Favorite",
+    "collections": "Colecții"
+  },
+  "loading": "Se încarcă…",
+  "loginRequired": "Intră în cont ca să vezi panoul tău de activitate.",
+  "login": "Intră în cont",
+  "loadFailed": "Nu am putut încărca panoul de activitate."
+}

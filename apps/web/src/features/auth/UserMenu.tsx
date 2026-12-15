@@ -233,7 +233,7 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/saved" className={linkClass}>
+          <Link href="/activities?tab=favorites" className={linkClass}>
             {ICONS.saved}
             {a('menu.saved')}
           </Link>

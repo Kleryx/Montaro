@@ -5,10 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
-import { Achievements } from './Achievements';
 import { fetchPeaks, peaksKey, type ReachedPeak } from './api';
 import { PeaksMap } from './PeaksMap';
 
@@ -56,7 +55,7 @@ export function Peaks() {
   });
   const anonymous = query.error instanceof ApiError && query.error.status === 401;
   useEffect(() => {
-    if (anonymous) router.replace('/login?next=/activities/peaks');
+    if (anonymous) router.replace('/login?next=/activities?tab=peaks');
   }, [anonymous, router]);
 
   let body;
@@ -94,13 +93,8 @@ export function Peaks() {
   }
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <Link href="/activities" className="underline">
-          {t('back')}
-        </Link>
-      </div>
+    <div className="flex flex-col gap-4">
+      <h2 className="text-2xl font-bold">{t('title')}</h2>
       <p className="text-sm text-text-muted">{t('intro')}</p>
       <Select
         label={t('year')}
@@ -115,7 +109,6 @@ export function Peaks() {
       <div aria-live="polite" className="flex flex-col gap-4">
         {body}
       </div>
-      {anonymous ? null : <Achievements />}
-    </main>
+    </div>
   );
 }

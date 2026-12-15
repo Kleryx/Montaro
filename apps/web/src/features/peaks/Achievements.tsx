@@ -149,7 +149,7 @@ export function Achievements() {
         {t('title')}
       </h2>
       <p className="text-sm text-text-muted">{t('intro')}</p>
-      <Link href="/activities/peaks" className="self-start text-sm font-medium underline">
+      <Link href="/activities?tab=peaks" className="self-start text-sm font-medium underline">
         {t('peaksLink')}
       </Link>
       <div aria-live="polite" className="flex flex-col gap-3">

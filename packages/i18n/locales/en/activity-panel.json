@@ -1,0 +1,16 @@
+{
+  "title": "Activity dashboard",
+  "intro": "Everything you have done, in one place. Only you can see this data.",
+  "tabsLabel": "Dashboard sections",
+  "tabs": {
+    "summary": "Summary",
+    "journal": "Activities",
+    "peaks": "Peaks climbed",
+    "favorites": "Favorites",
+    "collections": "Collections"
+  },
+  "loading": "Loading…",
+  "loginRequired": "Sign in to see your activity dashboard.",
+  "login": "Sign in",
+  "loadFailed": "We could not load the activity dashboard."
+}
