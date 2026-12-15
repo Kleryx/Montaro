@@ -24,6 +24,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import { ActivityMap } from './ActivityMap';
+import { TrailPhotos } from './TrailPhotos';
 import { VisibilityControl } from './VisibilityControl';
 
 function Stats({ activity }: { activity: Activity }) {
@@ -324,6 +325,7 @@ export function ActivityDetail({ activity }: { activity: Activity }) {
       <Profile activity={activity} />
       <Splits activity={activity} />
       <RecordsSection activityId={activity.id} />
+      {activity.trail ? <TrailPhotos trail={activity.trail} /> : null}
       <EditForm
         key={activity.id}
         activity={activity}
