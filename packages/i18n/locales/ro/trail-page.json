@@ -59,7 +59,8 @@
       "toggle": "Cum este calculată durata",
       "formula": "Durata e calculată după regula DIN 33466: timpul pe orizontală se estimează la 4 km/h, iar timpul pe verticală la 300 m urcați pe oră și 500 m coborâți pe oră.",
       "combine": "Se ia cel mai mare dintre cele două timpuri și se adaugă jumătate din cel mai mic.",
-      "real": "E o estimare fără pauze, nu o promisiune. Ritmul tău, vremea, zăpada și pauzele schimbă timpul real."
+      "real": "E o estimare fără pauze, nu o promisiune. Ritmul tău, vremea, zăpada și pauzele schimbă timpul real.",
+      "range": "Intervalul arată un ritm mai rapid (cu 15% mai puțin) și unul mai lent (cu 25% mai mult) decât estimarea, rotunjite la 15 minute."
     },
     "effort": "Efort",
     "effortValue": "{value} din 4",
@@ -192,7 +193,8 @@
     "loading": "Se încarcă fotografiile…",
     "loadError": "Fotografiile nu s-au putut încărca. Încearcă din nou.",
     "none": "Traseul nu are încă fotografii aprobate.",
-    "error": "Coperta nu s-a putut schimba. Încearcă din nou."
+    "error": "Coperta nu s-a putut schimba. Încearcă din nou.",
+    "saving": "Se salvează…"
   },
   "tabs": {
     "label": "Secțiunile traseului",

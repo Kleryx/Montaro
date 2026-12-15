@@ -22,7 +22,7 @@ export const buttonVariants = cva(
         markYellow: 'bg-mark-yellow text-on-mark-yellow hover:brightness-95 hover:shadow-card',
         markGreen: 'bg-mark-green text-on-mark-green hover:brightness-95 hover:shadow-card',
         // Over the map: an opaque surface with a soft shadow, and the spruce primary next to it.
-        glass: 'font-semibold',
+        glass: 'font-semibold hover:bg-surface-muted hover:shadow-card',
         glassPrimary: 'mt-glass-primary',
       },
       size: { md: 'h-11', lg: 'h-12 px-6 text-lg', xl: 'h-[50px] px-6' },

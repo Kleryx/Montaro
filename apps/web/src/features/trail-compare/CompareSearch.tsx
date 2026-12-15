@@ -1,13 +1,14 @@
 'use client';
 
 import { Button, Callout, Input } from '@montaro/ui';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { fetchMassifs, fetchTrailPage, type TrailSummary } from '@/features/explore/api';
+import { fetchTrailPage, type TrailSummary } from '@/features/explore/api';
 import { fetchSavedPage, savedListKey } from '@/features/saved-trails/api';
 import { MIN_QUERY } from '@/features/search/api';
+import { Link } from '@/i18n/navigation';
 
 import { type CompareColumn, columnName } from './columns';
 import { SeriesSwatch, seriesAt } from './palette';
@@ -25,7 +26,7 @@ type PickProps = {
 
 function Grid({ trails, chosen, full, onPick }: PickProps & { trails: TrailSummary[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-2 md:grid-cols-2">
       {trails.map((trail) => (
         <TrailPickCard
           key={trail.id}
@@ -104,38 +105,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/** One mountain group; its trails load only when it is opened. */
-function MassifGroup({
-  id,
-  name,
-  count,
-  ...pick
-}: PickProps & { id: string; name: string; count: number }) {
-  const t = useTranslations('trail-compare');
-  const [open, setOpen] = useState(false);
-  return (
-    <details
-      className="rounded-md border border-border p-3"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary className="min-h-11 cursor-pointer font-medium">
-        {name} <span className="text-text-muted">({t('pick.trailCount', { count })})</span>
-      </summary>
-      <div className="pt-3">
-        <PagedGrid
-          queryKey={['compare-pick', 'massif', id]}
-          fetchPage={(cursor, signal) => fetchTrailPage(`area_id=${encodeURIComponent(id)}`, cursor, signal)}
-          enabled={open}
-          {...pick}
-        />
-      </div>
-    </details>
-  );
-}
-
 /**
  * Chooses the trails of the comparison: the chosen ones (removable), a search over the names, and
- * a list of trail cards (saved, recent, then by mountain group). One click on a card adds it.
+ * the saved and recent trails, and a link to pick them on the map. One click on a card adds it.
  */
 export function CompareSearch({
   columns,
@@ -168,12 +140,6 @@ export function CompareSearch({
   };
   const pick: PickProps = { chosen, full, onPick };
 
-  const massifs = useQuery({
-    queryKey: ['explore-massifs'],
-    queryFn: ({ signal }) => fetchMassifs(signal),
-    staleTime: 5 * 60_000,
-    enabled: !searching,
-  });
   // Saved trails need an account; for a visitor (or on an error) the section is simply left out.
   const saved = useInfiniteQuery({
     queryKey: savedListKey,
@@ -202,10 +168,12 @@ export function CompareSearch({
               <Button
                 type="button"
                 variant="ghost"
+                className="px-0 text-xl leading-none"
                 aria-label={t('search.removeAria', { name: columnName(column) })}
+                title={t('search.removeAria', { name: columnName(column) })}
                 onClick={() => onRemove(column.slug)}
               >
-                {t('search.remove')}
+                <span aria-hidden="true">×</span>
               </Button>
             </li>
           ))}
@@ -254,31 +222,11 @@ export function CompareSearch({
               <Grid trails={recent} {...pick} />
             </Section>
           ) : null}
-          <Section title={t('pick.groups')}>
-            {massifs.isPending ? <p role="status">{t('pick.loading')}</p> : null}
-            {massifs.isError ? (
-              <div className="flex flex-col items-start gap-2">
-                <p role="alert">{t('pick.error')}</p>
-                <Button type="button" variant="secondary" onClick={() => void massifs.refetch()}>
-                  {t('retry')}
-                </Button>
-              </div>
-            ) : null}
-            {massifs.data?.items.length === 0 ? (
-              <p className="text-text-muted">{t('pick.empty')}</p>
-            ) : null}
-            <div className="flex flex-col gap-2">
-              {massifs.data?.items.map((massif) => (
-                <MassifGroup
-                  key={massif.id}
-                  id={massif.id}
-                  name={massif.name}
-                  count={massif.trail_count}
-                  {...pick}
-                />
-              ))}
-            </div>
-          </Section>
+          <p>
+            <Link href="/explore" className="font-medium underline">
+              {t('pick.fromMap')}
+            </Link>
+          </p>
         </>
       )}
     </section>

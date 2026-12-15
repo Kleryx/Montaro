@@ -22,7 +22,7 @@ import {
 const MIN_ELEVATIONS = ['1000', '1500', '2000', '2500'];
 
 function PeakItem({ peak, climbed }: { peak: IndexPeak; climbed: boolean }) {
-  const t = useTranslations('peaksIndex');
+  const t = useTranslations('peaks-index');
   const format = useFormatter();
   const unknown = t('eleUnknown');
   return (
@@ -53,7 +53,7 @@ function PeakItem({ peak, climbed }: { peak: IndexPeak; climbed: boolean }) {
 
 /** The index of the named peaks: search, massif and altitude filters, sorting, one page at a time. */
 export function PeaksIndex() {
-  const t = useTranslations('peaksIndex');
+  const t = useTranslations('peaks-index');
   const format = useFormatter();
   const [text, setText] = useState('');
   const [q, setQ] = useState('');

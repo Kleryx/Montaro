@@ -127,5 +127,10 @@
     "locating": "Se caută locația…",
     "locationDenied": "Nu am putut afla locația. Verifică permisiunea locației din browser.",
     "clearLocation": "Nu mai folosi locația"
+  },
+  "variants": {
+    "label": "Traseele de pe această porțiune",
+    "title": "{count} trasee pe această porțiune",
+    "profile": "Profilul de altitudine al traseului"
   }
 }

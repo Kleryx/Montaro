@@ -1,10 +1,11 @@
 'use client';
 
 import { type Marking, markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Badge, MarkingBadge } from '@montaro/ui';
+import { MarkingBadge } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { formatDurationRange } from '@/features/trail-page/format';
 
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { Link } from '@/i18n/navigation';
@@ -15,7 +16,7 @@ import type { TrailSummary } from './api';
 import { useMediaQuery } from './useMediaQuery';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 96;
+export const CARD_HEIGHT = 112;
 
 type TitleSource = Pick<TrailSummary, 'name'> &
   Partial<Pick<TrailSummary, 'from_name' | 'to_name'>> & { marking?: Marking | null };
@@ -68,7 +69,6 @@ export function TrailCard({
   compare = false,
 }: TrailCardProps) {
   const t = useTranslations('explore');
-  const tf = useTranslations('explore-filters');
   const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
   const marking = trail.marking ?? null;
@@ -100,15 +100,7 @@ export function TrailCard({
       ? null
       : t('card.ascentValue', { value: format.number(Math.round(trail.ascent_m)) });
 
-  let duration: string | null = null;
-  if (trail.duration_s !== null) {
-    const minutes = Math.max(1, Math.round(trail.duration_s / 60));
-    const hours = Math.floor(minutes / 60);
-    duration =
-      hours > 0 && minutes % 60 === 0
-        ? t('card.durationHours', { hours })
-        : t('card.durationValue', { hours, minutes: minutes % 60 });
-  }
+  const duration = trail.duration_s === null ? null : formatDurationRange(trail.duration_s);
 
   const effort =
     trail.effort !== null && trail.effort >= 1 && trail.effort <= 4
@@ -117,8 +109,6 @@ export function TrailCard({
       : null;
   const areaName = trail.areas.find((area) => area.name)?.name ?? null;
   // Only a known restriction (forbidden, on a leash) gets a badge; "unknown" is not shown in the list.
-  const dogPolicy =
-    trail.dog_policy && trail.dog_policy !== 'allowed' && trail.dog_policy !== 'unknown' ? trail.dog_policy : null;
 
   const known = [
     ascent
@@ -185,7 +175,7 @@ export function TrailCard({
         <div className="flex items-start gap-2.5">
           <TrailThumb trail={trail} />
           <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-2 text-base leading-snug font-bold">
+            <h3 className="line-clamp-2 text-sm leading-snug font-bold">
               <Link
                 href={`/trails/${encodeURIComponent(trail.slug)}`}
                 className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -193,13 +183,13 @@ export function TrailCard({
                 {title}
               </Link>
             </h3>
-            <p className="truncate text-sm text-text-muted">{subtitle}</p>
+            <p className="truncate text-xs text-text-muted">{subtitle}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {length ? (
               <p className="text-right">
                 <span className="sr-only">{t('card.length')}: </span>
-                <span className="inline-flex items-center gap-1 text-lg leading-none font-bold whitespace-nowrap tabular-nums">
+                <span className="inline-flex items-center gap-1 text-base leading-none font-bold whitespace-nowrap tabular-nums">
                   <RouteIcon />
                   {length}
                 </span>
@@ -215,7 +205,7 @@ export function TrailCard({
         </div>
         <div className={`flex min-w-0 items-center gap-2 ${compare ? 'pr-28' : ''}`}>
           <div className="min-w-0 flex-1">
-            {known.length || dogPolicy ? (
+            {known.length ? (
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
                 {known.length ? (
                   <dl className="flex flex-wrap gap-x-3 font-medium tabular-nums">
@@ -229,9 +219,6 @@ export function TrailCard({
                       </div>
                     ))}
                   </dl>
-                ) : null}
-                {dogPolicy ? (
-                  <Badge className="shrink-0">{tf(`dogBadge.${dogPolicy}`)}</Badge>
                 ) : null}
               </div>
             ) : null}
@@ -334,13 +321,6 @@ function TrailPopover({
       ? null
       : tf(trail.is_loop ? 'loop.yes' : 'loop.no');
 
-  const dogs =
-    trail.dog_policy === 'allowed'
-      ? t('popover.dogAllowed')
-      : trail.dog_policy === 'forbidden' || trail.dog_policy === 'leashed'
-        ? tf(`dogBadge.${trail.dog_policy}`)
-        : null;
-
   const rows: Array<[string, string | null]> = [
     [t('card.length'), length],
     [t('card.ascent'), ascent],
@@ -349,7 +329,6 @@ function TrailPopover({
     [t('card.effort'), effort],
     [t('popover.type'), loop],
     [t('popover.sac'), trail.sac_scale_max ?? null],
-    [t('popover.dogs'), dogs],
   ];
 
   const left = anchor.right + POPOVER_GAP;

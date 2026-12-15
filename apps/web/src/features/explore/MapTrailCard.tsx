@@ -4,6 +4,7 @@ import { markingLabel, type MarkingLocale } from '@montaro/geo';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { formatDurationRange } from '@/features/trail-page/format';
 
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { fetchProfile, profileKey, type TrailProfile } from '@/features/trail-profile/api';
@@ -97,15 +98,7 @@ function LoadedCard({ trail, header, footer }: { trail: TrailSummary } & Slots) 
     trail.ascent_m === null
       ? null
       : t('card.ascentValue', { value: format.number(Math.round(trail.ascent_m)) });
-  let duration: string | null = null;
-  if (trail.duration_s !== null) {
-    const minutes = Math.max(1, Math.round(trail.duration_s / 60));
-    const hours = Math.floor(minutes / 60);
-    duration =
-      hours > 0 && minutes % 60 === 0
-        ? t('card.durationHours', { hours })
-        : t('card.durationValue', { hours, minutes: minutes % 60 });
-  }
+  const duration = trail.duration_s === null ? null : formatDurationRange(trail.duration_s);
   const effort =
     trail.effort !== null && trail.effort >= 1 && trail.effort <= 4
       ? t(`card.effortValue.${trail.effort}` as 'card.effortValue.1')

@@ -9,7 +9,7 @@ import { VerificationBadge } from '@/features/trail-verification/VerificationBad
 
 import type { TrailDetail } from './api';
 import { useTrailPage } from './context';
-import { formatLength, splitDuration } from './format';
+import { formatDurationRange, formatLength } from './format';
 import { TrailStatTiles } from './TrailStatTiles';
 
 const SAC_SCALES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'] as const;
@@ -99,7 +99,6 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
   const ascent = reversed ? trail.descent_m : trail.ascent_m;
   const descent = reversed ? trail.ascent_m : trail.descent_m;
   const durationSeconds = reversed ? trail.duration_reverse_s : trail.duration_s;
-  const duration = durationSeconds === null ? null : splitDuration(durationSeconds);
   const sac = isSac(trail.sac_scale_max) ? trail.sac_scale_max : null;
 
   const items: { key: StatKey; value: string | null }[] = [
@@ -109,7 +108,7 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
     },
     { key: 'ascent', value: ascent === null ? null : `${number(Math.round(ascent))} m` },
     { key: 'descent', value: descent === null ? null : `${number(Math.round(descent))} m` },
-    { key: 'duration', value: duration === null ? null : t('stats.durationValue', duration) },
+    { key: 'duration', value: durationSeconds === null ? null : formatDurationRange(durationSeconds) },
     {
       key: 'effort',
       value: trail.effort === null ? null : t('stats.effortValue', { value: trail.effort }),

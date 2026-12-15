@@ -321,7 +321,7 @@ export function ExplorePage() {
           onPreviewChange={onPreviewChange}
         />
         {/* The weather band steps aside while a trail's preview card is open (#1167). */}
-        <ExploreWeatherBand hidden={previewOpen} />
+        <ExploreWeatherBand hidden={previewOpen} leftInset={sheetOpen ? 408 : 0} />
       </MapView>
       <Sheet
         variant="glass"

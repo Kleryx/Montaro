@@ -1,0 +1,57 @@
+{
+  "title": "{start} → {peak}",
+  "startKind": {
+    "hut": "Hut",
+    "trailhead": "Trailhead"
+  },
+  "unknownPeak": "Unnamed peak",
+  "unnamedTrail": "Unnamed trail",
+  "unknown": "unknown",
+  "legs": "{count, plural, one {# marked trail} other {# marked trails}}",
+  "legsTitle": "Marked trails followed, in order",
+  "mapLabel": "The ascent on the map, coloured by each trail's marking",
+  "noProfile": "The elevation profile is not available.",
+  "stats": {
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "durationUp": "Time up",
+    "durationDown": "Time down",
+    "sac": "Highest technical difficulty (SAC)"
+  },
+  "statuses": {
+    "proposed": "To review",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "admin": {
+    "title": "Summit ascents",
+    "intro": "Ascents proposed automatically from the marked trails in OpenStreetMap and the terrain model. Check on the map that the route makes sense, then approve or reject. Only approved ones are public.",
+    "filters": "Filters",
+    "status": "Status",
+    "all": "All",
+    "search": "Peak",
+    "loading": "Loading…",
+    "loadError": "Could not load the ascents.",
+    "retry": "Try again",
+    "empty": "No ascent for these filters.",
+    "note": "Note (optional)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reopen": "Back to “To review”",
+    "saving": "Saving…",
+    "saved": {
+      "approved": "Approved. It is now an ordinary trail: it shows in the trails list, in search and on the peak page.",
+      "rejected": "Rejected. It is not public.",
+      "proposed": "Back to review."
+    },
+    "saveError": "Could not save the decision. Try again.",
+    "forbidden": "Only editors can approve ascents.",
+    "openTrail": "Open the trail →",
+    "photos": {
+      "title": "Photos near the route",
+      "none": "No photos within 150 m of the route.",
+      "hint": "Visible photos within 150 m of the route. Once approved they also show on the new trail and stay where they are now."
+    }
+  }
+}

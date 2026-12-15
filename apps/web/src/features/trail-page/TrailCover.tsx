@@ -4,12 +4,11 @@ import { Button } from '@montaro/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useAdminMe } from '@/features/admin-shell/session';
-import { fetchPhotos, photosKey } from '@/features/trail-photos/api';
+import { fetchPhotos, type Photo, photosKey } from '@/features/trail-photos/api';
 import { PhotoCredit } from '@/features/trail-photos/PhotoCredit';
-import { useRouter } from '@/i18n/navigation';
 
 import { clearTrailCover, setTrailCover, type TrailDetail, trailKey } from './api';
 
@@ -58,7 +57,6 @@ export function TrailCover({ trail }: { trail: TrailDetail }) {
 function CoverPicker({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const queryClient = useQueryClient();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,18 +70,48 @@ function CoverPicker({ trail }: { trail: TrailDetail }) {
   );
   const current = trail.cover ?? null;
 
-  const run = async (action: () => Promise<unknown>) => {
+  // The cover changes on the page at once; the request runs behind it. Only the last click
+  // counts, and a failed save puts the previous cover back.
+  const latest = useRef(0);
+  const writeCover = (cover: TrailDetail['cover']) =>
+    queryClient.setQueryData<TrailDetail>(trailKey(trail.slug), (old) =>
+      old ? { ...old, cover } : old,
+    );
+  const run = async (
+    optimistic: TrailDetail['cover'] | undefined,
+    action: () => Promise<TrailDetail['cover']>,
+  ) => {
+    const request = ++latest.current;
+    const previous = current;
     setBusy(true);
     setError(null);
+    if (optimistic !== undefined) writeCover(optimistic);
     try {
-      await action();
-      await queryClient.invalidateQueries({ queryKey: trailKey(trail.slug) });
-      router.refresh();
+      const saved = await action();
+      if (request === latest.current) writeCover(saved);
     } catch {
-      setError(t('cover.error'));
+      if (request === latest.current) {
+        writeCover(previous);
+        setError(t('cover.error'));
+      }
     } finally {
-      setBusy(false);
+      if (request === latest.current) setBusy(false);
     }
+  };
+
+  const choose = (photo: Photo) => {
+    if (!photo.urls || current?.photo_id === photo.id) return;
+    void run(
+      {
+        photo_id: photo.id,
+        urls: photo.urls,
+        alt_text: photo.alt_text,
+        author: photo.author,
+        chosen: true,
+        credit: photo.credit ?? null,
+      },
+      () => setTrailCover(trail.slug, photo.id),
+    );
   };
 
   return (
@@ -96,7 +124,7 @@ function CoverPicker({ trail }: { trail: TrailDetail }) {
           <Button
             variant="secondary"
             disabled={busy}
-            onClick={() => run(() => clearTrailCover(trail.slug))}
+            onClick={() => void run(undefined, () => clearTrailCover(trail.slug))}
           >
             {t('cover.automatic')}
           </Button>
@@ -121,11 +149,10 @@ function CoverPicker({ trail }: { trail: TrailDetail }) {
                 <li key={photo.id}>
                   <button
                     type="button"
-                    disabled={busy}
                     aria-pressed={selected}
-                    onClick={() => run(() => setTrailCover(trail.slug, photo.id))}
-                    className={`block w-full overflow-hidden rounded-md border-2 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                      selected ? 'border-brand' : 'border-transparent'
+                    onClick={() => choose(photo)}
+                    className={`relative block w-full overflow-hidden rounded-md border-2 transition-[border-color,opacity] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      selected ? 'border-brand' : 'border-transparent hover:border-border-strong'
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage */}
@@ -135,8 +162,17 @@ function CoverPicker({ trail }: { trail: TrailDetail }) {
                         photo.alt_text ?? t('cover.photoBy', { name: photo.author.display_name })
                       }
                       loading="lazy"
+                      decoding="async"
                       className="aspect-square w-full object-cover"
                     />
+                    {selected && busy ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 bg-black/55 py-0.5 text-center text-xs text-white"
+                      >
+                        {t('cover.saving')}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               );

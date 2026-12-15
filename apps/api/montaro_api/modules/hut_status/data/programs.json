@@ -947,5 +947,456 @@
   ],
   "source_date": null,
   "checked_at": "2026-12-10"
+ },
+ {
+  "poi_id": "e51d9131-85aa-4397-a9b7-dea5e83d43f3",
+  "name": "Refugiul Călțun",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 19–22 locuri. Structură modernă din aluminiu și lemn, cu spațiu Salvamont.",
+  "note_en": "About 19–22 places. Modern aluminium and wood structure, with a Salvamont room.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "43942246-6d7d-4128-a717-2d4ad13d798a",
+  "name": "Refugiul Scara II (2023)",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 15–18 locuri. Construcție nouă în Șaua Scării, cu panouri fotovoltaice.",
+  "note_en": "About 15–18 places. New building in Șaua Scării, with solar panels.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "f7dc9416-d682-4f44-ba72-28f6a3f4acf1",
+  "name": "Refugiul Viștea Mare",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 10–15 locuri.",
+  "note_en": "About 10–15 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "6d5e5f5b-b5ed-471a-8883-0df2adcb80b8",
+  "name": "Refugiul Fereastra Zmeilor",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "bf2d16e7-1a26-41fa-86cc-28a818bb8a5c",
+  "name": "Refugiul Curmătura Zârnei",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 12–15 locuri.",
+  "note_en": "About 12–15 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "b7900c93-01a5-49ab-b9a7-0d3886e593b2",
+  "name": "Refugiul Lacul Urlea",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "103cf094-e89b-4cfd-bab9-edab777a39e8",
+  "name": "Berevoiescu Nou",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 6–8 locuri.",
+  "note_en": "About 6–8 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "56fb228a-09e8-4f8b-b2aa-46383a5b982b",
+  "name": "Refugiul Grind",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 15–20 locuri. Construit din lemn și tablă.",
+  "note_en": "About 15–20 places. Built of wood and sheet metal.",
+  "sources": [
+   "https://www.climbromania.ro/refugii",
+   "https://ro.scribd.com/document/672209974/cabane-si-refugii-montane",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/",
+   "https://www.infoalpin.ro/cabane-romania/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "d0af4896-de3e-48c8-86d8-796f697c51ae",
+  "name": "Refugiul Saua Grindului",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 6–8 locuri. Iglu din fibră de sticlă.",
+  "note_en": "About 6–8 places. Fibreglass igloo.",
+  "sources": [
+   "https://www.climbromania.ro/refugii",
+   "https://ro.scribd.com/document/672209974/cabane-si-refugii-montane",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/",
+   "https://www.infoalpin.ro/cabane-romania/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "afb79a59-a82b-4fc1-98be-b31f394b8ed8",
+  "name": "Refugiul Vârful Ascuțit",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 6–8 locuri. Iglu din fibră de sticlă.",
+  "note_en": "About 6–8 places. Fibreglass igloo.",
+  "sources": [
+   "https://www.climbromania.ro/refugii",
+   "https://ro.scribd.com/document/672209974/cabane-si-refugii-montane",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/",
+   "https://www.infoalpin.ro/cabane-romania/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "b819c36c-804f-491f-a491-477ca520abc6",
+  "name": "Refugiul Diana",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.climbromania.ro/refugii",
+   "https://ro.scribd.com/document/672209974/cabane-si-refugii-montane",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/",
+   "https://www.infoalpin.ro/cabane-romania/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "3a23d9a9-691c-48b0-9646-4e15b414e2ee",
+  "name": "Refugiul Saua Funduri",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.climbromania.ro/refugii",
+   "https://ro.scribd.com/document/672209974/cabane-si-refugii-montane",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/",
+   "https://www.infoalpin.ro/cabane-romania/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "eec62122-3bb2-405d-9497-5222adb09f84",
+  "name": "Șpirla",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–12 locuri.",
+  "note_en": "About 8–12 places.",
+  "sources": [
+   "https://www.climbromania.ro/refugii",
+   "https://ro.scribd.com/document/672209974/cabane-si-refugii-montane",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/",
+   "https://www.infoalpin.ro/cabane-romania/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "7889a1ef-e660-40f0-a521-c68df7135ab6",
+  "name": "Refugiul Sperantelor",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 4–6 locuri. Folosit mai ales de alpiniști.",
+  "note_en": "About 4–6 places. Used mostly by climbers.",
+  "sources": [
+   "https://www.climbromania.ro/refugii",
+   "https://ro.scribd.com/document/672209974/cabane-si-refugii-montane",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/",
+   "https://www.infoalpin.ro/cabane-romania/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "98958102-9701-496b-b7ad-fd4a22eb2bd4",
+  "name": "Refugiu Șaua Strunga",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 12–15 locuri. Construcție nouă din lemn.",
+  "note_en": "About 12–15 places. New wooden building.",
+  "sources": [
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "5fd5301f-41a3-4506-a407-da091f47fd8f",
+  "name": "Refugiul Șaua Bătrâna",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "e0130819-16a3-4eb2-b86b-7825dca137dc",
+  "name": "Refugiul Țigănești",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri. Tip iglu.",
+  "note_en": "About 8–10 places. Igloo type.",
+  "sources": [
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "399b0dcb-9e97-4dc2-9417-105c77d9b258",
+  "name": "Refugiul Coștila",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 10–12 locuri. Bază pentru alpiniști.",
+  "note_en": "About 10–12 places. A base for climbers.",
+  "sources": [
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://www.climbromania.ro/refugii",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "ca83d2e8-2839-4cf9-a5d9-35e143d5f606",
+  "name": "Refugiul Condor",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.retezat.ro/cabane-refugii-si-locuri-de-campare",
+   "https://ghidulmuntelui.ro/cabane"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "18e0765b-df63-4ad1-ad1b-842366705895",
+  "name": "Refugiul Salvamont Zănoaga",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 6–8 locuri.",
+  "note_en": "About 6–8 places.",
+  "sources": [
+   "https://www.retezat.ro/cabane-refugii-si-locuri-de-campare",
+   "https://ghidulmuntelui.ro/cabane"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "3f0800e5-c15f-4848-9325-ab7deaccce06",
+  "name": "Refugiul Alpin Stâna de Râu",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.retezat.ro/cabane-refugii-si-locuri-de-campare",
+   "https://ghidulmuntelui.ro/cabane"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "b97d7d01-5b23-47e1-8447-0a54607e625b",
+  "name": "Refugiul Iezer",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 25–30 locuri. Dotat cu sobă.",
+  "note_en": "About 25–30 places. Has a stove.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://webcamromania.ro/trasee-montane/cabane/",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "e47b3119-567d-4132-8aa0-ad2d858df23f",
+  "name": "Refugiul Agățat",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 6–8 locuri.",
+  "note_en": "About 6–8 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://webcamromania.ro/trasee-montane/cabane/",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "97d5be72-32ed-4515-a50d-a9e7b42345e1",
+  "name": "Refugiul Gărgălău",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 8–10 locuri.",
+  "note_en": "About 8–10 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://webcamromania.ro/trasee-montane/cabane/",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "45918890-a971-42ca-8ced-5bd9f25e923e",
+  "name": "Refugiul C.A.R. muntele Mare",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 10–12 locuri.",
+  "note_en": "About 10–12 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://webcamromania.ro/trasee-montane/cabane/",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
+ },
+ {
+  "poi_id": "78e7f4e1-961a-4434-9175-0e0536d381ce",
+  "name": "Refugiul Montan Creasta Cocoșului",
+  "state": "unknown",
+  "months": null,
+  "phones": [],
+  "website": null,
+  "note_ro": "Aproximativ 6–8 locuri.",
+  "note_en": "About 6–8 places.",
+  "sources": [
+   "https://www.ohda.ro/5-refugii-montane-din-tara",
+   "https://www.mountlift.com/de-vizitat/refugii",
+   "https://webcamromania.ro/trasee-montane/cabane/",
+   "https://www.traseepemunte.ro/cazare-la-munte/refugii-montane/"
+  ],
+  "source_date": null,
+  "checked_at": "2026-12-15"
  }
 ]

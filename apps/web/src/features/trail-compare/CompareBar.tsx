@@ -42,14 +42,14 @@ export function CompareBar() {
                 `/compare?slugs=${slugs.map(encodeURIComponent).join(',')}&from=${encodeURIComponent(from)}`,
               );
             }}
-            className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-semibold text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-semibold text-on-brand shadow-sm transition duration-150 hover:bg-brand/85 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-[0.97] motion-safe:hover:-translate-y-px motion-reduce:transition-none"
           >
             {t('bar.open', { count: slugs.length })}
           </Link>
           <button
             type="button"
             onClick={clearCompare}
-            className="inline-flex min-h-11 min-w-11 items-center rounded-full px-4 text-sm font-medium underline"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center rounded-full px-4 text-sm font-medium underline underline-offset-2 transition-colors duration-150 hover:bg-surface-muted hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:bg-border motion-reduce:transition-none"
           >
             {t('bar.clear')}
           </button>

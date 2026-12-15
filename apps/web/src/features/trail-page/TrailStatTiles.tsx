@@ -18,6 +18,24 @@ const ACCENT = 'var(--mt-chrome-accent)';
 
 /** "15,5 km" → a large "15,5" and a small "km"; every number large, every word small. */
 function Figure({ text }: { text: string }) {
+  // A range („15 h – 22 h 30”): each end stays whole, and may wrap after the dash.
+  const ends = text.split(' – ');
+  if (ends.length === 2) {
+    return (
+      <span className="flex flex-wrap items-baseline gap-x-1">
+        <span className="whitespace-nowrap">
+          <FigureParts text={ends[0] ?? ''} small /> <span className="text-sm text-white/60">–</span>
+        </span>
+        <span className="whitespace-nowrap">
+          <FigureParts text={ends[1] ?? ''} small />
+        </span>
+      </span>
+    );
+  }
+  return <FigureParts text={text} />;
+}
+
+function FigureParts({ text, small = false }: { text: string; small?: boolean }) {
   const parts = text.split(/(\d[\d.,]*)/).filter(Boolean);
   return (
     <span className="tabular-nums">
@@ -25,7 +43,7 @@ function Figure({ text }: { text: string }) {
         /^\d/.test(part) ? (
           <span
             key={i}
-            className="text-[1.75rem] leading-none font-bold tracking-tight sm:text-[2rem]"
+            className={`${small ? 'text-[1.5rem] sm:text-[1.625rem]' : 'text-[1.75rem] sm:text-[2rem]'} leading-none font-bold tracking-tight`}
           >
             {part}
           </span>
@@ -229,6 +247,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
         >
           <p className="m-0">{t('stats.durationInfo.formula')}</p>
           <p className="m-0">{t('stats.durationInfo.combine')}</p>
+          <p className="m-0">{t('stats.durationInfo.range')}</p>
           <p className="m-0">{t('stats.durationInfo.real')}</p>
         </div>
       ) : null}

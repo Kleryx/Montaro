@@ -145,6 +145,58 @@ async def _trail_ids_near_pois(db: Database, categories: tuple[str, ...]) -> set
     )
 
 
+# Named places a trail passes by, searched together with the trail's own name: "Negoiu" finds the
+# ridge trail over Vf. Negoiu even though its name does not mention the peak.
+PASSED_PLACE_CATEGORIES = (
+    "peak",
+    "saddle",
+    "alpine_hut",
+    "wilderness_hut",
+    "shelter",
+    "lake",
+    "waterfall",
+    "viewpoint",
+)
+
+
+# Words that say what kind of place it is ("Vf. Negoiu", "Vârful Negoiu", "Cabana Omu"). OSM
+# often names the place without them ("Negoiu"), so they are left out when places are matched.
+# When one of them is typed, only that kind of place counts.
+_PEAK = ("peak",)
+_HUT = ("alpine_hut", "wilderness_hut")
+_REFUGE = ("wilderness_hut", "shelter")
+PLACE_KIND_WORDS: dict[str, tuple[str, ...]] = {
+    **dict.fromkeys(("v", "vf", "varf", "varful", "varfu"), _PEAK),
+    **dict.fromkeys(("cab", "cabana"), _HUT),
+    **dict.fromkeys(("ref", "refugiu", "refugiul"), _REFUGE),
+    **dict.fromkeys(("lac", "lacul"), ("lake",)),
+    **dict.fromkeys(("sa", "saua"), ("saddle",)),
+}
+
+
+async def _trail_ids_passing_place(db: Database, nq: str) -> list[Any]:
+    """Trails within NEARBY_POI_M of a mountain place whose name has every word searched for."""
+    words = [w for w in nq.split() if w not in PLACE_KIND_WORDS]
+    if not words or sum(len(w) for w in words) < 3:
+        return []
+    kinds = [PLACE_KIND_WORDS[w] for w in nq.split() if w in PLACE_KIND_WORDS]
+    categories = kinds[0] if kinds else PASSED_PLACE_CATEGORIES
+    poi_ids = await db[m.POIS].distinct(
+        "_id",
+        {
+            "$and": [{"name_normalized": {"$regex": rf"(^| ){re.escape(w)}"}} for w in words],
+            "category": {"$in": categories},
+            "status": "active",
+        },
+    )
+    if not poi_ids:
+        return []
+    return await db[m.TRAIL_POIS].distinct(
+        "trail_id",
+        {"poi_id": {"$in": poi_ids[:200]}, "distance_from_trail_m": {"$lte": NEARBY_POI_M}},
+    )
+
+
 async def _trail_ids_with_forbidden_way(db: Database) -> set[Any]:
     """Trails with at least one member way tagged `dog=no` (SQL: join of members and ways)."""
     way_ids = await db[m.TRAIL_WAYS].distinct("_id", {"tags.dog": "no"})
@@ -225,6 +277,9 @@ async def build_query(db: Database, f: TrailFilters) -> Document:
             {"from_name": loose},
             {"to_name": loose},
         ]
+        passing = await _trail_ids_passing_place(db, nq)
+        if passing:
+            query["$or"].append({"_id": {"$in": passing}})
     return query
 
 
@@ -639,6 +694,12 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
     network = trail.get("network")
     raw_tags = trail.get("tags") or {}
     pois = await _trail_pois(db, trail["_id"])
+    # A trail composed of marked trails (an approved summit ascent) credits the first of them.
+    source = trail
+    if trail.get("composed_of"):
+        source = await db[m.TRAILS].find_one(
+            {"_id": trail["composed_of"][0]}, {"osm_type": 1, "osm_id": 1}
+        ) or trail
     return TrailDetail(
         **summary.model_dump(),
         description=trail.get("description"),
@@ -662,9 +723,9 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
         parent=await _parent(db, trail, locale),
         source=TrailSource(
             type="osm",
-            osm_type=OSM_TYPES.get(trail.get("osm_type", "r"), "relation"),
-            osm_id=trail["osm_id"],
-            osm_url=osm_url(trail),
+            osm_type=OSM_TYPES.get(source["osm_type"], "relation"),
+            osm_id=source["osm_id"],
+            osm_url=osm_url(source),
             osm_timestamp=trail.get("osm_timestamp"),
             imported_at=trail.get("imported_at"),
         ),

@@ -3,11 +3,12 @@
 import { useQuery } from '@tanstack/react-query';
 import type { GeoJSONSource, MapGeoJSONFeature } from 'maplibre-gl';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { hutProgramSchema } from '@/features/hut-status/api';
 import { HutProgramDetails } from '@/features/hut-status/HutProgram';
+import { RefugeNotice } from '@/features/hut-status/RefugeNotice';
 import { Link } from '@/i18n/navigation';
 import { useMap, useMapClick, useMapHover, useMapLayer } from '@/features/map';
 import { fetchPlace, placeKey } from '@/features/places/client';
@@ -42,7 +43,6 @@ export const HUT_STATUS_COLORS = { open: '#1F8A3B', closed: '#C62828', unknown: 
 /** Texts of the hover card (#1179), in both languages. */
 const HOVER_TEXT = {
   ro: {
-    unknown: 'necunoscut',
     elevation: 'Altitudine',
     hours: 'Program (OpenStreetMap)',
     capacity: 'Capacitate',
@@ -51,11 +51,8 @@ const HOVER_TEXT = {
     website: 'Site',
     loading: 'Se încarcă detaliile…',
     failed: 'Detaliile cabanei nu au putut fi încărcate.',
-    clickHint: 'Click pentru detalii.',
-    osm: 'Date din OpenStreetMap, nu sunt garantate.',
   },
   en: {
-    unknown: 'unknown',
     elevation: 'Elevation',
     hours: 'Hours (OpenStreetMap)',
     capacity: 'Capacity',
@@ -64,12 +61,10 @@ const HOVER_TEXT = {
     website: 'Website',
     loading: 'Loading details…',
     failed: 'The hut details could not be loaded.',
-    clickHint: 'Click for details.',
-    osm: 'Data from OpenStreetMap, not guaranteed.',
   },
 } as const;
 
-/** Real details of a hut from its place page: hours, capacity, contact; missing ones are „unknown”. */
+/** Real details of a hut from its place page: hours, capacity, contact; missing ones are left out. */
 function HutFacts({ id, locale }: { id: string; locale: string }) {
   const h = locale === 'en' ? HOVER_TEXT.en : HOVER_TEXT.ro;
   const place = useQuery({
@@ -80,22 +75,43 @@ function HutFacts({ id, locale }: { id: string; locale: string }) {
   if (place.isError) return <p className="text-xs text-text-muted">{h.failed}</p>;
   if (!place.data) return <p className="text-xs text-text-muted">{h.loading}</p>;
   const { facts, ele_m: ele } = place.data;
-  const rows: [string, string | null][] = [
-    [h.elevation, ele !== null ? `${Math.round(ele)} m` : null],
-    [h.hours, facts.opening_hours],
-    [h.capacity, facts.capacity !== null ? `${facts.capacity} ${h.places}` : null],
-    [h.phone, facts.phone],
-    [h.website, facts.website],
-  ];
+  const link = 'underline underline-offset-4';
+  // Only what is known: a missing detail is left out of the small card (the place page lists all).
+  const rows: [string, ReactNode][] = [];
+  if (ele !== null) rows.push([h.elevation, `${Math.round(ele)} m`]);
+  if (facts.opening_hours) rows.push([h.hours, facts.opening_hours]);
+  if (facts.capacity !== null) rows.push([h.capacity, `${facts.capacity} ${h.places}`]);
+  if (facts.phone) {
+    rows.push([
+      h.phone,
+      <a key="phone" href={`tel:${facts.phone.replace(/[^\d+]/g, '')}`} className={link}>
+        {facts.phone}
+      </a>,
+    ]);
+  }
+  if (facts.website) {
+    rows.push([
+      h.website,
+      <a
+        key="website"
+        href={facts.website}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className={`${link} break-all`}
+      >
+        {facts.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+      </a>,
+    ]);
+  }
+  if (rows.length === 0) return null;
   return (
     <div className="flex flex-col gap-1 text-sm">
       {rows.map(([label, value]) => (
         <p key={label}>
           <span className="font-medium">{label}: </span>
-          {value ?? <span className="text-text-muted">{h.unknown}</span>}
+          {value}
         </p>
       ))}
-      <p className="text-xs text-text-muted">{h.osm}</p>
     </div>
   );
 }
@@ -156,7 +172,6 @@ export function HutStatusLayer({
   const [selected, setSelected] = useState<Hut | null>(null);
   const [hovered, setHovered] = useState<{ hut: Hut; x: number; y: number } | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const h = locale === 'en' ? HOVER_TEXT.en : HOVER_TEXT.ro;
 
   const query = useQuery({
     queryKey: ['hut-status-map'],
@@ -277,7 +292,8 @@ export function HutStatusLayer({
   useMapHover([ICON_ID, BADGE_ID], (event) => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
     if (!event || !canHover()) {
-      hoverTimer.current = setTimeout(() => setHovered(null), 120);
+      // Long enough to move the pointer onto the card, whose links can be clicked.
+      hoverTimer.current = setTimeout(() => setHovered(null), 350);
       return;
     }
     const id = event.features?.[0]?.properties?.id as string | undefined;
@@ -313,7 +329,11 @@ export function HutStatusLayer({
       label={t(`poi.${hovered.hut.category}`)}
       statusLabel={t(`huts.status.${hovered.hut.status}`)}
       locale={locale}
-      hint={h.clickHint}
+      detailsLabel={t('huts.details')}
+      onEnter={() => {
+        if (hoverTimer.current) clearTimeout(hoverTimer.current);
+      }}
+      onLeave={() => setHovered(null)}
     />
   ) : null;
   if (!selected) return hoverCard;
@@ -364,7 +384,8 @@ export function HutStatusLayer({
               : t('huts.never')}
         </p>
       )}
-      {selected.program ? <HutProgramDetails program={selected.program} /> : null}
+      {selected.program ? <HutProgramDetails program={selected.program} compact /> : null}
+      <RefugeNotice category={selected.category} />
       <HutFacts id={selected.poi_id} locale={locale} />
       <Link href={`/places/${selected.poi_id}`} className="text-sm underline underline-offset-4">
         {t('huts.details')}
@@ -383,7 +404,9 @@ function HutHoverCard({
   label,
   statusLabel,
   locale,
-  hint,
+  detailsLabel,
+  onEnter,
+  onLeave,
 }: {
   hut: Hut;
   x: number;
@@ -392,18 +415,24 @@ function HutHoverCard({
   label: string;
   statusLabel: string;
   locale: string;
-  hint: string;
+  detailsLabel: string;
+  onEnter: () => void;
+  onLeave: () => void;
 }) {
   const rect = map?.getContainer().getBoundingClientRect();
   if (!rect) return null;
   const width = 288;
-  const left = Math.min(Math.max(8, rect.left + x + 16), window.innerWidth - width - 8);
-  const top = Math.max(8, Math.min(rect.top + y + 16, window.innerHeight - 320));
+  const left = Math.min(Math.max(8, rect.left + x + 8), window.innerWidth - width - 8);
+  // Close to the pointer (8 px), so it can move onto the card without crossing much map.
+  const top = Math.max(8, Math.min(rect.top + y + 8, window.innerHeight - 320));
   return (
     <div
-      role="tooltip"
+      role="dialog"
+      aria-label={hut.name ?? label}
       style={{ left, top, width }}
-      className="pointer-events-none fixed z-50 flex max-h-[60dvh] flex-col gap-2 overflow-hidden rounded-control bg-surface p-3 text-text shadow-raised"
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      className="fixed z-50 flex max-h-[60dvh] flex-col gap-2 overflow-y-auto rounded-control bg-surface p-3 text-text shadow-raised"
     >
       <div>
         <h3 className="text-sm font-semibold">{hut.name ?? label}</h3>
@@ -417,9 +446,12 @@ function HutHoverCard({
         />
         <span className="font-medium">{statusLabel}</span>
       </p>
-      {hut.program ? <HutProgramDetails program={hut.program} /> : null}
+      {hut.program ? <HutProgramDetails program={hut.program} compact /> : null}
+      <RefugeNotice category={hut.category} />
       <HutFacts id={hut.poi_id} locale={locale} />
-      <p className="text-xs text-text-muted">{hint}</p>
+      <Link href={`/places/${hut.poi_id}`} className="text-sm underline underline-offset-4">
+        {detailsLabel}
+      </Link>
     </div>
   );
 }

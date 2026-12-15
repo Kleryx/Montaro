@@ -14,6 +14,30 @@ export function splitDuration(seconds: number): { hours: number; minutes: number
   return { hours: Math.floor(total / 60), minutes: total % 60 };
 }
 
+/** Faster and slower than the DIN 33466 estimate: the time shown is a range, not one figure. */
+export const DURATION_FAST = 0.85;
+export const DURATION_SLOW = 1.25;
+
+/** The range of a walking time, rounded to 15 minutes (down for the fast end, up for the slow one). */
+export function durationRange(seconds: number): { min: number; max: number } {
+  const quarter = 15 * 60;
+  const min = Math.max(quarter, Math.floor((seconds * DURATION_FAST) / quarter) * quarter);
+  const max = Math.max(min, Math.ceil((seconds * DURATION_SLOW) / quarter) * quarter);
+  return { min, max };
+}
+
+function shortDuration(seconds: number): string {
+  const { hours, minutes } = splitDuration(seconds);
+  if (hours === 0) return `${minutes} min`;
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes}`;
+}
+
+/** „4 h 15 – 6 h 15”: the same units in Romanian and English. */
+export function formatDurationRange(seconds: number): string {
+  const { min, max } = durationRange(seconds);
+  return min === max ? shortDuration(min) : `${shortDuration(min)} – ${shortDuration(max)}`;
+}
+
 /**
  * The point `meters` along the trail, walking its parts in order. Gaps between parts are not
  * walked, because OpenStreetMap has no trail there. Past the end it returns the last point.

@@ -19,6 +19,7 @@ export type SectionKey =
   | 'trails'
   | 'verification'
   | 'overrides'
+  | 'summitRoutes'
   | 'alerts'
   | 'avalanche'
   | 'markingReports'
@@ -50,6 +51,7 @@ export const MENU: readonly MenuEntry[] = [
     children: [
       { key: 'verification', path: 'trails/verification', roles: EDITORS },
       { key: 'overrides', path: 'trails/overrides', roles: EDITORS },
+      { key: 'summitRoutes', path: 'trails/summit-routes', roles: EDITORS },
     ],
   },
   { key: 'alerts', path: 'alerts', roles: ['editor', 'admin', 'park_admin'] },

@@ -15,7 +15,7 @@
   },
   "invalid": {
     "title": "Alege 2 sau 3 trasee",
-    "message": "Alege din lista de carduri de mai sus 2 sau 3 trasee (sau caută-le după nume). Pentru comparație ai nevoie de cel puțin 2 trasee, cel mult 3.",
+    "message": "Caută 2 sau 3 trasee după nume sau alege-le de pe hartă. Pentru comparație ai nevoie de cel puțin 2 trasee, cel mult 3.",
     "tooMany": "Adresa conține mai mult de 3 trasee. Sunt comparate doar primele 3."
   },
   "unknown": "necunoscut",
@@ -114,7 +114,6 @@
     "results": "Rezultate",
     "saved": "Trasee salvate",
     "recent": "Recente",
-    "groups": "Pe grupe montane",
     "loading": "Se încarcă…",
     "error": "Lista de trasee nu a putut fi încărcată.",
     "empty": "Niciun traseu de afișat.",
@@ -123,6 +122,7 @@
     "length": "Lungime",
     "ascent": "Urcare",
     "duration": "Durată",
-    "difficulty": "Dificultate"
+    "difficulty": "Dificultate",
+    "fromMap": "Sau alege traseele de pe hartă, cu „Compară”"
   }
 }

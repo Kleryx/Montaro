@@ -57,6 +57,7 @@ function Header({ place }: { place: Place }) {
 
 function Loaded({ place }: { place: Place }) {
   const t = useTranslations('places');
+  const tHut = useTranslations('hut-status');
   const [lon, lat] = place.geometry.coordinates;
   const name = place.name ?? t('unnamed');
   return (
@@ -65,7 +66,11 @@ function Loaded({ place }: { place: Place }) {
       <PlaceMap lon={lon} lat={lat} name={name} />
       <VisiblePeaksSection placeId={place.id} />
       <PlacePhotos placeId={place.id} name={name} />
-      {isHut(place.category) ? <Callout variant="info" title={t('hutNotice')} /> : null}
+      {place.category === 'wilderness_hut' ? (
+        <Callout variant="info" title={tHut('refugeNotice')} />
+      ) : isHut(place.category) ? (
+        <Callout variant="info" title={t('hutNotice')} />
+      ) : null}
       {place.category === 'climbing_crag' ? <ClimbingFacts place={place} /> : null}
       <HutStatusSection placeId={place.id} />
       <NearestWater placeId={place.id} lon={lon} lat={lat} />

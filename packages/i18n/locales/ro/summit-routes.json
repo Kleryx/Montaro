@@ -1,0 +1,57 @@
+{
+  "title": "{start} → {peak}",
+  "startKind": {
+    "hut": "Cabană",
+    "trailhead": "Început de traseu"
+  },
+  "unknownPeak": "Vârf fără nume",
+  "unnamedTrail": "Traseu fără nume",
+  "unknown": "necunoscut",
+  "legs": "{count, plural, one {# traseu marcat} few {# trasee marcate} other {# de trasee marcate}}",
+  "legsTitle": "Traseele marcate urmate, în ordine",
+  "mapLabel": "Urcarea pe hartă, colorată după marcajul fiecărui traseu",
+  "noProfile": "Profilul de altitudine nu e disponibil.",
+  "stats": {
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "durationUp": "Durată la urcare",
+    "durationDown": "Durată la coborâre",
+    "sac": "Dificultate tehnică maximă (SAC)"
+  },
+  "statuses": {
+    "proposed": "De verificat",
+    "approved": "Aprobată",
+    "rejected": "Respinsă"
+  },
+  "admin": {
+    "title": "Urcări pe vârfuri",
+    "intro": "Urcări propuse automat din traseele marcate din OpenStreetMap și din modelul de teren. Verifică pe hartă că drumul are sens, apoi aprobă sau respinge. Doar cele aprobate apar public.",
+    "filters": "Filtre",
+    "status": "Stare",
+    "all": "Toate",
+    "search": "Vârf",
+    "loading": "Se încarcă…",
+    "loadError": "Nu am putut încărca urcările.",
+    "retry": "Reîncearcă",
+    "empty": "Nicio urcare pentru filtrele alese.",
+    "note": "Notă (opțional)",
+    "approve": "Aprob",
+    "reject": "Resping",
+    "reopen": "Înapoi la „De verificat”",
+    "saving": "Se salvează…",
+    "saved": {
+      "approved": "Aprobată. Acum e un traseu obișnuit: apare în lista de trasee, la căutare și pe pagina vârfului.",
+      "rejected": "Respinsă. Nu apare public.",
+      "proposed": "Înapoi la verificare."
+    },
+    "saveError": "Nu am putut salva decizia. Încearcă din nou.",
+    "forbidden": "Doar editorii pot aproba urcări.",
+    "openTrail": "Vezi traseul →",
+    "photos": {
+      "title": "Poze lângă traseu",
+      "none": "Nicio poză la cel mult 150 m de traseu.",
+      "hint": "Pozele vizibile la cel mult 150 m de traseu. La aprobare apar și la traseul nou; rămân și la locul lor de acum."
+    }
+  }
+}

@@ -140,7 +140,16 @@ function useSettledCenter(): Center | null {
  * Nothing is invented: a missing value reads "unknown" and a failure is shown as an error.
  */
 /** `hidden`: the band steps aside (e.g. while a trail preview card is open) and comes back as it was. */
-export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}) {
+/**
+ * Desktop: the band sits above the bottom row, where the "Report an incident" button (left) and
+ * the map attribution with the scale (right) stay visible: 24 px + the 48 px button + a gap.
+ */
+const BOTTOM_ROW = 24 + 48 + 8;
+
+export function ExploreWeatherBand({
+  hidden = false,
+  leftInset = 0,
+}: { hidden?: boolean; leftInset?: number } = {}) {
   const t = useTranslations('trail-weather');
   const locale = useLocale();
   const text = LOCAL_TEXT[locale === 'ro' ? 'ro' : 'en'];
@@ -167,6 +176,7 @@ export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}
   return (
     <section
       aria-labelledby="explore-weather-title"
+      style={isDesktop ? { left: leftInset + 12, right: 12, bottom: BOTTOM_ROW } : undefined}
       className="absolute inset-x-2 bottom-[calc(65px_+_env(safe-area-inset-bottom))] z-10 mx-auto max-w-2xl rounded-control bg-surface text-text shadow-raised md:bottom-3"
     >
       <div className="flex min-h-11 items-center gap-2 pl-3">
