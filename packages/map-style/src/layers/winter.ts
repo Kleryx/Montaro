@@ -111,6 +111,4 @@ export const layers: LayerSpecification[] = [
 export const legend: LegendEntry[] = [
   { color: WINTER_COLORS.line, icon: 'winter-snowshoe', labelKey: 'map-winter.snowshoe' },
   { color: WINTER_COLORS.line, icon: 'winter-ski', labelKey: 'map-winter.skiTouring' },
-  { labelKey: 'map-winter.difficulty' },
-  { labelKey: 'map-winter.note' },
 ];
