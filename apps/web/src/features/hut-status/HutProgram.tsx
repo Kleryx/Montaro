@@ -31,7 +31,14 @@ function hostOf(url: string): string {
  * comes from public sources, the sources, the date they were checked and a warning that it is not
  * guaranteed are always shown with it.
  */
-export function HutProgramDetails({ program }: { program: HutProgram }) {
+export function HutProgramDetails({
+  program,
+  compact = false,
+}: {
+  program: HutProgram;
+  /** On the map (hover and click cards): without the long warning and an unknown state, kept on the place page. */
+  compact?: boolean;
+}) {
   const t = useTranslations('hut-status');
   const locale = useLocale();
   const note =
@@ -46,12 +53,14 @@ export function HutProgramDetails({ program }: { program: HutProgram }) {
   );
   return (
     <div className="flex flex-col gap-1 text-sm">
-      <p>
-        <span className="font-medium">{t('program.label')}: </span>
-        {program.state === 'seasonal' && months
-          ? t('program.seasonal', { months })
-          : t(`program.state.${program.state}`)}
-      </p>
+      {compact && program.state === 'unknown' ? null : (
+        <p>
+          <span className="font-medium">{t('program.label')}: </span>
+          {program.state === 'seasonal' && months
+            ? t('program.seasonal', { months })
+            : t(`program.state.${program.state}`)}
+        </p>
+      )}
       {note ? <p>{note}</p> : null}
       {program.phones.length > 0 ? (
         <p>
@@ -107,7 +116,9 @@ export function HutProgramDetails({ program }: { program: HutProgram }) {
             ))}
             . {t('program.checked', { date: checked })}
           </p>
-          <p className="rounded-md bg-surface-muted px-2 py-1 text-xs">{t('program.disclaimer')}</p>
+          {compact ? null : (
+            <p className="rounded-md bg-surface-muted px-2 py-1 text-xs">{t('program.disclaimer')}</p>
+          )}
         </>
       ) : (
         <>
