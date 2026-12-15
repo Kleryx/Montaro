@@ -4,7 +4,9 @@ import { Callout } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 
+import { loadAnswers, type Experience } from '@/features/onboarding/answers';
 import type { TrailDetail } from '@/features/trail-page/api';
+import { API_URL } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 
 import { loadChecked, saveChecked } from './storage';
@@ -29,7 +31,12 @@ export const SALVAMONT_RECOMMENDATIONS = {
 
 type Source = { url: string; name: string; verifiedOn: string };
 
-const ITEMS: { id: string; target: (slug: string) => Target; source: Source }[] = [
+const ITEMS: { id: string; target: (trail: TrailDetail) => Target; source: Source }[] = [
+  {
+    id: 'level',
+    target: () => ({ kind: 'route', href: '/start' }),
+    source: SALVAMONT_RECOMMENDATIONS,
+  },
   {
     id: 'forecast',
     target: () => ({ kind: 'anchor', href: '#trail-weather-title' }),
@@ -47,12 +54,15 @@ const ITEMS: { id: string; target: (slug: string) => Target; source: Source }[] 
   },
   {
     id: 'tripPlan',
-    target: () => ({ kind: 'route', href: '/safety/trip-plans' }),
+    target: (trail) => ({
+      kind: 'route',
+      href: `/safety/trip-plans?trail=${encodeURIComponent(trail.id)}&trailName=${encodeURIComponent(trail.name.slice(0, 120))}`,
+    }),
     source: SALVAMONT_RECOMMENDATIONS,
   },
   {
     id: 'offline',
-    target: (slug) => ({ kind: 'route', href: `/trails/${slug}/card` }),
+    target: (trail) => ({ kind: 'route', href: `/trails/${trail.slug}/card` }),
     source: SALVAMONT_RECOMMENDATIONS,
   },
   {
@@ -109,11 +119,23 @@ export function PreDepartureCard({ trail }: { trail: TrailDetail }) {
   const format = useFormatter();
   const titleId = useId();
   const progressId = useId();
+  const tExperience = useTranslations('onboarding.experience');
+  const tEffort = useTranslations('explore.card');
   const [checked, setChecked] = useState<string[]>([]);
+  const [experience, setExperience] = useState<Experience | null>(null);
 
   useEffect(() => {
     setChecked(loadChecked(trail.slug));
+    // The level the person declared in /start, kept only in this browser; none means unknown.
+    setExperience(loadAnswers().experience);
   }, [trail.slug]);
+
+  const effort = trail.effort !== null && trail.effort >= 1 && trail.effort <= 4 ? trail.effort : null;
+  // Facts side by side, no verdict: the person decides whether the trail fits.
+  const levelNote = t('levelNote', {
+    level: experience ? tExperience(experience) : t('unknown'),
+    effort: effort ? tEffort(`effortValue.${effort}`) : t('unknown'),
+  });
 
   const toggle = (id: string, on: boolean) => {
     const next = on ? [...checked.filter((c) => c !== id), id] : checked.filter((c) => c !== id);
@@ -153,8 +175,19 @@ export function PreDepartureCard({ trail }: { trail: TrailDetail }) {
                 <span className={isChecked ? 'line-through' : undefined}>{t(`items.${item.id}`)}</span>
               </label>
               {/* Only the items with a target have a link text. */}
-              {item.target(trail.slug) ? (
-                <ItemLink target={item.target(trail.slug)} label={t(`links.${item.id}`)} />
+              {item.target(trail) ? (
+                <ItemLink target={item.target(trail)} label={t(`links.${item.id}`)} />
+              ) : null}
+              {item.id === 'offline' ? (
+                <a
+                  href={`${API_URL}/api/v1/trails/${encodeURIComponent(trail.slug)}/gpx`}
+                  className={LINK_CLASS}
+                >
+                  {t('links.gpx')}
+                </a>
+              ) : null}
+              {item.id === 'level' ? (
+                <p className="w-full pl-8 text-sm text-text-muted">{levelNote}</p>
               ) : null}
               <p className="w-full pb-1 pl-8 text-xs text-text-muted">
                 <a
