@@ -1,0 +1,42 @@
+{
+  "_comment": "Public RSS/Atom sources of the news page (#1032). `keywords` (normalised, whole words, no diacritics) keeps only the items of general feeds whose title or feed summary mentions the mountains; `null` keeps every item. Only title, link, date and the summary offered by the feed are stored. Feed URLs must be checked in a browser (see the Human-todo of #1032).",
+  "keywords": [
+    "salvamont", "salvamontul", "salvamontisti", "salvamontistii", "salvamontistilor",
+    "munte", "muntele", "muntelui", "munti", "muntii", "muntilor",
+    "montan", "montana", "montane", "montani",
+    "drumetie", "drumetii", "drumet", "drumeti", "drumetul", "drumetii",
+    "avalansa", "avalanse", "alpin", "alpinist", "alpinisti", "cabana", "cabane",
+    "bucegi", "fagaras", "retezat", "apuseni", "rodnei", "ceahlau", "parang", "piatra craiului",
+    "postavarul", "calimani", "hasmas", "vladeasa", "semenic", "ciucas", "cozia", "padina"
+  ],
+  "sources": [
+    {
+      "id": "salvamont",
+      "name": "Salvamont România",
+      "homepage": "https://www.salvamont.org.ro/",
+      "feed_url": "https://www.salvamont.org.ro/feed/",
+      "filter": false
+    },
+    {
+      "id": "digi24",
+      "name": "Digi24",
+      "homepage": "https://www.digi24.ro/",
+      "feed_url": "https://www.digi24.ro/rss",
+      "filter": true
+    },
+    {
+      "id": "mediafax",
+      "name": "Mediafax",
+      "homepage": "https://www.mediafax.ro/",
+      "feed_url": "https://www.mediafax.ro/rss/",
+      "filter": true
+    },
+    {
+      "id": "hotnews",
+      "name": "HotNews",
+      "homepage": "https://www.hotnews.ro/",
+      "feed_url": "https://www.hotnews.ro/rss",
+      "filter": true
+    }
+  ]
+}
