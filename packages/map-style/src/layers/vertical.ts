@@ -73,5 +73,4 @@ export const layers: LayerSpecification[] = [
 export const legend: LegendEntry[] = [
   { color: VIA_FERRATA_COLOR, icon: 'via-ferrata', labelKey: 'map-vertical.viaFerrata' },
   { icon: 'poi-climbing_crag', labelKey: 'map-vertical.crag' },
-  { labelKey: 'map-vertical.disclaimer' },
 ];

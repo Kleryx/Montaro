@@ -85,6 +85,4 @@ export const layers: LayerSpecification[] = [
 
 export const legend: LegendEntry[] = [
   { color: MTB_COLORS.outer, icon: 'mtb-bicycle', labelKey: 'map-mtb.route' },
-  { labelKey: 'map-mtb.scale' },
-  { labelKey: 'map-mtb.unknownScale' },
 ];
