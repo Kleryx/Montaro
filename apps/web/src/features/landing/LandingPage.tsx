@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Suspense } from 'react';
+import { type CSSProperties, Suspense } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
@@ -25,6 +25,7 @@ const ICONS_ALL = [
     icon: (
       <>
         <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+        <path className="mt-fx-fold" d="M9 4v13.5l6 2.5V6.5z" />
         <path d="M9 4v13.5M15 6.5V20" />
       </>
     ),
@@ -34,9 +35,13 @@ const ICONS_ALL = [
     href: '/plan',
     icon: (
       <>
-        <circle cx="6" cy="18" r="2.5" />
-        <circle cx="18" cy="6" r="2.5" />
-        <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+        <path
+          className="mt-fx-route"
+          pathLength={1}
+          d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"
+        />
+        <circle className="mt-fx-dot" cx="6" cy="18" r="2.5" />
+        <circle className="mt-fx-dot mt-fx-dot-end" cx="18" cy="6" r="2.5" />
       </>
     ),
   },
@@ -45,8 +50,8 @@ const ICONS_ALL = [
     href: '/safety/alerts',
     icon: (
       <>
-        <path d="M12 3 2 20h20z" />
-        <path d="M12 10v4.5M12 17.5h.01" />
+        <path className="mt-fx-ring" d="M12 3 2 20h20z" />
+        <path className="mt-fx-blink" d="M12 10v4.5M12 17.5h.01" />
       </>
     ),
   },
@@ -55,7 +60,7 @@ const ICONS_ALL = [
     href: '/saved',
     icon: (
       <>
-        <path d="M6 3h12v18l-6-4-6 4z" />
+        <path className="mt-fx-mark" d="M6 3h12v18l-6-4-6 4z" />
       </>
     ),
   },
@@ -179,19 +184,30 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
             </h2>
             <p className="text-text-muted">{t('briefFeatures.lead')}</p>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ICONS_ALL.map((item) => (
-              <li key={item.key}>
+          {/* Each feature in its own colour, with a small animation of its icon (#1308). */}
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {ICONS_ALL.map((item, index) => (
+              <li
+                key={item.key}
+                className="mt-feature-item"
+                style={{ '--mt-i': index } as CSSProperties}
+              >
                 <Link
                   href={item.href}
-                  className="mt-lift mt-press flex h-full gap-4 rounded-xl border border-border bg-surface p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  className={`mt-feature mt-feature-${item.key} group relative isolate flex h-full flex-col gap-4 overflow-hidden rounded-2xl border p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
                 >
-                  <svg {...ICON} width={28} height={28} className="mt-1 shrink-0 text-brand">
-                    {item.icon}
-                  </svg>
-                  <span className="flex flex-col gap-1">
+                  <span aria-hidden="true" className="mt-feature-glow" />
+                  <span aria-hidden="true" className="mt-feature-badge">
+                    <svg {...ICON} width={26} height={26} strokeWidth={1.9}>
+                      {item.icon}
+                    </svg>
+                  </span>
+                  <span className="flex flex-1 flex-col gap-1">
                     <span className="text-lg font-semibold">{t(`all.items.${item.key}.title`)}</span>
                     <span className="text-sm text-text-muted">{t(`all.items.${item.key}.body`)}</span>
+                  </span>
+                  <span aria-hidden="true" className="mt-feature-arrow">
+                    →
                   </span>
                 </Link>
               </li>

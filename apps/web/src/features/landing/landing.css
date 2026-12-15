@@ -234,3 +234,208 @@ form:focus-within .mt-ai .mt-ai-spark,
     transform: none;
   }
 }
+
+/* "Ce poți face în Muntaro" (#1308): each feature card in its own colour, with a soft gradient, a
+   badge in the colour, a glow that follows hover and a small animation of the icon. The "sun"
+   theme (high contrast) keeps the plain cards; with reduced motion nothing moves. */
+.mt-feature {
+  --f1: #16a34a;
+  --f2: #0d9488;
+  border-color: color-mix(in oklab, var(--f1) 28%, var(--color-border));
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--f2) 16%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in oklab, var(--f1) 10%, var(--color-surface)), var(--color-surface) 70%);
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 260ms ease,
+    border-color 200ms ease;
+}
+.mt-feature-plan {
+  --f1: #7c3aed;
+  --f2: #2563eb;
+}
+.mt-feature-alerts {
+  --f1: #ea580c;
+  --f2: #e11d48;
+}
+.mt-feature-saved {
+  --f1: #db2777;
+  --f2: #f59e0b;
+}
+.mt-feature:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklab, var(--f1) 70%, transparent);
+  box-shadow:
+    0 14px 30px -14px color-mix(in oklab, var(--f1) 55%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--f2) 30%, transparent);
+}
+.mt-feature-glow {
+  position: absolute;
+  z-index: -1;
+  inset: auto -30% -60% auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--f1) 30%, transparent), transparent 70%);
+  filter: blur(6px);
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 400ms ease;
+  opacity: 0.55;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-feature-glow {
+  transform: translate(-35%, -30%) scale(1.25);
+  opacity: 1;
+}
+.mt-feature-badge {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--f1), var(--f2));
+  box-shadow: 0 8px 18px -8px color-mix(in oklab, var(--f1) 80%, transparent);
+  transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.mt-feature:is(:hover, :focus-visible) .mt-feature-badge {
+  transform: rotate(-6deg) scale(1.08);
+}
+.mt-feature-arrow {
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--f1);
+  transition: transform 250ms ease;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-feature-arrow {
+  transform: translateX(6px);
+}
+[data-theme='dark'] .mt-feature-arrow {
+  color: color-mix(in oklab, var(--f1) 55%, #fff);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] .mt-feature-arrow {
+    color: color-mix(in oklab, var(--f1) 55%, #fff);
+  }
+}
+
+/* The icon of each card. */
+.mt-feature .mt-fx-fold,
+.mt-feature .mt-fx-ring,
+.mt-feature .mt-fx-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mt-feature .mt-fx-fold {
+  fill: color-mix(in oklab, #fff 25%, transparent);
+  transform-origin: left center;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-fx-fold {
+  animation: mt-fx-unfold 700ms ease-in-out;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-fx-route {
+  stroke-dasharray: 1;
+  animation: mt-sc-draw 900ms ease-out;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-fx-dot-end {
+  animation: mt-sc-hop 500ms 700ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-fx-ring {
+  animation: mt-fx-pulse 900ms ease-in-out 2;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-fx-blink {
+  animation: mt-fx-blink 450ms steps(2, jump-none) 3;
+}
+.mt-feature .mt-fx-mark {
+  transform-origin: center top;
+}
+.mt-feature:is(:hover, :focus-visible) .mt-fx-mark {
+  animation: mt-fx-drop 650ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  fill: color-mix(in oklab, #fff 35%, transparent);
+}
+@keyframes mt-fx-unfold {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  45% {
+    transform: scaleX(0.2);
+  }
+}
+@keyframes mt-fx-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+@keyframes mt-fx-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes mt-fx-drop {
+  0% {
+    transform: translateY(-40%) scaleY(0.6);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+/* The cards arrive one after another as the section scrolls into view (where supported). */
+@supports (animation-timeline: view()) {
+  .mt-feature-item {
+    animation: mt-feature-in linear both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--mt-i, 0) * 6%) entry calc(60% + var(--mt-i, 0) * 6%);
+  }
+}
+@keyframes mt-feature-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-theme='sun'] .mt-feature {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+[data-theme='sun'] .mt-feature-glow {
+  display: none;
+}
+[data-theme='sun'] .mt-feature-badge {
+  background: var(--color-text);
+  box-shadow: none;
+  color: var(--color-surface);
+}
+[data-theme='sun'] .mt-feature-arrow {
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-feature-item {
+    animation: none;
+  }
+  .mt-feature,
+  .mt-feature-glow,
+  .mt-feature-badge,
+  .mt-feature-arrow {
+    transition: none;
+  }
+  .mt-feature:is(:hover, :focus-visible),
+  .mt-feature:is(:hover, :focus-visible) :is(.mt-feature-glow, .mt-feature-badge, .mt-feature-arrow) {
+    transform: none;
+  }
+  .mt-feature:is(:hover, :focus-visible) :is(.mt-fx-fold, .mt-fx-route, .mt-fx-dot-end, .mt-fx-ring, .mt-fx-blink, .mt-fx-mark) {
+    animation: none;
+  }
+}
