@@ -11,6 +11,7 @@ import { Settings } from '@/components/Settings';
 import { Button, logout, Notice, useMe, useSetMe, webUrl } from '@/features/auth';
 import { AppleHealthSection } from '@/features/health-apple';
 import { HealthConnectSection } from '@/features/health-android';
+import { SubscriptionSection } from '@/features/subscription';
 import { usePreferences } from '@/providers/preferences';
 
 import { useLocalAccountStore } from './localStore';
@@ -182,6 +183,7 @@ export function ProfileScreen(): ReactNode {
 
       <HealthConnectSection />
 
+      <SubscriptionSection />
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
