@@ -11,15 +11,8 @@ export interface LayerToggle {
 export const LAYER_TOGGLES: readonly LayerToggle[] = [
   { id: 'trails', groups: ['trails', 'trail_labels', 'trailheads'] },
   { id: 'pois', groups: ['pois'] },
-  // Categories added in #1078, one switch each (landforms: couloirs, sinkholes and gorges);
-  // antennas and barriers are off until the user turns them on.
-  { id: 'poi_wayside_cross', groups: ['poi_wayside_cross'] },
-  { id: 'poi_ruins', groups: ['poi_ruins'] },
-  { id: 'poi_via_ferrata', groups: ['poi_via_ferrata'] },
-  { id: 'poi_weather_station', groups: ['poi_weather_station'] },
-  { id: 'poi_landforms', groups: ['poi_landforms'] },
-  { id: 'poi_mast', groups: ['poi_mast'], defaultShown: false },
-  { id: 'poi_barrier', groups: ['poi_barrier'], defaultShown: false },
+  // The categories of #1078 (crosses, ruins, via ferrata, weather stations, landforms, antennas,
+  // barriers) have no switch here since #1169: they are checkboxes in the legend, under „Editează”.
   { id: 'relief', groups: ['hillshade'] },
   { id: 'contours', groups: ['contours'] },
   { id: 'protected_areas', groups: ['protected_areas'] },
@@ -65,8 +58,7 @@ export const POI_CATEGORY_GROUPS: readonly PoiCategoryGroup[] = [
   { id: 'peaks', categories: ['peak', 'saddle'] },
   { id: 'viewpoints', categories: ['viewpoint'] },
   { id: 'access', categories: ['parking', 'bus_stop'] },
-  // Same ids as the switches of the same name in `LAYER_TOGGLES`: these categories are listed
-  // in the legend only while their switch is on.
+  // Controlled only from the legend (#1169); the style groups of the same names have no switch.
   { id: 'poi_wayside_cross', categories: ['wayside_cross'] },
   { id: 'poi_ruins', categories: ['ruins'] },
   { id: 'poi_via_ferrata', categories: ['via_ferrata'] },

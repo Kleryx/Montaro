@@ -431,7 +431,7 @@ function EntryRow({ entry }: { entry: LegendEntry }) {
   );
 }
 
-/** Categories of #1078 have a layer switch of their own: listed only while it is on. */
+/** Categories of #1078 belong to style groups without a switch (#1169): listed once the style has the group. */
 function hasOwnSwitchOn(category: string, activeGroups: readonly string[]): boolean {
   const group = POI_CATEGORY_GROUPS.find(
     (item) => item.id.startsWith('poi_') && item.categories.includes(category),
