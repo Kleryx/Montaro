@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { ALWAYS_SHOWN, BASEMAP_CHOICES, type Basemap, SATELLITE_BASEMAPS } from './groups';
 import { LayerThumb, previewSrc } from './LayerPreview';
-import { Legend } from './Legend';
+import { FilterActiveNote, Legend } from './Legend';
 import { SnowGroup } from './snow/SnowGroup';
 import type { SnowState } from './snow/useSnow';
 import { SunShadowGroup } from './SunShadowGroup';
@@ -44,6 +44,8 @@ export function LayersPanel({
 }) {
   const t = useTranslations('map-layers');
   return (
+    <>
+    <FilterActiveNote filter={layers.symbolFilter} />
     <Tabs
       label={t('tabs.label')}
       {...(tab ? { value: tab, onValueChange: (value: string) => onTabChange?.(value as PanelTab) } : {})}
@@ -142,6 +144,7 @@ export function LayersPanel({
           content: (
             <Legend
               poiCategories={layers.shownPoiCategories}
+              symbolFilter={layers.symbolFilter}
               activeGroups={
                 shadow.enabled ? [...layers.activeGroups, SHADOW_GROUP] : layers.activeGroups
               }
@@ -150,5 +153,6 @@ export function LayersPanel({
         },
       ]}
     />
+    </>
   );
 }

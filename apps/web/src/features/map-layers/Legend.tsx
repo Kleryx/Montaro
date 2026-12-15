@@ -10,6 +10,7 @@ import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
 import { HUT_CATEGORIES, HUT_STATUS_COLORS } from './huts/HutStatusLayer';
 import { POI_CATEGORY_GROUPS } from './groups';
+import type { SymbolFilter } from './useLayerChoices';
 import { LAYER_ICON_SVG, POI_ICON_SVG } from './poiIcons';
 import { PHOTOS_GROUP, PHOTOS_LEGEND } from './photos/PhotosLayer';
 import { TRAIL_HEAT_GROUP, TRAIL_HEAT_LEGEND } from './trail-heat/TrailHeatLayer';
@@ -31,6 +32,113 @@ const LINES = [
   { key: 'trailOther', color: TRAIL_LINE, dash: '4 4' },
   { key: 'trailAlternative', color: TRAIL_LINE, dash: '6 4' },
 ] as const;
+
+/** Texts of the symbol filter (#1089), kept here: the locale files are not part of this change. */
+const FILTER_TEXT = {
+  ro: {
+    hint: 'Bifează ce vrei să vezi pe hartă. Un traseu apare doar dacă forma și culoarea marcajului lui sunt bifate.',
+    shapeUnknown: 'Formă necunoscută',
+    colorUnknown: 'Culoare necunoscută',
+    only: 'Doar acesta',
+    onlyLabel: 'Arată doar „{name}”',
+    selectAll: 'Selectează tot',
+    selectNone: 'Debifează tot',
+    poiHint: 'Bifează categoriile de puncte de interes pe care vrei să le vezi pe hartă.',
+    activeTitle: 'Filtru activ pe hartă',
+    activeText: 'Harta nu arată toate marcajele sau simbolurile.',
+    showAll: 'Arată tot',
+    legendActive: 'filtru activ',
+  },
+  en: {
+    hint: 'Tick what you want to see on the map. A trail is shown only if both the shape and the colour of its marking are ticked.',
+    shapeUnknown: 'Unknown shape',
+    colorUnknown: 'Unknown colour',
+    only: 'Only this',
+    onlyLabel: 'Show only “{name}”',
+    selectAll: 'Select all',
+    selectNone: 'Untick all',
+    poiHint: 'Tick the categories of points of interest you want to see on the map.',
+    activeTitle: 'Filter active on the map',
+    activeText: 'The map does not show every marking or symbol.',
+    showAll: 'Show all',
+    legendActive: 'filter active',
+  },
+} as const;
+
+/** The texts of the symbol filter in the language of the page. */
+export function useFilterText() {
+  return FILTER_TEXT[useLocale() === 'en' ? 'en' : 'ro'];
+}
+
+/** A checkbox row of the legend: 44 px tall, with a button for „only this” when `onOnly` is given. */
+function CheckRow({
+  checked,
+  onChange,
+  onOnly,
+  onlyName,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  onOnly?: () => void;
+  onlyName?: string;
+  children: ReactNode;
+}) {
+  const text = useFilterText();
+  return (
+    <li className="flex min-h-11 items-center gap-1">
+      <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 text-sm text-text">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          className="size-5 shrink-0 cursor-pointer accent-accent"
+        />
+        {children}
+      </label>
+      {onOnly ? (
+        <button
+          type="button"
+          onClick={onOnly}
+          aria-label={text.onlyLabel.replace('{name}', onlyName ?? '')}
+          className="min-h-11 min-w-11 shrink-0 rounded-control px-2 text-xs font-medium text-text-muted underline hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+        >
+          {text.only}
+        </button>
+      ) : null}
+    </li>
+  );
+}
+
+/** A small text button of the legend, at least 44 × 44 px. */
+function ActionButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="min-h-11 min-w-11 rounded-control px-2 text-sm font-medium text-accent underline hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Shown while any marking or symbol is unchecked, so a filter is never forgotten. */
+export function FilterActiveNote({ filter }: { filter: SymbolFilter }) {
+  const text = useFilterText();
+  if (!filter.active) return null;
+  return (
+    <div
+      role="status"
+      className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface-muted px-3 py-1 text-sm text-text"
+    >
+      <p>
+        <span className="font-semibold">{text.activeTitle}.</span> {text.activeText}
+      </p>
+      <ActionButton onClick={filter.resetAll}>{text.showAll}</ActionButton>
+    </div>
+  );
+}
 
 function svgUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -310,13 +418,17 @@ function hasOwnSwitchOn(category: string, activeGroups: readonly string[]): bool
 export function Legend({
   activeGroups,
   poiCategories,
+  symbolFilter,
 }: {
   activeGroups: readonly string[];
   /** Categories of points of interest that are switched on; only these are listed (#716). */
   poiCategories: readonly string[];
+  /** The checkboxes (#1089); without it the legend only lists, as before. */
+  symbolFilter?: SymbolFilter;
 }) {
   const t = useTranslations('map-layers');
   const locale = useLocale() === 'en' ? 'en' : 'ro';
+  const text = useFilterText();
   const entries: LegendEntry[] = [
     ...getLegendEntries(activeGroups),
     ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
@@ -329,9 +441,12 @@ export function Legend({
   ];
 
   // Only the categories that are on, and none while the whole points layer is off.
+  // With the checkboxes, the unchecked categories stay in the list so they can be checked again.
   const shownPois = activeGroups.includes('pois')
     ? Object.entries(POI_ICON_SVG).filter(
-        ([category]) => poiCategories.includes(category) && hasOwnSwitchOn(category, activeGroups),
+        ([category]) =>
+          (symbolFilter !== undefined || poiCategories.includes(category)) &&
+          hasOwnSwitchOn(category, activeGroups),
       )
     : [];
 
@@ -343,41 +458,106 @@ export function Legend({
 
   return (
     <div className="flex flex-col gap-5">
+      {symbolFilter ? <FilterActiveNote filter={symbolFilter} /> : null}
+
       <section aria-labelledby="legend-markings">
         <h3 id="legend-markings" className="mb-2 text-sm font-semibold text-text">
           {t('legend.markings')}
         </h3>
-        <p className="mb-1 text-xs text-text-muted">{t('legend.markingShapes')}</p>
-        <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
-          {SHAPES.map((shape) => (
-            <li key={shape}>
-              <MarkingBadge
-                size="sm"
-                marking={{ shape, color: SHAPE_COLOR }}
-                label={t(`legend.shape.${shape}`)}
-              />
-            </li>
-          ))}
-        </ul>
-        <p className="mb-1 text-xs text-text-muted">{t('legend.markingColors')}</p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1">
-          {COLORS.map((color) => (
-            <li key={color}>
-              <MarkingBadge
-                size="sm"
-                marking={{ shape: COLOR_SHAPE, color }}
-                label={t(`legend.color.${color}`)}
-              />
-            </li>
-          ))}
-          <li>
-            <MarkingBadge
-              size="sm"
-              marking={UNKNOWN_MARKING}
-              label={markingLabel(UNKNOWN_MARKING, locale)}
-            />
-          </li>
-        </ul>
+        {symbolFilter ? (
+          <>
+            <p className="mb-1 text-xs text-text-muted">{text.hint}</p>
+            <div className="mb-1">
+              <ActionButton onClick={symbolFilter.resetMarkings}>{text.selectAll}</ActionButton>
+            </div>
+            <p className="mb-1 text-xs text-text-muted">{t('legend.markingShapes')}</p>
+            <ul className="mb-2 flex flex-col">
+              {SHAPES.map((shape) => (
+                <CheckRow
+                  key={shape}
+                  checked={!symbolFilter.hiddenShapes.includes(shape)}
+                  onChange={(checked) => symbolFilter.setMarkingShown('shape', shape, checked)}
+                  onOnly={() => symbolFilter.onlyMarking('shape', shape)}
+                  onlyName={t(`legend.shape.${shape}`)}
+                >
+                  <MarkingBadge
+                    size="sm"
+                    marking={{ shape, color: SHAPE_COLOR }}
+                    label={t(`legend.shape.${shape}`)}
+                  />
+                </CheckRow>
+              ))}
+              <CheckRow
+                checked={!symbolFilter.hiddenShapes.includes('unknown')}
+                onChange={(checked) => symbolFilter.setMarkingShown('shape', 'unknown', checked)}
+                onOnly={() => symbolFilter.onlyMarking('shape', 'unknown')}
+                onlyName={text.shapeUnknown}
+              >
+                <MarkingBadge size="sm" marking={UNKNOWN_MARKING} label={text.shapeUnknown} />
+              </CheckRow>
+            </ul>
+            <p className="mb-1 text-xs text-text-muted">{t('legend.markingColors')}</p>
+            <ul className="flex flex-col">
+              {COLORS.map((color) => (
+                <CheckRow
+                  key={color}
+                  checked={!symbolFilter.hiddenColors.includes(color)}
+                  onChange={(checked) => symbolFilter.setMarkingShown('color', color, checked)}
+                  onOnly={() => symbolFilter.onlyMarking('color', color)}
+                  onlyName={t(`legend.color.${color}`)}
+                >
+                  <MarkingBadge
+                    size="sm"
+                    marking={{ shape: COLOR_SHAPE, color }}
+                    label={t(`legend.color.${color}`)}
+                  />
+                </CheckRow>
+              ))}
+              <CheckRow
+                checked={!symbolFilter.hiddenColors.includes('unknown')}
+                onChange={(checked) => symbolFilter.setMarkingShown('color', 'unknown', checked)}
+                onOnly={() => symbolFilter.onlyMarking('color', 'unknown')}
+                onlyName={text.colorUnknown}
+              >
+                <MarkingBadge size="sm" marking={UNKNOWN_MARKING} label={text.colorUnknown} />
+              </CheckRow>
+            </ul>
+          </>
+        ) : (
+          <>
+            <p className="mb-1 text-xs text-text-muted">{t('legend.markingShapes')}</p>
+            <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
+              {SHAPES.map((shape) => (
+                <li key={shape}>
+                  <MarkingBadge
+                    size="sm"
+                    marking={{ shape, color: SHAPE_COLOR }}
+                    label={t(`legend.shape.${shape}`)}
+                  />
+                </li>
+              ))}
+            </ul>
+            <p className="mb-1 text-xs text-text-muted">{t('legend.markingColors')}</p>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              {COLORS.map((color) => (
+                <li key={color}>
+                  <MarkingBadge
+                    size="sm"
+                    marking={{ shape: COLOR_SHAPE, color }}
+                    label={t(`legend.color.${color}`)}
+                  />
+                </li>
+              ))}
+              <li>
+                <MarkingBadge
+                  size="sm"
+                  marking={UNKNOWN_MARKING}
+                  label={markingLabel(UNKNOWN_MARKING, locale)}
+                />
+              </li>
+            </ul>
+          </>
+        )}
       </section>
 
       <section aria-labelledby="legend-trails">
@@ -432,14 +612,40 @@ export function Legend({
           <h3 id="legend-poi" className="mb-2 text-sm font-semibold text-text">
             {t('legend.poi')}
           </h3>
-          <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-            {shownPois.map(([category, svg]) => (
-              <li key={category} className="flex min-h-8 items-center gap-2 text-sm text-text">
-                <img src={svgUrl(svg)} alt="" width={24} height={24} className="shrink-0" />
-                <span>{t(`poi.${category}`)}</span>
-              </li>
-            ))}
-          </ul>
+          {symbolFilter ? (
+            <>
+              <p className="mb-1 text-xs text-text-muted">{text.poiHint}</p>
+              <div className="mb-1 flex flex-wrap gap-x-2">
+                <ActionButton onClick={() => symbolFilter.setAllPoiShown(true)}>
+                  {text.selectAll}
+                </ActionButton>
+                <ActionButton onClick={() => symbolFilter.setAllPoiShown(false)}>
+                  {text.selectNone}
+                </ActionButton>
+              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-3">
+                {shownPois.map(([category, svg]) => (
+                  <CheckRow
+                    key={category}
+                    checked={poiCategories.includes(category)}
+                    onChange={(checked) => symbolFilter.setPoiShown(category, checked)}
+                  >
+                    <img src={svgUrl(svg)} alt="" width={24} height={24} className="shrink-0" />
+                    <span>{t(`poi.${category}`)}</span>
+                  </CheckRow>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {shownPois.map(([category, svg]) => (
+                <li key={category} className="flex min-h-8 items-center gap-2 text-sm text-text">
+                  <img src={svgUrl(svg)} alt="" width={24} height={24} className="shrink-0" />
+                  <span>{t(`poi.${category}`)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ) : null}
 

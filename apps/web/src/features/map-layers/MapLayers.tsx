@@ -9,6 +9,7 @@ import { HutStatusLayer } from './huts/HutStatusLayer';
 import { PhotosLayer } from './photos/PhotosLayer';
 import { WaterPointNote } from './water/WaterPointNote';
 import { SunShadowLayer, useDaylight, useSunShadow } from '@/features/map-terrain';
+import { useFilterText } from './Legend';
 import { LayersPanel, type PanelTab } from './LayersPanel';
 import { useSharedLayerChoices } from './LayerChoicesProvider';
 import { useSnow } from './snow/useSnow';
@@ -42,6 +43,7 @@ function LayersIcon() {
 export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
   const t = useTranslations('map-layers');
   const layers = useSharedLayerChoices();
+  const filterText = useFilterText();
   // Here and not in the panel, so the weather layer stays on the map when the panel closes.
   const weather = useWeather();
   const snow = useSnow();
@@ -61,19 +63,28 @@ export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
   };
   const iconButton = (which: PanelTab, label: string, glyph: ReactNode) => {
     const pressed = open && tab === which;
+    // A symbol filter is on: a dot on the legend button and the words in its name, so it is not forgotten.
+    const filtered = which === 'legend' && layers.symbolFilter.active;
+    const name = filtered ? `${label} (${filterText.legendActive})` : label;
     return (
       <button
         type="button"
-        aria-label={label}
-        title={label}
+        aria-label={name}
+        title={name}
         aria-haspopup="dialog"
         aria-expanded={pressed}
         onClick={() => openOn(which)}
-        className={`mt-press inline-flex size-12 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
+        className={`mt-press relative inline-flex size-12 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
           pressed ? 'bg-brand text-on-brand' : 'text-text hover:bg-surface-muted'
         }`}
       >
         {glyph}
+        {filtered ? (
+          <span
+            aria-hidden="true"
+            className="absolute right-2 top-2 size-2.5 rounded-full bg-accent ring-2 ring-surface"
+          />
+        ) : null}
       </button>
     );
   };
@@ -103,6 +114,7 @@ export function MapLayers({ icon = false }: { icon?: boolean } = {}) {
           }}
         >
           {t('open')}
+          {layers.symbolFilter.active ? ` (${filterText.legendActive})` : ''}
         </Button>
       )}
       <Sheet
