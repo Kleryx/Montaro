@@ -169,24 +169,36 @@ export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}
       aria-labelledby="explore-weather-title"
       className="absolute inset-x-2 bottom-[calc(65px_+_env(safe-area-inset-bottom))] z-10 mx-auto max-w-2xl rounded-control bg-surface text-text shadow-raised md:bottom-3"
     >
-      <h2 id="explore-weather-title" className="m-0 text-sm font-semibold">
+      <div className="flex min-h-11 items-center gap-2 pl-3">
+        <h2 id="explore-weather-title" className="m-0 min-w-0 flex-1 truncate text-sm font-semibold">
+          {t('week.title')}
+          {open && data ? (
+            <span className="font-normal text-text-muted">
+              {' · '}
+              {data.place ? data.place.name : t('unknown')}
+            </span>
+          ) : null}
+        </h2>
+        {open && data ? (
+          <a
+            href={data.provider.url}
+            rel="noreferrer"
+            title={data.provider.attribution}
+            className="min-w-0 shrink truncate text-xs text-text-muted underline"
+          >
+            {t('attributionLink', { provider: data.provider.name })}
+          </a>
+        ) : null}
+        {/* The toggle sits in the right corner, beside (never over) the provider link (#1267). */}
         <button
           type="button"
           aria-expanded={open}
           aria-controls="explore-weather-body"
           aria-label={`${t('week.title')}: ${open ? text.minimize : text.expand}`}
+          title={open ? text.minimize : text.expand}
           onClick={() => setChoice(!open)}
-          className={`mt-press flex min-h-9 w-full items-center justify-between gap-2 rounded-control px-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${open && data ? 'pr-28' : ''}`}
+          className="mt-press flex h-11 w-11 shrink-0 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         >
-          <span className="truncate">
-            {t('week.title')}
-            {open && data ? (
-              <span className="font-normal text-text-muted">
-                {' · '}
-                {data.place ? data.place.name : t('unknown')}
-              </span>
-            ) : null}
-          </span>
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
@@ -197,22 +209,12 @@ export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={`shrink-0 ${open ? '' : 'rotate-180'}`}
+            className={open ? '' : 'rotate-180'}
           >
             <path d="M5 8l5 5 5-5" />
           </svg>
         </button>
-      </h2>
-      {open && data ? (
-        <a
-          href={data.provider.url}
-          rel="noreferrer"
-          title={data.provider.attribution}
-          className="absolute right-9 top-0 flex h-9 items-center text-xs text-text-muted underline"
-        >
-          {t('attributionLink', { provider: data.provider.name })}
-        </a>
-      ) : null}
+      </div>
       {open ? (
         <div id="explore-weather-body" className="px-3 pb-2">
           {query.isError && query.error instanceof ApiError && query.error.code === 'point_outside_romania' ? (
