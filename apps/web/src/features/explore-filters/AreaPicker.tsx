@@ -39,6 +39,13 @@ export function AreaPicker({
   const ready = query.length >= MIN_QUERY && query === text.trim();
   const items = ready ? (search.data?.items ?? []) : [];
   const listId = `${base}-list`;
+  const message =
+    ready && search.isError
+      ? t('area.error')
+      : ready && search.isSuccess && items.length === 0
+        ? t('area.noResults')
+        : '';
+  const showPopup = open && ready && (items.length > 0 || message !== '');
 
   const pick = (index: number) => {
     const item = items[index];
@@ -67,75 +74,91 @@ export function AreaPicker({
       ) : (
         <p className="text-sm text-text-muted">{t('area.none')}</p>
       )}
-      <input
-        id={`${base}-input`}
-        type="search"
-        role="combobox"
-        aria-expanded={open && ready}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-describedby={`${base}-hint`}
-        aria-activedescendant={active >= 0 ? `${base}-opt-${active}` : undefined}
-        autoComplete="off"
-        placeholder={t('area.placeholder')}
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-          setOpen(true);
-          setActive(-1);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            event.preventDefault();
+      {/* The results float over the panel (#1271): opening them moves nothing below. */}
+      <div className="relative">
+        <input
+          id={`${base}-input`}
+          type="search"
+          role="combobox"
+          aria-expanded={open && ready && items.length > 0}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-describedby={`${base}-hint`}
+          aria-activedescendant={active >= 0 ? `${base}-opt-${active}` : undefined}
+          autoComplete="off"
+          placeholder={t('area.placeholder')}
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
             setOpen(true);
-            if (items.length === 0) return;
-            const down = event.key === 'ArrowDown';
-            setActive((c) =>
-              c < 0
-                ? down
-                  ? 0
-                  : items.length - 1
-                : (c + (down ? 1 : -1) + items.length) % items.length,
-            );
-          } else if (event.key === 'Enter' && active >= 0) {
-            event.preventDefault();
-            pick(active);
-          } else if (event.key === 'Escape' && open) {
-            event.stopPropagation();
+            setActive(-1);
+          }}
+          onFocus={() => setOpen(true)}
+          // A click outside moves the focus away and closes the list; a click on an option does not
+          // (its `mousedown` keeps the focus here).
+          onBlur={() => {
             setOpen(false);
-          }
-        }}
-        className="min-h-11 rounded-md border border-border-strong bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-      />
-      <ul
-        id={listId}
-        role="listbox"
-        aria-label={t('area.results')}
-        hidden={!(open && ready)}
-        className="rounded-md border border-border"
-      >
-        {items.map((item, index) => (
-          // Keyboard use goes through the input (aria-activedescendant), as in the combobox pattern.
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-          <li
-            key={item.id}
-            id={`${base}-opt-${index}`}
-            role="option"
-            aria-selected={index === active}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => pick(index)}
-            className={`min-h-11 cursor-pointer px-3 py-2 ${index === active ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+            setActive(-1);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              setOpen(true);
+              if (items.length === 0) return;
+              const down = event.key === 'ArrowDown';
+              setActive((c) =>
+                c < 0
+                  ? down
+                    ? 0
+                    : items.length - 1
+                  : (c + (down ? 1 : -1) + items.length) % items.length,
+              );
+            } else if (event.key === 'Enter' && active >= 0) {
+              event.preventDefault();
+              pick(active);
+            } else if (event.key === 'Escape' && open) {
+              event.stopPropagation();
+              setOpen(false);
+            }
+          }}
+          className="min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        />
+        <div
+          hidden={!showPopup}
+          className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-md border border-border bg-surface shadow-raised"
+        >
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={t('area.results')}
+            hidden={items.length === 0}
+            className="m-0 max-h-72 list-none overflow-y-auto p-1"
           >
-            {item.name}
-          </li>
-        ))}
-      </ul>
-      <p role="status" className="text-sm text-text-muted">
-        {ready && search.isError
-          ? t('area.error')
-          : ready && search.isSuccess && items.length === 0
-            ? t('area.noResults')
-            : ''}
+            {items.map((item, index) => (
+              // Keyboard use goes through the input (aria-activedescendant), as in the combobox pattern.
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+              <li
+                key={item.id}
+                id={`${base}-opt-${index}`}
+                role="option"
+                aria-selected={index === active}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => pick(index)}
+                className={`flex min-h-11 cursor-pointer items-center rounded-sm px-3 py-2 ${index === active ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+              >
+                {item.name}
+              </li>
+            ))}
+          </ul>
+          {message ? (
+            <p aria-hidden="true" className="m-0 px-3 py-2 text-sm text-text-muted">
+              {message}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <p role="status" className="sr-only">
+        {message}
       </p>
     </div>
   );
