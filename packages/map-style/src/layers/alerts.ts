@@ -134,8 +134,6 @@ export const layers: LayerSpecification[] = [
     },
     paint: {
       'text-color': '#101915',
-      'text-halo-color': '#FFFFFF',
-      'text-halo-width': 1.5,
     },
   }),
 ];

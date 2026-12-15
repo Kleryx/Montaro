@@ -110,8 +110,6 @@ export const layers: LayerSpecification[] = [
     },
     paint: {
       'text-color': HAZARD_RING,
-      'text-halo-color': HAZARD_STROKE,
-      'text-halo-width': 1.5,
     },
     metadata: { [GROUP_METADATA_KEY]: group },
   },
