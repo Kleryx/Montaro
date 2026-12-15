@@ -128,9 +128,7 @@ export function TrailsPage() {
         >
           {activeCount > 0 ? tp('filtersWithCount', { count: activeCount }) : tp('filters')}
         </Button>
-        <div className="min-w-48">
-          <SortSelect />
-        </div>
+        <SortSelect bordered />
         {usingLocation ? (
           <Button variant="secondary" type="button" onClick={stopLocation}>
             {tp('clearLocation')}

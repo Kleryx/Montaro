@@ -1,10 +1,17 @@
 'use client';
 
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
   MarkingBadge,
   SegmentedControl,
   Select,
   Switch,
+  Tooltip,
   TooltipProvider,
 } from '@montaro/ui';
 import { Button, FilterChip } from '@montaro/ui';
@@ -16,6 +23,7 @@ import { AreaPicker } from './AreaPicker';
 import { FamilyDogFilters, InfoTip, OptionIcon, OptionSwitch } from './FamilyDogFilters';
 import {
   ASCENT_STOPS_M,
+  DEFAULT_SORT,
   DURATION_STOPS_S,
   EFFORTS,
   LENGTH_STOPS_M,
@@ -102,22 +110,76 @@ const EFFORT_COLORS: Record<(typeof EFFORTS)[number], { on: string; off: string 
   4: { on: 'border-[#B3261E] bg-[#B3261E] text-white', off: 'border-[#B3261E] text-text' },
 };
 
+function SortIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4m-3.5 3.5L17 4l3.5 3.5" />
+    </svg>
+  );
+}
+
 /**
- * The sort of the list (#1174): it sits next to the search field, above the list, not inside the
- * filters. `distance` only shows when the URL has a position.
+ * The sort of the list (#1174, #1269): a square button with an icon, on the same row as the search
+ * and the filters, that opens the list of sorts. The chosen sort is ticked in the list; any sort
+ * other than the default puts a dot on the button (and its name in the button's label).
+ * `distance` only shows when the URL has a position. `bordered`: an outlined button, for a page
+ * where the buttons next to it are outlined too.
  */
-export function SortSelect() {
+export function SortSelect({ bordered = false }: { bordered?: boolean } = {}) {
   const t = useTranslations('explore-filters');
   const { filters, setFilters, canSortByDistance } = useTrailFilters();
   const sorts = SORTS.filter((s) => s !== 'distance' || canSortByDistance);
+  const changed = filters.sort !== DEFAULT_SORT;
+  const label = changed ? `${t('sort.label')}: ${t(`sort.${filters.sort}`)}` : t('sort.label');
   return (
-    <Select
-      label={t('sort.label')}
-      hideLabel
-      value={filters.sort}
-      onValueChange={(value) => setFilters({ sort: value as Sort })}
-      options={sorts.map((value) => ({ value, label: `${t('sort.label')}: ${t(`sort.${value}`)}` }))}
-    />
+    <TooltipProvider>
+      <DropdownMenu>
+        <Tooltip content={t('sort.label')}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={label}
+              className={`mt-press relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=open]:bg-surface-muted ${
+                bordered
+                  ? 'border-[1.5px] border-brand text-brand hover:bg-surface-muted'
+                  : 'text-text hover:bg-surface-muted'
+              }`}
+            >
+              <SortIcon />
+              {changed ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-brand ring-2 ring-surface"
+                />
+              ) : null}
+            </button>
+          </DropdownMenuTrigger>
+        </Tooltip>
+        <DropdownMenuContent>
+          <DropdownMenuLabel>{t('sort.label')}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={filters.sort}
+            onValueChange={(value) => setFilters({ sort: value as Sort })}
+          >
+            {sorts.map((value) => (
+              <DropdownMenuRadioItem key={value} value={value}>
+                {t(`sort.${value}`)}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </TooltipProvider>
   );
 }
 
