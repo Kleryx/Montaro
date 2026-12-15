@@ -97,3 +97,18 @@ export function reviewSummitRoute(id: string, decision: SummitStatus, note: stri
     schema: routeSchema,
   });
 }
+
+export const searchAscentsKey = (query: string) => ['summit-routes', 'search', query] as const;
+
+/** Approved ascents for the trails list: `bbox`, `q` and `area_id` of the list's query. */
+export function searchAscents(params: URLSearchParams, signal?: AbortSignal) {
+  const query = new URLSearchParams();
+  for (const key of ['bbox', 'q', 'area_id']) {
+    const value = params.get(key);
+    if (value) query.set(key, value);
+  }
+  return apiFetch(`/api/v1/summit-routes?${query.toString()}`, {
+    schema: z.object({ items: z.array(summarySchema) }),
+    signal,
+  });
+}

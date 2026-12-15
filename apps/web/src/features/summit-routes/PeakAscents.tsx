@@ -3,7 +3,8 @@
 import { Button, Callout, Skeleton } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 
 import { formatDurationRange, formatLength } from '@/features/trail-page/format';
 
@@ -48,15 +49,22 @@ function Ascent({ route, open, onToggle }: { route: SummitRoute; open: boolean; 
 /** "How to climb the peak": approved ascents made of marked trails. Hidden when there are none. */
 export function PeakAscents({ peakId }: { peakId: string }) {
   const t = useTranslations('summit-routes');
-  const [openId, setOpenId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const [openId, setOpenId] = useState<string | null>(searchParams.get('ascent'));
   const routes = useQuery({
     queryKey: peakRoutesKey(peakId),
     queryFn: ({ signal }) => fetchPeakRoutes(peakId, signal),
   });
+  const sectionRef = useRef<HTMLElement>(null);
+  const loaded = routes.isSuccess && routes.data.items.length > 0;
+  // Coming from the trails list: the section renders after its data, so the hash cannot scroll.
+  useEffect(() => {
+    if (loaded && searchParams.get('ascent')) sectionRef.current?.scrollIntoView({ block: 'start' });
+  }, [loaded, searchParams]);
   if (routes.isSuccess && routes.data.items.length === 0) return null;
   return (
-    <section aria-labelledby="peak-ascents" className="flex flex-col gap-3">
-      <h2 id="peak-ascents" className="text-xl font-semibold">
+    <section ref={sectionRef} id="peak-ascents" aria-labelledby="peak-ascents-title" className="flex scroll-mt-24 flex-col gap-3">
+      <h2 id="peak-ascents-title" className="text-xl font-semibold">
         {t('section.title')}
       </h2>
       <p className="text-sm text-text-muted">{t('section.intro')}</p>

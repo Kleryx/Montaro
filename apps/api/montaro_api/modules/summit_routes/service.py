@@ -4,13 +4,14 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.text import normalize
 from montaro_api.modules.alerts.service import Editor
 from montaro_api.modules.summit_routes.schema import SUMMIT_ROUTES
 from montaro_api.modules.summit_routes.schemas import ReviewIn, SummitRoute, SummitRouteSummary
-from montaro_api.modules.trails.service import _loose_pattern
+from montaro_api.modules.trails.service import PLACE_KIND_WORDS, _loose_pattern
 
 LIST_LIMIT = 300
 
@@ -102,3 +103,44 @@ async def approved_for_peak(db: Database, peak_id: uuid.UUID) -> list[Document]:
 
 def audit_view(doc: Document) -> dict[str, Any]:
     return {"status": doc.get("status"), "review_note": doc.get("review_note")}
+
+
+SEARCH_LIMIT = 20
+
+
+async def approved_search(
+    db: Database,
+    bbox: tuple[float, float, float, float] | None,
+    q: str | None,
+    area_id: uuid.UUID | None,
+) -> list[Document]:
+    """Approved ascents for the trails list: in the map's box, for the searched peak or start, in a
+    massif (any of their marked trails in it). Shortest first."""
+    query: Document = {"status": "approved"}
+    if bbox:
+        west, south, east, north = bbox
+        ring = [[west, south], [east, south], [east, north], [west, north], [west, south]]
+        query["geom"] = {"$geoIntersects": {"$geometry": {"type": "Polygon", "coordinates": [ring]}}}
+    if q and (nq := normalize(q)):
+        words = [w for w in nq.split() if w not in PLACE_KIND_WORDS]
+        if not words:
+            return []
+        query["$and"] = [
+            {
+                "$or": [
+                    {"peak_name": {"$regex": _loose_pattern(word), "$options": "i"}},
+                    {"start.name": {"$regex": _loose_pattern(word), "$options": "i"}},
+                ]
+            }
+            for word in words
+        ]
+    if area_id:
+        trail_ids = await db[m.TRAIL_AREAS].distinct("trail_id", {"area_id": area_id})
+        query["legs.trail_id"] = {"$in": trail_ids}
+    return [
+        doc
+        async for doc in db[SUMMIT_ROUTES]
+        .find(query, {"geom": 0, "profile": 0})
+        .sort([("peak_name", 1), ("length_m", 1)])
+        .limit(SEARCH_LIMIT)
+    ]

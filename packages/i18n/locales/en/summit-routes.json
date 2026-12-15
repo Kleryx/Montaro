@@ -57,5 +57,9 @@
     "saveError": "Could not save the decision. Try again.",
     "forbidden": "Only editors can approve ascents.",
     "openPeak": "See it on the peak page →"
-  }
+  },
+  "list": {
+    "title": "{count, plural, one {Summit ascent} other {Summit ascents}}"
+  },
+  "composedOf": "{count, plural, one {ascent on # marked trail} other {ascent on # marked trails}}"
 }

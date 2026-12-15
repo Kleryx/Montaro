@@ -65,3 +65,7 @@ class PeakSummitRoutes(BaseModel):
 class ReviewIn(BaseModel):
     decision: Status
     note: Annotated[str, Field(max_length=1000)] | None = None
+
+
+class SummitRouteSearch(BaseModel):
+    items: list[SummitRouteSummary]

@@ -57,5 +57,9 @@
     "saveError": "Nu am putut salva decizia. Încearcă din nou.",
     "forbidden": "Doar editorii pot aproba urcări.",
     "openPeak": "Vezi pe pagina vârfului →"
-  }
+  },
+  "list": {
+    "title": "{count, plural, one {Urcare pe vârf} other {Urcări pe vârfuri}}"
+  },
+  "composedOf": "{count, plural, one {urcare din # traseu marcat} few {urcare din # trasee marcate} other {urcare din # de trasee marcate}}"
 }
