@@ -126,7 +126,6 @@
     "locate": "Sort by distance from me",
     "locating": "Finding your location…",
     "locationDenied": "Could not get your location. Check the location permission in your browser.",
-    "locationNote": "Your location is asked for only after you press the button. The link keeps a rounded position, about one kilometre wide.",
     "clearLocation": "Stop using my location"
   }
 }

@@ -148,9 +148,7 @@ export function TrailsPage() {
         <p role="alert" className="text-sm text-critical-text">
           {tp('locationDenied')}
         </p>
-      ) : (
-        <p className="text-xs text-text-muted">{tp('locationNote')}</p>
-      )}
+      ) : null}
 
       {filtersOpen ? (
         <div className="rounded-md border border-border bg-surface p-3">
