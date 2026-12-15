@@ -200,7 +200,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: '/activities',
     key: 'activities',
-    shortcuts: [{ href: '/activities', key: 'dashboard' }],
+    shortcuts: [],
     icon: (
       <svg {...iconProps}>
         <path d="M3 12h4l3-7 4 14 3-7h4" />

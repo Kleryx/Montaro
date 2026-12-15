@@ -143,12 +143,14 @@ function snap(box: Box): Box {
  */
 function drawPhotoIcon(stack: boolean): { width: number; height: number; data: Uint8ClampedArray } {
   const ratio = 2;
-  const size = 34 * ratio;
+  // Drawn on a 34 px grid and shrunk to 80 %, so the frame is about 19 px on the map.
+  const shrink = 0.8;
+  const size = Math.round(34 * shrink * ratio);
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-  ctx.scale(ratio, ratio);
+  ctx.scale(ratio * shrink, ratio * shrink);
   const frame = (x: number, y: number, grow: number) => {
     ctx.beginPath();
     ctx.roundRect(x - grow, y - grow, 24 + 2 * grow, 24 + 2 * grow, 6 + grow);
@@ -170,12 +172,8 @@ function drawPhotoIcon(stack: boolean): { width: number; height: number; data: U
   ctx.fillStyle = BUBBLE_COLOR;
   frame(x, y, 0);
   ctx.fill();
-  // Contur negru subțire (#1168).
-  ctx.strokeStyle = '#111111';
-  ctx.lineWidth = 1.3;
-  ctx.stroke();
-  // The sun and the two peaks are cut out of the frame.
-  ctx.globalCompositeOperation = 'destination-out';
+  // The sun and the two peaks are drawn in white on the frame.
+  ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
   ctx.arc(x + 16, y + 8.5, 2.3, 0, Math.PI * 2);
   ctx.fill();
@@ -187,7 +185,6 @@ function drawPhotoIcon(stack: boolean): { width: number; height: number; data: U
   ctx.lineTo(x + 20.5, y + 20);
   ctx.closePath();
   ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
   const image = ctx.getImageData(0, 0, size, size);
   return { width: size, height: size, data: image.data };
 }
@@ -224,20 +221,6 @@ function drawPinIcon(image: CanvasImageSource, width: number, height: number) {
   ctx.lineTo(w / 2, y + box + tip);
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
-  // Conturul negru subțire al pinului, sub miniatură (#1168).
-  ctx.save();
-  ctx.strokeStyle = '#111111';
-  ctx.lineWidth = 1.2;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.roundRect(x, y, box, box, 6);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(w / 2 - 8, y + box);
-  ctx.lineTo(w / 2, y + box + tip);
-  ctx.lineTo(w / 2 + 8, y + box);
-  ctx.stroke();
   ctx.restore();
   const inner = box - frame * 2;
   const scale = Math.max(inner / width, inner / height);
@@ -301,20 +284,6 @@ function drawStackPin(image: HTMLImageElement | null, count: string) {
   ctx.lineTo(x + box / 2, y + box + tip);
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
-  // Conturul negru subțire al pinului, sub miniatură (#1168).
-  ctx.save();
-  ctx.strokeStyle = '#111111';
-  ctx.lineWidth = 1.2;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.roundRect(x, y, box, box, 6);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(w / 2 - 8, y + box);
-  ctx.lineTo(w / 2, y + box + tip);
-  ctx.lineTo(w / 2 + 8, y + box);
-  ctx.stroke();
   ctx.restore();
   const inner = box - frame * 2;
   ctx.save();
@@ -672,7 +641,7 @@ export function PhotosLayer({
           'icon-allow-overlap': true,
           'text-font': FONT,
           'text-size': 11,
-          'text-offset': [1.25, -1.2],
+          'text-offset': [1.0, -0.95],
           'text-allow-overlap': true,
         },
         paint: {

@@ -26,7 +26,7 @@ const MIN_ZOOM = 11;
  * The badge sits on the bottom-right corner of the hut icon, in screen pixels, so it stays there
  * when the map is rotated or tilted (#1024). Positive y is down on the screen.
  */
-const BADGE_OFFSET: [number, number] = [8, 8];
+const BADGE_OFFSET: [number, number] = [11, 8];
 /**
  * The name stays this far from the icon's centre, past the badge, so the badge never covers it
  * (#1024); in ems of 12 px. Below the icon first; when another marker is there (the map turned),
@@ -216,6 +216,8 @@ export function HutStatusLayer({
           'circle-radius': 5,
           'circle-translate': BADGE_OFFSET,
           'circle-translate-anchor': 'viewport',
+          'circle-stroke-color': '#FFFFFF',
+          'circle-stroke-width': 1.5,
           'circle-color': [
             'match',
             ['get', 'status'],
