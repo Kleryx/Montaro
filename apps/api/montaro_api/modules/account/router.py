@@ -16,6 +16,7 @@ from montaro_api.modules.account.schemas import (
     MapPreferences,
     SessionList,
     UpdateProfileRequest,
+    WeatherPreferences,
 )
 from montaro_api.modules.auth import service as auth_service
 from montaro_api.modules.auth.backend import request_token
@@ -91,3 +92,16 @@ async def get_map_preferences(user: UserDep, db: DbDep) -> dict[str, object]:
 @router.put("/map-preferences", response_model=MapPreferences)
 async def put_map_preferences(body: MapPreferences, user: UserDep, db: DbDep) -> dict[str, object]:
     return await service.save_map_preferences(db, user.id, body.basemap, body.layers)
+
+
+@router.get("/weather-preferences", response_model=WeatherPreferences)
+async def get_weather_preferences(user: UserDep, db: DbDep) -> dict[str, object]:
+    """Whether the weather band of `/explore` was left open or minimized."""
+    return await service.weather_preferences(db, user.id)
+
+
+@router.put("/weather-preferences", response_model=WeatherPreferences)
+async def put_weather_preferences(
+    body: WeatherPreferences, user: UserDep, db: DbDep
+) -> dict[str, object]:
+    return await service.save_weather_preferences(db, user.id, bool(body.open))

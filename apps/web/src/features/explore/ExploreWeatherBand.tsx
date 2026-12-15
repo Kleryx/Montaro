@@ -3,9 +3,11 @@
 import { UnknownValue } from '@montaro/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { z } from 'zod';
 
-import { ApiError } from '@/lib/api';
+import { ApiError, apiFetch } from '@/lib/api';
+import { useSession } from '@/lib/session';
 
 import { useMap } from '../map';
 import { fetchPointWeather, pointWeatherKey, type PointDay } from '../trail-weather/api';
@@ -22,11 +24,84 @@ export const SETTLE_MS = 700;
 const LOCAL_TEXT = {
   ro: {
     outside: 'Prognoza e disponibilă doar pentru România. Mută harta peste țară.',
+    minimize: 'Minimizează prognoza',
+    expand: 'Extinde prognoza',
   },
   en: {
     outside: 'The forecast is only available for Romania. Move the map over the country.',
+    minimize: 'Minimize the forecast',
+    expand: 'Expand the forecast',
   },
 } as const;
+
+/** Where the open/minimized choice is kept in this browser (logged out, and as a copy when logged in). */
+const OPEN_KEY = 'montaro.explore.weatherOpen';
+const preferenceSchema = z.object({ open: z.boolean().nullable() });
+
+function readOpen(): boolean | null {
+  try {
+    const raw = window.localStorage.getItem(OPEN_KEY);
+    return raw === 'open' ? true : raw === 'closed' ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeOpen(open: boolean): void {
+  try {
+    window.localStorage.setItem(OPEN_KEY, open ? 'open' : 'closed');
+  } catch {
+    // Not persisted; the choice still applies to this visit.
+  }
+}
+
+/**
+ * The open/minimized choice of the band: in this browser when logged out, on the account (with a
+ * browser copy) when logged in. `null` means never chosen, so the screen size decides.
+ */
+function useOpenChoice(): [boolean | null, (open: boolean) => void] {
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const { status } = useSession();
+  const loggedIn = status === 'authenticated';
+  useEffect(() => {
+    setChoice(readOpen());
+  }, []);
+  useEffect(() => {
+    if (!loggedIn) return;
+    const controller = new AbortController();
+    apiFetch('/api/v1/me/weather-preferences', {
+      schema: preferenceSchema,
+      signal: controller.signal,
+    }).then(
+      (saved) => {
+        if (saved.open === null) return;
+        setChoice(saved.open);
+        writeOpen(saved.open);
+      },
+      () => {
+        // The browser copy stays in use.
+      },
+    );
+    return () => controller.abort();
+  }, [loggedIn]);
+  const update = useCallback(
+    (open: boolean) => {
+      setChoice(open);
+      writeOpen(open);
+      if (loggedIn) {
+        apiFetch('/api/v1/me/weather-preferences', {
+          method: 'PUT',
+          body: { open },
+          schema: preferenceSchema,
+        }).catch(() => {
+          // Kept in this browser; the account copy is retried at the next change.
+        });
+      }
+    },
+    [loggedIn],
+  );
+  return [choice, update];
+}
 
 interface Center {
   lat: number;
@@ -71,7 +146,7 @@ export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}
   const text = LOCAL_TEXT[locale === 'ro' ? 'ro' : 'en'];
   const format = useFormatter();
   const isDesktop = useMediaQuery('(min-width: 768px)');
-  const [choice, setChoice] = useState<boolean | null>(null);
+  const [choice, setChoice] = useOpenChoice();
   const open = choice ?? isDesktop;
   const center = useSettledCenter();
 
@@ -94,15 +169,16 @@ export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}
       aria-labelledby="explore-weather-title"
       className="absolute inset-x-2 bottom-[calc(65px_+_env(safe-area-inset-bottom))] z-10 mx-auto max-w-2xl rounded-control bg-surface text-text shadow-raised md:bottom-3"
     >
-      <h2 id="explore-weather-title" className="m-0 text-base font-semibold">
+      <h2 id="explore-weather-title" className="m-0 text-sm font-semibold">
         <button
           type="button"
           aria-expanded={open}
           aria-controls="explore-weather-body"
+          aria-label={`${t('week.title')}: ${open ? text.minimize : text.expand}`}
           onClick={() => setChoice(!open)}
-          className="mt-press flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          className={`mt-press flex min-h-9 w-full items-center justify-between gap-2 rounded-control px-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${open && data ? 'pr-28' : ''}`}
         >
-          <span>
+          <span className="truncate">
             {t('week.title')}
             {open && data ? (
               <span className="font-normal text-text-muted">
@@ -111,11 +187,34 @@ export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}
               </span>
             ) : null}
           </span>
-          <span aria-hidden="true">{open ? '▾' : '▴'}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`shrink-0 ${open ? '' : 'rotate-180'}`}
+          >
+            <path d="M5 8l5 5 5-5" />
+          </svg>
         </button>
       </h2>
+      {open && data ? (
+        <a
+          href={data.provider.url}
+          rel="noreferrer"
+          title={data.provider.attribution}
+          className="absolute right-9 top-0 flex h-9 items-center text-xs text-text-muted underline"
+        >
+          {t('attributionLink', { provider: data.provider.name })}
+        </a>
+      ) : null}
       {open ? (
-        <div id="explore-weather-body" className="px-3 pb-3">
+        <div id="explore-weather-body" className="px-3 pb-2">
           {query.isError && query.error instanceof ApiError && query.error.code === 'point_outside_romania' ? (
             <p role="alert">{text.outside}</p>
           ) : query.isError ? (
@@ -129,18 +228,12 @@ export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}
               {data.stale ? <p className="mb-2 text-sm">{t('stale')}</p> : null}
               <ul
                 aria-label={t('week.title')}
-                className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1"
+                className="m-0 flex list-none gap-1.5 overflow-x-auto p-0"
               >
                 {data.days.map((day) => (
                   <DayCell key={day.date} day={day} number={number} unknown={unknown} />
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-text-muted">
-                {data.provider.attribution}{' '}
-                <a href={data.provider.url} rel="noreferrer" className="underline">
-                  {t('attributionLink', { provider: data.provider.name })}
-                </a>
-              </p>
             </>
           )}
         </div>
@@ -176,7 +269,7 @@ function DayCell({
   return (
     <li
       data-date={day.date}
-      className="flex min-w-[4.5rem] flex-1 flex-col items-center gap-1 rounded-md border border-border p-2 text-sm"
+      className="flex min-w-[4.5rem] flex-1 flex-col items-center gap-0.5 rounded-md border border-border px-1 py-1 text-xs"
     >
       <span className="font-medium">{label}</span>
       {code ? (
@@ -185,7 +278,10 @@ function DayCell({
           <span className="sr-only">{t(`codes.${code.key}`)}</span>
         </>
       ) : (
-        unknown
+        <span className="flex h-8 items-center text-text-muted">
+          <span aria-hidden="true">—</span>
+          <span className="sr-only">{t('unknown')}</span>
+        </span>
       )}
       {temperature(day.temperature_max_c, t('temperatureMax'))}
       {temperature(day.temperature_min_c, t('temperatureMin'))}
