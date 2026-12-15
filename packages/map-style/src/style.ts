@@ -42,7 +42,7 @@ function orderedLayers(context: LayerContext): LayerSpecification[] {
     ...hillshadeLayers(palette),
     ...contourLayers(palette),
     ...OVERLAYS_BELOW_TRAILS.flatMap((module) => module.layers),
-    ...roadAndBuildingLayers(palette),
+    ...roadAndBuildingLayers(context),
     ...protectedAreaLayers(palette),
     ...maskLayers(palette),
     ...trailLayers(palette),

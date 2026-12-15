@@ -1,4 +1,8 @@
-import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
+import type {
+  ExpressionSpecification,
+  FilterSpecification,
+  LayerSpecification,
+} from '@maplibre/maplibre-gl-style-spec';
 
 import {
   IS_ALTERNATIVE,
@@ -61,17 +65,59 @@ export function groundLayers(light: MapPalette): Layer[] {
       type: 'fill',
       source: BASEMAP,
       'source-layer': 'landcover',
-      ...(topo ? { filter: ['in', ['get', 'subclass'], ['literal', ['forest', 'scrub', 'bare_rock', 'scree']]] } : {}),
+      ...(topo
+        ? { filter: ['in', ['get', 'subclass'], ['literal', ['forest', 'scrub', 'heath', 'bare_rock', 'scree']]] }
+        : {}),
       paint: {
         'fill-color': topo
-          ? ['match', ['get', 'subclass'], 'forest', light.forest, 'scrub', topo.scrub, topo.rock]
-          : ['match', ['get', 'class'], ['wood', 'forest'], light.forest, light.land],
+          ? [
+              'match',
+              ['get', 'subclass'],
+              'forest',
+              light.forest,
+              ['scrub', 'heath'],
+              topo.scrub,
+              topo.rock,
+            ]
+          : [
+              'match',
+              ['get', 'subclass'],
+              ['bare_rock', 'scree'],
+              light.detail.rock,
+              ['scrub', 'heath'],
+              light.detail.scrub,
+              ['match', ['get', 'class'], ['wood', 'forest'], light.forest, light.land],
+            ],
         // Tile-urile au acoperirea terenului doar de la z7. În 3D, tile-urile din depărtare vin la
         // un zoom mai mic decât cele din față, iar harta se rupea într-o bandă verde și una albă.
         // Acoperirea apare treptat după zoom-ul camerei, deci la fel pe toată harta.
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, topo?.coverOpacity ?? 1],
       },
     } as Layer),
+    // Mlaștini: o umplere albastră ștearsă, cu linii albastre scurte pe contur (fără icoane în sprite).
+    tag('basemap', {
+      id: 'landcover-wetland',
+      type: 'fill',
+      source: BASEMAP,
+      'source-layer': 'landcover',
+      minzoom: 10,
+      filter: ['==', ['get', 'class'], 'wetland'],
+      paint: { 'fill-color': light.detail.wetland, 'fill-opacity': 0.35 },
+    }),
+    tag('basemap', {
+      id: 'landcover-wetland-edge',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'landcover',
+      minzoom: 12,
+      filter: ['==', ['get', 'class'], 'wetland'],
+      paint: {
+        'line-color': light.detail.wetlandLine,
+        'line-opacity': 0.6,
+        'line-width': 1.2,
+        'line-dasharray': [1, 2],
+      },
+    }),
     tag('basemap', {
       id: 'water',
       type: 'fill',
@@ -82,9 +128,29 @@ export function groundLayers(light: MapPalette): Layer[] {
   ];
 }
 
-/** Drumuri și clădiri: peste curbele de nivel. */
-export function roadAndBuildingLayers(light: MapPalette): Layer[] {
+const ROAD_MAJOR = ['motorway', 'trunk'];
+const ROAD_SECONDARY = ['secondary', 'tertiary'];
+const ROAD_CLASSES = [...ROAD_MAJOR, 'primary', ...ROAD_SECONDARY, 'minor', 'service'];
+const AERIALWAY_SOLID = ['cable_car', 'gondola'];
+const ALL_LINES: FilterSpecification = ['in', ['geometry-type'], ['literal', ['LineString', 'MultiLineString']]];
+
+function byRoadClass(major: unknown, primary: unknown, secondary: unknown, minor: unknown): ExpressionSpecification {
+  return ['match', ['get', 'class'], ROAD_MAJOR, major, 'primary', primary, ROAD_SECONDARY, secondary, minor] as unknown as ExpressionSpecification;
+}
+
+/** Drumuri, cale ferată, transport pe cablu, abrupturi și clădiri: peste curbele de nivel. */
+export function roadAndBuildingLayers({ locale, palette: light }: LayerContext): Layer[] {
+  const { detail } = light;
+  const railFilter: FilterSpecification = [
+    'all',
+    ['==', ['get', 'class'], 'rail'],
+    ['in', ['get', 'subclass'], ['literal', ['rail', 'narrow_gauge']]],
+  ];
+  const aerialway: FilterSpecification = ['==', ['get', 'class'], 'aerialway'];
+  const aerialwayWidth: ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.6];
   return [
+    // Drumurile pe tipuri într-un singur strat: culoare și grosime după `class`. Autostrada și drumul
+    // național sunt cele mai late, străzile locale cele mai subțiri; ele apar de la z12.
     tag('basemap', {
       id: 'roads',
       type: 'line',
@@ -92,15 +158,19 @@ export function roadAndBuildingLayers(light: MapPalette): Layer[] {
       'source-layer': 'transportation',
       minzoom: 8,
       // Paths and forest tracks are drawn apart (below): white and wide, they looked like trails.
-      filter: ['!', ['in', ['get', 'class'], ['literal', ['path', 'track']]]],
+      filter: ['in', ['get', 'class'], ['literal', ROAD_CLASSES]],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': light.road,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.5, 14, 2, 18, 8],
+        'line-color': byRoadClass(detail.roadMajor, detail.roadPrimary, detail.roadSecondary, light.road),
+        'line-opacity': ['match', ['get', 'class'], ['minor', 'service'], ['step', ['zoom'], 0, 12, 1], 1],
+        'line-width': byRoadClass(
+          ['interpolate', ['linear'], ['zoom'], 8, 1.2, 14, 3.5, 18, 12],
+          ['interpolate', ['linear'], ['zoom'], 8, 0.9, 14, 3, 18, 10],
+          ['interpolate', ['linear'], ['zoom'], 9, 0.6, 14, 2.4, 18, 8],
+          ['interpolate', ['linear'], ['zoom'], 12, 0.5, 14, 1.6, 18, 6],
+        ),
       },
-    }),
-    // OSM paths and forest tracks that are not Montaro trails: thin and dashed, quiet under the
-    // trails, so they are not taken for routes (they cannot be clicked).
+    } as Layer),
     tag('basemap', {
       id: 'roads-track',
       type: 'line',
@@ -109,7 +179,7 @@ export function roadAndBuildingLayers(light: MapPalette): Layer[] {
       minzoom: 12,
       filter: ['==', ['get', 'class'], 'track'],
       paint: {
-        'line-color': '#9C8B6E',
+        'line-color': detail.track,
         'line-opacity': 0.75,
         'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 1.4, 18, 2],
         'line-dasharray': [3, 2],
@@ -123,12 +193,130 @@ export function roadAndBuildingLayers(light: MapPalette): Layer[] {
       minzoom: 13,
       filter: ['==', ['get', 'class'], 'path'],
       paint: {
-        'line-color': '#7D7466',
+        'line-color': detail.path,
         'line-opacity': 0.6,
         'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 16, 1, 18, 1.6],
         'line-dasharray': [2, 2],
       },
     }),
+    // Calea ferată clasică: linie gri închis cu traverse albe alternate (linie întreruptă deasupra).
+    tag('basemap', {
+      id: 'rail-line',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 9,
+      filter: railFilter,
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': detail.rail,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.8, 14, 2.2, 18, 4],
+      },
+    } as Layer),
+    tag('basemap', {
+      id: 'rail-ties',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 12,
+      filter: railFilter,
+      paint: {
+        'line-color': detail.railTie,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.8, 14, 1.4, 18, 2.6],
+        'line-dasharray': [3, 3],
+      },
+    } as Layer),
+    // Transportul pe cablu: o linie subțire închisă la culoare cu liniuțe transversale scurte;
+    // telecabina și gondola continuă, scaunele și teleschiurile punctate.
+    tag('basemap', {
+      id: 'aerialway-line',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 11,
+      filter: ['all', aerialway, ['in', ['get', 'subclass'], ['literal', AERIALWAY_SOLID]]],
+      paint: { 'line-color': detail.aerialway, 'line-width': aerialwayWidth },
+    } as Layer),
+    tag('basemap', {
+      id: 'aerialway-line-dashed',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 11,
+      filter: ['all', aerialway, ['!', ['in', ['get', 'subclass'], ['literal', AERIALWAY_SOLID]]]],
+      paint: {
+        'line-color': detail.aerialway,
+        'line-width': aerialwayWidth,
+        'line-dasharray': [4, 2],
+      },
+    } as Layer),
+    tag('basemap', {
+      id: 'aerialway-ticks',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'transportation',
+      minzoom: 12,
+      filter: aerialway,
+      paint: {
+        'line-color': detail.aerialway,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 6],
+        'line-dasharray': [0.25, 5],
+      },
+    } as Layer),
+    tag('basemap', {
+      id: 'aerialway-labels',
+      type: 'symbol',
+      source: BASEMAP,
+      'source-layer': 'transportation_name',
+      minzoom: 13,
+      filter: aerialway,
+      layout: {
+        'symbol-placement': 'line',
+        'text-field': localizedName(locale),
+        'text-font': FONT,
+        'text-size': 11,
+        'text-offset': [0, 0.9],
+      },
+      paint: {
+        'text-color': detail.aerialway,
+        'text-halo-color': light.textHalo,
+        'text-halo-width': light.textHaloWidth,
+      },
+    } as Layer),
+    // Abrupturile și crestele (liniile din `mountain_peak`): abruptul cu dinți scurți pe o parte, creasta o linie fină.
+    tag('basemap', {
+      id: 'cliffs-line',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'mountain_peak',
+      minzoom: 13,
+      filter: ['all', ALL_LINES, ['==', ['get', 'class'], 'cliff']],
+      paint: { 'line-color': detail.cliff, 'line-width': 1 },
+    } as Layer),
+    tag('basemap', {
+      id: 'cliffs-teeth',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'mountain_peak',
+      minzoom: 13,
+      filter: ['all', ALL_LINES, ['==', ['get', 'class'], 'cliff']],
+      paint: {
+        'line-color': detail.cliff,
+        'line-width': 3,
+        'line-offset': 2,
+        'line-dasharray': [0.3, 3],
+      },
+    } as Layer),
+    tag('basemap', {
+      id: 'ridges',
+      type: 'line',
+      source: BASEMAP,
+      'source-layer': 'mountain_peak',
+      minzoom: 13,
+      filter: ['all', ALL_LINES, ['==', ['get', 'class'], 'ridge']],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': detail.ridge, 'line-opacity': 0.8, 'line-width': 0.8 },
+    } as Layer),
     tag('basemap', {
       id: 'buildings',
       type: 'fill',
