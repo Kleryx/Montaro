@@ -14,6 +14,8 @@ export interface FilterChipProps extends Omit<ComponentProps<'button'>, 'onChang
    * very hard = 4). Decorative: the label carries the meaning.
    */
   level?: 1 | 2 | 3 | 4;
+  /** Classes of the steps only (e.g. their colour, `text-…`), so the colour sits on the icon, not on the edge. */
+  levelClassName?: string;
   /** `glass`: floats over the map on an opaque surface; the selected chip turns spruce. */
   variant?: 'solid' | 'glass';
   tone?: GlassTone;
@@ -25,6 +27,7 @@ export function FilterChip({
   onSelectedChange,
   count,
   level,
+  levelClassName,
   variant = 'solid',
   tone = 'auto',
   className,
@@ -46,8 +49,13 @@ export function FilterChip({
       )}
       {...props}
     >
-      {level ? <LevelSteps level={level} /> : selected ? <span aria-hidden="true">✓</span> : null}
+      {level ? (
+        <LevelSteps level={level} className={levelClassName} />
+      ) : selected ? (
+        <span aria-hidden="true">✓</span>
+      ) : null}
       {label}
+      {level && selected ? <span aria-hidden="true">✓</span> : null}
       {count === undefined ? null : <span className="tabular-nums opacity-80">{count}</span>}
     </button>
   );
@@ -56,9 +64,9 @@ export function FilterChip({
 const STEP_HEIGHTS = [6, 9, 12, 15] as const;
 
 /** Four rising bars in the text colour; the ones above the level are faint. */
-function LevelSteps({ level }: { level: 1 | 2 | 3 | 4 }) {
+function LevelSteps({ level, className }: { level: 1 | 2 | 3 | 4; className?: string }) {
   return (
-    <span aria-hidden="true" className="inline-flex h-[15px] items-end gap-0.5">
+    <span aria-hidden="true" className={cn('inline-flex h-[15px] items-end gap-0.5', className)}>
       {STEP_HEIGHTS.map((height, index) => (
         <span
           key={height}

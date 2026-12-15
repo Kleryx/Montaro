@@ -33,6 +33,7 @@ import {
   SORTS,
   type Sort,
 } from './filters';
+import { EFFORT_CHIP_OFF, EFFORT_CHIP_ON, EFFORT_ICON_COLORS } from './QuickEffortFilters';
 import { RangeField } from './RangeField';
 import { SectionIcon, type SectionIconName } from './SectionIcons';
 import { useTrailFilters } from './useTrailFilters';
@@ -43,25 +44,18 @@ function toggle<T>(list: readonly T[], item: T): T[] {
   return list.includes(item) ? list.filter((v) => v !== item) : [...list, item];
 }
 
-function Section({
-  icon,
-  title,
-  children,
-}: {
-  icon: SectionIconName;
-  title: string;
-  children: React.ReactNode;
-}) {
+/**
+ * One filter with its icon in front (#1270): no group titles, each filter has its own label (in the
+ * control) and its own icon.
+ */
+function Filter({ icon, children }: { icon: SectionIconName; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 border-b border-border pb-3">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-brand">
-        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-muted">
-          <SectionIcon name={icon} />
-        </span>
-        {title}
-      </h3>
-      {children}
-    </section>
+    <div className="flex items-start gap-2 border-b border-border pb-3">
+      <span className="mt-px inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-brand">
+        <SectionIcon name={icon} size={18} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">{children}</div>
+    </div>
   );
 }
 
@@ -101,14 +95,6 @@ function MarkingChip({
     </button>
   );
 }
-
-/** The colour of each effort level, from easy to hard (#1174): fill when chosen, edge when not. */
-const EFFORT_COLORS: Record<(typeof EFFORTS)[number], { on: string; off: string }> = {
-  1: { on: 'border-[#2E7D32] bg-[#2E7D32] text-white', off: 'border-[#2E7D32] text-text' },
-  2: { on: 'border-[#F2B705] bg-[#F2B705] text-[#1F1B0D]', off: 'border-[#C99700] text-text' },
-  3: { on: 'border-[#BF4A00] bg-[#BF4A00] text-white', off: 'border-[#BF4A00] text-text' },
-  4: { on: 'border-[#B3261E] bg-[#B3261E] text-white', off: 'border-[#B3261E] text-text' },
-};
 
 function SortIcon() {
   return (
@@ -214,14 +200,15 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
           {activeCount === 0 ? t('noneActive') : t('activeCount', { count: activeCount })}
         </p>
 
-        <Section icon="activity" title={t('sections.activity')}>
+        <Filter icon="activity">
+          <p className="text-sm font-medium text-text">{t('activity.label')}</p>
           <ActivitySelector
             value={filters.activity}
             onChange={(activity) => setFilters({ activity })}
           />
-        </Section>
+        </Filter>
 
-        <Section icon="lengthDuration" title={t('sections.lengthDuration')}>
+        <Filter icon="length">
           <RangeField
             label={t('length.label')}
             stops={LENGTH_STOPS_M}
@@ -234,6 +221,9 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
               })
             }
           />
+        </Filter>
+
+        <Filter icon="duration">
           <RangeField
             label={t('duration.label')}
             stops={DURATION_STOPS_S}
@@ -243,9 +233,9 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
               setFilters({ durationMax: value < lastDuration ? Math.round(value) : null })
             }
           />
-        </Section>
+        </Filter>
 
-        <Section icon="ascent" title={t('sections.ascent')}>
+        <Filter icon="ascent">
           <RangeField
             label={t('ascent.label')}
             stops={ASCENT_STOPS_M}
@@ -255,9 +245,9 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
               setFilters({ ascentMax: value < lastAscent ? value : null })
             }
           />
-        </Section>
+        </Filter>
 
-        <Section icon="effort" title={t('sections.effort')}>
+        <Filter icon="effort">
           <Group legend={t('effort.label')}>
             {EFFORTS.map((effort) => {
               const selected = filters.effort.includes(effort);
@@ -265,15 +255,18 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
                 <FilterChip
                   key={effort}
                   level={effort}
+                  levelClassName={EFFORT_ICON_COLORS[effort]}
                   label={t(`effort.${effort}`)}
                   selected={selected}
                   onSelectedChange={() => setFilters({ effort: toggle(filters.effort, effort) })}
-                  className={`px-3 ${selected ? EFFORT_COLORS[effort].on : `${EFFORT_COLORS[effort].off} border-2 bg-surface`}`}
+                  className={`px-3 ${selected ? EFFORT_CHIP_ON : EFFORT_CHIP_OFF}`}
                 />
               );
             })}
           </Group>
+        </Filter>
 
+        <Filter icon="technical">
           <div className="flex items-end gap-1">
             <Select
               className="min-w-0 flex-1"
@@ -301,9 +294,9 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
             disabled={filters.sacMax === null}
             onCheckedChange={(checked) => setFilters({ includeUnknown: checked })}
           />
-        </Section>
+        </Filter>
 
-        <Section icon="marking" title={t('sections.marking')}>
+        <Filter icon="marking">
           <Group legend={t('marking.shapeLabel')}>
             {MARKING_SHAPES.map((shape) => (
               <MarkingChip
@@ -317,9 +310,9 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
               />
             ))}
           </Group>
-        </Section>
+        </Filter>
 
-        <Section icon="area" title={t('sections.area')}>
+        <Filter icon="area">
           <AreaPicker
             areaId={filters.areaId}
             areaName={areaName}
@@ -328,9 +321,10 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
               setFilters({ areaId: area?.id ?? null });
             }}
           />
-        </Section>
+        </Filter>
 
-        <Section icon="other" title={t('sections.other')}>
+        {/* These already carry their own icon in front (`OptionIcon`), so they need no `Filter`. */}
+        <div className="flex flex-col gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <OptionIcon name="loop" />
             <SegmentedControl
@@ -361,7 +355,7 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
             onCheckedChange={(checked) => setFilters({ hasWater: checked })}
           />
           <FamilyDogFilters />
-        </Section>
+        </div>
 
         <div className="sticky bottom-0 flex gap-2 border-t border-border bg-surface py-2">
           <Button variant="secondary" type="button" onClick={reset} disabled={activeCount === 0}>
