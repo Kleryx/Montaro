@@ -11,6 +11,7 @@ import { ContactSources } from './ContactSources';
 import { LiveShareSection } from './LiveShareSection';
 import { SavedAreaAlerts } from './SavedAreaAlerts';
 import { SafetySections } from './SafetySections';
+import { TripPlanShare } from './TripPlanShare';
 import {
   ageMinutes,
   altitudeOf,
@@ -203,6 +204,8 @@ export function EmergencyPage() {
           <CallButton key={contact.id} contact={contact} />
         ))}
       </section>
+
+      <TripPlanShare />
 
       <LiveShareSection lastPosition={position} />
 

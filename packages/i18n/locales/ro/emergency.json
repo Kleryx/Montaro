@@ -144,5 +144,22 @@
       "title": "Echipele Salvamont locale, pe zone",
       "text": "Numerele echipelor locale: necunoscut în Muntaro, nu avem date verificate. Salvamont România publică repartiția teritorială a echipelor."
     }
+  },
+  "tripPlan": {
+    "title": "Planul tău de tură",
+    "intro": "Ai un plan de tură pentru azi sau în desfășurare. Dacă suni la Salvamont sau 112, poți trimite planul unei persoane de încredere sau îl poți citi dispecerului.",
+    "peopleInput": "Câte persoane sunteți",
+    "peopleHint": "Rămâne doar pe acest ecran. Nu se salvează și nu se trimite singur.",
+    "preview": "Textul care se trimite",
+    "text": "Plan de tură. Traseu: {trail}. Plecare: {start}. Întoarcere estimată: {back}. Persoane: {people}. Plan: {link}",
+    "unknown": "necunoscut",
+    "sendHint": "Nu se trimite nimic singur. Trimite-l tu, prin SMS sau WhatsApp, sau copiază-l.",
+    "sms": "Trimite prin SMS",
+    "whatsapp": "Trimite pe WhatsApp",
+    "copy": "Copiază",
+    "share": "Trimite altfel",
+    "copied": "Textul a fost copiat.",
+    "copyFailed": "Nu am putut copia textul. Selectează-l și copiază-l manual.",
+    "disclaimer": "Muntaro nu trimite planul la Salvamont sau 112 și nu le anunță. Linkul se deschide doar cu contul tău. Datele nu spun nimic despre cât de sigur e traseul."
   }
 }
