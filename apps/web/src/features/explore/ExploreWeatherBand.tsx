@@ -2,8 +2,10 @@
 
 import { UnknownValue } from '@montaro/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
+
+import { ApiError } from '@/lib/api';
 
 import { useMap } from '../map';
 import { fetchPointWeather, pointWeatherKey, type PointDay } from '../trail-weather/api';
@@ -15,6 +17,16 @@ import { useMediaQuery } from './useMediaQuery';
 
 /** How long the map must stand still before the forecast of its centre is asked for. */
 export const SETTLE_MS = 700;
+
+/** Texts that have no key in the shared dictionary yet. */
+const LOCAL_TEXT = {
+  ro: {
+    outside: 'Prognoza e disponibilă doar pentru România. Mută harta peste țară.',
+  },
+  en: {
+    outside: 'The forecast is only available for Romania. Move the map over the country.',
+  },
+} as const;
 
 interface Center {
   lat: number;
@@ -29,7 +41,8 @@ function useSettledCenter(): Center | null {
     if (!map) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const read = () => {
-      const { lat, lng } = map.getCenter();
+      // `wrap()` keeps the longitude in -180..180 when the world is panned around.
+      const { lat, lng } = map.getCenter().wrap();
       setCenter({ lat, lon: lng });
     };
     const onMoveEnd = () => {
@@ -53,6 +66,8 @@ function useSettledCenter(): Center | null {
  */
 export function ExploreWeatherBand() {
   const t = useTranslations('trail-weather');
+  const locale = useLocale();
+  const text = LOCAL_TEXT[locale === 'ro' ? 'ro' : 'en'];
   const format = useFormatter();
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const [choice, setChoice] = useState<boolean | null>(null);
@@ -98,7 +113,9 @@ export function ExploreWeatherBand() {
       </h2>
       {open ? (
         <div id="explore-weather-body" className="px-3 pb-3">
-          {query.isError ? (
+          {query.isError && query.error instanceof ApiError && query.error.code === 'point_outside_romania' ? (
+            <p role="alert">{text.outside}</p>
+          ) : query.isError ? (
             <ForecastError error={query.error} onRetry={() => void query.refetch()} />
           ) : !data ? (
             <p role="status" className="text-text-muted">

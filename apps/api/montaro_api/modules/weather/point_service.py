@@ -14,6 +14,7 @@ from montaro_api.modules.weather.providers import RO_TZ, WeatherProvider
 
 DAYS = 7
 PLACE_RADIUS_M = 15000
+NOON_WINDOW_H = 3
 # A rough box around Romania: Montaro does not give forecasts outside the country.
 LAT_RANGE = (43.4, 48.4)
 LON_RANGE = (20.1, 29.9)
@@ -42,11 +43,20 @@ async def nearest_place(db: Database, lat: float, lon: float) -> PointPlace | No
 
 
 def noon_code(forecast: Forecast, day: date) -> int | None:
+    """WMO code of the hour closest to 12:00 (Romania) that has one, within 3 hours of noon.
+
+    MET Norway gives one row every 6 hours after the first days, and those rows rarely fall on
+    exactly 12:00, so an exact match would leave the far days without an icon. The code is
+    always a real value of the provider; when there is none near noon it stays `None`."""
+    best: tuple[int, int] | None = None
     for hour in forecast.hourly:
         local = hour.time.astimezone(RO_TZ)
-        if local.date() == day and local.hour == 12:
-            return hour.weather_code
-    return None
+        if local.date() != day or hour.weather_code is None:
+            continue
+        distance = abs(local.hour - 12)
+        if distance <= NOON_WINDOW_H and (best is None or distance < best[0]):
+            best = (distance, hour.weather_code)
+    return None if best is None else best[1]
 
 
 def build_days(forecast: Forecast, first: date) -> list[PointDay]:
