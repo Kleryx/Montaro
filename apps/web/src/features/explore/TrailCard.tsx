@@ -1,7 +1,7 @@
 'use client';
 
 import { type Marking, markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Badge, MarkingBadge } from '@montaro/ui';
+import { MarkingBadge } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -69,7 +69,6 @@ export function TrailCard({
   compare = false,
 }: TrailCardProps) {
   const t = useTranslations('explore');
-  const tf = useTranslations('explore-filters');
   const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
   const marking = trail.marking ?? null;
@@ -110,8 +109,6 @@ export function TrailCard({
       : null;
   const areaName = trail.areas.find((area) => area.name)?.name ?? null;
   // Only a known restriction (forbidden, on a leash) gets a badge; "unknown" is not shown in the list.
-  const dogPolicy =
-    trail.dog_policy && trail.dog_policy !== 'allowed' && trail.dog_policy !== 'unknown' ? trail.dog_policy : null;
 
   const known = [
     ascent
@@ -208,7 +205,7 @@ export function TrailCard({
         </div>
         <div className={`flex min-w-0 items-center gap-2 ${compare ? 'pr-28' : ''}`}>
           <div className="min-w-0 flex-1">
-            {known.length || dogPolicy ? (
+            {known.length ? (
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
                 {known.length ? (
                   <dl className="flex flex-wrap gap-x-3 font-medium tabular-nums">
@@ -222,9 +219,6 @@ export function TrailCard({
                       </div>
                     ))}
                   </dl>
-                ) : null}
-                {dogPolicy ? (
-                  <Badge className="shrink-0">{tf(`dogBadge.${dogPolicy}`)}</Badge>
                 ) : null}
               </div>
             ) : null}
@@ -327,13 +321,6 @@ function TrailPopover({
       ? null
       : tf(trail.is_loop ? 'loop.yes' : 'loop.no');
 
-  const dogs =
-    trail.dog_policy === 'allowed'
-      ? t('popover.dogAllowed')
-      : trail.dog_policy === 'forbidden' || trail.dog_policy === 'leashed'
-        ? tf(`dogBadge.${trail.dog_policy}`)
-        : null;
-
   const rows: Array<[string, string | null]> = [
     [t('card.length'), length],
     [t('card.ascent'), ascent],
@@ -342,7 +329,6 @@ function TrailPopover({
     [t('card.effort'), effort],
     [t('popover.type'), loop],
     [t('popover.sac'), trail.sac_scale_max ?? null],
-    [t('popover.dogs'), dogs],
   ];
 
   const left = anchor.right + POPOVER_GAP;

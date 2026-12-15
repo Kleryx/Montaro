@@ -77,7 +77,7 @@ export function GearSection({ trail }: { trail: TrailDetail }) {
   const [pace, setPace] = useState<Pace>('normal');
   const [withKids, setWithKids] = useState(false);
   const [kidsAge, setKidsAge] = useState<KidsAge | ''>('');
-  const [withDog, setWithDog] = useState(false);
+  const withDog = false;
   const { status } = useSession();
   // "My pace" is offered only when the user has enough activities of this type.
   const personal = useQuery({
@@ -139,7 +139,7 @@ export function GearSection({ trail }: { trail: TrailDetail }) {
           options={paceOptions.map((value) => ({ value, label: t(`pace.${value}`) }))}
         />
       </div>
-      {/* Kids and dog options share their own row below the other fields; they stack on phones. */}
+      {/* The kids option has its own row below the other fields. */}
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <Checkbox
           label={t('section.withKids')}
@@ -157,11 +157,6 @@ export function GearSection({ trail }: { trail: TrailDetail }) {
             ]}
           />
         ) : null}
-        <Checkbox
-          label={t('section.withDog')}
-          checked={withDog}
-          onCheckedChange={(value) => setWithDog(value === true)}
-        />
       </div>
       {query.isPending ? (
         <p role="status">{t('section.loading')}</p>

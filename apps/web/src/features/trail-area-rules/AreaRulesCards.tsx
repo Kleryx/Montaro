@@ -6,11 +6,10 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import { type AreaRules, areaRulesKey, fetchAreaRules, type Rules } from './api';
 
-const RULES = ['dogs', 'camping', 'fires', 'drones', 'fee'] as const;
+const RULES = ['camping', 'fires', 'drones', 'fee'] as const;
 
 /** Icons are decorative: every rule also has its name and value as text. */
 const ICONS: Record<(typeof RULES)[number], string> = {
-  dogs: '🐕',
   camping: '⛺',
   fires: '🔥',
   drones: '🛸',

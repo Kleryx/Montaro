@@ -8,7 +8,6 @@ import { useTrailFilters } from './useTrailFilters';
 
 /** The criteria of `family=true`; they mirror the API and are listed so nothing is hidden. */
 const FAMILY_CRITERIA = ['length', 'ascent', 'sac', 'effort', 'unknown'] as const;
-const DOG_CRITERIA = ['source', 'forbidden', 'unknown'] as const;
 const WHEELCHAIR_CRITERIA = [
   'yes',
   'surface',
@@ -139,7 +138,7 @@ export function OptionSwitch({
   );
 }
 
-/** The toggles "for families", "with the dog" and "wheelchair accessible". Each writes its parameter to the URL. */
+/** The toggles "for families" and "wheelchair accessible". Each writes its parameter to the URL. */
 export function FamilyDogFilters() {
   const t = useTranslations('explore-filters');
   const { filters, setFilters } = useTrailFilters();
@@ -156,17 +155,6 @@ export function FamilyDogFilters() {
           label: t('family.infoLabel'),
           heading: t('family.infoTitle'),
           items: [...FAMILY_CRITERIA.map((key) => t(`family.criteria.${key}`)), disclaimer],
-        }}
-      />
-      <OptionSwitch
-        icon="dog"
-        label={t('dog.label')}
-        checked={filters.dogAllowed}
-        onCheckedChange={(checked) => setFilters({ dogAllowed: checked })}
-        info={{
-          label: t('dog.infoLabel'),
-          heading: t('dog.infoTitle'),
-          items: [...DOG_CRITERIA.map((key) => t(`dog.criteria.${key}`)), disclaimer],
         }}
       />
       <OptionSwitch

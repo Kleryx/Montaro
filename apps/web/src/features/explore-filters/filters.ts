@@ -239,7 +239,6 @@ export function countActive(filters: TrailFilters): number {
     filters.hasHut,
     filters.hasWater,
     filters.family,
-    filters.dogAllowed,
     filters.wheelchair,
   ];
   return flags.filter(Boolean).length;
