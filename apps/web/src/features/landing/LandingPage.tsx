@@ -14,11 +14,10 @@ import { MembersCarousel } from './MembersCarousel';
 import type { LandingData } from './load';
 import { NearMeButton } from './NearMeButton';
 import { NearTrailsProvider } from './NearTrails';
-import { QuickFilter } from './QuickFilter';
 import { Reveal } from './Reveal';
 import { TrailRow } from './TrailRow';
 
-/** The features shown in short under the quick filter (#1177), each linking to its page. */
+/** The features shown in short under the trail carousel (#1177), each linking to its page. */
 const ICONS_ALL = [
   {
     key: 'explore',
@@ -165,11 +164,8 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
           </div>
         </HeroCarousel>
 
-        <Suspense fallback={<QuickFilter massifs={[]} />}>
-          <QuickFilterSection data={data} />
-        </Suspense>
-
-        {/* The most popular trails come from the API; the rest of the page does not wait for them. */}
+        {/* Right under the hero: the carousel of the most popular trails (#1304). They come from the
+            API; the rest of the page does not wait for them. */}
         <Suspense
           fallback={<div aria-hidden="true" className="h-[22rem] rounded-xl bg-surface-muted/60" />}
         >
@@ -220,12 +216,6 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
 async function HeroBackground({ data }: { data: Promise<LandingData> }) {
   const { route } = await data;
   return route ? <HeroRoute points={route} /> : null;
-}
-
-/** The quick filter (#1036); the massifs to choose from are the ones with trails in the database. */
-async function QuickFilterSection({ data }: { data: Promise<LandingData> }) {
-  const { links } = await data;
-  return <QuickFilter massifs={links.massifs.map(({ id, name }) => ({ id, name }))} />;
 }
 
 async function TrailSections({ data }: { data: Promise<LandingData> }) {
