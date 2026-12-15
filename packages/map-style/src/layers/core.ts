@@ -410,8 +410,9 @@ export function trailLayers(light: MapPalette): Layer[] {
       paint: {
         'line-color': light.trailLine,
         'line-opacity': TRAIL_OPACITY,
-        'line-width': trailWidth(0, light.trailWidthScale),
-        'line-dasharray': [2, 2],
+        // Culoare necunoscută: linie ceva mai groasă, ca să rămână clară pe hartă (#1187).
+        'line-width': trailWidth(0, light.trailWidthScale * 1.25),
+        'line-dasharray': [3, 1.5],
       },
     }),
     tag('trails', {
