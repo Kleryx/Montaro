@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input } from '@montaro/ui';
+import { Button, Callout, Input, Select } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { type FormEvent, useMemo, useState } from 'react';
@@ -195,77 +195,41 @@ function Form() {
         {errors.route ? <p role="alert">{c.errors.route}</p> : null}
         <TrailPicker selectedId={values.trailId} onSelect={(id) => set('trailId', id)} />
         <div className="flex flex-col gap-1">
-          <label htmlFor="tour-plan" className="font-medium">
-            {c.form.plan}
-          </label>
-          <select
+          <Select
             id="tour-plan"
-            className={FIELD}
+            label={c.form.plan}
             value={values.planId}
-            onChange={(e) => set('planId', e.target.value)}
-          >
-            <option value="">{c.form.planNone}</option>
-            {(plans.data?.items ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={(next) => set('planId', next)}
+            options={[
+              { value: '', label: c.form.planNone },
+              ...(plans.data?.items ?? []).map((p) => ({ value: p.id, label: p.name })),
+            ]}
+          />
           {plans.isError ? <p role="alert">{c.form.planLoadFailed}</p> : null}
         </div>
       </fieldset>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="tour-difficulty" className="font-medium">
-          {c.form.difficulty}
-        </label>
-        <select
-          id="tour-difficulty"
-          className={FIELD}
-          value={values.difficulty}
-          onChange={(e) => set('difficulty', e.target.value as Difficulty)}
-        >
-          {DIFFICULTIES.map((d) => (
-            <option key={d} value={d}>
-              {c.difficulty[d]}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        id="tour-difficulty"
+        label={c.form.difficulty}
+        value={values.difficulty}
+        onValueChange={(next) => set('difficulty', next as Difficulty)}
+        options={DIFFICULTIES.map((d) => ({ value: d, label: c.difficulty[d] }))}
+      />
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="tour-required-level" className="font-medium">
-            {c.form.requiredLevel}
-          </label>
-          <select
-            id="tour-required-level"
-            className={FIELD}
-            value={values.requiredLevel}
-            onChange={(e) => set('requiredLevel', e.target.value as Level)}
-          >
-            {LEVELS.map((l) => (
-              <option key={l} value={l}>
-                {c.levels[l]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="tour-language" className="font-medium">
-            {c.form.language}
-          </label>
-          <select
-            id="tour-language"
-            className={FIELD}
-            value={values.language}
-            onChange={(e) => set('language', e.target.value as Language)}
-          >
-            {LANGUAGES.map((code) => (
-              <option key={code} value={code}>
-                {languageName(code)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="tour-required-level"
+          label={c.form.requiredLevel}
+          value={values.requiredLevel}
+          onValueChange={(next) => set('requiredLevel', next as Level)}
+          options={LEVELS.map((l) => ({ value: l, label: c.levels[l] }))}
+        />
+        <Select
+          id="tour-language"
+          label={c.form.language}
+          value={values.language}
+          onValueChange={(next) => set('language', next as Language)}
+          options={LANGUAGES.map((code) => ({ value: code, label: languageName(code) }))}
+        />
       </div>
       <Input
         label={c.form.capacity}
@@ -282,20 +246,16 @@ function Form() {
           onChange={(e) => set('cost', e.target.value)}
           error={errors.cost ? c.errors.cost : undefined}
         />
-        <div className="flex flex-col gap-1">
-          <label htmlFor="tour-currency" className="font-medium">
-            {c.form.currency}
-          </label>
-          <select
-            id="tour-currency"
-            className={FIELD}
-            value={values.currency}
-            onChange={(e) => set('currency', e.target.value as 'RON' | 'EUR')}
-          >
-            <option value="RON">RON</option>
-            <option value="EUR">EUR</option>
-          </select>
-        </div>
+        <Select
+          id="tour-currency"
+          label={c.form.currency}
+          value={values.currency}
+          onValueChange={(next) => set('currency', next as 'RON' | 'EUR')}
+          options={[
+            { value: 'RON', label: 'RON' },
+            { value: 'EUR', label: 'EUR' },
+          ]}
+        />
       </div>
       <p className="text-sm text-text-muted">{c.form.costHint}</p>
       <div className="flex flex-col gap-1">
