@@ -101,6 +101,8 @@ def program_out(doc: Document | None) -> HutProgramOut | None:
         website=doc.get("website"),
         note_ro=doc.get("note_ro"),
         note_en=doc.get("note_en"),
+        prices_ro=doc.get("prices_ro"),
+        prices_en=doc.get("prices_en"),
         sources=doc.get("sources") or [],
         source_date=doc.get("source_date"),
         origin=doc["origin"],
@@ -232,6 +234,8 @@ async def update_program(
         "website": (payload.website or "").strip() or None,
         "note_ro": (payload.note_ro or "").strip() or None,
         "note_en": (payload.note_en or "").strip() or None,
+        "prices_ro": (payload.prices_ro or "").strip() or None,
+        "prices_en": (payload.prices_en or "").strip() or None,
         "sources": [],
         "source_date": None,
         "origin": "keeper",
@@ -241,7 +245,9 @@ async def update_program(
     doc = await db[HUT_PROGRAMS].find_one_and_update(
         {"_id": poi["_id"]}, {"$set": values}, upsert=True, return_document=True
     )
-    audit_keys = ("state", "months", "phones", "website", "note_ro", "note_en")
+    audit_keys = (
+        "state", "months", "phones", "website", "note_ro", "note_en", "prices_ro", "prices_en",
+    )  # fmt: skip
     await record_audit(
         db, user.id, "hut_program.update", "poi", str(poi["_id"]),
         {k: before.get(k) for k in audit_keys} if before else None,

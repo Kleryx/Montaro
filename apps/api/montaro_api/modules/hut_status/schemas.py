@@ -40,6 +40,9 @@ class HutProgramIn(BaseModel):
     website: Annotated[str | None, Field(max_length=300)] = None
     note_ro: Annotated[str | None, Field(max_length=500)] = None
     note_en: Annotated[str | None, Field(max_length=500)] = None
+    # Indicative prices, free text written by the keeper (#1042).
+    prices_ro: Annotated[str | None, Field(max_length=500)] = None
+    prices_en: Annotated[str | None, Field(max_length=500)] = None
 
 
 class HutProgramOut(BaseModel):
@@ -49,6 +52,8 @@ class HutProgramOut(BaseModel):
     website: str | None
     note_ro: str | None
     note_en: str | None
+    prices_ro: str | None = None
+    prices_en: str | None = None
     sources: list[str]
     source_date: str | None
     # `public_source`: gathered from public pages, not guaranteed; `keeper`: set by the keeper.

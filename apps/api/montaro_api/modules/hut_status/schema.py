@@ -57,6 +57,9 @@ VALIDATORS = {
                 "website": {"bsonType": ["string", "null"], "maxLength": 300},
                 "note_ro": _NOTE,
                 "note_en": _NOTE,
+                # Indicative prices written by the keeper (#1042), free text in both languages.
+                "prices_ro": _NOTE,
+                "prices_en": _NOTE,
                 "sources": {"bsonType": "array", "items": {"bsonType": "string", "maxLength": 500}},
                 "source_date": {"bsonType": ["string", "null"]},
                 "origin": {"enum": list(PROGRAM_ORIGINS)},

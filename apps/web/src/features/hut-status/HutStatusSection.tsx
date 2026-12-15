@@ -2,10 +2,11 @@
 
 import { Badge, Button, Callout } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { fetchMe, meQueryKey } from '@/features/auth/client';
 import { fetchPlace, placeKey } from '@/features/places/client';
+import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import {
@@ -18,6 +19,7 @@ import {
 } from './api';
 import { HutProgramDetails, HutProgramForm } from './HutProgram';
 import { HutStatusForm } from './HutStatusForm';
+import { hutClaimText } from './messages';
 
 /**
  * Slot of the place page: what the hut keeper declared (open or closed, water, a note) and how
@@ -38,6 +40,7 @@ const ICONS = { open: '✓', closed: '✕', unknown: '?' } as const;
 
 function HutStatusBlock({ placeId }: { placeId: string }) {
   const t = useTranslations('hut-status');
+  const locale = useLocale();
   const query = useQuery({
     queryKey: hutStatusKey(placeId),
     queryFn: ({ signal }) => fetchHutStatus(placeId, signal),
@@ -122,6 +125,15 @@ function HutStatusBlock({ placeId }: { placeId: string }) {
       <p className="text-sm">{t('notice')}</p>
       {body}
       <HutProgramBlock placeId={placeId} canEdit={canEdit} />
+      {!canEdit && !me.isPending ? (
+        <div className="flex flex-col gap-1 rounded-md border border-border p-3 text-sm">
+          <h3 className="font-semibold">{hutClaimText(locale, 'claimTitle')}</h3>
+          <p>{hutClaimText(locale, 'claimBody')}</p>
+          <Link href="/account/organization" className="self-start underline underline-offset-4">
+            {hutClaimText(locale, 'claimLink')}
+          </Link>
+        </div>
+      ) : null}
     </section>
   );
 }
