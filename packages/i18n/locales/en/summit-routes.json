@@ -50,11 +50,12 @@
     "reopen": "Back to “To review”",
     "saving": "Saving…",
     "saved": {
-      "approved": "Approved. It now shows on the peak's page.",
+      "approved": "Approved. It now shows on the peak page, under “How to climb the peak”. Find it in the list under the “Approved” filter.",
       "rejected": "Rejected. It is not public.",
       "proposed": "Back to review."
     },
     "saveError": "Could not save the decision. Try again.",
-    "forbidden": "Only editors can approve ascents."
+    "forbidden": "Only editors can approve ascents.",
+    "openPeak": "See it on the peak page →"
   }
 }

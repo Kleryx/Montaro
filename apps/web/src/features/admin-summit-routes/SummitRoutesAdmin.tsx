@@ -19,6 +19,7 @@ import {
 } from '@/features/summit-routes/api';
 import { SummitRouteDetails, useRouteTitle } from '@/features/summit-routes/SummitRouteDetails';
 import { formatDurationRange, formatLength } from '@/features/trail-page/format';
+import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 const TONE: Record<SummitStatus, 'warning' | 'accent' | 'critical'> = {
@@ -96,7 +97,16 @@ function Review({ id }: { id: string }) {
         </div>
         <div role="status">
           {review.isPending ? <p className="text-sm">{t('admin.saving')}</p> : null}
-          {review.isSuccess ? <p className="text-sm">{t(`admin.saved.${review.data.status}`)}</p> : null}
+          {review.isSuccess ? (
+            <p className="text-sm">
+              {t(`admin.saved.${review.data.status}`)}{' '}
+              {review.data.status === 'approved' ? (
+                <Link href={`/places/${review.data.peak_id}`} className="font-medium underline">
+                  {t('admin.openPeak')}
+                </Link>
+              ) : null}
+            </p>
+          ) : null}
           {error ? <Callout variant="critical" title={error} /> : null}
         </div>
       </div>
@@ -140,6 +150,11 @@ function Row({
           {open ? '▴' : '▾'}
         </span>
       </button>
+      {item.status === 'approved' ? (
+        <Link href={`/places/${item.peak_id}`} className="mt-2 inline-block text-sm font-medium underline">
+          {t('admin.openPeak')}
+        </Link>
+      ) : null}
       {open ? (
         <div className="mt-4 border-t border-border pt-4">
           <Review id={item.id} />

@@ -50,11 +50,12 @@
     "reopen": "Înapoi la „De verificat”",
     "saving": "Se salvează…",
     "saved": {
-      "approved": "Aprobată. Apare acum pe pagina vârfului.",
+      "approved": "Aprobată. Apare acum pe pagina vârfului, la „Cum urci pe vârf”. O găsești în listă la filtrul „Aprobată”.",
       "rejected": "Respinsă. Nu apare public.",
       "proposed": "Înapoi la verificare."
     },
     "saveError": "Nu am putut salva decizia. Încearcă din nou.",
-    "forbidden": "Doar editorii pot aproba urcări."
+    "forbidden": "Doar editorii pot aproba urcări.",
+    "openPeak": "Vezi pe pagina vârfului →"
   }
 }
