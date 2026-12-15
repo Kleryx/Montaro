@@ -6,8 +6,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, Query, Response
 from pydantic import Field
 
+from montaro_api.core import models as m
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.pagination import PageParams, page_params
+from montaro_api.modules.saved_trails.schema import SAVED_TRAILS
 from montaro_api.modules.photos.covers import cover_for
 from montaro_api.modules.trails.schemas import (
     Activity,
@@ -105,6 +107,36 @@ async def trail_list(  # noqa: PLR0913 - one argument per documented filter
         items=await summaries(db, result.trails, locale),
         next_cursor=result.next_cursor,
         total_estimate=result.total_estimate,
+    )
+
+
+@router.get("/popular", response_model=TrailPage)
+async def popular_trails(
+    db: Annotated[Database, Depends(get_db)],
+    locale: Annotated[str, Depends(request_locale)],
+    limit: Annotated[int, Query(ge=1, le=20)] = 8,
+) -> TrailPage:
+    """Active trails saved by the most people (#1177). Only real saves count; trails nobody saved
+    are not listed, so the list can be empty. Nothing is ranked by a made-up score."""
+    counts = await (
+        await db[SAVED_TRAILS].aggregate(
+            [
+                {"$group": {"_id": "$trail_id", "n": {"$sum": 1}}},
+                {"$sort": {"n": -1, "_id": 1}},
+                {"$limit": limit * 3},
+            ]
+        )
+    ).to_list(limit * 3)
+    order = {row["_id"]: i for i, row in enumerate(counts)}
+    docs = await (
+        db[m.TRAILS]
+        .find({"_id": {"$in": list(order)}, "status": "active", "activity": "hiking"}, {"geom": 0, "tags": 0})
+        .to_list(None)
+    )
+    docs.sort(key=lambda d: order[d["_id"]])
+    docs = docs[:limit]
+    return TrailPage(
+        items=await summaries(db, docs, locale), next_cursor=None, total_estimate=len(docs)
     )
 
 

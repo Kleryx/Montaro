@@ -9,6 +9,10 @@ from montaro_api.core.db import Database, Document, get_db
 from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.privacy import service
 from montaro_api.modules.privacy.schemas import (
+    MemberOptInIn,
+    MemberOptInOut,
+    NewMemberList,
+    NewMemberOut,
     PlanBadgeOptInIn,
     PlanBadgeOptInOut,
     TrailHeatOptInIn,
@@ -74,4 +78,22 @@ async def put_plan_badge_opt_in(
 ) -> PlanBadgeOptInOut:
     return PlanBadgeOptInOut(
         enabled=await service.set_plan_badge_public(db, user.id, payload.enabled)
+    )
+
+
+@router.get("/me/member-opt-in", response_model=MemberOptInOut)
+async def get_member_opt_in(db: Db, user: User) -> MemberOptInOut:
+    return MemberOptInOut(enabled=await service.is_member_public(db, user.id))
+
+
+@router.put("/me/member-opt-in", response_model=MemberOptInOut)
+async def put_member_opt_in(payload: MemberOptInIn, db: Db, user: User) -> MemberOptInOut:
+    return MemberOptInOut(enabled=await service.set_member_public(db, user.id, payload.enabled))
+
+
+@router.get("/public/new-members", response_model=NewMemberList)
+async def list_new_members(db: Db) -> NewMemberList:
+    """The newest members who chose to be listed. Public: no login, and only opted-in people."""
+    return NewMemberList(
+        items=[NewMemberOut(**item) for item in await service.new_public_members(db)]
     )

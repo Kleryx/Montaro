@@ -1,12 +1,24 @@
+import { z } from 'zod';
+
 import { fetchTrail } from '@/features/trail-page/api';
+import { apiFetch } from '@/lib/api';
 import {
+  trailPageSchema,
   fetchMassifs,
   fetchTrailPage,
   type MassifList,
   type TrailSummary,
 } from '@/features/explore/api';
 
-export type LandingTrails = { kind: 'ok'; trails: TrailSummary[] } | { kind: 'unavailable' };
+export type LandingTrails =
+  | { kind: 'ok'; trails: TrailSummary[]; popular: boolean }
+  | { kind: 'unavailable' };
+
+/** A member who chose to be listed (#1177): a display name and the month of joining, nothing more. */
+export const membersSchema = z.object({
+  items: z.array(z.object({ name: z.string(), joined_at: z.string() })),
+});
+export type LandingMember = z.infer<typeof membersSchema>['items'][number];
 
 export interface LandingArea {
   id: string;
@@ -23,8 +35,8 @@ export interface LandingLinks {
 export interface LandingData {
   trails: LandingTrails;
   links: LandingLinks;
-  /** The longest trails, for the carousel (#680); empty when they could not load. */
-  longest: TrailSummary[];
+  /** New members who opted in to be listed (#1177); empty when none or when they could not load. */
+  members: LandingMember[];
   /** The line of a real trail (the longest), `[lon, lat]` points, for the hero animation (#685); null when unknown. */
   route: [number, number][] | null;
 }
@@ -54,8 +66,8 @@ const SERVER_TIMEOUT_MS = 5000;
 const ROW_COUNT = 10;
 /** Links of a discovery tab (#660). */
 const COLUMN_COUNT = 15;
-/** Cards in the carousel of the longest trails (#680). */
-const LONGEST_COUNT = 8;
+/** Cards in the carousel of the most popular trails (#1177). */
+const POPULAR_COUNT = 8;
 
 /**
  * The protected areas (national and natural parks, `areas.kind = protected_area`) that the loaded
@@ -90,7 +102,7 @@ function massifsOf(list: MassifList): LandingLinks['massifs'] {
  * row says it could not load, and a column that could not load is left out.
  */
 export async function loadLanding(locale: string): Promise<LandingData> {
-  const [page, massifs, longestPage] = await Promise.allSettled([
+  const [page, massifs, longestPage, popularPage, membersPage] = await Promise.allSettled([
     fetchTrailPage(
       new URLSearchParams({ locale }).toString(),
       null,
@@ -102,17 +114,29 @@ export async function loadLanding(locale: string): Promise<LandingData> {
       null,
       AbortSignal.timeout(SERVER_TIMEOUT_MS),
     ),
+    // The trails saved by the most people; the API lists none when nobody saved any.
+    apiFetch(`/api/v1/trails/popular?limit=${POPULAR_COUNT}`, {
+      schema: trailPageSchema,
+      signal: AbortSignal.timeout(SERVER_TIMEOUT_MS),
+    }),
+    apiFetch('/api/v1/public/new-members', {
+      schema: membersSchema,
+      signal: AbortSignal.timeout(SERVER_TIMEOUT_MS),
+    }),
   ]);
+  const popular = popularPage.status === 'fulfilled' ? popularPage.value.items : [];
   const longestItems = longestPage.status === 'fulfilled' ? longestPage.value.items : [];
   const route = await loadRoute(longestItems[0]?.slug);
   const all = page.status === 'fulfilled' ? page.value.items : [];
   return {
     route,
-    longest: longestPage.status === 'fulfilled' ? longestPage.value.items.slice(0, LONGEST_COUNT) : [],
+    members: membersPage.status === 'fulfilled' ? membersPage.value.items : [],
     trails:
-      page.status === 'fulfilled'
-        ? { kind: 'ok', trails: all.slice(0, ROW_COUNT) }
-        : { kind: 'unavailable' },
+      popular.length > 0
+        ? { kind: 'ok', trails: popular, popular: true }
+        : page.status === 'fulfilled'
+          ? { kind: 'ok', trails: all.slice(0, ROW_COUNT), popular: false }
+          : { kind: 'unavailable' },
     links: {
       massifs: massifs.status === 'fulfilled' ? massifsOf(massifs.value) : [],
       parks: parksOf(all),

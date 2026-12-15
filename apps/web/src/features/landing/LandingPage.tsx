@@ -1,28 +1,24 @@
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
 import { AppSection } from './AppSection';
-import { HillsDivider } from './MountainRidge';
-import { type DiscoverTab, DiscoverTabs } from './DiscoverTabs';
 import { GetAppButton } from './GetAppButton';
 import { HeroCarousel } from './HeroCarousel';
 import { HeroRoute } from './HeroRoute';
 import { HeroTitle } from './HeroTitle';
 import { LandingSearch } from './LandingSearch';
 import { LegacyMapHash } from './LegacyMapHash';
+import { MembersCarousel } from './MembersCarousel';
 import type { LandingData } from './load';
 import { NearMeButton } from './NearMeButton';
 import { NearTrailsProvider } from './NearTrails';
 import { QuickFilter } from './QuickFilter';
 import { Reveal } from './Reveal';
-import { SCREENSHOTS } from './photos';
-import { TrailCarousel } from './TrailCarousel';
-import { type JourneyItem, type JourneyStop, TrailJourney } from './TrailJourney';
 import { TrailRow } from './TrailRow';
 
-/** Icons of everything Muntaro does on the web, by feature. */
+/** The features shown in short under the quick filter (#1177), each linking to its page. */
 const ICONS_ALL = [
   {
     key: 'explore',
@@ -56,11 +52,12 @@ const ICONS_ALL = [
     ),
   },
   {
-    key: 'compare',
-    href: '/compare',
+    key: 'alerts',
+    href: '/safety/alerts',
     icon: (
       <>
-        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+        <path d="M12 3 2 20h20z" />
+        <path d="M12 10v4.5M12 17.5h.01" />
       </>
     ),
   },
@@ -70,45 +67,6 @@ const ICONS_ALL = [
     icon: (
       <>
         <path d="M6 3h12v18l-6-4-6 4z" />
-      </>
-    ),
-  },
-  {
-    key: 'activities',
-    href: '/activities/dashboard',
-    icon: (
-      <>
-        <path d="M3 12h4l3-8 4 16 3-8h4" />
-      </>
-    ),
-  },
-  {
-    key: 'peaks',
-    href: '/activities/peaks',
-    icon: (
-      <>
-        <path d="m3 20 6.5-11 4 6.5L16 12l5 8z" />
-        <path d="M9.5 9V4l3 1.2-3 1.2" />
-      </>
-    ),
-  },
-  {
-    key: 'tripPlans',
-    href: '/safety/trip-plans',
-    icon: (
-      <>
-        <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" />
-        <path d="M9.5 10.5l2 2 3.5-4" />
-      </>
-    ),
-  },
-  {
-    key: 'alerts',
-    href: '/safety/alerts',
-    icon: (
-      <>
-        <path d="M12 3 2 20h20z" />
-        <path d="M12 10v4.5M12 17.5h.01" />
       </>
     ),
   },
@@ -123,64 +81,7 @@ const ICONS_ALL = [
       </>
     ),
   },
-  {
-    key: 'learn',
-    href: '/learn',
-    icon: (
-      <>
-        <path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" />
-        <path d="M12 6v13.5" />
-      </>
-    ),
-  },
 ] as const;
-
-/** The AI functions that exist in Muntaro (#698). */
-const AI_FUNCTIONS = [
-  {
-    key: 'search',
-    href: '/search/ai',
-    icon: (
-      <>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5M8.5 11h5M11 8.5v5" />
-      </>
-    ),
-  },
-  {
-    key: 'ask',
-    href: '/explore',
-    icon: (
-      <>
-        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
-        <path d="M9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .9-1 1.6M12 16.5h.01" />
-      </>
-    ),
-  },
-  {
-    key: 'translate',
-    href: '/explore',
-    icon: (
-      <>
-        <path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 6 5.5 7.5M12 5c-.7 3-3 6-7 8" />
-        <path d="m13 20 4-9 4 9M14.5 17h5" />
-      </>
-    ),
-  },
-] as const;
-
-const TIME_ICON = (
-  <>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </>
-);
-const OFFLINE_ICON = (
-  <>
-    <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
-    <path d="M5 20h14" />
-  </>
-);
 
 const SHORTCUT =
   'mt-press group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F4F5F4] px-4 text-sm font-medium text-chrome shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-12 md:px-5 md:text-base';
@@ -205,71 +106,6 @@ const ICON = {
  */
 export async function LandingPage({ data }: { data: Promise<LandingData> }) {
   const t = await getTranslations('landing');
-
-  const all = Object.fromEntries(ICONS_ALL.map((item) => [item.key, item]));
-  const ai = Object.fromEntries(AI_FUNCTIONS.map((item) => [item.key, item]));
-  const feature = (key: string): JourneyItem => ({
-    key,
-    href: all[key]!.href,
-    icon: all[key]!.icon,
-    title: t(`all.items.${key}.title`),
-    body: t(`all.items.${key}.body`),
-  });
-  const aiItem = (key: string): JourneyItem => ({
-    key: `ai-${key}`,
-    href: ai[key]!.href,
-    icon: ai[key]!.icon,
-    title: t(`ai.${key}.title`),
-    body: t(`ai.${key}.body`),
-  });
-  const shot = (key: keyof typeof SCREENSHOTS, alt: string) => ({ ...SCREENSHOTS[key], alt });
-  const stop = (
-    key: string,
-    poi: JourneyStop['poi'],
-    items: JourneyItem[],
-    extra?: Partial<JourneyStop>,
-  ): JourneyStop => ({
-    key,
-    poi,
-    label: t(`journey.stops.${key}.label`),
-    title: t(`journey.stops.${key}.title`),
-    body: t(`journey.stops.${key}.body`),
-    items,
-    ...extra,
-  });
-  const stops: JourneyStop[] = [
-    stop('choose', 'signpost', [aiItem('search'), feature('explore'), feature('compare')], {
-      shot: shot('offline', t('features.offline.alt')),
-    }),
-    stop('plan', 'hut', [feature('plan'), feature('gear')], {
-      shot: shot('planner', t('features.planner.alt')),
-    }),
-    stop(
-      'trail',
-      'spring',
-      [
-        {
-          key: 'times',
-          href: '/explore',
-          icon: TIME_ICON,
-          title: t('journey.times.title'),
-          body: t('journey.times.body'),
-        },
-        {
-          key: 'offline',
-          href: '/explore',
-          icon: OFFLINE_ICON,
-          title: t('journey.offline.title'),
-          body: t('journey.offline.body'),
-        },
-        aiItem('ask'),
-        aiItem('translate'),
-      ],
-      { shot: shot('times', t('features.times.alt')) },
-    ),
-    stop('safety', 'shelter', [feature('tripPlans'), feature('alerts'), feature('learn')]),
-    stop('home', 'viewpoint', [feature('activities'), feature('peaks'), feature('saved')]),
-  ];
 
   return (
     <NearTrailsProvider>
@@ -354,27 +190,47 @@ export async function LandingPage({ data }: { data: Promise<LandingData> }) {
           <QuickFilterSection data={data} />
         </Suspense>
 
-        {/* The trails come from the API; the rest of the page does not wait for them. */}
+        {/* The most popular trails come from the API; the rest of the page does not wait for them. */}
         <Suspense
           fallback={<div aria-hidden="true" className="h-[22rem] rounded-xl bg-surface-muted/60" />}
         >
           <TrailSections data={data} />
         </Suspense>
 
-        <TrailJourney
-          title={t('journey.title')}
-          lead={t('journey.lead')}
-          summit={t('journey.summit')}
-          stops={stops}
-        />
-
-        <Suspense fallback={null}>
-          <DiscoverSection data={data} />
-        </Suspense>
+        <Reveal as="section" labelledBy="landing-features-title" className="flex flex-col gap-6">
+          <div className="flex flex-col gap-1">
+            <h2 id="landing-features-title" className="text-3xl font-bold tracking-[-0.02em]">
+              {t('briefFeatures.title')}
+            </h2>
+            <p className="text-text-muted">{t('briefFeatures.lead')}</p>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {ICONS_ALL.map((item) => (
+              <li key={item.key}>
+                <Link
+                  href={item.href}
+                  className="mt-lift mt-press flex h-full gap-4 rounded-xl border border-border bg-surface p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  <svg {...ICON} width={28} height={28} className="mt-1 shrink-0 text-brand">
+                    {item.icon}
+                  </svg>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-lg font-semibold">{t(`all.items.${item.key}.title`)}</span>
+                    <span className="text-sm text-text-muted">{t(`all.items.${item.key}.body`)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
 
         <Reveal>
           <AppSection />
         </Reveal>
+
+        <Suspense fallback={null}>
+          <MembersSection data={data} />
+        </Suspense>
 
         <p className="max-w-3xl text-sm text-text-muted">{t('note')}</p>
       </div>
@@ -394,61 +250,17 @@ async function QuickFilterSection({ data }: { data: Promise<LandingData> }) {
 }
 
 async function TrailSections({ data }: { data: Promise<LandingData> }) {
-  const { trails, longest } = await data;
-  return (
-    <>
-      <TrailRow initial={trails} />
-      {longest.length > 0 ? (
-        <Reveal>
-          <TrailCarousel trails={longest} />
-        </Reveal>
-      ) : null}
-    </>
-  );
+  const { trails } = await data;
+  return <TrailRow initial={trails} />;
 }
 
-async function DiscoverSection({ data }: { data: Promise<LandingData> }) {
-  const t = await getTranslations('landing');
-  const format = await getFormatter();
-  const { links } = await data;
-  const tabs: DiscoverTab[] = [
-    {
-      key: 'massifs' as const,
-      links: links.massifs.map((area) => ({
-        key: area.id,
-        href: { pathname: '/explore' as const, query: { area_id: area.id } },
-        label: t('discover.massifCount', {
-          name: area.name,
-          count: area.trailCount,
-          countText: format.number(area.trailCount),
-        }),
-      })),
-    },
-    {
-      key: 'parks' as const,
-      links: links.parks.map((area) => ({
-        key: area.id,
-        href: { pathname: '/explore' as const, query: { area_id: area.id } },
-        label: area.name,
-      })),
-    },
-    {
-      key: 'trails' as const,
-      links: links.trails.map((trail) => ({
-        key: trail.id,
-        href: `/trails/${encodeURIComponent(trail.slug)}`,
-        label: trail.name.trim() || t('card.untitled'),
-      })),
-    },
-  ].filter((tab) => tab.links.length > 0);
-  if (tabs.length === 0) return null;
+/** New members who chose to be listed; the whole block is left out when there are none. */
+async function MembersSection({ data }: { data: Promise<LandingData> }) {
+  const { members } = await data;
+  if (members.length === 0) return null;
   return (
-    <Reveal as="section" labelledBy="landing-discover" className="flex flex-col gap-6">
-      <HillsDivider className="mb-4" />
-      <h2 id="landing-discover" className="text-3xl font-bold tracking-[-0.025em]">
-        {t('discover.title')}
-      </h2>
-      <DiscoverTabs tabs={tabs} />
+    <Reveal>
+      <MembersCarousel members={members} />
     </Reveal>
   );
 }

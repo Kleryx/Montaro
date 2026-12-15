@@ -37,5 +37,6 @@ INDEXES = {
             [("user_id", ASCENDING), ("saved_at", DESCENDING), ("_id", DESCENDING)],
             name="ix_saved_trails_user_saved_at",
         ),
+        IndexModel([("trail_id", ASCENDING)], name="ix_saved_trails_trail"),
     ]
 }

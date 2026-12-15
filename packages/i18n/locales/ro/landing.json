@@ -251,5 +251,32 @@
       "title": "Hărți offline",
       "body": "În aplicația mobilă descarci harta traseului."
     }
+  },
+  "popular": {
+    "title": "Cele mai populare trasee",
+    "lead": "Traseele salvate de cei mai mulți oameni din Muntaro. Verifică mereu condițiile înainte de plecare.",
+    "more": "Vezi toate traseele"
+  },
+  "appStores": {
+    "title": "Muntaro pe telefon",
+    "body": "Aplicația Muntaro pentru iOS și Android.",
+    "ios": "Descarcă din App Store",
+    "android": "Descarcă de pe Google Play",
+    "iosSoon": "App Store: în curând",
+    "androidSoon": "Google Play: în curând",
+    "soonNote": "Aplicația nu este publicată încă în magazine. Până atunci, folosește Muntaro în browser.",
+    "list": "Descărcare aplicație"
+  },
+  "briefFeatures": {
+    "title": "Ce poți face în Muntaro",
+    "lead": "Pe scurt, de la căutarea turei până la întoarcerea acasă."
+  },
+  "members": {
+    "title": "Membri noi",
+    "lead": "Oameni care s-au alăturat Muntaro și au ales să apară aici.",
+    "joined": "Din {month}",
+    "previous": "Membri anteriori",
+    "next": "Membri următori",
+    "initial": "Inițiala numelui"
   }
 }

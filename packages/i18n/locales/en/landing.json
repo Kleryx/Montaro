@@ -251,5 +251,32 @@
       "title": "Offline maps",
       "body": "Download the trail map in the mobile app."
     }
+  },
+  "popular": {
+    "title": "Most popular trails",
+    "lead": "The trails saved by the most people in Muntaro. Always check conditions before you leave.",
+    "more": "See all trails"
+  },
+  "appStores": {
+    "title": "Muntaro on your phone",
+    "body": "The Muntaro app for iOS and Android.",
+    "ios": "Download on the App Store",
+    "android": "Get it on Google Play",
+    "iosSoon": "App Store: coming soon",
+    "androidSoon": "Google Play: coming soon",
+    "soonNote": "The app is not published in the stores yet. Until then, use Muntaro in your browser.",
+    "list": "Download the app"
+  },
+  "briefFeatures": {
+    "title": "What you can do in Muntaro",
+    "lead": "In short, from finding a hike to getting back home."
+  },
+  "members": {
+    "title": "New members",
+    "lead": "People who joined Muntaro and chose to appear here.",
+    "joined": "Joined {month}",
+    "previous": "Previous members",
+    "next": "Next members",
+    "initial": "Initial of the name"
   }
 }

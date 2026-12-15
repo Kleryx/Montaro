@@ -53,3 +53,22 @@ class PlanBadgeOptInIn(BaseModel):
 
 class PlanBadgeOptInOut(BaseModel):
     enabled: bool
+
+
+class MemberOptInIn(BaseModel):
+    enabled: bool
+
+
+class MemberOptInOut(BaseModel):
+    enabled: bool
+
+
+class NewMemberOut(BaseModel):
+    """Only a first name or nickname and the month of joining: nothing else about the person."""
+
+    name: str
+    joined_at: str
+
+
+class NewMemberList(BaseModel):
+    items: list[NewMemberOut]

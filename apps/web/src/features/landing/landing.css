@@ -201,3 +201,36 @@ form:focus-within .mt-ai .mt-ai-spark,
     animation: none !important;
   }
 }
+
+/* Click feedback and hover lift of the blocks under the quick filter (#1177); none with reduced motion. */
+.mt-press {
+  transition: transform 150ms ease-out;
+}
+.mt-press:active {
+  transform: scale(0.95);
+}
+.mt-lift {
+  transition:
+    transform 250ms ease-out,
+    box-shadow 250ms ease-out;
+}
+.mt-lift:hover,
+.mt-lift:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.12);
+}
+.mt-lift:active {
+  transform: translateY(-1px) scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-press,
+  .mt-lift {
+    transition: none;
+  }
+  .mt-press:active,
+  .mt-lift:hover,
+  .mt-lift:focus-within,
+  .mt-lift:active {
+    transform: none;
+  }
+}

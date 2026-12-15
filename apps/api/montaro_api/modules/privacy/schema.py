@@ -14,11 +14,22 @@ TRAIL_HEAT_OPT_INS = "trail_heat_opt_ins"
 # Consent to show the plan badge to other people (#744): a document exists only while the user
 # agrees (its `_id` is the user id). Off by default, so nobody's plan is exposed without a choice.
 PLAN_BADGE_OPT_INS = "plan_badge_opt_ins"
+# Consent to appear in the "new members" carousel of the landing page (#1177): a document exists
+# only while the user agrees (its `_id` is the user id). Off by default, so nobody's name is shown
+# publicly without a choice.
+MEMBER_OPT_INS = "member_opt_ins"
 ALLOWED_RADII_M = (200, 500, 1000)
 
 _UUID = {"bsonType": "binData"}
 
 VALIDATORS = {
+    MEMBER_OPT_INS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "created_at"],
+            "properties": {"_id": _UUID, "created_at": {"bsonType": "date"}},
+        }
+    },
     PLAN_BADGE_OPT_INS: {
         "$jsonSchema": {
             "bsonType": "object",
