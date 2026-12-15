@@ -100,5 +100,12 @@
   "poiName": {
     "trailhead": "Trailhead",
     "unknown": "Point of interest"
+  },
+  "popover": {
+    "descent": "Descent",
+    "type": "Trail type",
+    "sac": "Technical difficulty (SAC)",
+    "dogs": "Dogs",
+    "dogAllowed": "Dogs: allowed"
   }
 }
