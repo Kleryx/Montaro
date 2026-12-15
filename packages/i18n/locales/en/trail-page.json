@@ -55,6 +55,12 @@
     "duration": "Estimated duration",
     "durationValue": "{hours} h {minutes} min",
     "durationNote": "The estimated duration excludes breaks and follows DIN 33466.",
+    "durationInfo": {
+      "toggle": "How the duration is calculated",
+      "formula": "The duration follows the DIN 33466 rule: horizontal time is estimated at 4 km/h, and vertical time at 300 m of ascent per hour and 500 m of descent per hour.",
+      "combine": "The larger of the two times is taken, plus half of the smaller one.",
+      "real": "It is an estimate without breaks, not a promise. Your pace, the weather, snow and breaks change the real time."
+    },
     "effort": "Effort",
     "effortValue": "{value} of 4",
     "sac": "Technical difficulty",
