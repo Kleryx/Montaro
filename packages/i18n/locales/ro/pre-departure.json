@@ -3,6 +3,7 @@
   "progress": "{done} din {total}",
   "disclaimer": "Lista te ajută să nu uiți. Nu garantează siguranța.",
   "items": {
+    "level": "Traseul se potrivește nivelului meu",
     "forecast": "Am verificat prognoza",
     "alerts": "Am verificat alertele",
     "daylight": "Știu ora apusului și când trebuie să mă întorc",
@@ -16,12 +17,16 @@
     "daylight": "Vezi lumina zilei",
     "tripPlan": "Lasă un plan de tură",
     "offline": "Deschide cartonașul",
-    "gear": "Vezi echipamentul"
+    "gear": "Vezi echipamentul",
+    "level": "Spune-ne nivelul tău",
+    "gpx": "Descarcă GPX"
   },
   "source": "Sursa oficială",
   "verifiedOn": "verificat pe {date}",
   "warning": {
     "title": "Informațiile nu sunt garantate",
     "text": "Punctele urmează recomandările din „{source}”. Verifică la sursă înainte de plecare; pagina se poate schimba."
-  }
+  },
+  "levelNote": "Nivelul tău declarat: {level} · Efortul traseului: {effort}. Decizia îți aparține.",
+  "unknown": "necunoscut"
 }

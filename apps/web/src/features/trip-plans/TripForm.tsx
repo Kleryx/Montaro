@@ -76,14 +76,26 @@ const empty: TripFormValues = {
   notes: '',
 };
 
-export function TripForm({ planId }: { planId?: string | null }) {
+export function TripForm({
+  planId,
+  trailId,
+  trailName,
+}: {
+  planId?: string | null;
+  trailId?: string | null;
+  trailName?: string | null;
+}) {
   const t = useTranslations('trip-plans');
   const queryClient = useQueryClient();
-  const [values, setValues] = useState<TripFormValues>({ ...empty, planId: planId ?? null });
+  const [values, setValues] = useState<TripFormValues>({
+    ...empty,
+    planId: planId ?? null,
+    trailId: planId ? null : (trailId ?? null),
+  });
   const [errors, setErrors] = useState<Partial<Record<keyof TripFormValues, string>>>({});
   const [done, setDone] = useState(false);
   const [gear, setGear] = useState<ReadonlySet<string>>(new Set());
-  const [chosenTrail, setChosenTrail] = useState<string | null>(null);
+  const [chosenTrail, setChosenTrail] = useState<string | null>(trailId ? (trailName ?? null) : null);
   const [manual, setManual] = useState({ trail: false, start: false, ret: false, gear: false });
   const setManualStep = (step: keyof typeof manual) => (on: boolean) =>
     setManual((current) => ({ ...current, [step]: on }));

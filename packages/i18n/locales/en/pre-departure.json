@@ -3,6 +3,7 @@
   "progress": "{done} of {total}",
   "disclaimer": "The list helps you not to forget. It does not guarantee safety.",
   "items": {
+    "level": "The trail fits my level",
     "forecast": "I checked the forecast",
     "alerts": "I checked the alerts",
     "daylight": "I know when the sun sets and when I must turn back",
@@ -16,12 +17,16 @@
     "daylight": "See the daylight",
     "tripPlan": "Leave a trip plan",
     "offline": "Open the card",
-    "gear": "See the gear"
+    "gear": "See the gear",
+    "level": "Tell us your level",
+    "gpx": "Download GPX"
   },
   "source": "Official source",
   "verifiedOn": "checked on {date}",
   "warning": {
     "title": "This information is not guaranteed",
     "text": "The items follow the recommendations in “{source}” (in Romanian). Check the source before you leave; the page may change."
-  }
+  },
+  "levelNote": "Your declared level: {level} · Trail effort: {effort}. The decision is yours.",
+  "unknown": "unknown"
 }
