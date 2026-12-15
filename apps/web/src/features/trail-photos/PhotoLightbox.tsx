@@ -205,11 +205,11 @@ export function PhotoLightbox({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, panel, current, last, onIndexChange]);
 
-  // The strip of thumbnails (dialog only) keeps the open photo in the middle of the row.
+  // The strip of thumbnails (dialog and full screen; not the small popover or side panel) keeps the open photo in the middle of the row.
   const stripRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const strip = stripRef.current;
-    if (!open || panel || !strip) return;
+    if (!open || (panel && !fullScreen) || !strip) return;
     const item = strip.querySelector<HTMLElement>('[aria-current="true"]');
     if (!item) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -217,7 +217,43 @@ export function PhotoLightbox({
       left: item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2,
       behavior: reduce ? 'auto' : 'smooth',
     });
-  }, [open, panel, current]);
+  }, [open, panel, fullScreen, current]);
+
+  const thumbnailStrip = (dark: boolean) => (
+    <div
+      ref={stripRef}
+      className={`flex gap-2 overflow-x-auto px-1 py-1 ${dark ? 'mx-auto w-full max-w-3xl px-4' : 'mt-3'}`}
+      role="group"
+      aria-label={t('gallery.title')}
+    >
+      {photos.map((item, position) => {
+        const active = position === current;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            aria-current={active ? 'true' : undefined}
+            aria-label={t('gallery.open', {
+              description: photoDescription(item, fallbackAlt ?? t('gallery.noDescription')),
+            })}
+            onClick={() => onIndexChange(position)}
+            className={`relative size-16 min-h-11 min-w-11 shrink-0 overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+              dark ? 'ring-white focus-visible:ring-white focus-visible:ring-offset-black' : 'ring-brand'
+            } ${active ? 'ring-2 ring-offset-2' : 'opacity-60 hover:opacity-100'}`}
+          >
+            <FramedPhoto
+              photo={item}
+              variant="thumb"
+              fit="cover"
+              sizes="64px"
+              fallbackAlt={fallbackAlt}
+              className="h-full w-full"
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
 
   if (!photo) return null;
   const date = photo.taken_at;
@@ -332,6 +368,7 @@ export function PhotoLightbox({
               {caption}
             </figcaption>
           </figure>
+          {thumbnailStrip(true)}
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
             {arrows('size-11 min-h-11 min-w-11', true)}
           </div>
@@ -497,39 +534,7 @@ export function PhotoLightbox({
           ) : null}
         </figcaption>
       </figure>
-      <div
-        ref={stripRef}
-        className="mt-3 flex gap-2 overflow-x-auto px-1 py-1"
-        role="group"
-        aria-label={t('gallery.title')}
-      >
-        {photos.map((item, position) => {
-          const active = position === current;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={active ? 'true' : undefined}
-              aria-label={t('gallery.open', {
-                description: photoDescription(item, fallbackAlt ?? t('gallery.noDescription')),
-              })}
-              onClick={() => onIndexChange(position)}
-              className={`relative size-16 min-h-11 min-w-11 shrink-0 overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                active ? 'ring-2 ring-offset-2 ring-brand' : 'opacity-60 hover:opacity-100'
-              }`}
-            >
-              <FramedPhoto
-                photo={item}
-                variant="thumb"
-                fit="cover"
-                sizes="64px"
-                fallbackAlt={fallbackAlt}
-                className="h-full w-full"
-              />
-            </button>
-          );
-        })}
-      </div>
+      {thumbnailStrip(false)}
     </Dialog>
   );
 }
