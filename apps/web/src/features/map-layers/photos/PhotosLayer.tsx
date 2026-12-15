@@ -111,7 +111,7 @@ function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
 const PIN_ICON_PREFIX = 'montaro-photo-pin-';
 
 export const PHOTOS_LEGEND: LegendEntry[] = [
-  { color: BUBBLE_COLOR, labelKey: 'map-layers.photosMap.legend' },
+  { icon: 'photo-pin', labelKey: 'map-layers.photosMap.legend' },
 ];
 
 type Box = [west: number, south: number, east: number, north: number];
@@ -137,7 +137,10 @@ function snap(box: Box): Box {
   ].map((value) => Math.round(value * 100) / 100) as Box;
 }
 
-/** A white rounded tile with a teal picture glyph (frame, sun, two peaks), drawn once per style. */
+/**
+ * The picture glyph (frame with the sun and two peaks cut out of it), plain teal with no white
+ * outline (#1064), drawn once per style. A stack has a second, lighter frame behind the first.
+ */
 function drawPhotoIcon(stack: boolean): { width: number; height: number; data: Uint8ClampedArray } {
   const ratio = 2;
   const size = 34 * ratio;
@@ -146,38 +149,41 @@ function drawPhotoIcon(stack: boolean): { width: number; height: number; data: U
   canvas.height = size;
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   ctx.scale(ratio, ratio);
-  const tile = (x: number, y: number, fill: string) => {
-    ctx.save();
-    ctx.shadowColor = 'rgba(16, 32, 24, 0.35)';
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetY = 1;
+  const frame = (x: number, y: number, grow: number) => {
     ctx.beginPath();
-    ctx.roundRect(x, y, 24, 24, 7);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.restore();
-    ctx.beginPath();
-    ctx.roundRect(x + 2.5, y + 2.5, 19, 19, 5);
-    ctx.fillStyle = fill;
-    ctx.fill();
+    ctx.roundRect(x - grow, y - grow, 24 + 2 * grow, 24 + 2 * grow, 6 + grow);
   };
-  if (stack) tile(8, 3, '#3F8FA8');
+  if (stack) {
+    ctx.fillStyle = '#3F8FA8';
+    frame(8, 3, 0);
+    ctx.fill();
+  }
   const x = stack ? 3 : 5;
   const y = stack ? 8 : 5;
-  tile(x, y, BUBBLE_COLOR);
-  // The glyph: sun and two peaks, white.
-  ctx.fillStyle = '#FFFFFF';
+  if (stack) {
+    // A transparent gap, not a white one, separates the two frames.
+    ctx.globalCompositeOperation = 'destination-out';
+    frame(x, y, 1.5);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.fillStyle = BUBBLE_COLOR;
+  frame(x, y, 0);
+  ctx.fill();
+  // The sun and the two peaks are cut out of the frame.
+  ctx.globalCompositeOperation = 'destination-out';
   ctx.beginPath();
   ctx.arc(x + 16, y + 8.5, 2.3, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(x + 5, y + 19);
+  ctx.moveTo(x + 4, y + 20);
   ctx.lineTo(x + 10.5, y + 10.5);
   ctx.lineTo(x + 14, y + 15);
   ctx.lineTo(x + 16, y + 12.5);
-  ctx.lineTo(x + 19.5, y + 19);
+  ctx.lineTo(x + 20.5, y + 20);
   ctx.closePath();
   ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
   const image = ctx.getImageData(0, 0, size, size);
   return { width: size, height: size, data: image.data };
 }
@@ -204,7 +210,7 @@ function drawPinIcon(image: CanvasImageSource, width: number, height: number) {
   ctx.shadowColor = 'rgba(16, 32, 24, 0.45)';
   ctx.shadowBlur = 4;
   ctx.shadowOffsetY = 1;
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = BUBBLE_COLOR;
   ctx.beginPath();
   ctx.roundRect(x, y, box, box, 6);
   ctx.fill();
@@ -258,8 +264,8 @@ function drawStackPin(image: HTMLImageElement | null, count: string) {
   ctx.shadowColor = 'rgba(16, 32, 24, 0.45)';
   ctx.shadowBlur = 4;
   ctx.shadowOffsetY = 1;
-  // The card behind is only a white outline: no second thumbnail is loaded for it.
-  ctx.fillStyle = '#FFFFFF';
+  // The card behind is a plain lighter frame: no second thumbnail is loaded for it.
+  ctx.fillStyle = '#3F8FA8';
   ctx.beginPath();
   ctx.roundRect(x + 5, y - 5, box, box, 6);
   ctx.fill();
@@ -267,7 +273,7 @@ function drawStackPin(image: HTMLImageElement | null, count: string) {
   ctx.strokeStyle = 'rgba(16, 32, 24, 0.18)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = BUBBLE_COLOR;
   ctx.beginPath();
   ctx.roundRect(x, y, box, box, 6);
   ctx.fill();
@@ -304,12 +310,9 @@ function drawStackPin(image: HTMLImageElement | null, count: string) {
   const bx = w - badgeW - 1;
   const by = 1;
   ctx.fillStyle = BUBBLE_COLOR;
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.roundRect(bx, by, badgeW, 18, 9);
   ctx.fill();
-  ctx.stroke();
   ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

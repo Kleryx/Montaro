@@ -136,7 +136,7 @@ export function HutStatusLayer({
           'text-radial-offset': LABEL_DISTANCE,
           'text-optional': true,
         },
-        paint: { 'text-color': '#1B1F1C', 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.5 },
+        paint: { 'text-color': '#1B1F1C', 'text-halo-width': 0 },
       },
       {
         id: BADGE_ID,
@@ -153,8 +153,6 @@ export function HutStatusLayer({
             'closed', HUT_STATUS_COLORS.closed,
             HUT_STATUS_COLORS.unknown,
           ] as never, // prettier-ignore
-          'circle-stroke-color': '#FFFFFF',
-          'circle-stroke-width': 1.5,
         },
       },
     ],

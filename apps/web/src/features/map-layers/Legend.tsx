@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
 import { HUT_CATEGORIES, HUT_STATUS_COLORS } from './huts/HutStatusLayer';
-import { POI_ICON_SVG } from './poiIcons';
+import { LAYER_ICON_SVG, POI_ICON_SVG } from './poiIcons';
 import { PHOTOS_GROUP, PHOTOS_LEGEND } from './photos/PhotosLayer';
 import { TRAIL_HEAT_GROUP, TRAIL_HEAT_LEGEND } from './trail-heat/TrailHeatLayer';
 
@@ -44,7 +44,7 @@ function hutStatusSvg(iconSvg: string, color: string): string {
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="40" viewBox="0 0 44 40">' +
     `<g transform="translate(4 12)">${inner}</g>` +
-    `<circle cx="28" cy="16" r="5" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/></svg>`
+    `<circle cx="28" cy="16" r="5" fill="${color}"/></svg>`
   );
 }
 
@@ -213,22 +213,83 @@ function MapSwatch({ row }: { row: MapRow }) {
   );
 }
 
-/** One entry of `getLegendEntries`; the text comes from `labelKey` = `<namespace>.<key>`. */
+/**
+ * The line layers as the map draws them (`mtb.ts`, `winter.ts`, `vertical.ts` in `@montaro/map-style`):
+ * a sample of the line (same pattern and colours) with the symbol that runs along it, keyed by the
+ * `icon` of the legend entry.
+ */
+const LINE_SYMBOLS: Record<string, { lines: string; icon?: string }> = {
+  // Double dashed line: purple dashes with a white dash inside.
+  'mtb-bicycle': {
+    lines:
+      '<path d="M2 12 H30" stroke="#5B2C83" stroke-width="5" stroke-dasharray="9 6"/>' +
+      '<path d="M2 12 H30" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="9 6"/>',
+    icon: 'mtb-bicycle',
+  },
+  // Dotted line.
+  'winter-snowshoe': {
+    lines:
+      '<path d="M3 12 H30" stroke="#0B5C8C" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 6.5"/>',
+    icon: 'winter-snowshoe',
+  },
+  // Dashed line.
+  'winter-ski': {
+    lines: '<path d="M2 12 H30" stroke="#0B5C8C" stroke-width="3.5" stroke-dasharray="14 7"/>',
+    icon: 'winter-ski',
+  },
+  // Hatched band over the trail line.
+  'via-ferrata': {
+    lines:
+      '<path d="M2 12 H38" stroke="#9F1239" stroke-width="9" stroke-dasharray="2.5 5"/>' +
+      '<path d="M2 12 H38" stroke="#9F1239" stroke-width="2"/>',
+  },
+};
+
+function lineSymbolSvg(symbol: { lines: string; icon?: string }): string {
+  const icon = symbol.icon ? LAYER_ICON_SVG[symbol.icon] : undefined;
+  const inner = icon ? icon.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') : '';
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="24" viewBox="0 0 56 24">' +
+    `<g fill="none" stroke-linejoin="round">${symbol.lines}</g>` +
+    (icon ? `<g transform="translate(32 0)">${inner}</g>` : '') +
+    '</svg>'
+  );
+}
+
+/**
+ * One entry of `getLegendEntries`; the text comes from `labelKey` = `<namespace>.<key>`.
+ * An entry with a symbol is a layer; an entry with neither symbol nor colour is a note and shows
+ * as small text under its layer, with nothing in front of it (#1064).
+ */
 function EntryRow({ entry }: { entry: LegendEntry }) {
   const dot = entry.labelKey.indexOf('.');
   const namespace = dot > 0 ? entry.labelKey.slice(0, dot) : 'map-layers';
   const key = dot > 0 ? entry.labelKey.slice(dot + 1) : entry.labelKey;
   const t = useTranslations(namespace);
-  const icon = entry.icon ? POI_ICON_SVG[entry.icon.replace(/^poi-/, '')] : undefined;
+  if (!entry.icon && !entry.color) {
+    return <li className="pl-1 text-xs text-text-muted">{t(key)}</li>;
+  }
+  const iconName = entry.icon ?? '';
+  const lineSymbol = LINE_SYMBOLS[iconName];
+  const icon = lineSymbol
+    ? lineSymbolSvg(lineSymbol)
+    : (POI_ICON_SVG[iconName.replace(/^poi-/, '')] ?? LAYER_ICON_SVG[iconName]);
+  const wide = Boolean(lineSymbol);
   return (
     <li className="flex min-h-8 items-center gap-2 text-sm text-text">
       {icon ? (
-        <img src={svgUrl(icon)} alt="" width={24} height={24} className="shrink-0" />
+        <img
+          src={svgUrl(icon)}
+          alt=""
+          width={wide ? (lineSymbol?.icon ? 56 : 40) : 24}
+          height={24}
+          className="shrink-0"
+        />
       ) : (
         <span
           aria-hidden="true"
-          className="inline-block size-4 shrink-0 rounded-sm border border-border-strong"
-          style={entry.color ? { backgroundColor: entry.color } : undefined}
+          className="inline-block h-3 w-6 shrink-0 rounded-sm"
+          style={{ backgroundColor: entry.color }}
         />
       )}
       <span>{t(key)}</span>

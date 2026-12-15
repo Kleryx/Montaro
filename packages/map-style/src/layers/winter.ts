@@ -103,8 +103,6 @@ export const layers: LayerSpecification[] = [
     },
     paint: {
       'text-color': WINTER_COLORS.text,
-      'text-halo-color': WINTER_COLORS.casing,
-      'text-halo-width': 1.5,
     },
     metadata,
   },

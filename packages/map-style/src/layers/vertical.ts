@@ -50,8 +50,6 @@ export const layers: LayerSpecification[] = [
     },
     paint: {
       'text-color': VIA_FERRATA_COLOR,
-      'text-halo-color': '#FFFFFF',
-      'text-halo-width': 1.5,
     },
     metadata,
   } as LayerSpecification,
@@ -73,7 +71,7 @@ export const layers: LayerSpecification[] = [
 ];
 
 export const legend: LegendEntry[] = [
-  { color: VIA_FERRATA_COLOR, labelKey: 'map-vertical.viaFerrata' },
+  { color: VIA_FERRATA_COLOR, icon: 'via-ferrata', labelKey: 'map-vertical.viaFerrata' },
   { icon: 'poi-climbing_crag', labelKey: 'map-vertical.crag' },
   { labelKey: 'map-vertical.disclaimer' },
 ];

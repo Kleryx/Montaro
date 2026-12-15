@@ -15,7 +15,8 @@ export const sun: MapPalette = {
   trailCasing: '#000000',
   text: '#000000',
   textHalo: '#FFFFFF',
-  textHaloWidth: 2,
+  // Fără halou alb în jurul textului (#1064): contrastul vine din culoarea textului.
+  textHaloWidth: 0,
   cluster: '#000000',
   clusterText: '#FFFFFF',
   hillshade: { shadow: '#4A5A4E', highlight: '#FFFFFF', exaggeration: 0.3 },
