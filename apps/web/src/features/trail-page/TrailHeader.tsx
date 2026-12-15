@@ -4,6 +4,7 @@ import { markingLabel, type MarkingLocale } from '@montaro/geo';
 import { Button, MarkingBadge, SwapIcon } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
+import { DifficultTrailGuideLink } from '@/features/guide-applications/GuideLinks';
 import { VerificationBadge } from '@/features/trail-verification/VerificationBadge';
 
 import type { TrailDetail } from './api';
@@ -159,6 +160,7 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
         </p>
       ) : null}
       {sac ? <p className="text-sm text-text-muted">{t(`sac.${sac}.help`)}</p> : null}
+      {sac && SAC_SCALES.indexOf(sac) >= 2 ? <DifficultTrailGuideLink /> : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="secondary"
