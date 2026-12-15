@@ -6,23 +6,23 @@ export const POI_ICON_SVG: Record<string, string> = {
   peak:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#8B5A2B" stroke="#8B5A2B" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M1.5 21 10 4.5l3.8 6.5 2.2-3.2 6.5 13.2z"/></g></svg>',
   saddle:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#B07A3B" stroke="#B07A3B" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M1.5 21 7 6.5l5 8.5 5-8.5 5.5 14.5z"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#26332B" stroke="#26332B" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M1.5 21 7 6.5l5 8.5 5-8.5 5.5 14.5z"/></g></svg>',
   alpine_hut:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#C93A1B" stroke="#C93A1B" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M12 2 22.5 11v11h-21V11zM9.5 22v-7h5v7z"/><path d="M16 2.5h3.5v6H16z"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#C93A1B" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M12 2 22.5 11v11h-21V11zM9.5 22v-7h5v7z"/><path d="M16 2.5h3.5v6H16z"/></g></svg>',
   wilderness_hut:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#EE7A22" stroke="#EE7A22" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M12 3 22.5 11.5H20V21H4v-9.5H1.5zM10 21v-5h4v5z"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#EE7A22" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M12 3 22.5 11.5H20V21H4v-9.5H1.5zM10 21v-5h4v5z"/></g></svg>',
   shelter:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#F2A01E" stroke="#F2A01E" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M1.5 11 12 4l10.5 7z"/><path d="M5 11v10M19 11v10" fill="none" stroke-width="3"/></g></svg>',
   camp_site:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#2E9E4F" stroke="#2E9E4F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M1.5 21 12 3l10.5 18zM12 13l3.5 8h-7z"/></g></svg>',
   spring:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#1B8FE0" stroke="#1B8FE0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2C8 8 5.5 11.5 5.5 15a6.5 6.5 0 0 0 13 0C18.5 11.5 16 8 12 2z"/><path d="M3 23c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0" fill="none" stroke-width="2"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#1B8FE0" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2C8 8 5.5 11.5 5.5 15a6.5 6.5 0 0 0 13 0C18.5 11.5 16 8 12 2z"/><path d="M8.6 14.5a3.6 3.6 0 0 0 2.6 3.4" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><circle cx="9.6" cy="11" r="1.1" fill="#FFFFFF" stroke="none"/></g></svg>',
   drinking_water:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#0FA3B1" stroke="#0FA3B1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M5.5 3h13l-2 18h-9zM7.5 10h9v3h-9z"/></g></svg>',
   viewpoint:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#8E44AD" stroke="#8E44AD" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M1 12s4.5-8 11-8 11 8 11 8-4.5 8-11 8S1 12 1 12zM12 8.500a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#8E44AD" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M1 12s4.5-8 11-8 11 8 11 8-4.5 8-11 8S1 12 1 12zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z"/></g></svg>',
   waterfall:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#3BA7F0" stroke="#3BA7F0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h16M7 4v13M12 4v13M17 4v13" fill="none" stroke-width="3"/><path d="M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0" fill="none" stroke-width="2"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#3BA7F0" stroke="#111111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="20.5" rx="9" ry="2.8"/><path fill="#7D8A94" d="M1.5 2.5h7.5v13l-3 5H1.5zM22.5 2.5H15v13l3 5h4.5z"/><path d="M9 2.5h6v13.5c0 1.2-1.2 2-3 2s-3-.8-3-2z"/><path d="M12 5v9" fill="none" stroke="#FFFFFF" stroke-width="1.3"/></g></svg>',
   cave_entrance:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#5E4B3C" stroke="#5E4B3C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M1.5 21V12a10.5 10 0 0 1 21 0v9zM8 21v-5a4 4 0 0 1 8 0v5z"/></g></svg>',
   lake:
@@ -32,7 +32,7 @@ export const POI_ICON_SVG: Record<string, string> = {
   bus_stop:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#7B4FC9" stroke="#7B4FC9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v13H2V4a2 2 0 0 1 2-2zM4.5 5.500h15v6h-15z"/><path d="M6 17v4M18 17v4" fill="none" stroke-width="3.2"/></g></svg>',
   mountain_rescue:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#D7263D" stroke="#D7263D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><rect x="1" y="1" width="22" height="22" rx="5"/><path d="M12 6v12M6 12h12" fill="none" stroke="#FFFFFF" stroke-width="4.4"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#D7263D" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="1" y="1" width="22" height="22" rx="5"/><path d="M12 6v12M6 12h12" fill="none" stroke="#FFFFFF" stroke-width="4.4"/></g></svg>',
   picnic_site:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#6AAE2E" stroke="#6AAE2E" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M2 8h20v3.500H2z"/><path d="M6 11.5 3.5 21M18 11.500l2.5 9.500M12 11.500V21" fill="none" stroke-width="2.6"/></g></svg>',
   information:
@@ -72,5 +72,5 @@ export const LAYER_ICON_SVG: Record<string, string> = {
   'winter-ski':
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="#0B5C8C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 19 21 12M3 14.5 21 7.5"/><path d="M11 5.5v6M16 3.5v6" stroke-width="1.8"/></g></svg>',
   'photo-pin':
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path fill-rule="evenodd" fill="#0B5C7A" d="M7 2h14a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM17.5 7.5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM6.5 22l5.5-9.5 3.5 5 2-2.5 4 7z"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path fill-rule="evenodd" fill="#0B5C7A" stroke="#111111" stroke-width="1.3" stroke-linejoin="round" d="M7 2h14a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM17.5 7.5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM6.5 22l5.5-9.5 3.5 5 2-2.5 4 7z"/></svg>',
 };

@@ -170,6 +170,10 @@ function drawPhotoIcon(stack: boolean): { width: number; height: number; data: U
   ctx.fillStyle = BUBBLE_COLOR;
   frame(x, y, 0);
   ctx.fill();
+  // Contur negru subțire (#1168).
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
   // The sun and the two peaks are cut out of the frame.
   ctx.globalCompositeOperation = 'destination-out';
   ctx.beginPath();
@@ -195,7 +199,7 @@ function drawPhotoIcon(stack: boolean): { width: number; height: number; data: U
 function drawPinIcon(image: CanvasImageSource, width: number, height: number) {
   const ratio = 2;
   const box = 48;
-  const frame = 3;
+  const frame = 2;
   const tip = 9;
   const w = box + 4;
   const h = box + tip + 4;
@@ -220,6 +224,20 @@ function drawPinIcon(image: CanvasImageSource, width: number, height: number) {
   ctx.lineTo(w / 2, y + box + tip);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+  // Conturul negru subțire al pinului, sub miniatură (#1168).
+  ctx.save();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.roundRect(x, y, box, box, 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 8, y + box);
+  ctx.lineTo(w / 2, y + box + tip);
+  ctx.lineTo(w / 2 + 8, y + box);
+  ctx.stroke();
   ctx.restore();
   const inner = box - frame * 2;
   const scale = Math.max(inner / width, inner / height);
@@ -249,7 +267,7 @@ const STACK_PIN_PREFIX = 'montaro-photo-stackpin-';
 function drawStackPin(image: HTMLImageElement | null, count: string) {
   const ratio = 2;
   const box = 48;
-  const frame = 3;
+  const frame = 2;
   const tip = 9;
   const w = box + 14;
   const h = box + tip + 12;
@@ -283,6 +301,20 @@ function drawStackPin(image: HTMLImageElement | null, count: string) {
   ctx.lineTo(x + box / 2, y + box + tip);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+  // Conturul negru subțire al pinului, sub miniatură (#1168).
+  ctx.save();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.roundRect(x, y, box, box, 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 8, y + box);
+  ctx.lineTo(w / 2, y + box + tip);
+  ctx.lineTo(w / 2 + 8, y + box);
+  ctx.stroke();
   ctx.restore();
   const inner = box - frame * 2;
   ctx.save();

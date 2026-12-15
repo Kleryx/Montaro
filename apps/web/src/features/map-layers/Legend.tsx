@@ -328,12 +328,14 @@ function MapSwatch({ row }: { row: MapRow }) {
       body = <path d={`M${W / 2 - 6} ${H - 3} L${W / 2} 3 L${W / 2 + 6} ${H - 3} Z`} fill="#26332B" />;
       break;
     case 'saddle':
+      // Același simbol negru ca pe hartă (sprite-ul `poi-saddle`), #1168.
       body = (
-        <path
-          d={`M${W / 2 - 7} 3 Q${W / 2} ${H - 3} ${W / 2 + 7} 3`}
-          stroke="#26332B"
-          strokeWidth="1.6"
-          fill="none"
+        <image
+          href={svgUrl(POI_ICON_SVG.saddle ?? '')}
+          x={W / 2 - MID}
+          y="0"
+          width={H}
+          height={H}
         />
       );
       break;
@@ -472,9 +474,12 @@ export function Legend({
 
   // Only the categories that are on, and none while the whole points layer is off.
   // With the checkboxes, the unchecked categories stay in the list so they can be checked again.
+  // Vârful și șaua apar doar la „Hartă” (#1168), nu și aici.
   const shownPois = activeGroups.includes('pois')
     ? Object.entries(POI_ICON_SVG).filter(
         ([category]) =>
+          category !== 'peak' &&
+          category !== 'saddle' &&
           (edit || poiCategories.includes(category)) &&
           hasOwnSwitchOn(category, activeGroups),
       )
