@@ -30,5 +30,29 @@
     "empty": "Fișierul nu conține puncte",
     "failed": "Importul nu a reușit. Încearcă din nou.",
     "exportFailed": "Exportul nu a reușit. Încearcă din nou."
+  },
+  "check": {
+    "title": "Verificarea fișierului",
+    "disclaimer": "Ce s-a măsurat din fișier. Verificarea nu garantează că traseul e sigur sau practicabil: informează-te și evaluează singur condițiile.",
+    "unknown": "necunoscut",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "descent": "Coborâre",
+    "duration": "Durată estimată",
+    "durationHint": "Durata o calculează planificatorul doar pentru un traseu aliniat la poteci; pentru linia exactă din fișier e necunoscută.",
+    "onTrails": "Pe trasee marcate",
+    "onTrailsValue": "{percent}% din traseu ({length}) merge pe trasee din Muntaro.",
+    "onTrailsHint": "Alege „Aliniază la poteci” ca să vezi cât merge pe trasee.",
+    "exits": "Unde iese de pe trasee: necunoscut, nu avem încă o comparație a liniei din fișier cu rețeaua de trasee.",
+    "profile": "Profil de altitudine",
+    "noElevation": "Fișierul nu are altitudine la toate punctele: profilul și urcarea sunt necunoscute.",
+    "coverage": {
+      "partly": "O parte din fișier e în afara României. Muntaro are hărți și trasee doar pentru România.",
+      "outside": "Fișierul e în afara României. Muntaro are hărți și trasee doar pentru România."
+    },
+    "warnings": {
+      "lineTooShort": "O linie din fișier are un singur punct și nu poate fi desenată.",
+      "elevationIncomplete": "Unele puncte nu au altitudine, așa că urcarea nu se poate calcula."
+    }
   }
 }
