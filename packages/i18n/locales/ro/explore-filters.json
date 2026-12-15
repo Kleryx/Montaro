@@ -105,6 +105,9 @@
     "length_desc": "Lungime, descrescător",
     "ascent_asc": "Urcare, crescător",
     "ascent_desc": "Urcare, descrescător",
+    "popularity": "Popularitate",
+    "duration_asc": "Durată, crescător",
+    "duration_desc": "Durată, descrescător",
     "distance": "Distanță față de mine"
   },
   "family": {

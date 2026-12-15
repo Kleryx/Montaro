@@ -112,5 +112,21 @@
     "label": "Trasee pe acest tronson",
     "title": "{count} trasee pe acest tronson",
     "close": "Închide lista"
+  },
+  "trailsPage": {
+    "title": "Trasee",
+    "intro": "Toate traseele active, cu filtre și sortare. Datele lipsă apar ca „necunoscut”.",
+    "searchLabel": "Caută un traseu după nume sau marcaj",
+    "searchPlaceholder": "Caută după nume, marcaj sau locuri",
+    "searchSubmit": "Caută",
+    "searchTooShort": "Scrie cel puțin {min} caractere.",
+    "clearSearch": "Șterge căutarea",
+    "filters": "Filtre",
+    "filtersWithCount": "Filtre ({count})",
+    "locate": "Sortează după distanța față de mine",
+    "locating": "Se caută locația…",
+    "locationDenied": "Nu am putut afla locația. Verifică permisiunea locației din browser.",
+    "locationNote": "Locația se cere doar după ce apeși butonul. În link se păstrează o poziție rotunjită, la aproximativ un kilometru.",
+    "clearLocation": "Nu mai folosi locația"
   }
 }

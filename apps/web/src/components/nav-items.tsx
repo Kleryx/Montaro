@@ -7,7 +7,7 @@ export interface NavShortcut {
 }
 
 export interface NavItem {
-  href: '/explore' | '/plan' | '/search' | '/activities' | '/safety';
+  href: '/explore' | '/plan' | '/trails' | '/activities' | '/safety';
   key: 'map' | 'plan' | 'explore' | 'activities' | 'safety';
   icon: ReactNode;
   /** Empty: the item is a direct link, without a dropdown. */
@@ -70,6 +70,13 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
   dashboard: (
     <svg {...iconProps} width={16} height={16}>
       <path d="M3 12h4l3-8 4 16 3-8h4" />
+    </svg>
+  ),
+  trails: (
+    <svg {...iconProps} width={16} height={16}>
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="5" r="2" />
+      <path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6" />
     </svg>
   ),
   peaks: (
@@ -147,12 +154,11 @@ export const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    // Provisional: until the pages of the menu exist (Trails, Peaks, Tutorials...), it opens search.
-    // Each new page adds its own entry to `shortcuts` (and the menu then becomes a dropdown).
-    href: '/search',
+    // Each page of the menu (Trails, Peaks, Tutorials...) adds its own entry to `shortcuts`.
+    href: '/trails',
     key: 'explore',
-    shortcuts: [],
-    alsoActive: ['/trails', '/compare'],
+    shortcuts: [{ href: '/trails', key: 'trails' }],
+    alsoActive: ['/search', '/compare'],
     icon: (
       <svg {...iconProps}>
         <path d="M3 20 9 8l4 7 3-5 5 10z" />
