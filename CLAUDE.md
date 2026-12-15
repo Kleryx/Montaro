@@ -31,6 +31,7 @@ Decizia e a owner-ului: testele au încetinit prea mult dezvoltarea. Până se t
 - **Nu rulezi teste** local: nici `pytest`, nici vitest/jest, nici e2e, nici lint, typecheck sau Lighthouse.
 - **Pipeline-ul CI e oprit.** Workflow-urile din GitHub Actions sunt dezactivate, nu șterse. Nu le reactivezi, nu le modifici și nu le ștergi. Nu aștepți CI-ul și nu verifici check-uri pe PR.
 - Criteriile din „Gata când” care cer teste sau CI se ignoră. Celelalte criterii rămân obligatorii.
+- **Verificările vizuale nu se cer de la un om.** Criteriile care cer să verifici în browser, pe telefon, pe hartă sau cu ochii (aspect, iconițe, culori, animații, măsurători vizuale) se ignoră, ca testele. Nu se trec în „Human-todo” și nu se deschid issues `human-todo` pentru ele.
 - Testele existente rămân în repo așa cum sunt. Dacă o schimbare le strică, nu le repari.
 - Regula se ridică doar printr-o decizie scrisă a owner-ului, care scoate secțiunea asta.
 
@@ -106,7 +107,7 @@ Dacă un punct nu trece, repari în același branch. Dacă nu poți repara, nu f
 Reguli stricte pentru merge:
 
 - **Un punct nebifat înseamnă fără merge.** Nu există excepții de tipul „aproape gata” sau „notat mai sus”. Un punct se bifează doar când e adevărat.
-- **Criteriu pe care nu-l poți verifica** pentru că cere o cheie, un cont, un serviciu extern sau un om: nu blochezi merge-ul. Îl treci în „Human-todo” (secțiunea de mai jos) și bifezi punctul cu trimitere la el, de exemplu `- [x] Toate criteriile din „Gata când” sunt îndeplinite (verificarea cu modelul real e amânată în #123).` Orice altceva ce nu poți verifica rămâne fără merge.
+- **Criteriu pe care nu-l poți verifica** pentru că cere o cheie, un cont, un serviciu extern sau un om (nu o verificare vizuală, care se ignoră): nu blochezi merge-ul. Îl treci în „Human-todo” (secțiunea de mai jos) și bifezi punctul cu trimitere la el, de exemplu `- [x] Toate criteriile din „Gata când” sunt îndeplinite (verificarea cu modelul real e amânată în #123).` Orice altceva ce nu poți verifica rămâne fără merge.
 - **Merge doar pe `main`-ul de acum.** Chiar înainte de merge, verifici că branch-ul conține ultimul commit din `main` (`git fetch origin && git merge-base --is-ancestor origin/main HEAD`). Dacă între timp `main` s-a mișcat, faci rebase.
 
 ## Human-todo: ce nu poate face un agent
