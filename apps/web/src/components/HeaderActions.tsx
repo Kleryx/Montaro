@@ -6,9 +6,11 @@ import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { UserMenu } from '@/features/auth/UserMenu';
 import { SearchIconButton } from '@/features/search/SearchPill';
 
+import { SettingsMenu } from './SettingsMenu';
+
 /**
- * The search magnifier (all widths), the notifications and the account menu (with theme, language
- * and Muntaro Plus inside): the right side of the header.
+ * The search magnifier (all widths), the notifications, the settings (theme and language, #1306) and
+ * the account menu (with Muntaro Plus inside): the right side of the header.
  */
 export function HeaderActions({
   theme,
@@ -21,6 +23,7 @@ export function HeaderActions({
     <div className="flex items-center gap-1 sm:gap-2">
       <SearchIconButton />
       <NotificationsBell />
+      <SettingsMenu theme={theme} />
       <UserMenu theme={theme} />
     </div>
   );

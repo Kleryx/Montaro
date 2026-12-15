@@ -13,7 +13,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { useHoverMenu } from '@/components/hoverMenu';
-import { MenuSeparator, PreferenceItems } from '@/components/PreferenceItems';
+import { MenuSeparator } from '@/components/PreferenceItems';
 import { avatarSrc, isAvatarId } from '@/features/account/avatars';
 import { fetchAccountMe, headerMeKey } from '@/features/account/client';
 import type { AccountMe } from '@/features/account/schemas';
@@ -132,9 +132,9 @@ const triggerClass =
 
 /**
  * Header slot: one round button with the account menu. Visitors get log in and sign up, signed-in
- * users their pages; both get the theme and the language at the end.
+ * users their pages. The theme and the language are in the settings button beside it (#1306).
  */
-export function UserMenu({ theme }: { theme: ThemePreference }) {
+export function UserMenu(_props: { theme?: ThemePreference }) {
   const t = useTranslations('common');
   const a = useTranslations('auth');
   const router = useRouter();
@@ -176,8 +176,6 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
               {t('nav.plus')}
             </Link>
           </DropdownMenuItem>
-          <MenuSeparator />
-          <PreferenceItems initialTheme={theme} />
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -257,8 +255,6 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
             </Link>
           </DropdownMenuItem>
         ) : null}
-        <MenuSeparator />
-        <PreferenceItems initialTheme={theme} />
         <MenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()} className="gap-2.5">
           {ICONS.logout}

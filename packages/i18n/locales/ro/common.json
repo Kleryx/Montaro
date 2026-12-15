@@ -93,5 +93,9 @@
   "trails_count": "{count, plural, one {# traseu} few {# trasee} other {# de trasee}}",
   "language": {
     "label": "Limba"
+  },
+  "settings": {
+    "open": "Setări: temă și limbă",
+    "title": "Setări"
   }
 }
