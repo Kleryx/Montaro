@@ -159,15 +159,33 @@ PASSED_PLACE_CATEGORIES = (
 )
 
 
+# Words that say what kind of place it is ("Vf. Negoiu", "Vârful Negoiu", "Cabana Omu"). OSM
+# often names the place without them ("Negoiu"), so they are left out when places are matched.
+# When one of them is typed, only that kind of place counts.
+_PEAK = ("peak",)
+_HUT = ("alpine_hut", "wilderness_hut")
+_REFUGE = ("wilderness_hut", "shelter")
+PLACE_KIND_WORDS: dict[str, tuple[str, ...]] = {
+    **dict.fromkeys(("v", "vf", "varf", "varful", "varfu"), _PEAK),
+    **dict.fromkeys(("cab", "cabana"), _HUT),
+    **dict.fromkeys(("ref", "refugiu", "refugiul"), _REFUGE),
+    **dict.fromkeys(("lac", "lacul"), ("lake",)),
+    **dict.fromkeys(("sa", "saua"), ("saddle",)),
+}
+
+
 async def _trail_ids_passing_place(db: Database, nq: str) -> list[Any]:
-    """Trails within NEARBY_POI_M of a mountain place whose name contains the search text."""
-    if len(nq) < 3:
+    """Trails within NEARBY_POI_M of a mountain place whose name has every word searched for."""
+    words = [w for w in nq.split() if w not in PLACE_KIND_WORDS]
+    if not words or sum(len(w) for w in words) < 3:
         return []
+    kinds = [PLACE_KIND_WORDS[w] for w in nq.split() if w in PLACE_KIND_WORDS]
+    categories = kinds[0] if kinds else PASSED_PLACE_CATEGORIES
     poi_ids = await db[m.POIS].distinct(
         "_id",
         {
-            "name_normalized": {"$regex": re.escape(nq)},
-            "category": {"$in": PASSED_PLACE_CATEGORIES},
+            "$and": [{"name_normalized": {"$regex": rf"(^| ){re.escape(w)}"}} for w in words],
+            "category": {"$in": categories},
             "status": "active",
         },
     )
