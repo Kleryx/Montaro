@@ -5,7 +5,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 
-import { fetchNews, newsKey } from './api';
+import { SOURCE_TYPES, type SourceType, fetchNews, newsKey } from './api';
 import { type NewsKey, newsText } from './messages';
 
 function formatDate(iso: string, locale: string): string {
@@ -20,16 +20,19 @@ export function NewsPage() {
   const locale = useLocale();
   const t = (key: NewsKey, values?: Record<string, string>) => newsText(locale, key, values);
   const [source, setSource] = useState<string | null>(null);
+  const [type, setType] = useState<SourceType | null>(null);
   const query = useInfiniteQuery({
-    queryKey: newsKey(source),
-    queryFn: ({ pageParam, signal }) => fetchNews(source, pageParam, signal),
+    queryKey: newsKey(source, type),
+    queryFn: ({ pageParam, signal }) => fetchNews(source, type, pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
   });
 
   const pages = query.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
-  const sources = pages[0]?.sources ?? [];
+  const allSources = pages[0]?.sources ?? [];
+  const sources = type ? allSources.filter((s) => s.type === type) : allSources;
+  const typeName = (value: string) => t(`type_${value}` as NewsKey);
   const chip = (active: boolean) =>
     `inline-flex min-h-11 items-center rounded-full border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${
       active ? 'border-text bg-surface-muted font-semibold' : 'border-border hover:bg-surface-muted'
@@ -41,6 +44,34 @@ export function NewsPage() {
       <p className="mt-2 text-text-muted">{t('intro')}</p>
       <div className="mt-4">
         <Callout variant="warning" title={t('disclaimer')} />
+      </div>
+
+      <div role="group" aria-label={t('typeLabel')} className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          aria-pressed={type === null}
+          className={chip(type === null)}
+          onClick={() => {
+            setType(null);
+            setSource(null);
+          }}
+        >
+          {t('allTypes')}
+        </button>
+        {SOURCE_TYPES.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={type === value}
+            className={chip(type === value)}
+            onClick={() => {
+              setType(value);
+              setSource(null);
+            }}
+          >
+            {typeName(value)}
+          </button>
+        ))}
       </div>
 
       {sources.length > 0 ? (
@@ -109,6 +140,8 @@ export function NewsPage() {
                 >
                   {t('source', { name: item.source_name })}
                 </a>
+                {' · '}
+                {t('typeTag', { type: typeName(item.source_type) })}
                 {' · '}
                 {item.published_at
                   ? t('date', { date: formatDate(item.published_at, locale) })

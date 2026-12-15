@@ -1,5 +1,5 @@
 {
-  "_comment": "Public RSS/Atom sources of the news page (#1032). `keywords` (normalised, whole words, no diacritics) keeps only the items of general feeds whose title or feed summary mentions the mountains; `null` keeps every item. Only title, link, date and the summary offered by the feed are stored. Feed URLs must be checked in a browser (see the Human-todo of #1032).",
+  "_comment": "Public RSS/Atom sources of the news page (#1032). `keywords` (normalised, whole words, no diacritics) keeps only the items of general feeds whose title or feed summary mentions the mountains; `null` keeps every item. Only title, link, date and the summary offered by the feed are stored. Feed URLs must be checked in a browser (see the Human-todo of #1032). Since #1240 each source has a `type` (news, salvamont, guide, blog) and `verified_at` (ISO date a person checked the feed in a browser; null means not verified yet). Sources of type `guide` are added only for guides with an approved verification (#1041); new sources only after the feed is checked (Human-todo of #1240).",
   "keywords": [
     "salvamont", "salvamontul", "salvamontisti", "salvamontistii", "salvamontistilor",
     "munte", "muntele", "muntelui", "munti", "muntii", "muntilor",
@@ -12,6 +12,8 @@
   "sources": [
     {
       "id": "salvamont",
+      "type": "salvamont",
+      "verified_at": null,
       "name": "Salvamont România",
       "homepage": "https://www.salvamont.org.ro/",
       "feed_url": "https://www.salvamont.org.ro/feed/",
@@ -19,6 +21,8 @@
     },
     {
       "id": "digi24",
+      "type": "news",
+      "verified_at": null,
       "name": "Digi24",
       "homepage": "https://www.digi24.ro/",
       "feed_url": "https://www.digi24.ro/rss",
@@ -26,6 +30,8 @@
     },
     {
       "id": "mediafax",
+      "type": "news",
+      "verified_at": null,
       "name": "Mediafax",
       "homepage": "https://www.mediafax.ro/",
       "feed_url": "https://www.mediafax.ro/rss/",
@@ -33,6 +39,8 @@
     },
     {
       "id": "hotnews",
+      "type": "news",
+      "verified_at": null,
       "name": "HotNews",
       "homepage": "https://www.hotnews.ro/",
       "feed_url": "https://www.hotnews.ro/rss",
