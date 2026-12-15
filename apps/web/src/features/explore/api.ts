@@ -104,11 +104,15 @@ export function trailsQuery(params: URLSearchParams): string {
   const text = (params.get('q') ?? '').trim().slice(0, MAX_QUERY);
   if (text.length >= MIN_QUERY) query.set('q', text);
   if (hasNear(params)) query.set('near', params.get('near') ?? '');
+  // The lower time bound comes from the quick filter of the landing page (#1036); the filter panel
+  // has no control for it, so it is read here and kept as long as it is in the URL.
+  const durationMin = params.get('duration_min');
+  if (durationMin && /^\d{1,7}$/.test(durationMin)) query.set('duration_min', durationMin);
   return query.toString();
 }
 
 /** The parameters of the URL that change the list (everything but the map hash). */
-export const LIST_PARAMS = [...FILTER_PARAMS, 'bbox', 'near', 'q'] as const;
+export const LIST_PARAMS = [...FILTER_PARAMS, 'bbox', 'near', 'q', 'duration_min'] as const;
 
 export function fetchTrailPage(
   query: string,
