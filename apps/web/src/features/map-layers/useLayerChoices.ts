@@ -1,5 +1,6 @@
 'use client';
 
+import { MARKING_COLORS, MARKING_SHAPES } from '@montaro/geo';
 import { GROUP_METADATA_KEY } from '@montaro/map-style';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -34,6 +35,71 @@ const HYBRID_LABELS = new Set(['places', 'pois', 'peaks', 'trails-labels']);
 const HYBRID_TEXT = { 'text-color': '#FFFFFF', 'text-halo-color': '#1B1F1C', 'text-halo-width': 1.8 };
 type LabelPaint = keyof typeof HYBRID_TEXT;
 
+/** Where the symbol filter is kept in this browser (shapes, colours and POI categories the user unchecked). */
+const SYMBOL_FILTER_KEY = 'montaro.map.symbolFilter';
+
+/** What the user unchecked in the legend; empty lists mean everything is shown. */
+interface HiddenSymbols {
+  shapes: string[];
+  colors: string[];
+  poi: string[];
+}
+const NOTHING_HIDDEN: HiddenSymbols = { shapes: [], colors: [], poi: [] };
+const POI_CATEGORIES: readonly string[] = POI_CATEGORY_GROUPS.flatMap((group) => group.categories);
+
+function readHidden(): HiddenSymbols {
+  try {
+    const raw = window.localStorage.getItem(SYMBOL_FILTER_KEY);
+    if (!raw) return NOTHING_HIDDEN;
+    const parsed = JSON.parse(raw) as Partial<Record<keyof HiddenSymbols, unknown>> | null;
+    const list = (value: unknown, allowed: readonly string[]): string[] =>
+      Array.isArray(value)
+        ? value.filter((item): item is string => typeof item === 'string' && allowed.includes(item))
+        : [];
+    return {
+      shapes: list(parsed?.shapes, MARKING_SHAPES),
+      colors: list(parsed?.colors, MARKING_COLORS),
+      poi: list(parsed?.poi, POI_CATEGORIES),
+    };
+  } catch {
+    return NOTHING_HIDDEN;
+  }
+}
+
+function writeHidden(hidden: HiddenSymbols): void {
+  try {
+    window.localStorage.setItem(SYMBOL_FILTER_KEY, JSON.stringify(hidden));
+  } catch {
+    // Not persisted; the filter still applies to this visit.
+  }
+}
+
+/**
+ * The filter of a trail layer without the trails of an unchecked marking. A trail without
+ * `marking_shape` / `marking_color` counts as unknown (the data says nothing; nothing is guessed).
+ */
+function markingExpression(hidden: HiddenSymbols): unknown[] | null {
+  const parts: unknown[] = [];
+  if (hidden.shapes.length > 0) {
+    parts.push([
+      '!',
+      ['in', ['coalesce', ['get', 'marking_shape'], 'unknown'], ['literal', hidden.shapes]],
+    ]);
+  }
+  if (hidden.colors.length > 0) {
+    parts.push([
+      '!',
+      ['in', ['coalesce', ['get', 'marking_color'], 'unknown'], ['literal', hidden.colors]],
+    ]);
+  }
+  return parts.length === 0 ? null : ['all', ...parts];
+}
+
+function poiExpression(hidden: HiddenSymbols): unknown[] | null {
+  if (hidden.poi.length === 0) return null;
+  return ['!', ['in', ['get', 'category'], ['literal', hidden.poi]]];
+}
+
 /** What the base map asks of a layer: hidden, or no say (the switches decide). */
 function hiddenByBasemap(basemap: Basemap, id: string, group: string): boolean {
   if (group === 'satellite') return !SATELLITE_BASEMAPS.includes(basemap);
@@ -57,6 +123,23 @@ function shownFor(choices: LayerChoices, id: string, basemap: Basemap): boolean 
   return LAYER_TOGGLES.find((toggle) => toggle.id === id)?.defaultShown ?? true;
 }
 
+export interface SymbolFilter {
+  /** Shapes and colours of markings the user unchecked (`unknown` is the marking nobody knows). */
+  hiddenShapes: string[];
+  hiddenColors: string[];
+  /** True while any marking or symbol is hidden: the interface says so and offers a reset. */
+  active: boolean;
+  setMarkingShown: (kind: 'shape' | 'color', value: string, shown: boolean) => void;
+  /** Shows only this shape or colour (the others of its list are unchecked). */
+  onlyMarking: (kind: 'shape' | 'color', value: string) => void;
+  /** Checks every marking again. */
+  resetMarkings: () => void;
+  setPoiShown: (category: string, shown: boolean) => void;
+  setAllPoiShown: (shown: boolean) => void;
+  /** Checks everything again: markings and symbols. */
+  resetAll: () => void;
+}
+
 export interface LayerChoicesState {
   /** Switches that have layers in the current style, in display order. */
   available: string[];
@@ -68,6 +151,8 @@ export interface LayerChoicesState {
   /** Categories of the points of interest that are switched on (for the legend). */
   shownPoiCategories: string[];
   setShown: (id: string, shown: boolean) => void;
+  /** The checkboxes of the legend: which markings and point-of-interest symbols the map shows. */
+  symbolFilter: SymbolFilter;
   /** Whether the style has the satellite image (its source is configured). */
   hasSatellite: boolean;
   /** Logged in, the settings are kept on the account; this is set when saving there failed. */
@@ -85,6 +170,11 @@ export function useLayerChoices(): LayerChoicesState {
   const [choices, setChoices] = useState<LayerChoices>(readChoices);
   const [basemap, setBasemapState] = useState<Basemap>(readBasemap);
   const [present, setPresent] = useState<string[]>([]);
+  const [hidden, setHiddenState] = useState<HiddenSymbols>(readHidden);
+  const hiddenRef = useRef(hidden);
+  hiddenRef.current = hidden;
+  // The filter each layer had before the symbol filter and the one set by it, by layer id.
+  const filters = useRef(new Map<string, { original: unknown; applied: string }>());
   const choicesRef = useRef(choices);
   choicesRef.current = choices;
   const basemapRef = useRef(basemap);
@@ -124,6 +214,22 @@ export function useLayerChoices(): LayerChoicesState {
         }
       }
     };
+    // The layer's own filter with the checkboxes of the legend added; the original comes back
+    // when nothing is unchecked. A layer of a new style (another filter than the one set here)
+    // starts over from its own.
+    const applyFilter = (id: string, extra: unknown[] | null) => {
+      const current = (map.getFilter(id) as unknown) ?? null;
+      const record = filters.current.get(id);
+      const original = record && JSON.stringify(current) === record.applied ? record.original : current;
+      const wanted = extra === null ? original : original === null ? extra : ['all', original, extra];
+      const wantedJson = JSON.stringify(wanted);
+      if (JSON.stringify(current) !== wantedJson) {
+        map.setFilter(id, (wanted ?? undefined) as never);
+      }
+      filters.current.set(id, { original, applied: wantedJson });
+    };
+    const markingFilter = markingExpression(hiddenRef.current);
+    const poiFilter = poiExpression(hiddenRef.current);
     const layers = map.getStyle().layers;
     const groups = new Set<string>();
     for (const layer of layers) {
@@ -131,6 +237,12 @@ export function useLayerChoices(): LayerChoicesState {
       if (typeof group !== 'string') continue;
       groups.add(group);
       if (HYBRID_LABELS.has(layer.id)) applyLabelPaint(layer.id);
+      const spec = layer as { source?: string; 'source-layer'?: string };
+      if (spec['source-layer'] === 'trail_lines' && (group === 'trails' || group === 'trail_labels')) {
+        applyFilter(layer.id, markingFilter);
+      } else if (spec.source === 'pois' && (group === 'pois' || group.startsWith('poi_'))) {
+        applyFilter(layer.id, poiFilter);
+      }
       const toggle = LAYER_TOGGLES.find((item) => item.groups.includes(group));
       const hidden =
         hiddenByBasemap(basemap, layer.id, group) ||
@@ -156,7 +268,7 @@ export function useLayerChoices(): LayerChoicesState {
   useEffect(() => {
     if (!map || styleVersion === 0) return;
     apply();
-  }, [map, styleVersion, choices, basemap, apply]);
+  }, [map, styleVersion, choices, basemap, hidden, apply]);
 
   // Layers that features add after the style loaded (`useMapLayer`).
   useEffect(() => {
@@ -229,6 +341,37 @@ export function useLayerChoices(): LayerChoicesState {
     },
     [saveToAccount],
   );
+  const changeHidden = useCallback((update: (previous: HiddenSymbols) => HiddenSymbols) => {
+    const next = update(hiddenRef.current);
+    hiddenRef.current = next;
+    setHiddenState(next);
+    writeHidden(next);
+  }, []);
+  const toggled = (list: string[], value: string, shown: boolean) =>
+    shown ? list.filter((item) => item !== value) : [...new Set([...list, value])];
+  const symbolFilter: SymbolFilter = {
+    hiddenShapes: hidden.shapes,
+    hiddenColors: hidden.colors,
+    active: hidden.shapes.length + hidden.colors.length + hidden.poi.length > 0,
+    setMarkingShown: (kind, value, shown) =>
+      changeHidden((previous) =>
+        kind === 'shape'
+          ? { ...previous, shapes: toggled(previous.shapes, value, shown) }
+          : { ...previous, colors: toggled(previous.colors, value, shown) },
+      ),
+    onlyMarking: (kind, value) =>
+      changeHidden((previous) =>
+        kind === 'shape'
+          ? { ...previous, shapes: MARKING_SHAPES.filter((item) => item !== value) }
+          : { ...previous, colors: MARKING_COLORS.filter((item) => item !== value) },
+      ),
+    resetMarkings: () => changeHidden((previous) => ({ ...previous, shapes: [], colors: [] })),
+    setPoiShown: (category, shown) =>
+      changeHidden((previous) => ({ ...previous, poi: toggled(previous.poi, category, shown) })),
+    setAllPoiShown: (shown) =>
+      changeHidden((previous) => ({ ...previous, poi: shown ? [] : [...POI_CATEGORIES] })),
+    resetAll: () => changeHidden(() => NOTHING_HIDDEN),
+  };
   const setBasemap = useCallback(
     (next: Basemap) => {
       basemapRef.current = next;
@@ -260,9 +403,10 @@ export function useLayerChoices(): LayerChoicesState {
       (!WINTER_ONLY_GROUPS.has(group) || shownBasemap === 'winter'),
   );
 
-  // Points of interest are always shown, every category (owner, 12.12.2026).
-  const hiddenPoiCategories: string[] = [];
-  const shownPoiCategories = POI_CATEGORY_GROUPS.flatMap((group) => group.categories);
+  // The points layer is always on (owner, 12.12.2026); only the categories the user unchecked in
+  // the legend (#1089) are left out.
+  const hiddenPoiCategories = hidden.poi;
+  const shownPoiCategories = POI_CATEGORIES.filter((category) => !hidden.poi.includes(category));
 
   return {
     available,
@@ -271,6 +415,7 @@ export function useLayerChoices(): LayerChoicesState {
     hiddenPoiCategories,
     shownPoiCategories,
     setShown,
+    symbolFilter,
     hasSatellite,
     saveFailed,
     basemap: shownBasemap,
