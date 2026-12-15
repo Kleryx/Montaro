@@ -2,7 +2,7 @@
 
 import { Callout, EmptyState } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 
@@ -61,6 +61,7 @@ function GroupList() {
 /** `/groups`: my group tours. */
 export function GroupsPage() {
   const t = useTranslations('groups');
+  const publicToursLabel = useLocale() === 'en' ? 'Public group tours' : 'Ture de grup publice';
   return (
     <GroupsGate next="/groups">
       {() => (
@@ -74,6 +75,11 @@ export function GroupsPage() {
               {t('list.create')}
             </Link>
           </div>
+          <p>
+            <Link href="/groups/tours" className="underline">
+              {publicToursLabel}
+            </Link>
+          </p>
           <NoTrackingNotice />
           <GroupList />
         </div>
