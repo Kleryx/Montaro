@@ -17,13 +17,15 @@ from montaro_api.modules.pois.schemas import (
 )
 from montaro_api.modules.trails.schemas import AreaRef
 from montaro_api.modules.trails.service import (
-    NEARBY_POI_M,
     OSM_ATTRIBUTION,
     OSM_TYPES,
     summaries,
 )
 
 MAX_RADIUS_M = 20_000
+DEFAULT_TRAILS_RADIUS_M = 200
+MAX_TRAILS_RADIUS_M = 5_000
+MAX_NEARBY_TRAILS = 100
 EARTH_RADIUS_M = 6_371_008.8
 _YES = {"yes", "true", "1"}
 _NO = {"no", "false", "0"}
@@ -131,24 +133,34 @@ async def _areas(db: Database, poi: Document) -> list[AreaRef]:
     return [AreaRef(id=str(a["_id"]), kind=a["kind"], name=a.get("name")) for a in docs]
 
 
-async def _trails(db: Database, poi: Document, locale: str) -> list[PoiTrail]:
-    links = (
-        await db[m.TRAIL_POIS]
-        .find({"poi_id": poi["_id"], "distance_from_trail_m": {"$lte": NEARBY_POI_M}})
-        .to_list(None)
-    )
-    if not links:
-        return []
-    away = {link["trail_id"]: link["distance_from_trail_m"] for link in links}
-    # Without the geometry: a long trail's line is hundreds of KB and the summary only needs its
-    # bounding box, which `summaries` computes in the database.
-    trails = (
-        await db[m.TRAILS]
-        .find({"_id": {"$in": list(away)}, "status": "active"}, {"geom": 0})
-        .to_list(None)
-    )
+async def trails_near_poi(
+    db: Database, poi: Document, radius_m: int, locale: str
+) -> list[PoiTrail]:
+    """Active trails whose line passes within `radius_m` of the place, nearest first.
+
+    The SQL `ST_DWithin(trail.geom, poi.geom, r)` becomes `$geoNear` on the `2dsphere` index of
+    `trails.geom`; the distance it returns is to the closest point of the line. `trail_pois` is
+    not used: it only links places up to 100 m from a trail, too narrow for a larger radius.
+    """
+    pipeline: list[Document] = [
+        {
+            "$geoNear": {
+                "near": poi["geom"],
+                "distanceField": "_dist",
+                "maxDistance": radius_m,
+                "spherical": True,
+                "query": {"status": "active"},
+            }
+        },
+        {"$sort": {"_dist": 1, "_id": 1}},
+        {"$limit": MAX_NEARBY_TRAILS},
+        # Without the geometry: a long trail's line is hundreds of KB and the summary only needs
+        # its bounding box, which `summaries` computes in the database.
+        {"$project": {"geom": 0, "tags": 0}},
+    ]
+    trails = await (await db[m.TRAILS].aggregate(pipeline)).to_list(MAX_NEARBY_TRAILS)
     result = [
-        PoiTrail(trail=summary, distance_from_trail_m=away[trail["_id"]])
+        PoiTrail(trail=summary, distance_from_trail_m=round(trail["_dist"]))
         for trail, summary in zip(trails, await summaries(db, trails, locale), strict=True)
     ]
     return sorted(result, key=lambda t: (t.distance_from_trail_m, t.trail.name, t.trail.id))
@@ -165,7 +177,7 @@ async def poi_detail(db: Database, poi: Document, locale: str) -> PoiDetail:
         geometry=poi["geom"],
         facts=facts_from_tags(poi.get("tags")),
         areas=await _areas(db, poi),
-        trails=await _trails(db, poi, locale),
+        trails=await trails_near_poi(db, poi, DEFAULT_TRAILS_RADIUS_M, locale),
         source=PoiSource(osm_type=osm_type, osm_id=poi["osm_id"], osm_url=url),
         attribution=[OSM_ATTRIBUTION],
     )

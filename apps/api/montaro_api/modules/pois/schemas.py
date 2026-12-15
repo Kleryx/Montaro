@@ -46,6 +46,11 @@ class PoiDetail(BaseModel):
     attribution: list[str]
 
 
+class PoiTrailsPage(BaseModel):
+    radius_m: int
+    items: list[PoiTrail]
+
+
 class NearbyPoi(BaseModel):
     id: str
     category: str

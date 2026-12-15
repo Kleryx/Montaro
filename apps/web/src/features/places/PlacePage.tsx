@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, EmptyState, UnknownValue } from '@montaro/ui';
+import { Button, Callout, UnknownValue } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 
@@ -13,11 +13,11 @@ import { useOnlineStatus } from '@/lib/online';
 import { iconPath, isHut, isPlaceCategory } from './categories';
 import { ClimbingFacts } from './Climbing';
 import { fetchPlace, placeKey } from './client';
+import { NearbyTrails } from './NearbyTrails';
 import { NearestWater } from './NearestWater';
 import { PlaceMap } from './PlaceMap';
 import { PlacePhotos } from './PlacePhotos';
 import type { Place } from './schemas';
-import { TrailCard } from './TrailCard';
 
 function Header({ place }: { place: Place }) {
   const t = useTranslations('places');
@@ -94,27 +94,7 @@ function Loaded({ place }: { place: Place }) {
           </ul>
         )}
       </section>
-      <section aria-labelledby="place-trails" className="flex flex-col gap-3">
-        <h2 id="place-trails" className="text-xl font-semibold">
-          {t('trails.title')}
-        </h2>
-        {place.trails.length === 0 ? (
-          <EmptyState title={t('trails.empty')} headingLevel={3} illustration="/illustrations/search.svg" />
-        ) : (
-          <>
-            <p className="text-sm text-text-muted">
-              {t('trails.count', { count: place.trails.length })}
-            </p>
-            <ul className="flex flex-col gap-3">
-              {place.trails.map((item) => (
-                <li key={item.trail.id}>
-                  <TrailCard item={item} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
+      <NearbyTrails placeId={place.id} initialTrails={place.trails} />
       <section aria-labelledby="place-source" className="flex flex-col gap-1 text-sm">
         <h2 id="place-source" className="text-xl font-semibold">
           {t('source.title')}
