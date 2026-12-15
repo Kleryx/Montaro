@@ -3,7 +3,7 @@
 import { ClockIcon, RulerIcon, TrendDownIcon, TrendUpIcon } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 
 import { fetchProfile, profileKey } from '@/features/trail-profile/api';
 
@@ -39,12 +39,23 @@ function Figure({ text }: { text: string }) {
   );
 }
 
-function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function Metric({
+  icon,
+  label,
+  value,
+  info,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  info?: ReactNode;
+}) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5 px-4 py-3">
       <dt className="flex items-center gap-1.5 text-xs font-medium text-white/60">
         <span style={{ color: ACCENT }}>{icon}</span>
         {label}
+        {info}
       </dt>
       <dd className="m-0">
         <Figure text={value} />
@@ -171,6 +182,8 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
   const t = useTranslations('trail-page');
   const tLevels = useTranslations('explore-filters');
   const { effort, sac } = values;
+  const [durationInfoOpen, setDurationInfoOpen] = useState(false);
+  const durationInfoId = useId();
   const metrics = [
     { key: 'length', icon: <RulerIcon size={16} />, value: values.length },
     { key: 'duration', icon: <ClockIcon size={16} />, value: values.duration },
@@ -187,9 +200,38 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
     <div className="overflow-hidden rounded-2xl bg-chrome text-on-chrome shadow-[0_12px_32px_-16px_rgba(22,31,19,0.6)]">
       <dl className="m-0 grid grid-cols-2 divide-white/10 sm:grid-cols-4 sm:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-white/10 sm:[&>*:nth-child(n+3)]:border-t-0">
         {metrics.map((m) => (
-          <Metric key={m.key} icon={m.icon} label={t(`stats.${m.key}`)} value={m.value} />
+          <Metric
+            key={m.key}
+            icon={m.icon}
+            label={t(`stats.${m.key}`)}
+            value={m.value}
+            info={
+              m.key === 'duration' ? (
+                <button
+                  type="button"
+                  aria-expanded={durationInfoOpen}
+                  aria-controls={durationInfoId}
+                  aria-label={t('stats.durationInfo.toggle')}
+                  onClick={() => setDurationInfoOpen((open) => !open)}
+                  className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/40 text-[11px] leading-none font-bold text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  i
+                </button>
+              ) : null
+            }
+          />
         ))}
       </dl>
+      {durationInfoOpen ? (
+        <div
+          id={durationInfoId}
+          className="flex flex-col gap-1.5 border-t border-white/10 px-4 py-3 text-sm text-white/80"
+        >
+          <p className="m-0">{t('stats.durationInfo.formula')}</p>
+          <p className="m-0">{t('stats.durationInfo.combine')}</p>
+          <p className="m-0">{t('stats.durationInfo.real')}</p>
+        </div>
+      ) : null}
       {effort !== null || sac ? (
         <dl className="m-0 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 px-4 py-3">
           {effort !== null ? (
