@@ -21,6 +21,8 @@ import type { LayerContext } from '../types';
 
 const FONT = ['Noto Sans Regular'];
 const FONT_BOLD = ['Noto Sans Bold'];
+// Vârf de cel puțin 2000 m (#1182); altitudinea lipsă se tratează ca 0.
+const PEAK_HIGH: ExpressionSpecification = ['>=', ['coalesce', ['get', 'ele_m'], 0], 2000];
 
 // Stratul din fiecare sursă (OpenMapTiles pentru `basemap`, pipeline-urile Montaro pentru restul).
 const BASEMAP = 'basemap';
@@ -585,7 +587,17 @@ export function poiLayers(context: LayerContext): Layer[] {
         'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.75, 15, 1],
         'text-field': peakLabel(locale) as unknown as string,
         'text-font': FONT_BOLD,
-        'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 15, 13],
+        // #1182: vârfurile de peste 2000 m au text mai mare. `zoom` e doar intrarea interpolării de nivel
+        // superior; `case` stă în ieșirile ei, nu invers.
+        'text-size': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          11,
+          ['case', PEAK_HIGH, 13, 10],
+          15,
+          ['case', PEAK_HIGH, 18, 13],
+        ],
         'text-line-height': 1.1,
         // Eticheta stă deasupra triunghiului (#1087). Triunghiul are 12 px și e centrat pe punct, deci
         // urcă 6 px; 0,7 em (7,7–9,1 px la 11–13 px) lasă un mic spațiu între el și text.
@@ -598,7 +610,8 @@ export function poiLayers(context: LayerContext): Layer[] {
       paint: {
         'text-color': light.text,
         'text-halo-color': light.textHalo,
-        'text-halo-width': light.textHaloWidth,
+        // Singurul font disponibil e Noto Sans Bold, deci „îngroșarea” vârfurilor înalte vine dintr-un halo mai lat.
+        'text-halo-width': ['case', PEAK_HIGH, light.textHaloWidth > 0 ? light.textHaloWidth + 0.75 : 0, light.textHaloWidth],
       },
     }),
     ...extraPoiLayers(context),
