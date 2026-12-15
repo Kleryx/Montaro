@@ -1,0 +1,55 @@
+{
+  "title": "Cum să folosești aplicația",
+  "intro": "Un ghid scurt al funcțiilor din Muntaro. Fiecare secțiune are un link spre pagina respectivă.",
+  "sectionsLabel": "Secțiunile ghidului",
+  "start": {
+    "title": "Prima ta tură",
+    "body": "Ai intrat prima dată? Răspunde la câteva întrebări și îți arătăm trasee potrivite, plus ghidurile utile înainte de plecare.",
+    "link": "Deschide ghidul de la prima intrare"
+  },
+  "sections": {
+    "map": {
+      "title": "Harta și straturile",
+      "body": "Harta arată traseele marcate din România. Din panoul Straturi alegi harta de bază (hartă, iarnă, satelit) și straturile afișate: trasee, puncte de interes, relief, curbe de nivel, arii protejate, alerte și altele.",
+      "link": "Deschide harta"
+    },
+    "legend": {
+      "title": "Legenda și marcajele",
+      "body": "Fila Legendă din același panou explică simbolurile de pe hartă: formele și culorile marcajelor turistice, cabanele și restul semnelor. Datele care lipsesc apar ca „necunoscut”, nu sunt completate de noi.",
+      "link": "Deschide harta"
+    },
+    "find": {
+      "title": "Găsirea unui traseu",
+      "body": "În lista de trasee filtrezi și sortezi după zonă, durată, urcare și dificultate. Poți căuta și direct după nume, iar la comparare pui traseele alăturat.",
+      "link": "Deschide lista de trasee"
+    },
+    "planner": {
+      "title": "Planificatorul",
+      "body": "Desenezi o rută pe hartă și vezi distanța și urcarea. Planul se salvează în contul tău, privat sau cu link pentru cine îl primește. Poți importa un fișier GPX și exporta ruta ca GPX.",
+      "link": "Deschide planificatorul"
+    },
+    "trail": {
+      "title": "Pagina traseului",
+      "body": "Pagina unui traseu adună descrierea, harta, profilul de altitudine, timpii între puncte, vremea, alertele și ce au raportat alți drumeți. Niciun traseu nu e sigur: verifică mereu condițiile înainte să pleci.",
+      "link": "Alege un traseu"
+    },
+    "activity": {
+      "title": "Panoul de activitate",
+      "body": "Tot ce ai făcut, într-un singur loc: rezumat, activități, vârfuri urcate, favorite și colecții. Doar tu vezi aceste date.",
+      "link": "Deschide panoul de activitate"
+    },
+    "safety": {
+      "title": "Siguranță",
+      "body": "Pagina Salvamont are butoanele de apel la 112 și la Salvamont și ce să spui dispecerului. Alertele oficiale arată sursa și data publicării. La un plan de tură, dacă nu confirmi întoarcerea, persoana de contact primește un e-mail. Muntaro nu anunță Salvamont sau 112.",
+      "link": "Deschide pagina de siguranță",
+      "alerts": "Alerte oficiale",
+      "tripPlans": "Planuri de tură și contact de siguranță"
+    },
+    "app": {
+      "title": "Aplicația de telefon și hărțile offline",
+      "body": "În aplicația mobilă descarci harta unui traseu și o ai și unde nu e semnal. Disponibilitatea în magazine apare pe pagina principală.",
+      "link": "Vezi aplicația de telefon"
+    }
+  },
+  "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și indicațiile autorităților. În caz de urgență, sună la 112."
+}

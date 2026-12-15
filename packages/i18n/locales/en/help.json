@@ -1,0 +1,55 @@
+{
+  "title": "How to use the app",
+  "intro": "A short guide to the features in Muntaro. Each section links to the page it describes.",
+  "sectionsLabel": "Guide sections",
+  "start": {
+    "title": "Your first hike",
+    "body": "First time here? Answer a few questions and we show you fitting trails, plus useful guides to read before you set out.",
+    "link": "Open the first-visit guide"
+  },
+  "sections": {
+    "map": {
+      "title": "The map and its layers",
+      "body": "The map shows the marked trails of Romania. In the Layers panel you pick the base map (map, winter, satellite) and the layers shown: trails, points of interest, relief, contour lines, protected areas, alerts and more.",
+      "link": "Open the map"
+    },
+    "legend": {
+      "title": "The legend and trail markings",
+      "body": "The Legend tab in the same panel explains the symbols on the map: the shapes and colors of hiking markings, huts and the other signs. Missing data shows as \"unknown\"; we do not fill it in.",
+      "link": "Open the map"
+    },
+    "find": {
+      "title": "Finding a trail",
+      "body": "In the trail list you filter and sort by area, duration, ascent and difficulty. You can also search by name, and the compare page puts trails side by side.",
+      "link": "Open the trail list"
+    },
+    "planner": {
+      "title": "The planner",
+      "body": "You draw a route on the map and see its distance and ascent. The plan is saved to your account, private or with a link for whoever receives it. You can import a GPX file and export the route as GPX.",
+      "link": "Open the planner"
+    },
+    "trail": {
+      "title": "The trail page",
+      "body": "A trail page gathers the description, the map, the elevation profile, the times between points, the weather, alerts and what other hikers reported. No trail is safe: always check conditions before you set out.",
+      "link": "Pick a trail"
+    },
+    "activity": {
+      "title": "The activity dashboard",
+      "body": "Everything you have done, in one place: summary, activities, peaks climbed, favorites and collections. Only you see this data.",
+      "link": "Open the activity dashboard"
+    },
+    "safety": {
+      "title": "Safety",
+      "body": "The Salvamont page has the buttons to call 112 and Salvamont, and what to tell the dispatcher. Official alerts show the source and the publication date. With a trip plan, if you do not confirm your return, your contact person gets an e-mail. Muntaro does not notify Salvamont or 112.",
+      "link": "Open the safety page",
+      "alerts": "Official alerts",
+      "tripPlans": "Trip plans and safety contact"
+    },
+    "app": {
+      "title": "The phone app and offline maps",
+      "body": "In the mobile app you download a trail's map and keep it where there is no signal. Store availability is shown on the home page.",
+      "link": "See the phone app"
+    }
+  },
+  "note": "No trail is guaranteed safe. Check the weather, the trail condition and the authorities' guidance. In an emergency, call 112."
+}
