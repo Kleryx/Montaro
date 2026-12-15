@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
+import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import { achievementsKey, fetchAchievements, type MyAchievement } from './api';
@@ -148,6 +149,9 @@ export function Achievements() {
         {t('title')}
       </h2>
       <p className="text-sm text-text-muted">{t('intro')}</p>
+      <Link href="/activities/peaks" className="self-start text-sm font-medium underline">
+        {t('peaksLink')}
+      </Link>
       <div aria-live="polite" className="flex flex-col gap-3">
         {body}
       </div>
