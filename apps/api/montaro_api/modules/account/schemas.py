@@ -77,3 +77,11 @@ class MapPreferences(BaseModel):
 
     basemap: Literal["map", "winter", "hybrid"] | None = None
     layers: dict[LayerId, bool] = Field(default_factory=dict, max_length=60)
+
+
+class WeatherPreferences(BaseModel):
+    """Whether the user left the weather band of `/explore` open (`None`: never chosen)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    open: bool | None = None

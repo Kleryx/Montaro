@@ -267,6 +267,30 @@ async def map_preferences(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
 async def save_map_preferences(
     db: Database, user_id: uuid.UUID, basemap: str | None, layers: dict[str, bool]
 ) -> dict[str, Any]:
-    value = {"basemap": basemap, "layers": layers}
+    document = await db[m.USERS].find_one({"_id": user_id}, {"map_preferences": 1})
+    previous = (document or {}).get("map_preferences") or {}
+    value: dict[str, Any] = {"basemap": basemap, "layers": layers}
+    # The weather band choice shares this object; saving the map settings must not drop it.
+    if previous.get("weather_open") is not None:
+        value["weather_open"] = previous["weather_open"]
     await db[m.USERS].update_one({"_id": user_id}, {"$set": m.touch({"map_preferences": value})})
-    return value
+    return {"basemap": basemap, "layers": layers}
+
+
+async def weather_preferences(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
+    """Whether the weather band of `/explore` was left open; `None` when never chosen."""
+    document = await db[m.USERS].find_one({"_id": user_id}, {"map_preferences": 1})
+    saved = (document or {}).get("map_preferences") or {}
+    return {"open": saved.get("weather_open")}
+
+
+async def save_weather_preferences(
+    db: Database, user_id: uuid.UUID, open_: bool
+) -> dict[str, Any]:
+    document = await db[m.USERS].find_one({"_id": user_id}, {"map_preferences": 1})
+    saved = dict((document or {}).get("map_preferences") or {})
+    saved.setdefault("basemap", None)
+    saved.setdefault("layers", {})
+    saved["weather_open"] = open_
+    await db[m.USERS].update_one({"_id": user_id}, {"$set": m.touch({"map_preferences": saved})})
+    return {"open": open_}
