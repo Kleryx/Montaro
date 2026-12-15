@@ -64,7 +64,7 @@ async def list_routes(db: Database, status: str | None, q: str | None) -> tuple[
         .limit(LIST_LIMIT)
     ]
     counts = {"proposed": 0, "approved": 0, "rejected": 0}
-    async for row in db[SUMMIT_ROUTES].aggregate([{"$group": {"_id": "$status", "n": {"$sum": 1}}}]):
+    async for row in await db[SUMMIT_ROUTES].aggregate([{"$group": {"_id": "$status", "n": {"$sum": 1}}}]):
         counts[row["_id"]] = row["n"]
     return docs, counts
 
