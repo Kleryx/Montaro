@@ -1,0 +1,80 @@
+{
+  "title": "Share the plan",
+  "privateByDefault": "The plan is private. It is shared only when you send it to someone or start a link.",
+  "people": {
+    "title": "With people in the app",
+    "search": "Name or e-mail of a Muntaro account",
+    "find": "Search",
+    "hint": "Type at least {min} characters. An e-mail must be written in full.",
+    "none": "No account found.",
+    "results": "Accounts found",
+    "send": "Send",
+    "sendLabel": "Send the plan to {name}",
+    "sharedWith": "The plan was sent to",
+    "stop": "Stop sharing",
+    "stopLabel": "Stop sharing with {name}",
+    "empty": "You have not sent this plan to anyone."
+  },
+  "link": {
+    "title": "With a link",
+    "explanation": "Anyone who has the link sees the map, profile, duration and date of the plan, without an account. The link expires and you can stop it at any time.",
+    "active": "A link is active until {date}.",
+    "inactive": "There is no active link.",
+    "onlyNow": "Copy it now: it cannot be shown again. A new link replaces the old one.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "expiresIn": "The link expires in",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "create": "Create link",
+    "replace": "Create a new link",
+    "stop": "Stop the link"
+  },
+  "safety": {
+    "title": "Tell my contact if I do not come back by …",
+    "explanation": "Choose a contact person and a return time. If you do not confirm your return, the contact gets an e-mail. Muntaro does not notify Salvamont or 112, and no route is safe by itself."
+  },
+  "errors": {
+    "loadFailed": "We could not load the sharing details. Try again.",
+    "failed": "The action failed. Try again.",
+    "offline": "We could not reach the server. Check your connection and try again.",
+    "limit": "A plan can be shared with at most 50 accounts.",
+    "rateLimited": "Too many searches. Wait a minute and try again.",
+    "notFound": "The plan or the account was not found.",
+    "copyFailed": "We could not copy the link."
+  },
+  "mine": {
+    "title": "My plans",
+    "loading": "Loading…",
+    "loadFailed": "We could not load your plans.",
+    "retry": "Try again",
+    "saved": "Saved by me",
+    "empty": "You have not saved any plan yet.",
+    "received": "Received",
+    "receivedEmpty": "Nobody has sent you a plan.",
+    "from": "from {name}, {date}",
+    "fromUnknown": "received on {date}",
+    "open": "Open",
+    "openLabel": "Open plan: {name}",
+    "leave": "Remove",
+    "leaveLabel": "Remove the received plan: {name}",
+    "leaveFailed": "We could not remove the plan. Try again."
+  },
+  "public": {
+    "loading": "Loading the plan…",
+    "gone": "This link does not work. It may have expired or been stopped by its owner.",
+    "profile": "Profile",
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "duration": "Estimated duration",
+    "km": "{value} km",
+    "m": "{value} m",
+    "hm": "{hours} h {minutes} min",
+    "unknown": "unknown",
+    "savedOn": "Saved on {date}.",
+    "expiresOn": "The link works until {date}.",
+    "notSafe": "This is only a plan. Muntaro does not say that a route is safe: check the conditions yourself.",
+    "openPlanner": "Open the planner",
+    "dateNote": "Date"
+  }
+}

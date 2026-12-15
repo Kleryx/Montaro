@@ -10,6 +10,7 @@ accepted by every geospatial index.
 from pymongo import ASCENDING, DESCENDING, IndexModel
 
 PLANS = "plans"
+PLAN_SHARES = "plan_shares"
 PROFILES = ("hiking", "mtb", "bicycle", "running")
 VISIBILITIES = ("private", "link")
 
@@ -69,11 +70,37 @@ VALIDATORS = {
                 },
                 # "public" is deliberately not allowed for plans.
                 "visibility": {"enum": list(VISIBILITIES)},
+                # Secret link (#1243): only the SHA-256 hash of the token is stored; the link
+                # stops working at `expires_at` or when the owner revokes it (field removed).
+                "share_link": {
+                    "bsonType": ["object", "null"],
+                    "required": ["token_hash", "created_at", "expires_at"],
+                    "properties": {
+                        "token_hash": _UUID,
+                        "created_at": {"bsonType": "date"},
+                        "expires_at": {"bsonType": "date"},
+                    },
+                },
                 "created_at": {"bsonType": "date"},
                 "updated_at": {"bsonType": "date"},
             },
         }
-    }
+    },
+    # A plan shared with an account of the app (#1243). SQL -> MongoDB: a join table
+    # `plan_shares(plan_id, recipient_id)` with two cascades (`delete.py`).
+    PLAN_SHARES: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "plan_id", "owner_id", "recipient_id", "created_at"],
+            "properties": {
+                "_id": _UUID,
+                "plan_id": _UUID,
+                "owner_id": _UUID,
+                "recipient_id": _UUID,
+                "created_at": {"bsonType": "date"},
+            },
+        }
+    },
 }
 
 INDEXES = {
@@ -82,5 +109,23 @@ INDEXES = {
             [("user_id", ASCENDING), ("created_at", DESCENDING), ("_id", DESCENDING)],
             name="ix_plans_user_created_at",
         ),
-    ]
+        IndexModel(
+            [("share_link.token_hash", ASCENDING)],
+            name="uq_plans_share_link_token",
+            unique=True,
+            partialFilterExpression={"share_link.token_hash": {"$exists": True}},
+        ),
+    ],
+    PLAN_SHARES: [
+        IndexModel(
+            [("plan_id", ASCENDING), ("recipient_id", ASCENDING)],
+            name="uq_plan_shares_plan_recipient",
+            unique=True,
+        ),
+        IndexModel(
+            [("recipient_id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_plan_shares_recipient",
+        ),
+        IndexModel([("owner_id", ASCENDING)], name="ix_plan_shares_owner"),
+    ],
 }

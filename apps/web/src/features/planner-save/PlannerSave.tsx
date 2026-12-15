@@ -10,6 +10,7 @@ import { routing } from '@/i18n/routing';
 import { ApiError } from '@/lib/api';
 
 import { createPlan, fetchPlan, type Plan, type PlanInput, plansKey, updatePlan } from './api';
+import { PlanShare } from './PlanShare';
 import {
   clearPendingRoute,
   navigate,
@@ -284,6 +285,7 @@ export function PlannerSave() {
           </Button>
         </div>
       ) : null}
+      {open ? <PlanShare planId={open.id} /> : null}
       <Dialog
         open={dialog}
         onOpenChange={setDialog}
