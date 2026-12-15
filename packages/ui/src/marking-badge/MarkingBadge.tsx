@@ -60,10 +60,16 @@ function Plate({ marking, outline }: { marking: Marking | null; outline: number 
     default:
       return (
         <>
-          <rect x="1" y="1" width="30" height="30" rx="2" fill={PAPER} stroke={INK} strokeWidth={outline} />
-          <text data-symbol="unknown" x="16" y="22.5" textAnchor="middle" fontSize="18" fontWeight="700" fill={fill}>
-            ?
-          </text>
+          <rect x="1" y="1" width="30" height="30" rx="6" fill={PAPER} stroke={INK} strokeWidth={outline} />
+          <circle data-symbol="unknown" cx="16" cy="16" r="9.6" fill={fill} />
+          <path
+            d="M12.9 13.7a3.2 3.2 0 1 1 4.8 2.8c-1 .6-1.7 1.2-1.7 2.2"
+            stroke={PAPER}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle cx="16" cy="22" r="1.4" fill={PAPER} />
         </>
       );
   }
