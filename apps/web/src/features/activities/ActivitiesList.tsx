@@ -187,8 +187,8 @@ export function ActivitiesList() {
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-6">
-      <h1 className="text-2xl font-semibold">{t('list.heading')}</h1>
+    <div className="flex flex-col gap-6">
+      <h2 className="text-2xl font-semibold">{t('list.heading')}</h2>
       <p className="text-text-muted">{t('list.privateNote')}</p>
       {anonymous ? null : <ImportButton />}
       <div className="flex flex-wrap gap-4" role="group" aria-label={t('filters.label')}>

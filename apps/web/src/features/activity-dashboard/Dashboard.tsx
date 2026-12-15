@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { ACTIVITY_TYPES, type ActivityType } from '@/features/activities/api';
 import { joined, useDistance, useDuration, useElevation } from '@/features/activities/format';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import {
@@ -143,7 +143,7 @@ export function Dashboard() {
   });
   const anonymous = query.error instanceof ApiError && query.error.status === 401;
   useEffect(() => {
-    if (anonymous) router.replace('/login?next=/activities/dashboard');
+    if (anonymous) router.replace('/login?next=/activities');
   }, [anonymous, router]);
 
   let body;
@@ -178,13 +178,8 @@ export function Dashboard() {
   }
 
   return (
-    <main className="mx-auto flex max-w-7xl flex-col gap-6 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <Link href="/activities" className="underline">
-          {t('back')}
-        </Link>
-      </div>
+    <div className="flex flex-col gap-6">
+      <h2 className="text-2xl font-bold">{t('title')}</h2>
       <p className="text-sm text-text-muted">{t('private')}</p>
       <form className="flex flex-wrap gap-3" onSubmit={(e) => e.preventDefault()}>
         <Select
@@ -214,6 +209,6 @@ export function Dashboard() {
       <div aria-live="polite" className="flex flex-col gap-6">
         {body}
       </div>
-    </main>
+    </div>
   );
 }
