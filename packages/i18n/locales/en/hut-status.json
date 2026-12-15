@@ -60,5 +60,6 @@
       "saveFailed": "The schedule could not be saved. Try again.",
       "saved": "The schedule was saved."
     }
-  }
+  },
+  "refugeNotice": "Mountain refuges are usually open at all times and free, as shelter in an emergency. The state of this refuge is not checked: it may be damaged or closed."
 }

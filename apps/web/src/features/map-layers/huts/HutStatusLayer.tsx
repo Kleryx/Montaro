@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { hutProgramSchema } from '@/features/hut-status/api';
 import { HutProgramDetails } from '@/features/hut-status/HutProgram';
+import { RefugeNotice } from '@/features/hut-status/RefugeNotice';
 import { Link } from '@/i18n/navigation';
 import { useMap, useMapClick, useMapHover, useMapLayer } from '@/features/map';
 import { fetchPlace, placeKey } from '@/features/places/client';
@@ -384,6 +385,7 @@ export function HutStatusLayer({
         </p>
       )}
       {selected.program ? <HutProgramDetails program={selected.program} compact /> : null}
+      <RefugeNotice category={selected.category} />
       <HutFacts id={selected.poi_id} locale={locale} />
       <Link href={`/places/${selected.poi_id}`} className="text-sm underline underline-offset-4">
         {t('huts.details')}
@@ -445,6 +447,7 @@ function HutHoverCard({
         <span className="font-medium">{statusLabel}</span>
       </p>
       {hut.program ? <HutProgramDetails program={hut.program} compact /> : null}
+      <RefugeNotice category={hut.category} />
       <HutFacts id={hut.poi_id} locale={locale} />
       <Link href={`/places/${hut.poi_id}`} className="text-sm underline underline-offset-4">
         {detailsLabel}
