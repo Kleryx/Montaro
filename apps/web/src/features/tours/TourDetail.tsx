@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout } from '@montaro/ui';
+import { Button, Callout, Select } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter } from 'next-intl';
 import { type FormEvent, useState } from 'react';
@@ -98,21 +98,13 @@ function ReportForm({ onSend, onDone }: { onSend: (reason: Reason) => Promise<un
   if (state === 'sent') return <p role="status">{c.detail.reportSent}</p>;
   return (
     <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-      <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium">
-          {c.detail.reportReason}
-          <select
-            className={`${FIELD} ml-2`}
-            value={reason}
-            onChange={(e) => setReason(e.target.value as Reason)}
-          >
-            {REASONS.map((r) => (
-              <option key={r} value={r}>
-                {c.detail.reasons[r]}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="flex min-w-56 flex-col gap-1">
+        <Select
+          label={c.detail.reportReason}
+          value={reason}
+          onValueChange={(next) => setReason(next as Reason)}
+          options={REASONS.map((r) => ({ value: r, label: c.detail.reasons[r] }))}
+        />
       </div>
       <Button type="submit" variant="secondary" disabled={state === 'sending'}>
         {c.detail.reportSend}
@@ -397,21 +389,13 @@ function Detail({ tour }: { tour: Tour }) {
         </section>
       ) : open ? (
         <section className="flex flex-col gap-2">
-          <label htmlFor="tour-level" className="font-medium">
-            {c.detail.yourLevel}
-          </label>
-          <select
+          <Select
             id="tour-level"
-            className={FIELD}
+            label={c.detail.yourLevel}
             value={level}
-            onChange={(e) => setLevel(e.target.value as Level)}
-          >
-            {LEVELS.map((l) => (
-              <option key={l} value={l}>
-                {c.levels[l]}
-              </option>
-            ))}
-          </select>
+            onValueChange={(next) => setLevel(next as Level)}
+            options={LEVELS.map((l) => ({ value: l, label: c.levels[l] }))}
+          />
           <div>
             <Button onClick={() => join.mutate()} disabled={join.isPending}>
               {join.isPending ? c.detail.joining : c.detail.join}
