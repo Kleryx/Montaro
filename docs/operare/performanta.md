@@ -1,6 +1,6 @@
 # Performanță: bugete și cum le verifici
 
-Bugetele de performanță ale Montaro (issue #224). Fiecare are o verificare automată.
+Bugetele de performanță ale Muntaro (issue #224). Fiecare are o verificare automată.
 
 ## Bugete
 

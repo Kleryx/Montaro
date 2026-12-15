@@ -17,7 +17,7 @@ type Problem = 'no_geometry' | 'share_unavailable' | 'share_failed';
 
 /**
  * Sends a saved trail or plan to a friend without internet: as a GPX file through the system
- * share sheet (Bluetooth, AirDrop, Nearby Share) or as a QR code. Nothing goes through Montaro
+ * share sheet (Bluetooth, AirDrop, Nearby Share) or as a QR code. Nothing goes through Muntaro
  * servers. A route that is not saved with its geometry on this phone is not guessed.
  */
 export function ShareOfflineButton({ kind, id }: { kind: 'trail' | 'plan'; id: string }): ReactNode {

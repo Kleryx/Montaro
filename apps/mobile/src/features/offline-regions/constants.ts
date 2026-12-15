@@ -16,7 +16,7 @@ export const DEFAULT_LIMIT_GB: LimitGb = 2;
 
 /**
  * Average size of one vector tile per zoom level, in bytes. These are rough estimates for the
- * Montaro Outdoor style over Romanian mountains; the real size is only known after the download.
+ * Muntaro Outdoor style over Romanian mountains; the real size is only known after the download.
  */
 export const AVG_TILE_BYTES: Readonly<Record<number, number>> = {
   8: 40_000,

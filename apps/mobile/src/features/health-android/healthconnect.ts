@@ -33,7 +33,7 @@ export const healthConnectPort: HealthPort = {
   async requestWriteAccess() {
     if (Platform.OS !== 'android') return false;
     const lib = await load();
-    // Only write permissions (no `read`): Montaro never reads Health Connect.
+    // Only write permissions (no `read`): Muntaro never reads Health Connect.
     const granted = await lib.requestPermission([
       { accessType: 'write', recordType: 'ExerciseSession' },
       { accessType: 'write', recordType: 'ExerciseRoute' },

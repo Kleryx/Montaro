@@ -7,7 +7,7 @@ effective_date: null
 
 ## Who we are
 
-The controller of your personal data is **[to be completed: operator name]**, **[to be completed: operator identification details and address]**. Contact for personal data: **[to be completed: contact e-mail address]**. This draft describes what the Montaro app does today and has not yet been reviewed by a lawyer.
+The controller of your personal data is **[to be completed: operator name]**, **[to be completed: operator identification details and address]**. Contact for personal data: **[to be completed: contact e-mail address]**. This draft describes what the Muntaro app does today and has not yet been reviewed by a lawyer.
 
 ## What data we collect
 

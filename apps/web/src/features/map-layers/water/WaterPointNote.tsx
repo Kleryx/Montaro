@@ -13,7 +13,7 @@ interface WaterPoint {
 }
 
 /**
- * The card shown when a spring or a drinking water point is clicked (#716). Montaro only shows what
+ * The card shown when a spring or a drinking water point is clicked (#716). Muntaro only shows what
  * OpenStreetMap says; it never checks the water, so the card says so and never calls a source safe.
  */
 export function WaterPointNote({ enabled }: { enabled: boolean }) {

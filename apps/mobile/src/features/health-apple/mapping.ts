@@ -2,7 +2,7 @@ import type { ActivityType } from '../recording/types';
 import type { HealthWorkoutKind, RoutePoint, WorkoutInput } from './types';
 
 /**
- * Montaro activity type -> Apple Health workout kind. Apple has no type for ski touring,
+ * Muntaro activity type -> Apple Health workout kind. Apple has no type for ski touring,
  * snowshoeing or via ferrata, so the closest one is used (skiing, snow sports) or "other".
  */
 export function mapActivityType(type: ActivityType): HealthWorkoutKind {

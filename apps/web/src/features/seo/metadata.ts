@@ -33,7 +33,7 @@ function knownMarking(marking: Marking | null): Marking | null {
   return marking.shape === 'unknown' && marking.color === 'unknown' ? null : marking;
 }
 
-/** "{name} – {marking}, {length} | Montaro"; unknown parts are omitted, never "null". */
+/** "{name} – {marking}, {length} | Muntaro"; unknown parts are omitted, never "null". */
 export function trailTitle(facts: TrailFacts, locale: Locale): string {
   const messages = SEO_MESSAGES[locale];
   const marking = knownMarking(facts.marking);

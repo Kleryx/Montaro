@@ -18,7 +18,7 @@ export function useCategory() {
 
 /**
  * The overnight stop after a day: huts, shelters and camp sites within 2000 m of where the day
- * ends. Montaro books nothing; the fixed note sends the user to the hut.
+ * ends. Muntaro books nothing; the fixed note sends the user to the hut.
  */
 export function OvernightPicker({
   day,

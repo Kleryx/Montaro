@@ -25,7 +25,7 @@ function boundsOf(coordinates: readonly (readonly number[])[]): [number, number,
   return Number.isFinite(west) ? [west, south, east, north] : null;
 }
 
-/** The route of the activity on the Montaro map; without a geometry it says so. */
+/** The route of the activity on the Muntaro map; without a geometry it says so. */
 export function ActivityMap({
   coordinates,
 }: {

@@ -76,7 +76,7 @@ export const GALLERY: Photo[] = [
 /** The photos of the hero carousel (#660), the hero photo first. */
 export const SLIDES: Photo[] = [HERO, ...GALLERY];
 
-/** A screenshot of Montaro itself, for the feature blocks (#660). */
+/** A screenshot of Muntaro itself, for the feature blocks (#660). */
 export interface Screenshot {
   src: string;
   width: number;

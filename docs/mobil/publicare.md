@@ -1,6 +1,6 @@
 # Publicarea aplicației mobile
 
-Cum se construiește aplicația Montaro cu EAS și cum ajunge în App Store și Google Play. Configurația e în `apps/mobile/eas.json` și `apps/mobile/app.config.ts`, iar automatizarea în `.github/workflows/mobile.yml`.
+Cum se construiește aplicația Muntaro cu EAS și cum ajunge în App Store și Google Play. Configurația e în `apps/mobile/eas.json` și `apps/mobile/app.config.ts`, iar automatizarea în `.github/workflows/mobile.yml`.
 
 În repo nu există chei, certificate sau parole. Conturile și credențialele le configurează un om, în issues-urile #51 (Apple Developer), #52 (Google Play) și #53 (Expo și EAS).
 
@@ -80,12 +80,12 @@ Capturile folosesc date reale din OpenStreetMap, nu trasee inventate, și nu pre
 
 ### Română
 
-- **Nume:** Montaro
+- **Nume:** Muntaro
 - **Subtitlu (App Store, 30 de caractere):** Drumeții în munții României
 - **Descriere scurtă (Google Play, 80 de caractere):** Hărți, trasee și planificare pentru drumeții în munții din România.
 - **Descriere:**
 
-  Montaro te ajută să descoperi și să planifici drumeții în munții din România.
+  Muntaro te ajută să descoperi și să planifici drumeții în munții din România.
 
   - Hartă topografică cu trasee marcate, din datele OpenStreetMap.
   - Detaliile fiecărui traseu: distanță, diferență de nivel, marcaj și condiții cunoscute.
@@ -99,12 +99,12 @@ Capturile folosesc date reale din OpenStreetMap, nu trasee inventate, și nu pre
 
 ### English
 
-- **Name:** Montaro
+- **Name:** Muntaro
 - **Subtitle (App Store, 30 characters):** Hiking in Romania's mountains
 - **Short description (Google Play, 80 characters):** Maps, trails and planning for hiking in Romania's mountains.
 - **Description:**
 
-  Montaro helps you discover and plan hikes in Romania's mountains.
+  Muntaro helps you discover and plan hikes in Romania's mountains.
 
   - Topographic map with marked trails, from OpenStreetMap data.
   - Details for each trail: distance, elevation gain, waymarks and known conditions.

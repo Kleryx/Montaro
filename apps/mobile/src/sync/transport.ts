@@ -1,4 +1,4 @@
-/** Sends one queued operation to the Montaro API. */
+/** Sends one queued operation to the Muntaro API. */
 import { API_URL, getToken } from '@/lib/api';
 
 import type { OutboxOperation } from './outbox';

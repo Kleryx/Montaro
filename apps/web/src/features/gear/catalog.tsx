@@ -51,7 +51,7 @@ export const INVENTORY_ICON: Record<string, string> = {
 
 const JACKET = 'M9 3h6l5 4-2 4-2-1v11H8V10l-2 1-2-4z';
 
-/** One small line drawing per item, drawn for Montaro. An unknown key gets a backpack. */
+/** One small line drawing per item, drawn for Muntaro. An unknown key gets a backpack. */
 const PATHS: Record<string, ReactNode> = {
   backpack: (
     <>

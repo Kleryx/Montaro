@@ -49,7 +49,7 @@ export interface ApiFetchOptions<T> {
   signal?: AbortSignal;
 }
 
-/** Calls the Montaro API and validates the response; every failure becomes an `ApiError`. */
+/** Calls the Muntaro API and validates the response; every failure becomes an `ApiError`. */
 export async function apiFetch<T>(path: string, options: ApiFetchOptions<T>): Promise<T> {
   const { method = 'GET', body, schema, signal } = options;
   const headers: Record<string, string> = { Accept: 'application/json' };

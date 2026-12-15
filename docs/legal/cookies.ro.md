@@ -9,7 +9,7 @@ effective_date: null
 
 Secțiune în curs de redactare.
 
-## Ce folosește Montaro
+## Ce folosește Muntaro
 
 Secțiune în curs de redactare.
 

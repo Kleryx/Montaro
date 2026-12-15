@@ -1,4 +1,4 @@
-# Runbook de operare Montaro
+# Runbook de operare Muntaro
 
 Pentru fiecare alertă din `infra/monitoring/prometheus/alerts.yml`: ce înseamnă, cauzele probabile și pașii de rezolvare. Alertele ajung pe e-mail la `MONTARO_OPS_EMAIL` (Alertmanager). Titlul fiecărei secțiuni este numele exact al alertei.
 
@@ -9,7 +9,7 @@ docker compose -f infra/monitoring/docker-compose.monitoring.yml \
   --env-file infra/prod/.env --env-file infra/monitoring/.env up -d
 ```
 
-Interfețele (Prometheus 9090, Alertmanager 9093, Grafana 3030, Uptime Kuma 3001, GlitchTip 8001) ascultă doar pe `127.0.0.1`: se ajunge la ele printr-un tunel SSH (`ssh -L 3030:127.0.0.1:3030 server`). Tablourile Grafana sunt în folderul „Montaro”: API, Baza de date, Tile-uri și rutare, Importuri.
+Interfețele (Prometheus 9090, Alertmanager 9093, Grafana 3030, Uptime Kuma 3001, GlitchTip 8001) ascultă doar pe `127.0.0.1`: se ajunge la ele printr-un tunel SSH (`ssh -L 3030:127.0.0.1:3030 server`). Tablourile Grafana sunt în folderul „Muntaro”: API, Baza de date, Tile-uri și rutare, Importuri.
 
 Nimic din metrici sau din erori nu conține date personale: metricile au doar șabloane de rute, metode și clase de status, iar erorile trec prin `before_send`, care scoate corpurile cererilor, cookie-urile, anteturile, e-mailurile și coordonatele. Dacă vezi în GlitchTip sau Grafana o locație ori un e-mail, tratează-l ca pe o eroare de securitate: oprește trimiterea (scoate `SENTRY_DSN`), notează în incident și repară filtrul.
 

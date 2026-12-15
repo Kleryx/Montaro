@@ -165,7 +165,7 @@ export function SearchBox({ glass = false }: { glass?: boolean }) {
     onKeyDown,
   } as const;
 
-  // Montaro's own clear button, in place of the browser's blue one (hidden on the field).
+  // Muntaro's own clear button, in place of the browser's blue one (hidden on the field).
   const clearButton =
     text !== '' ? (
       <button

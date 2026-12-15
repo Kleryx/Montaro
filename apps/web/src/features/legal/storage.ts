@@ -12,7 +12,7 @@ export interface StorageEntry {
 }
 
 /**
- * Every cookie and local key Montaro sets. The cookie policy table is generated from this list,
+ * Every cookie and local key Muntaro sets. The cookie policy table is generated from this list,
  * so adding a cookie here updates the page; keep it in sync with the code that sets them.
  */
 export const STORAGE_ENTRIES: readonly StorageEntry[] = [

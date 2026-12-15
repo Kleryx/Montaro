@@ -9,7 +9,7 @@ const GAP_PX = 8;
 const EDGE_PX = 8;
 
 /**
- * Replaces the browser's native `title` tooltips everywhere with Montaro's own: dark pine bubble,
+ * Replaces the browser's native `title` tooltips everywhere with Muntaro's own: dark pine bubble,
  * small arrow, short fade. It works on any element with a `title`, so the components keep using
  * the plain attribute. On hover (mouse) or keyboard focus the `title` moves to `data-mt-title`, so
  * the browser no longer shows its own box; an element named only by its `title` gets it as

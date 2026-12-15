@@ -27,7 +27,7 @@ export function routeToQrText(route: SharedRoute): string | null {
   return byteLength(text) < QR_MAX_BYTES ? text : null;
 }
 
-/** Reads the text of a scanned code; `null` when it is not a Montaro route. */
+/** Reads the text of a scanned code; `null` when it is not a Muntaro route. */
 export function decodeRoute(text: string): SharedRoute | null {
   const [prefix, rawName, rawLines, ...rest] = text.split('\n');
   if (prefix !== PREFIX || rawName === undefined || rawLines === undefined || rest.length > 0) {

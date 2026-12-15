@@ -1,4 +1,4 @@
-/* The search of Montaro (#897): header pill, palette and results page. The effects (ring, shimmer,
+/* The search of Muntaro (#897): header pill, palette and results page. The effects (ring, shimmer,
    aurora) are the tokens of `globals.css`; here are only the shapes. With `prefers-reduced-motion`
    nothing moves. */
 
@@ -60,7 +60,7 @@
   }
 }
 
-/* The "Ask Montaro AI" row: a gradient edge and a sparkle that twinkles. */
+/* The "Ask Muntaro AI" row: a gradient edge and a sparkle that twinkles. */
 .mt-ask-row {
   position: relative;
   background-image: linear-gradient(

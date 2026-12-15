@@ -17,7 +17,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-/** `/support`: organizațiile montane verificate, cu linkurile lor oficiale. Montaro nu încasează bani. */
+/** `/support`: organizațiile montane verificate, cu linkurile lor oficiale. Muntaro nu încasează bani. */
 export function SupportOrgs({ organizations }: { organizations: Organization[] }) {
   const t = useTranslations('support-orgs');
   const format = useFormatter();

@@ -9,7 +9,7 @@ effective_date: null
 
 Section being drafted.
 
-## What Montaro uses
+## What Muntaro uses
 
 Section being drafted.
 

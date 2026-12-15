@@ -7,9 +7,9 @@ effective_date: null
 
 ## Introduction
 
-These terms apply to your use of Montaro, a web and mobile hiking app for the mountains of Romania: map, trail discovery, planning, activity recording and safety information. By creating an account or using the app you accept these terms. If you do not agree, do not create an account and do not use the features that need sign-in.
+These terms apply to your use of Muntaro, a web and mobile hiking app for the mountains of Romania: map, trail discovery, planning, activity recording and safety information. By creating an account or using the app you accept these terms. If you do not agree, do not create an account and do not use the features that need sign-in.
 
-Montaro is provided by **[to be completed: operator name]**, **[to be completed: operator identification details]**. This draft has not yet been reviewed by a lawyer; the items marked "to be completed" will be filled in before publication.
+Muntaro is provided by **[to be completed: operator name]**, **[to be completed: operator identification details]**. This draft has not yet been reviewed by a lawyer; the items marked "to be completed" will be filled in before publication.
 
 ## Account and sign-in
 
@@ -22,7 +22,7 @@ Montaro is provided by **[to be completed: operator name]**, **[to be completed:
 
 ## Using the app
 
-You agree to use Montaro only for lawful purposes and not to:
+You agree to use Muntaro only for lawful purposes and not to:
 
 - try to access other users' accounts or data;
 - upload content that is illegal, knowingly false or that infringes other people's rights;
@@ -31,7 +31,7 @@ You agree to use Montaro only for lawful purposes and not to:
 
 Some features have usage limits (for example AI search, routing or weather) so the service stays available to everyone. Features that depend on an external service may be unavailable; when that happens the app shows the error, not an invented result.
 
-A paid supporter plan, if offered, is optional. The price, period and cancellation terms are shown at purchase. Payment is handled by a payment provider; Montaro does not keep your card details.
+A paid supporter plan, if offered, is optional. The price, period and cancellation terms are shown at purchase. Payment is handled by a payment provider; Muntaro does not keep your card details.
 
 ## User content
 
@@ -45,13 +45,13 @@ The activities, photos, reviews, reports and other material you add remain yours
 
 ## Safety and liability
 
-Hiking in the mountains involves risk. Montaro is an information aid, not a guarantee.
+Hiking in the mountains involves risk. Muntaro is an information aid, not a guarantee.
 
 - **No trail is declared safe.** Information about trails, markings, conditions, weather and warnings may be incomplete, outdated or wrong. Missing data is shown as "unknown".
 - Check the weather, warnings and trail condition with official sources before you set out, and decide for yourself what you can do given your fitness, gear and conditions.
 - The app does not replace a mountain guide, a paper map, a compass or proper equipment. Do not rely on your phone alone: battery, signal and GPS may be missing.
 - In an emergency call **112** or Salvamont. The app's emergency features do not guarantee that anyone will receive or read a message.
-- Montaro gives no technical climbing or avalanche-rescue instructions.
+- Muntaro gives no technical climbing or avalanche-rescue instructions.
 - To the extent the law allows, we are not liable for damage resulting from using the information in the app or from being unable to use it. This does not limit liability that cannot be limited by law, for example for personal injury caused by our fault.
 
 Governing law and competent court: **[to be completed: governing law and competent court]**.
