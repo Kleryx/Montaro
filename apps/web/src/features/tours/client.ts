@@ -2,6 +2,7 @@ import { apiFetch } from '@/lib/api';
 
 import {
   emptySchema,
+  guideStatusSchema,
   type Level,
   messagePageSchema,
   messageSchema,
@@ -17,12 +18,18 @@ export const messagesKey = (id: string) => ['group-tours', id, 'messages'] as co
 
 export interface CreateTourInput {
   title: string;
+  /** Exactly one of `trail_id` and `plan_id`. */
   trail_id: string | null;
+  plan_id: string | null;
   start_at: string;
   meeting_point: { lon: number; lat: number; label: string };
   difficulty: string;
+  required_level: Level;
+  language: string;
   capacity: number;
-  cost: { amount: number; currency: 'RON' | 'EUR' } | null;
+  /** Price per person, paid to the guide; amount 0 is free. */
+  cost: { amount: number; currency: 'RON' | 'EUR' };
+  included: string;
   gear: string;
   description: string;
   publish: boolean;
@@ -30,8 +37,41 @@ export interface CreateTourInput {
 
 const base = (id: string) => `/api/v1/group-tours/${encodeURIComponent(id)}`;
 
-export const listTours = (signal?: AbortSignal) =>
-  apiFetch('/api/v1/group-tours?limit=100', { schema: tourPageSchema, signal });
+export interface TourFilters {
+  dateFrom: string;
+  dateTo: string;
+  areaId: string;
+  free: boolean;
+  priceMax: string;
+  seats: boolean;
+  organizerId?: string;
+}
+
+export const guideStatusKey = ['group-tours', 'guide-status'] as const;
+
+export function listTours(filters: Partial<TourFilters> = {}, signal?: AbortSignal) {
+  const params = new URLSearchParams({ limit: '100' });
+  if (filters.dateFrom) params.set('date_from', filters.dateFrom);
+  if (filters.dateTo) params.set('date_to', filters.dateTo);
+  if (filters.areaId) params.set('area_id', filters.areaId);
+  if (filters.free) params.set('free', 'true');
+  else if (filters.priceMax) params.set('price_max', filters.priceMax.replace(',', '.'));
+  if (filters.seats) params.set('seats', 'true');
+  if (filters.organizerId) params.set('organizer_id', filters.organizerId);
+  return apiFetch(`/api/v1/group-tours?${params.toString()}`, { schema: tourPageSchema, signal });
+}
+export const getGuideStatus = (signal?: AbortSignal) =>
+  apiFetch('/api/v1/group-tours/guide-status', { schema: guideStatusSchema, signal });
+export const confirmRequest = (id: string, userId: string) =>
+  apiFetch(`${base(id)}/requests/${encodeURIComponent(userId)}/confirm`, {
+    method: 'POST',
+    schema: tourSchema,
+  });
+export const declineRequest = (id: string, userId: string) =>
+  apiFetch(`${base(id)}/requests/${encodeURIComponent(userId)}/decline`, {
+    method: 'POST',
+    schema: tourSchema,
+  });
 export const listMyTours = (signal?: AbortSignal) =>
   apiFetch('/api/v1/group-tours/mine', { schema: tourPageSchema, signal });
 export const getTour = (id: string, signal?: AbortSignal) =>

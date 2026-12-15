@@ -1,9 +1,7 @@
-import { setRequestLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 
-import { NewTourPage } from '@/features/groups/tours/NewTourPage';
-
+/** Old address of the tour form (#1244): leads to `/tours/new`. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  setRequestLocale(locale);
-  return <NewTourPage />;
+  redirect({ href: '/tours/new', locale });
 }

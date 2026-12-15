@@ -1,9 +1,7 @@
-import { setRequestLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 
-import { ToursPage } from '@/features/groups/tours/ToursPage';
-
+/** The public group tours became guided tours (#1244): the old address leads to `/tours`. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  setRequestLocale(locale);
-  return <ToursPage />;
+  redirect({ href: '/tours', locale });
 }

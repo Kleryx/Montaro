@@ -1,13 +1,11 @@
-import { setRequestLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 
-import { TourDetail } from '@/features/groups/tours/TourDetail';
-
+/** Old address of a tour (#1244): leads to `/tours/[id]`. */
 export default async function Page({
   params,
 }: {
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
-  setRequestLocale(locale);
-  return <TourDetail id={id} />;
+  redirect({ href: `/tours/${encodeURIComponent(id)}`, locale });
 }
