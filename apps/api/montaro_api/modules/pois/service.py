@@ -147,6 +147,8 @@ async def trails_near_poi(
             "$geoNear": {
                 "near": poi["geom"],
                 "distanceField": "_dist",
+                # `trails` has two 2dsphere indexes (`geom` and `start_point`): name the line's.
+                "key": "geom",
                 "maxDistance": radius_m,
                 "spherical": True,
                 "query": {"status": "active"},
