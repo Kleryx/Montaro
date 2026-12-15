@@ -61,6 +61,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       'expo-router',
+      // Health Connect needs Android 8 (API 26) or newer.
+      ['./plugins/withMinSdk', 26],
       [
         'expo-location',
         {
