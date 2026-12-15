@@ -171,11 +171,13 @@ export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: Ha
         aria-describedby={errors.type ? `${id}-type-err` : undefined}
       >
         <legend className="mb-1 font-medium">{t('form.type')}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        {/* One card per type, with the big coloured icon of the map (#1295). The radio stays the
+            real control: the card is its label, and the chosen one gets a thick border and a tick. */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2">
           {HAZARD_TYPES.map((value) => (
             <label
               key={value}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-3 has-[:checked]:border-brand has-[:checked]:bg-surface-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+              className="group relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-border bg-surface px-2 py-3 text-center text-sm font-medium transition-[border-color,background-color,transform] duration-150 hover:border-border-strong hover:bg-surface-muted motion-safe:active:scale-[0.98] has-[:checked]:border-brand has-[:checked]:bg-surface-muted has-[:checked]:shadow-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
             >
               <input
                 type="radio"
@@ -183,10 +185,22 @@ export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: Ha
                 value={value}
                 checked={type === value}
                 onChange={() => setType(value)}
-                className="size-5"
+                className="peer sr-only"
               />
-              <HazardIcon type={value} />
-              <span>{t(`types.${value}`)}</span>
+              <HazardIcon
+                type={value}
+                size={44}
+                className="transition-transform duration-150 motion-safe:group-hover:scale-105"
+              />
+              <span className="leading-tight [overflow-wrap:anywhere] hyphens-auto">{t(`types.${value}`)}</span>
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 right-1.5 hidden size-5 items-center justify-center rounded-full bg-brand text-on-brand peer-checked:flex"
+              >
+                <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </label>
           ))}
         </div>

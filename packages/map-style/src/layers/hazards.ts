@@ -5,8 +5,8 @@ import type { LegendEntry } from '../types';
 
 /**
  * Rapoartele comunitare de pericol (`GET /api/v1/tiles/hazards`, stratul `hazards`).
- * Nu sunt alerte oficiale: au alt stil (cerc cu contur dublu maro, icon de pericol pe tip și
- * etichetă cu tipul), iar legenda spune că sunt neverificate.
+ * Nu sunt alerte oficiale: au alt stil (iconiță rotundă colorată pe tip, cu contur maro închis,
+ * #1295, și etichetă cu tipul), iar legenda spune că sunt neverificate.
  */
 export const group = 'hazards';
 
@@ -60,37 +60,15 @@ const byType = (values: Record<HazardType, string>): ExpressionSpecification =>
 
 export const layers: LayerSpecification[] = [
   {
-    id: 'hazards-ring',
-    type: 'circle',
-    ...SOURCE,
-    minzoom: 8,
-    paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 9, 14, 16],
-      'circle-color': HAZARD_STROKE,
-      'circle-stroke-color': HAZARD_RING,
-      'circle-stroke-width': 2,
-    },
-    metadata: { [GROUP_METADATA_KEY]: group },
-  },
-  {
-    id: 'hazards-points',
-    type: 'circle',
-    ...SOURCE,
-    minzoom: 8,
-    paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 12],
-      'circle-color': byType(HAZARD_COLORS),
-    },
-    metadata: { [GROUP_METADATA_KEY]: group },
-  },
-  {
     id: 'hazards-icons',
     type: 'symbol',
     ...SOURCE,
     minzoom: 8,
     layout: {
+      // The icon is the whole symbol (#1295): a disc in the type's colour with its own white
+      // pictogram and the dark brown edge of community reports.
       'icon-image': ['concat', 'hazard-', ['get', 'type']],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.5, 14, 0.75],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 14, 1.1],
       'icon-allow-overlap': true,
     },
     metadata: { [GROUP_METADATA_KEY]: group },

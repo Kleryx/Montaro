@@ -82,5 +82,11 @@
     "not_found": "The report is no longer active.",
     "network_error": "We could not reach the server. The confirmation was not sent.",
     "generic": "The confirmation could not be sent. Try again."
+  },
+  "explore": {
+    "open": "Report an incident",
+    "expand": "Expand panel",
+    "collapse": "Collapse panel",
+    "close": "Close"
   }
 }

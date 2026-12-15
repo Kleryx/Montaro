@@ -82,5 +82,11 @@
     "not_found": "Raportul nu mai este activ.",
     "network_error": "Nu am putut ajunge la server. Confirmarea nu a fost trimisă.",
     "generic": "Confirmarea nu a putut fi trimisă. Încearcă din nou."
+  },
+  "explore": {
+    "open": "Raportează un incident",
+    "expand": "Mărește panoul",
+    "collapse": "Micșorează panoul",
+    "close": "Închide"
   }
 }
