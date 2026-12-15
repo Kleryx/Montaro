@@ -27,6 +27,11 @@ TRAIL_OVERRIDES = "trail_overrides"
 AUDIT_LOG = "audit_log"
 
 USER_LOCALES = ("ro", "en")
+USER_AVATARS = (
+    "01-drumet", "02-varf", "03-indicator", "04-capra", "05-cabana", "06-padure", "07-alpinist",
+    "08-floare", "09-cort", "10-telecabina", "11-lup", "12-vultur", "13-pietre", "14-rau",
+    "15-poteca",
+)  # fmt: skip
 ROLES = ("moderator", "editor", "admin", "park_admin", "hut_keeper", "guide")
 ROLE_SCOPES = ("area", "poi")
 AREA_KINDS = ("county", "protected_area", "massif")
@@ -136,6 +141,7 @@ __all__ = [
     "TRAIL_WAYS",
     "TRAIL_WAY_MEMBERS",
     "USERS",
+    "USER_AVATARS",
     "USER_LOCALES",
     "USER_ROLES",
     "new_document",

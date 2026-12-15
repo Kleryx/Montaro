@@ -14,17 +14,19 @@ import type { ReactNode } from 'react';
 
 import { useHoverMenu } from '@/components/hoverMenu';
 import { MenuSeparator, PreferenceItems } from '@/components/PreferenceItems';
+import { avatarSrc, isAvatarId } from '@/features/account/avatars';
+import { fetchAccountMe, headerMeKey } from '@/features/account/client';
+import type { AccountMe } from '@/features/account/schemas';
 import { PlanBadge, PlanRing, useOwnPlanBadge } from '@/features/billing/SupporterBadge';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
-import { fetchMe, logout, meQueryKey } from './client';
+import { logout, meQueryKey } from './client';
 import { ADMIN_ROLES } from './constants';
-import type { Me } from './schemas';
 
-async function fetchMeOrNull(signal?: AbortSignal): Promise<Me | null> {
+async function fetchMeOrNull(signal?: AbortSignal): Promise<AccountMe | null> {
   try {
-    return await fetchMe(signal);
+    return await fetchAccountMe(signal);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
@@ -132,7 +134,7 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
   const a = useTranslations('auth');
   const router = useRouter();
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: meQueryKey, queryFn: ({ signal }) => fetchMeOrNull(signal) });
+  const query = useQuery({ queryKey: headerMeKey, queryFn: ({ signal }) => fetchMeOrNull(signal) });
   const user = query.data;
   const planBadge = useOwnPlanBadge(Boolean(user));
   // With a mouse the menu opens on hover, like the toolbar menus.
@@ -177,6 +179,7 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
       await logout();
     } finally {
       queryClient.setQueryData(meQueryKey, null);
+      queryClient.setQueryData(headerMeKey, null);
       await queryClient.invalidateQueries({ queryKey: ['session'] });
       router.replace('/');
     }
@@ -191,7 +194,18 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
       >
         <PlanRing badge={planBadge} srLabel={a('menu.planRing', { plan: planBadge?.label ?? '' })}>
           <span className={planBadge ? avatarInRingClass : avatarClass}>
-            {initials(user.display_name)}
+            {isAvatarId(user.avatar) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={avatarSrc(user.avatar)}
+                alt=""
+                width={32}
+                height={32}
+                className="size-full rounded-full"
+              />
+            ) : (
+              initials(user.display_name)
+            )}
           </span>
         </PlanRing>
       </DropdownMenuTrigger>

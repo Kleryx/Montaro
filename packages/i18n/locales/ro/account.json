@@ -108,5 +108,27 @@
     "email": "E-mail",
     "save": "Salvează preferințele",
     "saved": "Preferințele au fost salvate."
+  },
+  "avatar": {
+    "title": "Avatar",
+    "hint": "Alege un desen de munte. Se vede lângă numele tău, în bara de sus.",
+    "remove": "Fără avatar",
+    "names": {
+      "drumet": "Drumeț",
+      "varf": "Vârf",
+      "indicator": "Indicator",
+      "capra": "Capră neagră",
+      "cabana": "Cabană",
+      "padure": "Pădure",
+      "alpinist": "Alpinist",
+      "floare": "Floare",
+      "cort": "Cort",
+      "telecabina": "Telecabină",
+      "lup": "Lup",
+      "vultur": "Vultur",
+      "pietre": "Pietre",
+      "rau": "Râu",
+      "poteca": "Potecă"
+    }
   }
 }

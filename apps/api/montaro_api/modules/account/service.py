@@ -75,6 +75,16 @@ async def update_profile(
     return await load_user(db, user_id)
 
 
+async def set_avatar(db: Database, user_id: uuid.UUID, avatar: str | None) -> Document:
+    """Stores the chosen avatar id; `None` removes the field (back to no avatar)."""
+    if avatar is None:
+        update: dict[str, Any] = {"$unset": {"avatar": ""}, "$set": m.touch({})}
+    else:
+        update = {"$set": m.touch({"avatar": avatar})}
+    await db[m.USERS].update_one({"_id": user_id}, update)
+    return await load_user(db, user_id)
+
+
 # --- e-mail change ---------------------------------------------------------------------------
 
 

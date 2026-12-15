@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 
 import { useAccountMe } from './AccountGate';
+import { AvatarPicker } from './AvatarPicker';
 import { accountMeKey, updateProfile } from './client';
 import { accountErrorKey } from './errors';
 import { type AccountMe, fieldErrors, profileSchema } from './schemas';
@@ -84,6 +85,7 @@ export function ProfileForm() {
     <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">{t('profile.title')}</h1>
       {me.data ? <Form me={me.data} /> : null}
+      <AvatarPicker />
     </section>
   );
 }

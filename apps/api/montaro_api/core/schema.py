@@ -55,6 +55,7 @@ VALIDATORS: dict[str, Schema] = {
             "email_lower": {"bsonType": "string"},
             "display_name": {"bsonType": "string", "minLength": 2, "maxLength": 50},
             "locale": _enum(m.USER_LOCALES),
+            "avatar": _enum(m.USER_AVATARS, nullable=True),
             "password_hash": _nullable("string"),
             "map_preferences": _nullable("object"),
         },

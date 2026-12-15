@@ -25,6 +25,18 @@ class UpdateProfileRequest(BaseModel):
         return data
 
 
+class AvatarRequest(BaseModel):
+    """`avatar` is one of the fixed ids, or `null` to go back to no avatar. Other ids give 422."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    avatar: Literal[
+        "01-drumet", "02-varf", "03-indicator", "04-capra", "05-cabana", "06-padure",
+        "07-alpinist", "08-floare", "09-cort", "10-telecabina", "11-lup", "12-vultur",
+        "13-pietre", "14-rau", "15-poteca",
+    ] | None  # fmt: skip
+
+
 class ChangeEmailRequest(BaseModel):
     new_email: EmailStr
     # Accounts with a password send `password`; accounts created only with Google/Apple have none
