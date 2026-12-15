@@ -5,8 +5,10 @@ import { formatLength, splitDuration } from '@/features/trail-page/format';
 import type { TrailLoad } from '@/features/trail-page/load';
 import type { Locale } from '@/i18n/routing';
 
+import type { MassifLoad } from './massif';
 import { hoursMinutes, SEO_MESSAGES } from './messages';
-import { trailLanguages, trailUrl } from './site';
+import { PAGE_MESSAGES } from './pageMessages';
+import { massifLanguages, massifUrl, trailLanguages, trailUrl } from './site';
 
 /** The facts the title and description are made of; `null` means "unknown" and is left out. */
 export interface TrailFacts {
@@ -84,4 +86,29 @@ export function buildTrailMetadata(slug: string, locale: Locale, loaded: TrailLo
   }
   // Missing or unavailable: nothing true to say about the trail, and it must not be indexed.
   return { robots: { index: false, follow: false } };
+}
+
+/** `generateMetadata` of a massif page: only an existing massif gets a title and is indexed. */
+export function buildMassifMetadata(slug: string, locale: Locale, loaded: MassifLoad): Metadata {
+  if (loaded.kind !== 'ok') return { robots: { index: false, follow: false } };
+  const messages = PAGE_MESSAGES[locale];
+  const { massif, trails } = loaded;
+  const count = trails.length > 0 ? trails.length : massif.trail_count > 0 ? massif.trail_count : null;
+  const parts: string[] = [];
+  if (count !== null) parts.push(messages.massifIntroCount(count));
+  if (massif.max_ele_m !== null) {
+    parts.push(messages.massifIntroMaxEle(`${Math.round(massif.max_ele_m)} m`));
+  }
+  if (massif.huts.length > 0) parts.push(messages.massifIntroHuts(massif.huts.length));
+  return {
+    title: `${messages.massifTitle(massif.name, count)} | ${SEO_MESSAGES[locale].brand}`,
+    description:
+      parts.length > 0
+        ? messages.massifIntro(massif.name, parts)
+        : messages.massifDescriptionFallback(massif.name),
+    alternates: {
+      canonical: massifUrl(locale, slug),
+      languages: massifLanguages(slug),
+    },
+  };
 }

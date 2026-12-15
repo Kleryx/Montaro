@@ -32,3 +32,19 @@ export function toLocale(value: string): Locale {
     ? (value as Locale)
     : routing.defaultLocale;
 }
+
+export function massifPath(locale: Locale, slug: string): string {
+  return localePath(locale, `/trails/massif/${encodeURIComponent(slug)}`);
+}
+
+export function massifUrl(locale: Locale, slug: string): string {
+  return `${siteUrl()}${massifPath(locale, slug)}`;
+}
+
+/** `alternates.languages` of a massif page, like `trailLanguages`. */
+export function massifLanguages(slug: string): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const locale of routing.locales) languages[locale] = massifUrl(locale, slug);
+  languages['x-default'] = massifUrl(routing.defaultLocale, slug);
+  return languages;
+}
