@@ -101,7 +101,9 @@ function useDomMarkers(
   useEffect(() => {
     for (const [id, element] of elements.current) {
       const active = id === activePoiId;
-      element.style.transform = active ? 'scale(1.3)' : '';
+      // `scale` (not `transform`): MapLibre positions the marker with `transform`, and clearing it
+      // would send the marker to the top-left corner of the map (#1166).
+      element.style.scale = active ? '1.3' : '';
       element.style.outline = active ? '3px solid #F2B705' : '';
       element.style.zIndex = active ? '2' : '';
     }
