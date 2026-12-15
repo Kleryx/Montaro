@@ -47,6 +47,11 @@
     },
     "saveError": "Nu am putut salva decizia. Încearcă din nou.",
     "forbidden": "Doar editorii pot aproba urcări.",
-    "openTrail": "Vezi traseul →"
+    "openTrail": "Vezi traseul →",
+    "photos": {
+      "title": "Poze lângă traseu",
+      "none": "Nicio poză la cel mult 150 m de traseu.",
+      "hint": "Pozele vizibile la cel mult 150 m de traseu. La aprobare apar și la traseul nou; rămân și la locul lor de acum."
+    }
   }
 }

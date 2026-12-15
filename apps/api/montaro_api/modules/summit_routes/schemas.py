@@ -6,6 +6,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
+from montaro_api.modules.photos.schemas import Photo
+
 Status = Literal["proposed", "approved", "rejected"]
 
 
@@ -52,6 +54,9 @@ class SummitRouteSummary(BaseModel):
 class SummitRoute(SummitRouteSummary):
     geom: dict[str, Any]
     profile: Profile | None
+    #: Visible photos near the route; they are listed under its trail once it is approved.
+    photos: list[Photo] = []
+    photos_count: int = 0
 
 
 class SummitRouteList(BaseModel):

@@ -47,6 +47,11 @@
     },
     "saveError": "Could not save the decision. Try again.",
     "forbidden": "Only editors can approve ascents.",
-    "openTrail": "Open the trail →"
+    "openTrail": "Open the trail →",
+    "photos": {
+      "title": "Photos near the route",
+      "none": "No photos within 150 m of the route.",
+      "hint": "Visible photos within 150 m of the route. Once approved they also show on the new trail and stay where they are now."
+    }
   }
 }

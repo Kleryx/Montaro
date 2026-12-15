@@ -14,12 +14,16 @@ from typing import Any
 
 from montaro_api.core import models as m
 from montaro_api.core.db import Database
+from montaro_api.modules.photos.schema import PHOTOS
 from montaro_geo.hiking import effort_level
 
 Document = dict[str, Any]
 
 SUMMIT_OSM_TYPE = "s"
 TRAIL_POI_MAX_M = 100
+#: Photos taken (or of a subject) at most this far from the trail are listed under it too.
+PHOTO_MAX_M = 150
+PHOTO_TARGETS = ("trail", "poi", "area")
 PROFILE_INTERVAL_M = 40
 _EARTH_M = 6_371_008.8
 _ROMANIAN = str.maketrans("șşțţăâîȘŞȚŢĂÂÎ", "ssttaaiSSTTAAI")
@@ -95,6 +99,51 @@ async def _trail_pois(db: Database, trail_id: uuid.UUID, route: Document) -> lis
                 }
             )
     return sorted(links, key=lambda link: link["distance_along_m"])
+
+
+async def nearby_photos(db: Database, route: Document) -> list[tuple[Document, float]]:
+    """Visible photos at most PHOTO_MAX_M from the route, closest to the start first.
+
+    A user's photo has a position only when they agreed to share it, so nothing private is used.
+    """
+    coords = route["geom"]["coordinates"]
+    pad = 0.003  # ~ 250-330 m at Romania's latitudes, more than PHOTO_MAX_M
+    lons = [c[0] for c in coords]
+    lats = [c[1] for c in coords]
+    west, east, south, north = min(lons) - pad, max(lons) + pad, min(lats) - pad, max(lats) + pad
+    ring = [[west, south], [east, south], [east, north], [west, north], [west, south]]
+    inside = {"$geoWithin": {"$geometry": {"type": "Polygon", "coordinates": [ring]}}}
+    query = {
+        "status": "visible",
+        "target_type": {"$in": list(PHOTO_TARGETS)},
+        "$or": [{"location": inside}, {"subject_location": inside}],
+    }
+    found = []
+    async for photo in db[PHOTOS].find(query):
+        point = photo.get("subject_location") or photo.get("location")
+        if not point:
+            continue
+        lon, lat = point["coordinates"][:2]
+        distance, along = _locate(coords, lon, lat)
+        if distance <= PHOTO_MAX_M:
+            found.append((along, photo, distance))
+    found.sort(key=lambda item: item[0])
+    return [(photo, distance) for _, photo, distance in found]
+
+
+async def _link_photos(db: Database, trail_id: uuid.UUID, route: Document) -> int:
+    """Lists the photos near the route under the trail too; they keep their own target."""
+    linked = 0
+    for photo, distance in await nearby_photos(db, route):
+        if photo.get("target_id") == trail_id:
+            continue
+        await db[PHOTOS].update_one(
+            {"_id": photo["_id"]}, {"$pull": {"links": {"type": "trail", "id": trail_id}}}
+        )
+        link = {"type": "trail", "id": trail_id, "distance_m": round(distance, 1), "via": "summit_route"}
+        await db[PHOTOS].update_one({"_id": photo["_id"]}, {"$push": {"links": link}})
+        linked += 1
+    return linked
 
 
 def _trail_fields(route: Document) -> Document:
@@ -206,6 +255,8 @@ async def publish(db: Database, route: Document) -> Document:
     await db[m.TRAIL_AREAS].delete_many({"trail_id": trail_id})
     if areas:
         await db[m.TRAIL_AREAS].insert_many([{"trail_id": trail_id, "area_id": a} for a in areas])
+
+    await _link_photos(db, trail_id, route)
 
     return await db[m.TRAILS].find_one({"_id": trail_id}, {"_id": 1, "slug": 1})
 

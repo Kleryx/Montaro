@@ -56,6 +56,30 @@ function Review({ id }: { id: string }) {
   return (
     <div className="grid gap-4">
       <SummitRouteDetails route={data} />
+      <section className="grid gap-2" aria-label={t('admin.photos.title')}>
+        <h3 className="text-sm font-semibold">
+          {t('admin.photos.title')} ({data.photos_count})
+        </h3>
+        {data.photos.length > 0 ? (
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {data.photos.map((photo) =>
+              photo.urls ? (
+                <li key={photo.id}>
+                  <img
+                    src={photo.urls.thumb_400}
+                    alt={photo.alt_text ?? photo.caption ?? ''}
+                    loading="lazy"
+                    className="aspect-square w-full rounded-md object-cover"
+                  />
+                </li>
+              ) : null,
+            )}
+          </ul>
+        ) : (
+          <p className="text-sm text-text-muted">{t('admin.photos.none')}</p>
+        )}
+        <p className="text-xs text-text-muted">{t('admin.photos.hint')}</p>
+      </section>
       <div className="grid gap-2">
         <label htmlFor={noteId} className="text-sm font-medium">
           {t('admin.note')}

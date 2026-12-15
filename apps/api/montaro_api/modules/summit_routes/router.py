@@ -37,7 +37,7 @@ async def list_summit_routes(
 @router.get("/admin/summit-routes/{route_id}", response_model=SummitRoute)
 async def get_summit_route(route_id: uuid.UUID, db: Db, editor: EditorDep) -> SummitRoute:
     service.ensure_editor(editor)
-    return service.to_route(await service.get_route(db, route_id))
+    return await service.to_route_with_photos(db, await service.get_route(db, route_id))
 
 
 @router.post("/admin/summit-routes/{route_id}/review", response_model=SummitRoute)
@@ -51,4 +51,4 @@ async def review_summit_route(
         db, editor.user.id, f"summit_route.{payload.decision}", "summit_route", str(route_id),
         service.audit_view(before), service.audit_view(after), ip,
     )  # fmt: skip
-    return service.to_route(after)
+    return await service.to_route_with_photos(db, after)

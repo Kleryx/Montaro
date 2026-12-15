@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { photoSchema } from '@/features/trail-photos/api';
 import { apiFetch } from '@/lib/api';
 
 export const SUMMIT_STATUSES = ['proposed', 'approved', 'rejected'] as const;
@@ -55,6 +56,8 @@ export const routeSchema = summarySchema.extend({
   profile: z
     .object({ distances_m: z.array(z.number()), elevations_m: z.array(z.number().nullable()) })
     .nullable(),
+  photos: z.array(photoSchema).default([]),
+  photos_count: z.number().default(0),
 });
 export type SummitRoute = z.infer<typeof routeSchema>;
 

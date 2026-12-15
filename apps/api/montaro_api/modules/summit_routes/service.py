@@ -9,7 +9,8 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.text import normalize
 from montaro_api.modules.alerts.service import Editor
-from montaro_api.modules.summit_routes.publish import publish, unpublish
+from montaro_api.modules.photos.service import to_photo
+from montaro_api.modules.summit_routes.publish import nearby_photos, publish, unpublish
 from montaro_api.modules.summit_routes.schema import SUMMIT_ROUTES
 from montaro_api.modules.summit_routes.schemas import ReviewIn, SummitRoute, SummitRouteSummary
 
@@ -46,6 +47,22 @@ def _summary_fields(doc: Document) -> dict[str, Any]:
 
 def to_summary(doc: Document) -> SummitRouteSummary:
     return SummitRouteSummary(**_summary_fields(doc))
+
+
+PHOTOS_SHOWN = 12
+
+
+async def to_route_with_photos(db: Database, doc: Document) -> SummitRoute:
+    nearby = await nearby_photos(db, doc)
+    shown = [photo for photo, _ in nearby[:PHOTOS_SHOWN]]
+    authors = {
+        u["_id"]: u.get("display_name", "")
+        async for u in db[m.USERS].find({"_id": {"$in": list({p["author_id"] for p in shown})}})
+    }
+    route = to_route(doc)
+    route.photos = [to_photo(p, authors.get(p["author_id"], "")) for p in shown]
+    route.photos_count = len(nearby)
+    return route
 
 
 def to_route(doc: Document) -> SummitRoute:
