@@ -2,13 +2,16 @@
 
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
 import { useQuery } from '@tanstack/react-query';
-import { useFormatter, useTranslations } from 'next-intl';
+import { markingLabel, type MarkingLocale } from '@montaro/geo';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { glassToneClass, useGlassTone } from '@/components/glass';
 import { Link } from '@/i18n/navigation';
-import { Button } from '@montaro/ui';
+import { Button, MarkingBadge } from '@montaro/ui';
 import { fetchTrail, trailKey } from '@/features/trail-page/api';
+import { formatDurationRange } from '@/features/trail-page/format';
+import { fetchProfile, profileKey, type TrailProfile } from '@/features/trail-profile/api';
 
 import { MARKING_COLORS, trailColor, trailWidth } from '@montaro/map-style';
 
@@ -26,6 +29,7 @@ import { usePoiLongPress } from './usePoiLongPress';
 import { ReportIncident } from './ReportIncident';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
 import { MapTrailCard } from './MapTrailCard';
+import { AscentIcon, ClockIcon, EffortDot, RouteIcon } from './TrailCard';
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 
 export const HIGHLIGHT_SOURCE = 'explore-highlight';
@@ -556,7 +560,7 @@ function VariantsCard({
   );
 }
 
-/** One trail of the list: its photo (or its map), name and length; a click opens its page. */
+/** One trail of the list: photo (or map), name, area, marking, the main numbers and a small profile. */
 function VariantRow({
   item,
   trail,
@@ -567,28 +571,56 @@ function VariantRow({
   onHover: (id: string | null) => void;
 }) {
   const t = useTranslations('explore');
+  const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
   const slug = item.slug ?? trail?.slug ?? '';
-  // A trail outside the loaded list: its cover and length come from the API (the same query the
-  // trail page uses, so opening it next is instant).
+  // A trail outside the loaded list: its details come from the API (the same query the trail page
+  // uses, so opening it next is instant).
   const query = useQuery({
     queryKey: trailKey(slug),
     queryFn: ({ signal }) => fetchTrail(slug, signal),
     enabled: !trail && slug !== '',
     staleTime: 5 * 60_000,
   });
-  const cover = trail?.cover ?? query.data?.cover ?? null;
-  const lengthM = trail?.length_m ?? query.data?.length_m ?? null;
+  const profile = useQuery({
+    queryKey: profileKey(slug, 'forward'),
+    queryFn: ({ signal }) => fetchProfile(slug, 'forward', signal),
+    enabled: slug !== '',
+    staleTime: 5 * 60_000,
+  });
+  const src = trail ?? query.data ?? null;
+  const cover = src?.cover ?? null;
+  const lengthM = src?.length_m ?? null;
   const length =
-    lengthM !== null
-      ? t('card.lengthKm', {
-          value: format.number(lengthM / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-        })
+    lengthM === null
+      ? null
+      : Math.round(lengthM) < 1000
+        ? t('card.lengthM', { value: format.number(Math.round(lengthM)) })
+        : t('card.lengthKm', {
+            value: format.number(lengthM / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+          });
+  const ascent =
+    src?.ascent_m == null ? null : t('card.ascentValue', { value: format.number(Math.round(src.ascent_m)) });
+  const duration = src?.duration_s == null ? null : formatDurationRange(src.duration_s);
+  const effortLevel = src?.effort ?? null;
+  const effort =
+    effortLevel !== null && effortLevel >= 1 && effortLevel <= 4
+      ? t(`card.effortValue.${effortLevel}` as 'card.effortValue.1')
       : null;
+  const area = src?.areas.find((a) => a.name)?.name ?? null;
+  const marking = src?.marking ?? null;
   const name = item.name ?? t('preview.unnamed');
+  const stats = [
+    length ? { key: 'length', label: t('card.length'), value: length, icon: <RouteIcon /> } : null,
+    ascent ? { key: 'ascent', label: t('card.ascent'), value: ascent, icon: <AscentIcon /> } : null,
+    duration ? { key: 'duration', label: t('card.duration'), value: duration, icon: <ClockIcon /> } : null,
+    effort
+      ? { key: 'effort', label: t('card.effort'), value: effort, icon: <EffortDot level={effortLevel ?? 1} /> }
+      : null,
+  ].filter((stat) => stat !== null);
   const content = (
     <>
-      <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded bg-surface-muted">
+      <span className="relative h-16 w-20 shrink-0 overflow-hidden rounded bg-surface-muted">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
           <img
@@ -602,14 +634,38 @@ function VariantRow({
           <TrailMapCover slug={slug} name={name} size="thumb" />
         ) : null}
       </span>
-      <span
-        aria-hidden="true"
-        className="size-3.5 shrink-0 rounded-full border border-white"
-        style={{ backgroundColor: item.color }}
-      />
-      <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
-      {length ? (
-        <span className="shrink-0 text-sm text-text-muted tabular-nums">{length}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 items-center gap-2">
+          {marking ? (
+            <MarkingBadge marking={marking} label={markingLabel(marking, locale)} size="sm" showLabel={false} />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="size-3.5 shrink-0 rounded-full border border-white"
+              style={{ backgroundColor: item.color }}
+            />
+          )}
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</span>
+        </span>
+        {area ? <span className="truncate text-xs text-text-muted">{area}</span> : null}
+        {stats.length ? (
+          <dl className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-medium tabular-nums">
+            {stats.map((stat) => (
+              <div key={stat.key} className="inline-flex items-center gap-1">
+                <dt className="sr-only">{stat.label}</dt>
+                <span aria-hidden="true" className="inline-flex text-text-muted [&_svg]:size-3.5">
+                  {stat.icon}
+                </span>
+                <dd>{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </span>
+      {profile.data ? (
+        <span className="hidden w-24 shrink-0 sm:block">
+          <MiniProfile profile={profile.data} label={t('variants.profile')} />
+        </span>
       ) : null}
       <span aria-hidden="true" className="shrink-0 text-text-muted">
         ›
@@ -629,6 +685,60 @@ function VariantRow({
     >
       {content}
     </Link>
+  );
+}
+
+const MINI_W = 96;
+const MINI_H = 32;
+
+/** The elevation line of a trail, small and filled; gaps (unknown height) stay gaps. */
+function MiniProfile({ profile, label }: { profile: TrailProfile; label: string }) {
+  const known = profile.elevations_m.filter((value): value is number => value !== null);
+  const total = profile.distances_m.at(-1) ?? 0;
+  if (known.length < 2 || total <= 0) return null;
+  const low = Math.min(...known);
+  const span = Math.max(Math.max(...known) - low, 1);
+  const step = Math.max(1, Math.floor(profile.elevations_m.length / 60));
+  const runs: string[] = [];
+  let current: string[] = [];
+  profile.elevations_m.forEach((e, i) => {
+    if (i % step !== 0 && i !== profile.elevations_m.length - 1) return;
+    if (e === null) {
+      if (current.length > 1) runs.push(current.join(' '));
+      current = [];
+      return;
+    }
+    const x = ((profile.distances_m[i] ?? 0) / total) * MINI_W;
+    const y = MINI_H - 2 - ((e - low) / span) * (MINI_H - 4);
+    current.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  });
+  if (current.length > 1) runs.push(current.join(' '));
+  return (
+    <svg
+      viewBox={`0 0 ${MINI_W} ${MINI_H}`}
+      preserveAspectRatio="none"
+      className="h-8 w-full text-brand"
+      role="img"
+      aria-label={label}
+    >
+      {runs.map((points, i) => {
+        const first = points.split(' ')[0]?.split(',')[0] ?? '0';
+        const last = points.split(' ').at(-1)?.split(',')[0] ?? '0';
+        return (
+          <g key={i}>
+            <polygon points={`${first},${MINI_H} ${points} ${last},${MINI_H}`} fill="currentColor" opacity={0.15} />
+            <polyline
+              points={points}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              vectorEffect="non-scaling-stroke"
+              strokeLinejoin="round"
+            />
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 

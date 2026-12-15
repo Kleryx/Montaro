@@ -130,6 +130,7 @@
   },
   "variants": {
     "label": "Trails on this stretch",
-    "title": "{count} trails on this stretch"
+    "title": "{count} trails on this stretch",
+    "profile": "The elevation profile of the trail"
   }
 }

@@ -130,6 +130,7 @@
   },
   "variants": {
     "label": "Traseele de pe această porțiune",
-    "title": "{count} trasee pe această porțiune"
+    "title": "{count} trasee pe această porțiune",
+    "profile": "Profilul de altitudine al traseului"
   }
 }
