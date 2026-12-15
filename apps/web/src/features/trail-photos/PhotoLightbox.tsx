@@ -14,7 +14,7 @@ import { createPortal } from 'react-dom';
 
 
 import type { Photo } from './api';
-import { FramedPhoto } from './PhotoImage';
+import { FramedPhoto, photoDescription } from './PhotoImage';
 import { PhotoCredit } from './PhotoCredit';
 
 /** A chevron drawn as an icon, so both arrows sit centred and the same size (a text ‹ › does not). */
@@ -204,6 +204,20 @@ export function PhotoLightbox({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, panel, current, last, onIndexChange]);
+
+  // The strip of thumbnails (dialog only) keeps the open photo in the middle of the row.
+  const stripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!open || panel || !strip) return;
+    const item = strip.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!item) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({
+      left: item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2,
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [open, panel, current]);
 
   if (!photo) return null;
   const date = photo.taken_at;
@@ -438,6 +452,7 @@ export function PhotoLightbox({
       }}
       title={t('lightbox.title', { index: current + 1, total: photos.length })}
       closeLabel={t('lightbox.close')}
+      size="xl"
     >
       <figure className="flex flex-col gap-3">
         <div className="relative">
@@ -445,15 +460,31 @@ export function PhotoLightbox({
             photo={photo}
             variant="large"
             fit="contain"
-            sizes="(min-width: 640px) 32rem, 90vw"
+            sizes="(min-width: 1152px) 64rem, 95vw"
             fallbackAlt={fallbackAlt}
-            className="h-[60dvh] w-full rounded-md"
+            className="h-[56dvh] w-full rounded-md"
           />
           <PhotoCredit credit={photo.credit} uploaderName={photo.author.display_name} />
+          {(['left', 'right'] as const).map((direction) => {
+            const back = direction === 'left';
+            return (
+              <Button
+                key={direction}
+                type="button"
+                variant="secondary"
+                className={`absolute top-1/2 ${back ? 'left-2' : 'right-2'} size-11 min-h-11 min-w-11 -translate-y-1/2 px-0 shadow-md disabled:opacity-30`}
+                disabled={back ? current === 0 : current === last}
+                onClick={() => onIndexChange(back ? current - 1 : current + 1)}
+              >
+                <Chevron direction={direction} />
+                <span className="sr-only">{back ? t('lightbox.previous') : t('lightbox.next')}</span>
+              </Button>
+            );
+          })}
         </div>
         {/* Fixed height: a long caption scrolls here instead of pushing the photo and the buttons. */}
         <figcaption
-          className="flex h-28 flex-col gap-1 overflow-y-auto"
+          className="flex h-20 flex-col gap-1 overflow-y-auto"
           tabIndex={photo.caption ? 0 : undefined}
         >
           {photo.caption ? <span className="font-medium">{photo.caption}</span> : null}
@@ -466,29 +497,38 @@ export function PhotoLightbox({
           ) : null}
         </figcaption>
       </figure>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-3">
-          <Button
-            type="button"
-            variant="secondary"
-            className="size-11 min-h-11 min-w-11 px-0"
-            disabled={current === 0}
-            onClick={() => onIndexChange(current - 1)}
-          >
-            <Chevron direction="left" />
-            <span className="sr-only">{t('lightbox.previous')}</span>
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            className="size-11 min-h-11 min-w-11 px-0"
-            disabled={current === last}
-            onClick={() => onIndexChange(current + 1)}
-          >
-            <Chevron direction="right" />
-            <span className="sr-only">{t('lightbox.next')}</span>
-          </Button>
-        </div>
+      <div
+        ref={stripRef}
+        className="mt-3 flex gap-2 overflow-x-auto px-1 py-1"
+        role="group"
+        aria-label={t('gallery.title')}
+      >
+        {photos.map((item, position) => {
+          const active = position === current;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={active ? 'true' : undefined}
+              aria-label={t('gallery.open', {
+                description: photoDescription(item, fallbackAlt ?? t('gallery.noDescription')),
+              })}
+              onClick={() => onIndexChange(position)}
+              className={`relative size-16 min-h-11 min-w-11 shrink-0 overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                active ? 'ring-2 ring-offset-2 ring-brand' : 'opacity-60 hover:opacity-100'
+              }`}
+            >
+              <FramedPhoto
+                photo={item}
+                variant="thumb"
+                fit="cover"
+                sizes="64px"
+                fallbackAlt={fallbackAlt}
+                className="h-full w-full"
+              />
+            </button>
+          );
+        })}
       </div>
     </Dialog>
   );
