@@ -14,7 +14,7 @@
     "format": "prettier --write src"
   },
   "devDependencies": {
-    "@maplibre/maplibre-gl-style-spec": "^27.1.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.2.0",
     "@montaro/config": "workspace:*",
     "@types/proj4": "^2.19.0",
     "eslint": "^9.39.5",
