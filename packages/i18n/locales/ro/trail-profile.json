@@ -16,5 +16,7 @@
   "tableElevation": "Altitudine",
   "photosLabel": "Fotografii de pe traseu, la kilometrul lor",
   "photoAt": "Fotografie la km {km}: {alt}",
-  "photoGroupAt": "{count, plural, one {# fotografie} other {# fotografii}} lângă km {km}, prima: {alt}"
+  "photoGroupAt": "{count, plural, one {# fotografie} other {# fotografii}} lângă km {km}, prima: {alt}",
+  "poisLabel": "Locuri pe traseu, la kilometrul lor",
+  "poiAt": "{name}, km {km}"
 }

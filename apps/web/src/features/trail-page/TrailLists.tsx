@@ -333,7 +333,7 @@ const CATEGORIES = [
 ] as const;
 type Category = (typeof CATEGORIES)[number] | 'other';
 
-function poiCategory(category: string): Category {
+export function poiCategory(category: string): Category {
   return (CATEGORIES as readonly string[]).includes(category) ? (category as Category) : 'other';
 }
 
@@ -353,6 +353,6 @@ const ICONS: Partial<Record<Category, ReactNode>> = {
   bus_stop: <BusIcon size={18} />,
 };
 
-function poiIcon(category: string): ReactNode {
+export function poiIcon(category: string): ReactNode {
   return ICONS[poiCategory(category)] ?? <DotIcon size={18} />;
 }

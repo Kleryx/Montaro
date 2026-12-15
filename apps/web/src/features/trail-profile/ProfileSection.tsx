@@ -13,6 +13,7 @@ import { ApiError } from '@/lib/api';
 
 import { fetchProfile, profileKey } from './api';
 import { ProfilePhotos } from './ProfilePhotos';
+import { ProfilePois } from './ProfilePois';
 import { nearestDistanceAlong } from './nearest';
 
 /** The id of the line layer drawn by `TrailMap` (source id + `-line`). */
@@ -68,6 +69,7 @@ export function ProfileSection({ trail }: { trail: TrailDetail }) {
     body = (
       <div className="flex flex-col gap-1">
         <ProfilePhotos trail={trail} direction={direction} />
+        <ProfilePois trail={trail} total={total} />
         <ElevationProfile
           key={`${trail.slug}-${direction}`}
           distances={profile.distances_m}
