@@ -161,5 +161,13 @@
     "loading": "Loading the trail…",
     "failed": "Could not open photo upload",
     "failedBody": "The trail could not be loaded. Try again later."
+  },
+  "trailPhotos": {
+    "title": "Photos from the trail “{trail}”",
+    "intro": "You were on this trail: you can add photos of it at any time. Once checked, other hikers will see them on the trail page. The photo's location stays off unless you turn it on.",
+    "openTrail": "Open the trail page",
+    "loading": "Loading the trail's photos…",
+    "failed": "The trail's photos could not be loaded.",
+    "retry": "Try again"
   }
 }

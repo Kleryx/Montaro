@@ -161,5 +161,13 @@
     "loading": "Se încarcă traseul…",
     "failed": "Nu am putut deschide încărcarea pozelor",
     "failedBody": "Traseul nu a putut fi încărcat. Încearcă din nou mai târziu."
+  },
+  "trailPhotos": {
+    "title": "Poze de pe traseul „{trail}”",
+    "intro": "Ai fost pe acest traseu: poți adăuga oricând poze de pe el. După verificare, le vor vedea și ceilalți drumeți pe pagina traseului. Locația pozei rămâne oprită dacă nu o pornești tu.",
+    "openTrail": "Deschide pagina traseului",
+    "loading": "Se încarcă pozele traseului…",
+    "failed": "Pozele traseului nu au putut fi încărcate.",
+    "retry": "Reîncearcă"
   }
 }
