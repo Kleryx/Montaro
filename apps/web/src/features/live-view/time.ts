@@ -1,5 +1,5 @@
 /** The page asks the API again this often. */
-export const REFRESH_MS = 30_000;
+export const REFRESH_MS = 10_000;
 /** Without a new position for longer than this, the page warns. */
 export const STALE_AFTER_MINUTES = 15;
 

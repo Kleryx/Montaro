@@ -50,10 +50,16 @@ export function MapControls({
   const [bearing, setBearing] = useState(0);
   const [locateError, setLocateError] = useState<LocateError | null>(null);
   const marker = useRef<Marker | null>(null);
+  /** The running `watchPosition`, so the dot keeps following the device after the first fix. */
+  const watchId = useRef<number | null>(null);
+  const lastPosition = useRef<[number, number] | null>(null);
 
-  // The dot leaves the map with the controls.
+  // The dot and the location watch leave the map with the controls.
   useEffect(
     () => () => {
+      if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
+      watchId.current = null;
+      lastPosition.current = null;
       marker.current?.remove();
       marker.current = null;
     },
@@ -74,37 +80,65 @@ export function MapControls({
   const animate = !reducedMotion;
 
   // The permission is asked only here, when the button is pressed. The position stays in the browser.
+  // After the first fix the browser keeps sending new positions (watchPosition), and the dot moves
+  // with them; the map recentres only on a button press, so panning away is never undone.
+  const centreOn = ([longitude, latitude]: [number, number]) =>
+    map.easeTo({
+      center: [longitude, latitude],
+      zoom: Math.max(map.getZoom(), LOCATE_ZOOM),
+      animate,
+    });
+
+  const drawDot = ([longitude, latitude]: [number, number]) => {
+    // Only drawn here, in the browser: the position is never sent anywhere.
+    if (marker.current) {
+      marker.current.setLngLat([longitude, latitude]);
+      return;
+    }
+    const label = t('location.here');
+    void import('maplibre-gl').then(({ Marker: MapMarker }) => {
+      const at = lastPosition.current ?? [longitude, latitude];
+      if (marker.current) {
+        marker.current.setLngLat(at);
+        return;
+      }
+      marker.current = new MapMarker({ element: positionElement(label) }).setLngLat(at).addTo(map);
+    });
+  };
+
   const locate = () => {
     setLocateError(null);
     if (!('geolocation' in navigator)) {
       setLocateError('unavailable');
       return;
     }
-    navigator.geolocation.getCurrentPosition(
+    if (watchId.current !== null) {
+      if (lastPosition.current) centreOn(lastPosition.current);
+      return;
+    }
+    let first = true;
+    watchId.current = navigator.geolocation.watchPosition(
       (position) => {
-        const { longitude, latitude } = position.coords;
-        // Only drawn here, in the browser: the position is never sent anywhere.
-        if (marker.current) marker.current.setLngLat([longitude, latitude]);
-        else {
-          const label = t('location.here');
-          void import('maplibre-gl').then(({ Marker: MapMarker }) => {
-            if (marker.current) {
-              marker.current.setLngLat([longitude, latitude]);
-              return;
-            }
-            marker.current = new MapMarker({ element: positionElement(label) })
-              .setLngLat([longitude, latitude])
-              .addTo(map);
-          });
+        const at: [number, number] = [position.coords.longitude, position.coords.latitude];
+        lastPosition.current = at;
+        setLocateError(null);
+        drawDot(at);
+        if (first) {
+          first = false;
+          centreOn(at);
         }
-        map.easeTo({
-          center: [longitude, latitude],
-          zoom: Math.max(map.getZoom(), LOCATE_ZOOM),
-          animate,
-        });
       },
-      (error) => setLocateError(error.code === PERMISSION_DENIED ? 'denied' : 'unavailable'),
-      { enableHighAccuracy: true, timeout: 15_000 },
+      (error) => {
+        if (error.code === PERMISSION_DENIED) {
+          if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
+          watchId.current = null;
+          setLocateError('denied');
+          return;
+        }
+        // A lost fix keeps the watch running; the error shows only while there is no position yet.
+        if (!lastPosition.current) setLocateError('unavailable');
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 5_000 },
     );
   };
 

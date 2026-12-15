@@ -1,10 +1,10 @@
-/** Sends the positions of one live share: every 60 s (5 min in battery saver), offline ones on return. */
+/** Sends the positions of one live share: every 11 s, just past the API window of 10 s (5 min in battery saver), offline ones on return. */
 import { ApiError } from '@/lib/api';
 
 import { MAX_POSITIONS_PER_REQUEST, type LiveShareApi } from './api';
 import { QUEUE_RETENTION_MS, type PositionQueue } from './queue';
 
-export const SEND_INTERVAL_MS = 60_000;
+export const SEND_INTERVAL_MS = 11_000;
 export const SEND_INTERVAL_BATTERY_SAVER_MS = 300_000;
 
 export function sendIntervalMs(batterySaver: boolean): number {

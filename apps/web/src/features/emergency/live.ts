@@ -4,8 +4,8 @@ import { apiFetch } from '@/lib/api';
 
 /** How long an emergency share stays open unless it is stopped: 4 hours. */
 export const EMERGENCY_SHARE_MINUTES = 240;
-/** The API accepts one batch of positions every 10 s per share; we send at most every 15 s. */
-export const SEND_EVERY_MS = 15_000;
+/** The API accepts one batch of positions every 10 s per share; we send every 11 s, just past that window. */
+export const SEND_EVERY_MS = 11_000;
 
 const createdSchema = z.object({
   id: z.string(),
