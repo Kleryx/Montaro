@@ -7,6 +7,7 @@ import { type FormEvent, useState } from 'react';
 
 import { ApiError } from '@/lib/api';
 
+import { hutClaimText } from './messages';
 import { type HutProgram, type HutProgramState, hutProgramKey, saveHutProgram } from './api';
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
@@ -35,6 +36,10 @@ export function HutProgramDetails({ program }: { program: HutProgram }) {
   const locale = useLocale();
   const note =
     locale === 'en' ? (program.note_en ?? program.note_ro) : (program.note_ro ?? program.note_en);
+  const prices =
+    locale === 'en'
+      ? (program.prices_en ?? program.prices_ro)
+      : (program.prices_ro ?? program.prices_en);
   const months = program.months?.map((month) => monthName(month, locale)).join(', ');
   const checked = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
     new Date(program.checked_at),
@@ -62,6 +67,12 @@ export function HutProgramDetails({ program }: { program: HutProgram }) {
               </a>
             </span>
           ))}
+        </p>
+      ) : null}
+      {prices ? (
+        <p>
+          <span className="font-medium">{hutClaimText(locale, 'prices')}: </span>
+          {prices}
         </p>
       ) : null}
       {program.website ? (
@@ -99,7 +110,13 @@ export function HutProgramDetails({ program }: { program: HutProgram }) {
           <p className="rounded-md bg-surface-muted px-2 py-1 text-xs">{t('program.disclaimer')}</p>
         </>
       ) : (
-        <p className="text-xs text-text-muted">{t('program.byKeeper', { date: checked })}</p>
+        <>
+          <p className="text-xs font-medium">{hutClaimText(locale, 'keeperBadge')}</p>
+          <p className="text-xs text-text-muted">{t('program.byKeeper', { date: checked })}</p>
+          {prices ? (
+            <p className="text-xs text-text-muted">{hutClaimText(locale, 'pricesByKeeper')}</p>
+          ) : null}
+        </>
       )}
     </div>
   );
@@ -122,6 +139,8 @@ export function HutProgramForm({
   const [website, setWebsite] = useState(current?.website ?? '');
   const [noteRo, setNoteRo] = useState(current?.note_ro ?? '');
   const [noteEn, setNoteEn] = useState(current?.note_en ?? '');
+  const [pricesRo, setPricesRo] = useState(current?.prices_ro ?? '');
+  const [pricesEn, setPricesEn] = useState(current?.prices_en ?? '');
 
   const save = useMutation({
     mutationFn: () =>
@@ -135,6 +154,8 @@ export function HutProgramForm({
         website: website.trim() || null,
         note_ro: noteRo.trim() || null,
         note_en: noteEn.trim() || null,
+        prices_ro: pricesRo.trim() || null,
+        prices_en: pricesEn.trim() || null,
       }),
     onSuccess: (data) => {
       queryClient.setQueryData(hutProgramKey(placeId), data);
@@ -212,6 +233,18 @@ export function HutProgramForm({
         value={noteEn}
         maxLength={500}
         onChange={(event) => setNoteEn(event.target.value)}
+      />
+      <Input
+        label={hutClaimText(locale, 'formPricesRo')}
+        value={pricesRo}
+        maxLength={500}
+        onChange={(event) => setPricesRo(event.target.value)}
+      />
+      <Input
+        label={hutClaimText(locale, 'formPricesEn')}
+        value={pricesEn}
+        maxLength={500}
+        onChange={(event) => setPricesEn(event.target.value)}
       />
       {missingMonths ? <p className="text-sm">{t('program.form.monthsRequired')}</p> : null}
       {save.isError ? (

@@ -57,6 +57,8 @@ export const hutProgramSchema = z.object({
   website: z.string().nullable(),
   note_ro: z.string().nullable(),
   note_en: z.string().nullable(),
+  prices_ro: z.string().nullable().optional(),
+  prices_en: z.string().nullable().optional(),
   sources: z.array(z.string()),
   source_date: z.string().nullable(),
   origin: z.enum(['public_source', 'keeper']),
@@ -74,6 +76,8 @@ export interface HutProgramInput {
   website: string | null;
   note_ro: string | null;
   note_en: string | null;
+  prices_ro: string | null;
+  prices_en: string | null;
 }
 
 export function hutProgramKey(placeId: string) {
