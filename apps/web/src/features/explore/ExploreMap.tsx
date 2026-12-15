@@ -373,7 +373,10 @@ export function ExploreMap({
     if (!map) return;
     const onClick = (event: MapLayerMouseEvent) => {
       // A click on a photo opens the photo only, not the trail under it as well.
-      if (photoFeatureNear(map, event.point)) return;
+      if (photoFeatureNear(map, event.point)) {
+        closeCard();
+        return;
+      }
       // A marking symbol names its own trail; on a common stretch the symbols stand in a row.
       const marking = markingFeatureAt(map, event.point);
       setPickerHoverId(null);
@@ -383,7 +386,12 @@ export function ExploreMap({
         return;
       }
       const trails = trailsOnNearestLine(map, event.point);
-      if (trails.length === 0) return;
+      // Off every trail: the card closes. The same test as the one that opens it (a few pixels
+      // around the click), so a click near another trail opens that one instead of closing.
+      if (trails.length === 0) {
+        closeCard();
+        return;
+      }
       // One trail: its card opens. Several on the same line: the card lists them, to pick one.
       if (trails.length === 1) {
         setVariants(null);
@@ -413,31 +421,16 @@ export function ExploreMap({
     setPickerHoverId(null);
   }
 
-  // The card closes on a click on the map outside any trail (a drag or zoom does not fire `click`)
-  // and on Escape. A click on a trail is handled by the handlers above.
+  // The card closes on Escape; a click off every trail closes it in the click handler above.
   const cardOpen = selected !== null || variants !== null;
   useEffect(() => {
-    if (!map || !cardOpen) return;
-    const onMapClick = (event: { point: { x: number; y: number } }) => {
-      const layers = [...TRAIL_LINE_LAYERS].filter((id) =>
-        map.getLayer(id),
-      );
-      const hit =
-        (layers.length > 0 &&
-          map.queryRenderedFeatures([event.point.x, event.point.y], { layers }).length > 0) ||
-        markingFeatureAt(map, event.point) !== undefined;
-      if (!hit) closeCard();
-    };
+    if (!cardOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeCard();
     };
-    map.on('click', onMapClick);
     window.addEventListener('keydown', onKey);
-    return () => {
-      map.off('click', onMapClick);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [map, cardOpen]);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cardOpen]);
 
   const previewOpen = Boolean(selected) || variants !== null;
   useEffect(() => {
