@@ -11,7 +11,7 @@ from collections.abc import Collection, Sequence
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
-from montaro_api.modules.privacy.schema import PRIVACY_ZONES, TRAIL_HEAT_OPT_INS
+from montaro_api.modules.privacy.schema import MEMBER_OPT_INS, PRIVACY_ZONES, TRAIL_HEAT_OPT_INS
 from montaro_api.modules.privacy.schemas import ZoneCreate
 
 MAX_ZONES = 5
@@ -119,3 +119,33 @@ async def public_badge_user_ids(db: Database, user_ids: Collection[uuid.UUID]) -
         return set()
     cursor = db[PLAN_BADGE_OPT_INS].find({"_id": {"$in": list(user_ids)}}, {"_id": 1})
     return {d["_id"] async for d in cursor}
+
+
+async def is_member_public(db: Database, user_id: uuid.UUID) -> bool:
+    return await db[MEMBER_OPT_INS].find_one({"_id": user_id}, {"_id": 1}) is not None
+
+
+async def set_member_public(db: Database, user_id: uuid.UUID, enabled: bool) -> bool:
+    """Whether the user may appear in the public "new members" list. Off (no document) by default."""
+    if enabled:
+        await db[MEMBER_OPT_INS].update_one(
+            {"_id": user_id}, {"$setOnInsert": {"created_at": m.now()}}, upsert=True
+        )
+    else:
+        await db[MEMBER_OPT_INS].delete_one({"_id": user_id})
+    return enabled
+
+
+async def new_public_members(db: Database, limit: int = 12) -> list[dict[str, str]]:
+    """The newest users who agreed to be listed: display name and joining month, nothing more."""
+    out: list[dict[str, str]] = []
+    cursor = db[MEMBER_OPT_INS].find({}).sort([("created_at", -1), ("_id", 1)]).limit(limit * 2)
+    async for opt in cursor:
+        user = await db[m.USERS].find_one({"_id": opt["_id"]}, {"display_name": 1, "created_at": 1})
+        name = (user or {}).get("display_name", "").strip()
+        if not name or user.get("deleted_at"):
+            continue
+        out.append({"name": name[:40], "joined_at": user["created_at"].strftime("%Y-%m")})
+        if len(out) >= limit:
+            break
+    return out

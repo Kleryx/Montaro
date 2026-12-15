@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
@@ -43,7 +43,8 @@ export function TrailRow({ initial }: { initial: LandingTrails }) {
 
   const near = state.kind === 'ok' ? state : null;
   const trails = near ? near.trails : initial.kind === 'ok' ? initial.trails : [];
-  const title = near ? t('trails.near') : t('trails.title');
+  const popular = !near && initial.kind === 'ok' && initial.popular;
+  const title = near ? t('trails.near') : popular ? t('popular.title') : t('trails.title');
   const moreHref = near
     ? `/explore?near=${near.lon},${near.lat}&sort=distance#map=11/${near.lat}/${near.lon}`
     : '/explore';
@@ -77,6 +78,13 @@ export function TrailRow({ initial }: { initial: LandingTrails }) {
     list.scrollBy({ left: direction * list.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
   };
 
+  const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (event.key === 'ArrowRight') scroll(1);
+    else if (event.key === 'ArrowLeft') scroll(-1);
+    else return;
+    event.preventDefault();
+  };
+
   let status: string | null = null;
   if (state.kind === 'locating' || state.kind === 'loading') status = t('trails.nearLoading');
   else if (state.kind === 'denied') status = t('trails.nearDenied');
@@ -86,9 +94,12 @@ export function TrailRow({ initial }: { initial: LandingTrails }) {
   return (
     <section aria-labelledby="landing-trails-title" id="landing-trails" className="flex scroll-mt-20 flex-col gap-5">
       <div className="flex items-end justify-between gap-4">
-        <h2 id="landing-trails-title" className="text-3xl font-bold tracking-[-0.02em]">
-          {title}
-        </h2>
+        <div className="flex flex-col gap-1">
+          <h2 id="landing-trails-title" className="text-3xl font-bold tracking-[-0.02em]">
+            {title}
+          </h2>
+          {popular ? <p className="text-text-muted">{t('popular.lead')}</p> : null}
+        </div>
         {trails.length > 0 ? (
           <div className="hidden gap-2 md:flex">
             <button
@@ -118,11 +129,14 @@ export function TrailRow({ initial }: { initial: LandingTrails }) {
         {status}
       </p>
       {trails.length > 0 ? (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys scroll the carousel
         <ul
           ref={listRef}
           id="landing-trail-list"
           aria-label={title}
-          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:gap-6 md:px-0 [&::-webkit-scrollbar]:hidden"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:mx-0 md:scroll-px-0 md:gap-6 md:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {trails.map((trail) => (
             <LandingTrailCard key={trail.id} trail={trail} />
@@ -138,7 +152,7 @@ export function TrailRow({ initial }: { initial: LandingTrails }) {
           href={moreHref}
           className="inline-flex min-h-11 items-center rounded-full border border-text px-6 font-semibold hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          {t('trails.more')}
+          {popular ? t('popular.more') : t('trails.more')}
         </Link>
       </div>
     </section>
