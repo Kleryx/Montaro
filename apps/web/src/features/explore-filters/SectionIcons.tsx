@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 export type SectionIconName =
   | 'activity'
   | 'effort'
-  | 'lengthDuration'
+  | 'length'
+  | 'duration'
   | 'ascent'
+  | 'technical'
   | 'marking'
-  | 'other'
   | 'area'
   | 'sort';
 
@@ -26,12 +27,13 @@ const PATHS: Record<SectionIconName, ReactNode> = {
       <path d="M12 6.5V8M6.2 9.2l1.1 1.1M17.8 9.2l-1.1 1.1" />
     </>
   ),
-  // a ruler with a clock hand: distance and time
-  lengthDuration: (
+  // a ruler: distance
+  length: <path d="M3 9h18v6H3zM7 9v3M11 9v3M15 9v3M19 9v2" />,
+  // a clock: time
+  duration: (
     <>
-      <path d="M3 17h18M3 13v8M21 13v8M8 17v3M13 17v3M17.5 17v3" />
-      <circle cx="12" cy="7" r="3.8" />
-      <path d="M12 5v2l1.4 1" />
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
     </>
   ),
   // a mountain with an upward arrow
@@ -48,12 +50,11 @@ const PATHS: Record<SectionIconName, ReactNode> = {
       <path d="M6 10h12v4H6z" />
     </>
   ),
-  // sliders
-  other: (
+  // a steep, rocky step with a hand hold: the technical difficulty
+  technical: (
     <>
-      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-      <circle cx="16" cy="7" r="2" />
-      <circle cx="8" cy="17" r="2" />
+      <path d="M3 21h18L15 5l-3 6-2-2z" />
+      <path d="M10.5 15.5l2-1.5 1.5 2" />
     </>
   ),
   // a map pin
@@ -67,7 +68,7 @@ const PATHS: Record<SectionIconName, ReactNode> = {
   sort: <path d="M8 5v14M4.5 15.5L8 19l3.5-3.5M16 19V5M12.5 8.5L16 5l3.5 3.5" />,
 };
 
-/** Simple outline icons for the sections of the filters panel (decorative). */
+/** Simple outline icons, one in front of each filter of the filters panel (decorative). */
 export function SectionIcon({ name, size = 22 }: { name: SectionIconName; size?: number }) {
   return (
     <svg
