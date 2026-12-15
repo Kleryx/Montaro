@@ -32,7 +32,8 @@
       "alerts": "Alerts",
       "tripPlans": "Trip plans",
       "guides": "Guides",
-      "learn": "Learn"
+      "learn": "Learn",
+      "help": "How to use the app"
     },
     "logo": "Muntaro – home",
     "submenu": "Shortcuts: {name}",

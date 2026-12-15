@@ -127,6 +127,12 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
       <path d="m10 9 5 3-5 3z" />
     </svg>
   ),
+  help: (
+    <svg {...iconProps} width={16} height={16}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
+    </svg>
+  ),
   learn: (
     <svg {...iconProps} width={16} height={16}>
       <path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" />
@@ -167,6 +173,7 @@ export const NAV_ITEMS: NavItem[] = [
       { href: '/trails', key: 'trails' },
       { href: '/peaks', key: 'peaks' },
       { href: '/tutorials', key: 'tutorials' },
+      { href: '/help', key: 'help' },
     ],
     alsoActive: ['/search', '/compare'],
     icon: (
