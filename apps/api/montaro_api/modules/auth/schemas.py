@@ -49,6 +49,7 @@ class Me(BaseModel):
     email_verified: bool
     display_name: str
     locale: str
+    avatar: str | None = None
     roles: list[RoleOut]
     created_at: str
     deletion_scheduled_at: str | None

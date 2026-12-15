@@ -389,6 +389,7 @@ async def me(db: Database, user: Document) -> dict[str, Any]:
         "email_verified": user.get("email_verified_at") is not None,
         "display_name": user["display_name"],
         "locale": user["locale"],
+        "avatar": user.get("avatar"),
         "roles": await roles_of(db, user["_id"]),
         "created_at": user["created_at"].isoformat().replace("+00:00", "Z"),
         "deletion_scheduled_at": scheduled.isoformat().replace("+00:00", "Z")

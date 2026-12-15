@@ -9,6 +9,7 @@ from montaro_api.core.db import Database, get_db
 from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.account import service
 from montaro_api.modules.account.schemas import (
+    AvatarRequest,
     ChangeEmailRequest,
     ChangePasswordRequest,
     ConfirmEmailRequest,
@@ -29,6 +30,13 @@ UserDep = Annotated[CurrentUser, Depends(get_current_user)]
 @router.patch("", response_model=Me)
 async def update_profile(body: UpdateProfileRequest, user: UserDep, db: DbDep) -> dict[str, object]:
     document = await service.update_profile(db, user.id, body.display_name, body.locale)
+    return await auth_service.me(db, document)
+
+
+@router.put("/avatar", response_model=Me)
+async def put_avatar(body: AvatarRequest, user: UserDep, db: DbDep) -> dict[str, object]:
+    """Chooses one of the 15 drawings, or `{"avatar": null}` to remove it."""
+    document = await service.set_avatar(db, user.id, body.avatar)
     return await auth_service.me(db, document)
 
 
