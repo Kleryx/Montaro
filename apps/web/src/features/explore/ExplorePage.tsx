@@ -233,8 +233,10 @@ export function ExplorePage() {
   // The filters open in the place of the list (#722).
   const openFilters = () => setFiltersOpen(true);
   // On phones a trail's short summary sits at the top: the list steps down to its smallest height.
+  const [previewOpen, setPreviewOpen] = useState(false);
   const onPreviewChange = useCallback(
     (open: boolean) => {
+      setPreviewOpen(open);
       if (open && !desktop) setSnap(25);
     },
     [desktop],
@@ -333,7 +335,8 @@ export function ExplorePage() {
           leftPanelOpen={sheetVisible || filtersOpen}
           onPreviewChange={onPreviewChange}
         />
-        <ExploreWeatherBand />
+        {/* The weather band steps aside while a trail's preview card is open (#1167). */}
+        <ExploreWeatherBand hidden={previewOpen} />
       </MapView>
       <Sheet
         variant="glass"

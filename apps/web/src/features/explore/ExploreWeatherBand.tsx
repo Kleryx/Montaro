@@ -64,7 +64,8 @@ function useSettledCenter(): Center | null {
  * centre of the map (#1039): icon, maximum and minimum, per day. Closed by default on a phone.
  * Nothing is invented: a missing value reads "unknown" and a failure is shown as an error.
  */
-export function ExploreWeatherBand() {
+/** `hidden`: the band steps aside (e.g. while a trail preview card is open) and comes back as it was. */
+export function ExploreWeatherBand({ hidden = false }: { hidden?: boolean } = {}) {
   const t = useTranslations('trail-weather');
   const locale = useLocale();
   const text = LOCAL_TEXT[locale === 'ro' ? 'ro' : 'en'];
@@ -85,6 +86,8 @@ export function ExploreWeatherBand() {
   const unknown = <UnknownValue label={t('unknown')} />;
   const data = query.data;
   const number = (value: number) => format.number(value, { maximumFractionDigits: 0 });
+
+  if (hidden) return null;
 
   return (
     <section
