@@ -113,7 +113,7 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
             router.push(item.href);
           }
         }}
-        className="group relative flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-[opacity,color] duration-150 after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:text-[#94F477] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 data-[state=open]:text-[#94F477] data-[state=open]:opacity-100 aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-[#94F477] motion-reduce:after:transition-none lg:px-3"
+        className="group relative flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-[opacity,color] duration-150 after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:text-chrome-accent hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 data-[state=open]:text-chrome-accent data-[state=open]:opacity-100 aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-chrome-accent motion-reduce:after:transition-none lg:px-3"
       >
         <BoldSafeLabel>{t(`nav.${item.key}`)}</BoldSafeLabel>
         <svg
@@ -151,7 +151,7 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
             <Link
               href={shortcut.href}
               aria-current={current === shortcut.href ? 'page' : undefined}
-              className="[&_svg]:text-text-muted data-[highlighted]:[&_svg]:text-brand aria-[current=page]:bg-[#E6F9DD] aria-[current=page]:font-semibold aria-[current=page]:text-[#1F5A27] aria-[current=page]:[&_svg]:text-[#2F8A3C] data-[highlighted]:aria-[current=page]:bg-[#D8F5CB] in-data-[theme=dark]:aria-[current=page]:bg-[#22381D] in-data-[theme=dark]:aria-[current=page]:text-[#C4F7B2] in-data-[theme=dark]:aria-[current=page]:[&_svg]:text-[#94F477]"
+              className="[&_svg]:text-text-muted data-[highlighted]:[&_svg]:text-brand aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-on-accent aria-[current=page]:[&_svg]:text-on-accent data-[highlighted]:aria-[current=page]:bg-accent"
             >
               {SHORTCUT_ICONS[shortcut.key]}
               {t(`nav.sub.${shortcut.key}`)}
@@ -188,7 +188,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
         className={`z-30 h-14 border-b transition-colors duration-200 motion-reduce:transition-none ${
           clear
             ? 'border-transparent bg-transparent text-white'
-            : 'border-transparent bg-[#1B2818] text-white'
+            : 'border-transparent bg-chrome text-on-chrome'
         } ${explore ? 'fixed inset-x-0 top-0 hidden md:block' : 'sticky top-0'}`}
       >
         <a

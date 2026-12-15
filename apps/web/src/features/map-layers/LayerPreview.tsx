@@ -36,7 +36,7 @@ export function LayerThumb({ id, active, className }: { id: string; active: bool
       aria-hidden="true"
       className={cn(
         'relative size-10 shrink-0 overflow-hidden rounded-[10px] bg-surface-muted ring-1 transition-shadow duration-200 motion-reduce:transition-none',
-        active ? 'ring-[#458134]/50' : 'ring-border',
+        active ? 'ring-focus/50' : 'ring-border',
         className,
       )}
     >

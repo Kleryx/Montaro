@@ -106,8 +106,8 @@ html:has(#landing-hero) {
   transform: scale(1.2);
 }
 .group:is(:hover, :focus-visible) .mt-sc-pin .mt-sc-dot {
-  fill: #458134;
-  stroke: #458134;
+  fill: var(--mt-chrome);
+  stroke: var(--mt-chrome);
 }
 .mt-sc-shadow {
   opacity: 0;

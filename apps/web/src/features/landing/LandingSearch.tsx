@@ -140,7 +140,7 @@ export function LandingSearch() {
               inputRef.current?.focus();
             }
           }}
-          className="mt-press mt-ai absolute top-1.5 left-1.5 flex size-11 items-center justify-center rounded-full bg-white text-[#161F13] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-12"
+          className="mt-press mt-ai absolute top-1.5 left-1.5 flex size-11 items-center justify-center rounded-full bg-white text-chrome shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:top-2 md:left-2 md:size-12"
         >
           <svg
             aria-hidden="true"
@@ -174,7 +174,7 @@ export function LandingSearch() {
       </p>
 
       {limited ? (
-        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
+        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-chrome shadow-lg">
           <p className="font-semibold">{tAi('limit.title')}</p>
           <AiLimitMessage data={guard.data} linkClassName="font-semibold underline" />
           <Link
@@ -186,7 +186,7 @@ export function LandingSearch() {
         </div>
       ) : null}
       {search.isError && !redirecting && !isLimitError(error) ? (
-        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
+        <div role="alert" className="mt-3 rounded-xl bg-white p-4 text-chrome shadow-lg">
           <p>{message}</p>
           <Link
             href={`/search?q=${encodeURIComponent(query)}`}
@@ -203,7 +203,7 @@ export function LandingSearch() {
       ) : null}
 
       {search.isSuccess ? (
-        <section aria-label={t('results')} className="mt-3 rounded-xl bg-white p-4 text-[#161F13] shadow-lg">
+        <section aria-label={t('results')} className="mt-3 rounded-xl bg-white p-4 text-chrome shadow-lg">
           {search.data.fallback ? (
             <p className="mb-2 font-medium">
               {search.data.fallback === 'budget_exhausted'

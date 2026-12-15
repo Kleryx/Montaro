@@ -77,7 +77,7 @@ export function LayersPanel({
                       <span
                         className={cn(
                           'relative block aspect-[4/3] overflow-hidden rounded-[10px] ring-1 ring-border transition-[box-shadow,transform] duration-200 group-hover:-translate-y-px motion-reduce:transition-none',
-                          selected && 'shadow-raised ring-2 ring-[#458134]',
+                          selected && 'shadow-raised ring-2 ring-focus',
                         )}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element -- tiny static pictures */}
@@ -91,7 +91,7 @@ export function LayersPanel({
                         {selected ? (
                           <span
                             aria-hidden="true"
-                            className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-[#458134] text-white shadow"
+                            className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-accent text-on-accent shadow"
                           >
                             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                               <path d="M2.5 6.2 5 8.5l4.5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

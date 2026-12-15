@@ -33,7 +33,7 @@ const POI_COLORS: Record<Poi, string> = {
   hut: '#8A5A2B',
   spring: '#1E7FD0',
   shelter: '#E8A23D',
-  viewpoint: '#458134',
+  viewpoint: '#161F13',
 };
 
 const POI_ICONS: Record<Poi, ReactNode> = {
