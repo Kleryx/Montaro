@@ -139,7 +139,7 @@ function byRoadClass(major: unknown, primary: unknown, secondary: unknown, minor
 }
 
 /** Drumuri, cale ferată, transport pe cablu, abrupturi și clădiri: peste curbele de nivel. */
-export function roadAndBuildingLayers({ locale, palette: light }: LayerContext): Layer[] {
+export function roadAndBuildingLayers(light: MapPalette): Layer[] {
   const { detail } = light;
   const railFilter: FilterSpecification = [
     'all',
@@ -261,26 +261,6 @@ export function roadAndBuildingLayers({ locale, palette: light }: LayerContext):
         'line-color': detail.aerialway,
         'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 6],
         'line-dasharray': [0.25, 5],
-      },
-    } as Layer),
-    tag('basemap', {
-      id: 'aerialway-labels',
-      type: 'symbol',
-      source: BASEMAP,
-      'source-layer': 'transportation_name',
-      minzoom: 13,
-      filter: aerialway,
-      layout: {
-        'symbol-placement': 'line',
-        'text-field': localizedName(locale),
-        'text-font': FONT,
-        'text-size': 11,
-        'text-offset': [0, 0.9],
-      },
-      paint: {
-        'text-color': detail.aerialway,
-        'text-halo-color': light.textHalo,
-        'text-halo-width': light.textHaloWidth,
       },
     } as Layer),
     // Abrupturile și crestele (liniile din `mountain_peak`): abruptul cu dinți scurți pe o parte, creasta o linie fină.
@@ -578,6 +558,26 @@ export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
 
 export function placeLayers({ locale, palette: light }: LayerContext): Layer[] {
   return [
+    tag('basemap', {
+      id: 'aerialway-labels',
+      type: 'symbol',
+      source: BASEMAP,
+      'source-layer': 'transportation_name',
+      minzoom: 13,
+      filter: ['==', ['get', 'class'], 'aerialway'],
+      layout: {
+        'symbol-placement': 'line',
+        'text-field': localizedName(locale),
+        'text-font': FONT,
+        'text-size': 11,
+        'text-offset': [0, 0.9],
+      },
+      paint: {
+        'text-color': light.detail.aerialway,
+        'text-halo-color': light.textHalo,
+        'text-halo-width': light.textHaloWidth,
+      },
+    } as Layer),
     tag('basemap', {
       id: 'places',
       type: 'symbol',
