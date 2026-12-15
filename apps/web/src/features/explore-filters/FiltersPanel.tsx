@@ -1,22 +1,24 @@
 'use client';
 
-import { MarkingBadge, SegmentedControl, Select, Sheet, type SheetSnap, Switch } from '@montaro/ui';
+import {
+  MarkingBadge,
+  SegmentedControl,
+  Select,
+  Switch,
+  TooltipProvider,
+} from '@montaro/ui';
 import { Button, FilterChip } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { ActivitySelector } from './ActivitySelector';
 import { AreaPicker } from './AreaPicker';
-import { FamilyDogFilters } from './FamilyDogFilters';
+import { FamilyDogFilters, InfoTip, OptionIcon, OptionSwitch } from './FamilyDogFilters';
 import {
-  ASCENT_MAX_M,
-  ASCENT_STEP_M,
-  DURATION_MAX_S,
-  DURATION_STEP_S,
+  ASCENT_STOPS_M,
+  DURATION_STOPS_S,
   EFFORTS,
-  LENGTH_MAX_M,
-  LENGTH_STEP_M,
-  MARKING_COLORS,
+  LENGTH_STOPS_M,
   MARKING_SHAPES,
   SAC_SCALES,
   type SacScale,
@@ -43,17 +45,12 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 shadow-sm">
-      <h3 className="flex items-center gap-2 border-b-2 border-brand pb-2 text-base font-semibold text-brand">
-        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted">
+    <section className="flex flex-col gap-2 border-b border-border pb-3">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-brand">
+        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-muted">
           <SectionIcon name={icon} />
         </span>
-        <span className="flex-1">{title}</span>
-        <span aria-hidden="true" className="flex gap-0.5">
-          <span className="h-1.5 w-4 rounded-full bg-[#D7263D]" />
-          <span className="h-1.5 w-4 rounded-full bg-[#1E5BB8]" />
-          <span className="h-1.5 w-4 rounded-full bg-[#E8B400]" />
-        </span>
+        {title}
       </h3>
       {children}
     </section>
@@ -62,9 +59,9 @@ function Section({
 
 function Group({ legend, children }: { legend: string; children: React.ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-2 border-0 p-0">
+    <fieldset className="flex flex-col gap-1 border-0 p-0">
       <legend className="mb-1 text-sm font-medium text-text">{legend}</legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
     </fieldset>
   );
 }
@@ -97,86 +94,63 @@ function MarkingChip({
   );
 }
 
+/** The colour of each effort level, from easy to hard (#1174): fill when chosen, edge when not. */
+const EFFORT_COLORS: Record<(typeof EFFORTS)[number], { on: string; off: string }> = {
+  1: { on: 'border-[#2E7D32] bg-[#2E7D32] text-white', off: 'border-[#2E7D32] text-text' },
+  2: { on: 'border-[#F2B705] bg-[#F2B705] text-[#1F1B0D]', off: 'border-[#C99700] text-text' },
+  3: { on: 'border-[#BF4A00] bg-[#BF4A00] text-white', off: 'border-[#BF4A00] text-text' },
+  4: { on: 'border-[#B3261E] bg-[#B3261E] text-white', off: 'border-[#B3261E] text-text' },
+};
+
+/**
+ * The sort of the list (#1174): it sits next to the search field, above the list, not inside the
+ * filters. `distance` only shows when the URL has a position.
+ */
+export function SortSelect() {
+  const t = useTranslations('explore-filters');
+  const { filters, setFilters, canSortByDistance } = useTrailFilters();
+  const sorts = SORTS.filter((s) => s !== 'distance' || canSortByDistance);
+  return (
+    <Select
+      label={t('sort.label')}
+      hideLabel
+      value={filters.sort}
+      onValueChange={(value) => setFilters({ sort: value as Sort })}
+      options={sorts.map((value) => ({ value, label: `${t('sort.label')}: ${t(`sort.${value}`)}` }))}
+    />
+  );
+}
+
 /**
  * The filters of the Explore page. Every change goes to the URL; the page makes the requests.
  *
- * Not modal (#722), so the other map buttons stay usable: one click on another button closes the
- * filters and opens its own panel. Escape and the close button shut it and give the focus back to
- * `triggerRef`; a click outside shuts it too, without moving the focus.
+ * It lives in the same card as the list of trails and shows in the place of the list (#1174), under
+ * the search field. It has no outside click of its own: a click on the page does not close it, and
+ * a click outside a dropdown only closes the dropdown. The page closes it with the filters button,
+ * "Show trails" and Escape.
  */
-export function FiltersPanel({
-  open,
-  onOpenChange,
-  triggerRef,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** The button that opens the filters: it toggles them, so a click on it is not "outside". */
-  triggerRef?: RefObject<HTMLElement | null>;
-}) {
+export function FiltersPanel({ onClose }: { onClose: () => void }) {
   const t = useTranslations('explore-filters');
   const format = useFormatter();
-  const { filters, setFilters, reset, canSortByDistance, activeCount } = useTrailFilters();
-  const [snap, setSnap] = useState<SheetSnap>(90);
+  const { filters, setFilters, reset, activeCount } = useTrailFilters();
   const [areaName, setAreaName] = useState<string | null>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
 
-  // A click outside the panel closes it. The lists of the selects open in a portal, outside the
-  // panel, and still count as inside.
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const panel = bodyRef.current?.closest('[role="dialog"]');
-      if (
-        panel?.contains(target) ||
-        triggerRef?.current?.contains(target) ||
-        target.closest('[data-radix-popper-content-wrapper]')
-      ) {
-        return;
-      }
-      onOpenChange(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [open, onOpenChange, triggerRef]);
+  const km = (m: number, openEnd: boolean) =>
+    `${format.number(m / 1000)}${openEnd ? '+' : ''} km`;
+  const meters = (m: number, openEnd: boolean) => `${format.number(m)}${openEnd ? '+' : ''} m`;
+  const hours = (s: number, openEnd: boolean) =>
+    t('duration.hours', { value: `${format.number(s / 3600)}${openEnd ? '+' : ''}` });
 
-  const km = (m: number) => `${format.number(m / 1000)} km`;
-  const meters = (m: number) => `${format.number(m)} m`;
-  const hours = (s: number) => t('duration.hours', { value: format.number(s / 3600) });
-
-  const lengthValue = [(filters.lengthMin ?? 0) / 1000, (filters.lengthMax ?? LENGTH_MAX_M) / 1000];
-  const sorts = SORTS.filter((s) => s !== 'distance' || canSortByDistance);
+  const lastLength = LENGTH_STOPS_M[LENGTH_STOPS_M.length - 1] ?? 0;
+  const lastAscent = ASCENT_STOPS_M[ASCENT_STOPS_M.length - 1] ?? 0;
+  const lastDuration = DURATION_STOPS_S[DURATION_STOPS_S.length - 1] ?? 0;
 
   return (
-    <Sheet
-      title={t('title')}
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next);
-        if (!next) triggerRef?.current?.focus();
-      }}
-      snap={snap}
-      onSnapChange={setSnap}
-      expandLabel={t('expand')}
-      collapseLabel={t('collapse')}
-      closeLabel={t('close')}
-    >
-      <div ref={bodyRef} className="flex flex-col gap-4 pt-2">
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-muted px-4 py-2">
-          <p role="status" className="text-sm font-medium text-text">
-            {activeCount === 0 ? t('noneActive') : t('activeCount', { count: activeCount })}
-          </p>
-          <Button
-            variant="secondary"
-            type="button"
-            onClick={reset}
-            disabled={activeCount === 0}
-          >
-            {t('reset')}
-          </Button>
-        </div>
+    <TooltipProvider>
+      <div className="flex flex-col gap-3 pt-1">
+        <p role="status" className="text-sm font-medium text-text-muted">
+          {activeCount === 0 ? t('noneActive') : t('activeCount', { count: activeCount })}
+        </p>
 
         <Section icon="activity" title={t('sections.activity')}>
           <ActivitySelector
@@ -188,29 +162,23 @@ export function FiltersPanel({
         <Section icon="lengthDuration" title={t('sections.lengthDuration')}>
           <RangeField
             label={t('length.label')}
-            min={0}
-            max={LENGTH_MAX_M / 1000}
-            step={LENGTH_STEP_M / 1000}
-            value={lengthValue}
-            formatValue={(v) => km(v * 1000)}
-            onCommit={([low = 0, high = LENGTH_MAX_M / 1000]) =>
+            stops={LENGTH_STOPS_M}
+            value={[filters.lengthMin ?? 0, filters.lengthMax ?? lastLength]}
+            formatValue={km}
+            onCommit={([low = 0, high = lastLength]) =>
               setFilters({
-                lengthMin: low > 0 ? low * 1000 : null,
-                lengthMax: high < LENGTH_MAX_M / 1000 ? high * 1000 : null,
+                lengthMin: low > 0 ? low : null,
+                lengthMax: high < lastLength ? high : null,
               })
             }
           />
           <RangeField
             label={t('duration.label')}
-            min={0}
-            max={DURATION_MAX_S / 3600}
-            step={DURATION_STEP_S / 3600}
-            value={[(filters.durationMax ?? DURATION_MAX_S) / 3600]}
-            formatValue={(v) => hours(v * 3600)}
-            onCommit={([value = DURATION_MAX_S / 3600]) =>
-              setFilters({
-                durationMax: value < DURATION_MAX_S / 3600 ? Math.round(value * 3600) : null,
-              })
+            stops={DURATION_STOPS_S}
+            value={[filters.durationMax ?? lastDuration]}
+            formatValue={hours}
+            onCommit={([value = lastDuration]) =>
+              setFilters({ durationMax: value < lastDuration ? Math.round(value) : null })
             }
           />
         </Section>
@@ -218,32 +186,35 @@ export function FiltersPanel({
         <Section icon="ascent" title={t('sections.ascent')}>
           <RangeField
             label={t('ascent.label')}
-            min={0}
-            max={ASCENT_MAX_M}
-            step={ASCENT_STEP_M}
-            value={[filters.ascentMax ?? ASCENT_MAX_M]}
+            stops={ASCENT_STOPS_M}
+            value={[filters.ascentMax ?? lastAscent]}
             formatValue={meters}
-            onCommit={([value = ASCENT_MAX_M]) =>
-              setFilters({ ascentMax: value < ASCENT_MAX_M ? value : null })
+            onCommit={([value = lastAscent]) =>
+              setFilters({ ascentMax: value < lastAscent ? value : null })
             }
           />
         </Section>
 
         <Section icon="effort" title={t('sections.effort')}>
           <Group legend={t('effort.label')}>
-            {EFFORTS.map((effort) => (
-              <FilterChip
-                key={effort}
-                level={effort}
-                label={t(`effort.${effort}`)}
-                selected={filters.effort.includes(effort)}
-                onSelectedChange={() => setFilters({ effort: toggle(filters.effort, effort) })}
-              />
-            ))}
+            {EFFORTS.map((effort) => {
+              const selected = filters.effort.includes(effort);
+              return (
+                <FilterChip
+                  key={effort}
+                  level={effort}
+                  label={t(`effort.${effort}`)}
+                  selected={selected}
+                  onSelectedChange={() => setFilters({ effort: toggle(filters.effort, effort) })}
+                  className={`px-3 ${selected ? EFFORT_COLORS[effort].on : `${EFFORT_COLORS[effort].off} border-2 bg-surface`}`}
+                />
+              );
+            })}
           </Group>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex items-end gap-1">
             <Select
+              className="min-w-0 flex-1"
               label={t('sac.label')}
               value={filters.sacMax ?? NO_LIMIT}
               onValueChange={(value) =>
@@ -259,15 +230,15 @@ export function FiltersPanel({
                   label: t('sac.option', { scale: value, name: t(`sac.levels.${value}`) }),
                 })),
               ]}
-              hint={t('sac.info')}
             />
-            <Switch
-              label={t('sac.includeUnknown')}
-              checked={filters.includeUnknown}
-              disabled={filters.sacMax === null}
-              onCheckedChange={(checked) => setFilters({ includeUnknown: checked })}
-            />
+            <InfoTip label={t('sac.infoLabel')} content={t('sac.info')} />
           </div>
+          <Switch
+            label={t('sac.includeUnknown')}
+            checked={filters.includeUnknown}
+            disabled={filters.sacMax === null}
+            onCheckedChange={(checked) => setFilters({ includeUnknown: checked })}
+          />
         </Section>
 
         <Section icon="marking" title={t('sections.marking')}>
@@ -280,20 +251,6 @@ export function FiltersPanel({
                 selected={filters.markingShape.includes(shape)}
                 onSelectedChange={() =>
                   setFilters({ markingShape: toggle(filters.markingShape, shape) })
-                }
-              />
-            ))}
-          </Group>
-
-          <Group legend={t('marking.colorLabel')}>
-            {MARKING_COLORS.map((color) => (
-              <MarkingChip
-                key={color}
-                marking={{ shape: 'dot', color }}
-                label={t(`marking.color.${color}`)}
-                selected={filters.markingColor.includes(color)}
-                onSelectedChange={() =>
-                  setFilters({ markingColor: toggle(filters.markingColor, color) })
                 }
               />
             ))}
@@ -312,24 +269,31 @@ export function FiltersPanel({
         </Section>
 
         <Section icon="other" title={t('sections.other')}>
-          <SegmentedControl
-            label={t('loop.label')}
-            value={filters.loop === null ? NO_LIMIT : String(filters.loop)}
-            onValueChange={(value) =>
-              setFilters({ loop: value === NO_LIMIT ? null : value === 'true' })
-            }
-            options={[
-              { value: NO_LIMIT, label: t('loop.any') },
-              { value: 'true', label: t('loop.yes') },
-              { value: 'false', label: t('loop.no') },
-            ]}
-          />
-          <Switch
+          <div className="flex items-center gap-2">
+            <OptionIcon name="loop" />
+            <SegmentedControl
+              fullWidth
+              className="min-w-0 flex-1"
+              label={t('loop.label')}
+              value={filters.loop === null ? NO_LIMIT : String(filters.loop)}
+              onValueChange={(value) =>
+                setFilters({ loop: value === NO_LIMIT ? null : value === 'true' })
+              }
+              options={[
+                { value: NO_LIMIT, label: t('loop.any') },
+                { value: 'true', label: t('loop.yes') },
+                { value: 'false', label: t('loop.no') },
+              ]}
+            />
+          </div>
+          <OptionSwitch
+            icon="hut"
             label={t('hut')}
             checked={filters.hasHut}
             onCheckedChange={(checked) => setFilters({ hasHut: checked })}
           />
-          <Switch
+          <OptionSwitch
+            icon="water"
             label={t('water')}
             checked={filters.hasWater}
             onCheckedChange={(checked) => setFilters({ hasWater: checked })}
@@ -337,24 +301,15 @@ export function FiltersPanel({
           <FamilyDogFilters />
         </Section>
 
-        <Section icon="sort" title={t('sections.sort')}>
-          <Select
-            label={t('sort.label')}
-            value={filters.sort}
-            onValueChange={(value) => setFilters({ sort: value as Sort })}
-            options={sorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
-          />
-        </Section>
-
-        <div className="sticky bottom-0 flex gap-2 border-t border-border bg-surface py-3">
-          <Button variant="secondary" type="button" onClick={reset}>
+        <div className="sticky bottom-0 flex gap-2 border-t border-border bg-surface py-2">
+          <Button variant="secondary" type="button" onClick={reset} disabled={activeCount === 0}>
             {t('reset')}
           </Button>
-          <Button type="button" className="flex-1" onClick={() => onOpenChange(false)}>
+          <Button type="button" className="flex-1" onClick={onClose}>
             {t('show')}
           </Button>
         </div>
       </div>
-    </Sheet>
+    </TooltipProvider>
   );
 }

@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  Input,
-  Sheet,
-  SheetPlacementProvider,
-  type SheetPlacement,
-  type SheetSnap,
-} from '@montaro/ui';
+import { Input, Sheet, type SheetSnap } from '@montaro/ui';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
@@ -14,8 +8,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useGlassTone } from '@/components/glass';
 import { usePathname, useRouter } from '@/i18n/navigation';
 
-import { FiltersPanel } from '../explore-filters/FiltersPanel';
-import { QuickEffortFilters } from '../explore-filters/QuickEffortFilters';
+import { FiltersPanel, SortSelect } from '../explore-filters/FiltersPanel';
 import { applyFilters, EMPTY_FILTERS } from '../explore-filters/filters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
@@ -100,14 +93,11 @@ function Badge({ children }: { children?: ReactNode }) {
   );
 }
 
-// Where the side panels sit on Explore (#696, #703, #728): on a phone above the bottom bar (57 px)
-// and, for the list, clear of the map's button column (12 + 48 + 12 px); from 768 px below the
-// fixed top bar (56 px) and the left toolbar (12 + 48 + 12 px). Same numbers as before in `explore.css`.
-const FILTERS_PLACEMENT =
-  'bottom-[calc(57px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_57px_-_env(safe-area-inset-bottom)_-_76px)] md:top-[128px] md:bottom-0 md:max-h-none';
+// Where the list card sits on Explore (#696, #703, #728): on a phone above the bottom bar (69 px)
+// and clear of the map's button column (12 + 48 + 12 px); from 768 px below the fixed top bar
+// (56 px) and the left toolbar (12 + 48 + 12 px). The filters live in this same card (#1174).
 const LIST_PLACEMENT =
   'bottom-[calc(69px_+_env(safe-area-inset-bottom))] max-h-[calc(100dvh_-_69px_-_env(safe-area-inset-bottom)_-_76px)] right-[72px] md:top-[128px] md:bottom-3 md:max-h-none';
-const EXPLORE_SHEET_PLACEMENT: SheetPlacement = { solid: FILTERS_PLACEMENT };
 
 const DEBOUNCE_MS = 300;
 
@@ -195,14 +185,16 @@ function PanelSearch() {
  *
  * Layout (#696, #728, #1091), 12 px margin. A toolbar at the top left holds the button of the list
  * of trails. The list panel holds what finds trails, in order: the search field (`q` in the URL,
- * filters the list live), the quick effort filters with the button of the full filters, then the
+ * filters the list live) with the button of the filters on the same row, the sort, then the
  * list. One column of equal 48 px buttons on the right edge holds what is on the map: layers,
  * legend, 3D and full screen; then zoom with the whole country; then north and my location. On
  * phones the column starts at 76 px, under the floating header menu. The attribution and the
  * scale sit at the top-left on phones and bottom-right from 768 px. From 768 px the list is a
  * 384 px panel on the left, under the top bar; the rest moves to its right.
  *
- * The filters open in the place of the list (#722); Escape or a click outside closes them.
+ * The filters live in the same card as the list (#1174) and show in the place of the list, under
+ * the search field; the filters button toggles them and Escape closes them. The sort sits under
+ * the search field too, outside the filters.
  * Stacking order: map < map buttons and cards (z-10) < side panels (z-20) < compare bar (z-30)
  * < legend and bottom navigation (z-40).
  */
@@ -230,8 +222,8 @@ export function ExplorePage() {
     return () => document.documentElement.classList.remove('explore-chrome');
   }, []);
 
-  // The filters open in the place of the list (#722).
-  const openFilters = () => setFiltersOpen(true);
+  // The filters open in the place of the list, in the same card (#1174).
+  const toggleFilters = () => setFiltersOpen((open) => !open);
   // On phones a trail's short summary sits at the top: the list steps down to its smallest height.
   const [previewOpen, setPreviewOpen] = useState(false);
   const onPreviewChange = useCallback(
@@ -241,9 +233,6 @@ export function ExplorePage() {
     },
     [desktop],
   );
-
-  // The list steps aside while the filters are open (same place).
-  const sheetVisible = sheetOpen && !filtersOpen;
 
   const searchArea = useCallback(
     (bbox: Bbox, wasClamped: boolean) => {
@@ -284,14 +273,10 @@ export function ExplorePage() {
   }, [pathname, router, searchParams]);
 
   const toggleList = () => {
-    if (sheetOpen && !filtersOpen) {
-      setSheetOpen(false);
-      return;
-    }
     setFiltersOpen(false);
-    setSheetOpen(true);
+    setSheetOpen((open) => !open);
   };
-  const listShown = sheetOpen && !filtersOpen;
+  const listShown = sheetOpen;
 
   return (
     <div className="fixed inset-x-0 top-0 bottom-0 z-0 overflow-hidden md:top-14">
@@ -332,7 +317,7 @@ export function ExplorePage() {
           bbox={searchParams.get('bbox')}
           frameKey={filters.areaId}
           onSearchArea={searchArea}
-          leftPanelOpen={sheetVisible || filtersOpen}
+          leftPanelOpen={sheetOpen}
           onPreviewChange={onPreviewChange}
         />
         {/* The weather band steps aside while a trail's preview card is open (#1167). */}
@@ -341,9 +326,15 @@ export function ExplorePage() {
       <Sheet
         variant="glass"
         tone={tone}
-        title={t('sheet.title')}
-        open={sheetVisible}
-        onOpenChange={setSheetOpen}
+        title={filtersOpen ? tf('title') : t('sheet.title')}
+        open={sheetOpen}
+        onOpenChange={(open) => {
+          // Escape and the close button first shut the filters, then the card.
+          if (!open && filtersOpen) {
+            setFiltersOpen(false);
+            filtersButtonRef.current?.focus();
+          } else setSheetOpen(open);
+        }}
         snap={snap}
         onSnapChange={setSnap}
         expandLabel={t('sheet.expand')}
@@ -353,10 +344,9 @@ export function ExplorePage() {
       >
         <div className="pt-2">
           <div role="search" aria-label={t('panelSearch.group')} className="mb-3 flex flex-col gap-2">
-            <PanelSearch />
             <div className="flex items-center gap-2">
-              <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
-                <QuickEffortFilters />
+              <div className="min-w-0 flex-1">
+                <PanelSearch />
               </div>
               <MapButton
                 buttonRef={filtersButtonRef}
@@ -367,36 +357,45 @@ export function ExplorePage() {
                 }
                 pressed={filtersOpen}
                 badge={activeCount > 0 ? <Badge>{activeCount}</Badge> : null}
-                onClick={openFilters}
+                onClick={toggleFilters}
               >
                 <FiltersIcon />
               </MapButton>
             </div>
+            <SortSelect />
           </div>
-          {clamped ? (
-            <p role="status" className="mb-2 text-sm">
-              {t('searchAreaClamped')}
-            </p>
-          ) : null}
-          <AreaStep areaId={filters.areaId} hasBbox={searchParams.has('bbox')} onPick={pickArea}>
-            <TrailList
-              trails={trails}
-              highlightedId={highlightedId}
-              onHighlight={setHighlightedId}
-              onReset={resetAll}
-              glass
+          {filtersOpen ? (
+            <FiltersPanel
+              onClose={() => {
+                setFiltersOpen(false);
+                filtersButtonRef.current?.focus();
+              }}
             />
-          </AreaStep>
+          ) : (
+            <>
+              {clamped ? (
+                <p role="status" className="mb-2 text-sm">
+                  {t('searchAreaClamped')}
+                </p>
+              ) : null}
+              <AreaStep
+                areaId={filters.areaId}
+                hasBbox={searchParams.has('bbox')}
+                onPick={pickArea}
+              >
+                <TrailList
+                  trails={trails}
+                  highlightedId={highlightedId}
+                  onHighlight={setHighlightedId}
+                  onReset={resetAll}
+                  glass
+                />
+              </AreaStep>
+            </>
+          )}
         </div>
       </Sheet>
       <CompareBar />
-      <SheetPlacementProvider value={EXPLORE_SHEET_PLACEMENT}>
-        <FiltersPanel
-          open={filtersOpen}
-          onOpenChange={setFiltersOpen}
-          triggerRef={filtersButtonRef}
-        />
-      </SheetPlacementProvider>
     </div>
   );
 }
