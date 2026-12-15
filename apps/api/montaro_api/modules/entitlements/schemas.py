@@ -22,6 +22,9 @@ class Entitlements(BaseModel):
     valid_until: datetime | None
     # The badge of the plan; `null` for plans without one.
     badge: PlanBadge | None = None
+    # Where the plan was bought: `stripe` (web), `app_store`, `play_store`; `null` when free.
+    # The apps use it to send the user to the right place to manage or cancel it.
+    source: str | None = None
 
 
 class FeatureAccess(BaseModel):

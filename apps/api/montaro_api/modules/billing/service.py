@@ -12,7 +12,7 @@ from montaro_api.core import models as m
 from montaro_api.core.config import get_settings
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
-from montaro_api.modules.billing import stripe_client
+from montaro_api.modules.billing import store, stripe_client
 from montaro_api.modules.entitlements import plans as entitlement_plans
 from montaro_api.modules.billing.schema import SUBSCRIPTIONS
 from montaro_api.modules.billing.schemas import LEGACY_PLAN_IDS, Plan, PlanColumn, PlanId
@@ -41,11 +41,16 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def _is_active(sub: Document | None) -> bool:
+def _stripe_active(sub: Document | None) -> bool:
     if sub is None or sub.get("status") not in ACTIVE_STATUSES:
         return False
     end = sub.get("current_period_end")
     return end is None or bool(end > _now())
+
+
+def _is_active(sub: Document | None) -> bool:
+    """Plus bought on the web (Stripe) or in the App Store / Google Play (RevenueCat)."""
+    return _stripe_active(sub) or store.store_active(sub)
 
 
 async def subscription_of(db: Database, user_id: uuid.UUID) -> Document | None:
@@ -55,10 +60,25 @@ async def subscription_of(db: Database, user_id: uuid.UUID) -> Document | None:
 async def active_subscription(db: Database, user_id: uuid.UUID) -> Document | None:
     """The user's subscription if it is active or in its free trial, else `None`.
 
-    The only entry point `entitlements` uses; the plan and what it unlocks live there.
+    The only entry point `entitlements` uses; the plan and what it unlocks live there. A Stripe
+    subscription wins; otherwise a store one is returned with its plan and end in the Stripe
+    fields, and `source` says where it was bought (`stripe`, `app_store`, `play_store`, ...).
     """
     sub = await subscription_of(db, user_id)
-    return sub if _is_active(sub) else None
+    if sub is None:
+        return None
+    if _stripe_active(sub):
+        return {**sub, "source": "stripe"}
+    if store.store_active(sub):
+        bought = sub["store_subscription"]
+        return {
+            **sub,
+            "source": bought.get("store"),
+            "plan_id": bought.get("plan_id"),
+            "status": bought.get("status"),
+            "current_period_end": bought.get("expires_at"),
+        }
+    return None
 
 
 def _return_url(state: str) -> str:

@@ -1,5 +1,6 @@
 """Request and response bodies of the billing API."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
@@ -49,3 +50,15 @@ class PortalOut(BaseModel):
 
 class WebhookAck(BaseModel):
     received: bool = True
+
+
+class StoreSubscriptionOut(BaseModel):
+    """The App Store / Google Play purchase as RevenueCat last reported it."""
+
+    active: bool
+    store: str | None = None
+    plan_id: str | None = None
+    status: str | None = None
+    expires_at: datetime | None = None
+    will_renew: bool | None = None
+    billing_issue: bool = False

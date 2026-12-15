@@ -2,6 +2,9 @@
 
 If Stripe cannot be reached the error is raised, so the account is kept and the deletion retried:
 the person must never be left paying for an account that no longer exists.
+
+A purchase in the App Store or Google Play cannot be cancelled by Montaro: only the person can,
+in the store. The mobile app says so before the account is deleted.
 """
 
 import uuid
