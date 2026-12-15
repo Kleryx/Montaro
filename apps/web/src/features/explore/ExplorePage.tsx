@@ -26,6 +26,7 @@ import { CompareBar } from '../trail-compare/CompareBar';
 import { type Bbox, formatBbox, MAX_QUERY, MIN_QUERY } from './api';
 import { AreaStep } from './AreaStep';
 import { ExploreMap } from './ExploreMap';
+import { ExploreWeatherBand } from './ExploreWeatherBand';
 import { TrailList } from './TrailList';
 import { useMediaQuery } from './useMediaQuery';
 import { useTrails } from './useTrails';
@@ -332,6 +333,7 @@ export function ExplorePage() {
           leftPanelOpen={sheetVisible || filtersOpen}
           onPreviewChange={onPreviewChange}
         />
+        <ExploreWeatherBand />
       </MapView>
       <Sheet
         variant="glass"

@@ -108,3 +108,47 @@ export function fetchWeek(slug: string, signal?: AbortSignal): Promise<WeekWeath
     signal,
   });
 }
+
+const pointDaySchema = z.object({
+  date: z.string(),
+  weather_code: z.number().nullable(),
+  temperature_min_c: z.number().nullable(),
+  temperature_max_c: z.number().nullable(),
+});
+export type PointDay = z.infer<typeof pointDaySchema>;
+
+/** `GET /api/v1/weather/point?lat=&lon=`: seven days for a point in Romania. */
+export const pointWeatherSchema = z.object({
+  lat: z.number(),
+  lon: z.number(),
+  place: z
+    .object({
+      name: z.string(),
+      category: z.enum(['peak', 'place']),
+      distance_m: z.number(),
+    })
+    .nullable(),
+  provider: providerSchema,
+  generated_at: z.string().nullable(),
+  fetched_at: z.string(),
+  stale: z.boolean(),
+  days: z.array(pointDaySchema),
+});
+export type PointWeather = z.infer<typeof pointWeatherSchema>;
+
+/** The key rounds the point to 0.02°, like the cache of the API, so a tiny pan reuses the data. */
+export function pointWeatherKey(lat: number, lon: number) {
+  return ['point-weather', lat.toFixed(2), lon.toFixed(2)] as const;
+}
+
+export function fetchPointWeather(
+  lat: number,
+  lon: number,
+  signal?: AbortSignal,
+): Promise<PointWeather> {
+  const query = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4) });
+  return apiFetch(`/api/v1/weather/point?${query.toString()}`, {
+    schema: pointWeatherSchema,
+    signal,
+  });
+}

@@ -104,7 +104,7 @@ function DaySelector({
   );
 }
 
-function ForecastError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+export function ForecastError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const t = useTranslations('trail-weather');
   const format = useFormatter();
   let message: string;
