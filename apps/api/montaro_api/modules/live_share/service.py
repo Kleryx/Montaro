@@ -25,7 +25,7 @@ from montaro_api.modules.live_share.schema import LIVE_POSITIONS, LIVE_SHARES
 from montaro_api.modules.live_share.schemas import PositionIn, ShareCreate
 
 MAX_FUTURE = timedelta(minutes=1)
-POSITIONS_INTERVAL_S = 10
+POSITIONS_INTERVAL_S = 4
 TRACK_WINDOW = timedelta(hours=6)
 TRACK_MAX_POINTS = 500
 KEEP_AFTER_END = timedelta(hours=24)
@@ -120,7 +120,7 @@ async def add_positions(
         raise AppError("share_ended", 410, "This share has ended.")
     times = _check_times(positions, now)
     try:
-        # One request per 10 s per share; the key expires on its own.
+        # One request per 4 s per share; the key expires on its own.
         accepted = await redis.set(f"live_share:{share_id}", "1", nx=True, ex=POSITIONS_INTERVAL_S)
     except RedisError as exc:
         raise AppError("provider_unavailable", 503, "Rate limiter unavailable.") from exc
@@ -128,7 +128,7 @@ async def add_positions(
         raise AppError(
             "rate_limited",
             429,
-            "Send positions at most once every 10 seconds.",
+            "Send positions at most once every 4 seconds.",
             headers={"Retry-After": str(POSITIONS_INTERVAL_S)},
         )
     await db[LIVE_POSITIONS].insert_many(
