@@ -17,11 +17,11 @@ export function Switch({ label, className, ...props }: SwitchProps) {
       </label>
       <RadixSwitch.Root
         id={id}
-        className={`group relative h-7 w-[46px] shrink-0 cursor-pointer rounded-full bg-border-strong/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] transition-colors duration-200 hover:bg-border-strong/80 data-[state=checked]:bg-[#458134] data-[state=checked]:hover:bg-[#3b722c] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${focusRing}`}
+        className={`group relative h-7 w-[46px] shrink-0 cursor-pointer rounded-full bg-border-strong/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)] transition-colors duration-200 hover:bg-border-strong/80 data-[state=checked]:bg-accent data-[state=checked]:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${focusRing}`}
         {...props}
       >
         {/* The thumb springs across and stretches a little while pressed; a tick shows when on. */}
-        <RadixSwitch.Thumb className="flex h-[22px] w-[22px] translate-x-[3px] items-center justify-center rounded-full bg-white text-[#458134] shadow-[0_1px_3px_rgba(0,0,0,0.25),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-[translate,width] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:w-[26px] data-[state=checked]:translate-x-[21px] group-active:data-[state=checked]:translate-x-[17px] motion-reduce:transition-none">
+        <RadixSwitch.Thumb className="flex h-[22px] w-[22px] translate-x-[3px] items-center justify-center rounded-full bg-white text-on-accent shadow-[0_1px_3px_rgba(0,0,0,0.25),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-[translate,width] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:w-[26px] data-[state=checked]:translate-x-[21px] data-[state=checked]:bg-on-accent data-[state=checked]:text-accent group-active:data-[state=checked]:translate-x-[17px] motion-reduce:transition-none">
           <svg
             width="12"
             height="12"

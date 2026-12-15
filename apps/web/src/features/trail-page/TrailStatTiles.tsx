@@ -14,7 +14,7 @@ const EFFORT_COLORS = ['#5BC46A', '#E5C23A', '#F08A3C', '#EF5A3C'] as const;
 /** SAC T1–T6: the Swiss hiking scale colours, from easy paths to alpine terrain. */
 const SAC_COLORS = ['#E9C13C', '#E2A23A', '#D9792F', '#6E9BE0', '#4F7CCB', '#3B5EA8'] as const;
 /** The lime of the brand, on the dark panel. */
-const ACCENT = '#94F477';
+const ACCENT = 'var(--mt-chrome-accent)';
 
 /** "15,5 km" → a large "15,5" and a small "km"; every number large, every word small. */
 function Figure({ text }: { text: string }) {
@@ -184,7 +184,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
         tLevels(`effort.${effort}`).slice(1);
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-[#161F13] text-white shadow-[0_12px_32px_-16px_rgba(22,31,19,0.6)]">
+    <div className="overflow-hidden rounded-2xl bg-chrome text-on-chrome shadow-[0_12px_32px_-16px_rgba(22,31,19,0.6)]">
       <dl className="m-0 grid grid-cols-2 divide-white/10 sm:grid-cols-4 sm:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-white/10 sm:[&>*:nth-child(n+3)]:border-t-0">
         {metrics.map((m) => (
           <Metric key={m.key} icon={m.icon} label={t(`stats.${m.key}`)} value={m.value} />
@@ -227,7 +227,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
                       className="flex h-5 w-6 items-center justify-center rounded text-[10px] font-bold"
                       style={{
                         backgroundColor: i + 1 === sac.scale ? color : 'rgba(255,255,255,0.1)',
-                        color: i + 1 === sac.scale ? '#161F13' : 'rgba(255,255,255,0.5)',
+                        color: i + 1 === sac.scale ? 'var(--mt-chrome)' : 'rgba(255,255,255,0.5)',
                       }}
                     >
                       T{i + 1}

@@ -183,7 +183,7 @@ const OFFLINE_ICON = (
 );
 
 const SHORTCUT =
-  'mt-press group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F4F5F4] px-4 text-sm font-medium text-[#161F13] shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-12 md:px-5 md:text-base';
+  'mt-press group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F4F5F4] px-4 text-sm font-medium text-chrome shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 md:h-12 md:px-5 md:text-base';
 
 const ICON = {
   width: 18,

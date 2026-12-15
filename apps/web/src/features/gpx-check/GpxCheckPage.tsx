@@ -214,7 +214,7 @@ export function GpxCheckPage() {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-8 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${
-          dragging ? 'border-brand bg-[#E6F9DD] in-data-[theme=dark]:bg-[#22381D]' : 'border-border bg-surface hover:border-brand'
+          dragging ? 'border-brand bg-surface-muted' : 'border-border bg-surface hover:border-brand'
         }`}
       >
         <svg

@@ -50,7 +50,7 @@ function StateIcon({ status }: { status: AiStepEvent['status'] }) {
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="mt-step-check size-5 shrink-0 text-[#c0392b]"
+        className="mt-step-check size-5 shrink-0 text-critical-text"
         fill="none"
         stroke="currentColor"
         strokeWidth="2.5"
@@ -65,7 +65,7 @@ function StateIcon({ status }: { status: AiStepEvent['status'] }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="mt-step-check size-5 shrink-0 text-[#2f8a3c] in-data-[theme=dark]:text-[#94f477]"
+      className="mt-step-check size-5 shrink-0 text-text"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.5"
@@ -138,7 +138,7 @@ export function AiSteps({ steps, working, errorText, sortLabel }: AiStepsProps) 
               <StateIcon status={step.status} />
             </span>
             {step.status === 'error' ? (
-              <span className="font-medium text-[#c0392b] in-data-[theme=dark]:text-[#ff8a7a]">
+              <span className="font-medium text-critical-text">
                 {t('steps.failed', { message: errorText(step) })}
               </span>
             ) : (

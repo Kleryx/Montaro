@@ -27,6 +27,9 @@ export const colorNames = [
   'on-critical-strong',
   'critical-text',
   'focus',
+  'chrome',
+  'on-chrome',
+  'chrome-accent',
   'mark-red',
   'on-mark-red',
   'mark-blue',
@@ -64,7 +67,12 @@ const light: Palette = {
   'critical-strong': '#BA4C21',
   'on-critical-strong': '#FFFFFF',
   'critical-text': '#BA4C21',
-  focus: '#458134',
+  // Focus ring: onyx on light, lime on dark (#1044).
+  focus: '#161F13',
+  // Dark bar kept in every theme (header, tooltips): onyx with white text and a lime accent (#1044).
+  chrome: '#161F13',
+  'on-chrome': '#FFFFFF',
+  'chrome-accent': '#94F477',
   // Colour accents (#683): the red, blue and yellow of trail markings and a livelier green. Each is
   // a background with its `on-` text; every pair is at least 4.5:1 in both themes.
   'mark-red': '#D7263D',
@@ -120,6 +128,8 @@ const sun: Palette = {
   'on-accent': '#FFFFFF',
   'on-brand': '#FFFFFF',
   focus: '#000000',
+  chrome: '#000000',
+  'chrome-accent': '#FFFFFF',
 };
 
 export const colors: Record<ThemeName, Palette> = { light, dark, sun };

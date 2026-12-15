@@ -96,8 +96,8 @@ function Charts({ stats }: { stats: Stats }) {
   }));
   return (
     <section aria-label={t('chart.title')} className="grid gap-6 md:grid-cols-2">
-      <BarChart title={t('chart.distance')} bars={distanceBars} color="#C2410C" />
-      <BarChart title={t('chart.ascent')} bars={ascentBars} color="#15803D" />
+      <BarChart title={t('chart.distance')} bars={distanceBars} color="var(--mt-text)" />
+      <BarChart title={t('chart.ascent')} bars={ascentBars} color="var(--mt-text-muted)" />
     </section>
   );
 }

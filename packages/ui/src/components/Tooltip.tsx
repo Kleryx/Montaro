@@ -20,10 +20,10 @@ export function Tooltip({ content, children, ...props }: TooltipProps) {
       <RadixTooltip.Portal>
         <RadixTooltip.Content
           sideOffset={6}
-          className="z-50 max-w-60 rounded-[10px] bg-[#1b2818] px-2.5 py-1.5 text-[13px] leading-snug font-semibold text-white shadow-[0_8px_24px_rgb(16_24_14/0.25),0_0_0_1px_rgb(255_255_255/0.06)]"
+          className="z-50 max-w-60 rounded-[10px] bg-chrome px-2.5 py-1.5 text-[13px] leading-snug font-semibold text-on-chrome shadow-[0_8px_24px_rgb(16_24_14/0.25),0_0_0_1px_rgb(255_255_255/0.06)]"
         >
           {content}
-          <RadixTooltip.Arrow className="fill-[#1b2818]" width={10} height={5} />
+          <RadixTooltip.Arrow className="fill-chrome" width={10} height={5} />
         </RadixTooltip.Content>
       </RadixTooltip.Portal>
     </RadixTooltip.Root>
