@@ -5,7 +5,7 @@ export const NEWS_MESSAGES = {
     intro:
       'Ultimele știri despre munții din România: intervenții Salvamont, condiții și evenimente, adunate din surse publice.',
     disclaimer:
-      'Știrile vin din surse externe, nu sunt scrise de Montaro și nu sunt garantate. Verifică întotdeauna informația la sursă și la Salvamont (112) înainte de o tură. Un click te duce la articolul original.',
+      'Știrile vin din surse externe, nu sunt scrise de Muntaro și nu sunt garantate. Verifică întotdeauna informația la sursă și la Salvamont (112) înainte de o tură. Un click te duce la articolul original.',
     sourcesLabel: 'Surse',
     allSources: 'Toate sursele',
     filterLabel: 'Filtrează după sursă',
@@ -25,7 +25,7 @@ export const NEWS_MESSAGES = {
     intro:
       'The latest news about the mountains of Romania: Salvamont interventions, conditions and events, gathered from public sources.',
     disclaimer:
-      'News comes from external sources, is not written by Montaro and is not guaranteed. Always check the information at the source and with Salvamont (112) before a hike. A click takes you to the original article.',
+      'News comes from external sources, is not written by Muntaro and is not guaranteed. Always check the information at the source and with Salvamont (112) before a hike. A click takes you to the original article.',
     sourcesLabel: 'Sources',
     allSources: 'All sources',
     filterLabel: 'Filter by source',
