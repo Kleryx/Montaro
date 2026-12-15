@@ -29,7 +29,14 @@
     "signal": "Semnal mobil",
     "transport": "Transport",
     "trail_heat": "Trasee umblate",
-    "photos": "Poze"
+    "photos": "Poze",
+    "poi_wayside_cross": "Troițe și cruci",
+    "poi_ruins": "Ruine și cetăți",
+    "poi_via_ferrata": "Via ferrata",
+    "poi_weather_station": "Stații meteo",
+    "poi_landforms": "Forme de relief (hornuri, doline, chei)",
+    "poi_mast": "Antene",
+    "poi_barrier": "Bariere"
   },
   "legend": {
     "markings": "Marcaje",
@@ -98,7 +105,16 @@
     "information": "Informații turistice",
     "guidepost": "Indicator de marcaj",
     "place": "Localitate",
-    "climbing_crag": "Zonă de escaladă"
+    "climbing_crag": "Zonă de escaladă",
+    "wayside_cross": "Troiță sau cruce",
+    "ruins": "Ruine sau cetate",
+    "mast": "Antenă",
+    "weather_station": "Stație meteo",
+    "barrier": "Barieră",
+    "via_ferrata": "Via ferrata",
+    "couloir": "Horn",
+    "sinkhole": "Dolină",
+    "gorge": "Chei"
   },
   "weather": {
     "title": "Vreme",

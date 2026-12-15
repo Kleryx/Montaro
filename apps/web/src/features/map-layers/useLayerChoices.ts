@@ -30,7 +30,17 @@ const NAME_LAYERS = new Set(['roads', 'roads-track', 'roads-path', 'places']);
 /** The image already has its own light and shadow. */
 const HIDDEN_ON_SATELLITE_GROUPS = new Set(['hillshade']);
 /** Labels that get light text on a dark halo over the image, so they read on light and dark ground. */
-const HYBRID_LABELS = new Set(['places', 'pois', 'peaks', 'trails-labels']);
+const HYBRID_LABELS = new Set([
+  'places',
+  'pois',
+  'peaks',
+  'trails-labels',
+  'pois-poi_wayside_cross',
+  'pois-poi_ruins',
+  'pois-poi_via_ferrata',
+  'pois-poi_weather_station',
+  'pois-poi_landforms',
+]);
 const HYBRID_TEXT = { 'text-color': '#FFFFFF', 'text-halo-color': '#1B1F1C', 'text-halo-width': 1.8 };
 type LabelPaint = keyof typeof HYBRID_TEXT;
 
@@ -262,7 +272,11 @@ export function useLayerChoices(): LayerChoicesState {
 
   // Points of interest are always shown, every category (owner, 12.12.2026).
   const hiddenPoiCategories: string[] = [];
-  const shownPoiCategories = POI_CATEGORY_GROUPS.flatMap((group) => group.categories);
+  // Categories with a switch of their own (#1078) are listed only while it is on.
+  const shownPoiCategories = POI_CATEGORY_GROUPS.filter((group) => {
+    const toggle = LAYER_TOGGLES.find((item) => item.id === group.id);
+    return !toggle || (available.includes(toggle.id) && shownFor(choices, toggle.id, shownBasemap));
+  }).flatMap((group) => group.categories);
 
   return {
     available,

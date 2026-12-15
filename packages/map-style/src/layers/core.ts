@@ -15,7 +15,7 @@ import {
   markingOffset,
   trailWidth,
 } from '../expressions';
-import { GROUP_METADATA_KEY } from '../groups';
+import { GROUP_METADATA_KEY, POI_EXTRA_GROUPS } from '../groups';
 import type { MapPalette } from '../themes';
 import type { LayerContext } from '../types';
 
@@ -498,7 +498,45 @@ export function trailheadLayers(light: MapPalette): Layer[] {
   ];
 }
 
-export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
+/** Fără text lângă icoană: bariere și antene ar încărca harta. */
+const POI_GROUPS_WITHOUT_TEXT = new Set(['poi_mast', 'poi_barrier']);
+
+const POI_EXTRA_CATEGORIES: string[] = Object.values(POI_EXTRA_GROUPS).flat();
+
+/** Un strat pentru fiecare grup nou (#1078), ca fiecare să aibă comutatorul lui. */
+function extraPoiLayers({ locale, palette: light }: LayerContext): Layer[] {
+  return Object.entries(POI_EXTRA_GROUPS).map(([group, categories]) =>
+    tag(group, {
+      id: `pois-${group}`,
+      type: 'symbol',
+      source: 'pois',
+      'source-layer': 'pois',
+      minzoom: 12,
+      filter: ['in', ['get', 'category'], ['literal', [...categories]]],
+      layout: {
+        'icon-image': ['concat', 'poi-', ['get', 'category']],
+        ...(POI_GROUPS_WITHOUT_TEXT.has(group)
+          ? {}
+          : {
+              'text-field': poiLabel(locale),
+              'text-font': FONT,
+              'text-size': 12,
+              'text-anchor': 'top' as const,
+              'text-offset': [0, 0.8] as [number, number],
+              'text-optional': true,
+            }),
+      },
+      paint: {
+        'text-color': light.text,
+        'text-halo-color': light.textHalo,
+        'text-halo-width': light.textHaloWidth,
+      },
+    } as Layer),
+  );
+}
+
+export function poiLayers(context: LayerContext): Layer[] {
+  const { locale, palette: light } = context;
   return [
     tag('pois', {
       id: 'pois',
@@ -506,7 +544,11 @@ export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
       source: 'pois',
       'source-layer': 'pois',
       minzoom: 11,
-      filter: ['!=', ['get', 'category'], 'peak'],
+      filter: [
+        'all',
+        ['!=', ['get', 'category'], 'peak'],
+        ['!', ['in', ['get', 'category'], ['literal', POI_EXTRA_CATEGORIES]]],
+      ],
       layout: {
         'icon-image': ['concat', 'poi-', ['get', 'category']],
         'text-field': poiLabel(locale),
@@ -551,6 +593,7 @@ export function poiLayers({ locale, palette: light }: LayerContext): Layer[] {
         'text-halo-width': light.textHaloWidth,
       },
     }),
+    ...extraPoiLayers(context),
   ];
 }
 

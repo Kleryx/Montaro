@@ -20,6 +20,15 @@ export const PLACE_CATEGORIES = [
   'guidepost',
   'place',
   'climbing_crag',
+  'wayside_cross',
+  'ruins',
+  'mast',
+  'weather_station',
+  'barrier',
+  'via_ferrata',
+  'couloir',
+  'sinkhole',
+  'gorge',
 ] as const;
 
 export type PlaceCategory = (typeof PLACE_CATEGORIES)[number];
