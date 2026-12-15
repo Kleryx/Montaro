@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@montaro/ui';
+import { Button, SearchIcon } from '@montaro/ui';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
@@ -93,7 +93,7 @@ export function TrailsPage() {
       </header>
 
       <form onSubmit={submit} role="search" className="space-y-1">
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 ps-4">
+        <div className="flex items-center gap-2 rounded-full border border-border bg-surface p-1.5 ps-5">
           <label htmlFor={fieldId} className="sr-only">
             {tp('searchLabel')}
           </label>
@@ -108,9 +108,15 @@ export function TrailsPage() {
             placeholder={tp('searchPlaceholder')}
             className="min-h-11 min-w-0 flex-1 bg-transparent text-text outline-none placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
           />
-          <Button type="submit" disabled={tooShort}>
-            {tp('searchSubmit')}
-          </Button>
+          <button
+            type="submit"
+            disabled={tooShort}
+            aria-label={tp('searchSubmit')}
+            title={tp('searchSubmit')}
+            className="mt-ease flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition hover:shadow-card hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+          >
+            <SearchIcon />
+          </button>
         </div>
         {tooShort ? (
           <p role="status" className="text-sm text-text-muted">
