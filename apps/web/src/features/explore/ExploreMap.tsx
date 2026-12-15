@@ -607,7 +607,6 @@ function VariantRow({
     effortLevel !== null && effortLevel >= 1 && effortLevel <= 4
       ? t(`card.effortValue.${effortLevel}` as 'card.effortValue.1')
       : null;
-  const area = src?.areas.find((a) => a.name)?.name ?? null;
   const marking = src?.marking ?? null;
   const name = item.name ?? t('preview.unnamed');
   const stats = [
@@ -647,7 +646,6 @@ function VariantRow({
           )}
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</span>
         </span>
-        {area ? <span className="truncate text-xs text-text-muted">{area}</span> : null}
         {stats.length ? (
           <dl className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-medium tabular-nums">
             {stats.map((stat) => (
@@ -667,9 +665,6 @@ function VariantRow({
           <MiniProfile profile={profile.data} label={t('variants.profile')} />
         </span>
       ) : null}
-      <span aria-hidden="true" className="shrink-0 text-text-muted">
-        ›
-      </span>
     </>
   );
   const className =
