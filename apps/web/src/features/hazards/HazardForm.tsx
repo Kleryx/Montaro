@@ -13,6 +13,8 @@ import { type Position, useHazardPick } from './pick';
 const COVERAGE = { west: 19.5, south: 43.3, east: 30.5, north: 48.6 };
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_TEXT = 500;
+/** On a trail page, your position is put on the trail only when you are this close to it. */
+const MAX_SNAP_M = 300;
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -59,7 +61,22 @@ export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: Ha
   const [locationError, setLocationError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
-  // A click on the map (see `HazardMapPicker`) fills the coordinates.
+  // With a map beside the form (see `HazardMapPicker`), choosing on it is on while the form is
+  // open (#1301): a click puts the pin, another click or a drag moves it.
+  const setPicking = pick?.setPicking;
+  useEffect(() => {
+    if (!setPicking) return;
+    setPicking(true);
+    return () => setPicking(false);
+  }, [setPicking]);
+
+  // The pin shows the icon of the chosen type.
+  const setPickType = pick?.setType;
+  useEffect(() => {
+    setPickType?.(type === '' ? null : type);
+  }, [setPickType, type]);
+
+  // A place put on the map fills the coordinates.
   const picked = pick?.location ?? null;
   useEffect(() => {
     if (!picked) return;
@@ -67,6 +84,28 @@ export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: Ha
     setLat(String(Number(picked[1].toFixed(5))));
     setLocationError(null);
   }, [picked]);
+
+  // A place set here (the person's position, typed coordinates) moves the pin on the map.
+  const latNumber = parseCoordinate(lat);
+  const lonNumber = parseCoordinate(lon);
+  const setPickLocation = pick?.setLocation;
+  useEffect(() => {
+    if (!setPickLocation || latNumber === null || lonNumber === null) return;
+    const [pickedLon, pickedLat] = picked ?? [];
+    if (
+      pickedLon !== undefined &&
+      pickedLat !== undefined &&
+      Math.abs(pickedLon - lonNumber) < 1e-6 &&
+      Math.abs(pickedLat - latNumber) < 1e-6
+    ) {
+      return;
+    }
+    setPickLocation([lonNumber, latNumber]);
+    // `picked` is read, not followed: this only answers changes made in the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setPickLocation, latNumber, lonNumber]);
+
+  const snap = pick?.snap ?? null;
 
   const mutation = useMutation({
     mutationFn: createHazard,
@@ -87,8 +126,22 @@ export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: Ha
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLocating(false);
-        setLat(String(Number(position.coords.latitude.toFixed(5))));
-        setLon(String(Number(position.coords.longitude.toFixed(5))));
+        let place: Position = [position.coords.longitude, position.coords.latitude];
+        // On a trail page the report sits on the trail: the closest point of it, when you are near.
+        if (snap) {
+          const snapped = snap(place);
+          if (!snapped || snapped.distanceM > MAX_SNAP_M) {
+            setLocationError(
+              t('form.errors.farFromTrail', {
+                distance: snapped ? Math.round(snapped.distanceM / 100) / 10 : 0,
+              }),
+            );
+            return;
+          }
+          place = snapped.point;
+        }
+        setLon(String(Number(place[0].toFixed(5))));
+        setLat(String(Number(place[1].toFixed(5))));
       },
       () => {
         setLocating(false);
@@ -151,8 +204,7 @@ export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: Ha
   const submitError = mutation.isError
     ? t(`form.errors.${errorKey(mutation.error, FORM_ERROR_KEYS)}`)
     : null;
-  const picking = pick?.picking ?? false;
-  const chosen = parseCoordinate(lat) !== null && parseCoordinate(lon) !== null;
+  const chosen = latNumber !== null && lonNumber !== null;
 
   return (
     <form
@@ -213,41 +265,46 @@ export function HazardForm({ onSubmitted, onCancel, initialLocation = null }: Ha
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-medium">{t('form.location')}</legend>
-        <p className="text-sm text-text-muted">{t('form.locationHint')}</p>
+        <p className="text-sm text-text-muted">
+          {snap
+            ? t('form.locationHintTrail')
+            : pick
+              ? t('form.locationHintMap')
+              : t('form.locationHint')}
+        </p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" onClick={locate} disabled={locating}>
             {locating ? t('form.locating') : t('form.useMyPosition')}
           </Button>
-          {pick ? (
-            <Button
-              type="button"
-              variant="secondary"
-              aria-pressed={picking}
-              onClick={() => pick.setPicking(!picking)}
-            >
-              {picking ? t('form.stopPicking') : t('form.pickOnMap')}
-            </Button>
-          ) : null}
         </div>
-        {picking ? (
-          <p role="status" className="text-sm">
-            {t('form.pickingOnMap')}
+        {!chosen && pick ? (
+          <p role="status" className="text-sm font-medium">
+            {snap ? t('form.pickingOnTrail') : t('form.pickingOnMap')}
           </p>
         ) : null}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Input
-            label={t('form.latitude')}
-            inputMode="decimal"
-            value={lat}
-            onChange={(event) => setLat(event.target.value)}
-          />
-          <Input
-            label={t('form.longitude')}
-            inputMode="decimal"
-            value={lon}
-            onChange={(event) => setLon(event.target.value)}
-          />
-        </div>
+        {/* Coordinates only as a fallback, out of the way; on a trail page the place is always on
+            the trail, so they are not offered there. */}
+        {snap ? null : (
+          <details className="group rounded-md border border-border px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium">
+              {t('form.manualCoordinates')}
+            </summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Input
+                label={t('form.latitude')}
+                inputMode="decimal"
+                value={lat}
+                onChange={(event) => setLat(event.target.value)}
+              />
+              <Input
+                label={t('form.longitude')}
+                inputMode="decimal"
+                value={lon}
+                onChange={(event) => setLon(event.target.value)}
+              />
+            </div>
+          </details>
+        )}
         {chosen && !errors.location ? (
           <p className="text-sm text-text-muted">
             {t('form.locationSet', { lat: lat.trim(), lon: lon.trim() })}

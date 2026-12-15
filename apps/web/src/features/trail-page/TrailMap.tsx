@@ -5,6 +5,7 @@ import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { HazardMapPicker } from '@/features/hazards';
 import { MapView, useMap, useMapLayer } from '@/features/map';
 import { TerrainToggle } from '@/features/map-terrain';
 
@@ -375,6 +376,8 @@ export function TrailMap({ trail }: { trail: TrailDetail }) {
       infoClassName="absolute bottom-16 left-2 md:bottom-2"
     >
       <TrailLayers trail={trail} />
+      {/* While the hazard form is open, a click puts the report's pin on the trail (#1301). */}
+      <HazardMapPicker />
     </MapView>
   );
 }

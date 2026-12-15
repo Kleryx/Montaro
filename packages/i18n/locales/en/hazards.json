@@ -35,11 +35,11 @@
     "type": "Hazard type",
     "typePlaceholder": "Choose a type",
     "location": "Location",
-    "locationHint": "Use your current position, pick a point on the map or type the coordinates.",
+    "locationHint": "Use your current position or type the coordinates.",
     "useMyPosition": "Use my position",
     "locating": "Finding your position…",
     "pickOnMap": "Pick on the map",
-    "pickingOnMap": "Tap the map to choose the place",
+    "pickingOnMap": "Tap the map to put the point.",
     "stopPicking": "Stop picking on the map",
     "latitude": "Latitude",
     "longitude": "Longitude",
@@ -54,12 +54,12 @@
     "success": "The report was sent. It is shown as “unverified”.",
     "errors": {
       "type": "Choose the hazard type.",
-      "location": "Choose the location: current position, a point on the map or valid coordinates.",
+      "location": "Put the point on the map, use your position or type valid coordinates.",
       "coverage": "The location must be in Romania.",
       "observedAt": "Choose a time within the last 7 days, not in the future.",
       "text": "Write what you saw (at most 500 characters).",
-      "geolocationDenied": "We could not get your position. Pick the point on the map or type the coordinates.",
-      "geolocationUnsupported": "This device does not provide a position. Pick the point on the map or type the coordinates.",
+      "geolocationDenied": "We could not get your position. Put the point on the map.",
+      "geolocationUnsupported": "This device does not provide a position. Put the point on the map.",
       "unauthorized": "Sign in to report a hazard.",
       "email_not_verified": "Verify your email address first, then you can report.",
       "forbidden": "You are not allowed to send this report.",
@@ -69,8 +69,13 @@
       "invalid_observed_at": "The observation time must be within the last 7 days, not in the future.",
       "validation_error": "The report is not valid. Check the fields.",
       "network_error": "We could not reach the server. The report was not sent.",
-      "generic": "The report could not be sent. Try again."
-    }
+      "generic": "The report could not be sent. Try again.",
+      "farFromTrail": "You are {distance} km from the trail. Put the point right on the trail, on the map."
+    },
+    "locationHintMap": "Tap the map to put the point where you saw the hazard. Move it with another click or by dragging it.",
+    "locationHintTrail": "Tap the trail on the map to put the point where you saw the hazard. The point always sits on the trail; move it with another click or by dragging it along the trail.",
+    "pickingOnTrail": "Tap the trail on the map to put the point.",
+    "manualCoordinates": "Type the coordinates"
   },
   "confirmErrors": {
     "unauthorized": "Sign in to confirm a report.",

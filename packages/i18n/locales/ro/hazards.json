@@ -35,11 +35,11 @@
     "type": "Tipul pericolului",
     "typePlaceholder": "Alege tipul",
     "location": "Locația",
-    "locationHint": "Folosește poziția ta curentă, alege un punct pe hartă sau scrie coordonatele.",
+    "locationHint": "Folosește poziția ta curentă sau scrie coordonatele.",
     "useMyPosition": "Folosește poziția mea",
     "locating": "Se caută poziția…",
     "pickOnMap": "Alege pe hartă",
-    "pickingOnMap": "Atinge harta pentru a alege locul",
+    "pickingOnMap": "Atinge harta pentru a pune punctul.",
     "stopPicking": "Oprește alegerea pe hartă",
     "latitude": "Latitudine",
     "longitude": "Longitudine",
@@ -54,12 +54,12 @@
     "success": "Raportul a fost trimis. Apare ca „neverificat”.",
     "errors": {
       "type": "Alege tipul pericolului.",
-      "location": "Alege locația: poziția curentă, un punct pe hartă sau coordonate valide.",
+      "location": "Pune punctul pe hartă, folosește poziția ta sau scrie coordonate valide.",
       "coverage": "Locația trebuie să fie în România.",
       "observedAt": "Alege o oră din ultimele 7 zile, nu din viitor.",
       "text": "Scrie ce ai observat (cel mult 500 de caractere).",
-      "geolocationDenied": "Nu am putut afla poziția ta. Alege punctul pe hartă sau scrie coordonatele.",
-      "geolocationUnsupported": "Acest dispozitiv nu oferă poziția. Alege punctul pe hartă sau scrie coordonatele.",
+      "geolocationDenied": "Nu am putut afla poziția ta. Pune punctul pe hartă.",
+      "geolocationUnsupported": "Acest dispozitiv nu oferă poziția. Pune punctul pe hartă.",
       "unauthorized": "Autentifică-te ca să raportezi un pericol.",
       "email_not_verified": "Verifică mai întâi adresa de e-mail, apoi poți raporta.",
       "forbidden": "Nu ai voie să trimiți acest raport.",
@@ -69,8 +69,13 @@
       "invalid_observed_at": "Ora observației trebuie să fie în ultimele 7 zile, nu în viitor.",
       "validation_error": "Raportul nu este valid. Verifică câmpurile.",
       "network_error": "Nu am putut ajunge la server. Raportul nu a fost trimis.",
-      "generic": "Raportul nu a putut fi trimis. Încearcă din nou."
-    }
+      "generic": "Raportul nu a putut fi trimis. Încearcă din nou.",
+      "farFromTrail": "Ești la {distance} km de traseu. Pune punctul direct pe traseu, pe hartă."
+    },
+    "locationHintMap": "Atinge harta ca să pui punctul unde ai văzut pericolul. Îl muți cu alt clic sau trăgându-l.",
+    "locationHintTrail": "Atinge traseul pe hartă ca să pui punctul unde ai văzut pericolul. Punctul se așază mereu pe traseu; îl muți cu alt clic sau trăgându-l de-a lungul traseului.",
+    "pickingOnTrail": "Atinge traseul pe hartă pentru a pune punctul.",
+    "manualCoordinates": "Scrie coordonatele"
   },
   "confirmErrors": {
     "unauthorized": "Autentifică-te ca să confirmi un raport.",

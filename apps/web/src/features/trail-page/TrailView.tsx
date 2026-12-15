@@ -11,6 +11,7 @@ import { AvalancheSection } from '@/features/trail-avalanche/AvalancheSection';
 import { DaylightSection } from '@/features/trail-daylight/DaylightSection';
 import { ExitsSection } from '@/features/trail-exits/ExitsSection';
 import { GearSection } from '@/features/trail-gear/GearSection';
+import { HazardPickProvider } from '@/features/hazards';
 import { HazardsSection } from '@/features/trail-hazards/HazardsSection';
 import { NarrativeSection } from '@/features/trail-narrative/NarrativeSection';
 import { PhotosSection } from '@/features/trail-photos/PhotosSection';
@@ -115,22 +116,25 @@ export function TrailView({ trail }: { trail: TrailDetail }) {
     [trail],
   );
   const map = useMemo(() => <TrailMap trail={trail} />, [trail]);
+  // The hazard form (Safety tab) and the map share the report's place; it sticks to the trail (#1301).
   return (
-    <div className="flex flex-col gap-4">
-      <TrailAlertWarning slug={trail.slug} href={`#${TRAIL_ALERTS_ANCHOR}`} />
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,34%)] lg:items-start lg:gap-8">
-        <div className="-mx-4 h-[260px] md:mx-0 md:h-[340px] md:overflow-hidden md:rounded-card lg:sticky lg:top-[4.5rem] lg:order-2 lg:h-[calc(100dvh-6rem)]">
-          {map}
-        </div>
-        <div className="flex min-w-0 flex-col gap-5 lg:order-1">
-          {top}
-          <TrailTabs
-            focusPoi={selectedPoi}
-            footer={footer}
-            panels={panels}
-          />
+    <HazardPickProvider line={trail.geometry?.coordinates ?? null}>
+      <div className="flex flex-col gap-4">
+        <TrailAlertWarning slug={trail.slug} href={`#${TRAIL_ALERTS_ANCHOR}`} />
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,34%)] lg:items-start lg:gap-8">
+          <div className="-mx-4 h-[260px] md:mx-0 md:h-[340px] md:overflow-hidden md:rounded-card lg:sticky lg:top-[4.5rem] lg:order-2 lg:h-[calc(100dvh-6rem)]">
+            {map}
+          </div>
+          <div className="flex min-w-0 flex-col gap-5 lg:order-1">
+            {top}
+            <TrailTabs
+              focusPoi={selectedPoi}
+              footer={footer}
+              panels={panels}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </HazardPickProvider>
   );
 }
