@@ -48,6 +48,7 @@ const ICONS: Record<SectionKey | 'home', ReactNode> = {
       <path d="m8 12.3 2.8 2.8L16.3 9.5" />
     </>
   ),
+  summitRoutes: <path d="m3 20 6.5-11 3.5 5.5 2.5-3.5L21 20H3ZM9.5 9V4l3 1.5-3 1.5" />,
   overrides: <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3ZM14.5 7.5l3 3" />,
   alerts: (
     <>

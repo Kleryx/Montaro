@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { HutStatusSection } from '@/features/hut-status/HutStatusSection';
+import { PeakAscents } from '@/features/summit-routes/PeakAscents';
 import { VisiblePeaksSection } from '@/features/visible-peaks/VisiblePeaksSection';
 import { ApiError } from '@/lib/api';
 import { useOnlineStatus } from '@/lib/online';
@@ -64,6 +65,7 @@ function Loaded({ place }: { place: Place }) {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <Header place={place} />
       <PlaceMap lon={lon} lat={lat} name={name} />
+      {place.category === 'peak' ? <PeakAscents peakId={place.id} /> : null}
       <VisiblePeaksSection placeId={place.id} />
       <PlacePhotos placeId={place.id} name={name} />
       {place.category === 'wilderness_hut' ? (

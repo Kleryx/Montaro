@@ -1,0 +1,60 @@
+{
+  "title": "{start} → {peak}",
+  "startKind": {
+    "hut": "Hut",
+    "trailhead": "Trailhead"
+  },
+  "unknownPeak": "Unnamed peak",
+  "unnamedTrail": "Unnamed trail",
+  "unknown": "unknown",
+  "legs": "{count, plural, one {# marked trail} other {# marked trails}}",
+  "legsTitle": "Marked trails followed, in order",
+  "mapLabel": "The ascent on the map, coloured by each trail's marking",
+  "noProfile": "The elevation profile is not available.",
+  "stats": {
+    "length": "Length",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "durationUp": "Time up",
+    "durationDown": "Time down",
+    "sac": "Highest technical difficulty (SAC)"
+  },
+  "statuses": {
+    "proposed": "To review",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "section": {
+    "title": "How to climb the peak",
+    "intro": "Ascents made of consecutive marked trails, checked by the Montaro team. They are not separately marked trails: follow each trail's markings, in order.",
+    "disclaimer": "Not a guarantee. Check the weather, the paths and the markings before you set out.",
+    "loading": "Loading ascents…",
+    "error": "The ascents could not be loaded.",
+    "retry": "Try again",
+    "from": "From {start}"
+  },
+  "admin": {
+    "title": "Summit ascents",
+    "intro": "Ascents proposed automatically from the marked trails in OpenStreetMap and the terrain model. Check on the map that the route makes sense, then approve or reject. Only approved ones are public.",
+    "filters": "Filters",
+    "status": "Status",
+    "all": "All",
+    "search": "Peak",
+    "loading": "Loading…",
+    "loadError": "Could not load the ascents.",
+    "retry": "Try again",
+    "empty": "No ascent for these filters.",
+    "note": "Note (optional)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reopen": "Back to “To review”",
+    "saving": "Saving…",
+    "saved": {
+      "approved": "Approved. It now shows on the peak's page.",
+      "rejected": "Rejected. It is not public.",
+      "proposed": "Back to review."
+    },
+    "saveError": "Could not save the decision. Try again.",
+    "forbidden": "Only editors can approve ascents."
+  }
+}
