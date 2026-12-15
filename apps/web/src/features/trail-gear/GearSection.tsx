@@ -422,10 +422,7 @@ function CreateList({ trail, params }: { trail: TrailDetail; params: TourParams 
       </div>
       {create.isSuccess ? (
         <p role="status" className="font-medium">
-          {t('section.created', { name: create.data.name })}{' '}
-          <Link href="/gear" className="underline">
-            {t('section.openLists')}
-          </Link>
+          {t('section.created', { name: create.data.name })}
         </p>
       ) : null}
       {needsLogin ? (

@@ -1,13 +1,7 @@
-import { setRequestLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 
-import { GroupDetail } from '@/features/groups/GroupDetail';
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string; id: string }>;
-}) {
-  const { locale, id } = await params;
-  setRequestLocale(locale);
-  return <GroupDetail id={id} />;
+/** Hidden page (#1236): groups are gone from the app; the old address leads to `/explore`. */
+export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale } = await params;
+  redirect({ href: '/explore', locale });
 }

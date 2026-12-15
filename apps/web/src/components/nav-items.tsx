@@ -7,10 +7,13 @@ export interface NavShortcut {
 }
 
 export interface NavItem {
-  href: '/explore' | '/plan' | '/activities' | '/saved' | '/safety';
-  key: 'explore' | 'plan' | 'activities' | 'saved' | 'safety';
+  href: '/explore' | '/plan' | '/search' | '/activities' | '/safety';
+  key: 'map' | 'plan' | 'explore' | 'activities' | 'safety';
   icon: ReactNode;
+  /** Empty: the item is a direct link, without a dropdown. */
   shortcuts: NavShortcut[];
+  /** Other addresses that keep this item marked as the current one. */
+  alsoActive?: string[];
 }
 
 const iconProps = {
@@ -122,25 +125,19 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
 export const NAV_ITEMS: NavItem[] = [
   {
     href: '/explore',
-    key: 'explore',
-    shortcuts: [
-      { href: '/explore', key: 'map' },
-      { href: '/compare', key: 'compare' },
-    ],
+    key: 'map',
+    shortcuts: [],
     icon: (
       <svg {...iconProps}>
-        <path d="M3 20 9 8l4 7 3-5 5 10z" />
+        <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+        <path d="M9 4v13.5M15 6.5V20" />
       </svg>
     ),
   },
   {
     href: '/plan',
     key: 'plan',
-    shortcuts: [
-      { href: '/plan', key: 'planner' },
-      { href: '/gpx', key: 'gpxCheck' },
-      { href: '/groups', key: 'groups' },
-    ],
+    shortcuts: [],
     icon: (
       <svg {...iconProps}>
         <circle cx="6" cy="18" r="2" />
@@ -150,29 +147,25 @@ export const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    href: '/activities',
-    key: 'activities',
-    shortcuts: [
-      { href: '/activities', key: 'journal' },
-      { href: '/activities/dashboard', key: 'dashboard' },
-      { href: '/activities/peaks', key: 'peaks' },
-    ],
+    // Provisional: until the pages of the menu exist (Trails, Peaks, Tutorials...), it opens search.
+    // Each new page adds its own entry to `shortcuts` (and the menu then becomes a dropdown).
+    href: '/search',
+    key: 'explore',
+    shortcuts: [],
+    alsoActive: ['/trails', '/compare'],
     icon: (
       <svg {...iconProps}>
-        <path d="M3 12h4l3-7 4 14 3-7h4" />
+        <path d="M3 20 9 8l4 7 3-5 5 10z" />
       </svg>
     ),
   },
   {
-    href: '/saved',
-    key: 'saved',
-    shortcuts: [
-      { href: '/saved', key: 'savedList' },
-      { href: '/gear', key: 'gear' },
-    ],
+    href: '/activities',
+    key: 'activities',
+    shortcuts: [{ href: '/activities', key: 'dashboard' }],
     icon: (
       <svg {...iconProps}>
-        <path d="M6 3h12v18l-6-4-6 4z" />
+        <path d="M3 12h4l3-7 4 14 3-7h4" />
       </svg>
     ),
   },
@@ -182,7 +175,6 @@ export const NAV_ITEMS: NavItem[] = [
     shortcuts: [
       { href: '/safety', key: 'safetyHome' },
       { href: '/safety/alerts', key: 'alerts' },
-      { href: '/safety/trip-plans', key: 'tripPlans' },
       { href: '/guides', key: 'guides' },
       { href: '/learn', key: 'learn' },
     ],
@@ -201,7 +193,11 @@ export function isActive(pathname: string, href: string): boolean {
 
 /** The shortcut of a menu the page belongs to: the longest matching address, so `/safety/alerts` wins over `/safety`. */
 export function activeShortcut(pathname: string, item: NavItem): string | null {
-  const hrefs = [item.href, ...item.shortcuts.map((shortcut) => shortcut.href)];
+  const hrefs = [
+    item.href,
+    ...item.shortcuts.map((shortcut) => shortcut.href),
+    ...(item.alsoActive ?? []),
+  ];
   const matches = hrefs.filter((href) => isActive(pathname, href));
   return matches.sort((a, b) => b.length - a.length)[0] ?? null;
 }
