@@ -1,9 +1,10 @@
 'use client';
 
 import { type Marking, markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Badge } from '@montaro/ui';
+import { Badge, MarkingBadge } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { Link } from '@/i18n/navigation';
@@ -11,9 +12,10 @@ import { Link } from '@/i18n/navigation';
 import { CompareToggle } from '../trail-compare/CompareToggle';
 
 import type { TrailSummary } from './api';
+import { useMediaQuery } from './useMediaQuery';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 154;
+export const CARD_HEIGHT = 96;
 
 type TitleSource = Pick<TrailSummary, 'name'> &
   Partial<Pick<TrailSummary, 'from_name' | 'to_name'>> & { marking?: Marking | null };
@@ -50,9 +52,11 @@ export interface TrailCardProps {
 }
 
 /**
- * One trail of the list (#604, C3; compact since #728): the marking plate, the title and the area,
- * the length on the right, the known figures with small icons, and every missing one grouped on a
- * single "…: unknown" line. Missing values are never shown as 0. The card lifts on hover and
+ * One trail of the list (#604, C3; compact since #728 and #1173): the cover, the title and the area,
+ * the length with the marking symbol (symbol only, coloured) on the right, the known figures with
+ * small icons, and every missing one grouped on a single "…: unknown" line when none is known. On
+ * desktop, hovering the card opens a popover on its right with the details already in the summary
+ * (no request on hover). Missing values are never shown as 0. The card lifts on hover and
  * fades in when it appears; both are off with `prefers-reduced-motion` (`mt-pop`, `motion-safe`).
  */
 export function TrailCard({
@@ -70,6 +74,15 @@ export function TrailCard({
   const marking = trail.marking ?? null;
   const trailTitle = useTrailTitle();
   const title = trailTitle(trail);
+  const hoverCapable = useMediaQuery('(min-width: 768px) and (hover: hover)');
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const closePopover = useCallback(() => setAnchor(null), []);
+  useEffect(() => {
+    if (!anchor) return;
+    // The list scrolls under a still pointer: the anchor would be stale, so close.
+    window.addEventListener('scroll', closePopover, true);
+    return () => window.removeEventListener('scroll', closePopover, true);
+  }, [anchor, closePopover]);
 
   const length =
     trail.length_m === null
@@ -139,7 +152,7 @@ export function TrailCard({
         }),
       )
     : null;
-  const subtitle = [markingLabel(marking, locale), areaName].filter(Boolean).join(' · ');
+  const subtitle = areaName ?? '';
 
   return (
     <li
@@ -148,8 +161,14 @@ export function TrailCard({
       aria-setsize={position?.size}
       data-trail-id={trail.id}
       data-highlighted={highlighted ? 'true' : undefined}
-      onMouseEnter={() => onHighlight?.(trail.id)}
-      onMouseLeave={() => onHighlight?.(null)}
+      onMouseEnter={(event) => {
+        onHighlight?.(trail.id);
+        if (hoverCapable) setAnchor(event.currentTarget.getBoundingClientRect());
+      }}
+      onMouseLeave={() => {
+        onHighlight?.(null);
+        closePopover();
+      }}
       onFocus={() => onHighlight?.(trail.id)}
       onBlur={() => onHighlight?.(null)}
       className="list-none"
@@ -176,7 +195,7 @@ export function TrailCard({
             </h3>
             <p className="truncate text-sm text-text-muted">{subtitle}</p>
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-1">
+          <div className="flex shrink-0 items-center gap-2">
             {length ? (
               <p className="text-right">
                 <span className="sr-only">{t('card.length')}: </span>
@@ -186,11 +205,16 @@ export function TrailCard({
                 </span>
               </p>
             ) : null}
-            {compare ? <CompareToggle slug={trail.slug} name={title} /> : null}
+            <MarkingBadge
+              marking={marking}
+              label={markingLabel(marking, locale)}
+              size="sm"
+              showLabel={false}
+            />
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="min-w-0 flex-1">
             {known.length || dogPolicy ? (
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
                 {known.length ? (
@@ -211,12 +235,32 @@ export function TrailCard({
                 ) : null}
               </div>
             ) : null}
-            {missingText ? (
+            {missingText && !known.length ? (
               <p className="line-clamp-1 text-sm text-text-muted">{missingText}</p>
             ) : null}
           </div>
+          {/* The button is 44 px tall for touch; negative margins keep the row as high as the text. */}
+          {compare ? (
+            <div className="-my-3 shrink-0">
+              <CompareToggle slug={trail.slug} name={title} />
+            </div>
+          ) : null}
         </div>
       </article>
+      {anchor
+        ? createPortal(
+            <TrailPopover
+              anchor={anchor}
+              title={title}
+              trail={trail}
+              length={length}
+              ascent={ascent}
+              duration={duration}
+              effort={effort}
+            />,
+            document.body,
+          )
+        : null}
     </li>
   );
 }
@@ -241,6 +285,111 @@ function TrailThumb({ trail }: { trail: TrailSummary }) {
       ) : (
         <TrailMapCover slug={trail.slug} name={trail.name} size="thumb" />
       )}
+    </div>
+  );
+}
+
+const POPOVER_WIDTH = 288;
+const POPOVER_GAP = 12;
+
+interface TrailPopoverProps {
+  anchor: DOMRect;
+  title: string;
+  trail: TrailSummary;
+  length: string | null;
+  ascent: string | null;
+  duration: string | null;
+  effort: string | null;
+}
+
+/**
+ * The details of a card, to the right of it, with an arrow pointing at the card. Only what the
+ * summary already holds; what is missing says "unknown". Not interactive (`pointer-events-none`),
+ * so it never steals the hover from the list.
+ */
+function TrailPopover({
+  anchor,
+  title,
+  trail,
+  length,
+  ascent,
+  duration,
+  effort,
+}: TrailPopoverProps) {
+  const t = useTranslations('explore');
+  const tf = useTranslations('explore-filters');
+  const locale = useLocale() as MarkingLocale;
+  const format = useFormatter();
+  const unknown = t('card.unknown');
+  const marking = trail.marking ?? null;
+  const areas = trail.areas.map((area) => area.name).filter((name): name is string => !!name);
+  const descent =
+    trail.descent_m === null || trail.descent_m === undefined
+      ? null
+      : t('card.ascentValue', { value: format.number(Math.round(trail.descent_m)) });
+  const loop =
+    trail.is_loop === null || trail.is_loop === undefined
+      ? null
+      : tf(trail.is_loop ? 'loop.yes' : 'loop.no');
+
+  const dogs =
+    trail.dog_policy === 'allowed'
+      ? t('popover.dogAllowed')
+      : trail.dog_policy === 'forbidden' || trail.dog_policy === 'leashed'
+        ? tf(`dogBadge.${trail.dog_policy}`)
+        : null;
+
+  const rows: Array<[string, string | null]> = [
+    [t('card.length'), length],
+    [t('card.ascent'), ascent],
+    [t('popover.descent'), descent],
+    [t('card.duration'), duration],
+    [t('card.effort'), effort],
+    [t('popover.type'), loop],
+    [t('popover.sac'), trail.sac_scale_max ?? null],
+    [t('popover.dogs'), dogs],
+  ];
+
+  const left = anchor.right + POPOVER_GAP;
+  const viewportHeight = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const center = anchor.top + anchor.height / 2;
+  const top = Math.max(8, Math.min(center - 24, viewportHeight - 8 - 260));
+  const arrowTop = Math.max(12, Math.min(center - top - 6, 232));
+
+  return (
+    <div
+      role="tooltip"
+      data-trail-popover={trail.id}
+      style={{ position: 'fixed', left, top, width: POPOVER_WIDTH }}
+      className="mt-pop pointer-events-none z-50 rounded-md border border-border-strong bg-surface p-3 text-sm text-text shadow-raised"
+    >
+      <span
+        aria-hidden="true"
+        style={{ top: arrowTop }}
+        className="absolute -left-1.5 size-3 rotate-45 border-b border-l border-border-strong bg-surface"
+      />
+      <p className="text-base leading-snug font-bold">{title}</p>
+      {trail.ref ? <p className="text-text-muted">{trail.ref}</p> : null}
+      <p className="mt-1 flex items-center gap-2">
+        <MarkingBadge
+          marking={marking}
+          label={markingLabel(marking, locale)}
+          size="sm"
+          showLabel={false}
+        />
+        <span>{markingLabel(marking, locale)}</span>
+      </p>
+      <p className="text-text-muted">
+        {t('card.area')}: {areas.length ? areas.join(' · ') : unknown}
+      </p>
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 tabular-nums">
+        {rows.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-text-muted">{label}</dt>
+            <dd className="text-right font-medium">{value ?? unknown}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

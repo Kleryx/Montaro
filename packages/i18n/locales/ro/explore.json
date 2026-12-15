@@ -100,5 +100,12 @@
   "poiName": {
     "trailhead": "Start de traseu",
     "unknown": "Punct de interes"
+  },
+  "popover": {
+    "descent": "Coborâre",
+    "type": "Tip de traseu",
+    "sac": "Dificultate tehnică (SAC)",
+    "dogs": "Câini",
+    "dogAllowed": "Câini: permiși"
   }
 }
