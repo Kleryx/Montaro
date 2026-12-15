@@ -12,7 +12,8 @@ under its own name. The former SQL functions `tiles.trailheads` and `tiles.pois`
 - `pois` (layer `pois`), zoom 10-16, active POIs only, never grouped. Each has `id`,
   `category`, `rank`, and `name` / `ele_m` when known. The rank sets the first zoom: rank 1
   (peak of 2000 m or more, alpine hut, mountain rescue) from 10, rank 2 (other peaks, shelter,
-  wilderness hut, spring, drinking water, viewpoint) from 12, rank 3 (the rest) from 14.
+  wilderness hut, spring, drinking water, viewpoint, via ferrata, couloir, gorge, weather
+  station) from 12, rank 3 (the rest) from 14.
 """
 
 import gzip
@@ -40,7 +41,20 @@ CLUSTER_CELL_PX = 100
 HIGH_PEAK_M = 2000
 
 RANK_1 = frozenset({"alpine_hut", "mountain_rescue"})
-RANK_2 = frozenset({"shelter", "wilderness_hut", "spring", "drinking_water", "viewpoint"})
+RANK_2 = frozenset(
+    {
+        "shelter",
+        "wilderness_hut",
+        "spring",
+        "drinking_water",
+        "viewpoint",
+        # #1078: rare and useful, so seen from zoom 12 (gorge names too).
+        "via_ferrata",
+        "couloir",
+        "gorge",
+        "weather_station",
+    }
+)
 RANK_MIN_ZOOM = {1: 10, 2: 12, 3: 14}
 
 EARTH_METERS = 40075016.686

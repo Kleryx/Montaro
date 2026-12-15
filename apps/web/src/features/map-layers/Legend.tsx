@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
 import { HUT_CATEGORIES, HUT_STATUS_COLORS } from './huts/HutStatusLayer';
+import { POI_CATEGORY_GROUPS } from './groups';
 import { LAYER_ICON_SVG, POI_ICON_SVG } from './poiIcons';
 import { PHOTOS_GROUP, PHOTOS_LEGEND } from './photos/PhotosLayer';
 import { TRAIL_HEAT_GROUP, TRAIL_HEAT_LEGEND } from './trail-heat/TrailHeatLayer';
@@ -297,6 +298,14 @@ function EntryRow({ entry }: { entry: LegendEntry }) {
   );
 }
 
+/** Categories of #1078 have a layer switch of their own: listed only while it is on. */
+function hasOwnSwitchOn(category: string, activeGroups: readonly string[]): boolean {
+  const group = POI_CATEGORY_GROUPS.find(
+    (item) => item.id.startsWith('poi_') && item.categories.includes(category),
+  );
+  return group === undefined || activeGroups.includes(group.id);
+}
+
 /** Every marking, every POI icon, the parallel-lines note and the entries of the active groups. */
 export function Legend({
   activeGroups,
@@ -321,7 +330,9 @@ export function Legend({
 
   // Only the categories that are on, and none while the whole points layer is off.
   const shownPois = activeGroups.includes('pois')
-    ? Object.entries(POI_ICON_SVG).filter(([category]) => poiCategories.includes(category))
+    ? Object.entries(POI_ICON_SVG).filter(
+        ([category]) => poiCategories.includes(category) && hasOwnSwitchOn(category, activeGroups),
+      )
     : [];
 
   // The status badge of the huts, drawn by `HutStatusLayer` (#715): shown with the hut icon of the map (#974).

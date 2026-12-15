@@ -43,6 +43,24 @@ export const POI_ICON_SVG: Record<string, string> = {
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#5F7D8C" stroke="#5F7D8C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M12 22S4.5 15 4.5 9.500a7.5 7.5 0 0 1 15 0C19.5 15 12 22 12 22zM12 7a2.6 2.6 0 1 0 0 5.200A2.6 2.6 0 0 0 12 7z"/></g></svg>',
   climbing_crag:
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#C0582A" stroke="#C0582A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M1.5 21 3.5 9l4-5 3 3 4-3.5 5 5.5 1.5 12zM9 21v-6l3-2.5 3 3V21z"/></g></svg>',
+  wayside_cross:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#7A5230" stroke="#7A5230" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M10.2 2h3.6v6.2H20v3.6h-6.2V22h-3.6V11.8H4V8.2h6.2z"/></g></svg>',
+  ruins:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#7C6F64" stroke="#7C6F64" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M2 22V8h4.5v3.5H9V8h3.5l2.5 5.500L17 8h2.500v3.500H22V22z"/></g></svg>',
+  mast:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#4B5563" stroke="#4B5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="4" r="2.2"/><path d="M12 6 6.5 22M12 6l5.500 16M8.800 15h6.400M10.400 10.500h3.200" fill="none" stroke-width="2.2"/></g></svg>',
+  weather_station:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#0E7490" stroke="#0E7490" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><circle cx="5" cy="8" r="2.800"/><circle cx="19" cy="8" r="2.800"/><circle cx="12" cy="3.800" r="2.800"/><path d="M12 13 5 8M12 13l7-5M12 13V4M12 13v9" fill="none" stroke-width="2"/></g></svg>',
+  barrier:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#B45309" stroke="#B45309" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M2 22V5h3.500v4H22v5.500H5.500V22z"/></g></svg>',
+  via_ferrata:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#9F1239" stroke="#9F1239" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2 6 22M17 2l1 20" fill="none" stroke-width="2.800"/><path d="M6.500 6.500h11M6.300 12h11.400M6.100 17.500h11.800" fill="none" stroke-width="2.200"/></g></svg>',
+  couloir:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#3F6B8F" stroke="#3F6B8F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="M1.500 21 9 4l3 5 3-3 7.500 15zM12 11.500 10 21h4z"/></g></svg>',
+  sinkhole:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#6B4F2A" stroke="#6B4F2A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="12" rx="10" ry="6.800" fill="none" stroke-width="2.600"/><ellipse cx="12" cy="12.500" rx="4.500" ry="2.800"/></g></svg>',
+  gorge:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g transform="translate(2 2)" fill="#2F7F6F" stroke="#2F7F6F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path d="M1.500 3h7l2.500 8-2 11H1.500zM22.500 3h-7L13 11l2 11h7.500z"/></g></svg>',
 };
 
 /** Copies of the other sprites the legend draws (and the photo icon of `PhotosLayer`), by sprite name. */

@@ -26,7 +26,16 @@
     "information": "Information",
     "guidepost": "Guidepost",
     "place": "Settlement",
-    "climbing_crag": "Climbing crag"
+    "climbing_crag": "Climbing crag",
+    "wayside_cross": "Wayside cross or shrine",
+    "ruins": "Ruins or castle",
+    "mast": "Antenna mast",
+    "weather_station": "Weather station",
+    "barrier": "Barrier",
+    "via_ferrata": "Via ferrata",
+    "couloir": "Couloir",
+    "sinkhole": "Sinkhole",
+    "gorge": "Gorge"
   },
   "elevation": {
     "label": "Elevation",

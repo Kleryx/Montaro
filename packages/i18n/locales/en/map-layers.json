@@ -29,7 +29,14 @@
     "signal": "Mobile signal",
     "transport": "Transport",
     "trail_heat": "Most walked trails",
-    "photos": "Photos"
+    "photos": "Photos",
+    "poi_wayside_cross": "Wayside crosses and shrines",
+    "poi_ruins": "Ruins and castles",
+    "poi_via_ferrata": "Via ferrata",
+    "poi_weather_station": "Weather stations",
+    "poi_landforms": "Landforms (couloirs, sinkholes, gorges)",
+    "poi_mast": "Antenna masts",
+    "poi_barrier": "Barriers"
   },
   "legend": {
     "markings": "Markings",
@@ -98,7 +105,16 @@
     "information": "Tourist information",
     "guidepost": "Guidepost",
     "place": "Settlement",
-    "climbing_crag": "Climbing area"
+    "climbing_crag": "Climbing area",
+    "wayside_cross": "Wayside cross or shrine",
+    "ruins": "Ruins or castle",
+    "mast": "Antenna mast",
+    "weather_station": "Weather station",
+    "barrier": "Barrier",
+    "via_ferrata": "Via ferrata",
+    "couloir": "Couloir",
+    "sinkhole": "Sinkhole",
+    "gorge": "Gorge"
   },
   "weather": {
     "title": "Weather",

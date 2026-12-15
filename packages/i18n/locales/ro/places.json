@@ -26,7 +26,16 @@
     "information": "Informații",
     "guidepost": "Indicator",
     "place": "Localitate",
-    "climbing_crag": "Perete de cățărare"
+    "climbing_crag": "Perete de cățărare",
+    "wayside_cross": "Troiță sau cruce",
+    "ruins": "Ruine sau cetate",
+    "mast": "Antenă",
+    "weather_station": "Stație meteo",
+    "barrier": "Barieră",
+    "via_ferrata": "Via ferrata",
+    "couloir": "Horn",
+    "sinkhole": "Dolină",
+    "gorge": "Chei"
   },
   "elevation": {
     "label": "Altitudine",
