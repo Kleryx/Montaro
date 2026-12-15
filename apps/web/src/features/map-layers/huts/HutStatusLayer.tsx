@@ -3,13 +3,14 @@
 import { useQuery } from '@tanstack/react-query';
 import type { GeoJSONSource, MapGeoJSONFeature } from 'maplibre-gl';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { hutProgramSchema } from '@/features/hut-status/api';
 import { HutProgramDetails } from '@/features/hut-status/HutProgram';
 import { Link } from '@/i18n/navigation';
-import { useMap, useMapClick, useMapLayer } from '@/features/map';
+import { useMap, useMapClick, useMapHover, useMapLayer } from '@/features/map';
+import { fetchPlace, placeKey } from '@/features/places/client';
 import { apiFetch } from '@/lib/api';
 
 /** The points of interest layer of the style; huts are drawn by this layer instead (#715). */
@@ -37,6 +38,72 @@ export const HUT_CATEGORIES = ['alpine_hut', 'wilderness_hut'] as const;
 
 /** Badge colours: open, closed, unknown. */
 export const HUT_STATUS_COLORS = { open: '#1F8A3B', closed: '#C62828', unknown: '#8A949C' };
+
+/** Texts of the hover card (#1179), in both languages. */
+const HOVER_TEXT = {
+  ro: {
+    unknown: 'necunoscut',
+    elevation: 'Altitudine',
+    hours: 'Program (OpenStreetMap)',
+    capacity: 'Capacitate',
+    places: 'locuri',
+    phone: 'Telefon',
+    website: 'Site',
+    loading: 'Se încarcă detaliile…',
+    failed: 'Detaliile cabanei nu au putut fi încărcate.',
+    clickHint: 'Click pentru detalii.',
+    osm: 'Date din OpenStreetMap, nu sunt garantate.',
+  },
+  en: {
+    unknown: 'unknown',
+    elevation: 'Elevation',
+    hours: 'Hours (OpenStreetMap)',
+    capacity: 'Capacity',
+    places: 'places',
+    phone: 'Phone',
+    website: 'Website',
+    loading: 'Loading details…',
+    failed: 'The hut details could not be loaded.',
+    clickHint: 'Click for details.',
+    osm: 'Data from OpenStreetMap, not guaranteed.',
+  },
+} as const;
+
+/** Real details of a hut from its place page: hours, capacity, contact; missing ones are „unknown”. */
+function HutFacts({ id, locale }: { id: string; locale: string }) {
+  const h = locale === 'en' ? HOVER_TEXT.en : HOVER_TEXT.ro;
+  const place = useQuery({
+    queryKey: placeKey(id),
+    queryFn: ({ signal }) => fetchPlace(id, signal),
+    staleTime: 5 * 60 * 1000,
+  });
+  if (place.isError) return <p className="text-xs text-text-muted">{h.failed}</p>;
+  if (!place.data) return <p className="text-xs text-text-muted">{h.loading}</p>;
+  const { facts, ele_m: ele } = place.data;
+  const rows: [string, string | null][] = [
+    [h.elevation, ele !== null ? `${Math.round(ele)} m` : null],
+    [h.hours, facts.opening_hours],
+    [h.capacity, facts.capacity !== null ? `${facts.capacity} ${h.places}` : null],
+    [h.phone, facts.phone],
+    [h.website, facts.website],
+  ];
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      {rows.map(([label, value]) => (
+        <p key={label}>
+          <span className="font-medium">{label}: </span>
+          {value ?? <span className="text-text-muted">{h.unknown}</span>}
+        </p>
+      ))}
+      <p className="text-xs text-text-muted">{h.osm}</p>
+    </div>
+  );
+}
+
+/** The hover card is only for pointers that can hover; on touch screens a tap opens the card. */
+function canHover(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
 
 const hutsSchema = z.object({
   items: z.array(
@@ -87,6 +154,9 @@ export function HutStatusLayer({
   const locale = useLocale();
   const { map, styleVersion } = useMap();
   const [selected, setSelected] = useState<Hut | null>(null);
+  const [hovered, setHovered] = useState<{ hut: Hut; x: number; y: number } | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const h = locale === 'en' ? HOVER_TEXT.en : HOVER_TEXT.ro;
 
   const query = useQuery({
     queryKey: ['hut-status-map'],
@@ -200,6 +270,28 @@ export function HutStatusLayer({
     if (hut) setSelected(hut);
   });
 
+  // On desktop, the pointer over a hut shows a card with its real details (#1179); a short delay
+  // keeps it from flashing while the pointer only passes over.
+  useMapHover([ICON_ID, BADGE_ID], (event) => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    if (!event || !canHover()) {
+      hoverTimer.current = setTimeout(() => setHovered(null), 120);
+      return;
+    }
+    const id = event.features?.[0]?.properties?.id as string | undefined;
+    const hut = query.data?.items.find((item) => item.poi_id === id);
+    if (!hut) return;
+    const { x, y } = event.point;
+    hoverTimer.current = setTimeout(() => setHovered({ hut, x, y }), 150);
+  });
+
+  useEffect(
+    () => () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    },
+    [],
+  );
+
   if (query.isError) {
     return (
       <p
@@ -210,7 +302,19 @@ export function HutStatusLayer({
       </p>
     );
   }
-  if (!selected) return null;
+  const hoverCard = hovered ? (
+    <HutHoverCard
+      hut={hovered.hut}
+      x={hovered.x}
+      y={hovered.y}
+      map={map}
+      label={t(`poi.${hovered.hut.category}`)}
+      statusLabel={t(`huts.status.${hovered.hut.status}`)}
+      locale={locale}
+      hint={h.clickHint}
+    />
+  ) : null;
+  if (!selected) return hoverCard;
 
   const date = selected.updated_at
     ? new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'Europe/Bucharest' }).format(
@@ -218,6 +322,8 @@ export function HutStatusLayer({
       )
     : null;
   return (
+    <>
+    {hoverCard}
     <section
       aria-label={t('huts.selected')}
       className="fixed bottom-4 left-4 z-40 flex max-h-[70dvh] w-[calc(100vw-2rem)] flex-col gap-2 overflow-y-auto rounded-control bg-surface p-3 text-text shadow-raised md:w-80"
@@ -257,9 +363,61 @@ export function HutStatusLayer({
         </p>
       )}
       {selected.program ? <HutProgramDetails program={selected.program} /> : null}
+      <HutFacts id={selected.poi_id} locale={locale} />
       <Link href={`/places/${selected.poi_id}`} className="text-sm underline underline-offset-4">
         {t('huts.details')}
       </Link>
     </section>
+    </>
+  );
+}
+
+/** The card shown near the pointer while it is over a hut (desktop only). */
+function HutHoverCard({
+  hut,
+  x,
+  y,
+  map,
+  label,
+  statusLabel,
+  locale,
+  hint,
+}: {
+  hut: Hut;
+  x: number;
+  y: number;
+  map: ReturnType<typeof useMap>['map'];
+  label: string;
+  statusLabel: string;
+  locale: string;
+  hint: string;
+}) {
+  const rect = map?.getContainer().getBoundingClientRect();
+  if (!rect) return null;
+  const width = 288;
+  const left = Math.min(Math.max(8, rect.left + x + 16), window.innerWidth - width - 8);
+  const top = Math.max(8, Math.min(rect.top + y + 16, window.innerHeight - 320));
+  return (
+    <div
+      role="tooltip"
+      style={{ left, top, width }}
+      className="pointer-events-none fixed z-50 flex max-h-[60dvh] flex-col gap-2 overflow-hidden rounded-control bg-surface p-3 text-text shadow-raised"
+    >
+      <div>
+        <h3 className="text-sm font-semibold">{hut.name ?? label}</h3>
+        <p className="text-xs text-text-muted">{label}</p>
+      </div>
+      <p className="flex items-center gap-2 text-sm">
+        <span
+          aria-hidden="true"
+          className="inline-block size-3 rounded-full border border-white"
+          style={{ backgroundColor: HUT_STATUS_COLORS[hut.status] }}
+        />
+        <span className="font-medium">{statusLabel}</span>
+      </p>
+      {hut.program ? <HutProgramDetails program={hut.program} /> : null}
+      <HutFacts id={hut.poi_id} locale={locale} />
+      <p className="text-xs text-text-muted">{hint}</p>
+    </div>
   );
 }
