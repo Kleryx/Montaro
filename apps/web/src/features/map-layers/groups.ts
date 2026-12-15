@@ -96,5 +96,5 @@ export function poiChoiceId(id: string): string {
   return `poi:${id}`;
 }
 
-/** Water points: OSM does not tell Montaro whether the water can be drunk. */
+/** Water points: OSM does not tell Muntaro whether the water can be drunk. */
 export const WATER_CATEGORIES: readonly string[] = ['spring', 'drinking_water'];

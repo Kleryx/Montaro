@@ -1,6 +1,6 @@
 # Mersul trenurilor: date deschise pentru România
 
-> **Funcția a fost scoasă (12 decembrie 2026).** Decizia owner-ului (#887): Montaro nu mai oferă nimic legat de trenuri, pentru că mersul trenurilor din România nu e suficient de clar și de sigur ca oamenii să se bazeze pe el. Documentul rămâne doar ca istoric al cercetării; nu mai e un plan de implementare.
+> **Funcția a fost scoasă (12 decembrie 2026).** Decizia owner-ului (#887): Muntaro nu mai oferă nimic legat de trenuri, pentru că mersul trenurilor din România nu e suficient de clar și de sigur ca oamenii să se bazeze pe el. Documentul rămâne doar ca istoric al cercetării; nu mai e un plan de implementare.
 
 Cercetare pentru #33, făcută pe 7 decembrie 2026. Pe baza ei se scrie importul din #196.
 
@@ -36,7 +36,7 @@ Comparație cu XML-ul:
 
 - Conversiile aduc două lucruri în plus: coordonatele stațiilor (luate din OSM sau din alte surse) și un format standard.
 - Ca date, nu conțin nimic în plus: sunt o derivare a XML-ului, întreținută de terți, fără garanție că urmează schimbarea anuală.
-- Concluzie: Montaro folosește XML-ul oficial și face singur potrivirea cu OSM (vezi „Recomandare”).
+- Concluzie: Muntaro folosește XML-ul oficial și face singur potrivirea cu OSM (vezi „Recomandare”).
 
 ## Licență
 
@@ -62,7 +62,7 @@ Licența declarată pe fiecare resursă, citată exact din câmpul „Licență�
 
 **Creative Commons Attribution 4.0** (doar Ferotrafic) cere atribuirea autorului și un link spre licență.
 
-**Pentru Montaro:**
+**Pentru Muntaro:**
 
 - Redistribuirea unui extras e permisă de ambele licențe.
 - Fixture-ul din repo e totuși sintetic, pentru că fișierul real nu a putut fi descărcat din mediul de lucru (vezi „Surse”).
@@ -105,7 +105,7 @@ XmlIf
 
 ### `Tren`
 
-| Atribut | Folosit de Montaro | Sens |
+| Atribut | Folosit de Muntaro | Sens |
 | --- | --- | --- |
 | `Numar` | da | numărul trenului. Șir de caractere; poate avea sufixe, deci nu îl tratăm ca număr. |
 | `CategorieTren` | da | categoria: `R` (Regio), `IR` (InterRegio), `IC` și altele |
@@ -120,7 +120,7 @@ XmlIf
 | `Tip` | tipul variantei (semnificația valorilor e necunoscută) |
 | `CodStatieInitiala`, `CodStatieFinala` | codul primei și al ultimei stații |
 
-Un tren poate avea mai multe `Trasa`. Parserele publice citesc doar prima, ca să nu amestece parcursuri diferite. Montaro face la fel, iar celelalte variante apar în raportul importului.
+Un tren poate avea mai multe `Trasa`. Parserele publice citesc doar prima, ca să nu amestece parcursuri diferite. Muntaro face la fel, iar celelalte variante apar în raportul importului.
 
 ### `ElementTrasa`
 
@@ -169,7 +169,7 @@ Sărbătorile apar ca goluri între intervale, nu ca listă separată.
 
 Modelul ținta e cel din #196, tradus în MongoDB conform ADR 0002. Colecțiile și indexurile ajung în `schema.py` în #196. Aici e doar propunerea.
 
-| Montaro | Sursa din XML |
+| Muntaro | Sursa din XML |
 | --- | --- |
 | `transit_stations._id` | generat |
 | `transit_stations.code` (unic) | `CodStaOrigine` / `CodStaDest`, ca text |
@@ -191,7 +191,7 @@ Opririle intră ca subdocumente în cursă, în loc de colecția separată `tran
 - **Schema nepublicată.** `trnIfSchema_v4.xsd` nu e lângă date, iar sensul unor atribute (`Rci`, `Rco`, `Restrictie`, `Ajustari`, `Trasa@Tip`) e necunoscut. Parserul din #196 trebuie să eșueze explicit când lipsește un atribut folosit de noi, nu să ghicească.
 - **Codificarea `Zile`.** Parserele recente (2026) citesc bitul 0 ca luni. Un script din 2015 citea săptămâna începând cu sâmbăta. Trebuie verificat pe fișierul curent: un tren cunoscut, de exemplu unul de weekend, trebuie să iasă cu zilele corecte.
 - **Valorile `CalendarTren@Tip`.** Am confirmat doar `Da`. Valoarea pentru excludere (`Nu` în fixture) trebuie confirmată pe fișierul real.
-- **Fără coordonate.** Potrivirea pe nume cu OSM poate greși la stații cu nume repetate (Halta X / Stația X) sau scrise diferit. Stațiile ambigue rămân nepotrivite, iar Montaro nu ghicește coordonate.
+- **Fără coordonate.** Potrivirea pe nume cu OSM poate greși la stații cu nume repetate (Halta X / Stația X) sau scrise diferit. Stațiile ambigue rămân nepotrivite, iar Muntaro nu ghicește coordonate.
 - **Licențe diferite.** Ferotrafic folosește CC BY 4.0, ceilalți OGL-ROU-1.0. Atribuirea trebuie făcută per operator, iar licența se verifică la fiecare an nou.
 - **Doar orar planificat.** Datele nu acoperă întârzieri, anulări sau închideri de linie din timpul anului. De exemplu, linia Cluj-Napoca–Oradea a rămas deservită de autobuze în timpul lucrărilor ([Capital, noiembrie 2026](https://www.capital.ro/1710196.html)). Interfața trebuie să spună clar că e orarul planificat și să trimită la sursa oficială.
 - **Disponibilitatea portalului.** data.gov.ro nu a răspuns din mediul nostru. Importul trebuie să poată rula pe un fișier descărcat manual (`--file`), iar descărcarea automată e un pas separat, cu reîncercări și erori clare.

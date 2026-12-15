@@ -5,7 +5,7 @@
 
 ## Context
 
-Montaro se construiește de la zero de mai mulți agenți AI care lucrează în paralel. Fiecare zonă a aplicației are nevoie de un loc stabil, ca agenții să nu modifice aceleași fișiere.
+Muntaro se construiește de la zero de mai mulți agenți AI care lucrează în paralel. Fiecare zonă a aplicației are nevoie de un loc stabil, ca agenții să nu modifice aceleași fișiere.
 
 ## Decizii
 

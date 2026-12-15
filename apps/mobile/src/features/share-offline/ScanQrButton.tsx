@@ -93,7 +93,7 @@ export function ScanQrButton(): ReactNode {
     if (handled.current) return;
     const route = decodeRoute(data);
     if (!route) {
-      // Not a Montaro route: keep looking, but tell the person once.
+      // Not a Muntaro route: keep looking, but tell the person once.
       setError('invalid');
       return;
     }

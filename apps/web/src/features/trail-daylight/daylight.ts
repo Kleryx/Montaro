@@ -19,7 +19,7 @@ function pad(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-/** `YYYY-MM-DD` of `date` in the Montaro time zone. */
+/** `YYYY-MM-DD` of `date` in the Muntaro time zone. */
 export function isoDay(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: TIME_ZONE,
@@ -31,14 +31,14 @@ export function isoDay(date: Date): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
-/** Today (`offsetDays` = 0) or a later day, as `YYYY-MM-DD` in the Montaro time zone. */
+/** Today (`offsetDays` = 0) or a later day, as `YYYY-MM-DD` in the Muntaro time zone. */
 export function dayFromNow(offsetDays: number, now: Date = new Date()): string {
   const [y, m, d] = isoDay(now).split('-').map(Number) as [number, number, number];
   const shifted = new Date(Date.UTC(y, m - 1, d + offsetDays));
   return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}`;
 }
 
-/** The instant of a wall-clock `day` (`YYYY-MM-DD`) and `time` (`HH:MM`) in the Montaro zone. */
+/** The instant of a wall-clock `day` (`YYYY-MM-DD`) and `time` (`HH:MM`) in the Muntaro zone. */
 export function zonedInstant(day: string, time: string): Date | null {
   const dayParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   const timeParts = /^(\d{2}):(\d{2})$/.exec(time);

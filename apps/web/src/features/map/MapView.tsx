@@ -72,7 +72,7 @@ function toLocale(locale: string): MapLocale {
   return locale === 'en' ? 'en' : 'ro';
 }
 
-/** The Montaro map: MapLibre GL with the Outdoor style in the app theme and language. */
+/** The Muntaro map: MapLibre GL with the Outdoor style in the app theme and language. */
 export function MapView({
   syncUrl = false,
   className,

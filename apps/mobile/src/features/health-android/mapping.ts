@@ -10,7 +10,7 @@ export const EXERCISE_TYPE: Record<HealthWorkoutKind, number> = {
   snowshoeing: 63, // SNOWSHOEING
 };
 
-/** Montaro activity type -> Health Connect exercise type (via ferrata and the rest are "other workout"). */
+/** Muntaro activity type -> Health Connect exercise type (via ferrata and the rest are "other workout"). */
 export function exerciseTypeFor(kind: HealthWorkoutKind): number {
   return EXERCISE_TYPE[kind];
 }

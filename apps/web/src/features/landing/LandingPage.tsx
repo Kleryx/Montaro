@@ -22,7 +22,7 @@ import { TrailCarousel } from './TrailCarousel';
 import { type JourneyItem, type JourneyStop, TrailJourney } from './TrailJourney';
 import { TrailRow } from './TrailRow';
 
-/** Icons of everything Montaro does on the web, by feature. */
+/** Icons of everything Muntaro does on the web, by feature. */
 const ICONS_ALL = [
   {
     key: 'explore',
@@ -135,7 +135,7 @@ const ICONS_ALL = [
   },
 ] as const;
 
-/** The AI functions that exist in Montaro (#698). */
+/** The AI functions that exist in Muntaro (#698). */
 const AI_FUNCTIONS = [
   {
     key: 'search',
@@ -200,8 +200,8 @@ const ICON = {
 /**
  * The page the app opens on (#656, #660), after the layout of the big outdoor apps: a full-width
  * hero with changing photos, a pill search and three shortcuts; a row of real trails with arrows;
- * the three features beside screenshots of Montaro; and discovery tabs. Everything comes from the
- * Montaro API; nothing is invented or called safe.
+ * the three features beside screenshots of Muntaro; and discovery tabs. Everything comes from the
+ * Muntaro API; nothing is invented or called safe.
  */
 export async function LandingPage({ data }: { data: Promise<LandingData> }) {
   const t = await getTranslations('landing');

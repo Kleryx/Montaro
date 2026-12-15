@@ -119,7 +119,7 @@ function trailPath(points: Point[], swing: number): string {
 }
 
 /**
- * The tour of Montaro on the landing page: a marked trail runs down the page and a pin walks it as
+ * The tour of Muntaro on the landing page: a marked trail runs down the page and a pin walks it as
  * the visitor scrolls, stopping at each part of the app. The content is plain HTML that reads in
  * order without JavaScript; the trail and the pin are decoration on top. With
  * `prefers-reduced-motion` the trail is drawn whole and the pin stays away.

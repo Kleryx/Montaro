@@ -78,7 +78,7 @@ export const EVENTS_TEXT: Record<EventsLocale, EventsText> = {
     title: 'Evenimente montane',
     lead: 'Marșuri, tururi ghidate, întâlniri și acțiuni de curățare a traseelor, în munții din România.',
     disclaimer:
-      'Datele sunt trimise de organizatori și verificate doar ca formă de către echipa Montaro. Data, locul și condițiile pot fi schimbate: nu sunt garantate. Verifică întotdeauna la sursa oficială, prin linkul evenimentului. Niciun traseu nu e declarat sigur.',
+      'Datele sunt trimise de organizatori și verificate doar ca formă de către echipa Muntaro. Data, locul și condițiile pot fi schimbate: nu sunt garantate. Verifică întotdeauna la sursa oficială, prin linkul evenimentului. Niciun traseu nu e declarat sigur.',
     noCompetitions:
       'Nu publicăm curse, concursuri sau competiții. Evenimentele propuse apar abia după verificarea unui administrator.',
     kinds: {
@@ -167,7 +167,7 @@ export const EVENTS_TEXT: Record<EventsLocale, EventsText> = {
     title: 'Mountain events',
     lead: 'Marches, guided tours, meetups and trail clean-ups in the mountains of Romania.',
     disclaimer:
-      'Details are sent by organizers and checked by the Montaro team only for form. Dates, places and conditions can change: they are not guaranteed. Always check the official source through the event link. No trail is declared safe.',
+      'Details are sent by organizers and checked by the Muntaro team only for form. Dates, places and conditions can change: they are not guaranteed. Always check the official source through the event link. No trail is declared safe.',
     noCompetitions:
       'We do not publish races, contests or competitions. Proposed events appear only after an administrator verifies them.',
     kinds: {

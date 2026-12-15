@@ -36,7 +36,7 @@ export const healthKitPort: HealthPort = {
   async requestWriteAccess() {
     if (Platform.OS !== 'ios') return false;
     const lib = await load();
-    // Only write permission (no `toRead`): Montaro never reads Apple Health.
+    // Only write permission (no `toRead`): Muntaro never reads Apple Health.
     await lib.requestAuthorization({
       toShare: ['HKWorkoutTypeIdentifier', 'HKWorkoutRouteTypeIdentifier'],
     });

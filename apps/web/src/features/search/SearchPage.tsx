@@ -19,7 +19,7 @@ const EXAMPLES = ['one', 'two', 'three', 'five'] as const;
 
 /**
  * `/search?q=…` (and `&ai=1`): the one search page. A field on top, a switch between exact results
- * and Montaro AI that keeps the question, and under it the results of the chosen mode.
+ * and Muntaro AI that keeps the question, and under it the results of the chosen mode.
  */
 export function SearchPage({ q, ai }: { q: string; ai: boolean }) {
   const t = useTranslations('search');

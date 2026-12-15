@@ -22,7 +22,7 @@ const ROTATE_MS = 3500;
 
 /**
  * The search of the landing page (#685): the visitor describes the hike and the AI search (#98)
- * turns it into filters; the trails come from Montaro. Without a configured provider
+ * turns it into filters; the trails come from Muntaro. Without a configured provider
  * (`provider_not_configured`) the regular search takes over with a note, never made-up AI results.
  */
 export function LandingSearch() {

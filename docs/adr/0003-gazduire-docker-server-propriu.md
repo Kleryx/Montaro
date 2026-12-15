@@ -5,7 +5,7 @@
 
 ## Decizie
 
-Montaro va rula în producție pe **server propriu închiriat, cel mai probabil la Hetzner**, cu
+Muntaro va rula în producție pe **server propriu închiriat, cel mai probabil la Hetzner**, cu
 **Docker Compose**: configurarea din `infra/prod/` (Caddy cu TLS automat, API, worker, web, Martin,
 GraphHopper, Redis, MongoDB, pipeline-uri și `scheduler`), plus `infra/backup/` și
 `infra/monitoring/`.

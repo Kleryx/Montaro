@@ -1,4 +1,4 @@
-# Convențiile API-ului Montaro
+# Convențiile API-ului Muntaro
 
 Toate modulele urmează aceste reguli. Rezumatul lor e și în `AGENTS.md` (secțiunea „API”).
 

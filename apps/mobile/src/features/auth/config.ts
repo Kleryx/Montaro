@@ -1,6 +1,6 @@
 import type { Locale } from '@/lib/i18n';
 
-/** Address of the Montaro website; password reset, data export and account deletion live there. */
+/** Address of the Muntaro website; password reset, data export and account deletion live there. */
 export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000').replace(
   /\/+$/,
   '',

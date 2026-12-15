@@ -41,7 +41,7 @@ export interface MontaroMapViewProps {
 }
 
 /**
- * The Montaro map: MapLibre with the shared Outdoor style (`@montaro/map-style`) in the app theme
+ * The Muntaro map: MapLibre with the shared Outdoor style (`@montaro/map-style`) in the app theme
  * and language, read from a local file so it also works without internet. Other screens reuse it
  * and pass their own layers as children.
  */

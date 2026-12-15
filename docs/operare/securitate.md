@@ -1,6 +1,6 @@
 # Securitate
 
-Acest document mapează controalele existente ale Montaro pe categoriile OWASP ASVS 4.0, nivelul 2, și descrie politica de raportare a vulnerabilităților. Nu este o certificare: fiecare rând spune ce există în cod și ce lipsește. Golurile sunt trecute explicit, ca să nu se creadă că sunt acoperite.
+Acest document mapează controalele existente ale Muntaro pe categoriile OWASP ASVS 4.0, nivelul 2, și descrie politica de raportare a vulnerabilităților. Nu este o certificare: fiecare rând spune ce există în cod și ce lipsește. Golurile sunt trecute explicit, ca să nu se creadă că sunt acoperite.
 
 ## Raportarea vulnerabilităților
 

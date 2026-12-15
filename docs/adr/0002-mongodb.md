@@ -6,7 +6,7 @@
 
 ## Decizie
 
-Echipa a decis ca baza de date a Montaro să fie **MongoDB 8**, în locul PostgreSQL 17 cu PostGIS 3.5. Accesul se face din API cu driverul oficial **PyMongo** (API-ul asincron `AsyncMongoClient`). SQLAlchemy, GeoAlchemy2, asyncpg și Alembic au fost scoase.
+Echipa a decis ca baza de date a Muntaro să fie **MongoDB 8**, în locul PostgreSQL 17 cu PostGIS 3.5. Accesul se face din API cu driverul oficial **PyMongo** (API-ul asincron `AsyncMongoClient`). SQLAlchemy, GeoAlchemy2, asyncpg și Alembic au fost scoase.
 
 Decizia a fost luată în cunoștință de cauză. Consecințele de mai jos au fost prezentate înainte și acceptate.
 

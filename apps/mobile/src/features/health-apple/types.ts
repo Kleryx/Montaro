@@ -1,6 +1,6 @@
 /** Ports and shapes of the Apple Health feature. Nothing here reads from Apple Health: only writes. */
 
-/** Workout kinds Montaro writes; the iOS adapter maps each to an `HKWorkoutActivityType`. */
+/** Workout kinds Muntaro writes; the iOS adapter maps each to an `HKWorkoutActivityType`. */
 export type HealthWorkoutKind = 'hiking' | 'running' | 'cycling' | 'skiing' | 'snowshoeing' | 'other';
 
 /** One point of the route, as the phone recorded it. */

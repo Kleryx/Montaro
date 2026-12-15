@@ -14,7 +14,7 @@ const MAP_HEIGHT = 300;
 const FIT_PADDING = { top: 40, right: 40, bottom: 40, left: 40 };
 
 /**
- * The trail on the Montaro map. The geometry is a `MultiLineString`, so the parts stay separate:
+ * The trail on the Muntaro map. The geometry is a `MultiLineString`, so the parts stay separate:
  * a gap in OpenStreetMap is left empty, never joined by a line.
  */
 export function TrailMapView({ trail }: { trail: TrailDetail }): ReactNode {

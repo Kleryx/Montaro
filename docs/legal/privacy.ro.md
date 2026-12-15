@@ -7,7 +7,7 @@ effective_date: null
 
 ## Cine suntem
 
-Operatorul datelor tale personale este **[de completat: denumirea operatorului]**, **[de completat: date de identificare și adresa operatorului]**. Contact pentru date personale: **[de completat: adresa de e-mail de contact]**. Ciorna de față descrie ce face aplicația Montaro în prezent și nu a fost încă revizuită juridic.
+Operatorul datelor tale personale este **[de completat: denumirea operatorului]**, **[de completat: date de identificare și adresa operatorului]**. Contact pentru date personale: **[de completat: adresa de e-mail de contact]**. Ciorna de față descrie ce face aplicația Muntaro în prezent și nu a fost încă revizuită juridic.
 
 ## Ce date colectăm
 

@@ -105,16 +105,16 @@ export const PAGE_MESSAGES: Record<Locale, PageMessages> = {
     conditionsNote:
       'Verifică vremea și condițiile înainte de plecare: niciun traseu nu este sigur în sine.',
     trailSeoHeading: 'Despre traseu',
-    breadcrumbHome: 'Montaro',
+    breadcrumbHome: 'Muntaro',
     breadcrumbTrails: 'Trasee',
     breadcrumbMassifs: 'Masive',
     massifTitle: (name, count) =>
       count === null ? `${name} – trasee și cabane` : `${name} – ${count} trasee și cabane`,
-    massifIntro: (name, parts) => `În ${name} Montaro are ${parts.join(', ')}.`,
+    massifIntro: (name, parts) => `În ${name} Muntaro are ${parts.join(', ')}.`,
     massifIntroCount: (count) => `${count} ${count === 1 ? 'traseu' : 'trasee'} de drumeție`,
     massifIntroMaxEle: (ele) => `altitudine maximă de ${ele} pe aceste trasee`,
     massifIntroHuts: (count) => `${count} ${count === 1 ? 'cabană sau refugiu' : 'cabane și refugii'} pe hartă`,
-    massifDescriptionFallback: (name) => `Traseele și cabanele din ${name} pe Montaro.`,
+    massifDescriptionFallback: (name) => `Traseele și cabanele din ${name} pe Muntaro.`,
     massifTrailsHeading: 'Trasee',
     massifNoTrails: 'Nu avem încă trasee pentru acest masiv.',
     massifHutsHeading: 'Cabane și refugii',
@@ -131,7 +131,7 @@ export const PAGE_MESSAGES: Record<Locale, PageMessages> = {
     unnamedHut: 'Fără nume',
     faqMassifTrails: (name) => `Câte trasee are masivul ${name}?`,
     faqMassifTrailsAnswer: (count) =>
-      `Montaro are ${count} ${count === 1 ? 'traseu' : 'trasee'} de drumeție în acest masiv, după datele OpenStreetMap. Lista poate fi incompletă.`,
+      `Muntaro are ${count} ${count === 1 ? 'traseu' : 'trasee'} de drumeție în acest masiv, după datele OpenStreetMap. Lista poate fi incompletă.`,
     faqMassifLongest: (name) => `Care este cel mai lung traseu din ${name}?`,
     faqMassifLongestAnswer: (trail, length) =>
       `Cel mai lung traseu din datele noastre este ${trail}, cu ${length}.`,
@@ -182,16 +182,16 @@ export const PAGE_MESSAGES: Record<Locale, PageMessages> = {
     faqMassifAnswer: (massifs) => `The trail goes through ${massifs}.`,
     conditionsNote: 'Check the weather and conditions before you go: no trail is safe in itself.',
     trailSeoHeading: 'About the trail',
-    breadcrumbHome: 'Montaro',
+    breadcrumbHome: 'Muntaro',
     breadcrumbTrails: 'Trails',
     breadcrumbMassifs: 'Massifs',
     massifTitle: (name, count) =>
       count === null ? `${name} – trails and huts` : `${name} – ${count} trails and huts`,
-    massifIntro: (name, parts) => `In ${name} Montaro has ${parts.join(', ')}.`,
+    massifIntro: (name, parts) => `In ${name} Muntaro has ${parts.join(', ')}.`,
     massifIntroCount: (count) => `${count} hiking ${count === 1 ? 'trail' : 'trails'}`,
     massifIntroMaxEle: (ele) => `a highest point of ${ele} on these trails`,
     massifIntroHuts: (count) => `${count} ${count === 1 ? 'hut or shelter' : 'huts and shelters'} on the map`,
-    massifDescriptionFallback: (name) => `Trails and huts in ${name} on Montaro.`,
+    massifDescriptionFallback: (name) => `Trails and huts in ${name} on Muntaro.`,
     massifTrailsHeading: 'Trails',
     massifNoTrails: 'We have no trails for this massif yet.',
     massifHutsHeading: 'Huts and shelters',
@@ -208,7 +208,7 @@ export const PAGE_MESSAGES: Record<Locale, PageMessages> = {
     unnamedHut: 'Unnamed',
     faqMassifTrails: (name) => `How many trails does ${name} have?`,
     faqMassifTrailsAnswer: (count) =>
-      `Montaro has ${count} hiking ${count === 1 ? 'trail' : 'trails'} in this massif, from OpenStreetMap data. The list may be incomplete.`,
+      `Muntaro has ${count} hiking ${count === 1 ? 'trail' : 'trails'} in this massif, from OpenStreetMap data. The list may be incomplete.`,
     faqMassifLongest: (name) => `What is the longest trail in ${name}?`,
     faqMassifLongestAnswer: (trail, length) =>
       `The longest trail in our data is ${trail}, at ${length}.`,

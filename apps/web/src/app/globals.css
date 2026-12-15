@@ -42,7 +42,7 @@
 
 @layer base {
 
-  /* Checkboxes and radio buttons in the colours of Montaro (forest green, white tick), not the
+  /* Checkboxes and radio buttons in the colours of Muntaro (forest green, white tick), not the
      browser's blue. In the base layer, so a size or a class on the input still wins. */
   input[type='checkbox'],
   input[type='radio'] {
@@ -146,7 +146,7 @@ textarea:focus {
   outline: none;
 }
 
-/* The browser's clear button in search fields is blue, off Montaro's colours: hidden everywhere.
+/* The browser's clear button in search fields is blue, off Muntaro's colours: hidden everywhere.
    The main search draws its own clear button. */
 input[type='search']::-webkit-search-cancel-button {
   -webkit-appearance: none;
@@ -154,7 +154,7 @@ input[type='search']::-webkit-search-cancel-button {
   display: none;
 }
 
-/* Montaro's own tooltips (TitleTooltips), in place of the browser's native `title` box. */
+/* Muntaro's own tooltips (TitleTooltips), in place of the browser's native `title` box. */
 .mt-tooltip {
   position: fixed;
   top: 0;

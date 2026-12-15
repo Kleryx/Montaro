@@ -45,7 +45,7 @@ function join(base: string, spoken: string): string {
 
 /**
  * Dictation with the browser's own speech recognition: the text appears while one speaks.
- * Nothing is recorded or sent by Montaro; `supported` is false where the browser has none.
+ * Nothing is recorded or sent by Muntaro; `supported` is false where the browser has none.
  */
 export function useDictation(lang: string, text: string, setText: (value: string) => void) {
   const [supported, setSupported] = useState(false);

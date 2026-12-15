@@ -1,6 +1,6 @@
 # Accesibilitate: testare automată și manuală
 
-Montaro trebuie să fie utilizabil cu tastatura, cu cititoare de ecran și pe ecrane cu contrast mare (WCAG 2.2 AA). Auditul automat prinde regresiile; testarea manuală prinde ce nu poate prinde o unealtă.
+Muntaro trebuie să fie utilizabil cu tastatura, cu cititoare de ecran și pe ecrane cu contrast mare (WCAG 2.2 AA). Auditul automat prinde regresiile; testarea manuală prinde ce nu poate prinde o unealtă.
 
 ## Verificări automate
 

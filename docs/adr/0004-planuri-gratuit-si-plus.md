@@ -1,16 +1,16 @@
-# ADR 0004: Planurile Gratuit și Montaro Plus
+# ADR 0004: Planurile Gratuit și Muntaro Plus
 
 - Stare: acceptat
 - Data: 2026-12-10
 
 ## Decizie
 
-Montaro are două planuri: **Gratuit** și **Montaro Plus**, un plan plătit, lunar sau anual cu
+Muntaro are două planuri: **Gratuit** și **Muntaro Plus**, un plan plătit, lunar sau anual cu
 reducere. Aplicația se bazează mult pe funcții AI, iar o parte din ele costă la fiecare cerere;
 planul plătit acoperă acest cost.
 
 Până acum abonamentul „Susținător” (19 lei/lună, 149 lei/an) nu deblochează nimic
-(`modules/billing/service.py`). Montaro Plus îl înlocuiește și păstrează aceste prețuri de pornire.
+(`modules/billing/service.py`). Muntaro Plus îl înlocuiește și păstrează aceste prețuri de pornire.
 
 ### Ce intră în fiecare plan
 
@@ -20,7 +20,7 @@ Până acum abonamentul „Susținător” (19 lei/lună, 149 lei/an) nu debloch
 - tot ce ține de siguranță: alerte, vreme pe traseu, urgență, plan de tură, partajare live;
 - căutarea AI, cu limită zilnică, inclusiv fără cont, pe pagina de pornire (landing).
 
-**Montaro Plus**
+**Muntaro Plus**
 
 - mai multe cereri AI pe zi;
 - asistentul AI pe traseu și planificarea cu AI, fără limită strictă (fair use);
@@ -84,7 +84,7 @@ Ce intră în fiecare plan se va mai schimba și poate apărea un al treilea pla
 - Planul Gratuit rămâne complet pentru descoperit, planificat și mers pe munte în siguranță; Plus
   adaugă comoditate și funcții AI.
 - Costul AI e limitat pe plan și pe aplicație (#742), nu lăsat deschis.
-- Referințele la „Susținător” din cod și texte se înlocuiesc cu Montaro Plus pe măsură ce se
+- Referințele la „Susținător” din cod și texte se înlocuiesc cu Muntaro Plus pe măsură ce se
   construiesc #741–#746.
 - `CLAUDE.md` nu se schimbă prin acest ADR. O mențiune acolo se adaugă doar dacă owner-ul o cere
   în PR.

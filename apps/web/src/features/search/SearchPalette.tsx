@@ -47,7 +47,7 @@ function Spark({ className = 'size-5' }: { className?: string }) {
 }
 
 /**
- * The search of the whole app: one field, exact results while typing and "Ask Montaro AI" as the
+ * The search of the whole app: one field, exact results while typing and "Ask Muntaro AI" as the
  * first row. Opened from the header pill, with `⌘K` / `Ctrl K` or `/`. Keyboard: arrows move,
  * Enter opens, Tab picks the AI row, Escape closes.
  */

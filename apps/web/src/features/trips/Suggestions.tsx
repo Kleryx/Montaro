@@ -30,7 +30,7 @@ const SPLIT_ERRORS = [
 
 /**
  * "Sugestii de popas": huts, shelters and camp sites within 1000 m of the end of a day, read
- * from the saved trip. Montaro never says a place is open: the fixed note is always shown.
+ * from the saved trip. Muntaro never says a place is open: the fixed note is always shown.
  */
 export function OvernightSuggestions({
   tripId,

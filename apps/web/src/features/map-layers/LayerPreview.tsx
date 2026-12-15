@@ -4,7 +4,7 @@ import { cn } from '@montaro/ui';
 
 /**
  * Small pictures of the map in the layers panel, so the user sees what a choice does before
- * choosing (owner, 12.12.2026). They are real captures of the Montaro map, in `public/map-previews`.
+ * choosing (owner, 12.12.2026). They are real captures of the Muntaro map, in `public/map-previews`.
  */
 const PREVIEWS = new Set([
   'map',

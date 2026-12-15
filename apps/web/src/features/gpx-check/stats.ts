@@ -3,7 +3,7 @@ import type { GpxTrack, ParseResult } from '@/features/planner-gpx/api';
 /** Elevation changes smaller than this are GPS noise and are not counted as climbing. */
 const CLIMB_THRESHOLD_M = 3;
 
-/** Romania with a small margin: Montaro covers only Romania. */
+/** Romania with a small margin: Muntaro covers only Romania. */
 const ROMANIA = { west: 20.2, south: 43.6, east: 29.8, north: 48.3 };
 
 export interface LineStats {
@@ -87,7 +87,7 @@ export function romaniaCoverage(coords: [number, number][]): 'inside' | 'partly'
   return inside === 0 ? 'outside' : 'partly';
 }
 
-/** What the file can be used for in Montaro. */
+/** What the file can be used for in Muntaro. */
 export function usage(result: ParseResult): 'activity' | 'plan' | 'pointsOnly' {
   if (result.tracks.length > 0) return 'activity';
   if (result.routes.length > 0) return 'plan';
