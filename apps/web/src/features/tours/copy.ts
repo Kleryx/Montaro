@@ -6,6 +6,7 @@ export const COPY = {
       'Ture conduse de ghizi verificați, cu locuri limitate. Ceri un loc, iar ghidul îl confirmă sau îl refuză. Dificultatea o declară ghidul și nu înseamnă că o tură este sigură.',
     noPayment:
       'Muntaro nu încasează banii și nu garantează tura. Prețul este doar afișat, iar ghidul îl încasează direct.',
+    paymentNote: 'Banii se achită ghidului, în persoană. Muntaro nu procesează plăți.',
     guideOnly: 'Doar ghizii verificați pot crea ture.',
     becomeGuide: 'Cere verificarea ca ghid',
     guideCheckFailed: 'Nu am putut verifica dacă ești ghid verificat.',
@@ -180,6 +181,7 @@ export const COPY = {
       'Tours led by verified guides, with limited seats. You ask for a seat and the guide confirms or declines it. The difficulty is declared by the guide and does not mean a tour is safe.',
     noPayment:
       'Muntaro does not collect any money and does not guarantee the tour. The price is only shown and the guide collects it directly.',
+    paymentNote: 'You pay the guide in person. Muntaro does not process payments.',
     guideOnly: 'Only verified guides can create tours.',
     becomeGuide: 'Apply for guide verification',
     guideCheckFailed: 'We could not check whether you are a verified guide.',

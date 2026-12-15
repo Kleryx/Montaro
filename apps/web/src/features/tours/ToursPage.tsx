@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, EmptyState, Input } from '@montaro/ui';
+import { Button, Callout, EmptyState, Input, Select } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale } from 'next-intl';
 import { useState } from 'react';
@@ -84,7 +84,6 @@ const NO_FILTERS: TourFilters = {
   priceMax: '',
   seats: false,
 };
-const FIELD = 'rounded-md border border-border-strong bg-surface p-3';
 
 function Filters({
   value,
@@ -119,24 +118,16 @@ function Filters({
         value={value.dateTo}
         onChange={(e) => set('dateTo', e.target.value)}
       />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="tour-filter-massif" className="font-medium">
-          {c.filters.massif}
-        </label>
-        <select
-          id="tour-filter-massif"
-          className={FIELD}
-          value={value.areaId}
-          onChange={(e) => set('areaId', e.target.value)}
-        >
-          <option value="">{c.filters.allMassifs}</option>
-          {(massifs.data?.items ?? []).map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        id="tour-filter-massif"
+        label={c.filters.massif}
+        value={value.areaId}
+        onValueChange={(next) => set('areaId', next)}
+        options={[
+          { value: '', label: c.filters.allMassifs },
+          ...(massifs.data?.items ?? []).map((m) => ({ value: m.id, label: m.name })),
+        ]}
+      />
       <Input
         label={c.filters.priceMax}
         inputMode="decimal"
@@ -277,13 +268,14 @@ export function ToursPage() {
             <CreateTourEntry />
           </div>
           <p>{c.intro}</p>
-          <Callout variant="info" title={c.detail.safetyTitle}>
-            {c.noPayment}
-          </Callout>
           <PublicTours />
           <Link href="/tours/mine" className="underline">
             {c.myToursLink}
           </Link>
+          {/* At the end, and short: the money goes to the guide, in person (#1268). */}
+          <Callout variant="info" title={c.detail.safetyTitle}>
+            {c.paymentNote}
+          </Callout>
         </div>
       )}
     </GroupsGate>
