@@ -29,7 +29,9 @@
     "nearLoading": "Looking for trails nearby…",
     "nearDenied": "We could not get your location. Showing trails to discover.",
     "nearError": "The trails nearby could not be loaded. Showing trails to discover.",
-    "nearEmpty": "We found no trails nearby. Showing trails to discover."
+    "nearEmpty": "We found no trails nearby. Showing trails to discover.",
+    "retrying": "Loading the trails…",
+    "retry": "Try again"
   },
   "card": {
     "unknown": "unknown",

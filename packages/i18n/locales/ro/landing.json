@@ -29,7 +29,9 @@
     "nearLoading": "Se caută traseele din apropiere…",
     "nearDenied": "Nu am putut afla locația ta. Rămân traseele de descoperit.",
     "nearError": "Traseele din apropiere nu s-au putut încărca. Rămân traseele de descoperit.",
-    "nearEmpty": "Nu am găsit trasee în apropiere. Rămân traseele de descoperit."
+    "nearEmpty": "Nu am găsit trasee în apropiere. Rămân traseele de descoperit.",
+    "retrying": "Se încarcă traseele…",
+    "retry": "Încearcă din nou"
   },
   "card": {
     "unknown": "necunoscut",

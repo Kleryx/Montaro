@@ -1,9 +1,12 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useQuery } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 
+import { fetchTrailPage, trailPageSchema } from '@/features/explore/api';
 import { Link } from '@/i18n/navigation';
+import { apiFetch } from '@/lib/api';
 
 import { LandingTrailCard } from './LandingTrailCard';
 import type { LandingTrails } from './load';
@@ -27,6 +30,29 @@ function Arrow({ direction }: { direction: 'left' | 'right' }) {
   );
 }
 
+/** Cards when the row is loaded in the browser (as many as the server row). */
+const ROW_COUNT = 10;
+const POPULAR_COUNT = 8;
+
+/**
+ * The row asked again from the browser (#1310): the server waits 5 s for the API, which on a
+ * sleeping host can take longer to wake up. Popular trails first, else the first trails.
+ */
+async function loadRow(locale: string, signal: AbortSignal): Promise<LandingTrails> {
+  const popular = await apiFetch(`/api/v1/trails/popular?limit=${POPULAR_COUNT}`, {
+    schema: trailPageSchema,
+    signal,
+  }).catch(() => null);
+  if (popular && popular.items.length > 0) {
+    return { kind: 'ok', trails: popular.items, popular: true };
+  }
+  const page = await fetchTrailPage(new URLSearchParams({ locale }).toString(), null, signal);
+  return { kind: 'ok', trails: page.items.slice(0, ROW_COUNT), popular: false };
+}
+
+/** Waits between tries: about a minute in all, the time a sleeping host needs to wake up. */
+const RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 15_000, 25_000];
+
 const ARROW =
   'flex size-11 items-center justify-center rounded-full border border-border bg-surface hover:bg-surface-muted disabled:cursor-default disabled:opacity-40 disabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
@@ -35,8 +61,25 @@ const ARROW =
  * accepts the location (on a click), "Trails near you" with the closest trails. On desktop the
  * arrows next to the title scroll one screen of cards; on phones the row scrolls with the finger.
  */
-export function TrailRow({ initial }: { initial: LandingTrails }) {
+export function TrailRow({ initial: fromServer }: { initial: LandingTrails }) {
   const t = useTranslations('landing');
+  const locale = useLocale();
+  // What the server could not load is asked again here, with a few patient retries (#1310).
+  const again = useQuery({
+    queryKey: ['landing', 'trail-row', locale],
+    queryFn: ({ signal }) => loadRow(locale, signal),
+    enabled: fromServer.kind === 'unavailable',
+    retry: RETRY_DELAYS_MS.length,
+    retryDelay: (attempt) => RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)] ?? 25_000,
+    staleTime: 5 * 60_000,
+    // After the last try the error stays, with its button; coming back to the tab does not start
+    // another minute of waiting.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const initial: LandingTrails =
+    fromServer.kind === 'ok' ? fromServer : (again.data ?? fromServer);
+  const retrying = fromServer.kind === 'unavailable' && !again.data && !again.isError;
   const { state } = useNearTrails();
   const listRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -143,9 +186,27 @@ export function TrailRow({ initial }: { initial: LandingTrails }) {
           ))}
         </ul>
       ) : (
-        <p role="status" className="rounded-md border border-border p-4 text-text-muted">
-          {initial.kind === 'ok' ? t('trails.empty') : t('trails.unavailable')}
-        </p>
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-md border border-border p-4 text-text-muted"
+        >
+          <p>
+            {initial.kind === 'ok'
+              ? t('trails.empty')
+              : retrying
+                ? t('trails.retrying')
+                : t('trails.unavailable')}
+          </p>
+          {initial.kind === 'unavailable' && !retrying ? (
+            <button
+              type="button"
+              onClick={() => void again.refetch()}
+              className="inline-flex min-h-11 items-center rounded-full border border-text px-5 font-semibold text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              {t('trails.retry')}
+            </button>
+          ) : null}
+        </div>
       )}
       <div>
         <Link
