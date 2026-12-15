@@ -29,9 +29,9 @@ const COPY: Record<
   }
 > = {
   ro: {
-    title: 'Tutoriale video despre echipament',
+    title: 'Tutoriale video',
     intro:
-      'Videoclipuri de pe YouTube despre cum se poartă și se folosește fiecare tip de echipament. Un videoclip se încarcă doar după ce apeși pe el. Conținutul aparține autorilor; nu e un sfat de siguranță și nu declară niciun traseu sigur.',
+      'Videoclipuri de pe YouTube grupate pe teme, despre cum se poartă și se folosește echipamentul. Un videoclip se încarcă doar după ce apeși pe el. Conținutul aparține autorilor; nu e un sfat de siguranță și nu declară niciun traseu sigur.',
     pending: 'În curs de verificare: nu am adăugat încă videoclipuri verificate.',
     play: 'Pornește videoclipul',
     channel: 'Canal',
@@ -48,9 +48,9 @@ const COPY: Record<
     },
   },
   en: {
-    title: 'Gear video tutorials',
+    title: 'Video tutorials',
     intro:
-      'YouTube videos on how to wear and use each type of gear. A video loads only after you click it. The content belongs to its authors; it is not safety advice and does not declare any route safe.',
+      'YouTube videos grouped by topic, on how to wear and use gear. A video loads only after you click it. The content belongs to its authors; it is not safety advice and does not declare any route safe.',
     pending: 'Under review: no verified videos have been added yet.',
     play: 'Play video',
     channel: 'Channel',
@@ -106,14 +106,17 @@ function VideoCard({ video, copy }: { video: VideoTutorial; copy: (typeof COPY)[
   );
 }
 
-export function VideoTutorialsSection() {
+export function TutorialsPage() {
   const locale = useLocale();
   const copy = COPY[locale === 'en' ? 'en' : 'ro'];
   return (
-    <section className="flex flex-col gap-4 print:hidden" aria-labelledby="video-tutorials-title">
-      <h2 id="video-tutorials-title" className="text-2xl font-semibold">
+    <section
+      className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 print:hidden"
+      aria-labelledby="video-tutorials-title"
+    >
+      <h1 id="video-tutorials-title" className="text-3xl font-semibold">
         {copy.title}
-      </h2>
+      </h1>
       <p className="text-sm opacity-80">{copy.intro}</p>
       {TUTORIAL_CATEGORIES.map((category) => {
         const videos = VIDEO_TUTORIALS.filter(
