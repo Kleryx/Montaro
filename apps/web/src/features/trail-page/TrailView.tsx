@@ -26,7 +26,6 @@ import { WeatherSection } from '@/features/trail-weather/WeatherSection';
 
 import type { TrailDetail } from './api';
 import { useTrailPage } from './context';
-import { BackLink } from './BackLink';
 import { SafetyNote } from './States';
 import { TrailActions } from './TrailActions';
 import { TrailCover } from './TrailCover';
@@ -118,7 +117,6 @@ export function TrailView({ trail }: { trail: TrailDetail }) {
   const map = useMemo(() => <TrailMap trail={trail} />, [trail]);
   return (
     <div className="flex flex-col gap-4">
-      <BackLink />
       <TrailAlertWarning slug={trail.slug} href={`#${TRAIL_ALERTS_ANCHOR}`} />
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,34%)] lg:items-start lg:gap-8">
         <div className="-mx-4 h-[260px] md:mx-0 md:h-[340px] md:overflow-hidden md:rounded-card lg:sticky lg:top-[4.5rem] lg:order-2 lg:h-[calc(100dvh-6rem)]">
