@@ -17,7 +17,7 @@ export const winter: MapPalette = {
   trailLine: '#7B2D8E',
   trailCasing: '#FFFFFF',
   text: '#1D2C38',
-  textHalo: '#FFFFFF',
+  textHalo: '#EEF3F7',
   textHaloWidth: 1.5,
   cluster: '#1D2C38',
   clusterText: '#FFFFFF',

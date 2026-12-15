@@ -78,8 +78,6 @@ export const layers: LayerSpecification[] = [
     },
     paint: {
       'text-color': MTB_COLORS.text,
-      'text-halo-color': '#FFFFFF',
-      'text-halo-width': 1.5,
     },
     metadata,
   },

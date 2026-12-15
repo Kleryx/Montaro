@@ -473,8 +473,6 @@ export function trailheadLayers(light: MapPalette): Layer[] {
       paint: {
         'circle-color': light.cluster,
         'circle-radius': ['interpolate', ['linear'], ['get', 'point_count'], 2, 14, 100, 24],
-        'circle-stroke-color': light.textHalo,
-        'circle-stroke-width': 2,
       },
     }),
     tag('trailheads', {
