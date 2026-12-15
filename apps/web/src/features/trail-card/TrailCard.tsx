@@ -6,7 +6,7 @@ import { CONTACTS } from '@montaro/safety-data';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import type { TrailDetail } from '@/features/trail-page/api';
-import { formatLength, splitDuration } from '@/features/trail-page/format';
+import { formatDurationRange, formatLength } from '@/features/trail-page/format';
 
 import { CARD_POI_CATEGORIES, isCardCategory, MAX_CARD_POIS, startPoint } from './geo';
 import { QrCode } from './QrCode';
@@ -29,7 +29,6 @@ export function TrailCard({ trail, trailUrl, generatedAt }: TrailCardProps) {
     format.number(value, options);
   const meters = (value: number | null) =>
     value === null ? unknown : `${number(Math.round(value))} m`;
-  const duration = trail.duration_s === null ? null : splitDuration(trail.duration_s);
   const start = startPoint(trail);
 
   const places = trail.pois
@@ -91,9 +90,9 @@ export function TrailCard({ trail, trailUrl, generatedAt }: TrailCardProps) {
         <Stat
           label={t('stats.duration')}
           value={
-            duration === null
+            trail.duration_s === null
               ? unknown
-              : t('stats.durationValue', { hours: duration.hours, minutes: duration.minutes })
+              : formatDurationRange(trail.duration_s)
           }
         />
       </dl>

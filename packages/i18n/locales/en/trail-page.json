@@ -59,7 +59,8 @@
       "toggle": "How the duration is calculated",
       "formula": "The duration follows the DIN 33466 rule: horizontal time is estimated at 4 km/h, and vertical time at 300 m of ascent per hour and 500 m of descent per hour.",
       "combine": "The larger of the two times is taken, plus half of the smaller one.",
-      "real": "It is an estimate without breaks, not a promise. Your pace, the weather, snow and breaks change the real time."
+      "real": "It is an estimate without breaks, not a promise. Your pace, the weather, snow and breaks change the real time.",
+      "range": "The range shows a faster pace (15% less) and a slower one (25% more) than the estimate, rounded to 15 minutes."
     },
     "effort": "Effort",
     "effortValue": "{value} of 4",

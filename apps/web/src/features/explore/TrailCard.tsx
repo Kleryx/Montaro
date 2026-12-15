@@ -5,6 +5,7 @@ import { Badge, MarkingBadge } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { formatDurationRange } from '@/features/trail-page/format';
 
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { Link } from '@/i18n/navigation';
@@ -100,15 +101,7 @@ export function TrailCard({
       ? null
       : t('card.ascentValue', { value: format.number(Math.round(trail.ascent_m)) });
 
-  let duration: string | null = null;
-  if (trail.duration_s !== null) {
-    const minutes = Math.max(1, Math.round(trail.duration_s / 60));
-    const hours = Math.floor(minutes / 60);
-    duration =
-      hours > 0 && minutes % 60 === 0
-        ? t('card.durationHours', { hours })
-        : t('card.durationValue', { hours, minutes: minutes % 60 });
-  }
+  const duration = trail.duration_s === null ? null : formatDurationRange(trail.duration_s);
 
   const effort =
     trail.effort !== null && trail.effort >= 1 && trail.effort <= 4
