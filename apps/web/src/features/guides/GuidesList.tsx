@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { VerifiedGuideLinks } from '@/features/guide-applications/GuideLinks';
 import { Link } from '@/i18n/navigation';
 
 import { type GuideSummary, areasOf, fetchGuides, guidesKey } from './api';
@@ -58,6 +59,7 @@ export function GuidesList() {
       <h1 className="text-2xl font-bold">{t('list.title')}</h1>
       <p>{t('list.intro')}</p>
       <GuidesDisclaimer />
+      <VerifiedGuideLinks />
 
       <Select
         label={t('list.area')}
