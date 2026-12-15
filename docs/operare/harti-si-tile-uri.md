@@ -25,7 +25,7 @@ ca `null`, iar clienții îl ascund.
 | Sursă | Ce conține | Cum se generează | Stare |
 | --- | --- | --- | --- |
 | `basemap` | harta de bază (OSM) | `montaro-pipelines tiles basemap` | în R2 |
-| `trails` | traseele active din MongoDB | `pipelines/montaro_pipelines/tiles/trails.py` (`write_pmtiles`) | în R2 |
+| `trails` | traseele active din MongoDB, inclusiv urcările pe vârfuri aprobate în admin (desenate doar pe porțiunea mersă, cu marcajul traseului urmat acolo); după o aprobare, fișierul trebuie regenerat și urcat ca să apară pe hartă | `pipelines/montaro_pipelines/tiles/trails.py` (`write_pmtiles`) | în R2 |
 | `trailheads`, `pois` | puncte de plecare și puncte de interes | `pipelines/montaro_pipelines/tiles/points.py` (`write_pmtiles`) | în R2 |
 | `terrain` | relief 3D (raster DEM) | `montaro-pipelines tiles terrain` | în R2 |
 | `slope` | panta | `montaro-pipelines tiles slope` | în R2 |

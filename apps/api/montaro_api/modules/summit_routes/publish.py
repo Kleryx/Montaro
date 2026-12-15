@@ -129,6 +129,31 @@ def _trail_fields(route: Document) -> Document:
     }
 
 
+def _key(coord: list[float]) -> tuple[float, float]:
+    return (round(float(coord[0]), 7), round(float(coord[1]), 7))
+
+
+async def _way_members(db: Database, trail_id: uuid.UUID, route: Document) -> list[Document]:
+    """The OSM ways the ascent walks, in order: the route's points are the ways' own nodes."""
+    position = {}
+    for index, coord in enumerate(route["geom"]["coordinates"]):
+        position.setdefault(_key(coord), index)
+    leg_ids = [leg["trail_id"] for leg in route.get("legs") or []]
+    way_ids = await db[m.TRAIL_WAY_MEMBERS].distinct("way_id", {"trail_id": {"$in": leg_ids}})
+    used = []
+    async for way in db[m.TRAIL_WAYS].find({"_id": {"$in": way_ids}}, {"geom": 1}):
+        geom = way.get("geom") or {}
+        if geom.get("type") != "LineString":
+            continue
+        hits = [position[k] for k in map(_key, geom["coordinates"]) if k in position]
+        if len(hits) >= 2:
+            used.append((min(hits), way["_id"], hits[0] > hits[-1]))
+    return [
+        {"trail_id": trail_id, "sequence": n, "way_id": way_id, "role": "", "reversed": reversed_}
+        for n, (_, way_id, reversed_) in enumerate(sorted(used))
+    ]
+
+
 async def publish(db: Database, route: Document) -> Document:
     """Creates (or updates and reactivates) the trail of an approved ascent; returns it."""
     fields = _trail_fields(route)
@@ -166,6 +191,11 @@ async def publish(db: Database, route: Document) -> Document:
             },
             upsert=True,
         )
+
+    # The ways put the trail on the map (the `trails` tiles are built from them).
+    await db[m.TRAIL_WAY_MEMBERS].delete_many({"trail_id": trail_id})
+    if members := await _way_members(db, trail_id, route):
+        await db[m.TRAIL_WAY_MEMBERS].insert_many(members)
 
     await db[m.TRAIL_POIS].delete_many({"trail_id": trail_id})
     if links := await _trail_pois(db, trail_id, route):

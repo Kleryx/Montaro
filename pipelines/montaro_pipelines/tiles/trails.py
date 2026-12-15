@@ -19,6 +19,7 @@ Contract (issue #36):
 
 import gzip
 import math
+import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
@@ -79,6 +80,8 @@ class TrailLine:
     marking_color: str | None
     offset_index: int = 0
     offset_count: int = 1
+    #: Only the part of the way a composed trail walks (an approved summit ascent).
+    geom: LineString | None = None
 
 
 @dataclass
@@ -108,6 +111,13 @@ class TrailTiles:
             for doc in db.trails.find(
                 {"status": "active"},
                 {"slug": 1, "name": 1, "activity": 1, "marking": 1, "sac_scale_max": 1, "tags.mtb_scale_max": 1, "tags.winter": 1, "tags.piste:difficulty": 1},
+            )
+        }
+        # Trails composed of marked trails walk only part of their first and last way.
+        composed = {
+            doc["_id"]: (doc.get("composed_of") or [], {_key(c) for c in doc["geom"]["coordinates"][0]})
+            for doc in db.trails.find(
+                {"status": "active", "composed_of": {"$exists": True}}, {"geom": 1, "composed_of": 1}
             )
         }
         lines_by_way: dict[int, dict[str, TrailLine]] = defaultdict(dict)
@@ -148,15 +158,22 @@ class TrailTiles:
             )
             lines_by_way[member["way_id"]][trail_id] = line
 
+        _take_leg_markings(lines_by_way, composed)
         ways = []
         for doc in db.trail_ways.find({"_id": {"$in": list(lines_by_way)}}):
+            way_geom = cast(LineString, shape(doc["geom"]))
+            for line in lines_by_way[doc["_id"]].values():
+                if (entry := composed.get(uuid.UUID(line.trail_id))) is not None:
+                    walked = [c for c in way_geom.coords if _key(c) in entry[1]]
+                    if len(walked) >= 2:
+                        line.geom = LineString(walked)
             lines = sorted(lines_by_way[doc["_id"]].values(), key=offset_sort_key)
             for index, line in enumerate(lines):
                 line.offset_index = index
                 line.offset_count = len(lines)
             properties = _clean({"way_id": doc["_id"], **{k: doc.get(k) for k in WAY_PROPERTIES}})
             properties["routes_count"] = len(lines)
-            ways.append(Way(doc["_id"], cast(LineString, shape(doc["geom"])), properties, lines))
+            ways.append(Way(doc["_id"], way_geom, properties, lines))
         ways.sort(key=lambda way: way.way_id)
         return cls(ways)
 
@@ -178,12 +195,19 @@ class TrailTiles:
             if geom.is_empty:
                 continue
             for line in way.lines:
+                line_geom = geom
+                if line.geom is not None:
+                    line_geom = clip_by_rect(
+                        shapely.transform(line.geom, project).simplify(SIMPLIFY_PX), *clip
+                    )
+                    if line_geom.is_empty:
+                        continue
                 properties = {
                     **line.properties,
                     "offset_index": line.offset_index,
                     "offset_count": line.offset_count,
                 }
-                lines.append({"geometry": geom, "properties": properties})
+                lines.append({"geometry": line_geom, "properties": properties})
             if z >= WAYS_MIN_ZOOM:
                 ways.append({"geometry": geom, "properties": dict(way.properties)})
         layers = []
@@ -221,6 +245,28 @@ class TrailTiles:
             max(b[2] for b in boxes),
             max(b[3] for b in boxes),
         )
+
+
+def _key(coord: Any) -> tuple[float, float]:
+    return (round(float(coord[0]), 7), round(float(coord[1]), 7))
+
+
+def _take_leg_markings(
+    lines_by_way: dict[int, dict[str, TrailLine]],
+    composed: dict[uuid.UUID, tuple[list[uuid.UUID], set[tuple[float, float]]]],
+) -> None:
+    """On each way a composed trail is drawn with the marking of the marked trail it follows there."""
+    for lines in lines_by_way.values():
+        for trail_id, line in lines.items():
+            entry = composed.get(uuid.UUID(trail_id))
+            if entry is None:
+                continue
+            leg = next((lines[str(t)] for t in entry[0] if str(t) in lines), None)
+            if leg is None:
+                continue
+            line.marking_shape, line.marking_color = leg.marking_shape, leg.marking_color
+            line.properties["marking_shape"] = leg.properties.get("marking_shape", "unknown")
+            line.properties["marking_color"] = leg.properties.get("marking_color", "unknown")
 
 
 def lonlat_to_tile(lon: float, lat: float, z: int) -> tuple[int, int]:
