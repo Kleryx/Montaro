@@ -26,7 +26,7 @@ jobs:
       i18n: ${{ steps.filter.outputs.i18n }}
       tooling: ${{ steps.filter.outputs.tooling }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
         id: filter
         with:
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
@@ -101,7 +101,7 @@ jobs:
       MONGODB_URL_TEST: mongodb://localhost:27017/montaro_test
       REDIS_URL: redis://localhost:6379/0
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: '3.13'
@@ -130,7 +130,7 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
       PLAYWRIGHT_IMAGE_VERSION: 1.65.2
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
@@ -165,7 +165,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: docker compose config -q
       - run: docker compose --profile app --profile geo config -q
       - name: Start the development services and wait until healthy
@@ -180,7 +180,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Every job passed or was skipped on purpose
         env:
           NEEDS: ${{ toJSON(needs) }}
