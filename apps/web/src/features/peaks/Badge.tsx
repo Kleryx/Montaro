@@ -7,6 +7,7 @@ const TIER_COLORS: Record<AchievementTier, { light: string; dark: string }> = {
   silver: { light: '#EEF1F6', dark: '#8B95A8' },
   gold: { light: '#F8DB7A', dark: '#C48A0E' },
   platinum: { light: '#D8F3F8', dark: '#4A9FB5' },
+  diamond: { light: '#C9E4FF', dark: '#2F6FD0' },
   special: { light: '#CFC2F7', dark: '#6A4CC6' },
 };
 const LOCKED = { light: '#ECEEF1', dark: '#B4BAC3' };

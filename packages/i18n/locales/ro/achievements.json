@@ -1,4 +1,5 @@
 {
+  "peaksLink": "Vezi vârfurile atinse",
   "title": "Realizări",
   "intro": "Realizările se calculează din activitățile tale și le vezi doar tu. Nu există clasamente, iar nimic de aici nu cere viteză sau riscuri: contează drumul, nu recordul. Realizările deblocate rămân ale tale.",
   "summary": "{unlocked} din {total} deblocate",
@@ -30,6 +31,7 @@
     "bronze": "bronz",
     "silver": "argint",
     "gold": "aur",
+    "diamond": "diamant",
     "platinum": "platină",
     "special": "specială"
   },

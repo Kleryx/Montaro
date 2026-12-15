@@ -7,7 +7,7 @@ or ranking achievements, and nothing here compares users with each other.
 
 from dataclasses import dataclass
 
-TIERS = ("bronze", "silver", "gold", "platinum")
+TIERS = ("bronze", "silver", "gold", "platinum", "diamond")
 
 
 @dataclass(frozen=True)
@@ -17,7 +17,7 @@ class Definition:
     metric: str  # key in `service.METRICS`, optionally `name:param`
     target: float
     unit: str  # count | km | m | h | weeks | months | years
-    tier: str  # bronze | silver | gold | platinum | special
+    tier: str  # bronze | silver | gold | platinum | diamond | special
 
 
 GROUPS = (

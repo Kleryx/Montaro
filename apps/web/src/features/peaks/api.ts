@@ -29,7 +29,7 @@ export function fetchPeaks(year: number | null, signal?: AbortSignal): Promise<R
   return apiFetch(`/api/v1/me/peaks${query}`, { schema: peaksSchema, signal });
 }
 
-export const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold', 'platinum', 'special'] as const;
+export const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'special'] as const;
 export type AchievementTier = (typeof ACHIEVEMENT_TIERS)[number];
 export const ACHIEVEMENT_UNITS = ['count', 'km', 'm', 'h', 'weeks', 'months', 'years'] as const;
 export type AchievementUnit = (typeof ACHIEVEMENT_UNITS)[number];

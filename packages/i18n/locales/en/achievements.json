@@ -1,4 +1,5 @@
 {
+  "peaksLink": "See reached peaks",
   "title": "Achievements",
   "intro": "Achievements are computed from your own activities and only you see them. There are no rankings, and nothing here asks for speed or risk: the journey matters, not the record. Unlocked achievements stay yours.",
   "summary": "{unlocked} of {total} unlocked",
@@ -30,6 +31,7 @@
     "bronze": "bronze",
     "silver": "silver",
     "gold": "gold",
+    "diamond": "diamond",
     "platinum": "platinum",
     "special": "special"
   },
