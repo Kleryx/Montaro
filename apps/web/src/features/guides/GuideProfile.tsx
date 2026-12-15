@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api';
 
 import { type GuideProfile, fetchGuide, guideKey } from './api';
 import { GuidesDisclaimer } from './Disclaimer';
+import { GuideTours } from './GuideTours';
 import { useLanguageNames } from './languages';
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -55,6 +56,7 @@ function Loaded({ guide }: { guide: GuideProfile }) {
           </Fact>
         </dl>
       </Card>
+      <GuideTours id={guide.user_id} />
       <p className="text-sm text-text-muted">{t('profile.external')}</p>
     </>
   );

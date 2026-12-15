@@ -8,10 +8,12 @@ import { type FormEvent, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
-import { GroupMap } from '../GroupMap';
-import { GroupsGate } from '../GroupsGate';
+import { GroupMap } from '../groups/GroupMap';
+import { GroupsGate } from '../groups/GroupsGate';
 import {
   cancelTour,
+  confirmRequest,
+  declineRequest,
   getTour,
   joinTour,
   leaveTour,
@@ -28,7 +30,7 @@ import {
 } from './client';
 import { type Copy } from './copy';
 import { LEVELS, type Level, MAX_MESSAGE, REASONS, type Reason, type Tour } from './schemas';
-import { useTourCopy } from './ToursPage';
+import { priceText, useLanguageName, useTourCopy } from './ToursPage';
 
 const FIELD = 'rounded-md border border-border-strong bg-surface p-3';
 
@@ -37,6 +39,8 @@ function errorText(c: Copy, error: unknown, fallback: string): string {
     if (error.code === 'tour_full') return c.errors.tourFull;
     if (error.code === 'tour_started') return c.errors.tourStarted;
     if (error.code === 'already_reported') return c.errors.alreadyReported;
+    if (error.code === 'request_not_pending') return c.errors.requestNotPending;
+    if (error.code === 'guide_verification_required') return c.errors.guideRequired;
     if (error.code === 'network_error') return c.errors.offline;
   }
   return fallback;
@@ -224,46 +228,81 @@ function Detail({ tour }: { tour: Tour }) {
     queryClient.setQueryData(tourKey(tour.id), updated);
     await queryClient.invalidateQueries({ queryKey: toursKey });
   };
+  const languageName = useLanguageName();
   const join = useMutation({ mutationFn: () => joinTour(tour.id, level), onSuccess: refresh });
+  const decide = useMutation({
+    mutationFn: ({ userId, accept }: { userId: string; accept: boolean }) =>
+      accept ? confirmRequest(tour.id, userId) : declineRequest(tour.id, userId),
+    onSuccess: refresh,
+  });
   const leave = useMutation({ mutationFn: () => leaveTour(tour.id), onSuccess: refresh });
   const publish = useMutation({ mutationFn: () => publishTour(tour.id), onSuccess: refresh });
   const unpublish = useMutation({ mutationFn: () => unpublishTour(tour.id), onSuccess: refresh });
   const cancel = useMutation({ mutationFn: () => cancelTour(tour.id), onSuccess: refresh });
-  const failed = [join, leave, publish, unpublish, cancel].find((m) => m.error)?.error;
+  const failed = [join, leave, publish, unpublish, cancel, decide].find((m) => m.error)?.error;
 
-  const cost = tour.cost
-    ? tour.cost.amount === 0
-      ? c.free
-      : `${tour.cost.amount} ${tour.cost.currency}`
-    : c.costUnknown;
+  const cost = priceText(c, tour.cost);
   const open = tour.status === 'published' && tour.seats_left > 0;
 
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-5">
-      <Link href="/groups/tours" className="underline">
+      <Link href="/tours" className="underline">
         {c.title}
       </Link>
       <h1 className="text-3xl font-bold">{tour.title}</h1>
       <p className="text-sm text-text-muted">{c.status[tour.status]}</p>
       <dl className="grid gap-2 sm:grid-cols-[max-content_1fr] sm:gap-x-4">
         <dt className="font-medium">{c.detail.organizer}</dt>
-        <dd>{tour.organizer.display_name}</dd>
+        <dd>
+          {tour.organizer.display_name}
+          {tour.guide_verified_at ? (
+            <>
+              {' · '}
+              {c.detail.verified(
+                format.dateTime(new Date(tour.guide_verified_at), { dateStyle: 'medium' }),
+              )}
+              {' · '}
+              <Link href={`/guides/${tour.organizer.id}`} className="underline">
+                {c.detail.guideProfile}
+              </Link>
+            </>
+          ) : (
+            ` · ${c.detail.notVerified}`
+          )}
+        </dd>
         <dt className="font-medium">{c.detail.when}</dt>
         <dd>
           {format.dateTime(new Date(tour.start_at), { dateStyle: 'full', timeStyle: 'short' })}
         </dd>
         <dt className="font-medium">{c.detail.trail}</dt>
-        <dd>{tour.trail ? tour.trail.name : c.detail.trailUnknown}</dd>
+        <dd>
+          {tour.trail
+            ? tour.trail.name
+            : tour.plan
+              ? `${c.detail.plan}: ${tour.plan.name}`
+              : c.detail.trailUnknown}
+        </dd>
         <dt className="font-medium">{c.detail.where}</dt>
         <dd>{tour.meeting_point.label || `${tour.meeting_point.lat}, ${tour.meeting_point.lon}`}</dd>
         <dt className="font-medium">{c.difficultyNote}</dt>
         <dd>{c.difficulty[tour.difficulty]}</dd>
-        <dt className="font-medium">{c.detail.cost}</dt>
-        <dd>{cost}</dd>
+        <dt className="font-medium">{c.detail.requiredLevel}</dt>
+        <dd>{tour.required_level ? c.levels[tour.required_level] : c.detail.levelUnknown}</dd>
+        <dt className="font-medium">{c.detail.language}</dt>
+        <dd>{tour.language ? languageName(tour.language) : c.detail.levelUnknown}</dd>
+        <dt className="font-medium">{c.detail.price}</dt>
+        <dd>
+          {cost}
+          <span className="block text-sm text-text-muted">{c.detail.priceNote}</span>
+        </dd>
+        <dt className="font-medium">{c.detail.included}</dt>
+        <dd className="whitespace-pre-wrap">{tour.included || c.detail.includedUnknown}</dd>
         <dt className="font-medium">{c.detail.gear}</dt>
         <dd className="whitespace-pre-wrap">{tour.gear || c.detail.gearUnknown}</dd>
         <dt className="font-medium">{c.title}</dt>
-        <dd>{c.detail.seats(tour.participant_count, tour.capacity)}</dd>
+        <dd>
+          {c.detail.seats(tour.participant_count, tour.capacity)} · {c.detail.free(tour.seats_left)}
+        </dd>
       </dl>
       {tour.description ? <p className="whitespace-pre-wrap">{tour.description}</p> : null}
 
@@ -274,7 +313,7 @@ function Detail({ tour }: { tour: Tour }) {
       <Weather tour={tour} />
 
       <Callout variant="info" title={c.detail.safetyTitle}>
-        {c.detail.safety} {c.detail.privacy}
+        {c.detail.safety} {c.noPayment} {c.detail.privacy}
       </Callout>
 
       {failed ? (
@@ -292,7 +331,7 @@ function Detail({ tour }: { tour: Tour }) {
                 {c.detail.publish}
               </Button>
             ) : null}
-            {tour.status === 'published' && tour.participant_count === 0 ? (
+            {tour.status === 'published' && tour.participant_count === 0 && !tour.pending_count ? (
               <Button variant="secondary" onClick={() => unpublish.mutate()}>
                 {c.detail.unpublish}
               </Button>
@@ -303,31 +342,56 @@ function Detail({ tour }: { tour: Tour }) {
               </Button>
             ) : null}
           </div>
-          <h3 className="text-lg font-semibold">{c.detail.participants}</h3>
+          <h3 className="text-lg font-semibold">{c.detail.requests}</h3>
           {tour.participants && tour.participants.length > 0 ? (
             <>
               <p>
-                {c.detail.levelsSummary}:{' '}
+                {c.detail.levelsSummary} ({c.detail.participants}):{' '}
                 {LEVELS.map((l) => `${c.levels[l]} ${tour.levels?.[l] ?? 0}`).join(', ')}
               </p>
-              <ul className="flex flex-col gap-1">
+              <ul className="flex flex-col gap-2">
                 {tour.participants.map((p) => (
-                  <li key={p.user_id}>
-                    {p.display_name} · {c.levels[p.level]}
+                  <li key={p.user_id} className="flex flex-wrap items-center gap-2">
+                    <span>
+                      {p.display_name} · {c.levels[p.level]} · {c.detail.seatStatus[p.status]}
+                    </span>
+                    {p.status === 'pending' && tour.status === 'published' ? (
+                      <>
+                        <Button
+                          onClick={() => decide.mutate({ userId: p.user_id, accept: true })}
+                          disabled={decide.isPending}
+                        >
+                          {c.detail.confirm}
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          onClick={() => decide.mutate({ userId: p.user_id, accept: false })}
+                          disabled={decide.isPending}
+                        >
+                          {c.detail.decline}
+                        </Button>
+                      </>
+                    ) : null}
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <p>{c.detail.noParticipants}</p>
+            <p>{c.detail.noRequests}</p>
           )}
         </section>
-      ) : tour.joined ? (
+      ) : tour.my_status ? (
         <section className="flex flex-col gap-2">
-          <p>{c.detail.joined(tour.my_level ? c.levels[tour.my_level] : '')}</p>
+          <p role="status">
+            {tour.my_status === 'confirmed'
+              ? c.detail.joined(tour.my_level ? c.levels[tour.my_level] : '')
+              : tour.my_status === 'pending'
+                ? c.detail.pending(tour.my_level ? c.levels[tour.my_level] : '')
+                : c.detail.declined}
+          </p>
           <div>
             <Button variant="secondary" onClick={() => leave.mutate()} disabled={leave.isPending}>
-              {c.detail.leave}
+              {tour.my_status === 'confirmed' ? c.detail.giveUp : c.detail.leave}
             </Button>
           </div>
         </section>
@@ -388,7 +452,7 @@ function Loaded({ id }: { id: string }) {
   return <Detail tour={query.data} />;
 }
 
-/** `/groups/tours/[id]`: a public tour with its seats, weather, chat and reports. */
+/** `/tours/[id]`: a guided tour with its seats, requests, weather, chat and reports. */
 export function TourDetail({ id }: { id: string }) {
-  return <GroupsGate next={`/groups/tours/${id}`}>{() => <Loaded id={id} />}</GroupsGate>;
+  return <GroupsGate next={`/tours/${id}`}>{() => <Loaded id={id} />}</GroupsGate>;
 }

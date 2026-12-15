@@ -1,18 +1,29 @@
 'use client';
 
 import { Button, Callout, Input } from '@montaro/ui';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import { type FormEvent, useMemo, useState } from 'react';
 
-import { useRouter } from '@/i18n/navigation';
+import { fetchPlansPage, plansKey } from '@/features/planner-save/api';
+import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
-import { GroupMap, type GroupMapData } from '../GroupMap';
-import { GroupsGate } from '../GroupsGate';
-import { TrailPicker } from '../TrailPicker';
-import { createTour, toursKey } from './client';
-import { DIFFICULTIES, type Difficulty, MAX_SEATS, MIN_SEATS } from './schemas';
-import { useTourCopy } from './ToursPage';
+import { GroupMap, type GroupMapData } from '../groups/GroupMap';
+import { GroupsGate } from '../groups/GroupsGate';
+import { TrailPicker } from '../groups/TrailPicker';
+import { createTour, getGuideStatus, guideStatusKey, toursKey } from './client';
+import {
+  DIFFICULTIES,
+  type Difficulty,
+  LANGUAGES,
+  type Language,
+  LEVELS,
+  type Level,
+  MAX_SEATS,
+  MIN_SEATS,
+} from './schemas';
+import { useLanguageName, useTourCopy } from './ToursPage';
 
 const FIELD = 'rounded-md border border-border-strong bg-surface p-3';
 
@@ -20,19 +31,23 @@ interface Values {
   title: string;
   startAt: string;
   difficulty: Difficulty;
+  requiredLevel: Level;
+  language: Language;
   capacity: string;
   cost: string;
   currency: 'RON' | 'EUR';
+  included: string;
   gear: string;
   description: string;
   lon: string;
   lat: string;
   label: string;
   trailId: string | null;
+  planId: string;
   publish: boolean;
 }
 
-type Errors = Partial<Record<'title' | 'startAt' | 'capacity' | 'cost' | 'point', true>>;
+type Errors = Partial<Record<'title' | 'startAt' | 'capacity' | 'cost' | 'point' | 'route', true>>;
 
 const number = (text: string): number | null => {
   const value = Number(text.trim().replace(',', '.'));
@@ -48,10 +63,9 @@ export function validate(values: Values, now = new Date()): Errors {
   const capacity = number(values.capacity);
   if (capacity === null || !Number.isInteger(capacity) || capacity < MIN_SEATS || capacity > MAX_SEATS)
     errors.capacity = true;
-  if (values.cost.trim() !== '') {
-    const cost = number(values.cost);
-    if (cost === null || cost < 0) errors.cost = true;
-  }
+  const cost = number(values.cost);
+  if (cost === null || cost < 0 || cost > 100000) errors.cost = true;
+  if ((values.trailId === null) === (values.planId === '')) errors.route = true;
   const lon = number(values.lon);
   const lat = number(values.lat);
   if (lon === null || lat === null || lon < 20.1 || lon > 29.9 || lat < 43.4 || lat > 48.4)
@@ -61,21 +75,32 @@ export function validate(values: Values, now = new Date()): Errors {
 
 function Form() {
   const c = useTourCopy();
+  const locale = useLocale();
+  const languageName = useLanguageName();
+  const plans = useQuery({
+    queryKey: [...plansKey, 'tour-form'],
+    queryFn: ({ signal }) => fetchPlansPage(null, signal),
+    retry: false,
+  });
   const router = useRouter();
   const queryClient = useQueryClient();
   const [values, setValues] = useState<Values>({
     title: '',
     startAt: '',
     difficulty: 'moderate',
+    requiredLevel: 'beginner',
+    language: locale === 'en' ? 'en' : 'ro',
     capacity: '10',
     cost: '',
     currency: 'RON',
+    included: '',
     gear: '',
     description: '',
     lon: '',
     lat: '',
     label: '',
     trailId: null,
+    planId: '',
     publish: false,
   });
   const [errors, setErrors] = useState<Errors>({});
@@ -84,10 +109,10 @@ function Form() {
 
   const create = useMutation({
     mutationFn: () => {
-      const cost = values.cost.trim() === '' ? null : number(values.cost);
       return createTour({
         title: values.title.trim(),
         trail_id: values.trailId,
+        plan_id: values.planId || null,
         start_at: new Date(values.startAt).toISOString(),
         meeting_point: {
           lon: number(values.lon) ?? 0,
@@ -95,8 +120,11 @@ function Form() {
           label: values.label.trim(),
         },
         difficulty: values.difficulty,
+        required_level: values.requiredLevel,
+        language: values.language,
         capacity: number(values.capacity) ?? 0,
-        cost: cost === null ? null : { amount: cost, currency: values.currency },
+        cost: { amount: number(values.cost) ?? 0, currency: values.currency },
+        included: values.included.trim(),
         gear: values.gear.trim(),
         description: values.description.trim(),
         publish: values.publish,
@@ -104,7 +132,7 @@ function Form() {
     },
     onSuccess: async (tour) => {
       await queryClient.invalidateQueries({ queryKey: toursKey });
-      router.push(`/groups/tours/${tour.id}`);
+      router.push(`/tours/${tour.id}`);
     },
   });
 
@@ -126,8 +154,14 @@ function Form() {
   }
 
   const failure =
-    create.error instanceof ApiError && create.error.code === 'network_error'
-      ? c.errors.offline
+    create.error instanceof ApiError
+      ? create.error.code === 'network_error'
+        ? c.errors.offline
+        : create.error.code === 'guide_verification_required'
+          ? c.errors.guideRequired
+          : create.error.status === 404
+            ? c.errors.notYours
+            : null
       : null;
 
   return (
@@ -155,7 +189,31 @@ function Form() {
         onChange={(e) => set('startAt', e.target.value)}
         error={errors.startAt ? c.errors.startAt : undefined}
       />
-      <TrailPicker selectedId={values.trailId} onSelect={(id) => set('trailId', id)} />
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-lg font-semibold">{c.form.route}</legend>
+        <p className="text-sm text-text-muted">{c.form.routeHint}</p>
+        {errors.route ? <p role="alert">{c.errors.route}</p> : null}
+        <TrailPicker selectedId={values.trailId} onSelect={(id) => set('trailId', id)} />
+        <div className="flex flex-col gap-1">
+          <label htmlFor="tour-plan" className="font-medium">
+            {c.form.plan}
+          </label>
+          <select
+            id="tour-plan"
+            className={FIELD}
+            value={values.planId}
+            onChange={(e) => set('planId', e.target.value)}
+          >
+            <option value="">{c.form.planNone}</option>
+            {(plans.data?.items ?? []).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          {plans.isError ? <p role="alert">{c.form.planLoadFailed}</p> : null}
+        </div>
+      </fieldset>
       <div className="flex flex-col gap-1">
         <label htmlFor="tour-difficulty" className="font-medium">
           {c.form.difficulty}
@@ -172,6 +230,42 @@ function Form() {
             </option>
           ))}
         </select>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="tour-required-level" className="font-medium">
+            {c.form.requiredLevel}
+          </label>
+          <select
+            id="tour-required-level"
+            className={FIELD}
+            value={values.requiredLevel}
+            onChange={(e) => set('requiredLevel', e.target.value as Level)}
+          >
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {c.levels[l]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="tour-language" className="font-medium">
+            {c.form.language}
+          </label>
+          <select
+            id="tour-language"
+            className={FIELD}
+            value={values.language}
+            onChange={(e) => set('language', e.target.value as Language)}
+          >
+            {LANGUAGES.map((code) => (
+              <option key={code} value={code}>
+                {languageName(code)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       <Input
         label={c.form.capacity}
@@ -202,6 +296,20 @@ function Form() {
             <option value="EUR">EUR</option>
           </select>
         </div>
+      </div>
+      <p className="text-sm text-text-muted">{c.form.costHint}</p>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="tour-included" className="font-medium">
+          {c.form.included}
+        </label>
+        <textarea
+          id="tour-included"
+          rows={3}
+          maxLength={1000}
+          className={FIELD}
+          value={values.included}
+          onChange={(e) => set('included', e.target.value)}
+        />
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="tour-gear" className="font-medium">
@@ -273,7 +381,30 @@ function Form() {
   );
 }
 
-/** `/groups/tours/new`: a public tour, a draft until the organizer publishes it. */
+/** The form is only for verified guides; the API checks it too (403), this just spares the wait. */
+function GuideOnly() {
+  const c = useTourCopy();
+  const status = useQuery({
+    queryKey: guideStatusKey,
+    queryFn: ({ signal }) => getGuideStatus(signal),
+    retry: false,
+  });
+  if (status.isPending) return <p role="status">{c.loading}</p>;
+  if (status.isError) return <Callout variant="critical" title={c.guideCheckFailed} />;
+  if (!status.data.verified) {
+    return (
+      <div className="mx-auto flex max-w-2xl flex-col gap-3">
+        <Callout variant="warning" title={c.guideOnly} />
+        <Link href="/guides/apply" className="underline">
+          {c.becomeGuide}
+        </Link>
+      </div>
+    );
+  }
+  return <Form />;
+}
+
+/** `/tours/new`: a guided tour, a draft until the verified guide publishes it. */
 export function NewTourPage() {
-  return <GroupsGate next="/groups/tours/new">{() => <Form />}</GroupsGate>;
+  return <GroupsGate next="/tours/new">{() => <GuideOnly />}</GroupsGate>;
 }

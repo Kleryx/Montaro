@@ -8,16 +8,19 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from montaro_api.core.pagination import Page
-from montaro_api.modules.group_tours.schema import MAX_MESSAGE, MAX_SEATS, MIN_SEATS
+from montaro_api.modules.group_tours.schema import MAX_INCLUDED, MAX_MESSAGE, MAX_SEATS, MIN_SEATS
 
 Difficulty = Literal["easy", "moderate", "demanding"]
 Level = Literal["beginner", "intermediate", "experienced"]
 Status = Literal["draft", "published", "cancelled", "hidden"]
+SeatStatus = Literal["pending", "confirmed", "declined"]
+Language = Literal["ro", "en", "hu", "de", "fr", "it", "es"]
 Reason = Literal["spam", "offensive", "dangerous", "personal_data", "other"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
 Gear = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
 Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+Included = Annotated[str, StringConstraints(strip_whitespace=True, max_length=MAX_INCLUDED)]
 
 
 class Place(BaseModel):
@@ -53,12 +56,18 @@ class TourCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     title: Title
+    # Exactly one of the two: a trail of Muntaro or a plan of the guide from the planner.
     trail_id: uuid.UUID | None = None
+    plan_id: uuid.UUID | None = None
     start_at: datetime
     meeting_point: Place
     difficulty: Difficulty
+    required_level: Level
+    language: Language
     capacity: int = Field(ge=MIN_SEATS, le=MAX_SEATS)
-    cost: Cost | None = None
+    # Price per person, paid to the guide directly; amount 0 means free.
+    cost: Cost
+    included: Included | None = None
     gear: Gear | None = None
     description: Description | None = None
     # A tour is seen by others only when the organizer publishes it.
@@ -99,12 +108,27 @@ class TrailRef(BaseModel):
     name: str
 
 
+class PlanRef(BaseModel):
+    """Only the name of the plan is public: its route stays the guide's."""
+
+    id: uuid.UUID
+    name: str
+
+
+class GuideStatus(BaseModel):
+    """Whether the caller may create tours (an approved, verified guide application)."""
+
+    verified: bool
+    verified_at: datetime | None = None
+
+
 class Participant(BaseModel):
     """Seen by the organizer only: a display name and the level the person declared."""
 
     user_id: uuid.UUID
     display_name: str
     level: Level
+    status: SeatStatus
     joined_at: datetime
 
 
@@ -112,22 +136,31 @@ class Tour(BaseModel):
     id: uuid.UUID
     title: str
     organizer: Person
+    # The date the guide's verification was approved, `None` when it is not (any more).
+    guide_verified_at: datetime | None = None
     trail: TrailRef | None
+    plan: PlanRef | None = None
     start_at: datetime
     meeting_point: Place
     difficulty: Difficulty
+    required_level: Level | None = None
+    language: Language | None = None
     capacity: int
     participant_count: int
     seats_left: int
     cost: Cost | None
+    included: str | None = None
     gear: str | None
     description: str | None
     status: Status
     is_organizer: bool
+    # `joined` is a confirmed seat; `my_status` is the state of the request, if any.
     joined: bool
+    my_status: SeatStatus | None = None
     my_level: Level | None
     # Only for the organizer; `None` for everyone else.
     participants: list[Participant] | None = None
+    pending_count: int | None = None
     levels: dict[str, int] | None = None
 
 
