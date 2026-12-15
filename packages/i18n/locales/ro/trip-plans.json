@@ -20,7 +20,28 @@
     "notes": "Note (opțional)",
     "save": "Salvează planul",
     "saving": "Se salvează…",
-    "created": "Planul a fost salvat. Așteaptă acceptul contactului: i-am trimis un e-mail."
+    "created": "Planul a fost salvat. Așteaptă acceptul contactului: i-am trimis un e-mail.",
+    "stepTrail": "Alege traseul",
+    "stepStart": "Alege ziua plecării",
+    "stepReturn": "Alege întoarcerea",
+    "stepGear": "Alege echipamentul",
+    "stepContact": "Alege persoana de contact",
+    "areaStep": "Zona",
+    "trailStep": "Traseul",
+    "trailCount": "{count, plural, one {# traseu} other {# trasee}}",
+    "noAreas": "Nu avem încă zone de ales. Poți scrie numele traseului.",
+    "useCards": "Alege din carduri",
+    "typeIt": "Scriu de mână",
+    "startDay": "Ziua plecării",
+    "startTime": "Ora plecării",
+    "returnDay": "Ziua întoarcerii",
+    "returnTime": "Ora întoarcerii",
+    "otherTime": "Altă oră:",
+    "pickDayFirst": "Apasă mai întâi o zi în calendar.",
+    "gearHint": "Apasă pe cardurile cu echipamentul pe care îl iei. Apasă din nou ca să-l scoți.",
+    "gearTypeHint": "Scrie echipamentul în câmpul de note de mai jos.",
+    "gearPrefix": "Echipament",
+    "knownContacts": "Contacte folosite înainte"
   },
   "validation": {
     "trail_required": "Alege un traseu.",
@@ -94,7 +115,8 @@
     "listFailed": "Nu am putut încărca planurile.",
     "calendarFailed": "Nu am putut descărca fișierul pentru calendar. Încearcă din nou.",
     "actionFailed": "Acțiunea nu a reușit. Încearcă din nou.",
-    "searchFailed": "Căutarea nu a funcționat. Încearcă din nou."
+    "searchFailed": "Căutarea nu a funcționat. Încearcă din nou.",
+    "areasFailed": "Nu am putut încărca zonele. Poți scrie numele traseului."
   },
   "callSheet": {
     "open": "Date pentru apel",
@@ -114,5 +136,9 @@
     "copyFailed": "Nu am putut copia textul. Selectează-l și copiază-l manual.",
     "emergencyLink": "Ce faci în caz de urgență",
     "disclaimer": "Muntaro nu anunță Salvamont sau 112. Datele nu spun nimic despre cât de sigur e traseul."
+  },
+  "calendar": {
+    "previous": "Luna dinainte",
+    "next": "Luna următoare"
   }
 }

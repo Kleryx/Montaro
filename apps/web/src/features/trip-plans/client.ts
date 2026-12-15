@@ -1,5 +1,7 @@
 import { API_URL, ApiError, apiFetch } from '@/lib/api';
 
+import { trailPageSchema } from '../explore/api';
+
 import {
   createdSchema,
   emptySchema,
@@ -75,3 +77,10 @@ export async function downloadCalendar(id: string): Promise<Blob> {
   }
   return response.blob();
 }
+
+/** The first trails of a massif (`GET /api/v1/trails?area_id=`), to pick from as cards. */
+export const listAreaTrails = (areaId: string, signal?: AbortSignal) =>
+  apiFetch(`/api/v1/trails?area_id=${encodeURIComponent(areaId)}&limit=20`, {
+    schema: trailPageSchema,
+    signal,
+  });
