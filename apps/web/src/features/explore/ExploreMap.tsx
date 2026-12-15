@@ -10,7 +10,7 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@montaro/ui';
 import { fetchTrail, trailKey } from '@/features/trail-page/api';
 
-import { trailColor, trailWidth } from '@montaro/map-style';
+import { MARKING_COLORS, trailColor, trailWidth } from '@montaro/map-style';
 
 import {
   useMap,
@@ -206,6 +206,116 @@ function TrailHighlight({ trailsUrl, ids }: { trailsUrl: string; ids: readonly s
   return null;
 }
 
+/** How long the pointer rests on a shared line before the picker opens. */
+const PICKER_DWELL_MS = 1200;
+
+interface PickerItem {
+  id: string | null;
+  slug: string | null;
+  name: string | null;
+  color: string;
+}
+interface TrailPicker {
+  x: number;
+  y: number;
+  items: PickerItem[];
+  /** Opened by a click or tap: focus moves to the list, for the keyboard. */
+  focus: boolean;
+}
+
+function pickerItems(features: MapGeoJSONFeature[]): PickerItem[] {
+  return features.map((feature) => {
+    const props = feature.properties as {
+      trail_id?: string;
+      slug?: string;
+      name?: string;
+      marking_color?: string;
+    };
+    const name = typeof props.name === 'string' && props.name.trim() ? props.name.trim() : null;
+    const color =
+      props.marking_color === 'red' || props.marking_color === 'blue' || props.marking_color === 'yellow'
+        ? MARKING_COLORS[props.marking_color]
+        : MARKING_COLORS.other;
+    return { id: props.trail_id ?? null, slug: props.slug ?? null, name, color };
+  });
+}
+
+const PICKER_WIDTH = 256;
+
+/** The floating list of the trails that share the line under the pointer (#1186). */
+function TrailPickerList({
+  map,
+  picker,
+  selectedId,
+  onHover,
+  onChoose,
+  onClose,
+}: {
+  map: MapLibreMap | null;
+  picker: TrailPicker;
+  selectedId: string | null;
+  onHover: (id: string | null) => void;
+  onChoose: (item: PickerItem) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations('explore');
+  const tone = useGlassTone();
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (picker.focus) listRef.current?.querySelector('button')?.focus();
+  }, [picker]);
+  const container = map?.getContainer();
+  const width = container?.clientWidth ?? 0;
+  const height = container?.clientHeight ?? 0;
+  const left = Math.max(8, Math.min(picker.x + 12, width - PICKER_WIDTH - 8));
+  const estimatedHeight = 56 + picker.items.length * 44;
+  const top = Math.max(8, Math.min(picker.y + 12, height - estimatedHeight - 8));
+  return (
+    <section
+      aria-label={t('picker.label')}
+      style={{ left, top, width: PICKER_WIDTH }}
+      className={`${glassToneClass(tone)} absolute z-20 flex max-h-[60%] flex-col gap-1 overflow-y-auto rounded-md p-2 shadow-raised`}
+      onMouseLeave={() => onHover(null)}
+    >
+      <div className="flex items-center gap-2 px-1">
+        <h2 className="flex-1 text-xs font-semibold text-text-muted">
+          {t('picker.title', { count: picker.items.length })}
+        </h2>
+        <button
+          type="button"
+          aria-label={t('picker.close')}
+          onClick={onClose}
+          className="mt-press inline-flex size-7 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <ul ref={listRef} className="flex flex-col gap-1">
+        {picker.items.map((item, index) => (
+          <li key={item.id ?? `${item.slug ?? 'trail'}-${index}`}>
+            <button
+              type="button"
+              aria-current={item.id !== null && item.id === selectedId ? 'true' : undefined}
+              onMouseEnter={() => onHover(item.id)}
+              onFocus={() => onHover(item.id)}
+              onBlur={() => onHover(null)}
+              onClick={() => onChoose(item)}
+              className="mt-press flex min-h-10 w-full items-center gap-2 rounded-control px-2 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=true]:bg-surface-muted aria-[current=true]:font-semibold"
+            >
+              <span
+                aria-hidden="true"
+                className="size-3 shrink-0 rounded-full border border-white"
+                style={{ backgroundColor: item.color }}
+              />
+              <span className="truncate">{item.name ?? t('preview.unnamed')}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 interface ExploreMapProps {
   trails: readonly TrailSummary[];
   highlightedId: string | null;
@@ -277,11 +387,68 @@ export function ExploreMap({
   usePoiHover();
   usePoiLongPress();
 
+  // The trails that share the line under the pointer (#1186): the picker opens after a long hover
+  // (mouse only) or on a click, and lists them so the one wanted can be chosen.
+  const [picker, setPicker] = useState<TrailPicker | null>(null);
+  const [pickerHoverId, setPickerHoverId] = useState<string | null>(null);
+
   const selectedId = selected?.id ?? null;
   const highlightIds = useMemo(
-    () => [...new Set([highlightedId, hoveredId, selectedId])].filter((id): id is string => Boolean(id)),
-    [highlightedId, hoveredId, selectedId],
+    () =>
+      [...new Set([highlightedId, hoveredId, pickerHoverId, selectedId])].filter(
+        (id): id is string => Boolean(id),
+      ),
+    [highlightedId, hoveredId, pickerHoverId, selectedId],
   );
+
+  // Hover only on a mouse: on a touch screen the tap opens the picker. The pointer must rest on
+  // the line for a moment, so moving fast over the map shows nothing.
+  useEffect(() => {
+    if (!map) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cancel = () => {
+      if (timer) clearTimeout(timer);
+      timer = undefined;
+    };
+    const onMove = (event: MapLayerMouseEvent) => {
+      cancel();
+      if (window.matchMedia?.('(pointer: coarse)').matches) return;
+      if (photoFeatureNear(map, event.point)) return;
+      const { point } = event;
+      timer = setTimeout(() => {
+        timer = undefined;
+        if (map.isMoving()) return;
+        const found = trailsOnNearestLine(map, point);
+        if (found.length < 2) return;
+        setPicker({ x: point.x, y: point.y, items: pickerItems(found), focus: false });
+      }, PICKER_DWELL_MS);
+    };
+    const close = () => {
+      cancel();
+      setPicker(null);
+      setPickerHoverId(null);
+    };
+    map.on('mousemove', onMove);
+    map.on('mouseout', cancel);
+    map.on('movestart', close);
+    return () => {
+      cancel();
+      map.off('mousemove', onMove);
+      map.off('mouseout', cancel);
+      map.off('movestart', close);
+    };
+  }, [map]);
+
+  useEffect(() => {
+    if (!picker) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setPicker(null);
+      setPickerHoverId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [picker]);
 
   // "Search this area" appears after the user moves the map (drag, keys, zoom buttons), not after
   // the camera moves made here (`ownMove`).
@@ -352,7 +519,17 @@ export function ExploreMap({
       }
       // On a shared line every click shows the next trail that runs there (#1085).
       const trails = trailsOnNearestLine(map, event.point);
-      if (trails.length === 0) return;
+      if (trails.length === 0) {
+        setPicker(null);
+        setPickerHoverId(null);
+        return;
+      }
+      // Two or more trails on the line: the list lets the user pick the exact one (#1186).
+      setPicker(
+        trails.length > 1
+          ? { x: event.point.x, y: event.point.y, items: pickerItems(trails), focus: true }
+          : null,
+      );
       const current = trails.findIndex(
         (feature) => String(feature.properties?.trail_id ?? '') === selectedIdRef.current,
       );
@@ -370,6 +547,12 @@ export function ExploreMap({
     // The tile feature carries the trail's name, for trails outside the loaded list (#932).
     const name = typeof props.name === 'string' && props.name.trim() ? props.name.trim() : null;
     setSelected({ id: props.trail_id ?? null, slug: props.slug ?? null, name });
+  }
+
+  function choosePickerItem(item: PickerItem) {
+    setSelected({ id: item.id, slug: item.slug, name: item.name });
+    setPicker(null);
+    setPickerHoverId(null);
   }
 
   // The card closes on a click on the map outside any trail (a drag or zoom does not fire `click`)
@@ -418,6 +601,19 @@ export function ExploreMap({
   return (
     <>
       {trailsUrl ? <TrailHighlight trailsUrl={trailsUrl} ids={highlightIds} /> : null}
+      {picker ? (
+        <TrailPickerList
+          map={map}
+          picker={picker}
+          selectedId={selectedId}
+          onHover={setPickerHoverId}
+          onChoose={choosePickerItem}
+          onClose={() => {
+            setPicker(null);
+            setPickerHoverId(null);
+          }}
+        />
+      ) : null}
       {moved && !hideSearchArea && !selected ? (
         // At the top, under the phone attribution. Centred on the map; with a panel open on the left (from
         // 768 px: 408 px, plus the 76 px button column on the right) centred in the part left free.
