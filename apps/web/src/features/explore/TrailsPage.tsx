@@ -58,6 +58,15 @@ export function TrailsPage() {
     go(next);
   }
 
+  function clearSearch() {
+    setText('');
+    document.getElementById(fieldId)?.focus();
+    if (!q) return;
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('q');
+    go(next);
+  }
+
   // The position is asked for only after the button; once known it goes into the URL (rounded)
   // and the list is sorted by distance.
   useEffect(() => {
@@ -108,6 +117,19 @@ export function TrailsPage() {
             placeholder={tp('searchPlaceholder')}
             className="min-h-11 min-w-0 flex-1 bg-transparent text-text outline-none placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
           />
+          {text ? (
+            <button
+              type="button"
+              onClick={clearSearch}
+              aria-label={tp('clearSearch')}
+              title={tp('clearSearch')}
+              className="mt-ease flex size-9 shrink-0 items-center justify-center rounded-full text-text-muted transition hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          ) : null}
           <button
             type="submit"
             disabled={tooShort}
