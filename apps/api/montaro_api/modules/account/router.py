@@ -91,7 +91,9 @@ async def get_map_preferences(user: UserDep, db: DbDep) -> dict[str, object]:
 
 @router.put("/map-preferences", response_model=MapPreferences)
 async def put_map_preferences(body: MapPreferences, user: UserDep, db: DbDep) -> dict[str, object]:
-    return await service.save_map_preferences(db, user.id, body.basemap, body.layers)
+    return await service.save_map_preferences(
+        db, user.id, body.basemap, body.layers, body.hidden.model_dump() if body.hidden else None
+    )
 
 
 @router.get("/weather-preferences", response_model=WeatherPreferences)

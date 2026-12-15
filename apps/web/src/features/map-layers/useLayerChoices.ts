@@ -47,20 +47,25 @@ interface HiddenSymbols {
 const NOTHING_HIDDEN: HiddenSymbols = { shapes: [], colors: [], poi: [] };
 const POI_CATEGORIES: readonly string[] = POI_CATEGORY_GROUPS.flatMap((group) => group.categories);
 
+/** Keeps only the shapes, colours and categories this app knows (a saved list may be old or edited). */
+function sanitizeHidden(value: unknown): HiddenSymbols {
+  const parsed = value as Partial<Record<keyof HiddenSymbols, unknown>> | null;
+  const list = (items: unknown, allowed: readonly string[]): string[] =>
+    Array.isArray(items)
+      ? items.filter((item): item is string => typeof item === 'string' && allowed.includes(item))
+      : [];
+  return {
+    shapes: list(parsed?.shapes, MARKING_SHAPES),
+    colors: list(parsed?.colors, MARKING_COLORS),
+    poi: list(parsed?.poi, POI_CATEGORIES),
+  };
+}
+
 function readHidden(): HiddenSymbols {
   try {
     const raw = window.localStorage.getItem(SYMBOL_FILTER_KEY);
     if (!raw) return NOTHING_HIDDEN;
-    const parsed = JSON.parse(raw) as Partial<Record<keyof HiddenSymbols, unknown>> | null;
-    const list = (value: unknown, allowed: readonly string[]): string[] =>
-      Array.isArray(value)
-        ? value.filter((item): item is string => typeof item === 'string' && allowed.includes(item))
-        : [];
-    return {
-      shapes: list(parsed?.shapes, MARKING_SHAPES),
-      colors: list(parsed?.colors, MARKING_COLORS),
-      poi: list(parsed?.poi, POI_CATEGORIES),
-    };
+    return sanitizeHidden(JSON.parse(raw));
   } catch {
     return NOTHING_HIDDEN;
   }
@@ -296,7 +301,11 @@ export function useLayerChoices(): LayerChoicesState {
     if (!loggedIn) return;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      saveMapPreferences({ basemap: basemapRef.current, layers: choicesRef.current }).then(
+      saveMapPreferences({
+        basemap: basemapRef.current,
+        layers: choicesRef.current,
+        hidden: hiddenRef.current,
+      }).then(
         () => setSaveFailed(false),
         () => setSaveFailed(true),
       );
@@ -309,7 +318,8 @@ export function useLayerChoices(): LayerChoicesState {
     const controller = new AbortController();
     fetchMapPreferences(controller.signal).then(
       (saved) => {
-        const empty = saved.basemap === null && Object.keys(saved.layers).length === 0;
+        const empty =
+          saved.basemap === null && Object.keys(saved.layers).length === 0 && !saved.hidden;
         if (empty) {
           // First time on this account: it keeps what this browser already had.
           saveToAccount();
@@ -318,6 +328,13 @@ export function useLayerChoices(): LayerChoicesState {
         choicesRef.current = saved.layers;
         setChoices(saved.layers);
         writeChoices(saved.layers);
+        if (saved.hidden) {
+          // Nothing saved means everything is shown; this browser's copy follows the account.
+          const next = sanitizeHidden(saved.hidden);
+          hiddenRef.current = next;
+          setHiddenState(next);
+          writeHidden(next);
+        }
         if (saved.basemap) {
           basemapRef.current = saved.basemap;
           setBasemapState(saved.basemap);
@@ -346,7 +363,8 @@ export function useLayerChoices(): LayerChoicesState {
     hiddenRef.current = next;
     setHiddenState(next);
     writeHidden(next);
-  }, []);
+    saveToAccount();
+  }, [saveToAccount]);
   const toggled = (list: string[], value: string, shown: boolean) =>
     shown ? list.filter((item) => item !== value) : [...new Set([...list, value])];
   const symbolFilter: SymbolFilter = {

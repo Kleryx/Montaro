@@ -5,12 +5,26 @@ import { apiFetch } from '@/lib/api';
 import type { Basemap } from './groups';
 import type { LayerChoices } from './storage';
 
+const hiddenSchema = z.object({
+  shapes: z.array(z.string()),
+  colors: z.array(z.string()),
+  poi: z.array(z.string()),
+});
+
+export type HiddenSymbolsSaved = z.infer<typeof hiddenSchema>;
+
 const preferencesSchema = z.object({
   basemap: z.enum(['map', 'winter', 'hybrid']).nullable(),
   layers: z.record(z.string(), z.boolean()),
+  hidden: hiddenSchema.nullable().optional(),
 });
 
-export type MapPreferences = { basemap: Basemap | null; layers: LayerChoices };
+export type MapPreferences = {
+  basemap: Basemap | null;
+  layers: LayerChoices;
+  /** What the user unchecked in the legend's edit mode; missing or null means nothing was saved: all is shown. */
+  hidden?: HiddenSymbolsSaved | null;
+};
 
 /** The map settings saved on the account of the logged-in user. */
 export function fetchMapPreferences(signal?: AbortSignal): Promise<MapPreferences> {
@@ -25,7 +39,7 @@ export function saveMapPreferences(preferences: MapPreferences): Promise<MapPref
   const basemap = preferences.basemap === 'satellite' ? 'hybrid' : preferences.basemap;
   return apiFetch('/api/v1/me/map-preferences', {
     method: 'PUT',
-    body: { basemap, layers },
+    body: { basemap, layers, ...(preferences.hidden ? { hidden: preferences.hidden } : {}) },
     schema: preferencesSchema,
   });
 }

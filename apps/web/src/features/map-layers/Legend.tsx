@@ -4,12 +4,13 @@ import { getLegendEntries, type LegendEntry } from '@montaro/map-style';
 import { MARKING_COLORS, type Marking, markingLabel } from '@montaro/geo';
 import { MarkingBadge } from '@montaro/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { AVALANCHE_GROUP, AVALANCHE_LEGEND } from './avalanche/AvalancheLayer';
 import { SHADOW_GROUP } from '@/features/map-terrain';
 import { HUT_CATEGORIES, HUT_STATUS_COLORS } from './huts/HutStatusLayer';
 import { POI_CATEGORY_GROUPS } from './groups';
+import { useSession } from '@/lib/session';
 import type { SymbolFilter } from './useLayerChoices';
 import { LAYER_ICON_SVG, POI_ICON_SVG } from './poiIcons';
 import { PHOTOS_GROUP, PHOTOS_LEGEND } from './photos/PhotosLayer';
@@ -48,6 +49,10 @@ const FILTER_TEXT = {
     activeText: 'Harta nu arată toate marcajele sau simbolurile.',
     showAll: 'Arată tot',
     legendActive: 'filtru activ',
+    edit: 'Editează',
+    done: 'Gata',
+    editHint: 'Mod de editare: debifează ce nu vrei să vezi pe hartă. Alegerea se salvează pe contul tău; fără ea, se afișează tot.',
+    editHintLocal: 'Mod de editare: debifează ce nu vrei să vezi pe hartă. Alegerea se salvează pe acest dispozitiv; fără ea, se afișează tot.',
   },
   en: {
     hint: 'Tick what you want to see on the map. A trail is shown only if both the shape and the colour of its marking are ticked.',
@@ -62,6 +67,10 @@ const FILTER_TEXT = {
     activeText: 'The map does not show every marking or symbol.',
     showAll: 'Show all',
     legendActive: 'filter active',
+    edit: 'Edit',
+    done: 'Done',
+    editHint: 'Edit mode: untick what you do not want to see on the map. Your choice is saved on your account; without one, everything is shown.',
+    editHintLocal: 'Edit mode: untick what you do not want to see on the map. Your choice is saved on this device; without one, everything is shown.',
   },
 } as const;
 
@@ -88,12 +97,26 @@ function CheckRow({
   return (
     <li className="flex min-h-11 items-center gap-1">
       <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 text-sm text-text">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-          className="size-5 shrink-0 cursor-pointer accent-accent"
-        />
+        <span className="relative inline-flex size-5 shrink-0">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(event) => onChange(event.target.checked)}
+            className="peer m-0 size-5 cursor-pointer appearance-none rounded-sm border-2 border-black bg-white checked:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          />
+          <svg
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden size-5 peer-checked:block"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M5 10.5l3.5 3.5L15 7" />
+          </svg>
+        </span>
         {children}
       </label>
       {onOnly ? (
@@ -429,6 +452,13 @@ export function Legend({
   const t = useTranslations('map-layers');
   const locale = useLocale() === 'en' ? 'en' : 'ro';
   const text = useFilterText();
+  // Normal mode lists what the map shows; „Editează” turns on the checkboxes (#1171).
+  const [editing, setEditing] = useState(false);
+  const edit = symbolFilter !== undefined && editing;
+  const hiddenShapes = symbolFilter?.hiddenShapes ?? [];
+  const hiddenColors = symbolFilter?.hiddenColors ?? [];
+  const { status } = useSession();
+  const loggedIn = status === 'authenticated';
   const entries: LegendEntry[] = [
     ...getLegendEntries(activeGroups),
     ...(activeGroups.includes(AVALANCHE_GROUP) ? AVALANCHE_LEGEND : []),
@@ -445,7 +475,7 @@ export function Legend({
   const shownPois = activeGroups.includes('pois')
     ? Object.entries(POI_ICON_SVG).filter(
         ([category]) =>
-          (symbolFilter !== undefined || poiCategories.includes(category)) &&
+          (edit || poiCategories.includes(category)) &&
           hasOwnSwitchOn(category, activeGroups),
       )
     : [];
@@ -458,13 +488,36 @@ export function Legend({
 
   return (
     <div className="flex flex-col gap-5">
-      {symbolFilter ? <FilterActiveNote filter={symbolFilter} /> : null}
+      {symbolFilter ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setEditing((value) => !value)}
+              aria-pressed={editing}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border px-4 text-sm font-semibold shadow-sm focus-visible:outline-2 focus-visible:outline-focus ${
+                editing
+                  ? 'border-black bg-black text-white hover:bg-neutral-800'
+                  : 'border-border bg-surface text-text hover:bg-surface-muted'
+              }`}
+            >
+              {editing ? text.done : text.edit}
+            </button>
+          </div>
+          {editing ? (
+            <p className="text-xs text-text-muted">
+              {loggedIn ? text.editHint : text.editHintLocal}
+            </p>
+          ) : null}
+          <FilterActiveNote filter={symbolFilter} />
+        </div>
+      ) : null}
 
       <section aria-labelledby="legend-markings">
         <h3 id="legend-markings" className="mb-2 text-sm font-semibold text-text">
           {t('legend.markings')}
         </h3>
-        {symbolFilter ? (
+        {edit && symbolFilter ? (
           <>
             <p className="mb-1 text-xs text-text-muted">{text.hint}</p>
             <div className="mb-1">
@@ -527,7 +580,7 @@ export function Legend({
           <>
             <p className="mb-1 text-xs text-text-muted">{t('legend.markingShapes')}</p>
             <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1">
-              {SHAPES.map((shape) => (
+              {SHAPES.filter((shape) => !hiddenShapes.includes(shape)).map((shape) => (
                 <li key={shape}>
                   <MarkingBadge
                     size="sm"
@@ -539,7 +592,7 @@ export function Legend({
             </ul>
             <p className="mb-1 text-xs text-text-muted">{t('legend.markingColors')}</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
-              {COLORS.map((color) => (
+              {COLORS.filter((color) => !hiddenColors.includes(color)).map((color) => (
                 <li key={color}>
                   <MarkingBadge
                     size="sm"
@@ -548,13 +601,15 @@ export function Legend({
                   />
                 </li>
               ))}
-              <li>
-                <MarkingBadge
-                  size="sm"
-                  marking={UNKNOWN_MARKING}
-                  label={markingLabel(UNKNOWN_MARKING, locale)}
-                />
-              </li>
+              {hiddenShapes.includes('unknown') || hiddenColors.includes('unknown') ? null : (
+                <li>
+                  <MarkingBadge
+                    size="sm"
+                    marking={UNKNOWN_MARKING}
+                    label={markingLabel(UNKNOWN_MARKING, locale)}
+                  />
+                </li>
+              )}
             </ul>
           </>
         )}
@@ -612,7 +667,7 @@ export function Legend({
           <h3 id="legend-poi" className="mb-2 text-sm font-semibold text-text">
             {t('legend.poi')}
           </h3>
-          {symbolFilter ? (
+          {edit && symbolFilter ? (
             <>
               <p className="mb-1 text-xs text-text-muted">{text.poiHint}</p>
               <div className="mb-1 flex flex-wrap gap-x-2">

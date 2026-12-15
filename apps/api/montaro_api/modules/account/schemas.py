@@ -70,6 +70,19 @@ class SessionList(BaseModel):
 LayerId = Annotated[str, StringConstraints(pattern=r"^[a-z_]{1,40}(:[a-z_]{1,40})?$")]
 
 
+SymbolId = Annotated[str, StringConstraints(pattern=r"^[a-z_]{1,40}$")]
+
+
+class HiddenSymbols(BaseModel):
+    """What the user unchecked in the legend's edit mode; nothing saved means everything is shown."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    shapes: list[SymbolId] = Field(default_factory=list, max_length=20)
+    colors: list[SymbolId] = Field(default_factory=list, max_length=20)
+    poi: list[SymbolId] = Field(default_factory=list, max_length=60)
+
+
 class MapPreferences(BaseModel):
     """The map settings of a logged-in user: base map and layer switches (owner, 12.12.2026)."""
 
@@ -77,6 +90,7 @@ class MapPreferences(BaseModel):
 
     basemap: Literal["map", "winter", "hybrid"] | None = None
     layers: dict[LayerId, bool] = Field(default_factory=dict, max_length=60)
+    hidden: HiddenSymbols | None = None
 
 
 class WeatherPreferences(BaseModel):

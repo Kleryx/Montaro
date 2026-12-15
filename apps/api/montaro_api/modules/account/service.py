@@ -261,20 +261,31 @@ async def map_preferences(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
     """The saved map settings; empty when the user never changed them."""
     document = await db[m.USERS].find_one({"_id": user_id}, {"map_preferences": 1})
     saved = (document or {}).get("map_preferences") or {}
-    return {"basemap": saved.get("basemap"), "layers": saved.get("layers") or {}}
+    return {
+        "basemap": saved.get("basemap"),
+        "layers": saved.get("layers") or {},
+        "hidden": saved.get("hidden"),
+    }
 
 
 async def save_map_preferences(
-    db: Database, user_id: uuid.UUID, basemap: str | None, layers: dict[str, bool]
+    db: Database,
+    user_id: uuid.UUID,
+    basemap: str | None,
+    layers: dict[str, bool],
+    hidden: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
+    """Saves the settings; without `hidden` the saved legend choices stay as they were."""
     document = await db[m.USERS].find_one({"_id": user_id}, {"map_preferences": 1})
     previous = (document or {}).get("map_preferences") or {}
-    value: dict[str, Any] = {"basemap": basemap, "layers": layers}
+    if hidden is None:
+        hidden = previous.get("hidden")
+    value: dict[str, Any] = {"basemap": basemap, "layers": layers, "hidden": hidden}
     # The weather band choice shares this object; saving the map settings must not drop it.
     if previous.get("weather_open") is not None:
         value["weather_open"] = previous["weather_open"]
     await db[m.USERS].update_one({"_id": user_id}, {"$set": m.touch({"map_preferences": value})})
-    return {"basemap": basemap, "layers": layers}
+    return {"basemap": basemap, "layers": layers, "hidden": hidden}
 
 
 async def weather_preferences(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
