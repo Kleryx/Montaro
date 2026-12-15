@@ -6,7 +6,7 @@
   "nav": {
     "main": "Navigare principală",
     "explore": "Explorează",
-    "plan": "Planifică",
+    "plan": "Planificator",
     "activities": "Activități",
     "saved": "Salvate",
     "safety": "Siguranță",
@@ -26,14 +26,16 @@
       "peaks": "Vârfuri",
       "savedList": "Salvate",
       "gear": "Echipament",
-      "safetyHome": "Prezentare siguranță",
+      "safetyHome": "Salvamont",
       "alerts": "Alerte",
       "tripPlans": "Planuri de tură",
-      "guides": "Ghiduri",
+      "guides": "Ghizi",
       "learn": "Învață"
     },
     "logo": "Muntaro – pagina principală",
-    "submenu": "Scurtături: {name}"
+    "submenu": "Scurtături: {name}",
+    "map": "Hartă",
+    "plus": "Muntaro Plus"
   },
   "pages": {
     "explore": "Explorează",

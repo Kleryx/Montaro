@@ -10,6 +10,8 @@ import { SendToDeviceButton } from '@/features/device-send/SendToDeviceButton';
 import { FlyoverButton } from '@/features/map-flyover/FlyoverButton';
 import { SaveTrailButton } from '@/features/saved-trails/SaveTrailButton';
 import { ReportButton } from '@/features/trail-reports/ReportButton';
+import { CompareBar } from '@/features/trail-compare/CompareBar';
+import { CompareToggle } from '@/features/trail-compare/CompareToggle';
 import { Link } from '@/i18n/navigation';
 
 import type { TrailDetail } from './api';
@@ -103,6 +105,8 @@ export function TrailActions({ trail }: { trail: TrailDetail }) {
         {t('actions.gpx')}
       </a>
       <FlyoverButton trail={trail} />
+      <CompareToggle slug={trail.slug} name={trail.name} />
+      <CompareBar />
       <MoreActions label={t('actions.more')}>
         <Link href={`/trails/${slug}/print`} className={button}>
           <PrinterIcon />

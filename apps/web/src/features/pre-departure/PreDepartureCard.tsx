@@ -54,10 +54,7 @@ const ITEMS: { id: string; target: (trail: TrailDetail) => Target; source: Sourc
   },
   {
     id: 'tripPlan',
-    target: (trail) => ({
-      kind: 'route',
-      href: `/safety/trip-plans?trail=${encodeURIComponent(trail.id)}&trailName=${encodeURIComponent(trail.name.slice(0, 120))}`,
-    }),
+    target: () => null,
     source: SALVAMONT_RECOMMENDATIONS,
   },
   {

@@ -165,6 +165,12 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
               {a('login.register')}
             </Link>
           </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/pricing" className={linkClass}>
+              {ICONS.plus}
+              {t('nav.plus')}
+            </Link>
+          </DropdownMenuItem>
           <MenuSeparator />
           <PreferenceItems initialTheme={theme} />
         </DropdownMenuContent>
@@ -235,7 +241,7 @@ export function UserMenu({ theme }: { theme: ThemePreference }) {
         <DropdownMenuItem asChild>
           <Link href="/pricing" className={linkClass}>
             {ICONS.plus}
-            {planBadge ? a('menu.manageSubscription') : a('menu.upgrade')}
+            {planBadge ? a('menu.manageSubscription') : t('nav.plus')}
           </Link>
         </DropdownMenuItem>
         {isAdmin ? (

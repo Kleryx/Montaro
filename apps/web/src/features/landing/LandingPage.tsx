@@ -31,16 +31,6 @@ const ICONS_ALL = [
     ),
   },
   {
-    key: 'ai',
-    href: '/search/ai',
-    icon: (
-      <>
-        <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
-        <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
-      </>
-    ),
-  },
-  {
     key: 'plan',
     href: '/plan',
     icon: (
@@ -67,17 +57,6 @@ const ICONS_ALL = [
     icon: (
       <>
         <path d="M6 3h12v18l-6-4-6 4z" />
-      </>
-    ),
-  },
-  {
-    key: 'gear',
-    href: '/gear',
-    icon: (
-      <>
-        <path d="M8 7V5a4 4 0 0 1 8 0v2" />
-        <rect x="4" y="7" width="16" height="14" rx="3" />
-        <path d="M9 12h6" />
       </>
     ),
   },

@@ -6,7 +6,7 @@
   "nav": {
     "main": "Main navigation",
     "explore": "Explore",
-    "plan": "Plan",
+    "plan": "Planner",
     "activities": "Activities",
     "saved": "Saved",
     "safety": "Safety",
@@ -26,14 +26,16 @@
       "peaks": "Peaks",
       "savedList": "Saved",
       "gear": "Gear",
-      "safetyHome": "Safety overview",
+      "safetyHome": "Salvamont",
       "alerts": "Alerts",
       "tripPlans": "Trip plans",
       "guides": "Guides",
       "learn": "Learn"
     },
     "logo": "Muntaro – home",
-    "submenu": "Shortcuts: {name}"
+    "submenu": "Shortcuts: {name}",
+    "map": "Map",
+    "plus": "Muntaro Plus"
   },
   "pages": {
     "explore": "Explore",

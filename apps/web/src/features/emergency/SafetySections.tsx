@@ -19,21 +19,11 @@ const iconProps = {
 };
 
 const SECTIONS: {
-  id: 'alerts' | 'tripPlans' | 'guides' | 'learn' | 'avalanche';
-  href: '/safety/alerts' | '/safety/trip-plans' | '/guides' | '/learn';
+  id: 'alerts' | 'guides' | 'learn' | 'avalanche';
+  href: '/safety/alerts' | '/guides' | '/learn';
   icon: ReactNode;
 }[] = [
   { id: 'alerts', href: '/safety/alerts', icon: <WarningIcon /> },
-  {
-    id: 'tripPlans',
-    href: '/safety/trip-plans',
-    icon: (
-      <svg {...iconProps}>
-        <rect x="5" y="4" width="14" height="17" rx="2" />
-        <path d="M9 4V3h6v1M9 11h6M9 15h4" />
-      </svg>
-    ),
-  },
   {
     id: 'guides',
     href: '/guides',

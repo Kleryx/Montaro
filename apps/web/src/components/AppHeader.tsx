@@ -85,6 +85,21 @@ function LogoMark() {
   );
 }
 
+/** A top-level entry without a submenu: a plain link. */
+function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const t = useTranslations('common');
+  const active = activeShortcut(pathname, item) !== null;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? 'page' : undefined}
+      className="group relative flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-[opacity,color] duration-150 after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:text-chrome-accent hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-chrome-accent motion-reduce:after:transition-none lg:px-3"
+    >
+      <BoldSafeLabel>{t(`nav.${item.key}`)}</BoldSafeLabel>
+    </Link>
+  );
+}
+
 function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
   const current = activeShortcut(pathname, item);
@@ -212,7 +227,11 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
             <ul className="flex lg:gap-1">
               {NAV_ITEMS.map((item) => (
                 <li key={item.key}>
-                  <NavMenu item={item} pathname={pathname} />
+                  {item.shortcuts.length === 0 ? (
+                    <NavLink item={item} pathname={pathname} />
+                  ) : (
+                    <NavMenu item={item} pathname={pathname} />
+                  )}
                 </li>
               ))}
             </ul>

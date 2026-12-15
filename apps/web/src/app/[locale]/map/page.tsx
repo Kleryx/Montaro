@@ -1,18 +1,7 @@
-import { setRequestLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 
-import { MapView } from '@/features/map';
-import { LayerChoicesProvider, MapLayers } from '@/features/map-layers';
-
+/** Hidden page (#1236): the code stays, but the old address leads to `/explore`, not to a 404. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  setRequestLocale(locale);
-  return (
-    <div className="h-[70dvh]">
-      <MapView syncUrl controls={
-          <LayerChoicesProvider>
-            <MapLayers />
-          </LayerChoicesProvider>
-        } />
-    </div>
-  );
+  redirect({ href: '/explore', locale });
 }
