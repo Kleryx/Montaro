@@ -24,6 +24,16 @@ export const POI_CATEGORIES = [
   'guidepost',
   'place',
   'climbing_crag',
+  // Adăugate în #1078 (SVG-urile există; lista trebuie să le cuprindă ca să fie în contractul sprite-ului).
+  'wayside_cross',
+  'ruins',
+  'mast',
+  'weather_station',
+  'barrier',
+  'via_ferrata',
+  'couloir',
+  'sinkhole',
+  'gorge',
 ] as const;
 
 export const MARKING_NAMES: readonly string[] = MARKING_SHAPES.flatMap((shape) =>
