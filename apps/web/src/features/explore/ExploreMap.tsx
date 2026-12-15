@@ -2,7 +2,7 @@
 
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapLayerMouseEvent } from 'maplibre-gl';
 import { useQuery } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { glassToneClass, useGlassTone } from '@/components/glass';
@@ -353,6 +353,8 @@ export function ExploreMap({
     slug: string | null;
     name: string | null;
   } | null>(null);
+  // A click on a line shared by several trails: the card at the bottom lists them first.
+  const [variants, setVariants] = useState<PickerItem[] | null>(null);
 
   const trailsUrl = config.data ? withDataVersion(config.data).sources.trails : null;
 
@@ -504,9 +506,6 @@ export function ExploreMap({
     );
   }, [map, bbox, framing, trails, reducedMotion]);
 
-  const selectedIdRef = useRef<string | null>(null);
-  selectedIdRef.current = selected?.id ?? null;
-
   useEffect(() => {
     if (!map) return;
     const onClick = (event: MapLayerMouseEvent) => {
@@ -514,27 +513,23 @@ export function ExploreMap({
       if (photoFeatureNear(map, event.point)) return;
       // A marking symbol names its own trail; on a common stretch the symbols stand in a row.
       const marking = markingFeatureAt(map, event.point);
+      setPicker(null);
+      setPickerHoverId(null);
       if (marking) {
+        setVariants(null);
         selectFeature(marking);
         return;
       }
-      // On a shared line every click shows the next trail that runs there (#1085).
       const trails = trailsOnNearestLine(map, event.point);
-      if (trails.length === 0) {
-        setPicker(null);
-        setPickerHoverId(null);
+      if (trails.length === 0) return;
+      // One trail: its card opens. Several on the same line: the card lists them, to pick one.
+      if (trails.length === 1) {
+        setVariants(null);
+        selectFeature(trails[0]);
         return;
       }
-      // Two or more trails on the line: the list lets the user pick the exact one (#1186).
-      setPicker(
-        trails.length > 1
-          ? { x: event.point.x, y: event.point.y, items: pickerItems(trails), focus: true }
-          : null,
-      );
-      const current = trails.findIndex(
-        (feature) => String(feature.properties?.trail_id ?? '') === selectedIdRef.current,
-      );
-      selectFeature(trails[(current + 1) % trails.length]);
+      setSelected(null);
+      setVariants(pickerItems(trails));
     };
     map.on('click', onClick);
     return () => {
@@ -556,9 +551,15 @@ export function ExploreMap({
     setPickerHoverId(null);
   }
 
+  function closeCard() {
+    setSelected(null);
+    setVariants(null);
+    setPickerHoverId(null);
+  }
+
   // The card closes on a click on the map outside any trail (a drag or zoom does not fire `click`)
   // and on Escape. A click on a trail is handled by the handlers above.
-  const cardOpen = selected !== null;
+  const cardOpen = selected !== null || variants !== null;
   useEffect(() => {
     if (!map || !cardOpen) return;
     const onMapClick = (event: { point: { x: number; y: number } }) => {
@@ -569,10 +570,10 @@ export function ExploreMap({
         (layers.length > 0 &&
           map.queryRenderedFeatures([event.point.x, event.point.y], { layers }).length > 0) ||
         markingFeatureAt(map, event.point) !== undefined;
-      if (!hit) setSelected(null);
+      if (!hit) closeCard();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelected(null);
+      if (event.key === 'Escape') closeCard();
     };
     map.on('click', onMapClick);
     window.addEventListener('keydown', onKey);
@@ -582,7 +583,7 @@ export function ExploreMap({
     };
   }, [map, cardOpen]);
 
-  const previewOpen = Boolean(selected);
+  const previewOpen = Boolean(selected) || variants !== null;
   useEffect(() => {
     onPreviewChange?.(previewOpen);
   }, [previewOpen, onPreviewChange]);
@@ -603,7 +604,7 @@ export function ExploreMap({
     <>
       {trailsUrl ? <TrailHighlight trailsUrl={trailsUrl} ids={highlightIds} /> : null}
       {/* Report a bear, rockfall, flooding… from the map (#1295); hidden while a trail card is open. */}
-      <ReportIncident leftInset={leftPanelOpen ? 408 : 0} hidden={Boolean(selected) || Boolean(picker)} />
+      <ReportIncident leftInset={leftPanelOpen ? 408 : 0} hidden={Boolean(selected) || Boolean(picker) || variants !== null} />
       {picker ? (
         <TrailPickerList
           map={map}
@@ -617,7 +618,7 @@ export function ExploreMap({
           }}
         />
       ) : null}
-      {moved && !hideSearchArea && !selected ? (
+      {moved && !hideSearchArea && !selected && !variants ? (
         // At the top, under the phone attribution. Centred on the map; with a panel open on the left (from
         // 768 px: 408 px, plus the 76 px button column on the right) centred in the part left free.
         <div
@@ -639,10 +640,126 @@ export function ExploreMap({
           tileName={selected.name}
           slug={selected.slug ?? preview?.slug ?? ''}
           leftInset={leftPanelOpen ? 408 : 0}
-          onClose={() => setSelected(null)}
+          onClose={closeCard}
+          onBack={
+            variants
+              ? () => {
+                  setSelected(null);
+                  setPickerHoverId(null);
+                }
+              : undefined
+          }
+        />
+      ) : variants ? (
+        <VariantsCard
+          items={variants}
+          trails={trails}
+          leftInset={leftPanelOpen ? 408 : 0}
+          onHover={setPickerHoverId}
+          onChoose={(item) => {
+            setPickerHoverId(null);
+            setSelected({ id: item.id, slug: item.slug, name: item.name });
+          }}
+          onClose={closeCard}
         />
       ) : null}
     </>
+  );
+}
+
+/** Where the card at the bottom of the map sits (one trail, or the trails on a shared line). */
+const CARD_SHELL =
+  'absolute inset-x-3 bottom-[96px] z-10 mr-[60px] flex max-h-[calc(100%-100px-96px)] flex-col gap-2 overflow-y-auto rounded-md p-3 shadow-raised md:inset-x-auto md:bottom-6 md:mr-0 md:max-h-[calc(100%-48px)] md:w-[min(760px,calc(100%-var(--card-left)-100px))] md:left-[calc(var(--card-left)+(100%-var(--card-left)-76px)/2)] md:-translate-x-1/2';
+
+/** The trails that run on the clicked line (#1085, #1186), in the card at the bottom: pick one. */
+function VariantsCard({
+  items,
+  trails,
+  leftInset,
+  onHover,
+  onChoose,
+  onClose,
+}: {
+  items: PickerItem[];
+  trails: readonly TrailSummary[];
+  leftInset: number;
+  onHover: (id: string | null) => void;
+  onChoose: (item: PickerItem) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations('explore');
+  const format = useFormatter();
+  const tone = useGlassTone();
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    listRef.current?.querySelector('button')?.focus();
+  }, [items]);
+  return (
+    <section
+      aria-label={t('variants.label')}
+      style={{ ['--card-left' as string]: `${leftInset}px` }}
+      className={`${glassToneClass(tone)} ${CARD_SHELL}`}
+      onMouseLeave={() => onHover(null)}
+    >
+      <div className="-mt-1 -mr-1 flex items-center gap-2">
+        <h2 className="flex-1 truncate text-sm font-semibold text-text-muted">
+          {t('variants.title', { count: items.length })}
+        </h2>
+        <button
+          type="button"
+          aria-label={t('preview.close')}
+          onClick={onClose}
+          className="mt-press inline-flex size-9 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <p className="text-sm text-text-muted">{t('variants.hint')}</p>
+      <ul ref={listRef} className="flex flex-col gap-1">
+        {items.map((item, index) => {
+          const summary = trails.find(
+            (trail) => (item.id !== null && trail.id === item.id) || (item.slug !== null && trail.slug === item.slug),
+          );
+          const length =
+            summary && summary.length_m !== null
+              ? t('card.lengthKm', {
+                  value: format.number(summary.length_m / 1000, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  }),
+                })
+              : null;
+          return (
+            <li key={item.id ?? `${item.slug ?? 'trail'}-${index}`}>
+              <button
+                type="button"
+                disabled={!item.slug && !item.id}
+                onMouseEnter={() => onHover(item.id)}
+                onFocus={() => onHover(item.id)}
+                onBlur={() => onHover(null)}
+                onClick={() => onChoose(item)}
+                className="mt-press flex min-h-11 w-full items-center gap-3 rounded-control px-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 rounded-full border border-white"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="min-w-0 flex-1 truncate font-semibold">
+                  {item.name ?? t('preview.unnamed')}
+                </span>
+                {length ? (
+                  <span className="shrink-0 text-sm text-text-muted tabular-nums">{length}</span>
+                ) : null}
+                <span aria-hidden="true" className="shrink-0 text-text-muted">
+                  ›
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -652,12 +769,15 @@ function Preview({
   slug,
   leftInset,
   onClose,
+  onBack,
 }: {
   trail: TrailSummary | null;
   tileName: string | null;
   slug: string;
   leftInset: number;
   onClose: () => void;
+  /** Set when the card was opened from the list of trails on a shared line: back to the list. */
+  onBack?: () => void;
 }) {
   const t = useTranslations('explore');
   const tone = useGlassTone();
@@ -677,7 +797,7 @@ function Preview({
       // At the bottom, in the middle of the free part of the map (between the open list and the
       // button column). On phones, the width of the screen above the bottom bar.
       style={{ ['--card-left' as string]: `${leftInset}px` }}
-      className={`${glassToneClass(tone)} absolute inset-x-3 bottom-[96px] z-10 mr-[60px] flex max-h-[calc(100%-100px-96px)] flex-col gap-2 overflow-y-auto rounded-md p-3 shadow-raised md:inset-x-auto md:bottom-6 md:mr-0 md:max-h-[calc(100%-48px)] md:w-[min(760px,calc(100%-var(--card-left)-100px))] md:left-[calc(var(--card-left)+(100%-var(--card-left)-76px)/2)] md:-translate-x-1/2`}
+      className={`${glassToneClass(tone)} ${CARD_SHELL}`}
     >
       <MapTrailCard
         trail={summary}
@@ -685,6 +805,16 @@ function Preview({
         error={query.isError}
         header={
           <div className="-mt-1 -mr-1 flex items-center gap-2">
+            {onBack ? (
+              <button
+                type="button"
+                onClick={onBack}
+                className="mt-press -ml-1 inline-flex min-h-9 shrink-0 items-center gap-1 rounded-control px-2 text-sm font-semibold hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <span aria-hidden="true">←</span>
+                {t('variants.back')}
+              </button>
+            ) : null}
             <h2 className="flex-1 truncate text-sm font-semibold text-text-muted">
               {t('preview.label')}
             </h2>

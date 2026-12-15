@@ -127,5 +127,11 @@
     "locating": "Finding your location…",
     "locationDenied": "Could not get your location. Check the location permission in your browser.",
     "clearLocation": "Stop using my location"
+  },
+  "variants": {
+    "label": "Trails on this stretch",
+    "title": "{count} trails on this stretch",
+    "hint": "Choose the trail you want to see.",
+    "back": "Options"
   }
 }
