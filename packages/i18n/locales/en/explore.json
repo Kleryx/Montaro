@@ -85,6 +85,12 @@
     "allAreas": "All areas",
     "unknownName": "Unknown area"
   },
+  "panelSearch": {
+    "label": "Search trails",
+    "placeholder": "Trail name or place",
+    "clear": "Clear search",
+    "group": "Search and filters of the trail list"
+  },
   "search": {
     "open": "Search the map",
     "close": "Close search",
