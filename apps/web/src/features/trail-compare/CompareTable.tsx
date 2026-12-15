@@ -1,13 +1,26 @@
 'use client';
 
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { UnknownValue } from '@montaro/ui';
+import {
+  ClockIcon,
+  DropIcon,
+  HutIcon,
+  MarkingBadge,
+  MountainIcon,
+  PinIcon,
+  RouteIcon,
+  RulerIcon,
+  TrendDownIcon,
+  TrendUpIcon,
+  UnknownValue,
+} from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Link } from '@/i18n/navigation';
 import type { TrailDetail } from '@/features/trail-page/api';
-import { formatLength, splitDuration } from '@/features/trail-page/format';
+import { EffortDot } from '@/features/explore/TrailCard';
+import { formatDurationRange, formatLength } from '@/features/trail-page/format';
 
 import { type CompareColumn, columnName } from './columns';
 import { startOf, straightLineMeters } from './metrics';
@@ -34,6 +47,7 @@ export function CompareTable({
   userPoint?: [number, number] | null;
 }) {
   const t = useTranslations('trail-compare');
+  const te = useTranslations('explore');
   const locale = useLocale() as MarkingLocale;
   const format = useFormatter();
   const unknown = <UnknownValue label={t('unknown')} />;
@@ -51,25 +65,42 @@ export function CompareTable({
       : t('placesCount', { count: names.length });
   };
 
-  const rows: { key: string; label: string; cell: (trail: TrailDetail) => ReactNode }[] = [
+  const rows: {
+    key: string;
+    label: string;
+    icon?: ReactNode;
+    cell: (trail: TrailDetail) => ReactNode;
+  }[] = [
     {
       key: 'length',
       label: t('rows.length'),
+      icon: <RulerIcon size={16} />,
       cell: (trail) => (trail.length_m === null ? unknown : formatLength(trail.length_m, number)),
     },
-    { key: 'ascent', label: t('rows.ascent'), cell: (trail) => meters(trail.ascent_m) },
-    { key: 'descent', label: t('rows.descent'), cell: (trail) => meters(trail.descent_m) },
+    { key: 'ascent', label: t('rows.ascent'), icon: <TrendUpIcon size={16} />, cell: (trail) => meters(trail.ascent_m) },
+    { key: 'descent', label: t('rows.descent'), icon: <TrendDownIcon size={16} />, cell: (trail) => meters(trail.descent_m) },
     {
       key: 'duration',
       label: t('rows.duration'),
+      icon: <ClockIcon size={16} />,
       cell: (trail) =>
-        trail.duration_s === null ? unknown : t('duration', splitDuration(trail.duration_s)),
+        trail.duration_s === null ? unknown : formatDurationRange(trail.duration_s),
     },
     {
       key: 'effort',
       label: t('rows.effort'),
+      icon: <MountainIcon size={16} />,
       cell: (trail) =>
-        trail.effort === null ? unknown : t('effortValue', { value: trail.effort }),
+        trail.effort === null ? (
+          unknown
+        ) : (
+          <span className="inline-flex items-center gap-2">
+            <EffortDot level={trail.effort} />
+            {trail.effort >= 1 && trail.effort <= 4
+              ? te(`card.effortValue.${trail.effort}` as 'card.effortValue.1')
+              : t('effortValue', { value: trail.effort })}
+          </span>
+        ),
     },
     {
       key: 'sac',
@@ -82,16 +113,30 @@ export function CompareTable({
     {
       key: 'marking',
       label: t('rows.marking'),
-      cell: (trail) => (trail.marking ? markingLabel(trail.marking, locale) : unknown),
+      cell: (trail) =>
+        trail.marking ? (
+          <span className="inline-flex items-center gap-2">
+            <MarkingBadge
+              marking={trail.marking}
+              label={markingLabel(trail.marking, locale)}
+              size="sm"
+              showLabel={false}
+            />
+            {markingLabel(trail.marking, locale)}
+          </span>
+        ) : (
+          unknown
+        ),
     },
     {
       key: 'loop',
       label: t('rows.loop'),
+      icon: <RouteIcon size={16} />,
       cell: (trail) =>
         trail.is_loop === null ? unknown : trail.is_loop ? t('loop.yes') : t('loop.no'),
     },
-    { key: 'huts', label: t('rows.huts'), cell: (trail) => places(trail, HUT) },
-    { key: 'water', label: t('rows.water'), cell: (trail) => places(trail, WATER) },
+    { key: 'huts', label: t('rows.huts'), icon: <HutIcon size={16} />, cell: (trail) => places(trail, HUT) },
+    { key: 'water', label: t('rows.water'), icon: <DropIcon size={16} />, cell: (trail) => places(trail, WATER) },
     {
       key: 'areas',
       label: t('rows.areas'),
@@ -102,12 +147,13 @@ export function CompareTable({
         return names.length > 0 ? names.join(', ') : t('noneKnown');
       },
     },
-    { key: 'maxEle', label: t('rows.maxEle'), cell: (trail) => meters(trail.max_ele_m) },
+    { key: 'maxEle', label: t('rows.maxEle'), icon: <MountainIcon size={16} />, cell: (trail) => meters(trail.max_ele_m) },
   ];
   if (userPoint) {
     rows.push({
       key: 'distanceToStart',
       label: t('rows.distanceToStart'),
+      icon: <PinIcon size={16} />,
       cell: (trail) => {
         const start = startOf(trail);
         return start ? formatLength(straightLineMeters(userPoint, start), number) : unknown;
@@ -163,7 +209,12 @@ export function CompareTable({
           {rows.map((row) => (
             <tr key={row.key} className="border-b border-border">
               <th scope="row" className="p-2 font-medium text-text-muted">
-                {row.label}
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="inline-flex w-4 justify-center text-brand">
+                    {row.icon}
+                  </span>
+                  {row.label}
+                </span>
               </th>
               {columns.map((column) => (
                 <td key={column.slug} className="p-2">

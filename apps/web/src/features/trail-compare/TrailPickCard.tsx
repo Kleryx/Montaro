@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { TrailSummary } from '@/features/explore/api';
 import { useTrailTitle } from '@/features/explore/TrailCard';
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
+import { formatDurationRange } from '@/features/trail-page/format';
 
 /**
  * A trail to pick for the comparison: photo (or its map), name, length, ascent, duration and
@@ -43,15 +44,7 @@ export function TrailPickCard({
     trail.ascent_m === null
       ? unknown
       : te('card.ascentValue', { value: format.number(Math.round(trail.ascent_m)) });
-  let duration = unknown;
-  if (trail.duration_s !== null) {
-    const minutes = Math.max(1, Math.round(trail.duration_s / 60));
-    const hours = Math.floor(minutes / 60);
-    duration =
-      hours > 0 && minutes % 60 === 0
-        ? te('card.durationHours', { hours })
-        : te('card.durationValue', { hours, minutes: minutes % 60 });
-  }
+  const duration = trail.duration_s === null ? unknown : formatDurationRange(trail.duration_s);
   const difficulty =
     trail.effort !== null && trail.effort >= 1 && trail.effort <= 4
       ? te(`card.effortValue.${trail.effort}` as 'card.effortValue.1')
@@ -72,9 +65,9 @@ export function TrailPickCard({
         onClick={() => onPick(trail)}
         disabled={added || disabled}
         aria-label={t(added ? 'search.addedAria' : 'search.addAria', { name: title })}
-        className="mt-ease flex h-full w-full flex-col overflow-hidden rounded-md border border-border bg-surface text-left text-text hover:border-border-strong hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-ease flex w-full items-center gap-3 rounded-md border border-border bg-surface p-2 text-left text-text hover:border-border-strong hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className="flex h-28 w-full items-center justify-center overflow-hidden bg-surface-muted">
+        <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface-muted">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
             <img
@@ -88,20 +81,16 @@ export function TrailPickCard({
             <TrailMapCover slug={trail.slug} name={trail.name} size="thumb" />
           )}
         </span>
-        <span className="flex flex-1 flex-col gap-2 p-3">
-          <span className="line-clamp-2 text-base leading-snug font-bold">{title}</span>
-          {area ? <span className="truncate text-sm text-text-muted">{area}</span> : null}
-          <span className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-            {facts.map((fact) => (
-              <span key={fact.key} className="flex flex-col">
-                <span className="text-text-muted">{fact.label}</span>
-                <span className="font-medium tabular-nums">{fact.value}</span>
-              </span>
-            ))}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-sm leading-snug font-bold">{title}</span>
+          <span className="truncate text-xs text-text-muted tabular-nums">
+            {[area, ...facts.slice(0, 3).map((fact) => fact.value)]
+              .filter((part) => typeof part === 'string' && part.length > 0)
+              .join(' · ')}
           </span>
-          <span className="mt-auto pt-1 text-sm font-medium">
-            {added ? `✓ ${t('search.added')}` : `+ ${t('search.add')}`}
-          </span>
+        </span>
+        <span className="shrink-0 text-sm font-medium">
+          {added ? `✓ ${t('search.added')}` : `+ ${t('search.add')}`}
         </span>
       </button>
     </li>
