@@ -694,6 +694,12 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
     network = trail.get("network")
     raw_tags = trail.get("tags") or {}
     pois = await _trail_pois(db, trail["_id"])
+    # A trail composed of marked trails (an approved summit ascent) credits the first of them.
+    source = trail
+    if trail.get("composed_of"):
+        source = await db[m.TRAILS].find_one(
+            {"_id": trail["composed_of"][0]}, {"osm_type": 1, "osm_id": 1}
+        ) or trail
     return TrailDetail(
         **summary.model_dump(),
         description=trail.get("description"),
@@ -717,9 +723,9 @@ async def trail_detail(db: Database, trail: Document, locale: str) -> TrailDetai
         parent=await _parent(db, trail, locale),
         source=TrailSource(
             type="osm",
-            osm_type=OSM_TYPES.get(trail.get("osm_type", "r"), "relation"),
-            osm_id=trail["osm_id"],
-            osm_url=osm_url(trail),
+            osm_type=OSM_TYPES.get(source["osm_type"], "relation"),
+            osm_id=source["osm_id"],
+            osm_url=osm_url(source),
             osm_timestamp=trail.get("osm_timestamp"),
             imported_at=trail.get("imported_at"),
         ),

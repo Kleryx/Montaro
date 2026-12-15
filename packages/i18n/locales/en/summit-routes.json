@@ -24,15 +24,6 @@
     "approved": "Approved",
     "rejected": "Rejected"
   },
-  "section": {
-    "title": "How to climb the peak",
-    "intro": "Ascents made of consecutive marked trails, checked by the Montaro team. They are not separately marked trails: follow each trail's markings, in order.",
-    "disclaimer": "Not a guarantee. Check the weather, the paths and the markings before you set out.",
-    "loading": "Loading ascents…",
-    "error": "The ascents could not be loaded.",
-    "retry": "Try again",
-    "from": "From {start}"
-  },
   "admin": {
     "title": "Summit ascents",
     "intro": "Ascents proposed automatically from the marked trails in OpenStreetMap and the terrain model. Check on the map that the route makes sense, then approve or reject. Only approved ones are public.",
@@ -50,16 +41,12 @@
     "reopen": "Back to “To review”",
     "saving": "Saving…",
     "saved": {
-      "approved": "Approved. It now shows on the peak page, under “How to climb the peak”. Find it in the list under the “Approved” filter.",
+      "approved": "Approved. It is now an ordinary trail: it shows in the trails list, in search and on the peak page.",
       "rejected": "Rejected. It is not public.",
       "proposed": "Back to review."
     },
     "saveError": "Could not save the decision. Try again.",
     "forbidden": "Only editors can approve ascents.",
-    "openPeak": "See it on the peak page →"
-  },
-  "list": {
-    "title": "{count, plural, one {Summit ascent} other {Summit ascents}}"
-  },
-  "composedOf": "{count, plural, one {ascent on # marked trail} other {ascent on # marked trails}}"
+    "openTrail": "Open the trail →"
+  }
 }

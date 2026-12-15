@@ -46,6 +46,7 @@ class SummitRouteSummary(BaseModel):
     review_note: str | None
     reviewed_at: datetime | None
     generated_at: datetime
+    trail_slug: str | None = None
 
 
 class SummitRoute(SummitRouteSummary):
@@ -58,14 +59,6 @@ class SummitRouteList(BaseModel):
     counts: dict[str, int]
 
 
-class PeakSummitRoutes(BaseModel):
-    items: list[SummitRoute]
-
-
 class ReviewIn(BaseModel):
     decision: Status
     note: Annotated[str, Field(max_length=1000)] | None = None
-
-
-class SummitRouteSearch(BaseModel):
-    items: list[SummitRouteSummary]

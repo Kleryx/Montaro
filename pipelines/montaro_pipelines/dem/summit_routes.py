@@ -362,6 +362,12 @@ def generate_for_peak(db: Database[Document], peak: Document, sample: Sampler) -
         if existing and existing.get("geometry_hash") == doc["geometry_hash"]:
             result.unchanged += 1
             continue
+        if existing and existing.get("status") == "approved":
+            # The ways changed under an approved ascent: its trail is hidden until it is reviewed again.
+            db[m.TRAILS].update_many(
+                {"summit_route_id": existing["_id"], "status": "active"},
+                {"$set": m.touch({"status": "hidden"})},
+            )
         doc.update({"status": "proposed", "review_note": None, "reviewed_by": None, "reviewed_at": None})
         doc.update({"generated_at": now, "updated_at": now})
         db[SUMMIT_ROUTES].update_one(

@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { ErrorState } from '@/components/ErrorState';
-import { ListAscents } from '@/features/summit-routes/ListAscents';
 import { ApiError } from '@/lib/api';
 import { useOnlineStatus } from '@/lib/online';
 
@@ -93,7 +92,6 @@ export function TrailList({
   if (items.length === 0) {
     return (
       <div className="flex flex-col gap-3">
-        <ListAscents query={trails.query} glass={glass} />
         <EmptyState
           title={t('empty.title')}
           illustration="/illustrations/search.svg"
@@ -112,7 +110,6 @@ export function TrailList({
 
   return (
     <div className="flex flex-col gap-3">
-      <ListAscents query={trails.query} glass={glass} />
       <p role="status" className="text-sm text-text-muted">
         {count}
       </p>

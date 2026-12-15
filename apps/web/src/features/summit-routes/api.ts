@@ -38,6 +38,7 @@ export const summarySchema = z.object({
   duration_s: z.number().nullable(),
   duration_down_s: z.number().nullable(),
   max_sac: z.string().nullable(),
+  trail_slug: z.string().nullable().optional(),
   legs: z.array(legSchema),
   status: z.enum(SUMMIT_STATUSES),
   review_note: z.string().nullable(),
@@ -62,18 +63,9 @@ const listSchema = z.object({
   counts: z.record(z.string(), z.number()),
 });
 
-export const peakRoutesKey = (peakId: string) => ['summit-routes', 'peak', peakId] as const;
 export const adminListKey = (status: SummitStatus | 'all', q: string) =>
   ['admin', 'summit-routes', status, q] as const;
 export const adminRouteKey = (id: string) => ['admin', 'summit-routes', 'one', id] as const;
-
-/** The approved ascents of a peak; empty when none was approved. */
-export function fetchPeakRoutes(peakId: string, signal?: AbortSignal) {
-  return apiFetch(`/api/v1/pois/${encodeURIComponent(peakId)}/summit-routes`, {
-    schema: z.object({ items: z.array(routeSchema) }),
-    signal,
-  });
-}
 
 export function listSummitRoutes(status: SummitStatus | 'all', q: string, signal?: AbortSignal) {
   const query = new URLSearchParams();
@@ -95,20 +87,5 @@ export function reviewSummitRoute(id: string, decision: SummitStatus, note: stri
     method: 'POST',
     body: { decision, note },
     schema: routeSchema,
-  });
-}
-
-export const searchAscentsKey = (query: string) => ['summit-routes', 'search', query] as const;
-
-/** Approved ascents for the trails list: `bbox`, `q` and `area_id` of the list's query. */
-export function searchAscents(params: URLSearchParams, signal?: AbortSignal) {
-  const query = new URLSearchParams();
-  for (const key of ['bbox', 'q', 'area_id']) {
-    const value = params.get(key);
-    if (value) query.set(key, value);
-  }
-  return apiFetch(`/api/v1/summit-routes?${query.toString()}`, {
-    schema: z.object({ items: z.array(summarySchema) }),
-    signal,
   });
 }

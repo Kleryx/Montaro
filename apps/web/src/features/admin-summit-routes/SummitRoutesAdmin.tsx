@@ -100,9 +100,9 @@ function Review({ id }: { id: string }) {
           {review.isSuccess ? (
             <p className="text-sm">
               {t(`admin.saved.${review.data.status}`)}{' '}
-              {review.data.status === 'approved' ? (
-                <Link href={`/places/${review.data.peak_id}`} className="font-medium underline">
-                  {t('admin.openPeak')}
+              {review.data.status === 'approved' && review.data.trail_slug ? (
+                <Link href={`/trails/${review.data.trail_slug}`} className="font-medium underline">
+                  {t('admin.openTrail')}
                 </Link>
               ) : null}
             </p>
@@ -150,9 +150,9 @@ function Row({
           {open ? '▴' : '▾'}
         </span>
       </button>
-      {item.status === 'approved' ? (
-        <Link href={`/places/${item.peak_id}`} className="mt-2 inline-block text-sm font-medium underline">
-          {t('admin.openPeak')}
+      {item.status === 'approved' && item.trail_slug ? (
+        <Link href={`/trails/${item.trail_slug}`} className="mt-2 inline-block text-sm font-medium underline">
+          {t('admin.openTrail')}
         </Link>
       ) : null}
       {open ? (

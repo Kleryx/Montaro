@@ -24,15 +24,6 @@
     "approved": "Aprobată",
     "rejected": "Respinsă"
   },
-  "section": {
-    "title": "Cum urci pe vârf",
-    "intro": "Urcări alcătuite din trasee marcate consecutive, verificate de echipa Montaro. Nu sunt trasee marcate separat: urmează marcajele fiecărui traseu, în ordine.",
-    "disclaimer": "Nu e o garanție. Verifică vremea, starea potecilor și marcajele înainte de plecare.",
-    "loading": "Se încarcă urcările…",
-    "error": "Urcările nu au putut fi încărcate.",
-    "retry": "Reîncearcă",
-    "from": "De la {start}"
-  },
   "admin": {
     "title": "Urcări pe vârfuri",
     "intro": "Urcări propuse automat din traseele marcate din OpenStreetMap și din modelul de teren. Verifică pe hartă că drumul are sens, apoi aprobă sau respinge. Doar cele aprobate apar public.",
@@ -50,16 +41,12 @@
     "reopen": "Înapoi la „De verificat”",
     "saving": "Se salvează…",
     "saved": {
-      "approved": "Aprobată. Apare acum pe pagina vârfului, la „Cum urci pe vârf”. O găsești în listă la filtrul „Aprobată”.",
+      "approved": "Aprobată. Acum e un traseu obișnuit: apare în lista de trasee, la căutare și pe pagina vârfului.",
       "rejected": "Respinsă. Nu apare public.",
       "proposed": "Înapoi la verificare."
     },
     "saveError": "Nu am putut salva decizia. Încearcă din nou.",
     "forbidden": "Doar editorii pot aproba urcări.",
-    "openPeak": "Vezi pe pagina vârfului →"
-  },
-  "list": {
-    "title": "{count, plural, one {Urcare pe vârf} other {Urcări pe vârfuri}}"
-  },
-  "composedOf": "{count, plural, one {urcare din # traseu marcat} few {urcare din # trasee marcate} other {urcare din # de trasee marcate}}"
+    "openTrail": "Vezi traseul →"
+  }
 }
