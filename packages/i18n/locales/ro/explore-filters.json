@@ -50,6 +50,7 @@
     "any": "fără limită",
     "includeUnknown": "Include traseele cu grad necunoscut",
     "info": "Scara de dificultate tehnică SAC (T1–T6) vine din OpenStreetMap, unde e completată. Efortul e calculat din lungime și urcare.",
+    "infoLabel": "Despre dificultatea tehnică",
     "option": "{scale} · {name}",
     "levels": {
       "T1": "drumeție",

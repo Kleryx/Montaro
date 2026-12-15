@@ -41,6 +41,19 @@ export const ASCENT_STEP_M = 100;
 export const DURATION_MAX_S = 12 * 3600;
 export const DURATION_STEP_S = 1800;
 
+/**
+ * The stops of the sliders (#1174). The scale is not linear: most trails are short, but a few
+ * run for hundreds of km. The last stop is open at the end ("50+ km"): the slider there means "no
+ * limit" and the parameter is left out, so there is no rigid cap and no huge scale.
+ */
+export const LENGTH_STOPS_M = [
+  0, 1_000, 2_000, 3_000, 5_000, 8_000, 10_000, 15_000, 20_000, 30_000, 40_000, 50_000,
+] as const;
+export const ASCENT_STOPS_M = [0, 100, 200, 300, 500, 750, 1_000, 1_500, 2_000, 3_000] as const;
+export const DURATION_STOPS_S = [
+  1, 2, 3, 4, 5, 6, 8, 10, 12, 24,
+].map((hours) => hours * 3600);
+
 export interface TrailFilters {
   activity: Activity;
   lengthMin: number | null;

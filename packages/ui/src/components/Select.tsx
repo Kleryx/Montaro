@@ -70,6 +70,15 @@ export function Select({
   const hasEmpty = options.some((option) => option.value === '');
   const toRadix = (current: string | undefined) => (hasEmpty && current === '' ? EMPTY : current);
   return (
+    // A click on the label would click the trigger and open the list (#1174): only the trigger opens it.
+    <div
+      className="contents"
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest('label')) {
+          event.preventDefault();
+        }
+      }}
+    >
     <Field
       id={selectId}
       label={label}
@@ -142,5 +151,6 @@ export function Select({
         </RadixSelect.Portal>
       </RadixSelect.Root>
     </Field>
+    </div>
   );
 }
