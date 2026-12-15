@@ -188,15 +188,20 @@ export function MapView({
           setBase('ok');
         }
       });
-      // A style that cannot be loaded is fatal. After that, only the base map matters: if it fails
-      // before it ever loaded, the map would stay white (#1022). Other tile errors are not fatal.
+      // Only an error of the style itself (its JSON, the sprite, an invalid expression) is fatal
+      // before `style.load`. An error of a source (a tile or a TileJSON that fails while the style
+      // is still loading, e.g. an optional layer) is not: it must not replace the map with the
+      // error. The base map is the exception: if it fails before it ever loaded, the map would stay
+      // white (#1022), so it goes through the automatic tries and then shows the error (#1184).
+      // The errors of a map already removed (a new try, leaving the page) are ignored.
       created.on('error', (event) => {
-        if (!loaded) {
-          setStatus('error');
+        if (cancelled) return;
+        const sourceId = (event as { sourceId?: string }).sourceId;
+        if (sourceId) {
+          if (!baseLoaded && sourceId === BASE_SOURCE) setBase('failed');
           return;
         }
-        const sourceId = (event as { sourceId?: string }).sourceId;
-        if (!baseLoaded && sourceId === BASE_SOURCE) setBase('failed');
+        if (!loaded) setStatus('error');
       });
       if (syncUrl) {
         // Only on the page that holds the map: a move that ends after a click to another page
