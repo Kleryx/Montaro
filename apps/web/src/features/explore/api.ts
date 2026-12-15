@@ -7,6 +7,9 @@ import { applyFilters, FILTER_PARAMS, hasNear, parseFilters } from '../explore-f
 export const PAGE_LIMIT = 20;
 /** The API refuses a `bbox` with a side longer than this many degrees (`bbox_too_large`). */
 export const MAX_BBOX_SIDE_DEG = 2;
+/** The API accepts a text query of 2 to 100 characters (`q`). */
+export const MIN_QUERY = 2;
+export const MAX_QUERY = 100;
 
 const shape = z.enum(['stripe', 'cross', 'triangle', 'dot', 'unknown']).catch('unknown');
 const color = z.enum(['red', 'blue', 'yellow', 'other', 'unknown']).catch('unknown');
@@ -91,19 +94,21 @@ export function clampBbox(bbox: Bbox): { bbox: Bbox; clamped: boolean } {
 
 /**
  * The query of the list for the URL of the page: the filters (invalid values are dropped, defaults
- * left out), `bbox` and `near`. The cursor and `limit` are added per request.
+ * left out), `bbox`, `near` and `q` (the text search). The cursor and `limit` are added per request.
  */
 export function trailsQuery(params: URLSearchParams): string {
   const filters = parseFilters(params);
   const query = applyFilters(new URLSearchParams(), filters);
   const bbox = parseBbox(params.get('bbox'));
   if (bbox) query.set('bbox', formatBbox(bbox));
+  const text = (params.get('q') ?? '').trim().slice(0, MAX_QUERY);
+  if (text.length >= MIN_QUERY) query.set('q', text);
   if (hasNear(params)) query.set('near', params.get('near') ?? '');
   return query.toString();
 }
 
 /** The parameters of the URL that change the list (everything but the map hash). */
-export const LIST_PARAMS = [...FILTER_PARAMS, 'bbox', 'near'] as const;
+export const LIST_PARAMS = [...FILTER_PARAMS, 'bbox', 'near', 'q'] as const;
 
 export function fetchTrailPage(
   query: string,

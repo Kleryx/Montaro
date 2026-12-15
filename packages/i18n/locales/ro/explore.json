@@ -85,6 +85,12 @@
     "allAreas": "Toate zonele",
     "unknownName": "Zonă necunoscută"
   },
+  "panelSearch": {
+    "label": "Caută trasee",
+    "placeholder": "Numele traseului sau al locului",
+    "clear": "Șterge căutarea",
+    "group": "Căutarea și filtrele listei de trasee"
+  },
   "search": {
     "open": "Caută pe hartă",
     "close": "Închide căutarea",
