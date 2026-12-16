@@ -31,3 +31,8 @@ export function avatarSrc(id: AvatarId): string {
 export function avatarNameKey(id: AvatarId): string {
   return id.slice(3);
 }
+
+/** What an `<img src>` needs for a stored avatar: a drawing id becomes its file, a URL stays. */
+export function avatarUrl(value: string): string {
+  return isAvatarId(value) ? avatarSrc(value) : value;
+}

@@ -6,6 +6,7 @@ import type { Photo } from '@/features/trail-photos/api';
 import { Link } from '@/i18n/navigation';
 
 import type { Author, Place, PostPhoto } from './schemas';
+import { avatarUrl } from '@/features/account/avatars';
 
 /** The lightbox of the trail photos takes its own `Photo`; a community photo has no position or credit. */
 export function toLightboxPhoto(photo: PostPhoto, author: Author): Photo {
@@ -38,7 +39,7 @@ export function Avatar({
   const initial = author.display_name.trim().charAt(0).toUpperCase() || '?';
   return author.avatar ? (
     <img
-      src={author.avatar}
+      src={avatarUrl(author.avatar)}
       alt=""
       width={size}
       height={size}
