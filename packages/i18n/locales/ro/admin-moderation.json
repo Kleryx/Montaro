@@ -44,7 +44,9 @@
     "hazard": "Pericol",
     "question": "Întrebare",
     "answer": "Răspuns",
-    "marking_report": "Sesizare marcaj"
+    "marking_report": "Sesizare marcaj",
+    "post": "Postare",
+    "comment": "Comentariu"
   },
   "reasons": {
     "spam": "Spam",
@@ -74,7 +76,7 @@
     "note": "Notă (opțional)",
     "noteHint": "Rămâne în jurnalul de audit. Cel mult {max} de caractere.",
     "ban": "Suspendare autor",
-    "banHint": "Se aplică doar la Ascunde și Șterge.",
+    "banHint": "Se aplică doar la Ascunde și Șterge. Avertizarea nu schimbă conținutul și nu suspendă autorul.",
     "banOptions": {
       "0": "Fără suspendare",
       "7": "7 zile",
@@ -92,6 +94,7 @@
     "confirm": "Confirmă",
     "cancel": "Anulează",
     "close": "Închide",
-    "working": "Se salvează…"
+    "working": "Se salvează…",
+    "warn": "Avertizează"
   }
 }

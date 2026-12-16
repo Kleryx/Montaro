@@ -35,7 +35,7 @@ export function decide(itemId: string, decision: Decision) {
     body: {
       action: decision.action,
       note,
-      ban_user_days: decision.action === 'approve' ? null : decision.banUserDays,
+      ban_user_days: decision.action === 'approve' || decision.action === 'warn' ? null : decision.banUserDays,
     },
     schema: decisionResultSchema,
   });

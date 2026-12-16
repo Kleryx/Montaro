@@ -10,6 +10,8 @@ export const FLAG_TARGET_TYPES = [
   'question',
   'answer',
   'marking_report',
+  'post',
+  'comment',
 ] as const;
 export type FlagTargetType = (typeof FLAG_TARGET_TYPES)[number];
 

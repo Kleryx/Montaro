@@ -11,6 +11,8 @@ export const QUEUE_TYPES = [
   'question',
   'answer',
   'marking_report',
+  'post',
+  'comment',
 ] as const;
 
 export const BAN_DAYS = [0, 7, 30] as const;
@@ -41,7 +43,7 @@ export const queuePageSchema = z.object({
 
 export const decisionResultSchema = z.record(z.string(), z.unknown());
 
-export type DecisionAction = 'approve' | 'hide' | 'delete';
+export type DecisionAction = 'approve' | 'hide' | 'delete' | 'warn';
 
 export interface QueueFilters {
   status: QueueStatus;

@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "title": "Regulile comunității",
+    "intro": "Comunitatea Muntaro e un loc plăcut pentru oameni care iubesc muntele. Ca să rămână așa, respectăm câteva reguli simple.",
+    "items": {
+      "respect": {
+        "title": "Respectă-i pe ceilalți.",
+        "text": "Fără insulte, hărțuire, discriminare sau atacuri la persoană. Putem fi de păreri diferite fără să fim răi."
+      },
+      "safety": {
+        "title": "Nu încuraja riscul.",
+        "text": "Nu declara un traseu sigur, nu lansa provocări riscante și nu îndemna pe nimeni să își depășească limitele. Nu da instrucțiuni tehnice de cățărare sau de salvare din avalanșă."
+      },
+      "privacy": {
+        "title": "Protejează intimitatea.",
+        "text": "Nu publica date personale ale altor oameni, locația lor exactă sau fotografii cu ei fără acordul lor. Locația ta exactă și activitatea în timp real rămân private."
+      },
+      "spam": {
+        "title": "Fără spam.",
+        "text": "Fără reclame, linkuri în exces sau mesaje repetate. Postările și comentariile prea dese sunt limitate automat."
+      },
+      "reports": {
+        "title": "Semnalează ce nu e în regulă.",
+        "text": "Dacă vezi un conținut care încalcă regulile, semnalează-l. Moderatorii îl verifică și pot să îl ascundă, să îl șteargă, să te avertizeze sau să suspende contul. Poți bloca oricând o persoană sau opri notificările."
+      }
+    }
+  },
+  "gate": {
+    "title": "Înainte de prima postare",
+    "description": "Citește pe scurt regulile comunității și confirmă că le accepți.",
+    "age": "Am vârsta minimă cerută de politica de confidențialitate și accept regulile comunității.",
+    "ageRequired": "Confirmă ca să continui.",
+    "accept": "Accept regulile",
+    "working": "Se salvează…",
+    "cancel": "Anulează",
+    "close": "Închide",
+    "failed": "Nu am putut salva acceptarea regulilor. Încearcă din nou."
+  },
+  "block": {
+    "block": "Blochează",
+    "unblock": "Deblochează",
+    "failed": "Nu am putut schimba blocarea. Încearcă din nou."
+  },
+  "mute": {
+    "post": { "mute": "Oprește notificările pentru postare", "unmute": "Pornește notificările pentru postare" },
+    "user": { "mute": "Oprește notificările de la persoană", "unmute": "Pornește notificările de la persoană" },
+    "club": { "mute": "Oprește notificările clubului", "unmute": "Pornește notificările clubului" },
+    "failed": "Nu am putut schimba notificările. Încearcă din nou."
+  }
+}
