@@ -9,8 +9,8 @@ export interface NavShortcut {
 }
 
 export interface NavItem {
-  href: '/explore' | '/plan' | '/trails' | '/activities' | '/safety';
-  key: 'map' | 'plan' | 'explore' | 'activities' | 'safety';
+  href: '/explore' | '/plan' | '/trails' | '/activities' | '/community' | '/safety';
+  key: 'map' | 'plan' | 'explore' | 'activities' | 'community' | 'safety';
   icon: ReactNode;
   /** Empty: the item is a direct link, without a dropdown. */
   shortcuts: NavShortcut[];
@@ -206,6 +206,18 @@ export const NAV_ITEMS: NavItem[] = [
     icon: (
       <svg {...iconProps}>
         <path d="M3 12h4l3-7 4 14 3-7h4" />
+      </svg>
+    ),
+  },
+  {
+    href: '/community',
+    key: 'community',
+    shortcuts: [],
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+        <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5a6.5 6.5 0 0 1 3 5.5" />
       </svg>
     ),
   },
