@@ -23,6 +23,7 @@
     "oauth_token_invalid": "Furnizorul nu a confirmat identitatea ta. Încearcă din nou.",
     "provider_not_configured": "Autentificarea cu acest furnizor nu e disponibilă acum.",
     "oauth_email_missing": "Furnizorul nu ne-a dat o adresă de e-mail. Folosește e-mailul și parola.",
+    "oauth_provider_error": "Google a refuzat autentificarea din această aplicație. Folosește e-mailul și parola până se rezolvă.",
     "open_link_failed": "Nu am putut deschide pagina. Încearcă din nou."
   },
   "login": {
