@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 
 export const RULE_KEYS = ['respect', 'safety', 'privacy', 'spam', 'reports'] as const;
 
@@ -8,11 +9,23 @@ export function RulesContent({ summary = false }: { summary?: boolean }) {
   return (
     <div className="space-y-3">
       <p>{t('rules.intro')}</p>
-      <ol className="list-decimal space-y-2 pl-6">
-        {RULE_KEYS.map((key) => (
-          <li key={key}>
-            <strong>{t(`rules.items.${key}.title`)}</strong>
-            {summary ? null : <span> {t(`rules.items.${key}.text`)}</span>}
+      <ol className="space-y-2">
+        {RULE_KEYS.map((key, index) => (
+          <li
+            key={key}
+            className="community-rise flex items-start gap-3 rounded-xl bg-surface-muted p-3"
+            style={{ '--community-delay': `${index * 40}ms` } as CSSProperties}
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand"
+            >
+              {index + 1}
+            </span>
+            <span className="min-w-0">
+              <strong>{t(`rules.items.${key}.title`)}</strong>
+              {summary ? null : <span> {t(`rules.items.${key}.text`)}</span>}
+            </span>
           </li>
         ))}
       </ol>

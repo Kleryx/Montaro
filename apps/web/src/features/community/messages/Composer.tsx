@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input } from '@montaro/ui';
+import { Button, Callout, CameraIcon, Input, NoteIcon, RouteIcon } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -19,6 +19,8 @@ import {
   searchTrails,
   sendMessage,
 } from './api';
+
+const ATTACH = 'px-3 text-sm aria-expanded:bg-surface-muted';
 
 type Picked = { kind: 'trail' | 'plan' | 'photo'; id: string; name: string };
 
@@ -43,7 +45,7 @@ function PlanPicker({ onPick }: { onPick: (item: Picked) => void }) {
     <ul className="flex flex-wrap gap-2">
       {plans.data.items.map((plan) => (
         <li key={plan.id}>
-          <Button type="button" variant="secondary" onClick={() => onPick({ kind: 'plan', id: plan.id, name: plan.name })}>
+          <Button type="button" variant="secondary" className="rounded-full" onClick={() => onPick({ kind: 'plan', id: plan.id, name: plan.name })}>
             {plan.name}
           </Button>
         </li>
@@ -72,12 +74,12 @@ function PhotoPicker({ onPick }: { onPick: (item: Picked) => void }) {
         <li key={photo.id}>
           <button
             type="button"
-            className="rounded-md border border-border p-1 focus-visible:outline-2 focus-visible:outline-focus"
+            className="mt-press rounded-xl border border-border p-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-focus"
             aria-label={photo.alt_text ?? t('attachment.photo')}
             onClick={() => onPick({ kind: 'photo', id: photo.id, name: photo.alt_text ?? t('attachment.photo') })}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a small thumbnail from the media bucket */}
-            <img src={photo.urls.thumb_400} alt="" loading="lazy" className="size-20 rounded object-cover" />
+            <img src={photo.urls.thumb_400} alt="" loading="lazy" className="size-20 rounded-lg object-cover" />
           </button>
         </li>
       ))}
@@ -115,13 +117,29 @@ function TrailPicker({ onPick }: { onPick: (item: Picked) => void }) {
       <ul className="flex flex-wrap gap-2">
         {results.data?.items.map((trail) => (
           <li key={trail.id}>
-            <Button type="button" variant="secondary" onClick={() => onPick({ kind: 'trail', id: trail.id, name: trail.name })}>
+            <Button type="button" variant="secondary" className="rounded-full" onClick={() => onPick({ kind: 'trail', id: trail.id, name: trail.name })}>
               {trail.name}
             </Button>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+function SendIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" />
+    </svg>
+  );
+}
+
+function SendSpinner() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="motion-safe:animate-spin">
+      <path d="M12 3a9 9 0 1 0 9 9" />
+    </svg>
   );
 }
 
@@ -157,7 +175,7 @@ export function Composer({ conversationId }: { conversationId: string }) {
     <RulesGate>
       {(request) => (
         <form
-          className="flex flex-col gap-2 border-t border-border p-3"
+          className="flex flex-col gap-2 border-t border-border bg-surface p-3 md:p-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (!empty) request(() => send.mutate());
@@ -173,19 +191,19 @@ export function Composer({ conversationId }: { conversationId: string }) {
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder={t('composer.placeholder')}
-            className="w-full rounded-md border border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-ease w-full resize-none rounded-2xl border border-border-strong bg-surface px-4 py-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           />
           <p className="text-sm text-text-muted">{t('composer.privacy')}</p>
           {picked ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-border bg-surface-muted px-2 py-1">
+              <span className="community-rise rounded-full border border-border bg-surface-muted px-3 py-1 text-sm font-semibold">
                 {t(`attachment.${picked.kind}`)}: {picked.name}
               </span>
               <Button type="button" variant="ghost" onClick={() => { setPicked(null); setJoin(false); }}>
                 {t('composer.removeAttachment')}
               </Button>
               {picked.kind === 'plan' ? (
-                <label className="flex min-h-11 items-center gap-2">
+                <label className="mt-ease flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-surface-muted">
                   <input type="checkbox" checked={join} onChange={(e) => setJoin(e.target.checked)} />
                   {t('composer.join')}
                 </label>
@@ -194,19 +212,48 @@ export function Composer({ conversationId }: { conversationId: string }) {
           ) : null}
           {picked?.kind === 'plan' ? <p className="text-sm text-text-muted">{t('composer.planShared')}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="ghost" aria-expanded={picker === 'trail'} onClick={() => setPicker(picker === 'trail' ? null : 'trail')}>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-expanded={picker === 'trail'}
+              icon={<RouteIcon size={18} />}
+              className={ATTACH}
+              onClick={() => setPicker(picker === 'trail' ? null : 'trail')}
+            >
               {t('composer.attachTrail')}
             </Button>
-            <Button type="button" variant="ghost" aria-expanded={picker === 'plan'} onClick={() => setPicker(picker === 'plan' ? null : 'plan')}>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-expanded={picker === 'plan'}
+              icon={<NoteIcon size={18} />}
+              className={ATTACH}
+              onClick={() => setPicker(picker === 'plan' ? null : 'plan')}
+            >
               {t('composer.attachPlan')}
             </Button>
-            <Button type="button" variant="ghost" aria-expanded={picker === 'photo'} onClick={() => setPicker(picker === 'photo' ? null : 'photo')}>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-expanded={picker === 'photo'}
+              icon={<CameraIcon size={18} />}
+              className={ATTACH}
+              onClick={() => setPicker(picker === 'photo' ? null : 'photo')}
+            >
               {t('composer.attachPhoto')}
             </Button>
-            <Button type="submit" className="ml-auto" disabled={empty || send.isPending}>
+            <Button
+              type="submit"
+              className={`ml-auto mt-ease motion-safe:transition-transform ${empty ? 'motion-safe:scale-95' : 'community-pop'}`}
+              disabled={empty || send.isPending}
+              icon={send.isPending ? <SendSpinner /> : <SendIcon />}
+            >
               {t('composer.send')}
             </Button>
           </div>
+          <p role="status" aria-live="polite" className="sr-only">
+            {send.isPending ? t('composer.sending') : send.isSuccess ? t('composer.sent') : ''}
+          </p>
           {picker === 'plan' ? (
             <PlanPicker onPick={(item) => { setPicked(item); setPicker(null); }} />
           ) : null}

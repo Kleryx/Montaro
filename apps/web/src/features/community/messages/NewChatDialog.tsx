@@ -17,6 +17,7 @@ import {
   type NewConversation,
   openConversation,
 } from './api';
+import { ChatAvatar } from './ChatAvatar';
 
 type Mode = 'direct' | 'group';
 
@@ -109,15 +110,19 @@ export function NewChatDialog({
                 <p className="text-text-muted">{t('new.noFollowing')}</p>
               ) : null}
               {pool.map(({ user, friend }) => (
-                <label key={user.id} className="flex min-h-11 items-center gap-2">
+                <label
+                  key={user.id}
+                  className="mt-ease flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-surface-muted has-[:checked]:bg-surface-muted"
+                >
                   <input
                     type={mode === 'direct' ? 'radio' : 'checkbox'}
                     name="person"
                     checked={people.includes(user.id)}
                     onChange={() => toggle(user.id)}
                   />
-                  {user.display_name}
-                  {friend ? <span className="text-sm text-text-muted">{t('new.friendTag')}</span> : null}
+                  <ChatAvatar author={user} size={32} />
+                  <span className="min-w-0 flex-1 truncate font-semibold">{user.display_name}</span>
+                  {friend ? <span className="shrink-0 rounded-full bg-surface-muted px-2 text-sm text-text-muted">{t('new.friendTag')}</span> : null}
                 </label>
               ))}
             </fieldset>

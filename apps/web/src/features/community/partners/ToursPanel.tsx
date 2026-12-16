@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Dialog, EmptyState, Select, Tabs } from '@montaro/ui';
+import { Button, Callout, Dialog, EmptyState, Select, Skeleton, Tabs } from '@montaro/ui';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -28,7 +28,14 @@ function TourList({
     getNextPageParam: (last) => last.next_cursor,
   });
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
-  if (query.isPending) return <p role="status">{t('loading')}</p>;
+  if (query.isPending) {
+    return (
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-32" label={t('loading')} />
+        <Skeleton className="h-32" />
+      </div>
+    );
+  }
   if (query.isError) {
     return (
       <div className="flex flex-col gap-2">
@@ -42,7 +49,12 @@ function TourList({
     );
   }
   if (items.length === 0) {
-    return <EmptyState title={t(`empty.${scope}.title`)} description={t(`empty.${scope}.text`)} />;
+    return (
+      <EmptyState
+        illustration="/illustrations/groups.svg"
+        title={t(`empty.${scope}.title`)} description={t(`empty.${scope}.text`)}
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-3">

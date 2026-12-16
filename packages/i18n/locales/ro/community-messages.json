@@ -67,7 +67,9 @@
     "attachPhoto": "Atașează o poză",
     "removeAttachment": "Scoate atașamentul",
     "join": "Întreabă „Vii cu mine?”",
-    "planShared": "Planul atașat se trimite și celorlalți din conversație, ca să-l poată deschide."
+    "planShared": "Planul atașat se trimite și celorlalți din conversație, ca să-l poată deschide.",
+    "sending": "Se trimite…",
+    "sent": "Trimis"
   },
   "send": {
     "rateLimited": "Scrii prea repede. Așteaptă puțin și încearcă din nou.",
@@ -120,5 +122,6 @@
     "send": "Trimite raportul",
     "done": "Mulțumim. Raportul a fost trimis.",
     "failed": "Nu am putut trimite raportul."
-  }
+  },
+  "search": { "label": "Caută în conversații", "none": "Nicio conversație nu se potrivește." }
 }

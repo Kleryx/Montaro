@@ -41,7 +41,7 @@ export function RequestsList({ tourId }: { tourId: string }) {
         {query.data?.items.map((request) => (
           <li
             key={request.id}
-            className="flex flex-col gap-2 rounded-md border border-border p-3 list-none"
+            className="community-rise flex flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-card list-none"
           >
             <div className="flex flex-wrap items-center gap-2">
               <strong>{request.user.display_name || t('unknown')}</strong>

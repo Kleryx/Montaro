@@ -109,7 +109,7 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
               disabled={busy}
               onChange={(event) => setText(event.target.value)}
               placeholder={t('form.textPlaceholder')}
-              className="min-h-24 w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-focus"
+              className="mt-ease min-h-24 w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
             />
           </div>
           <Input

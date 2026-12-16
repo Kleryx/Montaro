@@ -2,8 +2,8 @@
 
 import { Button, Callout, Skeleton } from '@montaro/ui';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Fragment, useEffect, useRef } from 'react';
 
 import { setBlocked } from '@/features/community/safety/client';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -19,6 +19,7 @@ import {
   messagesKey,
   unreadKey,
 } from './api';
+import { ChatAvatar } from './ChatAvatar';
 import { Composer } from './Composer';
 import { MessageItem } from './Message';
 import { POLL_MS } from './useChatStream';
@@ -49,10 +50,11 @@ function Header({ conversation }: { conversation: Conversation }) {
     },
   });
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b border-border p-3">
+    <header className="flex flex-wrap items-center gap-2 border-b border-border bg-surface p-3">
       <Button asChild variant="ghost" className="md:hidden">
         <Link href="/community/messages">{t('back')}</Link>
       </Button>
+      {other ? <ChatAvatar author={other} size={40} /> : null}
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-xl font-semibold">{conversationName(conversation, t('unknown'))}</h2>
         {conversation.kind !== 'direct' ? (
@@ -82,6 +84,7 @@ function Header({ conversation }: { conversation: Conversation }) {
 export function ChatView({ id, live }: { id: string; live: boolean }) {
   const t = useTranslations('community-messages');
   const client = useQueryClient();
+  const format = useFormatter();
   const bottom = useRef<HTMLDivElement>(null);
   const refetchInterval = live ? false : POLL_MS;
 
@@ -105,7 +108,11 @@ export function ChatView({ id, live }: { id: string; live: boolean }) {
 
   useEffect(() => {
     if (!newest) return;
-    bottom.current?.scrollIntoView?.({ block: 'end' });
+    const calm =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bottom.current?.scrollIntoView?.({ block: 'end', behavior: calm ? 'auto' : 'smooth' });
     void markRead(id)
       .then(() => {
         void client.invalidateQueries({ queryKey: unreadKey });
@@ -120,7 +127,7 @@ export function ChatView({ id, live }: { id: string; live: boolean }) {
   return (
     <section aria-label={conversationName(conversation.data, t('unknown'))} className="flex h-full min-h-[60vh] flex-col">
       <Header conversation={conversation.data} />
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 overflow-y-auto bg-surface p-3 md:p-4">
         {messages.hasNextPage ? (
           <Button
             type="button"
@@ -134,12 +141,33 @@ export function ChatView({ id, live }: { id: string; live: boolean }) {
         {messages.isError ? <Callout variant="critical" title={t('loadError')} /> : null}
         {messages.isPending ? <Skeleton className="h-24" label={t('loading')} /> : null}
         {messages.isSuccess && items.length === 0 ? (
-          <p className="text-text-muted">{t('empty')}</p>
+          <p className="community-rise mx-auto my-8 max-w-xs rounded-card bg-surface-muted p-4 text-center text-text-muted">
+            {t('empty')}
+          </p>
         ) : null}
         <ol aria-live="polite" className="flex flex-col gap-3">
-          {items.map((message) => (
-            <MessageItem key={message.id} message={message} showAuthor={conversation.data.kind !== 'direct'} />
-          ))}
+          {items.map((message, index) => {
+            const previous = items[index - 1];
+            const day = new Date(message.created_at).toDateString();
+            const newDay = !previous || new Date(previous.created_at).toDateString() !== day;
+            const startsGroup = newDay || previous?.author.id !== message.author.id;
+            return (
+              <Fragment key={message.id}>
+                {newDay ? (
+                  <li role="separator" className="flex justify-center py-1">
+                    <span className="rounded-full bg-surface-muted px-3 py-0.5 text-xs font-semibold text-text-muted">
+                      {format.dateTime(new Date(message.created_at), { dateStyle: 'medium' })}
+                    </span>
+                  </li>
+                ) : null}
+                <MessageItem
+                  message={message}
+                  showAuthor={conversation.data.kind !== 'direct'}
+                  startsGroup={startsGroup}
+                />
+              </Fragment>
+            );
+          })}
         </ol>
         <div ref={bottom} />
       </div>

@@ -67,7 +67,9 @@
     "attachPhoto": "Attach a photo",
     "removeAttachment": "Remove attachment",
     "join": "Ask “Coming along?”",
-    "planShared": "The attached plan is also shared with the others in the conversation, so they can open it."
+    "planShared": "The attached plan is also shared with the others in the conversation, so they can open it.",
+    "sending": "Sending…",
+    "sent": "Sent"
   },
   "send": {
     "rateLimited": "You are writing too fast. Wait a moment and try again.",
@@ -120,5 +122,6 @@
     "send": "Send report",
     "done": "Thank you. The report was sent.",
     "failed": "We could not send the report."
-  }
+  },
+  "search": { "label": "Search conversations", "none": "No conversation matches." }
 }

@@ -5,6 +5,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Skeleton,
   Toast,
   ToastProvider,
 } from '@montaro/ui';
@@ -128,7 +129,7 @@ export function NotificationsBell() {
           className="group relative flex size-11 items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none"
           {...menu.trigger}
         >
-          <span className="flex size-8 items-center justify-center rounded-full bg-tint-strong group-hover:bg-tint group-focus-visible:ring-2 group-focus-visible:ring-current group-data-[state=open]:bg-tint">
+          <span className="mt-ease flex size-8 items-center justify-center rounded-full bg-tint-strong group-hover:bg-tint group-focus-visible:ring-2 group-focus-visible:ring-current group-data-[state=open]:bg-tint">
             <svg
               width="18"
               height="18"
@@ -146,8 +147,9 @@ export function NotificationsBell() {
           </span>
           {badge !== null && count !== undefined && count > 0 ? (
             <span
+              key={badge}
               aria-hidden="true"
-              className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-critical-strong px-1 text-[11px] font-bold leading-none text-on-critical-strong tabular-nums"
+              className="community-pop absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-critical-strong px-1 text-[11px] font-bold leading-none text-on-critical-strong tabular-nums"
             >
               {badge}
             </span>
@@ -164,7 +166,7 @@ export function NotificationsBell() {
               type="button"
               disabled={readAll.isPending || !count}
               onClick={() => readAll.mutate()}
-              className="min-h-9 rounded-lg px-2 text-sm font-semibold underline-offset-2 hover:underline disabled:opacity-50 pointer-coarse:min-h-11"
+              className="mt-press mt-ease min-h-9 rounded-lg px-2 text-sm font-semibold hover:bg-surface-muted disabled:opacity-50 pointer-coarse:min-h-11"
             >
               {t('markAll')}
             </button>
@@ -176,7 +178,9 @@ export function NotificationsBell() {
           ) : null}
           <div className="max-h-[min(28rem,70vh)] overflow-y-auto">
             {latest.isPending ? (
-              <p className="px-2.5 py-4 text-sm text-text-muted">{t('loading')}</p>
+              <div className="px-2.5 py-3">
+                <Skeleton className="h-12" label={t('loading')} />
+              </div>
             ) : null}
             {latest.isError ? (
               <div className="flex flex-col items-start gap-1 px-2.5 py-3">
@@ -224,7 +228,9 @@ export function NotificationsBell() {
 
 function MenuRow({ item, onOpen }: { item: Notification; onOpen: () => void }) {
   const href = safePath(item.url);
-  const className = 'flex w-full items-start gap-3 py-2 !h-auto';
+  const className = `flex w-full items-start gap-3 rounded-lg py-2 !h-auto ${
+    item.read_at === null ? 'bg-surface-muted/60' : ''
+  }`;
   return (
     <DropdownMenuItem asChild onSelect={onOpen}>
       {href ? (
