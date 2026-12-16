@@ -14,6 +14,11 @@
     "nearby": "Near me"
   },
   "empty": {
+    "suggestions": {
+      "regions": "Follow regions: in the “Near me” tab, pick a county to see posts about its trails.",
+      "clubs": "Join a club, by region or by activity.",
+      "post": "Post your first hike: use the post button above."
+    },
     "following": {
       "title": "Nothing to see here yet",
       "text": "Posts from the people you follow show up here. You follow nobody yet, or they have not posted."

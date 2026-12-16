@@ -14,6 +14,11 @@
     "nearby": "În zona mea"
   },
   "empty": {
+    "suggestions": {
+      "regions": "Urmărește regiuni: în tabul „În zona mea” alegi un județ și vezi postările despre traseele lui.",
+      "clubs": "Intră într-un club, pe regiune sau pe activitate.",
+      "post": "Postează prima ta tură: apasă butonul de postare de mai sus."
+    },
     "following": {
       "title": "Nu ai nimic de văzut aici încă",
       "text": "Postările oamenilor pe care îi urmărești apar aici. Nu urmărești pe nimeni sau încă nu au postat."
