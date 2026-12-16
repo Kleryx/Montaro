@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { RulesGate } from '@/features/community/safety/RulesGate';
 import { listFriends } from '@/features/community/friends/api';
 import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -83,70 +82,93 @@ export function NewChatDialog({
         : null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={t('new.title')} description={t('new.description')} closeLabel={t('close')}>
-      <RulesGate>
-        {(request) => (
-          <div className="flex flex-col gap-4">
-            <SegmentedControl
-              label={t('new.kind')}
-              value={mode}
-              onValueChange={(value) => {
-                setMode(value as Mode);
-                setPeople([]);
-              }}
-              options={[
-                { value: 'direct', label: t('new.direct') },
-                { value: 'group', label: t('new.group') },
-              ]}
-            />
-            {mode === 'group' ? (
-              <Input label={t('new.groupTitle')} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
-            ) : null}
-            <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-              <legend className="mb-1 font-semibold">{t(mode === 'direct' ? 'new.pickPerson' : 'new.pickPeople')}</legend>
-              {following.isError ? <p role="alert" className="font-semibold text-critical-text">{t('new.failed')}</p> : null}
-              {friends.isError ? <p role="alert" className="font-semibold text-critical-text">{t('new.friendsFailed')}</p> : null}
-              {following.data && friends.data && pool.length === 0 ? (
-                <p className="text-text-muted">{t('new.noFollowing')}</p>
-              ) : null}
-              {pool.map(({ user, friend }) => (
-                <label
-                  key={user.id}
-                  className="mt-ease flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-surface-muted has-[:checked]:bg-surface-muted"
-                >
-                  <input
-                    type={mode === 'direct' ? 'radio' : 'checkbox'}
-                    name="person"
-                    checked={people.includes(user.id)}
-                    onChange={() => toggle(user.id)}
-                  />
-                  <ChatAvatar author={user} size={32} />
-                  <span className="min-w-0 flex-1 truncate font-semibold">{user.display_name}</span>
-                  {friend ? <span className="shrink-0 rounded-full bg-surface-muted px-2 text-sm text-text-muted">{t('new.friendTag')}</span> : null}
-                </label>
-              ))}
-            </fieldset>
-            {error ? <p role="alert" className="font-semibold text-critical-text">{error}</p> : null}
-            <Button
-              type="button"
-              disabled={
-                create.isPending || people.length === 0 || (mode === 'group' && title.trim() === '')
-              }
-              onClick={() =>
-                request(() =>
-                  create.mutate(
-                    mode === 'direct'
-                      ? { kind: 'direct', user_id: people[0] ?? '' }
-                      : { kind: 'group', member_ids: people, title: title.trim() },
-                  ),
-                )
-              }
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('new.title')}
+      description={t('new.description')}
+      closeLabel={t('close')}
+    >
+      <div className="flex flex-col gap-4">
+        <SegmentedControl
+          label={t('new.kind')}
+          value={mode}
+          onValueChange={(value) => {
+            setMode(value as Mode);
+            setPeople([]);
+          }}
+          options={[
+            { value: 'direct', label: t('new.direct') },
+            { value: 'group', label: t('new.group') },
+          ]}
+        />
+        {mode === 'group' ? (
+          <Input
+            label={t('new.groupTitle')}
+            value={title}
+            maxLength={80}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        ) : null}
+        <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+          <legend className="mb-1 font-semibold">
+            {t(mode === 'direct' ? 'new.pickPerson' : 'new.pickPeople')}
+          </legend>
+          {following.isError ? (
+            <p role="alert" className="font-semibold text-critical-text">
+              {t('new.failed')}
+            </p>
+          ) : null}
+          {friends.isError ? (
+            <p role="alert" className="font-semibold text-critical-text">
+              {t('new.friendsFailed')}
+            </p>
+          ) : null}
+          {following.data && friends.data && pool.length === 0 ? (
+            <p className="text-text-muted">{t('new.noFollowing')}</p>
+          ) : null}
+          {pool.map(({ user, friend }) => (
+            <label
+              key={user.id}
+              className="mt-ease flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-surface-muted has-[:checked]:bg-surface-muted"
             >
-              {t('new.start')}
-            </Button>
-          </div>
-        )}
-      </RulesGate>
+              <input
+                type={mode === 'direct' ? 'radio' : 'checkbox'}
+                name="person"
+                checked={people.includes(user.id)}
+                onChange={() => toggle(user.id)}
+              />
+              <ChatAvatar author={user} size={32} />
+              <span className="min-w-0 flex-1 truncate font-semibold">{user.display_name}</span>
+              {friend ? (
+                <span className="shrink-0 rounded-full bg-surface-muted px-2 text-sm text-text-muted">
+                  {t('new.friendTag')}
+                </span>
+              ) : null}
+            </label>
+          ))}
+        </fieldset>
+        {error ? (
+          <p role="alert" className="font-semibold text-critical-text">
+            {error}
+          </p>
+        ) : null}
+        <Button
+          type="button"
+          disabled={
+            create.isPending || people.length === 0 || (mode === 'group' && title.trim() === '')
+          }
+          onClick={() =>
+            create.mutate(
+              mode === 'direct'
+                ? { kind: 'direct', user_id: people[0] ?? '' }
+                : { kind: 'group', member_ids: people, title: title.trim() },
+            )
+          }
+        >
+          {t('new.start')}
+        </Button>
+      </div>
     </Dialog>
   );
 }

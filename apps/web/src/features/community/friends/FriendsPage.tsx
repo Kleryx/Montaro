@@ -8,8 +8,6 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
-import { RulesGate } from '../safety/RulesGate';
-
 import {
   acceptRequest,
   cancelRequest,
@@ -399,10 +397,7 @@ function RelationAction({
   return <AddFriendButton userId={id} actions={actions} />;
 }
 
-/**
- * "Add": the API refuses a friend request until the community rules are accepted (#1374), so the
- * first request opens the rules dialog and is sent once they are accepted.
- */
+/** "Add": sends a friend request. */
 export function AddFriendButton({
   userId,
   actions,
@@ -412,17 +407,13 @@ export function AddFriendButton({
 }) {
   const t = useTranslations('community-friends');
   return (
-    <RulesGate>
-      {(requestRules, loading) => (
-        <Button
-          type="button"
-          disabled={actions.add.isPending || loading}
-          onClick={() => requestRules(() => actions.add.mutate(userId))}
-        >
-          {t('add')}
-        </Button>
-      )}
-    </RulesGate>
+    <Button
+      type="button"
+      disabled={actions.add.isPending}
+      onClick={() => actions.add.mutate(userId)}
+    >
+      {t('add')}
+    </Button>
   );
 }
 

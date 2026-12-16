@@ -17,7 +17,6 @@ import {
   sendMessage,
 } from '../messages/api';
 import type { PickedPlace } from '../PlacePicker';
-import { RulesGate } from '../safety/RulesGate';
 
 function errorMessageKey(error: unknown): string {
   if (error instanceof ApiError) {
@@ -96,41 +95,37 @@ export function ShareChat({ place, userId }: { place: PickedPlace; userId: strin
   if (writable.length === 0) return <p className="text-sm text-text-muted">{t('share.noChats')}</p>;
 
   return (
-    <RulesGate>
-      {(request) => (
-        <div className="flex flex-col gap-3">
-          <Input
-            label={t('share.note')}
-            value={note}
-            maxLength={Math.min(MAX_MESSAGE - 400, 600)}
-            onChange={(event) => setNote(event.target.value)}
-          />
-          <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-            {writable.map((conversation) => (
-              <li key={conversation.id}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="w-full justify-between"
-                  disabled={send.isPending}
-                  onClick={() => request(() => send.mutate(conversation))}
-                >
-                  <span className="truncate">{label(conversation) || t('unknown')}</span>
-                  {sentTo === conversation.id && send.isSuccess ? (
-                    <span className="text-xs">{t('share.sent')}</span>
-                  ) : null}
-                </Button>
-              </li>
-            ))}
-          </ul>
-          {send.isError ? (
-            <p role="alert" className="text-sm font-medium text-critical-text">
-              {t(`share.chatErrors.${errorMessageKey(send.error)}`)}
-            </p>
-          ) : null}
-          <p className="text-xs text-text-muted">{t('share.chatHint')}</p>
-        </div>
-      )}
-    </RulesGate>
+    <div className="flex flex-col gap-3">
+      <Input
+        label={t('share.note')}
+        value={note}
+        maxLength={Math.min(MAX_MESSAGE - 400, 600)}
+        onChange={(event) => setNote(event.target.value)}
+      />
+      <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+        {writable.map((conversation) => (
+          <li key={conversation.id}>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full justify-between"
+              disabled={send.isPending}
+              onClick={() => send.mutate(conversation)}
+            >
+              <span className="truncate">{label(conversation) || t('unknown')}</span>
+              {sentTo === conversation.id && send.isSuccess ? (
+                <span className="text-xs">{t('share.sent')}</span>
+              ) : null}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {send.isError ? (
+        <p role="alert" className="text-sm font-medium text-critical-text">
+          {t(`share.chatErrors.${errorMessageKey(send.error)}`)}
+        </p>
+      ) : null}
+      <p className="text-xs text-text-muted">{t('share.chatHint')}</p>
+    </div>
   );
 }

@@ -11,7 +11,6 @@ import {
   takeThanksBack,
   thanksStatusKey,
 } from '@/features/community/partners/api';
-import { RulesGate } from '@/features/community/safety/RulesGate';
 import { useSession } from '@/lib/session';
 
 /**
@@ -36,24 +35,20 @@ export function ThanksButton({ reportId }: { reportId: string }) {
   const row = status.data?.items[0];
   if (user === null || row === undefined || row.own) return null;
   return (
-    <RulesGate>
-      {(request) => (
-        <div className="flex flex-col items-start gap-1">
-          <Button
-            variant={row.thanked ? 'secondary' : 'ghost'}
-            aria-pressed={row.thanked}
-            disabled={toggle.isPending}
-            onClick={() => request(() => toggle.mutate(row.thanked))}
-          >
-            {row.thanked ? t('thanks.done') : t('thanks.action')}
-          </Button>
-          {toggle.isError ? (
-            <p role="alert" className="text-sm font-medium text-critical-text">
-              {t(`errors.${errorKey(toggle.error)}`)}
-            </p>
-          ) : null}
-        </div>
-      )}
-    </RulesGate>
+    <div className="flex flex-col items-start gap-1">
+      <Button
+        variant={row.thanked ? 'secondary' : 'ghost'}
+        aria-pressed={row.thanked}
+        disabled={toggle.isPending}
+        onClick={() => toggle.mutate(row.thanked)}
+      >
+        {row.thanked ? t('thanks.done') : t('thanks.action')}
+      </Button>
+      {toggle.isError ? (
+        <p role="alert" className="text-sm font-medium text-critical-text">
+          {t(`errors.${errorKey(toggle.error)}`)}
+        </p>
+      ) : null}
+    </div>
   );
 }
