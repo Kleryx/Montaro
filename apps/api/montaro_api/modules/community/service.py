@@ -23,7 +23,7 @@ from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
 from montaro_api.modules.activities.schema import ACTIVITIES
 from montaro_api.modules.community import notifications as community_notifications
-from montaro_api.modules.community import safety
+from montaro_api.modules.community import follow_policy, safety
 from montaro_api.modules.community.schema import (
     ACTIVITY_TYPES,
     COMMENTS,
@@ -829,6 +829,7 @@ async def follow(db: Database, user_id: uuid.UUID, followee_id: uuid.UUID) -> Fo
     target = await db[m.USERS].find_one({"_id": followee_id, "deleted_at": None}, {"_id": 1})
     if target is None or await safety.is_blocked_between(db, user_id, followee_id):
         raise _not_found("User")
+    await follow_policy.ensure_may_follow(db, followee_id)
     try:
         await db[FOLLOWS].insert_one(
             {

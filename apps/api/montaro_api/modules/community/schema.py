@@ -222,3 +222,9 @@ from montaro_api.modules.community import safety_schema as _safety_schema  # noq
 
 VALIDATORS.update(_safety_schema.VALIDATORS)
 INDEXES.update(_safety_schema.INDEXES)
+
+# The public profile (#1337) is declared in `profiles_schema.py`.
+from montaro_api.modules.community import profiles_schema as _profiles_schema  # noqa: E402
+
+VALIDATORS.update(_profiles_schema.PROFILE_VALIDATORS)
+INDEXES.update(_profiles_schema.PROFILE_INDEXES)
