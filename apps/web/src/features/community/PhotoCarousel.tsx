@@ -96,7 +96,7 @@ export function PhotoCarousel({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="group relative overflow-hidden bg-surface-muted sm:rounded-card">
+      <div className="group relative overflow-hidden bg-surface-muted">
         <div
           ref={track}
           role="group"
@@ -210,7 +210,7 @@ export function PhotoCarousel({
       ) : null}
 
       {shown.caption || shown.place ? (
-        <div className="flex flex-col gap-1 px-4 sm:px-0">
+        <div className="flex flex-col gap-1 px-4">
           {shown.caption ? <p className="text-sm break-words">{shown.caption}</p> : null}
           {shown.place ? <PlaceLine place={shown.place} /> : null}
         </div>

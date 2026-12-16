@@ -1,12 +1,13 @@
 'use client';
 
-import { Button, Callout, EmptyState, Skeleton } from '@montaro/ui';
+import { Button, Callout, EmptyState } from '@montaro/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { errorKey, fetchFeed, feedKey } from './client';
 import { PostCard } from './PostCard';
+import { PostCardSkeleton } from './PostCardSkeleton';
 import type { FeedScope } from './schemas';
 
 /** One tab of the feed: posts one page at a time, the next page loads as the end comes into view. */
@@ -49,8 +50,8 @@ export function PostFeed({
     return (
       <div className="flex flex-col gap-4" role="status">
         <span className="sr-only">{t('feed.loading')}</span>
-        <Skeleton className="h-80" />
-        <Skeleton className="h-64" />
+        <PostCardSkeleton />
+        <PostCardSkeleton />
       </div>
     );
   }

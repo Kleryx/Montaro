@@ -70,7 +70,22 @@
     "confirmDelete": "Delete the post? This cannot be undone.",
     "delete": "Delete the post",
     "deleting": "Deleting…",
-    "deleteFailed": "We could not delete the post."
+    "deleteFailed": "We could not delete the post.",
+    "menu": "Post options",
+    "menuTitle": "Post options",
+    "close": "Close",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "copyLink": "Copy link",
+    "like": "Like",
+    "moreReactions": "More reactions",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "comment": "Comment",
+    "more": "more",
+    "less": "less",
+    "viewAllComments": "{count, plural, one {View the comment} other {View all # comments}}",
+    "quickComment": "Add a comment…",
+    "quickSend": "Post"
   },
   "visibility": {
     "public": "Public",
@@ -253,6 +268,12 @@
       "map": "The general shape of the route, simplified (about 1 km precision), only if you tick that below. Parts inside your privacy zones are removed, and the map appears only some time after you post.",
       "photos": "The photos you add in the form.",
       "audience": "The post is seen by the audience you pick under \"Who sees the post\". The activity itself stays private, with its current setting."
-    }
+    },
+    "postTitle": "Send post",
+    "notPublic": "This post is not public: only people with access to it can see it. That is why it cannot be sent in messages or shared outside the app. You can copy the link, but it opens only for people who are allowed to see the post.",
+    "device": "Share…",
+    "publicLink": "Public link on the site",
+    "toMessages": "Send in messages",
+    "postText": "Post by {name}"
   }
 }
