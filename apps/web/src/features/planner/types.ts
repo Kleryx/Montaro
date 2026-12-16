@@ -16,7 +16,7 @@ export interface Waypoint {
 
 export type PlannerStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-/** A routing failure; `index` is the 0-based waypoint of `waypoint_not_snappable`. */
+/** A routing failure; `index` is the 0-based waypoint of `waypoint_not_snappable` and `invalid_point`. */
 export interface PlannerError {
   code: string;
   index?: number;

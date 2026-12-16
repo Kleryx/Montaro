@@ -32,6 +32,7 @@
     "remove": "Delete",
     "removeFor": "Delete, point {n}",
     "unsnappable": "The point is too far from a trail",
+    "invalid": "The point has invalid coordinates",
     "dragHint": "You can also reorder points by dragging them with the mouse or finger, or with the \"Move up\" and \"Move down\" buttons.",
     "dragFor": "Drag to move point {n}",
     "moved": "Point {from} moved to position {to} of {total}."
@@ -40,7 +41,8 @@
     "label": "Add a point by coordinates",
     "hint": "Latitude, longitude. Example: 45.4012, 25.4563",
     "submit": "Add point",
-    "invalid": "Invalid coordinates. Use the format 45.4012, 25.4563."
+    "invalid": "Invalid coordinates. Use the format 45.4012, 25.4563.",
+    "outOfRange": "Latitude must be between -90 and 90, and longitude between -180 and 180."
   },
   "selected": {
     "title": "Point {n}",
@@ -54,6 +56,7 @@
   "limit": "You have reached the limit of {max} points",
   "errors": {
     "waypoint_not_snappable": "Point {n} is too far from a trail",
+    "invalid_point": "Point {n} has invalid coordinates. Delete it and put it on the map again.",
     "no_route": "There is no trail connection between these points",
     "route_too_long": "The route is longer than 300 km",
     "unavailable": "Routing is not available right now",

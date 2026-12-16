@@ -32,6 +32,7 @@
     "remove": "Șterge",
     "removeFor": "Șterge, punctul {n}",
     "unsnappable": "Punctul e prea departe de o potecă",
+    "invalid": "Punctul are coordonate nevalide",
     "dragHint": "Poți reordona punctele și trăgându-le cu mouse-ul sau degetul, sau cu butoanele „Mută mai sus” și „Mută mai jos”.",
     "dragFor": "Trage ca să muți punctul {n}",
     "moved": "Punctul {from} a fost mutat pe poziția {to} din {total}."
@@ -40,7 +41,8 @@
     "label": "Adaugă punct după coordonate",
     "hint": "Latitudine, longitudine. Exemplu: 45.4012, 25.4563",
     "submit": "Adaugă punct",
-    "invalid": "Coordonate nevalide. Folosește formatul 45.4012, 25.4563."
+    "invalid": "Coordonate nevalide. Folosește formatul 45.4012, 25.4563.",
+    "outOfRange": "Latitudinea trebuie să fie între -90 și 90, iar longitudinea între -180 și 180."
   },
   "selected": {
     "title": "Punctul {n}",
@@ -54,6 +56,7 @@
   "limit": "Ai atins limita de {max} de puncte",
   "errors": {
     "waypoint_not_snappable": "Punctul {n} e prea departe de o potecă",
+    "invalid_point": "Punctul {n} are coordonate nevalide. Șterge-l și pune-l din nou pe hartă.",
     "no_route": "Nu există o legătură pe poteci între aceste puncte",
     "route_too_long": "Ruta depășește 300 km",
     "unavailable": "Rutarea nu e disponibilă acum",
