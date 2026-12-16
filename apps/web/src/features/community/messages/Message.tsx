@@ -19,7 +19,13 @@ import {
   reportMessage,
 } from './api';
 import { ChatAvatar } from './ChatAvatar';
-import { Button, ConfirmDialog, Icon, RoundButton } from '../ui';
+import { Button, ConfirmDialog, Icon, type IconName, RoundButton } from '../ui';
+
+const ANSWER_ICONS: Record<(typeof ANSWERS)[number], IconName> = {
+  yes: 'check',
+  maybe: 'question',
+  no: 'close',
+};
 
 /** Out of the way until the message is pointed at; always there on a touch screen and by keyboard. */
 const SIDE =
@@ -93,6 +99,7 @@ function JoinAnswers({ message }: { message: ChatMessage }) {
               aria-pressed={message.my_answer === value}
               loading={answer.isPending && answer.variables === value}
               disabled={answer.isPending}
+              icon={<Icon name={ANSWER_ICONS[value]} className="size-4" />}
               onClick={() => answer.mutate(value)}
             >
               {t(`join.answers.${value}`)}
@@ -108,7 +115,11 @@ function JoinAnswers({ message }: { message: ChatMessage }) {
       {message.responses.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5 text-sm">
           {message.responses.map((r) => (
-            <li key={r.user.id} className="rounded-full bg-surface-muted px-2.5 py-0.5">
+            <li
+              key={r.user.id}
+              className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5"
+            >
+              <Icon name={ANSWER_ICONS[r.answer]} className="size-3.5" />
               {r.user.display_name || t('unknown')}: {t(`join.answers.${r.answer}`)}
             </li>
           ))}
@@ -177,7 +188,12 @@ function ReportDialog({
               {t('report.failed')}
             </p>
           ) : null}
-          <Button type="submit" className="self-end" loading={report.isPending}>
+          <Button
+            type="submit"
+            className="self-end"
+            loading={report.isPending}
+            icon={<Icon name="flag" className="size-[18px]" />}
+          >
             {t('report.send')}
           </Button>
         </form>

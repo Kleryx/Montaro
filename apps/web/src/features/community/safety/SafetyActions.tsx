@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { type MuteScope, setBlocked, setMuted } from './client';
-import { Button } from '../ui';
+import { Button, Icon } from '../ui';
 
 /** Block or unblock a person. The other person is never told. */
 export function BlockButton({ userId, initialBlocked = false }: { userId: string; initialBlocked?: boolean }) {
@@ -20,6 +20,7 @@ export function BlockButton({ userId, initialBlocked = false }: { userId: string
       <Button
         type="button"
         variant="secondary"
+        icon={<Icon name={blocked ? 'unlock' : 'block'} />}
         className="aria-pressed:bg-surface-muted"
         aria-pressed={blocked}
         disabled={change.isPending}
@@ -57,6 +58,7 @@ export function MuteButton({
       <Button
         type="button"
         variant="ghost"
+        icon={<Icon name={muted ? 'bell' : 'bellOff'} />}
         className="aria-pressed:bg-surface-muted"
         aria-pressed={muted}
         disabled={change.isPending}

@@ -18,9 +18,19 @@ import {
 } from './client';
 import { commentsPreviewKey } from './commentsPreview';
 import { ReactionBar } from './ReactionBar';
+import { applyReaction } from './reactions';
 import { type Comment, type CommentPageData, MAX_COMMENT_TEXT, type Post } from './schemas';
 import { Avatar, When } from './shared';
-import { Button, cardClass, ConfirmDialog, fieldClass, LoadError } from './ui';
+import {
+  Button,
+  cardClass,
+  ConfirmDialog,
+  fieldClass,
+  Icon,
+  LoadError,
+  QuietNote,
+  SectionTitle,
+} from './ui';
 
 function CommentItem({
   comment,
@@ -37,25 +47,40 @@ function CommentItem({
 }) {
   const t = useTranslations('community');
   const client = useQueryClient();
+  function patchComment(change: (old: Comment) => Comment) {
+    client.setQueryData<{ pages: CommentPageData[]; pageParams: unknown[] }>(
+      commentsKey(post.id),
+      (data) =>
+        data && {
+          ...data,
+          pages: data.pages.map((page) => ({
+            ...page,
+            items: page.items.map((item) => (item.id === comment.id ? change(item) : item)),
+          })),
+        },
+    );
+  }
+  // Seen at once, like the reaction to a post; taken back if the API refuses.
   const react = useMutation({
     mutationFn: (kind: Comment['my_reaction']) => reactToComment(comment.id, kind),
-    onSuccess: (result) => {
-      client.setQueryData<{ pages: CommentPageData[]; pageParams: unknown[] }>(
-        commentsKey(post.id),
-        (data) =>
-          data && {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              items: page.items.map((item) =>
-                item.id === comment.id
-                  ? { ...item, my_reaction: result.kind, reaction_counts: result.reaction_counts }
-                  : item,
-              ),
-            })),
-          },
-      );
+    onMutate: (kind) => {
+      const before = { my_reaction: comment.my_reaction, reaction_counts: comment.reaction_counts };
+      patchComment((old) => ({
+        ...old,
+        my_reaction: kind,
+        reaction_counts: applyReaction(old.reaction_counts, old.my_reaction, kind),
+      }));
+      return before;
     },
+    onError: (_error, _kind, before) => {
+      if (before) patchComment((old) => ({ ...old, ...before }));
+    },
+    onSuccess: (result) =>
+      patchComment((old) => ({
+        ...old,
+        my_reaction: result.kind,
+        reaction_counts: result.reaction_counts,
+      })),
   });
   const remove = useMutation({
     mutationFn: () => deleteComment(post.id, comment.id),
@@ -92,7 +117,13 @@ function CommentItem({
             onChange={(kind) => react.mutate(kind)}
           />
           {onReply ? (
-            <Button variant="ghost" size="sm" onClick={onReply} aria-pressed={replying}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Icon name="reply" />}
+              onClick={onReply}
+              aria-pressed={replying}
+            >
               {t('comments.reply')}
             </Button>
           ) : null}
@@ -100,6 +131,7 @@ function CommentItem({
             <Button
               variant="ghost"
               size="sm"
+              icon={<Icon name="trash" />}
               onClick={() => {
                 remove.reset();
                 setConfirming(true);
@@ -183,12 +215,18 @@ function CommentForm({
       ) : null}
       <div className="flex gap-2 self-end">
         {parent ? (
-          <Button type="button" variant="ghost" onClick={onDone}>
+          <Button
+            type="button"
+            variant="ghost"
+            icon={<Icon name="close" className="size-[18px]" />}
+            onClick={onDone}
+          >
             {t('comments.cancel')}
           </Button>
         ) : null}
         <Button
           type="submit"
+          icon={<Icon name="send" className="size-[18px]" />}
           loading={send.isPending}
           disabled={!text.trim()}
         >
@@ -230,7 +268,7 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
     const repliesOf = (commentId: string) => all.filter((c) => c.parent_id === commentId);
     body =
       all.length === 0 ? (
-        <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('comments.empty')}</p>
+        <QuietNote icon="chat">{t('comments.empty')}</QuietNote>
       ) : (
         <ul className="flex flex-col gap-4">
           {top.map((comment) => (
@@ -270,15 +308,16 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
 
   return (
     <section aria-labelledby="comments-title" className={`${cardClass} flex flex-col gap-5 p-4 sm:p-5`}>
-      <h2 id="comments-title" className="text-xl font-bold">
+      <SectionTitle id="comments-title" icon="chat" tone="chat">
         {t('comments.title', { count: post.comment_count })}
-      </h2>
+      </SectionTitle>
       <CommentForm post={post} parent={null} onDone={() => undefined} />
       {body}
       {query.hasNextPage ? (
         <Button
           variant="secondary"
           className="self-start"
+          icon={<Icon name="down" className="size-[18px]" />}
           loading={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >

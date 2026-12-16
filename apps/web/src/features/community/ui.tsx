@@ -11,7 +11,7 @@ import {
   Tabs as BaseTabs,
   type TabsProps,
 } from '@montaro/ui';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
@@ -125,6 +125,39 @@ const ICONS = {
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z',
   exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   block: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.600 5.600l12.800 12.800',
+  // The same shapes as on the trail pages: route, mountain, clock, tent, hut.
+  route:
+    'M6 21.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM18 7.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8.500 19H16a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h7.500',
+  mountain: 'M2 20 9 7l4 7 2.500-4L22 20zM7.500 10 9 11.500 10.500 10',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  backpack: 'M6 20V11a6 6 0 0 1 12 0v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM9.500 5.500V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.500M9.500 21v-5h5v5M10 11h4',
+  tent: 'M12 4 3 20h18zM12 4v16M9 20l3-6 3 6',
+  hut: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  ruler: 'M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2',
+  ascent: 'M3 18 9 12l4 4 8-8M15 8h6v6',
+  plan: 'M4 4h16v12l-4 4H4zM16 20v-4h4M8 9h8M8 13h5',
+  // The three levels of a tour: a hill, one peak, a range.
+  hill: 'M2 19c3-7 8-10 12-7 3 2 6 4 8 7z',
+  peak: 'M3 20 12 5l9 15zM9 10l3 2.500L15 10',
+  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z',
+  heart: 'M12 20s-7.500-4.800-7.500-10.400A4.400 4.400 0 0 1 12 7a4.400 4.400 0 0 1 7.500 2.600C19.500 15.200 12 20 12 20z',
+  bookmark: 'M6 3h12v18l-6-4-6 4z',
+  reply: 'M9 7l-5 5 5 5M4 12h10a6 6 0 0 1 6 6v1',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  refresh: 'M20 5v5h-5M4 19v-5h5M19 10a7.500 7.500 0 0 0-13-2.500L4 10M5 14a7.500 7.500 0 0 0 13 2.500l2-2.500',
+  question: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800h.01',
+  warning: 'M12 4 2.500 20h19zM12 10v4M12 17h.01',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
+  user: 'M19 21a7 7 0 0 0-14 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  login: 'M14 4h5v16h-5M10 8l4 4-4 4M14 12H4',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  bellOff: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18',
+  inbox: 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5',
+  unlock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 6.700-1.400',
+  book: 'M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2zM5 19a2 2 0 0 1 2-2h12M9 8h6',
+  medal: 'M12 21a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11zM8.500 11 4.500 3h5L12 8l2.500-5h5l-4 8',
 } as const;
 
 export type IconName = keyof typeof ICONS;
@@ -151,6 +184,169 @@ export function Icon({
     >
       <path d={ICONS[name]} />
     </svg>
+  );
+}
+
+/**
+ * What a coloured tile stands for, always the same (docs/produs/comunitate-master-prompt.md):
+ * trail = trails, feed, posts; tour = tours and plans; alert = conditions; people = friends and
+ * likes; chat = messages.
+ */
+export type Tone = 'trail' | 'tour' | 'alert' | 'people' | 'chat';
+
+const TILE_SIZES = {
+  sm: ['size-9 rounded-[11px]', 'size-[18px]'],
+  md: ['size-11 rounded-[14px]', 'size-[22px]'],
+  lg: ['size-[52px] rounded-[16px]', 'size-[26px]'],
+} as const;
+
+/** A white icon on a coloured rounded square, like the cards of the home page. Decorative. */
+export function Tile({
+  icon,
+  tone,
+  size = 'md',
+  className,
+}: {
+  icon: IconName;
+  tone: Tone;
+  size?: keyof typeof TILE_SIZES;
+  className?: string;
+}) {
+  const [box, drawing] = TILE_SIZES[size];
+  return (
+    <span
+      aria-hidden="true"
+      data-tone={tone}
+      className={cn('community-tile inline-flex shrink-0 items-center justify-center', box, className)}
+    >
+      <Icon name={icon} className={drawing} />
+    </span>
+  );
+}
+
+/** The title of a section, with its tile. */
+export function SectionTitle({
+  icon,
+  tone,
+  id,
+  level = 2,
+  children,
+}: {
+  icon: IconName;
+  tone: Tone;
+  id?: string;
+  level?: 2 | 3;
+  children: ReactNode;
+}) {
+  const Heading = `h${level}` as const;
+  return (
+    <div className="flex items-center gap-3">
+      <Tile icon={icon} tone={tone} size="sm" />
+      <Heading
+        id={id}
+        className={cn('min-w-0 font-bold tracking-tight', level === 2 ? 'text-xl' : 'text-lg')}
+      >
+        {children}
+      </Heading>
+    </div>
+  );
+}
+
+/** A short line of detail with its icon in front. */
+export function Detail({
+  icon,
+  children,
+  className,
+}: {
+  icon: IconName;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)}>
+      <Icon name={icon} className="size-4 opacity-80" />
+      <span className="min-w-0">{children}</span>
+    </span>
+  );
+}
+
+/** "Nothing here", inside a list or a section that already has its own title. */
+export function QuietNote({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return (
+    <p className="community-inset flex flex-col items-center gap-2 px-4 py-6 text-center text-sm text-text-muted">
+      <Icon name={icon} className="size-6 opacity-70" />
+      {children}
+    </p>
+  );
+}
+
+export interface Choice<T extends string> {
+  value: T;
+  label: string;
+  icon: IconName;
+  /** With a tone the icon sits on a coloured tile; the options are then a grid of cards. */
+  tone?: Tone;
+}
+
+/** One choice out of a few, each with its icon. Plain radio buttons: arrows and screen readers work. */
+export function Choices<T extends string>({
+  label,
+  value,
+  onValueChange,
+  options,
+  hint,
+  disabled,
+}: {
+  label: string;
+  value: T;
+  onValueChange: (value: T) => void;
+  options: readonly Choice<T>[];
+  hint?: string;
+  disabled?: boolean;
+}) {
+  const name = useId();
+  const cards = options.some((option) => option.tone);
+  return (
+    <fieldset
+      className="min-w-0"
+      disabled={disabled}
+      aria-describedby={hint ? `${name}-hint` : undefined}
+    >
+      <legend className="mb-2 text-sm font-medium">{label}</legend>
+      <div className={cards ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={cn(
+              'community-choice',
+              cards
+                ? 'gap-2.5 rounded-2xl p-2.5 max-[359px]:flex-col max-[359px]:items-start'
+                : 'gap-2 rounded-full px-3.5',
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onValueChange(option.value)}
+              className="sr-only"
+            />
+            {option.tone ? (
+              <Tile icon={option.icon} tone={option.tone} size="sm" />
+            ) : (
+              <Icon name={option.icon} className="size-[18px]" />
+            )}
+            <span className="min-w-0">{option.label}</span>
+          </label>
+        ))}
+      </div>
+      {hint ? (
+        <p id={`${name}-hint`} className="mt-2 text-sm text-text-muted">
+          {hint}
+        </p>
+      ) : null}
+    </fieldset>
   );
 }
 
@@ -193,25 +389,55 @@ export function EmptyState({ className, ...props }: EmptyStateProps) {
   );
 }
 
-/** The title of a page with its main action. */
+/**
+ * The title of a page with its main action. The main page of the community has the night sky and
+ * the ridge of the home page (`hero`); the other pages have a coloured tile next to the title.
+ */
 export function PageHeader({
   title,
   intro,
   action,
+  icon,
+  tone,
+  hero = false,
   className,
 }: {
   title: string;
   intro?: string;
   action?: ReactNode;
+  icon: IconName;
+  tone: Tone;
+  hero?: boolean;
   className?: string;
 }) {
-  return (
-    <header className={cn('flex flex-col gap-2 px-1', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+  if (hero) {
+    return (
+      <header
+        className={cn(
+          'community-hero flex flex-col items-start gap-5 px-5 pt-6 pb-16 sm:px-8 sm:pt-8 sm:pb-24',
+          className,
+        )}
+      >
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-[2.75rem] sm:leading-tight">
+            {title}
+          </h1>
+          {intro ? <p className="max-w-prose opacity-90">{intro}</p> : null}
+        </div>
         {action}
+      </header>
+    );
+  }
+  return (
+    <header className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-1', className)}>
+      <div className="flex min-w-0 flex-1 basis-64 items-center gap-3.5">
+        <Tile icon={icon} tone={tone} size="lg" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          {intro ? <p className="max-w-prose text-sm text-text-muted sm:text-base">{intro}</p> : null}
+        </div>
       </div>
-      {intro ? <p className="max-w-prose text-text-muted">{intro}</p> : null}
+      {action}
     </header>
   );
 }
@@ -225,7 +451,7 @@ export function LoginCard({ title, action, next }: { title: string; action: stri
         title={title}
         headingLevel={1}
         action={
-          <Button asChild size="lg">
+          <Button asChild size="lg" icon={<Icon name="login" />}>
             <Link href={`/login?next=${encodeURIComponent(next)}`}>{action}</Link>
           </Button>
         }
@@ -254,7 +480,11 @@ export function LoadError({
         {text}
       </Callout>
       {onRetry ? (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button
+          variant="secondary"
+          icon={<Icon name="refresh" className="size-[18px]" />}
+          onClick={onRetry}
+        >
           {retry}
         </Button>
       ) : null}
@@ -269,6 +499,7 @@ export function ConfirmDialog({
   title,
   text,
   confirm,
+  icon = 'trash',
   cancel,
   pending = false,
   error,
@@ -279,6 +510,8 @@ export function ConfirmDialog({
   title: string;
   text?: string;
   confirm: string;
+  /** The icon of the button that does it. */
+  icon?: IconName;
   cancel: string;
   pending?: boolean;
   error?: string | null;
@@ -298,10 +531,19 @@ export function ConfirmDialog({
         </p>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
+        <Button
+          variant="secondary"
+          icon={<Icon name="back" className="size-[18px]" />}
+          onClick={() => onOpenChange(false)}
+        >
           {cancel}
         </Button>
-        <Button variant="danger" loading={pending} onClick={onConfirm}>
+        <Button
+          variant="danger"
+          icon={<Icon name={icon} className="size-[18px]" />}
+          loading={pending}
+          onClick={onConfirm}
+        >
           {confirm}
         </Button>
       </div>

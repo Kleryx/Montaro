@@ -19,7 +19,7 @@ import {
 import { PhotoPicker, type PickedPhoto } from './PhotoPicker';
 import { type PickedPlace, PlacePicker } from './PlacePicker';
 import { MAX_POST_PHOTOS, MAX_POST_TEXT, type Post } from './schemas';
-import { Button, fieldClass } from './ui';
+import { Button, type Choice, Choices, fieldClass, Icon, type IconName, type Tone } from './ui';
 
 type Kind = 'trail' | 'conditions' | 'question' | 'activity';
 
@@ -33,6 +33,13 @@ const KINDS: Kind[] = ['trail', 'conditions', 'question', 'activity'];
 
 /** Errors that mean a photo has to go up again. */
 const REUPLOAD = new Set(['photo_rejected', 'upload_not_found', 'upload_failed']);
+
+const KIND_LOOKS: Record<Kind, { icon: IconName; tone: Tone }> = {
+  trail: { icon: 'route', tone: 'trail' },
+  conditions: { icon: 'warning', tone: 'alert' },
+  question: { icon: 'question', tone: 'chat' },
+  activity: { icon: 'backpack', tone: 'tour' },
+};
 
 function ActivityChoice({
   activityId,
@@ -251,14 +258,20 @@ export function Composer({
       className="flex flex-col gap-5"
       noValidate
     >
-      <Select
+      <Choices
         label={t('composer.kind')}
         value={kind}
         onValueChange={(value) => {
-          setKind(value as Kind);
+          setKind(value);
           if (value === 'activity') setPlace(null);
         }}
-        options={KINDS.map((value) => ({ value, label: t(`composer.kinds.${value}`) }))}
+        options={KINDS.map(
+          (value): Choice<Kind> => ({
+            value,
+            label: t(`composer.kinds.${value}`),
+            ...KIND_LOOKS[value],
+          }),
+        )}
         disabled={busy || preset?.kind === 'activity'}
       />
 
@@ -337,13 +350,13 @@ export function Composer({
         />
       ) : null}
 
-      <Select
+      <Choices
         label={t('composer.visibility')}
         value={visibility}
-        onValueChange={(value) => setVisibility(value as 'public' | 'followers')}
+        onValueChange={setVisibility}
         options={[
-          { value: 'followers', label: t('visibility.followers') },
-          { value: 'public', label: t('visibility.public') },
+          { value: 'followers', label: t('visibility.followers'), icon: 'lock' },
+          { value: 'public', label: t('visibility.public'), icon: 'globe' },
         ]}
         hint={t(`composer.visibilityHint.${visibility}`)}
         disabled={busy}
@@ -373,6 +386,7 @@ export function Composer({
           type="submit"
           size="lg"
           className="min-w-40"
+          icon={<Icon name="send" />}
           loading={busy}
           disabled={blocked}
         >

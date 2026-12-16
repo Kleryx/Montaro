@@ -19,11 +19,26 @@ export function totalReactions(counts: Record<string, number>): number {
   return Object.values(counts).reduce((sum, n) => sum + n, 0);
 }
 
-/** Reacting to a post: the counts come back from the API, nothing is changed before it answers. */
+/**
+ * Reacting to a post. The card changes at once; the counts of the API take its place when it
+ * answers. If the API refuses, the card goes back to how it was and `error` says why.
+ */
 export function usePostReaction(post: Post) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (kind: ReactionKind | null) => reactToPost(post.id, kind),
+    onMutate: (kind) => {
+      const before = { my_reaction: post.my_reaction, reaction_counts: post.reaction_counts };
+      patchPost(client, post.id, (old) => ({
+        ...old,
+        my_reaction: kind,
+        reaction_counts: applyReaction(old.reaction_counts, old.my_reaction, kind),
+      }));
+      return before;
+    },
+    onError: (_error, _kind, before) => {
+      if (before) patchPost(client, post.id, (old) => ({ ...old, ...before }));
+    },
     onSuccess: (result) =>
       patchPost(client, post.id, (old) => ({
         ...old,
@@ -33,10 +48,18 @@ export function usePostReaction(post: Post) {
   });
 }
 
+/** Saving a post: seen at once, taken back if the API refuses. */
 export function usePostSave(post: Post) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (saved: boolean) => setSaved(post.id, saved),
+    onMutate: (saved) => {
+      patchPost(client, post.id, (old) => ({ ...old, saved }));
+      return { saved: post.saved };
+    },
+    onError: (_error, _saved, before) => {
+      if (before) patchPost(client, post.id, (old) => ({ ...old, saved: before.saved }));
+    },
     onSuccess: (result) => patchPost(client, post.id, (old) => ({ ...old, saved: result.saved })),
   });
 }

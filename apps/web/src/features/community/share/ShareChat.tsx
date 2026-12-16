@@ -109,12 +109,15 @@ export function ShareChat({ place, userId }: { place: PickedPlace; userId: strin
             <Button
               type="button"
               variant="secondary"
-              className="w-full justify-between"
+              className="w-full"
+              icon={<Icon name="send" className="size-[18px]" />}
               loading={send.isPending && send.variables?.id === conversation.id}
               disabled={send.isPending}
               onClick={() => send.mutate(conversation)}
             >
-              <span className="truncate">{label(conversation) || t('unknown')}</span>
+              <span className="min-w-0 flex-1 truncate text-left">
+                {label(conversation) || t('unknown')}
+              </span>
               {sentTo === conversation.id && send.isSuccess ? (
                 <span className="inline-flex items-center gap-1 text-sm text-text-muted">
                   <Icon name="check" className="size-4" />

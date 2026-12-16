@@ -756,10 +756,13 @@ input[type='search']::-webkit-search-cancel-button {
   display: none;
 }
 .community-tabs > [role='tablist'] > [role='tab'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   flex-shrink: 0;
   border: 0;
   border-radius: 9999px;
-  padding: 0 1.125rem;
+  padding: 0 1rem 0 0.875rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -824,12 +827,103 @@ input[type='search']::-webkit-search-cancel-button {
 .community-liked {
   color: var(--color-mark-red);
 }
-/* The band at the top of a profile: two mountain ridges, drawn, with no photo of a real place. */
+/* The night sky and the ridges of the home page, drawn, with no photo of a real place: the header of
+   the main page and the band at the top of a profile. The sky of the header is cut along a ridge at
+   the bottom, so it ends in mountains on any background. */
+.community-hero::before,
 .community-cover {
+  --community-ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 240' preserveAspectRatio='none'%3E%3Cpath d='M0 150 90 118l60 22 110-74 48 26 62-44 96 66 60-20 104-72 54 30 50-22 110 78 70-26 92 44 60-30 74 40 60-18V240H0z' fill='%2394F477' fill-opacity='.13'/%3E%3Cpath d='M0 196l130-46 70 26 120-58 90 48 80-22 140 52 120-64 90 40 110-48 120 58 130-30V240H0z' fill='%2394F477' fill-opacity='.16'/%3E%3C/svg%3E");
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 240' preserveAspectRatio='none'%3E%3Cpath d='M0 170 170 80 290 140 470 30 640 150 800 70 960 150 1090 90 1200 150V240H0z' fill='%23161F13' fill-opacity='.14'/%3E%3Cpath d='M0 210 210 130 380 200 600 110 790 205 1000 130 1200 205V240H0z' fill='%23161F13' fill-opacity='.22'/%3E%3C/svg%3E")
-      bottom / 100% 100% no-repeat,
-    linear-gradient(135deg, #cdf7c0, #94f477 55%, #6fcf8f);
+    var(--community-ridge) bottom / 100% 78% no-repeat,
+    radial-gradient(60% 90% at 88% 0%, rgb(148 244 119 / 0.28), transparent 70%),
+    linear-gradient(165deg, #0d1c16 0%, #143526 52%, #1f5a3c 100%);
+}
+.community-hero {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+}
+.community-hero::before {
+  --community-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0V40l70-14 50 10 90-26 60 18 80-10 110 28 90-16 70 8 120-34 70 22 60-8 110 28 90-18 130 14V0z'/%3E%3C/svg%3E");
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 24px 24px 0 0;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 2.6rem) no-repeat,
+    var(--community-edge) bottom / 100% 2.75rem no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 2.6rem) no-repeat,
+    var(--community-edge) bottom / 100% 2.75rem no-repeat;
+}
+[data-theme='sun'] .community-hero {
+  color: var(--color-surface);
+}
+[data-theme='sun'] .community-hero::before,
+[data-theme='sun'] .community-cover {
+  background: var(--color-text);
+}
+
+/* Coloured tiles with a white icon, in the colours of the cards on the home page. One colour means
+   one thing everywhere: see `Tone` in `features/community/ui.tsx`. */
+.community-tile {
+  --c1: #15803d;
+  --c2: #0d9488;
+  color: #fff;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 8px 16px -10px color-mix(in oklab, var(--c1) 85%, transparent);
+}
+.community-tile[data-tone='tour'] {
+  --c1: #7c3aed;
+  --c2: #2563eb;
+}
+.community-tile[data-tone='alert'] {
+  --c1: #ea580c;
+  --c2: #e11d48;
+}
+.community-tile[data-tone='people'] {
+  --c1: #db2777;
+  --c2: #d97706;
+}
+.community-tile[data-tone='chat'] {
+  --c1: #0e7490;
+  --c2: #0891b2;
+}
+[data-theme='sun'] .community-tile {
+  background: var(--color-text);
+  box-shadow: none;
+  color: var(--color-surface);
+}
+
+/* One option out of a few, with its icon. */
+.community-choice {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.community-choice:hover {
+  border-color: var(--color-border-strong);
+}
+.community-choice:has(:checked) {
+  border-color: var(--color-brand);
+  background: color-mix(in srgb, var(--color-accent) 20%, var(--color-surface));
+}
+.community-choice:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.community-choice:has(:disabled) {
+  opacity: 0.6;
+  cursor: default;
 }
 .community-bubble-mine {
   background: color-mix(in srgb, var(--color-accent) 46%, var(--color-surface));

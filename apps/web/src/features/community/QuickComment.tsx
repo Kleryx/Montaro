@@ -7,7 +7,7 @@ import { type FormEvent, type Ref, useId, useState } from 'react';
 import { commentsKey, createComment, errorKey, patchPost } from './client';
 import { commentsPreviewKey } from './commentsPreview';
 import { type Post, MAX_COMMENT_TEXT } from './schemas';
-import { Button } from './ui';
+import { Button, Icon } from './ui';
 
 /** The quick comment field of the card. The count and the list change only after the API accepts it. */
 export function QuickComment({ post, inputRef }: { post: Post; inputRef: Ref<HTMLInputElement> }) {
@@ -49,7 +49,13 @@ export function QuickComment({ post, inputRef }: { post: Post; inputRef: Ref<HTM
           className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-text placeholder:text-text-muted focus-visible:outline-none"
         />
         {text.trim() ? (
-          <Button type="submit" size="sm" className="community-elastic" loading={send.isPending}>
+          <Button
+            type="submit"
+            size="sm"
+            icon={<Icon name="send" className="size-4" />}
+            className="community-elastic"
+            loading={send.isPending}
+          >
             {send.isPending ? t('comments.sending') : t('post.quickSend')}
           </Button>
         ) : null}

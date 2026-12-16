@@ -1,6 +1,6 @@
 'use client';
 
-import { Callout, Dialog, SegmentedControl } from '@montaro/ui';
+import { Callout, Dialog } from '@montaro/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -13,17 +13,7 @@ import { Composer } from '../Composer';
 import type { PickedPlace } from '../PlacePicker';
 import type { Post } from '../schemas';
 import { ShareChat } from './ShareChat';
-import { Button } from '../ui';
-
-function ShareIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
-      <path d="m16 6-4-4-4 4" />
-      <path d="M12 2v13" />
-    </svg>
-  );
-}
+import { Button, Choices, Icon } from '../ui';
 
 type Mode = 'post' | 'chat';
 
@@ -48,6 +38,7 @@ export function ShareOnward({ place }: { place: PickedPlace }) {
   return (
     <>
       <Button
+        icon={<Icon name="share" className="size-5" />}
         type="button"
         variant="secondary"
         onClick={() => {
@@ -55,7 +46,6 @@ export function ShareOnward({ place }: { place: PickedPlace }) {
           setOpen(true);
         }}
       >
-        <ShareIcon />
         {t('share.button')}
       </Button>
       <Dialog
@@ -73,14 +63,13 @@ export function ShareOnward({ place }: { place: PickedPlace }) {
                 <span className="text-xs text-text-muted">{t(`place.${place.kind}`)} · </span>
                 <strong>{place.name || t('unknown')}</strong>
               </p>
-              <SegmentedControl
+              <Choices<Mode>
                 label={t('share.how')}
                 value={mode}
-                onValueChange={(value) => setMode(value as Mode)}
-                fullWidth
+                onValueChange={setMode}
                 options={[
-                  { value: 'post', label: t('share.toCommunity') },
-                  { value: 'chat', label: t('share.toChat') },
+                  { value: 'post', label: t('share.toCommunity'), icon: 'mountain', tone: 'trail' },
+                  { value: 'chat', label: t('share.toChat'), icon: 'chat', tone: 'chat' },
                 ]}
               />
               {mode === 'chat' ? (
@@ -90,8 +79,9 @@ export function ShareOnward({ place }: { place: PickedPlace }) {
                   <Callout variant="success" title={t('composer.posted')}>
                     <Link
                       href={`/community/posts/${encodeURIComponent(posted.id)}`}
-                      className="font-semibold text-brand underline"
+                      className="inline-flex items-center gap-1 font-semibold text-brand underline"
                     >
+                      <Icon name="eye" className="size-4" />
                       {t('composer.viewPost')}
                     </Link>
                   </Callout>

@@ -14,7 +14,7 @@ import { PhotoPicker, type PickedPhoto } from '../PhotoPicker';
 import { addJournalEntry, deleteJournalEntry, errorKey, fetchJournal, toursKey } from './api';
 import { MAX_ENTRY_PHOTOS, MAX_NOTE_TEXT, type Tour } from './schemas';
 import { Avatar } from '../shared';
-import { Button, ConfirmDialog, fieldClass, Icon } from '../ui';
+import { Button, ConfirmDialog, fieldClass, Icon, QuietNote, SectionTitle } from '../ui';
 
 function EntryForm({ tourId }: { tourId: string }) {
   const t = useTranslations('community-partners');
@@ -169,7 +169,13 @@ function EntryForm({ tourId }: { tourId: string }) {
           {t(`errors.${errorKey(error)}`)}
         </Callout>
       ) : null}
-      <Button type="submit" className="self-end" loading={busy} disabled={blocked}>
+      <Button
+        type="submit"
+        className="self-end"
+        loading={busy}
+        disabled={blocked}
+        icon={<Icon name="plus" className="size-[18px]" />}
+      >
         {busy ? t('journal.adding') : t('journal.add')}
       </Button>
     </form>
@@ -198,7 +204,9 @@ export function Journal({ tour }: { tour: Tour }) {
   if (!tour.journal_enabled) {
     return (
       <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-bold">{t('journal.title')}</h3>
+        <SectionTitle level={3} icon="book" tone="tour">
+        {t('journal.title')}
+      </SectionTitle>
         <p className="text-sm text-text-muted">
           {tour.is_author ? t('journal.offAuthor') : t('journal.off')}
         </p>
@@ -207,7 +215,9 @@ export function Journal({ tour }: { tour: Tour }) {
   }
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-lg font-bold">{t('journal.title')}</h3>
+      <SectionTitle level={3} icon="book" tone="tour">
+        {t('journal.title')}
+      </SectionTitle>
       <p className="text-sm text-text-muted">{t('journal.intro')}</p>
       {query.isPending ? <p role="status">{t('loading')}</p> : null}
       {query.isError ? (
@@ -216,7 +226,7 @@ export function Journal({ tour }: { tour: Tour }) {
         </Callout>
       ) : null}
       {query.data && query.data.items.length === 0 ? (
-        <p className="text-sm text-text-muted">{t('journal.empty')}</p>
+        <QuietNote icon="book">{t('journal.empty')}</QuietNote>
       ) : null}
       <ConfirmDialog
         open={deleting !== null}

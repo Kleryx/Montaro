@@ -25,11 +25,14 @@ import {
   Button,
   cardClass,
   ConfirmDialog,
+  Detail,
   EmptyState,
   Icon,
   LoadError,
   LoginCard,
   pageClass,
+  QuietNote,
+  SectionTitle,
 } from './ui';
 
 const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'special'] as const;
@@ -57,7 +60,12 @@ function Actions({ profile }: { profile: PublicProfile }) {
   });
   if (profile.is_self) {
     return (
-      <Button asChild variant="secondary" className="self-start">
+      <Button
+        asChild
+        variant="secondary"
+        className="self-start"
+        icon={<Icon name="edit" className="size-[18px]" />}
+      >
         <Link href="/account/privacy">{t('profile.editOwn')}</Link>
       </Button>
     );
@@ -89,6 +97,7 @@ function Actions({ profile }: { profile: PublicProfile }) {
         )}
         <Button
           variant={profile.blocked ? 'secondary' : 'ghost'}
+          icon={<Icon name={profile.blocked ? 'unlock' : 'block'} className="size-[18px]" />}
           loading={block.isPending}
           // Unblocking is easy to take back; blocking ends the friendship and the chats, so it asks.
           onClick={() => (profile.blocked ? block.mutate() : setConfirming(true))}
@@ -105,6 +114,7 @@ function Actions({ profile }: { profile: PublicProfile }) {
         title={t('profile.blockConfirm.title', { name: profile.user.display_name })}
         text={t('profile.blockConfirm.text')}
         confirm={t('profile.block')}
+        icon="block"
         cancel={t('profile.blockConfirm.cancel')}
         pending={block.isPending}
         error={block.isError ? t('profile.actionError') : null}
@@ -118,7 +128,7 @@ function Showcase({ items }: { items: NonNullable<PublicProfile['showcase']> }) 
   const t = useTranslations('community-profile');
   const names = useTranslations('achievements');
   const format = useFormatter();
-  if (items.length === 0) return <p className="text-text-muted">{t('profile.showcaseEmpty')}</p>;
+  if (items.length === 0) return <QuietNote icon="medal">{t('profile.showcaseEmpty')}</QuietNote>;
   return (
     <ul className="flex flex-wrap gap-3">
       {items.map((item) => {
@@ -152,13 +162,17 @@ function Trip({ trip }: { trip: RecentTrip }) {
     <li className="community-inset flex flex-col gap-2 p-4">
       <p className="font-semibold">{trip.ref?.name ?? t('profile.tripUnnamed')}</p>
       <p className="text-sm text-text-muted">
-        {format.dateTime(new Date(trip.share?.day ?? trip.created_at), { dateStyle: 'medium' })}
+        <Detail icon="calendar">
+          {format.dateTime(new Date(trip.share?.day ?? trip.created_at), { dateStyle: 'medium' })}
+        </Detail>
       </p>
       {trip.text ? <p>{trip.text}</p> : null}
       {trip.share?.stats ? (
         <dl className="grid grid-cols-2 gap-2 text-center sm:max-w-sm">
           <div className="rounded-xl bg-surface px-2 py-2.5">
-            <dt className="text-xs text-text-muted">{t('profile.distance')}</dt>
+            <dt className="text-xs text-text-muted">
+              <Detail icon="ruler">{t('profile.distance')}</Detail>
+            </dt>
             <dd className="text-lg font-bold tabular-nums">
               {stats?.distance_m == null
                 ? unknown
@@ -166,7 +180,9 @@ function Trip({ trip }: { trip: RecentTrip }) {
             </dd>
           </div>
           <div className="rounded-xl bg-surface px-2 py-2.5">
-            <dt className="text-xs text-text-muted">{t('profile.ascent')}</dt>
+            <dt className="text-xs text-text-muted">
+              <Detail icon="ascent">{t('profile.ascent')}</Detail>
+            </dt>
             <dd className="text-lg font-bold tabular-nums">
               {stats?.ascent_m == null
                 ? unknown
@@ -197,8 +213,9 @@ function Content({ profile }: { profile: PublicProfile }) {
               <span className="break-all">@{profile.handle}</span>
               {profile.follower_count !== null ? (
                 <span className="font-semibold text-text">
-                  <span aria-hidden="true">· </span>
-                  {t('profile.followers', { count: profile.follower_count })}
+                  <Detail icon="people">
+                    {t('profile.followers', { count: profile.follower_count })}
+                  </Detail>
                 </span>
               ) : null}
             </p>
@@ -233,9 +250,9 @@ function Content({ profile }: { profile: PublicProfile }) {
           aria-labelledby="profile-showcase"
           className={`${cardClass} flex flex-col gap-4 p-4 sm:p-6`}
         >
-          <h2 id="profile-showcase" className="text-xl font-bold">
+          <SectionTitle id="profile-showcase" icon="medal" tone="people">
             {t('profile.showcase')}
-          </h2>
+          </SectionTitle>
           <Showcase items={profile.showcase} />
         </section>
       ) : null}
@@ -244,11 +261,11 @@ function Content({ profile }: { profile: PublicProfile }) {
           aria-labelledby="profile-trips"
           className={`${cardClass} flex flex-col gap-4 p-4 sm:p-6`}
         >
-          <h2 id="profile-trips" className="text-xl font-bold">
+          <SectionTitle id="profile-trips" icon="backpack" tone="tour">
             {t('profile.recentTrips')}
-          </h2>
+          </SectionTitle>
           {profile.recent_trips.length === 0 ? (
-            <p className="text-text-muted">{t('profile.tripsEmpty')}</p>
+            <QuietNote icon="backpack">{t('profile.tripsEmpty')}</QuietNote>
           ) : (
             <ul className="flex flex-col gap-3">
               {profile.recent_trips.map((trip) => (

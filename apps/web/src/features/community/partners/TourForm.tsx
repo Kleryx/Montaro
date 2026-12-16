@@ -1,6 +1,6 @@
 'use client';
 
-import { Callout, Input, Select } from '@montaro/ui';
+import { Callout, Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 
@@ -15,7 +15,8 @@ import {
   type Tour,
   type TourLevel,
 } from './schemas';
-import { Button, fieldClass } from '../ui';
+import { Button, Choices, fieldClass, Icon } from '../ui';
+import { LEVEL_ICONS } from './TourCard';
 
 /** Today on the person's own clock, as the date field writes it. */
 function today(): string {
@@ -74,11 +75,15 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
         disabled={busy}
         onChange={(event) => setDay(event.target.value)}
       />
-      <Select
+      <Choices
         label={t('form.level')}
         value={level}
-        onValueChange={(value) => setLevel(value as TourLevel)}
-        options={TOUR_LEVELS.map((value) => ({ value, label: t(`level.${value}`) }))}
+        onValueChange={setLevel}
+        options={TOUR_LEVELS.map((value) => ({
+          value,
+          label: t(`level.${value}`),
+          icon: LEVEL_ICONS[value],
+        }))}
         hint={t('form.levelHint')}
         disabled={busy}
       />
@@ -115,13 +120,13 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
         disabled={busy}
         onChange={(event) => setMeeting(event.target.value)}
       />
-      <Select
+      <Choices
         label={t('form.visibility')}
         value={visibility}
-        onValueChange={(value) => setVisibility(value as 'public' | 'followers')}
+        onValueChange={setVisibility}
         options={[
-          { value: 'followers', label: t('visibility.followers') },
-          { value: 'public', label: t('visibility.public') },
+          { value: 'followers', label: t('visibility.followers'), icon: 'lock' },
+          { value: 'public', label: t('visibility.public'), icon: 'globe' },
         ]}
         hint={t(`form.visibilityHint.${visibility}`)}
         disabled={busy}
@@ -138,7 +143,13 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
         <p className="text-sm text-text-muted" role="status">
           {blocked && !busy ? t('form.needFields') : ''}
         </p>
-        <Button type="submit" size="lg" loading={busy} disabled={blocked}>
+        <Button
+          type="submit"
+          size="lg"
+          loading={busy}
+          disabled={blocked}
+          icon={<Icon name="backpack" className="size-5" />}
+        >
           {busy ? t('form.creating') : t('form.submit')}
         </Button>
       </div>

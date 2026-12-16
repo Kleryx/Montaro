@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 
 import { errorKey, fetchGrid, type GridFilter, gridKey } from './client';
 import { PlaceLine } from './shared';
-import { Button } from './ui';
+import { Button, Icon } from './ui';
 
 /**
  * Photos of the community, as a grid like Instagram's: the public photos of one person
@@ -39,7 +39,11 @@ export function PhotoGrid({ filter, showPlace = true }: { filter: GridFilter; sh
         <Callout variant="critical" title={t('grid.loadFailed')}>
           {t(`errors.${errorKey(query.error)}`)}
         </Callout>
-        <Button variant="secondary" onClick={() => void query.refetch()}>
+        <Button
+          variant="secondary"
+          icon={<Icon name="refresh" className="size-[18px]" />}
+          onClick={() => void query.refetch()}
+        >
           {t('feed.retry')}
         </Button>
       </div>
@@ -78,6 +82,7 @@ export function PhotoGrid({ filter, showPlace = true }: { filter: GridFilter; sh
         <Button
           variant="secondary"
           className="self-center"
+          icon={<Icon name="down" className="size-[18px]" />}
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >

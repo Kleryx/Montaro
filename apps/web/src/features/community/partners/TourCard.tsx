@@ -3,9 +3,16 @@
 import { Badge } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 
-import type { Tour } from './schemas';
+import type { Tour, TourLevel } from './schemas';
 import { Avatar } from '../shared';
-import { Button } from '../ui';
+import { Button, Icon, type IconName } from '../ui';
+
+export const LEVEL_ICONS: Record<TourLevel, IconName> = {
+  easy: 'hill',
+  moderate: 'peak',
+  demanding: 'mountain',
+};
+const STATE_ICONS = { open: 'check', closed: 'lock', cancelled: 'close' } as const;
 
 const MAX_DOTS = 12;
 
@@ -57,10 +64,19 @@ export function TourCard({ tour, onOpen }: { tour: Tour; onOpen: (id: string) =>
               {tour.trail.name ?? t('unknown')}
             </h3>
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge tone={state === 'open' ? 'accent' : 'neutral'}>{t(`state.${state}`)}</Badge>
-              <Badge>{t(`level.${tour.level}`)}</Badge>
+              <Badge tone={state === 'open' ? 'accent' : 'neutral'} className="gap-1">
+                <Icon name={STATE_ICONS[state]} className="size-3.5" />
+                {t(`state.${state}`)}
+              </Badge>
+              <Badge className="gap-1">
+                <Icon name={LEVEL_ICONS[tour.level]} className="size-3.5" />
+                {t(`level.${tour.level}`)}
+              </Badge>
               {tour.is_participant && !tour.is_author ? (
-                <Badge tone="brand">{t('state.going')}</Badge>
+                <Badge tone="brand" className="gap-1">
+                  <Icon name="backpack" className="size-3.5" />
+                  {t('state.going')}
+                </Badge>
               ) : null}
             </div>
           </div>
@@ -69,6 +85,7 @@ export function TourCard({ tour, onOpen }: { tour: Tour; onOpen: (id: string) =>
           <p className="line-clamp-3 text-sm break-words whitespace-pre-line">{tour.text}</p>
         ) : null}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+          <Icon name="people" className="size-[18px] text-text-muted" />
           <SpotDots left={tour.spots_left} total={tour.spots} />
           <span className="font-semibold">
             {t('spotsLeft', { left: tour.spots_left, total: tour.spots })}
@@ -81,7 +98,12 @@ export function TourCard({ tour, onOpen }: { tour: Tour; onOpen: (id: string) =>
               {t('by', { name: tour.author.display_name || t('unknown') })}
             </span>
           </p>
-          <Button variant="secondary" size="sm" onClick={() => onOpen(tour.id)}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onOpen(tour.id)}
+            icon={<Icon name="eye" className="size-4" />}
+          >
             {t('open')}
           </Button>
         </div>

@@ -11,6 +11,7 @@ import {
   thanksMineKey,
   thanksUserKey,
 } from './api';
+import { SectionTitle } from '../ui';
 
 /**
  * The number of thanks received, on a profile. Others see it only when the person turned it on;
@@ -41,9 +42,9 @@ export function ThanksProfile({ userId, isSelf }: { userId: string; isSelf: bool
         aria-labelledby="profile-thanks"
         className="community-card flex flex-col gap-3 p-4 sm:p-6"
       >
-        <h2 id="profile-thanks" className="text-xl font-bold">
+        <SectionTitle id="profile-thanks" icon="heart" tone="people">
           {t('thanks.profileTitle')}
-        </h2>
+        </SectionTitle>
         <p>{t('thanks.received', { count: mine.data.received })}</p>
         <Checkbox
           label={t('thanks.show')}
@@ -65,9 +66,9 @@ export function ThanksProfile({ userId, isSelf }: { userId: string; isSelf: bool
         aria-labelledby="profile-thanks"
         className="community-card flex flex-col gap-3 p-4 sm:p-6"
       >
-      <h2 id="profile-thanks" className="text-xl font-bold">
+      <SectionTitle id="profile-thanks" icon="heart" tone="people">
         {t('thanks.profileTitle')}
-      </h2>
+      </SectionTitle>
       <p>{t('thanks.received', { count: other.data.count })}</p>
     </section>
   );
