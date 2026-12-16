@@ -240,3 +240,8 @@ from montaro_api.modules.community import clubs_schema as _clubs_schema  # noqa:
 
 VALIDATORS.update(_clubs_schema.VALIDATORS)
 INDEXES.update(_clubs_schema.INDEXES)
+# Tour partners and "Thank you, hiker" (#1340) are declared in `partners_schema.py`.
+from montaro_api.modules.community import partners_schema as _partners_schema  # noqa: E402
+
+VALIDATORS.update(_partners_schema.VALIDATORS)
+INDEXES.update(_partners_schema.INDEXES)

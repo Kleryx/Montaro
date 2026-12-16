@@ -9,7 +9,7 @@ from typing import Any
 
 from montaro_api.core import models as m
 from montaro_api.core.db import Database
-from montaro_api.modules.community import clubs, messages, profiles, safety
+from montaro_api.modules.community import clubs, messages, partners, profiles, safety, thanks
 from montaro_api.modules.community.schema import COMMENTS, FOLLOWS, POSTS, REACTIONS, SAVES
 from montaro_api.modules.photos.schema import PHOTOS
 
@@ -129,4 +129,4 @@ async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
             for f in follows
         ],
         "followers_count": followers,
-    } | await safety.export_user_data(db, user_id) | await profiles.export_profile_data(db, user_id) | await messages.export_user_data(db, user_id) | {"clubs": await clubs.export_user_data(db, user_id)}
+    } | await safety.export_user_data(db, user_id) | await profiles.export_profile_data(db, user_id) | await messages.export_user_data(db, user_id) | {"clubs": await clubs.export_user_data(db, user_id)} | await partners.export_user_data(db, user_id) | await thanks.export_user_data(db, user_id)
