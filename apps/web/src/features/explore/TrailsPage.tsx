@@ -125,7 +125,16 @@ export function TrailsPage() {
               title={tp('clearSearch')}
               className="mt-ease flex size-9 shrink-0 items-center justify-center rounded-full text-text-muted transition hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
             >
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
@@ -187,6 +196,8 @@ export function TrailsPage() {
           trails={trails}
           highlightedId={highlightedId}
           onHighlight={setHighlightedId}
+          // No details popover on hover here: the card itself already opens the trail (#1318).
+          popover={false}
           onReset={() => {
             reset();
             setText('');
