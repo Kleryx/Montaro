@@ -1,0 +1,43 @@
+{
+  "title": "Notifications",
+  "unknown": "unknown",
+  "loading": "Loading notifications…",
+  "loadError": "We could not load your notifications. Please try again.",
+  "actionFailed": "We could not make that change. Please try again.",
+  "retry": "Try again",
+  "loadMore": "Load more",
+  "markAll": "Mark all as read",
+  "markRead": "Mark as read",
+  "delete": "Delete",
+  "seeAll": "See all",
+  "preferences": "Preferences",
+  "unreadDot": "Unread",
+  "grouped": "{count, plural, one {# grouped notification} other {# grouped notifications}}",
+  "loginRequired": "Log in to see your notifications.",
+  "login": "Log in",
+  "bell": {
+    "open": "Notifications",
+    "openUnread": "Notifications: {count, plural, one {# unread} other {# unread}}"
+  },
+  "filters": {
+    "label": "Filter notifications",
+    "all": "All",
+    "unread": "Unread",
+    "achievements": "Achievements",
+    "messages": "Messages",
+    "community": "Community",
+    "alerts": "Alerts",
+    "plans": "Plans"
+  },
+  "empty": {
+    "menu": "You have no notifications.",
+    "title": "No notifications yet",
+    "text": "When you earn an achievement, get a message or an alert on your saved trails, it shows up here.",
+    "filteredTitle": "Nothing in this category",
+    "filteredText": "You have no notifications matching the chosen filter."
+  },
+  "toast": {
+    "region": "New notifications",
+    "close": "Close notification"
+  }
+}

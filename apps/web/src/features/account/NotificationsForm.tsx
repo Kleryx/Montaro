@@ -5,12 +5,23 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 
-import { fetchPreferences, preferencesKey, updatePreferences } from './client';
-import { accountErrorKey } from './errors';
-import type { Preferences } from './schemas';
+import {
+  fetchPreferences,
+  type Preferences,
+  preferencesKey,
+  updatePreferences,
+} from '@/features/notifications/api';
 
-const TOPICS = ['alerts_saved_trails', 'trip_plan', 'community_replies', 'product_news'] as const;
-const CHANNELS = ['push', 'email'] as const;
+import { accountErrorKey } from './errors';
+
+const TOPICS = [
+  'alerts_saved_trails',
+  'trip_plan',
+  'community_replies',
+  'achievements',
+  'product_news',
+] as const;
+const CHANNELS = ['in_app', 'push', 'email'] as const;
 
 function Form({ initial }: { initial: Preferences }) {
   const t = useTranslations('account');
@@ -64,6 +75,7 @@ function Form({ initial }: { initial: Preferences }) {
             }
           />
         ))}
+        <p className="text-sm text-text-muted">{t('notifications.inAppHint')}</p>
       </fieldset>
       <Button type="submit" disabled={pending} className="self-start">
         {pending ? t('states.saving') : t('notifications.save')}

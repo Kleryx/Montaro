@@ -103,9 +103,12 @@
     "alerts_saved_trails": "Alerts on saved trails",
     "trip_plan": "Trip plans",
     "community_replies": "Community replies",
+    "achievements": "Achievements (new badges)",
     "product_news": "Muntaro news",
     "push": "Phone notifications",
     "email": "E-mail",
+    "inAppHint": "The topics above apply to every channel. “In the site” shows them in the bell in the top bar and on the Notifications page.",
+    "in_app": "In the site (the bell)",
     "save": "Save preferences",
     "saved": "Your preferences have been saved."
   },

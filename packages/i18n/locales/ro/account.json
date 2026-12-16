@@ -103,9 +103,12 @@
     "alerts_saved_trails": "Alerte pe traseele salvate",
     "trip_plan": "Planurile de tură",
     "community_replies": "Răspunsuri din comunitate",
+    "achievements": "Realizări (insigne noi)",
     "product_news": "Noutăți despre Muntaro",
     "push": "Notificări pe telefon",
     "email": "E-mail",
+    "inAppHint": "Categoriile de mai sus se aplică pe toate canalele. „În site” le arată în clopoțelul din bara de sus și în pagina Notificări.",
+    "in_app": "În site (clopoțelul)",
     "save": "Salvează preferințele",
     "saved": "Preferințele au fost salvate."
   },
