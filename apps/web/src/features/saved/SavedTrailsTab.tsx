@@ -16,6 +16,7 @@ import { useState } from 'react';
 
 import { fetchSavedPage, savedListKey, type SavedItem } from '@/features/saved-trails/api';
 import { useToggleSaved } from '@/features/saved-trails/hooks';
+import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 import { Link } from '@/i18n/navigation';
 
 /** The "Trails" tab: saved trails, newest first, with removal after a confirmation. */
@@ -115,6 +116,27 @@ export function SavedTrailsTab() {
   );
 }
 
+/** The cover photo of the trail, or its map when it has none: the same as in the other trail lists. */
+function TrailPhoto({ trail }: { trail: SavedItem['trail'] }) {
+  const cover = trail.cover ?? null;
+  return (
+    <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted sm:h-36 sm:w-48">
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
+        <img
+          src={cover.urls.thumb_400}
+          alt={cover.alt_text ?? ''}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
+      ) : (
+        <TrailMapCover slug={trail.slug} name={trail.name} size="thumb" />
+      )}
+    </div>
+  );
+}
+
 function SavedTrailCard({ item, onRemove }: { item: SavedItem; onRemove: () => void }) {
   const t = useTranslations('saved');
   const locale = useLocale() as MarkingLocale;
@@ -141,44 +163,47 @@ function SavedTrailCard({ item, onRemove }: { item: SavedItem; onRemove: () => v
 
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-text">
-      <article aria-labelledby={`saved-${trail.id}`} className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 id={`saved-${trail.id}`} className="text-base font-semibold">
-            <Link
-              href={`/trails/${encodeURIComponent(trail.slug)}`}
-              className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {trail.name}
-            </Link>
-          </h3>
-          {retired ? <Badge tone="warning">{t('trails.retired')}</Badge> : null}
+      <article aria-labelledby={`saved-${trail.id}`} className="flex gap-3 sm:gap-4">
+        <TrailPhoto trail={trail} />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 id={`saved-${trail.id}`} className="text-base font-semibold">
+              <Link
+                href={`/trails/${encodeURIComponent(trail.slug)}`}
+                className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                {trail.name}
+              </Link>
+            </h3>
+            {retired ? <Badge tone="warning">{t('trails.retired')}</Badge> : null}
+          </div>
+          <MarkingBadge
+            size="sm"
+            marking={marking}
+            label={markingLabel(marking, locale)}
+            className="min-w-0"
+          />
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+            <div>
+              <dt className="text-text-muted">{t('trails.length')}</dt>
+              <dd className="font-medium">{length}</dd>
+            </div>
+            <div>
+              <dt className="text-text-muted">{t('trails.ascent')}</dt>
+              <dd className="font-medium">{ascent}</dd>
+            </div>
+          </dl>
+          <p className="text-sm text-text-muted">{t('trails.savedOn', { date: savedAt })}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            className="self-start"
+            aria-label={t('trails.removeLabel', { name: trail.name })}
+            onClick={onRemove}
+          >
+            {t('trails.remove')}
+          </Button>
         </div>
-        <MarkingBadge
-          size="sm"
-          marking={marking}
-          label={markingLabel(marking, locale)}
-          className="min-w-0"
-        />
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          <div>
-            <dt className="text-text-muted">{t('trails.length')}</dt>
-            <dd className="font-medium">{length}</dd>
-          </div>
-          <div>
-            <dt className="text-text-muted">{t('trails.ascent')}</dt>
-            <dd className="font-medium">{ascent}</dd>
-          </div>
-        </dl>
-        <p className="text-sm text-text-muted">{t('trails.savedOn', { date: savedAt })}</p>
-        <Button
-          type="button"
-          variant="secondary"
-          className="self-start"
-          aria-label={t('trails.removeLabel', { name: trail.name })}
-          onClick={onRemove}
-        >
-          {t('trails.remove')}
-        </Button>
       </article>
     </li>
   );
