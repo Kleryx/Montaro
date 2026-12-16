@@ -24,7 +24,17 @@ export function toLightboxPhoto(photo: PostPhoto, author: Author): Photo {
 }
 
 /** Round avatar: the picture when there is one, else the first letter of the name. */
-export function Avatar({ author, size = 40 }: { author: Author; size?: number }) {
+export function Avatar({
+  author,
+  size = 40,
+  ring = false,
+}: {
+  author: Author;
+  size?: number;
+  /** A thin brand ring around the picture, as on a story. */
+  ring?: boolean;
+}) {
+  const ringClass = ring ? ' ring-2 ring-brand/50 ring-offset-2 ring-offset-surface' : '';
   const initial = author.display_name.trim().charAt(0).toUpperCase() || '?';
   return author.avatar ? (
     <img
@@ -32,13 +42,13 @@ export function Avatar({ author, size = 40 }: { author: Author; size?: number })
       alt=""
       width={size}
       height={size}
-      className="shrink-0 rounded-full bg-surface-muted object-cover"
+      className={`shrink-0 rounded-full bg-surface-muted object-cover${ringClass}`}
       style={{ width: size, height: size }}
     />
   ) : (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-on-brand"
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-on-brand${ringClass}`}
       style={{ width: size, height: size }}
     >
       {initial}

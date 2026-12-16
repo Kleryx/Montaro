@@ -42,7 +42,7 @@ function Icon({ d, filled = false }: { d: string; filled?: boolean }) {
 }
 
 const actionClass =
-  'mt-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none';
+  'mt-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-text hover:bg-surface-muted active:bg-tint focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none';
 
 /**
  * A post in the feed or on its own page, laid out like an Instagram card: header, picture across
@@ -66,9 +66,25 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
   const [picker, setPicker] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  // The short "pop" plays when the API confirms a new like or save, never on a card that was already liked.
+  const [likePop, setLikePop] = useState(false);
+  const [savePop, setSavePop] = useState(false);
+  const wasLiked = useRef(post.my_reaction !== null);
+  const wasSaved = useRef(post.saved);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressed = useRef(false);
   const commentInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const liked = post.my_reaction !== null;
+    if (liked && !wasLiked.current) setLikePop(true);
+    wasLiked.current = liked;
+  }, [post.my_reaction]);
+
+  useEffect(() => {
+    if (post.saved && !wasSaved.current) setSavePop(true);
+    wasSaved.current = post.saved;
+  }, [post.saved]);
 
   useEffect(
     () => () => {
@@ -118,10 +134,10 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
   return (
     <article
       aria-label={t('post.by', { name: post.author.display_name })}
-      className="flex flex-col gap-2 border-y border-border bg-surface py-3 text-text shadow-card sm:rounded-card sm:border"
+      className="flex flex-col gap-2 border-y border-border bg-surface py-3 text-text shadow-card transition-shadow duration-200 ease-out hover:shadow-raised sm:rounded-card sm:border"
     >
       <header className="flex items-center gap-3 px-4">
-        <Avatar author={post.author} />
+        <Avatar author={post.author} ring />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold">{post.author.display_name}</span>
           {place ? <PlaceLine place={place} slug={ref?.slug} /> : null}
@@ -180,12 +196,18 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           }}
           className={`${actionClass} ${post.my_reaction ? 'text-brand' : ''}`}
         >
-          <ReactionIcon
-            kind={post.my_reaction ?? 'heart'}
-            filled={post.my_reaction !== null}
-            solid
-            className="size-6"
-          />
+          <span
+            aria-hidden="true"
+            className={`inline-flex ${likePop ? 'community-pop' : ''}`}
+            onAnimationEnd={() => setLikePop(false)}
+          >
+            <ReactionIcon
+              kind={post.my_reaction ?? 'heart'}
+              filled={post.my_reaction !== null}
+              solid
+              className="size-6"
+            />
+          </span>
           <span className="sr-only">{t('post.like')}</span>
         </button>
         <button
@@ -226,16 +248,24 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           type="button"
           aria-pressed={post.saved}
           disabled={save.isPending}
-          onClick={() => save.mutate(!post.saved)}
+          onClick={() => {
+            save.mutate(!post.saved);
+          }}
           className={`${actionClass} ml-auto ${post.saved ? 'text-brand' : ''}`}
         >
-          <Icon d="M6 3h12v18l-6-4-6 4z" filled={post.saved} />
+          <span
+            aria-hidden="true"
+            className={`inline-flex ${savePop ? 'community-pop' : ''}`}
+            onAnimationEnd={() => setSavePop(false)}
+          >
+            <Icon d="M6 3h12v18l-6-4-6 4z" filled={post.saved} />
+          </span>
           <span className="sr-only">{post.saved ? t('post.unsave') : t('post.save')}</span>
         </button>
       </div>
 
       {picker ? (
-        <div className="px-2">
+        <div className="community-elastic px-2">
           <ReactionBar
             counts={post.reaction_counts}
             mine={post.my_reaction}

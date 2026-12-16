@@ -303,9 +303,11 @@ export function Composer({
           disabled={busy}
           onChange={(event) => setText(event.target.value)}
           placeholder={t(`composer.placeholders.${kind}`)}
-          className="min-h-28 w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-focus"
+          className="mt-ease min-h-28 w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-focus"
         />
-        <p className="text-right text-xs text-text-muted">
+        <p
+          className={`text-right text-xs ${text.length >= MAX_POST_TEXT * 0.9 ? 'font-medium text-critical-text' : 'text-text-muted'}`}
+        >
           {text.length}/{MAX_POST_TEXT}
         </p>
       </div>
@@ -360,7 +362,26 @@ export function Composer({
               ? t('composer.posting')
               : ''}
         </p>
-        <Button type="submit" disabled={blocked || busy}>
+        <Button
+          type="submit"
+          size="lg"
+          className="min-w-40"
+          disabled={blocked || busy}
+          icon={
+            busy ? (
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5 motion-safe:animate-spin"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+              >
+                <path d="M12 3a9 9 0 1 0 9 9" />
+              </svg>
+            ) : undefined
+          }
+        >
           {busy ? t('composer.posting') : t('composer.submit')}
         </Button>
       </div>

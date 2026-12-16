@@ -96,7 +96,7 @@ export function PhotoCarousel({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="group relative overflow-hidden bg-surface-muted">
+      <div className="group relative overflow-hidden bg-surface-muted sm:mx-3 sm:rounded-card">
         <div
           ref={track}
           role="group"
@@ -130,7 +130,7 @@ export function PhotoCarousel({
                     alt={photo.alt_text || photo.caption || fallbackAlt}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     draggable={false}
-                    className="size-full object-cover select-none"
+                    className="size-full object-cover transition-opacity duration-300 select-none motion-reduce:transition-none"
                   />
                 </button>
               ) : (
@@ -147,7 +147,7 @@ export function PhotoCarousel({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 flex items-center justify-center text-white drop-shadow-lg"
           >
-            <Heart className="size-24 motion-safe:animate-ping" />
+            <Heart className="size-24 motion-safe:animate-ping motion-reduce:opacity-90" />
           </span>
         ) : null}
 
@@ -167,7 +167,7 @@ export function PhotoCarousel({
                   key={side}
                   type="button"
                   onClick={() => goTo(current + (back ? -1 : 1))}
-                  className={`absolute top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-text shadow-md md:flex ${back ? 'left-2' : 'right-2'}`}
+                  className={`mt-press absolute top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-text shadow-md hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus md:flex md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 ${back ? 'left-2' : 'right-2'}`}
                 >
                   <svg
                     aria-hidden="true"
@@ -202,7 +202,7 @@ export function PhotoCarousel({
               className="group/dot flex size-6 items-center justify-center"
             >
               <span
-                className={`block rounded-full transition-all motion-reduce:transition-none ${index === current ? 'size-2 bg-brand' : 'size-1.5 bg-border-strong group-hover/dot:bg-text-muted'}`}
+                className={`block rounded-full transition-all motion-reduce:transition-none ${index === current ? 'h-2 w-5 bg-brand' : 'size-1.5 bg-border-strong group-hover/dot:bg-text-muted'}`}
               />
             </button>
           ))}

@@ -20,6 +20,7 @@ import {
 } from './profile-api';
 import { ProfileFriendActions } from './friends/ProfileFriendActions';
 import { ThanksProfile } from './partners/ThanksProfile';
+import { Avatar } from './shared';
 
 const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'special'] as const;
 const isTier = (value: string): value is AchievementTier => (TIERS as readonly string[]).includes(value);
@@ -93,7 +94,10 @@ function Showcase({ items }: { items: NonNullable<PublicProfile['showcase']> }) 
         const name = names(`items.${item.id}.name`);
         const tier = isTier(item.tier) ? item.tier : 'special';
         return (
-          <li key={item.id} className="flex w-32 flex-col items-center gap-2 text-center">
+          <li
+            key={item.id}
+            className="mt-ease flex w-32 flex-col items-center gap-2 rounded-card p-2 text-center motion-safe:hover:-translate-y-0.5 hover:bg-surface-muted"
+          >
             <Badge group={item.group} tier={tier} unlocked progress={1} label={`${name}, ${names(`tiers.${tier}`)}`} />
             <span className="font-semibold">{name}</span>
             <span className="text-sm text-text-muted">
@@ -114,7 +118,7 @@ function Trip({ trip }: { trip: RecentTrip }) {
   const stats = trip.share?.stats ?? null;
   const unknown = <UnknownValue label={t('unknown')} />;
   return (
-    <li className="flex flex-col gap-1 rounded-card border border-border bg-surface p-4">
+    <li className="mt-ease flex flex-col gap-1 rounded-card border border-border bg-surface p-4 shadow-card hover:shadow-raised">
       <p className="font-semibold">{trip.ref?.name ?? t('profile.tripUnnamed')}</p>
       <p className="text-sm text-text-muted">
         {format.dateTime(new Date(trip.share?.day ?? trip.created_at), { dateStyle: 'medium' })}
@@ -146,24 +150,25 @@ function Trip({ trip }: { trip: RecentTrip }) {
 
 function Content({ profile }: { profile: PublicProfile }) {
   const t = useTranslations('community-profile');
-  const initial = Array.from(profile.user.display_name)[0]?.toUpperCase() ?? '?';
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-8 p-4 md:p-6">
-      <header className="flex flex-wrap items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-20 items-center justify-center rounded-full bg-surface-muted text-3xl font-bold"
-        >
-          {initial}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="truncate text-3xl font-bold">{profile.user.display_name}</h1>
-          <p className="text-text-muted">@{profile.handle}</p>
-          {profile.follower_count !== null ? (
-            <p>{t('profile.followers', { count: profile.follower_count })}</p>
-          ) : null}
+      <header className="community-rise overflow-hidden rounded-card border border-border bg-surface shadow-card">
+        <div aria-hidden="true" className="h-24 bg-gradient-to-br from-brand/30 via-brand/10 to-transparent sm:h-32" />
+        <div className="flex flex-wrap items-end gap-4 px-4 pb-5 sm:px-6">
+          <div className="-mt-12 rounded-full bg-surface p-1 sm:-mt-14">
+            <Avatar author={profile.user} size={96} ring />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h1 className="truncate text-3xl font-bold tracking-tight">{profile.user.display_name}</h1>
+            <p className="text-text-muted">@{profile.handle}</p>
+            {profile.follower_count !== null ? (
+              <p className="inline-flex w-fit items-center rounded-full bg-surface-muted px-3 py-1 text-sm font-semibold">
+                {t('profile.followers', { count: profile.follower_count })}
+              </p>
+            ) : null}
+          </div>
+          <Actions profile={profile} />
         </div>
-        <Actions profile={profile} />
       </header>
       {profile.is_self ? <Callout variant="info" title={t('profile.selfNote')} /> : null}
       <ThanksProfile userId={profile.user.id} isSelf={profile.is_self} />
@@ -218,7 +223,15 @@ export function ProfilePage({ handle }: { handle: string }) {
     queryFn: ({ signal }) => fetchPublicProfile(handle, signal),
     retry: (count, error) => !(error instanceof ApiError && [401, 404].includes(error.status)) && count < 2,
   });
-  if (query.isPending) return <Skeleton className="m-6 h-48" label={t('profile.loading')} />;
+  if (query.isPending) {
+    return (
+      <div className="community-shimmer mx-auto flex max-w-3xl flex-col gap-4 p-4 md:p-6">
+        <Skeleton className="h-40 rounded-card" label={t('profile.loading')} />
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-24" />
+      </div>
+    );
+  }
   if (query.isError) {
     const status = query.error instanceof ApiError ? query.error.status : 0;
     return (
