@@ -4,6 +4,7 @@ Geometria se asamblează fidel: golurile nu se completează cu segmente inventat
 Direcția traseului nu se determină aici (vine în #127).
 """
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
@@ -20,6 +21,8 @@ PRIMARY_ROLES = frozenset({"", "main", "forward", "backward", "route"})
 SECONDARY_ROLES = frozenset({"alternative", "excursion", "approach", "connection"})
 
 _GEOD = Geod(ellps="WGS84")
+#: Câte porțiuni se încearcă drept prima când se caută ordinea cu golurile cele mai mici.
+_MAX_STARTS = 40
 
 
 class Gap(NamedTuple):
@@ -74,7 +77,17 @@ class _Item:
 @dataclass(slots=True)
 class _Part:
     coords: list[Coord] = field(default_factory=list)
+    start_node: int = 0
     end_node: int = 0
+    uses: list[WayUse] = field(default_factory=list)
+
+    def reversed(self) -> "_Part":
+        return _Part(
+            self.coords[::-1],
+            self.end_node,
+            self.start_node,
+            [WayUse(u.way_id, not u.reversed, u.role) for u in reversed(self.uses)],
+        )
 
 
 def _distance_m(a: Coord, b: Coord) -> float:
@@ -109,11 +122,99 @@ def _start_orientation(first: _Item, others: list[_Item]) -> bool:
 def _append(part: _Part, item: _Item, reverse: bool) -> None:
     node_ids = item.way.node_ids[::-1] if reverse else item.way.node_ids
     coords = item.way.coords[::-1] if reverse else item.way.coords
+    if not part.coords:
+        part.start_node = node_ids[0]
     if part.coords and coords and coords[0] == part.coords[-1]:
         coords = coords[1:]  # nodul comun nu se repetă
     part.coords.extend(coords)
     part.end_node = node_ids[-1]
+    part.uses.append(WayUse(item.way.id, reverse, item.role))
     item.used = True
+
+
+def _join(a: _Part, b: _Part) -> _Part:
+    """`a` urmat de `b`, când `b` începe în nodul în care se termină `a`."""
+    return _Part(a.coords + b.coords[1:], a.start_node, b.end_node, a.uses + b.uses)
+
+
+def _merge_touching(parts: list[_Part]) -> list[_Part]:
+    """Leagă porțiunile care au un capăt comun, oricare ar fi ordinea lor în relație.
+
+    Asamblarea leagă potecile doar înainte, de la capătul porțiunii curente; o potecă ce se leagă
+    de începutul porțiunii pornește una nouă. Fără pasul acesta apar goluri care nu există în OSM
+    și salturi în profilul de altitudine.
+    """
+    parts = list(parts)
+    joined = True
+    while joined:
+        joined = False
+        for i in range(len(parts)):
+            for j in range(len(parts)):
+                if i == j:
+                    continue
+                a, b = parts[i], parts[j]
+                if a.start_node == a.end_node or b.start_node == b.end_node:
+                    continue  # o buclă închisă rămâne cum e
+                if a.end_node == b.start_node:
+                    new = _join(a, b)
+                elif a.end_node == b.end_node:
+                    new = _join(a, b.reversed())
+                elif a.start_node == b.end_node:
+                    new = _join(b, a)
+                elif a.start_node == b.start_node:
+                    new = _join(b.reversed(), a)
+                else:
+                    continue
+                parts[i] = new
+                del parts[j]
+                joined = True
+                break
+            if joined:
+                break
+    return parts
+
+
+def _near_m(a: Coord, b: Coord) -> float:
+    """Distanța aproximativă (plan local); destul de bună ca să compare goluri, și rapidă."""
+    lat = math.radians((a[1] + b[1]) / 2)
+    return math.hypot((a[0] - b[0]) * 111_320 * math.cos(lat), (a[1] - b[1]) * 110_540)
+
+
+def _total_gap_m(parts: list[_Part]) -> float:
+    return sum(_near_m(parts[i].coords[-1], parts[i + 1].coords[0]) for i in range(len(parts) - 1))
+
+
+def _greedy_from(first: _Part, rest: list[_Part]) -> list[_Part]:
+    ordered, rest = [first], list(rest)
+    while rest:
+        tail = ordered[-1].coords[-1]
+        _, index, flip = min(
+            (_near_m(tail, p.coords[k]), i, k == -1) for i, p in enumerate(rest) for k in (0, -1)
+        )
+        part = rest.pop(index)
+        ordered.append(part.reversed() if flip else part)
+    return ordered
+
+
+def _order_by_proximity(parts: list[_Part]) -> list[_Part]:
+    """Pune porțiunile una după alta astfel încât golurile dintre ele să fie cât mai mici.
+
+    Se încearcă fiecare porțiune, în ambele sensuri, ca prima, iar restul se leagă de capătul cel
+    mai apropiat. Se păstrează ordinea din relație dacă nicio variantă nu are goluri mai mici.
+    Golurile reale din OSM rămân goluri; nu se inventează nimic.
+    """
+    if len(parts) < 2:
+        return parts
+    best, best_gap = parts, _total_gap_m(parts)
+    # Cu foarte multe porțiuni se încearcă doar primele, ca importul să rămână rapid.
+    for i, first in enumerate(parts[:_MAX_STARTS]):
+        rest = parts[:i] + parts[i + 1 :]
+        for start in (first, first.reversed()):
+            candidate = _greedy_from(start, rest)
+            gap = _total_gap_m(candidate)
+            if gap < best_gap - 1:
+                best, best_gap = candidate, gap
+    return best
 
 
 def assemble(relation: RouteRelation, ways: Mapping[int, Way]) -> AssembledRoute:
@@ -144,7 +245,6 @@ def assemble(relation: RouteRelation, ways: Mapping[int, Way]) -> AssembledRoute
         items.append(_Item(index, way, member.role))
 
     built: list[_Part] = []
-    sequence: list[WayUse] = []
     current: _Part | None = None
 
     def next_unused() -> _Item | None:
@@ -180,7 +280,6 @@ def assemble(relation: RouteRelation, ways: Mapping[int, Way]) -> AssembledRoute
         if link is not None and current is not None:
             reverse = link.ends[0] != current.end_node
             _append(current, link, reverse)
-            sequence.append(WayUse(link.way.id, reverse, link.role))
             continue
 
         # Prima potecă sau gol: începe o porțiune nouă cu următoarea potecă nefolosită.
@@ -188,9 +287,10 @@ def assemble(relation: RouteRelation, ways: Mapping[int, Way]) -> AssembledRoute
         current = _Part()
         built.append(current)
         _append(current, nxt, reverse)
-        sequence.append(WayUse(nxt.way.id, reverse, nxt.role))
 
-    parts = [p.coords for p in built if len(p.coords) >= 2]
+    kept = _order_by_proximity(_merge_touching([p for p in built if len(p.coords) >= 2]))
+    parts = [p.coords for p in kept]
+    sequence = [use for p in kept for use in p.uses]
     if not parts:
         raise AssembleError("empty_geometry", relation.id)
 
