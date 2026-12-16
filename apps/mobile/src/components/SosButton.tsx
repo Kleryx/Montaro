@@ -15,7 +15,7 @@ export const TAB_BAR_HEIGHT = 56;
  * anywhere (the Profile tab, then this). It used to float over every screen, where it was pressed
  * by mistake (#1315); the emergency screen itself calls nobody until a button there is pressed.
  */
-export function SosButton(): ReactNode {
+export function SosButton({ onPress }: { onPress?: () => void } = {}): ReactNode {
   const t = useTranslations('mobile-common');
   const router = useRouter();
   const { palette } = usePreferences();
@@ -23,7 +23,10 @@ export function SosButton(): ReactNode {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('sos.a11y')}
-      onPress={() => router.push('/emergency')}
+      onPress={() => {
+        onPress?.();
+        router.push('/emergency');
+      }}
       style={[
         styles.button,
         { backgroundColor: palette['critical-strong'], borderColor: palette['on-critical-strong'] },

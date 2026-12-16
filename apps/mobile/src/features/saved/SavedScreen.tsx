@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { useMe } from '@/features/auth/session';
@@ -62,9 +63,13 @@ function Entry({
       {entry.subtitle ? (
         <Text style={{ color: palette['text-muted'] }}>{entry.subtitle}</Text>
       ) : null}
-      <Text accessibilityLabel={`${t('offline.label')}: ${statusText}`} style={{ color: palette.text }}>
-        {STATUS_GLYPH[status]} {t('offline.label')}: {statusText}
-      </Text>
+      <IconText
+        glyph={STATUS_GLYPH[status]}
+        accessibilityLabel={`${t('offline.label')}: ${statusText}`}
+        style={{ color: palette.text }}
+      >
+        {t('offline.label')}: {statusText}
+      </IconText>
       <Text style={{ color: palette['text-muted'] }}>{t('size.label', { size })}</Text>
       {retired ? <Notice glyph="⚠">{t('badges.retired')}</Notice> : null}
       {updateAvailable ? <Notice glyph="↻">{t('badges.updateAvailable')}</Notice> : null}

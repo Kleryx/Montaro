@@ -5,6 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { useIsOffline } from '@/lib/network';
@@ -58,10 +59,9 @@ export function EmergencyScreen(): ReactNode {
           />
         ))}
         {callFailed ? (
-          <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-            {'⚠ '}
+          <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
             {t('call.failed')}
-          </Text>
+          </IconText>
         ) : null}
       </View>
 
@@ -71,10 +71,9 @@ export function EmergencyScreen(): ReactNode {
         ) : (
           <>
             {state.status === 'last-known' ? (
-              <Text accessibilityRole="alert" style={{ color: palette['warning-text'] }}>
-                {'⚠ '}
+              <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['warning-text'] }}>
                 {t('position.lastKnown', { age: ageMinutes(position.timestamp, now) })}
-              </Text>
+              </IconText>
             ) : (
               <Text style={{ color: palette.text }}>{t('position.current')}</Text>
             )}
@@ -140,10 +139,9 @@ function PositionMessage({
   }
   return (
     <>
-      <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-        {'⚠ '}
+      <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
         {state === 'denied' ? t('position.denied') : t('position.unavailable')}
-      </Text>
+      </IconText>
       <ActionButton label={t('position.retry')} onPress={onRetry} />
     </>
   );
@@ -171,16 +169,14 @@ function CoordinateRow({ label, value }: { label: string; value: string }): Reac
           {value}
         </Text>
         {status === 'copied' ? (
-          <Text accessibilityLiveRegion="polite" style={{ color: palette.text }}>
-            {'✓ '}
+          <IconText glyph="✓" accessibilityLiveRegion="polite" style={{ color: palette.text }}>
             {t('share.copied')}
-          </Text>
+          </IconText>
         ) : null}
         {status === 'failed' ? (
-          <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-            {'⚠ '}
+          <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
             {t('share.copyFailed')}
-          </Text>
+          </IconText>
         ) : null}
       </View>
       <ActionButton

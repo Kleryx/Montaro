@@ -4,6 +4,8 @@ type Translate = ReturnType<typeof useTranslations>;
 
 const KNOWN_COLORS = ['red', 'blue', 'yellow'];
 const KNOWN_SHAPES = ['stripe', 'cross', 'triangle', 'dot'];
+/** Shapes whose Romanian name is masculine/neuter (triunghi, punct). */
+const MASCULINE_SHAPES: ReadonlySet<string> = new Set(['triangle', 'dot']);
 
 /** "bandă roșie": the colour agrees with the shape; unknown data says "marcaj necunoscut". */
 export function markingText(
@@ -14,7 +16,10 @@ export function markingText(
   const known = KNOWN_COLORS.includes(marking.color);
   if (KNOWN_SHAPES.includes(marking.shape)) {
     return known
-      ? t(`card.markingShapes.${marking.shape}`, { color: t(`card.colors.${marking.color}`) })
+      ? t(`card.markingShapes.${marking.shape}`, {
+          // „bandă/cruce roșie” but „triunghi/punct roșu”: the colour agrees with the shape.
+          color: t(`card.${MASCULINE_SHAPES.has(marking.shape) ? 'colorsMasculine' : 'colors'}.${marking.color}`),
+        })
       : t('card.markingUnknown');
   }
   if (known) return t('card.markingColorOnly', { color: t(`card.colorsMasculine.${marking.color}`) });

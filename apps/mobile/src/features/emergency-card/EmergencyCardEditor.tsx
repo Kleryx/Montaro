@@ -16,6 +16,7 @@ import {
   type EmergencyCard,
 } from './card';
 import { deleteCard, writeCard } from './storage';
+import { IconText } from '@/components/ui/StatusIcon';
 
 type Status = 'idle' | 'saved' | 'save-failed' | 'delete-failed';
 
@@ -92,10 +93,9 @@ export function EmergencyCardEditor({
       </Text>
       <Text style={{ color: palette.text, fontWeight: '700' }}>{t('privacy')}</Text>
       {loadFailed ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('loadFailed')}
-        </Text>
+        </IconText>
       ) : null}
 
       <Text style={{ color: palette['text-muted'] }}>{t('fields.name')}</Text>
@@ -134,10 +134,9 @@ export function EmergencyCardEditor({
             style={inputStyle}
           />
           {problem?.kind === 'invalid-phone' && problem.index === index ? (
-            <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-              {'⚠ '}
+            <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
               {t('contacts.invalidPhone')}
-            </Text>
+            </IconText>
           ) : null}
           <Action
             label={t('contacts.remove', { number: index + 1 })}
@@ -200,34 +199,29 @@ export function EmergencyCardEditor({
       </Text>
 
       {problem?.kind === 'too-large' ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('tooLarge')}
-        </Text>
+        </IconText>
       ) : null}
       {problem?.kind === 'notes-too-long' ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('notesTooLong', { max: MAX_NOTES_LENGTH })}
-        </Text>
+        </IconText>
       ) : null}
       {status === 'save-failed' ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('saveFailed')}
-        </Text>
+        </IconText>
       ) : null}
       {status === 'delete-failed' ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('deleteFailed')}
-        </Text>
+        </IconText>
       ) : null}
       {status === 'saved' ? (
-        <Text accessibilityLiveRegion="polite" style={{ color: palette.text }}>
-          {'✓ '}
+        <IconText glyph="✓" accessibilityLiveRegion="polite" style={{ color: palette.text }}>
           {t('saved')}
-        </Text>
+        </IconText>
       ) : null}
 
       <Action label={t('save')} onPress={() => void save()} />

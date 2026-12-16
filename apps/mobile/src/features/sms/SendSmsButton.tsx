@@ -12,6 +12,7 @@ import type { StoredPosition } from '../emergency/position';
 import { buildSmsMessage } from './message';
 import { normalizePhone } from './phone';
 import { addRecent, readRecent, saveRecent } from './recent';
+import { IconText } from '@/components/ui/StatusIcon';
 
 type Status = 'idle' | 'invalid' | 'sent' | 'cancelled' | 'copied' | 'failed';
 
@@ -96,10 +97,9 @@ export function SendSmsButton({
 
       {position === null ? (
         <>
-          <Text accessibilityRole="alert" style={{ color: palette['warning-text'] }}>
-            {'⚠ '}
+          <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['warning-text'] }}>
             {t('noPosition')}
-          </Text>
+          </IconText>
           {onRetryPosition ? (
             <Button label={t('retry')} onPress={onRetryPosition} />
           ) : null}
@@ -154,16 +154,14 @@ export function SendSmsButton({
       )}
 
       {status === 'invalid' ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('invalid')}
-        </Text>
+        </IconText>
       ) : null}
       {status === 'failed' ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('failed')}
-        </Text>
+        </IconText>
       ) : null}
       {status === 'cancelled' ? (
         <Text accessibilityLiveRegion="polite" style={{ color: palette.text }}>
@@ -171,16 +169,14 @@ export function SendSmsButton({
         </Text>
       ) : null}
       {status === 'sent' ? (
-        <Text accessibilityLiveRegion="polite" style={{ color: palette.text }}>
-          {'✓ '}
+        <IconText glyph="✓" accessibilityLiveRegion="polite" style={{ color: palette.text }}>
           {t('opened')}
-        </Text>
+        </IconText>
       ) : null}
       {status === 'copied' ? (
-        <Text accessibilityLiveRegion="polite" style={{ color: palette.text }}>
-          {'✓ '}
+        <IconText glyph="✓" accessibilityLiveRegion="polite" style={{ color: palette.text }}>
           {t('copied')}
-        </Text>
+        </IconText>
       ) : null}
     </View>
   );

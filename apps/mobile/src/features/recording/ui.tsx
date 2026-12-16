@@ -2,6 +2,7 @@ import { TOUCH_TARGET } from '@montaro/tokens';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 
 import { usePreferences } from '@/providers/preferences';
 
@@ -67,10 +68,13 @@ export function Choice({
         },
       ]}
     >
-      <Text style={{ color: selected ? palette['on-brand'] : palette.text, fontWeight: '600' }}>
-        {selected ? '✓ ' : ''}
-        {label}
-      </Text>
+      {selected ? (
+        <IconText glyph="✓" style={{ color: selected ? palette['on-brand'] : palette.text, fontWeight: '600' }}>
+          {label}
+        </IconText>
+      ) : (
+        <Text style={{ color: selected ? palette['on-brand'] : palette.text, fontWeight: '600' }}>{label}</Text>
+      )}
     </Pressable>
   );
 }

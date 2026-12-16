@@ -82,7 +82,6 @@ export function AppleHealthSection(): ReactNode {
           value={enabled}
           disabled={busy}
           onValueChange={(next) => void onChange(next)}
-          trackColor={{ true: palette.brand, false: palette['border-strong'] }}
           style={styles.switch}
         />
       </View>

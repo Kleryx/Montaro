@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { ApiError } from '@/lib/api';
@@ -71,13 +72,12 @@ export function ActivitiesList(): ReactNode {
     <View style={styles.header}>
       <Text style={{ color: palette['text-muted'] }}>{t('intro')}</Text>
       {history.offline ? (
-        <Text
+        <IconText glyph="⚠"
           accessibilityRole="alert"
           style={[styles.notice, { backgroundColor: palette.warning, color: palette['on-warning'] }]}
         >
-          {'⚠ '}
           {t('offline.message')}
-        </Text>
+        </IconText>
       ) : null}
       {history.error && !history.offline ? (
         <View style={styles.errorBox}>

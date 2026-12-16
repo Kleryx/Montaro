@@ -2,6 +2,7 @@ import { TOUCH_TARGET } from '@montaro/tokens';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -22,10 +23,9 @@ export function LiveShareBanner(): ReactNode {
       accessibilityLiveRegion="polite"
       style={[styles.banner, { backgroundColor: palette.warning }]}
     >
-      <Text style={[styles.text, { color: palette['on-warning'] }]}>
-        {'● '}
+      <IconText glyph="●" style={[styles.text, { color: palette['on-warning'] }]}>
         {t('banner.text', { time: until })}
-      </Text>
+      </IconText>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('banner.stop')}

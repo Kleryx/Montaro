@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -174,13 +175,12 @@ export function OfflineRegions(): ReactNode {
         onPress={() => router.push('/offline/new')}
       />
       {state.error ? (
-        <Text
+        <IconText glyph="⚠"
           accessibilityRole="alert"
           style={[styles.alert, { backgroundColor: palette.warning, color: palette['on-warning'] }]}
         >
-          {'⚠ '}
           {t(`errors.${state.error}`)}
-        </Text>
+        </IconText>
       ) : null}
       <View style={styles.limit}>
         <Text accessibilityRole="header" style={[styles.name, { color: palette.text }]}>

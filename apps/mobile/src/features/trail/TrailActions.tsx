@@ -79,9 +79,14 @@ export function TrailActions({ trail }: { trail: TrailDetail }): ReactNode {
 
   return (
     <View accessibilityLabel={t('actions.label')} style={styles.wrap}>
+      {/* One main action, the rest quieter beside each other (#1354), as on the web's trail page. */}
+      <ActionButton
+        primary
+        label={t('actions.navigate')}
+        onPress={() => router.push({ pathname: '/navigate', params: { trail: trail.slug } })}
+      />
       <View style={styles.row}>
         <ActionButton
-          primary
           label={busy ? t('actions.saving') : saved ? t('actions.saved') : t('actions.save')}
           hint={saved ? t('actions.unsave') : undefined}
           pressed={saved}
@@ -89,12 +94,8 @@ export function TrailActions({ trail }: { trail: TrailDetail }): ReactNode {
           onPress={() => void toggleSave()}
         />
         <SaveOfflineButton slug={trail.slug} trailId={trail.id} />
-        <ActionButton
-          label={t('actions.navigate')}
-          onPress={() => router.push({ pathname: '/navigate', params: { trail: trail.slug } })}
-        />
-        <ContributeButton slug={trail.slug} trailId={trail.id} />
         <ActionButton label={t('actions.share')} onPress={() => void share()} />
+        <ContributeButton slug={trail.slug} trailId={trail.id} />
       </View>
       {message ? (
         <View accessibilityLiveRegion="polite">

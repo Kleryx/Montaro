@@ -1,6 +1,8 @@
+import { radii } from '@montaro/tokens';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText, type StatusGlyph } from '@/components/ui/StatusIcon';
 
 import { usePreferences } from '@/providers/preferences';
 
@@ -34,7 +36,7 @@ export function Notice({
   alert = false,
 }: {
   children: ReactNode;
-  glyph?: string;
+  glyph?: StatusGlyph;
   alert?: boolean;
 }): ReactNode {
   const { palette } = usePreferences();
@@ -44,11 +46,9 @@ export function Notice({
       accessibilityRole={alert ? 'alert' : undefined}
       style={[styles.notice, { backgroundColor: palette.surface, borderColor: palette.border }]}
     >
-      <Text style={[styles.noticeText, { color: palette.text }]}>
-        {glyph}
-        {' '}
+      <IconText glyph={glyph} style={[styles.noticeText, { color: palette.text }]}>
         {children}
-      </Text>
+      </IconText>
     </View>
   );
 }
@@ -81,8 +81,9 @@ export function ActionButton({
       style={[
         styles.button,
         {
-          backgroundColor: primary ? palette.brand : palette.surface,
-          borderColor: palette.brand,
+          backgroundColor: primary ? palette.brand : pressed ? palette['surface-muted'] : palette.surface,
+          // Secondary buttons get a quiet border, so only the main action stands out (#1354).
+          borderColor: primary ? palette.brand : palette.border,
         },
         disabled && styles.disabled,
       ]}
@@ -112,18 +113,18 @@ export function ExternalLink({ label, url }: { label: string; url: string }): Re
 export const styles = StyleSheet.create({
   section: { gap: 8 },
   sectionTitle: { fontSize: 20, fontWeight: '700' },
-  notice: { borderWidth: 1, borderRadius: 12, padding: 12 },
+  notice: { borderWidth: 1, borderRadius: radii.card, padding: 12 },
   noticeText: { fontSize: 15, lineHeight: 21 },
   button: {
     minHeight: TOUCH_MIN,
     minWidth: TOUCH_MIN,
     borderWidth: 1,
-    borderRadius: 24,
+    borderRadius: radii.control,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonLabel: { fontSize: 16, fontWeight: '700' },
+  buttonLabel: { fontSize: 16, fontWeight: '600' },
   disabled: { opacity: 0.6 },
   link: { minHeight: TOUCH_MIN, justifyContent: 'center', alignSelf: 'flex-start' },
   linkLabel: { fontSize: 16, textDecorationLine: 'underline' },

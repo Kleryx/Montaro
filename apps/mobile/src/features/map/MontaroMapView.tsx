@@ -11,6 +11,7 @@ import type { MapTheme } from '@montaro/map-style';
 import type { ReactNode, Ref } from 'react';
 import { type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -138,10 +139,9 @@ export function MontaroMapView({
           accessibilityRole="alert"
           style={[styles.notice, { top: insets.top + 104, backgroundColor: palette.warning }]}
         >
-          <Text style={[styles.noticeText, { color: palette['on-warning'] }]}>
-            {'⚠ '}
+          <IconText glyph="⚠" style={[styles.noticeText, { color: palette['on-warning'] }]}>
             {t('terrain.unavailable')}
-          </Text>
+          </IconText>
         </View>
       ) : null}
       {source === 'cache' ? (
@@ -149,10 +149,9 @@ export function MontaroMapView({
           accessibilityRole="alert"
           style={[styles.notice, { top: insets.top + 56, backgroundColor: palette.warning }]}
         >
-          <Text style={[styles.noticeText, { color: palette['on-warning'] }]}>
-            {'⚠ '}
+          <IconText glyph="⚠" style={[styles.noticeText, { color: palette['on-warning'] }]}>
             {t('offlineCached')}
-          </Text>
+          </IconText>
         </View>
       ) : null}
       <View

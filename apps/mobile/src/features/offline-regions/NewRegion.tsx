@@ -21,6 +21,7 @@ import { bboxSizeKm, checkDownload, formatSize, gbToBytes, type Bbox } from './e
 import { createServiceDeps, currentNetwork } from './runtime';
 import { OfflineRegionError, startRegion, usedBytes } from './service';
 import { getDatabase, getLimitGb, listRegions } from './store';
+import { IconText } from '@/components/ui/StatusIcon';
 
 type Visible = { bbox: Bbox } | { error: true } | null;
 
@@ -150,7 +151,6 @@ export function NewRegion(): ReactNode {
             accessibilityLabel={t('new.wifiOnly')}
             value={wifiOnly}
             onValueChange={setWifiOnly}
-            trackColor={{ false: palette['border-strong'], true: palette.brand }}
           />
         </View>
         <View style={styles.switchRow}>
@@ -161,7 +161,6 @@ export function NewRegion(): ReactNode {
             accessibilityLabel={t('new.extendedZoom', { zoom: EXTENDED_MAX_ZOOM })}
             value={extended}
             onValueChange={setExtended}
-            trackColor={{ false: palette['border-strong'], true: palette.brand }}
           />
         </View>
         <Text style={{ color: palette.text }}>
@@ -175,13 +174,12 @@ export function NewRegion(): ReactNode {
         </Text>
         {estimateText ? <Text style={{ color: palette.text }}>{estimateText}</Text> : null}
         {code ? (
-          <Text
+          <IconText glyph="⚠"
             accessibilityRole="alert"
             style={[styles.alert, { backgroundColor: palette.warning, color: palette['on-warning'] }]}
           >
-            {'⚠ '}
             {t(`errors.${code}`, { max: MAX_REGION_SIDE_KM })}
-          </Text>
+          </IconText>
         ) : null}
         <Pressable
           accessibilityRole="button"

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { useIsOffline } from '@/lib/network';
@@ -18,10 +19,9 @@ export function OfflineBanner(): ReactNode {
       accessibilityRole="alert"
       style={[styles.banner, { backgroundColor: palette.warning }]}
     >
-      <Text style={[styles.text, { color: palette['on-warning'] }]}>
-        {'⚠ '}
+      <IconText glyph="⚠" style={[styles.text, { color: palette['on-warning'] }]}>
         {t('offline.banner')}
-      </Text>
+      </IconText>
     </View>
   );
 }

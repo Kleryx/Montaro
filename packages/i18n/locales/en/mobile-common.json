@@ -29,7 +29,8 @@
     "liveShare": "Live share",
     "activities": "Activities",
     "placeholder": "This section will be available soon.",
-    "close": "Close"
+    "close": "Close",
+    "tripPlans": "Trip plans"
   },
   "settings": {
     "theme": "Theme",
@@ -63,6 +64,9 @@
     "groups": "Hiking groups",
     "groupsHint": "Roll call for the people you hike with",
     "signal": "SOS signal",
-    "signalHint": "The torch and screen signal SOS"
+    "signalHint": "The torch and screen signal SOS",
+    "tripPlans": "Trip plans",
+    "tripPlansHint": "Planned hikes, with the time you expect to be back",
+    "close": "Close the menu"
   }
 }

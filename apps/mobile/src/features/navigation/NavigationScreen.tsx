@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { BatteryStatus } from '../battery/BatteryStatus';
@@ -73,10 +74,9 @@ function SourceGate({
   if (source.status === 'error') {
     return (
       <View style={[styles.center, { backgroundColor: palette.bg }]}>
-        <Text accessibilityRole="alert" style={[styles.body, { color: palette['critical-text'] }]}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={[styles.body, { color: palette['critical-text'] }]}>
           {t(`errors.${source.code}`)}
-        </Text>
+        </IconText>
         {source.retry ? <Button label={t('retry')} onPress={source.retry} /> : null}
       </View>
     );
@@ -156,10 +156,9 @@ function NavigationView({
   const mutedColor = { color: palette['text-muted'] };
 
   const errorBlock = error ? (
-    <Text accessibilityRole="alert" style={{ color: palette['critical-text'], fontWeight: '600' }}>
-      {'⚠ '}
+    <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'], fontWeight: '600' }}>
       {errorText(error)}
-    </Text>
+    </IconText>
   ) : null;
 
   // --- finished: summary ---------------------------------------------------
@@ -180,15 +179,13 @@ function NavigationView({
         </View>
         {summary.recorded ? (
           summary.saveError ? (
-            <Text accessibilityRole="alert" style={{ color: palette['critical-text'], fontWeight: '600' }}>
-              {'⚠ '}
+            <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'], fontWeight: '600' }}>
               {errorText(summary.saveError)} {t('summary.keptInRecord')}
-            </Text>
+            </IconText>
           ) : (
-            <Text accessibilityRole="alert" style={[styles.body, textColor]}>
-              {'✓ '}
+            <IconText glyph="✓" accessibilityRole="alert" style={[styles.body, textColor]}>
               {t('summary.saved')}
-            </Text>
+            </IconText>
           )
         ) : (
           <Text style={[styles.hint, mutedColor]}>{t('summary.notRecorded')}</Text>
@@ -268,10 +265,9 @@ function NavigationView({
           <Text style={[styles.hint, mutedColor]}>{t('ready.privacy')}</Text>
           {denied ? (
             <View style={styles.gap}>
-              <Text accessibilityRole="alert" style={{ color: palette['critical-text'], fontWeight: '600' }}>
-                {'⚠ '}
+              <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'], fontWeight: '600' }}>
                 {denied.step === 'foreground' ? t('permission.foreground') : t('permission.background')}
-              </Text>
+              </IconText>
               <Button label={t('permission.openSettings')} kind="secondary" onPress={() => void openLocationSettings()} />
             </View>
           ) : null}
@@ -290,10 +286,9 @@ function NavigationView({
       {map}
       <ScrollView contentContainerStyle={styles.panel}>
         {progress?.arrived ? (
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.status, textColor]}>
-            {'✓ '}
+          <IconText glyph="✓" accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.status, textColor]}>
             {t('arrived')}
-          </Text>
+          </IconText>
         ) : null}
         {progress === null ? (
           <Text accessibilityLiveRegion="polite" style={[styles.body, mutedColor]}>

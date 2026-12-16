@@ -1,8 +1,9 @@
+import type { StatusGlyph } from '@/components/ui/StatusIcon';
 import type { OfflineStatus } from '@/db';
 import type { OfflineItem } from '@/features/offline-trails/useOfflineItems';
 import type { PlanSummary, SavedPage } from '@/features/offline-trails/api';
 
-export const STATUS_GLYPH: Record<OfflineStatus, string> = {
+export const STATUS_GLYPH: Record<OfflineStatus, StatusGlyph> = {
   none: '○',
   queued: '…',
   downloading: '↓',

@@ -1,11 +1,11 @@
 import { type ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
 
-import { TOUCH_MIN } from './TrailSheet';
 
 /**
  * Attribution with every text from the map configuration (OSM: ODbL). Collapsed, the texts stay on
@@ -34,28 +34,36 @@ export function MapAttribution({ texts }: { texts: readonly string[] }): ReactNo
         accessibilityState={{ expanded }}
         onPress={() => setExpanded((value) => !value)}
         style={styles.button}
+        hitSlop={14}
       >
-        <Text style={[styles.glyph, { color: palette.text }]}>ⓘ</Text>
+        <Svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={palette.text} strokeWidth={2.2} strokeLinecap="round">
+          <Circle cx="12" cy="12" r="9" />
+          <Path d="M12 11v5M12 8h.01" />
+        </Svg>
       </Pressable>
     </View>
   );
 }
 
+// A small badge, as on the web (#1354): little padding, short text; the button keeps a full
+// touch area through hitSlop, not through its size.
 const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 24,
-    borderWidth: 1,
-    paddingLeft: 12,
-    minHeight: TOUCH_MIN,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    borderRadius: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingLeft: 6,
+    paddingVertical: 1,
+    opacity: 0.92,
   },
-  text: { flex: 1, fontSize: 12 },
+  text: { flexShrink: 1, fontSize: 10 },
   button: {
-    width: TOUCH_MIN,
-    height: TOUCH_MIN,
+    width: 20,
+    height: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  glyph: { fontSize: 20 },
 });

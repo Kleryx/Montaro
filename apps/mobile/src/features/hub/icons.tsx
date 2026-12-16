@@ -59,3 +59,9 @@ export const cardIcon = make(
     <Path d="M12 9v6M9 12h6" />
   </>,
 );
+export const planIcon = make(
+  <>
+    <Path d="M4 5h16v15H4z" />
+    <Path d="M4 10h16M9 3v4M15 3v4" />
+  </>,
+);

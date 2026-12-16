@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText, StatusIcon } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -38,7 +39,7 @@ function TermsCheckbox({
       style={styles.checkbox}
     >
       <View style={[styles.box, { borderColor: palette['border-strong'] }]}>
-        <Text style={{ color: palette.text, fontWeight: '700' }}>{checked ? '✓' : ' '}</Text>
+        {checked ? <StatusIcon glyph="✓" color={palette.text} size={18} /> : null}
       </View>
       <Text style={[styles.flex, { color: palette.text }]}>{label}</Text>
     </Pressable>
@@ -242,7 +243,9 @@ export function LoginScreen(): ReactNode {
         <View style={styles.group}>
           <TermsCheckbox checked={terms} onChange={setTerms} label={t('register.terms')} />
           {fieldErrors.terms ? (
-            <Text style={{ color: palette['critical-text'] }}>⚠ {fieldErrors.terms}</Text>
+            <IconText glyph="⚠" style={{ color: palette['critical-text'] }}>
+              {fieldErrors.terms}
+            </IconText>
           ) : null}
           <Button
             variant="link"

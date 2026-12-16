@@ -70,7 +70,6 @@ function BatterySaver(): ReactNode {
           value={value === true}
           disabled={value === null}
           onValueChange={(next) => void change(next)}
-          trackColor={{ true: palette.brand, false: palette['border-strong'] }}
           style={styles.switch}
         />
       </View>

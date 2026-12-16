@@ -1,20 +1,42 @@
 import { useQuery } from '@tanstack/react-query';
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Line, Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
 
 import { fetchProfile, type TrailDetail, type TrailProfile } from './api';
-import { formatLength, profileColumns } from './format';
+import { formatLength } from './format';
 import { Notice, Section } from './ui';
 
-const MAX_COLUMNS = 60;
 const CHART_HEIGHT = 120;
-const MIN_BAR = 3;
+const PAD_TOP = 6;
 
-/** A simple elevation profile: one column per stretch, a gap where the elevation is unknown. */
+/**
+ * The line of each stretch with a known elevation, x by distance and y by elevation; a stretch
+ * without data breaks the line, so nothing is drawn where the elevation is unknown.
+ */
+function segments(profile: TrailProfile, width: number, min: number, span: number): string[][] {
+  const total = profile.distances_m[profile.distances_m.length - 1] || 1;
+  const out: string[][] = [];
+  let current: string[] = [];
+  profile.elevations_m.forEach((value, index) => {
+    if (value === null) {
+      if (current.length > 0) out.push(current);
+      current = [];
+      return;
+    }
+    const x = ((profile.distances_m[index] ?? 0) / total) * width;
+    const y = PAD_TOP + (1 - (value - min) / span) * (CHART_HEIGHT - PAD_TOP);
+    current.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  });
+  if (current.length > 0) out.push(current);
+  return out;
+}
+
+/** The elevation profile as a filled line, like the web's (#1354), drawn with react-native-svg. */
 function Chart({ profile, trail }: { profile: TrailProfile; trail: TrailDetail }): ReactNode {
   const t = useTranslations('mobile-trail');
   const format = useFormatter();
@@ -24,7 +46,7 @@ function Chart({ profile, trail }: { profile: TrailProfile; trail: TrailDetail }
   const min = Math.min(...known);
   const max = Math.max(...known);
   const span = Math.max(max - min, 1);
-  const columns = profileColumns(profile.elevations_m, MAX_COLUMNS);
+  const [width, setWidth] = useState(0);
   const meters = (value: number): string =>
     t('stats.meters', { value: format.number(Math.round(value)) });
   const last = profile.distances_m[profile.distances_m.length - 1];
@@ -33,7 +55,8 @@ function Chart({ profile, trail }: { profile: TrailProfile; trail: TrailDetail }
     length === null || length === undefined
       ? t('unknown')
       : formatLength(length, t, (value, options) => format.number(value, options));
-  const hasGaps = columns.some((value) => value === null);
+  const hasGaps = profile.elevations_m.some((value) => value === null);
+  const lines = width > 0 ? segments(profile, width, min, span) : [];
   return (
     <View>
       <View
@@ -44,23 +67,34 @@ function Chart({ profile, trail }: { profile: TrailProfile; trail: TrailDetail }
           max: meters(max),
           length: lengthText,
         })}
-        style={[styles.chart, { borderColor: palette.border }]}
+        style={styles.chart}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
-        {columns.map((value, index) => (
-          <View key={index} style={styles.slot}>
-            {value === null ? null : (
-              <View
-                style={[
-                  styles.bar,
-                  {
-                    backgroundColor: palette.brand,
-                    height: MIN_BAR + ((value - min) / span) * (CHART_HEIGHT - MIN_BAR),
-                  },
-                ]}
+        {width > 0 ? (
+          <Svg width={width} height={CHART_HEIGHT}>
+            <Line x1={0} y1={CHART_HEIGHT - 0.5} x2={width} y2={CHART_HEIGHT - 0.5} stroke={palette.border} />
+            {lines.map((points, index) => {
+              const first = points[0] ?? '0,0';
+              const last = points[points.length - 1] ?? first;
+              const line = `M${points.join('L')}`;
+              const area = `${line}L${last.split(',')[0]},${CHART_HEIGHT}L${first.split(',')[0]},${CHART_HEIGHT}Z`;
+              return (
+                <Path key={`a${index}`} d={area} fill={palette.brand} fillOpacity={0.14} stroke="none" />
+              );
+            })}
+            {lines.map((points, index) => (
+              <Path
+                key={`l${index}`}
+                d={`M${points.join('L')}`}
+                fill="none"
+                stroke={palette.brand}
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
               />
-            )}
-          </View>
-        ))}
+            ))}
+          </Svg>
+        ) : null}
       </View>
       <View style={styles.axis}>
         <Text style={[styles.axisText, { color: palette['text-muted'] }]}>{meters(min)}</Text>
@@ -104,14 +138,7 @@ export function ProfileSection({
 }
 
 const styles = StyleSheet.create({
-  chart: {
-    height: CHART_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    borderBottomWidth: 1,
-  },
-  slot: { flex: 1, height: CHART_HEIGHT, justifyContent: 'flex-end', paddingHorizontal: 0.5 },
-  bar: { width: '100%' },
+  chart: { height: CHART_HEIGHT },
   axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
   axisText: { fontSize: 13, lineHeight: 18 },
 });

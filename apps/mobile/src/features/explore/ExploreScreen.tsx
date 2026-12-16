@@ -1,7 +1,10 @@
+import { radii } from '@montaro/tokens';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Text, TextInput } from '@/components/ui/Text';
+import { StatusIcon } from '@/components/ui/StatusIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -12,7 +15,6 @@ import { Chip, FiltersSheet } from './FiltersSheet';
 import {
   activeFilterCount,
   DEFAULT_FILTERS,
-  SORTS,
   type ExploreFilters,
   type Sort,
 } from './filters';
@@ -92,7 +94,7 @@ export function ExploreScreen(): ReactNode {
 
   const onOpenTrail = useCallback((slug: string) => router.push(`/trail/${slug}`), [router]);
 
-  const filterCount = activeFilterCount(filters);
+  const filterCount = activeFilterCount(filters) + (filters.sort === 'relevance' ? 0 : 1);
   const showSuggestions = focused && suggestions.active && text.trim() !== q;
 
   const nearText =
@@ -119,7 +121,11 @@ export function ExploreScreen(): ReactNode {
   return (
     <View style={[styles.screen, { backgroundColor: palette.bg, paddingTop: insets.top + 8 }]}>
       <View style={styles.top}>
-        <View style={[styles.field, { backgroundColor: palette.surface, borderColor: palette['border-strong'] }]}>
+        <View style={[styles.field, { backgroundColor: palette.surface, borderColor: focused ? palette.brand : palette.border }]}>
+          <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={palette['text-muted']} strokeWidth={2} strokeLinecap="round">
+            <Circle cx={11} cy={11} r={7} />
+            <Path d="m20 20-4-4" />
+          </Svg>
           <TextInput
             value={text}
             onChangeText={(value) => {
@@ -127,6 +133,7 @@ export function ExploreScreen(): ReactNode {
               setInvalid(false);
             }}
             onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             onSubmitEditing={() => submit(text)}
             returnKeyType="search"
             autoCorrect={false}
@@ -147,7 +154,7 @@ export function ExploreScreen(): ReactNode {
               }}
               style={styles.clear}
             >
-              <Text style={[styles.clearGlyph, { color: palette.text }]}>✕</Text>
+              <StatusIcon glyph="✕" color={palette.text} size={20} />
             </Pressable>
           ) : null}
         </View>
@@ -159,12 +166,20 @@ export function ExploreScreen(): ReactNode {
               : t('filters.open')
           }
           onPress={() => setFiltersOpen(true)}
-          style={[styles.filterButton, { borderColor: palette['border-strong'], backgroundColor: palette.surface }]}
+          style={[styles.filterButton, { borderColor: palette.border, backgroundColor: palette.surface }]}
         >
-          <Text style={[styles.filterLabel, { color: palette.text }]}>
-            {t('filters.open')}
-            {filterCount > 0 ? ` (${filterCount})` : ''}
-          </Text>
+          {/* Filters and sorting live in the sheet; the top stays one search row (#1354). */}
+          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={palette.text} strokeWidth={2} strokeLinecap="round">
+            <Path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+            <Circle cx={16} cy={6} r={2} />
+            <Circle cx={10} cy={12} r={2} />
+            <Circle cx={18} cy={18} r={2} />
+          </Svg>
+          {filterCount > 0 ? (
+            <View style={[styles.badge, { backgroundColor: palette.accent, borderColor: palette.bg }]}>
+              <Text style={[styles.badgeLabel, { color: palette['on-accent'] }]}>{filterCount}</Text>
+            </View>
+          ) : null}
         </Pressable>
       </View>
 
@@ -197,39 +212,38 @@ export function ExploreScreen(): ReactNode {
       {filters.areaId ? (
         <View style={styles.areaRow}>
           <Chip
-            label={`${t('filters.area.label')}: ${filters.areaName ?? ''} ✕`}
+            label={`${t('filters.area.label')}: ${filters.areaName ?? ''}`}
             selected
             onPress={() => setFilters((current) => ({ ...current, areaId: null, areaName: null }))}
           />
         </View>
       ) : null}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        accessibilityLabel={t('sort.label')}
-        style={styles.sortScroll}
-        contentContainerStyle={styles.sortRow}
-      >
-        {SORTS.map((sort) => (
-          <Chip
-            key={sort}
-            label={t(`sort.${sort}`)}
-            selected={filters.sort === sort}
-            onPress={() => void onSort(sort)}
-          />
-        ))}
-      </ScrollView>
       {nearText ? (
         <Text accessibilityRole="alert" style={[styles.message, { color: palette.text }]}>
           {nearText}
         </Text>
       ) : null}
 
-      <View style={styles.viewRow} accessibilityLabel={t('view.label')}>
-        {(['list', 'map'] as const).map((mode) => (
-          <Chip key={mode} label={t(`view.${mode}`)} selected={view === mode} onPress={() => setView(mode)} />
-        ))}
+      <View style={styles.viewRow}>
+        <View accessibilityRole="radiogroup" accessibilityLabel={t('view.label')} style={[styles.segmented, { backgroundColor: palette['surface-muted'] }]}>
+          {(['list', 'map'] as const).map((mode) => {
+            const on = view === mode;
+            return (
+              <Pressable
+                key={mode}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                onPress={() => setView(mode)}
+                style={[styles.segment, on && [styles.segmentOn, { backgroundColor: palette.surface }]]}
+              >
+                <Text style={[styles.segmentLabel, { color: on ? palette.text : palette['text-muted'], fontWeight: on ? '700' : '500' }]}>
+                  {t(`view.${mode}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
         {count && !search.offline ? (
           <Text style={[styles.count, { color: palette['text-muted'] }]}>{count}</Text>
         ) : null}
@@ -300,6 +314,7 @@ export function ExploreScreen(): ReactNode {
         visible={filtersOpen}
         filters={filters}
         onChange={setFilters}
+        onSort={(sort) => void onSort(sort)}
         onClose={() => setFiltersOpen(false)}
       />
     </View>
@@ -314,35 +329,56 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderRadius: 24,
+    borderRadius: radii.control,
     minHeight: TOUCH_MIN,
     paddingLeft: 14,
+    gap: 10,
   },
   input: { flex: 1, fontSize: 16, minHeight: TOUCH_MIN },
   clear: { width: TOUCH_MIN, height: TOUCH_MIN, alignItems: 'center', justifyContent: 'center' },
   clearGlyph: { fontSize: 16 },
   filterButton: {
-    minHeight: TOUCH_MIN,
-    minWidth: TOUCH_MIN,
-    paddingHorizontal: 14,
+    width: TOUCH_MIN,
+    height: TOUCH_MIN,
     borderWidth: 1.5,
-    borderRadius: 24,
+    borderRadius: radii.control,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  filterLabel: { fontSize: 15, fontWeight: '600' },
+  badge: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeLabel: { fontSize: 11, fontWeight: '700' },
+  segmented: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 2 },
+  segment: { minHeight: 36, paddingHorizontal: 18, borderRadius: 999, justifyContent: 'center' },
+  segmentOn: {
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  segmentLabel: { fontSize: 14 },
   suggestions: { paddingHorizontal: 12, paddingTop: 8, gap: 4 },
   submit: { minHeight: TOUCH_MIN, justifyContent: 'center', paddingHorizontal: 6 },
   submitLabel: { fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
   areaRow: { paddingHorizontal: 12, paddingTop: 8, flexDirection: 'row' },
-  sortScroll: { flexGrow: 0, marginTop: 8 },
-  sortRow: { paddingHorizontal: 12, gap: 8 },
   viewRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingTop: 12,
+    paddingBottom: 8,
   },
   count: { flex: 1, textAlign: 'right', fontSize: 14 },
   message: { paddingHorizontal: 16, paddingVertical: 8, fontSize: 15 },

@@ -29,7 +29,8 @@
     "liveShare": "Distribuie live",
     "activities": "Activități",
     "placeholder": "Această secțiune va fi disponibilă în curând.",
-    "close": "Închide"
+    "close": "Închide",
+    "tripPlans": "Planuri de tură"
   },
   "settings": {
     "theme": "Temă",
@@ -63,6 +64,9 @@
     "groups": "Grupuri de tură",
     "groupsHint": "Apelul de prezență pentru cei cu care urci",
     "signal": "Semnal SOS",
-    "signalHint": "Lanterna și ecranul semnalizează SOS"
+    "signalHint": "Lanterna și ecranul semnalizează SOS",
+    "tripPlans": "Planuri de tură",
+    "tripPlansHint": "Turele plănuite, cu ora de întoarcere",
+    "close": "Închide meniul"
   }
 }

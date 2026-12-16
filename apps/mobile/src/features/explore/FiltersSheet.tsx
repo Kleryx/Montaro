@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -13,8 +14,10 @@ import {
   LENGTH_RANGES,
   MARKING_COLORS,
   MARKING_SHAPES,
+  SORTS,
   toggleIn,
   type ExploreFilters,
+  type Sort,
 } from './filters';
 import { TOUCH_MIN } from './TrailCard';
 
@@ -44,10 +47,13 @@ export function Chip({
         },
       ]}
     >
-      <Text style={[styles.chipLabel, { color: selected ? palette['on-brand'] : palette.text }]}>
-        {selected ? '✓ ' : ''}
-        {label}
-      </Text>
+      {selected ? (
+        <IconText glyph="✓" style={[styles.chipLabel, { color: selected ? palette['on-brand'] : palette.text }]}>
+          {label}
+        </IconText>
+      ) : (
+        <Text style={[styles.chipLabel, { color: selected ? palette['on-brand'] : palette.text }]}>{label}</Text>
+      )}
     </Pressable>
   );
 }
@@ -69,13 +75,17 @@ export function FiltersSheet({
   visible,
   filters,
   onChange,
+  onSort,
   onClose,
 }: {
   visible: boolean;
   filters: ExploreFilters;
   onChange(next: ExploreFilters): void;
+  /** Sorting by distance asks for the location, so the screen handles it. */
+  onSort(sort: Sort): void;
   onClose(): void;
 }): ReactNode {
+  const tSort = useTranslations('mobile-explore.sort');
   const t = useTranslations('mobile-explore');
   const { palette } = usePreferences();
   const insets = useSafeAreaInsets();
@@ -106,6 +116,16 @@ export function FiltersSheet({
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={styles.body}>
+          <Group title={tSort('label')}>
+            {SORTS.map((sort) => (
+              <Chip
+                key={sort}
+                label={tSort(sort)}
+                selected={filters.sort === sort}
+                onPress={() => onSort(sort)}
+              />
+            ))}
+          </Group>
           <Group title={t('filters.activity.label')}>
             {ACTIVITIES.map((activity) => (
               <Chip

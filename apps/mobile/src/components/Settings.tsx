@@ -1,13 +1,15 @@
-import { themeNames, type ThemePreference } from '@montaro/tokens';
+import type { ThemePreference } from '@montaro/tokens';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { IconText } from '@/components/ui/StatusIcon';
 import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { locales, type LanguagePreference } from '@/lib/i18n';
 import { usePreferences } from '@/providers/preferences';
 
-const THEME_OPTIONS: readonly ThemePreference[] = ['system', ...themeNames];
+/** Only light and dark (#1354); the sun theme and following the phone are not offered. */
+const THEME_OPTIONS: readonly ThemePreference[] = ['light', 'dark'];
 const LANGUAGE_OPTIONS: readonly LanguagePreference[] = ['system', ...locales];
 
 function Choice({
@@ -33,10 +35,13 @@ function Choice({
         },
       ]}
     >
-      <Text style={{ color: palette.text, fontWeight: selected ? '700' : '400' }}>
-        {selected ? '✓ ' : ''}
-        {label}
-      </Text>
+      {selected ? (
+        <IconText glyph="✓" style={{ color: palette.text, fontWeight: '700' }}>
+          {label}
+        </IconText>
+      ) : (
+        <Text style={{ color: palette.text }}>{label}</Text>
+      )}
     </Pressable>
   );
 }

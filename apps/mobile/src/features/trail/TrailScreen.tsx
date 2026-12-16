@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { useIsOffline } from '@/lib/network';
@@ -81,14 +82,13 @@ function TrailBody({
     <ScrollView contentContainerStyle={styles.content}>
       {offlineData ? (
         <View accessible accessibilityRole="alert" style={[styles.banner, { backgroundColor: palette.warning }]}>
-          <Text style={[styles.bannerText, { color: palette['on-warning'] }]}>
-            {'⚠ '}
+          <IconText glyph="⚠" style={[styles.bannerText, { color: palette['on-warning'] }]}>
             {offlineSavedAt === null
               ? t('offline.bannerNoDate')
               : t('offline.banner', {
                   date: format.dateTime(new Date(offlineSavedAt), { dateStyle: 'long' }),
                 })}
-          </Text>
+          </IconText>
         </View>
       ) : null}
       <TrailHeader trail={trail} />
