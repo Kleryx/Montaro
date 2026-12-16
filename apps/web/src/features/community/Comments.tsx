@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Skeleton } from '@montaro/ui';
+import { Skeleton } from '@montaro/ui';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
@@ -20,6 +20,7 @@ import { commentsPreviewKey } from './commentsPreview';
 import { ReactionBar } from './ReactionBar';
 import { type Comment, type CommentPageData, MAX_COMMENT_TEXT, type Post } from './schemas';
 import { Avatar, When } from './shared';
+import { Button, cardClass, ConfirmDialog, fieldClass, LoadError } from './ui';
 
 function CommentItem({
   comment,
@@ -59,6 +60,7 @@ function CommentItem({
   const remove = useMutation({
     mutationFn: () => deleteComment(post.id, comment.id),
     onSuccess: () => {
+      setConfirming(false);
       void client.invalidateQueries({ queryKey: commentsKey(post.id) });
       void client.invalidateQueries({ queryKey: commentsPreviewKey(post.id) });
       patchPost(client, post.id, (old) => ({
@@ -67,20 +69,20 @@ function CommentItem({
       }));
     },
   });
-  const error = react.error ?? remove.error;
+  const [confirming, setConfirming] = useState(false);
   return (
     <div className="community-rise flex gap-3">
-      <Avatar author={comment.author} size={32} />
+      <Avatar author={comment.author} size={36} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="w-fit max-w-full rounded-2xl rounded-tl-md bg-surface-muted px-3.5 py-2">
+        <div className="community-inset w-fit max-w-full !rounded-tl-md px-3.5 py-2.5">
           <p className="text-sm font-semibold">{comment.author.display_name}</p>
           {comment.status === 'hidden' ? (
             <p className="text-sm text-text-muted italic">{t('comments.hidden')}</p>
           ) : (
-            <p className="text-sm break-words whitespace-pre-wrap">{comment.text}</p>
+            <p className="text-[0.9375rem] break-words whitespace-pre-wrap">{comment.text}</p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
+        <div className="community-quiet flex flex-wrap items-center gap-x-1 pl-1 text-xs text-text-muted">
           <When iso={comment.created_at} />
           <ReactionBar
             compact
@@ -90,35 +92,41 @@ function CommentItem({
             onChange={(kind) => react.mutate(kind)}
           />
           {onReply ? (
-            <button
-              type="button"
-              onClick={onReply}
-              aria-pressed={replying}
-              className="mt-press min-h-11 rounded-full px-2 font-medium hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
-            >
+            <Button variant="ghost" size="sm" onClick={onReply} aria-pressed={replying}>
               {t('comments.reply')}
-            </button>
+            </Button>
           ) : null}
           {comment.author.id === userId ? (
-            <button
-              type="button"
-              disabled={remove.isPending}
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => {
-                if (window.confirm(t('comments.confirmDelete'))) remove.mutate();
+                remove.reset();
+                setConfirming(true);
               }}
-              className="min-h-11 px-2 font-medium hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
             >
               {t('comments.delete')}
-            </button>
+            </Button>
           ) : (
             <FlagButton target={{ type: 'comment', id: comment.id }} />
           )}
         </div>
-        {error ? (
+        {react.error ? (
           <p role="alert" className="text-sm font-medium text-critical-text">
-            {t(`errors.${errorKey(error)}`)}
+            {t(`errors.${errorKey(react.error)}`)}
           </p>
         ) : null}
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={t('comments.confirmDelete')}
+          text={t('comments.confirmDeleteText')}
+          confirm={t('comments.delete')}
+          cancel={t('comments.cancel')}
+          pending={remove.isPending}
+          error={remove.error ? t(`errors.${errorKey(remove.error)}`) : null}
+          onConfirm={() => remove.mutate()}
+        />
       </div>
     </div>
   );
@@ -154,7 +162,7 @@ function CommentForm({
   }
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-semibold">
         {parent
           ? t('comments.replyTo', { name: parent.author.display_name })
           : t('comments.write')}
@@ -166,7 +174,7 @@ function CommentForm({
         maxLength={MAX_COMMENT_TEXT}
         disabled={send.isPending}
         onChange={(event) => setText(event.target.value)}
-        className="mt-ease w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+        className={fieldClass}
       />
       {send.error ? (
         <p role="alert" className="text-sm font-medium text-critical-text">
@@ -181,21 +189,8 @@ function CommentForm({
         ) : null}
         <Button
           type="submit"
-          disabled={!text.trim() || send.isPending}
-          icon={
-            send.isPending ? (
-              <svg
-                viewBox="0 0 24 24"
-                className="size-5 motion-safe:animate-spin"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-              >
-                <path d="M12 3a9 9 0 1 0 9 9" />
-              </svg>
-            ) : undefined
-          }
+          loading={send.isPending}
+          disabled={!text.trim()}
         >
           {send.isPending ? t('comments.sending') : t('comments.send')}
         </Button>
@@ -220,14 +215,12 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
     body = <Skeleton className="h-24" label={t('comments.loading')} />;
   } else if (query.isError) {
     body = (
-      <div className="flex flex-col items-start gap-2">
-        <Callout variant="critical" title={t('comments.loadFailed')}>
-          {t(`errors.${errorKey(query.error)}`)}
-        </Callout>
-        <Button variant="secondary" onClick={() => void query.refetch()}>
-          {t('feed.retry')}
-        </Button>
-      </div>
+      <LoadError
+        title={t('comments.loadFailed')}
+        text={t(`errors.${errorKey(query.error)}`)}
+        retry={t('feed.retry')}
+        onRetry={() => void query.refetch()}
+      />
     );
   } else {
     const all = query.data.pages.flatMap((page) => page.items);
@@ -237,7 +230,7 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
     const repliesOf = (commentId: string) => all.filter((c) => c.parent_id === commentId);
     body =
       all.length === 0 ? (
-        <p className="text-sm text-text-muted">{t('comments.empty')}</p>
+        <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('comments.empty')}</p>
       ) : (
         <ul className="flex flex-col gap-4">
           {top.map((comment) => (
@@ -250,7 +243,7 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
                 onReply={() => setReplyTo(replyTo?.id === comment.id ? null : comment)}
               />
               {repliesOf(comment.id).length > 0 ? (
-                <ul className="ml-6 flex flex-col gap-3 border-l-2 border-border pl-3">
+                <ul className="ml-4 flex flex-col gap-3 border-l-2 border-border pl-4 sm:ml-5">
                   {repliesOf(comment.id).map((reply) => (
                     <li key={reply.id}>
                       <CommentItem
@@ -276,8 +269,8 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
   }
 
   return (
-    <section aria-labelledby="comments-title" className="flex flex-col gap-4 px-4 sm:px-0">
-      <h2 id="comments-title" className="text-lg font-semibold">
+    <section aria-labelledby="comments-title" className={`${cardClass} flex flex-col gap-5 p-4 sm:p-5`}>
+      <h2 id="comments-title" className="text-xl font-bold">
         {t('comments.title', { count: post.comment_count })}
       </h2>
       <CommentForm post={post} parent={null} onDone={() => undefined} />
@@ -286,7 +279,7 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
         <Button
           variant="secondary"
           className="self-start"
-          disabled={query.isFetchingNextPage}
+          loading={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
           {query.isFetchingNextPage ? t('feed.loadingMore') : t('comments.more')}

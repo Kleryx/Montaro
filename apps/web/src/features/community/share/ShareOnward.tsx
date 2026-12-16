@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Dialog, SegmentedControl } from '@montaro/ui';
+import { Callout, Dialog, SegmentedControl } from '@montaro/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import { Composer } from '../Composer';
 import type { PickedPlace } from '../PlacePicker';
 import type { Post } from '../schemas';
 import { ShareChat } from './ShareChat';
+import { Button } from '../ui';
 
 function ShareIcon() {
   return (
@@ -68,7 +69,7 @@ export function ShareOnward({ place }: { place: PickedPlace }) {
         <CommunityGate next={pathname}>
           {(userId) => (
             <div className="flex flex-col gap-4">
-              <p className="rounded-control border border-border bg-surface-muted px-3 py-2">
+              <p className="community-inset px-4 py-3">
                 <span className="text-xs text-text-muted">{t(`place.${place.kind}`)} · </span>
                 <strong>{place.name || t('unknown')}</strong>
               </p>

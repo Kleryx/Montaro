@@ -1,6 +1,5 @@
 'use client';
 
-import { Button, Callout, EmptyState } from '@montaro/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type CSSProperties, useEffect, useRef } from 'react';
@@ -9,6 +8,7 @@ import { errorKey, fetchFeed, feedKey } from './client';
 import { PostCard } from './PostCard';
 import { PostCardSkeleton } from './PostCardSkeleton';
 import type { FeedScope } from './schemas';
+import { Button, EmptyState, LoadError } from './ui';
 
 /** One tab of the feed: posts one page at a time, the next page loads as the end comes into view. */
 export function PostFeed({
@@ -28,12 +28,13 @@ export function PostFeed({
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
   });
-  const { hasNextPage, isFetchingNextPage, fetchNextPage, error } = query;
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, error } = query;
 
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = end.current;
-    if (!node || !hasNextPage || typeof IntersectionObserver === 'undefined') return;
+    // After a failed page only the person asks again; asking by itself would never stop.
+    if (!node || !hasNextPage || isFetchNextPageError || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting) && !isFetchingNextPage) {
@@ -44,7 +45,7 @@ export function PostFeed({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   if (query.isPending) {
     return (
@@ -57,14 +58,12 @@ export function PostFeed({
   }
   if (query.isError) {
     return (
-      <div className="flex flex-col items-start gap-3">
-        <Callout variant="critical" title={t('feed.loadFailed')}>
-          {t(`errors.${errorKey(query.error)}`)}
-        </Callout>
-        <Button variant="secondary" onClick={() => void query.refetch()}>
-          {t('feed.retry')}
-        </Button>
-      </div>
+      <LoadError
+        title={t('feed.loadFailed')}
+        text={t(`errors.${errorKey(query.error)}`)}
+        retry={t('feed.retry')}
+        onRetry={() => void query.refetch()}
+      />
     );
   }
 
@@ -77,18 +76,17 @@ export function PostFeed({
     // A new person gets next steps; the "near me" tab already says what to do (pick a county).
     const welcome =
       scope === 'nearby' ? undefined : (
-        <ul className="flex flex-col gap-2 text-left text-sm">
-          <li>{t('empty.suggestions.regions')}</li>
-          <li>{t('empty.suggestions.post')}</li>
+        <ul className="mt-2 flex w-full max-w-md flex-col gap-2 text-left text-sm">
+          <li className="community-inset px-4 py-3">{t('empty.suggestions.regions')}</li>
+          <li className="community-inset px-4 py-3">{t('empty.suggestions.post')}</li>
         </ul>
       );
     return (
       <EmptyState
-        className="community-rise items-center rounded-card border border-dashed border-border-strong bg-surface px-4 text-center"
         icon={
           <svg
             viewBox="0 0 64 64"
-            className="size-16 text-brand"
+            className="community-initial size-20 rounded-full p-5"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.5"
@@ -110,8 +108,8 @@ export function PostFeed({
 
   return (
     <div className="flex flex-col gap-4">
-      {generic ? <p className="px-4 text-sm text-text-muted sm:px-0">{t('feed.notPersonalized')}</p> : null}
-      <ul className="flex flex-col gap-4">
+      {generic ? <p className="px-1 text-sm text-text-muted">{t('feed.notPersonalized')}</p> : null}
+      <ul className="flex flex-col gap-5">
         {posts.map((post, index) => (
           // The first cards come in one after the other; later pages appear at once.
           <li
@@ -124,22 +122,20 @@ export function PostFeed({
         ))}
       </ul>
       <div ref={end} />
-      {query.isFetchNextPageError ? (
-        <Callout variant="critical" title={t('feed.moreFailed')}>
-          {t(`errors.${errorKey(error)}`)}
-        </Callout>
+      {isFetchNextPageError ? (
+        <LoadError title={t('feed.moreFailed')} text={t(`errors.${errorKey(error)}`)} />
       ) : null}
       {hasNextPage ? (
         <Button
           variant="secondary"
           className="self-center"
-          disabled={isFetchingNextPage}
+          loading={isFetchingNextPage}
           onClick={() => void fetchNextPage()}
         >
           {isFetchingNextPage ? t('feed.loadingMore') : t('feed.more')}
         </Button>
       ) : (
-        <p className="text-center text-sm text-text-muted">{t('feed.end')}</p>
+        <p className="py-2 text-center text-sm text-text-muted">{t('feed.end')}</p>
       )}
     </div>
   );

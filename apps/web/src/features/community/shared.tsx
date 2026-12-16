@@ -1,6 +1,7 @@
 'use client';
 
 import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import type { Photo } from '@/features/trail-photos/api';
 import { Link } from '@/i18n/navigation';
@@ -24,33 +25,40 @@ export function toLightboxPhoto(photo: PostPhoto, author: Author): Photo {
   };
 }
 
-/** Round avatar: the picture when there is one, else the first letter of the name. */
+/**
+ * The round avatar of the whole community: the picture when there is one, else the first letter of
+ * the name. A picture that cannot be loaded also falls back to the letter.
+ */
 export function Avatar({
   author,
   size = 40,
   ring = false,
 }: {
-  author: Author;
+  author: Pick<Author, 'display_name' | 'avatar'>;
   size?: number;
-  /** A thin brand ring around the picture, as on a story. */
+  /** A thin ring around the picture. */
   ring?: boolean;
 }) {
-  const ringClass = ring ? ' ring-2 ring-brand/50 ring-offset-2 ring-offset-surface' : '';
-  const initial = author.display_name.trim().charAt(0).toUpperCase() || '?';
-  return author.avatar ? (
+  const [broken, setBroken] = useState<string | null>(null);
+  const src = author.avatar ? avatarUrl(author.avatar) : null;
+  const initial = Array.from(author.display_name.trim())[0]?.toUpperCase() ?? '?';
+  const ringClass = ring ? 'community-avatar-ring' : '';
+  return src && src !== broken ? (
     <img
-      src={avatarUrl(author.avatar)}
+      src={src}
       alt=""
       width={size}
       height={size}
-      className={`shrink-0 rounded-full bg-surface-muted object-cover${ringClass}`}
+      loading="lazy"
+      onError={() => setBroken(src)}
+      className={`shrink-0 rounded-full bg-surface-muted object-cover ${ringClass}`}
       style={{ width: size, height: size }}
     />
   ) : (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-on-brand${ringClass}`}
-      style={{ width: size, height: size }}
+      className={`community-initial inline-flex shrink-0 items-center justify-center rounded-full font-bold ${ringClass}`}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
     >
       {initial}
     </span>

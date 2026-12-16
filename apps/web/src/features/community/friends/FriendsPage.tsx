@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Dialog, EmptyState, Input, Skeleton, Tabs } from '@montaro/ui';
+import { Input, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -29,7 +29,18 @@ import {
   sentKey,
   suggestionsKey,
 } from './api';
-import { avatarUrl } from '@/features/account/avatars';
+import { Avatar } from '../shared';
+import {
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  Icon,
+  LoadError,
+  LoginCard,
+  PageHeader,
+  pageClass,
+  Tabs,
+} from '../ui';
 
 function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
@@ -42,28 +53,6 @@ export function friendErrorKey(error: unknown): 'notAllowed' | 'tooMany' | 'fail
     if (error.status === 429) return 'tooMany';
   }
   return 'failed';
-}
-
-function Avatar({ user }: { user: FriendAuthor }) {
-  const initial = Array.from(user.display_name)[0]?.toUpperCase() ?? '?';
-  return user.avatar ? (
-    // eslint-disable-next-line @next/next/no-img-element -- a small avatar from the media bucket
-    <img
-      src={avatarUrl(user.avatar)}
-      alt=""
-      width={48}
-      height={48}
-      loading="lazy"
-      className="community-avatar-ring size-12 shrink-0 rounded-full bg-surface-muted object-cover"
-    />
-  ) : (
-    <span
-      aria-hidden="true"
-      className="community-avatar-ring flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-bold text-on-brand"
-    >
-      {initial}
-    </span>
-  );
 }
 
 function Person({
@@ -79,9 +68,9 @@ function Person({
 }) {
   const t = useTranslations('community-friends');
   return (
-    <li className="community-rise mt-ease flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface p-3 shadow-card hover:bg-surface-muted/50">
-      <Avatar user={user} />
-      <div className="flex min-w-0 flex-1 flex-col">
+    <li className="community-card community-card-link community-rise flex flex-wrap items-center gap-x-3 gap-y-3 p-3 sm:p-4">
+      <Avatar author={user} size={52} ring />
+      <div className="flex min-w-[9rem] flex-1 flex-col gap-0.5">
         {handle ? (
           <Link
             href={`/community/u/${encodeURIComponent(handle)}`}
@@ -94,10 +83,10 @@ function Person({
         )}
         <span className="truncate text-sm text-text-muted">
           {handle ? `@${handle}` : t('noHandle')}
-          {note ? ` · ${note}` : ''}
         </span>
+        {note ? <span className="truncate text-xs text-text-muted">{note}</span> : null}
       </div>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:pl-16">{children}</div>
     </li>
   );
 }
@@ -105,23 +94,16 @@ function Person({
 function ListSkeleton() {
   const t = useTranslations('community-friends');
   return (
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-[72px]" label={t('loading')} />
-      <Skeleton className="h-[72px]" />
+    <div className="community-shimmer flex flex-col gap-3">
+      <Skeleton className="h-[84px] rounded-[20px]" label={t('loading')} />
+      <Skeleton className="h-[84px] rounded-[20px]" />
     </div>
   );
 }
 
-function LoadError({ onRetry }: { onRetry: () => void }) {
+function FriendsLoadError({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations('community-friends');
-  return (
-    <div className="flex flex-col items-start gap-2">
-      <Callout variant="critical" title={t('loadError')} />
-      <Button type="button" variant="secondary" onClick={onRetry}>
-        {t('retry')}
-      </Button>
-    </div>
-  );
+  return <LoadError title={t('loadError')} retry={t('retry')} onRetry={onRetry} />;
 }
 
 /** The actions on people; each one refreshes every list, and a failure is shown as it is. */
@@ -172,18 +154,18 @@ function FriendsTab() {
     <div className="flex flex-col gap-3">
       <Input
         variant="search"
+        className="community-field !rounded-full !shadow-none ring-0 focus-within:ring-0"
         label={t('friends.filter')}
         placeholder={t('friends.filter')}
         value={q}
         maxLength={80}
         onChange={(e) => setQ(e.target.value)}
       />
-      <ActionError error={actions.remove.error} />
       {list.isPending ? <ListSkeleton /> : null}
-      {list.isError ? <LoadError onRetry={() => void list.refetch()} /> : null}
+      {list.isError ? <FriendsLoadError onRetry={() => void list.refetch()} /> : null}
       {list.isSuccess && items.length === 0 ? (
         debounced ? (
-          <p className="text-text-muted">{t('friends.noMatch')}</p>
+          <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('friends.noMatch')}</p>
         ) : (
           <EmptyState
             illustration="/illustrations/groups.svg"
@@ -192,7 +174,7 @@ function FriendsTab() {
           />
         )
       ) : null}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {items.map((item) => (
           <Person
             key={item.user.id}
@@ -202,7 +184,7 @@ function FriendsTab() {
               date: format.dateTime(new Date(item.since), { dateStyle: 'medium' }),
             })}
           >
-            <Button asChild variant="secondary">
+            <Button asChild variant="secondary" size="sm" icon={<Icon name="chat" className="size-4" />}>
               <Link href={`/community/messages?to=${encodeURIComponent(item.user.id)}`}>
                 {t('message')}
               </Link>
@@ -210,39 +192,32 @@ function FriendsTab() {
             <Button
               type="button"
               variant="ghost"
-              onClick={() => setRemoving({ id: item.user.id, name: item.user.display_name })}
+              size="sm"
+              onClick={() => {
+                actions.remove.reset();
+                setRemoving({ id: item.user.id, name: item.user.display_name });
+              }}
             >
               {t('friends.remove')}
             </Button>
           </Person>
         ))}
       </ul>
-      <Dialog
+      <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => {
           if (!open) setRemoving(null);
         }}
         title={t('friends.confirm.title')}
-        description={t('friends.confirm.text', { name: removing?.name ?? '' })}
-        closeLabel={t('close')}
-      >
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={() => setRemoving(null)}>
-            {t('friends.confirm.keep')}
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            disabled={actions.remove.isPending}
-            onClick={() => {
-              if (removing)
-                actions.remove.mutate(removing.id, { onSettled: () => setRemoving(null) });
-            }}
-          >
-            {t('friends.confirm.remove')}
-          </Button>
-        </div>
-      </Dialog>
+        text={t('friends.confirm.text', { name: removing?.name ?? '' })}
+        confirm={t('friends.confirm.remove')}
+        cancel={t('friends.confirm.keep')}
+        pending={actions.remove.isPending}
+        error={actions.remove.error ? t(`errors.${friendErrorKey(actions.remove.error)}`) : null}
+        onConfirm={() => {
+          if (removing) actions.remove.mutate(removing.id, { onSuccess: () => setRemoving(null) });
+        }}
+      />
     </div>
   );
 }
@@ -259,7 +234,7 @@ function ReceivedTab() {
     <div className="flex flex-col gap-3">
       <ActionError error={actions.accept.error ?? actions.decline.error} />
       {list.isPending ? <ListSkeleton /> : null}
-      {list.isError ? <LoadError onRetry={() => void list.refetch()} /> : null}
+      {list.isError ? <FriendsLoadError onRetry={() => void list.refetch()} /> : null}
       {list.isSuccess && items.length === 0 ? (
         <EmptyState
           illustration="/illustrations/groups.svg"
@@ -267,7 +242,7 @@ function ReceivedTab() {
           description={t('received.empty.text')}
         />
       ) : null}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {items.map((item) => (
           <Person
             key={item.user.id}
@@ -277,6 +252,7 @@ function ReceivedTab() {
           >
             <Button
               type="button"
+              size="sm"
               disabled={busy}
               onClick={() => actions.accept.mutate(item.user.id)}
             >
@@ -284,6 +260,7 @@ function ReceivedTab() {
             </Button>
             <Button
               type="button"
+              size="sm"
               variant="secondary"
               disabled={busy}
               onClick={() => actions.decline.mutate(item.user.id)}
@@ -308,7 +285,7 @@ function SentTab() {
     <div className="flex flex-col gap-3">
       <ActionError error={actions.cancel.error} />
       {list.isPending ? <ListSkeleton /> : null}
-      {list.isError ? <LoadError onRetry={() => void list.refetch()} /> : null}
+      {list.isError ? <FriendsLoadError onRetry={() => void list.refetch()} /> : null}
       {list.isSuccess && items.length === 0 ? (
         <EmptyState
           illustration="/illustrations/groups.svg"
@@ -316,7 +293,7 @@ function SentTab() {
           description={t('sent.empty.text')}
         />
       ) : null}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {items.map((item) => (
           <Person
             key={item.user.id}
@@ -326,6 +303,7 @@ function SentTab() {
           >
             <Button
               type="button"
+              size="sm"
               variant="secondary"
               disabled={actions.cancel.isPending}
               onClick={() => actions.cancel.mutate(item.user.id)}
@@ -339,6 +317,10 @@ function SentTab() {
   );
 }
 
+/** How things stand with a person, where there is nothing to press. */
+export const stateClass =
+  'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-muted px-3.5 text-sm font-semibold text-text-muted';
+
 function RelationAction({
   person,
   actions,
@@ -350,18 +332,19 @@ function RelationAction({
   const id = person.user.id;
   if (person.relation === 'friend')
     return (
-      <span className="flex min-h-11 items-center rounded-full bg-surface-muted px-3 text-sm font-semibold text-text-muted">
+      <span className={stateClass}>
         {t('state.friend')}
       </span>
     );
   if (person.relation === 'request_sent') {
     return (
       <>
-        <span className="flex min-h-11 items-center rounded-full bg-surface-muted px-3 text-sm font-semibold text-text-muted">
+        <span className={stateClass}>
           {t('state.sent')}
         </span>
         <Button
           type="button"
+          size="sm"
           variant="ghost"
           disabled={actions.cancel.isPending}
           onClick={() => actions.cancel.mutate(id)}
@@ -376,6 +359,7 @@ function RelationAction({
       <>
         <Button
           type="button"
+          size="sm"
           disabled={actions.accept.isPending}
           onClick={() => actions.accept.mutate(id)}
         >
@@ -383,6 +367,7 @@ function RelationAction({
         </Button>
         <Button
           type="button"
+          size="sm"
           variant="secondary"
           disabled={actions.decline.isPending}
           onClick={() => actions.decline.mutate(id)}
@@ -394,7 +379,7 @@ function RelationAction({
   }
   if (!person.can_request) {
     return (
-      <span className="flex min-h-11 items-center text-text-muted">{t('state.noRequests')}</span>
+      <span className={stateClass}>{t('state.noRequests')}</span>
     );
   }
   return <AddFriendButton userId={id} actions={actions} />;
@@ -404,7 +389,9 @@ function RelationAction({
 export function AddFriendButton({
   userId,
   actions,
+  size = 'sm',
 }: {
+  size?: 'sm' | 'md';
   userId: string;
   actions: ReturnType<typeof useFriendActions>;
 }) {
@@ -412,6 +399,9 @@ export function AddFriendButton({
   return (
     <Button
       type="button"
+      size={size}
+      icon={<Icon name="addPerson" className="size-4" />}
+      loading={actions.add.isPending && actions.add.variables === userId}
       disabled={actions.add.isPending}
       onClick={() => actions.add.mutate(userId)}
     >
@@ -447,9 +437,10 @@ function FindTab() {
     <div className="flex flex-col gap-4">
       <Input
         variant="search"
+        className="community-field !rounded-full !shadow-none ring-0 focus-within:ring-0"
         label={t('find.label')}
         placeholder={t('find.label')}
-        hint={t('find.hint', { min: MIN_SEARCH })}
+        hint={q.trim().length < MIN_SEARCH ? t('find.hint', { min: MIN_SEARCH }) : undefined}
         value={q}
         maxLength={80}
         onChange={(e) => setQ(e.target.value)}
@@ -462,11 +453,11 @@ function FindTab() {
       {searching ? (
         <section aria-label={t('find.results')} className="flex flex-col gap-2">
           {search.isPending ? <ListSkeleton /> : null}
-          {search.isError ? <LoadError onRetry={() => void search.refetch()} /> : null}
+          {search.isError ? <FriendsLoadError onRetry={() => void search.refetch()} /> : null}
           {search.isSuccess && results.length === 0 ? (
-            <p className="text-text-muted">{t('find.none')}</p>
+            <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('find.none')}</p>
           ) : null}
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {results.map((person) => (
               <Person key={person.user.id} user={person.user} handle={person.handle}>
                 <RelationAction person={person} actions={actions} />
@@ -475,17 +466,17 @@ function FindTab() {
           </ul>
         </section>
       ) : (
-        <section aria-labelledby="friends-suggestions" className="flex flex-col gap-2">
-          <h2 id="friends-suggestions" className="text-lg font-semibold">
+        <section aria-labelledby="friends-suggestions" className="flex flex-col gap-3">
+          <h2 id="friends-suggestions" className="text-xl font-bold">
             {t('suggestions.title')}
           </h2>
-          <p className="text-text-muted">{t('suggestions.hint')}</p>
+          <p className="-mt-2 text-sm text-text-muted">{t('suggestions.hint')}</p>
           {suggestions.isPending ? <ListSkeleton /> : null}
-          {suggestions.isError ? <LoadError onRetry={() => void suggestions.refetch()} /> : null}
+          {suggestions.isError ? <FriendsLoadError onRetry={() => void suggestions.refetch()} /> : null}
           {suggestions.isSuccess && suggested.length === 0 ? (
-            <p className="text-text-muted">{t('suggestions.none')}</p>
+            <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('suggestions.none')}</p>
           ) : null}
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {suggested.map((item) => (
               <Person
                 key={item.user.id}
@@ -517,23 +508,13 @@ export function FriendsPage() {
 
   if (unauthorized) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
-        <Callout variant="info" title={t('loginRequired')}>
-          <Link
-            href={`/login?next=${encodeURIComponent('/community/friends')}`}
-            className="underline"
-          >
-            {t('login')}
-          </Link>
-        </Callout>
-      </div>
+      <LoginCard title={t('loginRequired')} action={t('login')} next="/community/friends" />
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4 md:p-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="text-text-muted">{t('intro')}</p>
+    <div className={`${pageClass} max-w-3xl`}>
+      <PageHeader title={t('title')} intro={t('intro')} />
       <Tabs
         label={t('tabsLabel')}
         items={[

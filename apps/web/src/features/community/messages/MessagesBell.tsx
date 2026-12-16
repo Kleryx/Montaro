@@ -159,7 +159,7 @@ export function MessagesBell() {
         href="/community/messages"
         aria-label={label}
         title={t('title')}
-        className={`${button} sm:hidden`}
+        className={`${button} -mx-1.5 sm:hidden`}
       >
         <span className={circle}>
           <ChatIcon />

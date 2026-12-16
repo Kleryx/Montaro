@@ -1,6 +1,6 @@
 'use client';
 
-import { buttonVariants, Button, Callout, Dialog, Skeleton, Tabs } from '@montaro/ui';
+import { Callout, Dialog } from '@montaro/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -13,23 +13,15 @@ import { communityKey } from './client';
 import { Composer } from './Composer';
 import { type County, CountyPicker, readCounty, saveCounty } from './CountyPicker';
 import { ToursPanel } from './partners/ToursPanel';
+import { PostCardSkeleton } from './PostCardSkeleton';
 import { PostFeed } from './PostFeed';
 import type { FeedScope, Post } from './schemas';
+import { Button, Icon, LoadError, LoginCard, PageHeader, pageClass, Tabs } from './ui';
 
 /** Signed-out visitors cannot read the community (every endpoint needs an account): say it and offer log-in. */
 export function CommunityLogin({ next }: { next: string }) {
   const t = useTranslations('community');
-  return (
-    <div className="flex flex-col items-start gap-4 px-4 py-6">
-      <p>{t('login.required')}</p>
-      <Link
-        href={`/login?next=${encodeURIComponent(next)}`}
-        className={buttonVariants({ variant: 'primary' })}
-      >
-        {t('login.action')}
-      </Link>
-    </div>
-  );
+  return <LoginCard title={t('login.required')} action={t('login.action')} next={next} />;
 }
 
 /** Wraps a page that needs a signed-in user; shows loading, the error or the log-in offer. */
@@ -42,11 +34,17 @@ export function CommunityGate({
 }) {
   const t = useTranslations('community');
   const { user, status, error } = useSession();
-  if (status === 'loading') return <Skeleton className="m-4 h-40" label={t('feed.loading')} />;
+  if (status === 'loading') {
+    return (
+      <div className={`${pageClass} max-w-2xl`}>
+        <PostCardSkeleton label={t('feed.loading')} />
+      </div>
+    );
+  }
   if (status === 'anonymous') {
     return error ? (
-      <div className="p-4">
-        <Callout variant="critical" title={t('login.error')} />
+      <div className={`${pageClass} max-w-2xl`}>
+        <LoadError title={t('login.error')} />
       </div>
     ) : (
       <CommunityLogin next={next} />
@@ -128,35 +126,19 @@ export function CommunityPage() {
   return (
     <CommunityGate next="/community">
       {() => (
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-0 py-4 sm:px-4 sm:py-6">
-          <header className="community-rise flex flex-col gap-2 border-b border-border px-4 pb-4 sm:rounded-card sm:border sm:bg-surface sm:p-5 sm:shadow-card">
-            <div className="flex items-center justify-between gap-3">
-              <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
-              <Button
-                size="lg"
-                className="shadow-card hover:shadow-raised"
-                icon={
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="size-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.25"
-                    strokeLinecap="round"
-                  >
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                }
-                onClick={() => setComposing(true)}
-              >
+        <div className={`${pageClass} max-w-2xl`}>
+          <PageHeader
+            title={t('title')}
+            intro={t('intro')}
+            action={
+              <Button size="lg" icon={<Icon name="plus" />} onClick={() => setComposing(true)}>
                 {t('composer.open')}
               </Button>
-            </div>
-            <p className="text-sm text-text-muted">{t('intro')}</p>
-          </header>
+            }
+          />
 
           {posted ? (
-            <div className="community-rise px-4 sm:px-0" role="status">
+            <div className="community-rise" role="status">
               <Callout variant="success" title={t('composer.posted')}>
                 {waiting ? t('composer.photosWaiting') : null}{' '}
                 <Link

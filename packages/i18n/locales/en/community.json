@@ -67,7 +67,6 @@
     "notFound": "The post does not exist",
     "notFoundText": "It was deleted or you are not allowed to see it.",
     "loadFailed": "We could not load the post",
-    "confirmDelete": "Delete the post? This cannot be undone.",
     "delete": "Delete the post",
     "deleting": "Deleting…",
     "deleteFailed": "We could not delete the post.",
@@ -85,7 +84,9 @@
     "less": "less",
     "viewAllComments": "{count, plural, one {View the comment} other {View all # comments}}",
     "quickComment": "Add a comment…",
-    "quickSend": "Post"
+    "quickSend": "Post",
+    "deleteTitle": "Delete this post?",
+    "deleteText": "Its photos and comments go too. This cannot be undone."
   },
   "visibility": {
     "public": "Public",
@@ -229,7 +230,8 @@
     "more": "More comments",
     "delete": "Delete",
     "confirmDelete": "Delete the comment?",
-    "hidden": "Comment hidden by moderation."
+    "hidden": "Comment hidden by moderation.",
+    "confirmDeleteText": "This cannot be undone."
   },
   "grid": {
     "title": "Community photos",

@@ -59,15 +59,14 @@
     "share": "Partajează postarea",
     "linkCopied": "Linkul a fost copiat.",
     "shareFailed": "Nu am putut partaja sau copia linkul.",
-    "comments": "{count, plural, one {# comentariu} other {# comentarii}}",
-    "openComments": "{count, plural, one {# comentariu} other {# comentarii}}: deschide postarea",
+    "comments": "{count, plural, one {# comentariu} few {# comentarii} other {# de comentarii}}",
+    "openComments": "{count, plural, one {# comentariu} few {# comentarii} other {# de comentarii}}: deschide postarea",
     "save": "Salvează postarea",
     "unsave": "Scoate postarea din salvate",
     "back": "Înapoi la comunitate",
     "notFound": "Postarea nu există",
     "notFoundText": "A fost ștearsă sau nu ai voie să o vezi.",
     "loadFailed": "Nu am putut încărca postarea",
-    "confirmDelete": "Ștergi postarea? Nu se poate anula.",
     "delete": "Șterge postarea",
     "deleting": "Se șterge…",
     "deleteFailed": "Nu am putut șterge postarea.",
@@ -79,13 +78,15 @@
     "copyLink": "Copiază linkul",
     "like": "Apreciază",
     "moreReactions": "Alte reacții",
-    "likes": "{count, plural, one {# apreciere} other {# aprecieri}}",
+    "likes": "{count, plural, one {# apreciere} few {# aprecieri} other {# de aprecieri}}",
     "comment": "Comentează",
     "more": "mai mult",
     "less": "mai puțin",
-    "viewAllComments": "{count, plural, one {Vezi comentariul} other {Vezi toate cele # comentarii}}",
+    "viewAllComments": "{count, plural, one {Vezi comentariul} few {Vezi toate cele # comentarii} other {Vezi toate cele # de comentarii}}",
     "quickComment": "Adaugă un comentariu…",
-    "quickSend": "Postează"
+    "quickSend": "Postează",
+    "deleteTitle": "Ștergi postarea?",
+    "deleteText": "Dispar și pozele, și comentariile ei. Nu se poate anula."
   },
   "visibility": {
     "public": "Public",
@@ -98,7 +99,7 @@
     "peak": "Vârf",
     "forest": "Pădure",
     "heart": "Inimă",
-    "total": "{count, plural, one {# reacție} other {# reacții}}"
+    "total": "{count, plural, one {# reacție} few {# reacții} other {# de reacții}}"
   },
   "place": {
     "trail": "Traseu",
@@ -215,7 +216,7 @@
     "not_shareable": "Această tură nu poate fi postată (de exemplu, vine din Strava)."
   },
   "comments": {
-    "title": "{count, plural, one {# comentariu} other {# comentarii}}",
+    "title": "{count, plural, one {# comentariu} few {# comentarii} other {# de comentarii}}",
     "write": "Scrie un comentariu",
     "replyTo": "Răspuns pentru {name}",
     "reply": "Răspunde",
@@ -229,7 +230,8 @@
     "more": "Mai multe comentarii",
     "delete": "Șterge",
     "confirmDelete": "Ștergi comentariul?",
-    "hidden": "Comentariu ascuns de moderare."
+    "hidden": "Comentariu ascuns de moderare.",
+    "confirmDeleteText": "Nu se poate anula."
   },
   "grid": {
     "title": "Poze din comunitate",

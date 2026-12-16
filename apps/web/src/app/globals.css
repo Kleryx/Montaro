@@ -612,5 +612,226 @@ input[type='search']::-webkit-search-cancel-button {
 .community-avatar-ring {
   box-shadow:
     0 0 0 2px var(--color-surface),
-    0 0 0 3.5px color-mix(in srgb, var(--color-brand) 55%, transparent);
+    0 0 0 3.5px color-mix(in srgb, var(--color-accent) 70%, var(--color-border));
+}
+
+/* The look of the community (#1408): one shape for buttons, cards, fields and tabs. Every colour
+   comes from the theme, so the light and the dark theme stay in step. */
+.community-initial {
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--color-accent) 42%, var(--color-surface)),
+    color-mix(in srgb, var(--color-accent) 18%, var(--color-surface-muted))
+  );
+  color: var(--color-text);
+}
+.community-card {
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow:
+    0 1px 2px rgb(22 31 19 / 0.04),
+    0 12px 32px -18px rgb(22 31 19 / 0.22);
+}
+.community-card-link {
+  transition:
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (hover: hover) {
+  .community-card-link:hover {
+    border-color: color-mix(in srgb, var(--color-border-strong) 60%, transparent);
+    box-shadow:
+      0 2px 4px rgb(22 31 19 / 0.05),
+      0 20px 40px -20px rgb(22 31 19 / 0.32);
+  }
+}
+.community-inset {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-surface-muted) 62%, transparent);
+}
+
+.community-btn {
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.community-btn[data-look='primary'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-accent) 84%, white),
+    var(--color-accent)
+  );
+  color: var(--color-on-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 1px 2px rgb(22 31 19 / 0.14),
+    0 8px 18px -10px color-mix(in srgb, var(--color-accent) 85%, black);
+}
+.community-btn[data-look='secondary'] {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgb(22 31 19 / 0.05);
+}
+.community-btn[data-look='ghost'] {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.community-btn[data-look='danger'] {
+  background: var(--color-critical-strong);
+  color: var(--color-on-critical-strong);
+  box-shadow: 0 8px 18px -10px var(--color-critical-strong);
+}
+.community-btn[data-look='dangerSoft'] {
+  background: color-mix(in srgb, var(--color-critical) 12%, transparent);
+  color: var(--color-critical-text);
+}
+.community-btn[aria-pressed='true'][data-look='secondary'],
+.community-btn[aria-pressed='true'][data-look='ghost'],
+.community-btn[aria-expanded='true'][data-look='ghost'] {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  color: var(--color-text);
+}
+@media (hover: hover) {
+  .community-btn[data-look='primary']:hover {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-accent) 72%, white),
+      color-mix(in srgb, var(--color-accent) 96%, black)
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 2px 4px rgb(22 31 19 / 0.14),
+      0 12px 24px -10px color-mix(in srgb, var(--color-accent) 85%, black);
+  }
+  .community-btn[data-look='secondary']:hover {
+    border-color: var(--color-border-strong);
+    background: color-mix(in srgb, var(--color-surface-muted) 55%, var(--color-surface));
+  }
+  .community-btn[data-look='ghost']:hover {
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+  }
+  .community-btn[data-look='danger']:hover {
+    background: color-mix(in srgb, var(--color-critical-strong) 90%, black);
+  }
+  .community-btn[data-look='dangerSoft']:hover {
+    background: color-mix(in srgb, var(--color-critical) 22%, transparent);
+  }
+}
+
+.community-field {
+  border: 1.5px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.community-field:hover {
+  border-color: var(--color-border-strong);
+}
+.community-field:focus-visible,
+.community-field:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.community-tabs > [role='tablist'] {
+  position: relative;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--color-surface-muted);
+  padding: 4px;
+}
+.community-tabs > [role='tablist']::-webkit-scrollbar {
+  display: none;
+}
+.community-tabs > [role='tablist'] > [role='tab'] {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9999px;
+  padding: 0 1.125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  outline-offset: -2px;
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.community-tabs > [role='tablist'] > [role='tab']:hover {
+  color: var(--color-text);
+}
+.community-tabs > [role='tablist'] > [role='tab'][data-state='active'] {
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.14),
+    0 0 0 0.5px rgb(0 0 0 / 0.06);
+}
+
+/* The options of a post, and the button that reports it: full-width rows with the icon in front. */
+.community-menu button {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 14px;
+  color: var(--color-text);
+}
+.community-menu button.community-menu-danger {
+  color: var(--color-critical-text);
+}
+/* Small text buttons in a row of details (the report button under a comment). */
+.community-quiet button {
+  height: 2.25rem;
+  min-height: 2.25rem;
+  min-width: 0;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0 0.625rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.community-quiet button svg {
+  width: 14px;
+  height: 14px;
+}
+@media (pointer: coarse) {
+  .community-quiet button {
+    height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-card-link,
+  .community-tabs > [role='tablist'] > [role='tab'] {
+    transition: none;
+  }
+}
+.community-quote {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 60%),
+    radial-gradient(110% 100% at 100% 100%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 55%),
+    color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-surface));
+}
+/* The colour of "I liked this": the red of the trail markings, readable on both themes. */
+.community-liked {
+  color: var(--color-mark-red);
+}
+/* The band at the top of a profile: two mountain ridges, drawn, with no photo of a real place. */
+.community-cover {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 240' preserveAspectRatio='none'%3E%3Cpath d='M0 170 170 80 290 140 470 30 640 150 800 70 960 150 1090 90 1200 150V240H0z' fill='%23161F13' fill-opacity='.14'/%3E%3Cpath d='M0 210 210 130 380 200 600 110 790 205 1000 130 1200 205V240H0z' fill='%23161F13' fill-opacity='.22'/%3E%3C/svg%3E")
+      bottom / 100% 100% no-repeat,
+    linear-gradient(135deg, #cdf7c0, #94f477 55%, #6fcf8f);
+}
+.community-bubble-mine {
+  background: color-mix(in srgb, var(--color-accent) 46%, var(--color-surface));
+  color: var(--color-text);
 }

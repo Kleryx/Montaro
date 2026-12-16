@@ -12,19 +12,20 @@ import { errorKey } from './client';
 import { previewComments, useCommentsPreview } from './commentsPreview';
 import { PhotoCarousel } from './PhotoCarousel';
 import { PostMenu } from './PostMenu';
+import { PostText } from './PostText';
 import { QuickComment } from './QuickComment';
 import { ReactionBar, ReactionIcon } from './ReactionBar';
 import { totalReactions, usePostReaction, usePostSave } from './reactions';
 import type { Post } from './schemas';
 import { SharePost } from './share/SharePost';
 import { Avatar, PlaceLine, When } from './shared';
+import { cardClass, Icon } from './ui';
 
 const LONG_PRESS_MS = 500;
-const LONG_TEXT = 140;
 /** A post with only a short text and no picture shows that text on a calm panel. */
 const PANEL_TEXT = 240;
 
-function Icon({ d, filled = false }: { d: string; filled?: boolean }) {
+function Bookmark({ filled }: { filled: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -36,13 +37,13 @@ function Icon({ d, filled = false }: { d: string; filled?: boolean }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={d} />
+      <path d="M6 3h12v18l-6-4-6 4z" />
     </svg>
   );
 }
 
 const actionClass =
-  'mt-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-text hover:bg-surface-muted active:bg-tint focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none';
+  'mt-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-semibold tabular-nums text-text hover:bg-surface-muted active:bg-tint focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none';
 
 /**
  * A post in the feed or on its own page, laid out like an Instagram card: header, picture across
@@ -65,7 +66,6 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
 
   const [picker, setPicker] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   // The short "pop" plays when the API confirms a new like or save, never on a card that was already liked.
   const [likePop, setLikePop] = useState(false);
   const [savePop, setSavePop] = useState(false);
@@ -121,7 +121,6 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
 
   const text = post.text;
   const textPanel = photos.length === 0 && !post.share && text.length > 0 && text.length <= PANEL_TEXT;
-  const longText = text.length > LONG_TEXT || text.split('\n').length > 3;
   const place =
     ref && (ref.kind === 'trail' || ref.kind === 'peak' || ref.kind === 'hut')
       ? { kind: ref.kind, id: ref.id, name: ref.name }
@@ -134,15 +133,23 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
   return (
     <article
       aria-label={t('post.by', { name: post.author.display_name })}
-      className="flex flex-col gap-2 border-y border-border bg-surface py-3 text-text shadow-card transition-shadow duration-200 ease-out hover:shadow-raised sm:rounded-card sm:border"
+      className={`${cardClass} flex flex-col gap-2.5 py-4`}
     >
-      <header className="flex items-center gap-3 px-4">
-        <Avatar author={post.author} ring />
+      <header className="flex items-center gap-3 pr-2 pl-4 sm:pr-3 sm:pl-5">
+        <Avatar author={post.author} size={44} ring />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold">{post.author.display_name}</span>
           {place ? <PlaceLine place={place} slug={ref?.slug} /> : null}
-          <span className="text-xs text-text-muted">
-            <When iso={post.created_at} /> · {t(`visibility.${post.visibility}`)}
+          <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted">
+            <When iso={post.created_at} />
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <Icon
+                name={post.visibility === 'public' ? 'globe' : post.visibility === 'group' ? 'people' : 'lock'}
+                className="size-3.5"
+              />
+              {t(`visibility.${post.visibility}`)}
+            </span>
           </span>
         </div>
         {post.status === 'hidden' ? <Badge tone="warning">{t('post.hidden')}</Badge> : null}
@@ -162,18 +169,18 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
       ) : null}
 
       {textPanel ? (
-        <div className="flex aspect-[4/3] items-center justify-center bg-surface-muted p-8 text-center text-lg break-words whitespace-pre-wrap">
+        <p className="community-quote mx-3 flex min-h-48 items-center justify-center rounded-2xl px-6 py-10 text-center text-xl leading-snug font-semibold break-words whitespace-pre-wrap sm:mx-4 sm:min-h-56 sm:px-10">
           {text}
-        </div>
+        </p>
       ) : null}
 
       {post.share ? (
-        <div className="px-4">
+        <div className="px-3 sm:px-4">
           <ActivityShare share={post.share} />
         </div>
       ) : null}
 
-      <div className="flex items-center gap-0.5 px-2">
+      <div className="flex items-center gap-0.5 px-2 sm:px-3">
         <button
           type="button"
           aria-pressed={post.my_reaction !== null}
@@ -194,7 +201,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
             event.preventDefault();
             setPicker(true);
           }}
-          className={`${actionClass} ${post.my_reaction ? 'text-brand' : ''}`}
+          className={`${actionClass} ${post.my_reaction ? 'community-liked' : ''}`}
         >
           <span
             aria-hidden="true"
@@ -214,24 +221,13 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           type="button"
           aria-expanded={picker}
           onClick={() => setPicker((open) => !open)}
-          className={`${actionClass} -ml-1 min-w-9`}
+          className={`${actionClass} -ml-2.5 min-w-8 px-1 text-text-muted`}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d={picker ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-          </svg>
+          <Icon name={picker ? 'up' : 'down'} className="size-4" />
           <span className="sr-only">{t('post.moreReactions')}</span>
         </button>
         <button type="button" onClick={focusComment} className={actionClass}>
-          <Icon d="M4 5h16v11H9l-5 4z" />
+          <Icon name="chat" className="size-6" />
           {post.comment_count > 0 ? <span>{post.comment_count}</span> : null}
           <span className="sr-only">{t('post.comment')}</span>
         </button>
@@ -241,7 +237,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           onClick={() => setShareOpen(true)}
           className={actionClass}
         >
-          <Icon d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+          <Icon name="send" className="size-[22px]" />
           <span className="sr-only">{t('post.share')}</span>
         </button>
         <button
@@ -258,14 +254,14 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
             className={`inline-flex ${savePop ? 'community-pop' : ''}`}
             onAnimationEnd={() => setSavePop(false)}
           >
-            <Icon d="M6 3h12v18l-6-4-6 4z" filled={post.saved} />
+            <Bookmark filled={post.saved} />
           </span>
           <span className="sr-only">{post.saved ? t('post.unsave') : t('post.save')}</span>
         </button>
       </div>
 
       {picker ? (
-        <div className="community-elastic px-2">
+        <div className="community-elastic community-inset mx-3 p-1 sm:mx-4">
           <ReactionBar
             counts={post.reaction_counts}
             mine={post.my_reaction}
@@ -279,35 +275,19 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
       ) : null}
 
       {total > 0 ? (
-        <p className="px-4 text-sm font-semibold">{t('post.likes', { count: total })}</p>
+        <p className="px-4 text-sm font-semibold sm:px-5">{t('post.likes', { count: total })}</p>
       ) : null}
 
       {text && !textPanel ? (
-        <div className="px-4 text-sm">
-          <p
-            className={`break-words whitespace-pre-wrap ${expanded ? '' : 'line-clamp-3'}`}
-          >
-            <span className="font-semibold">{post.author.display_name}</span> {text}
-          </p>
-          {longText ? (
-            <button
-              type="button"
-              aria-expanded={expanded}
-              onClick={() => setExpanded((open) => !open)}
-              className="min-h-11 text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
-            >
-              {expanded ? t('post.less') : t('post.more')}
-            </button>
-          ) : null}
-        </div>
+        <PostText name={post.author.display_name} text={text} full={detail} />
       ) : null}
 
       {detail ? null : (
-        <div className="flex flex-col gap-1 px-4 text-sm">
+        <div className="flex flex-col gap-1 px-4 text-sm empty:hidden sm:px-5">
           {post.comment_count > 0 ? (
             <Link
               href={`/community/posts/${encodeURIComponent(post.id)}`}
-              className="inline-flex min-h-11 items-center text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+              className="inline-flex min-h-9 w-fit items-center font-medium text-text-muted hover:text-text pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-focus"
             >
               {t('post.viewAllComments', { count: post.comment_count })}
             </Link>
@@ -333,7 +313,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
       {detail ? null : <QuickComment post={post} inputRef={commentInput} />}
 
       {error ? (
-        <p role="alert" className="px-4 text-sm font-medium text-critical-text">
+        <p role="alert" className="px-4 text-sm font-medium text-critical-text sm:px-5">
           {t(`errors.${errorKey(error)}`)}
         </p>
       ) : null}

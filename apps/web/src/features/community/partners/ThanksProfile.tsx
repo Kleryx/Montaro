@@ -37,8 +37,11 @@ export function ThanksProfile({ userId, isSelf }: { userId: string; isSelf: bool
   if (isSelf) {
     if (!mine.data) return null;
     return (
-      <section aria-labelledby="profile-thanks" className="flex flex-col gap-2">
-        <h2 id="profile-thanks" className="text-xl font-semibold">
+      <section
+        aria-labelledby="profile-thanks"
+        className="community-card flex flex-col gap-3 p-4 sm:p-6"
+      >
+        <h2 id="profile-thanks" className="text-xl font-bold">
           {t('thanks.profileTitle')}
         </h2>
         <p>{t('thanks.received', { count: mine.data.received })}</p>
@@ -58,8 +61,11 @@ export function ThanksProfile({ userId, isSelf }: { userId: string; isSelf: bool
   }
   if (other.data?.count == null) return null;
   return (
-    <section aria-labelledby="profile-thanks" className="flex flex-col gap-2">
-      <h2 id="profile-thanks" className="text-xl font-semibold">
+    <section
+        aria-labelledby="profile-thanks"
+        className="community-card flex flex-col gap-3 p-4 sm:p-6"
+      >
+      <h2 id="profile-thanks" className="text-xl font-bold">
         {t('thanks.profileTitle')}
       </h2>
       <p>{t('thanks.received', { count: other.data.count })}</p>

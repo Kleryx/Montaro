@@ -1,10 +1,10 @@
 'use client';
 
-import { Button, Callout, Input, Skeleton } from '@montaro/ui';
+import { Input, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useState, useSyncExternalStore } from 'react';
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -14,6 +14,7 @@ import { ChatAvatar } from './ChatAvatar';
 import { ChatView, conversationName } from './ChatView';
 import { NewChatDialog } from './NewChatDialog';
 import { POLL_MS, useChatStream } from './useChatStream';
+import { Button, EmptyState, Icon, LoadError, LoginCard, PageHeader, pageClass } from '../ui';
 
 function Row({
   conversation,
@@ -41,11 +42,11 @@ function Row({
       <Link
         href={`/community/messages/${conversation.id}`}
         aria-current={active ? 'page' : undefined}
-        className={`mt-ease flex min-h-16 items-center gap-3 border-b border-border p-3 hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
-          active ? 'bg-surface-muted shadow-[inset_3px_0_0_var(--color-brand)]' : ''
+        className={`mt-ease mx-2 flex min-h-[72px] items-center gap-3 rounded-2xl px-3 py-2.5 hover:bg-surface-muted/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
+          active ? '!bg-surface-muted' : ''
         }`}
       >
-        <ChatAvatar author={other ?? { display_name: name, avatar: null }} size={44} />
+        <ChatAvatar author={other ?? { display_name: name, avatar: null }} size={48} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-baseline gap-2">
             <span
@@ -68,7 +69,7 @@ function Row({
               {preview}
             </span>
             {conversation.unread ? (
-              <span className="shrink-0 rounded-full bg-accent px-2 text-xs font-semibold text-on-accent">
+              <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-accent">
                 {t('unread')}
               </span>
             ) : null}
@@ -76,22 +77,6 @@ function Row({
         </span>
       </Link>
     </li>
-  );
-}
-
-function PlusMark() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
   );
 }
 
@@ -104,9 +89,9 @@ function StartFromProfile({ userId }: { userId: string }) {
   });
   const notAllowed = open.error instanceof ApiError && open.error.code === 'message_not_allowed';
   return (
-    <div className="flex flex-col gap-2 border-b border-border p-3">
-      <p>{t('fromProfile')}</p>
-      <Button type="button" disabled={open.isPending} onClick={() => open.mutate()}>
+    <div className="community-inset mx-3 mt-3 flex flex-col items-start gap-3 p-4">
+      <p className="text-sm">{t('fromProfile')}</p>
+      <Button type="button" size="sm" loading={open.isPending} onClick={() => open.mutate()}>
         {t('new.start')}
       </Button>
       {open.isError ? (
@@ -117,6 +102,10 @@ function StartFromProfile({ userId }: { userId: string }) {
     </div>
   );
 }
+
+const never = () => () => {};
+const inBrowser = () => true;
+const onServer = () => false;
 
 /**
  * `/community/messages` and `/community/messages/<id>`: the list of chats and the open chat side
@@ -130,7 +119,10 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
   const [search, setSearch] = useState('');
   const to = useSearchParams().get('to');
   const client = useQueryClient();
-  const list = useQuery({
+  // The icon in the header asks for the same list and can have it before this page wakes up in the
+  // browser. The first drawing must still match the one of the server, which has no list.
+  const awake = useSyncExternalStore(never, inBrowser, onServer);
+  const query = useQuery({
     queryKey: conversationsKey,
     queryFn: ({ signal }) => listConversations(signal),
     refetchInterval: live ? false : POLL_MS,
@@ -138,6 +130,7 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
   });
 
   const needle = search.trim().toLowerCase();
+  const list = awake ? query : { data: undefined, error: null, isPending: true, isError: false };
   const shown = (list.data?.items ?? []).filter(
     (conversation) =>
       needle === '' || conversationName(conversation, '').toLowerCase().includes(needle),
@@ -145,16 +138,7 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
 
   if (list.isError && list.error instanceof ApiError && list.error.status === 401) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
-        <Callout variant="info" title={t('loginRequired')}>
-          <Link
-            href={`/login?next=${encodeURIComponent('/community/messages')}`}
-            className="underline"
-          >
-            {t('login')}
-          </Link>
-        </Callout>
-      </div>
+      <LoginCard title={t('loginRequired')} action={t('login')} next="/community/messages" />
     );
   }
 
@@ -162,48 +146,47 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
   const empty = !conversationId && !to && list.data?.items.length === 0;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-3 p-4 md:p-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="flex-1 text-3xl font-bold">{t('title')}</h1>
-        <Button type="button" size="lg" icon={<PlusMark />} onClick={() => setCreating(true)}>
-          {t('new.action')}
-        </Button>
-      </div>
-      {live ? null : <p className="text-sm text-text-muted">{t('polling')}</p>}
-      {empty ? (
-        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 rounded-card border border-border bg-surface p-8 text-center shadow-card">
-          {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, like EmptyState */}
-          <img
-            src="/illustrations/groups.svg"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            width={240}
-            height={150}
-            className="h-auto w-full max-w-56"
-          />
-          <h2 className="text-xl font-bold">{t('emptyList.title')}</h2>
-          <p className="max-w-md text-text-muted">{t('emptyList.text')}</p>
-          <Button type="button" icon={<PlusMark />} onClick={() => setCreating(true)}>
+    <div className={`${pageClass} max-w-6xl ${conversationId ? 'max-md:gap-0 max-md:py-3' : ''}`}>
+      {/* On a phone an open chat takes the whole page; its header has the way back. */}
+      <PageHeader
+        className={conversationId ? 'max-md:hidden' : undefined}
+        title={t('title')}
+        action={
+          <Button type="button" size="lg" icon={<Icon name="plus" />} onClick={() => setCreating(true)}>
             {t('new.action')}
           </Button>
-        </div>
+        }
+      />
+      {live ? null : <p className="px-1 text-sm text-text-muted">{t('polling')}</p>}
+      {empty ? (
+        <EmptyState
+          className="min-h-[50vh] justify-center"
+          illustration="/illustrations/groups.svg"
+          title={t('emptyList.title')}
+          description={t('emptyList.text')}
+          action={
+            <Button type="button" icon={<Icon name="plus" />} onClick={() => setCreating(true)}>
+              {t('new.action')}
+            </Button>
+          }
+        />
       ) : (
-        <div className="grid min-h-[70vh] overflow-hidden rounded-card border border-border bg-surface shadow-card md:grid-cols-[21rem_1fr]">
+        <div className="community-card grid h-[calc(100dvh-13.5rem)] min-h-[30rem] grid-rows-[minmax(0,1fr)] overflow-hidden md:grid-cols-[21rem_minmax(0,1fr)]">
           <nav
             aria-label={t('listLabel')}
             className={
               conversationId
-                ? 'hidden md:block md:border-r md:border-border'
-                : 'md:border-r md:border-border'
+                ? 'hidden min-h-0 overflow-y-auto md:block md:border-r md:border-border'
+                : 'min-h-0 overflow-y-auto md:border-r md:border-border'
             }
           >
             {to ? <StartFromProfile userId={to} /> : null}
             {list.data && list.data.items.length > 0 ? (
-              <div className="border-b border-border p-3">
+              <div className="p-3 pb-2">
                 <Input
                   type="search"
                   variant="search"
+                  className="community-field h-11 !rounded-full !shadow-none ring-0 focus-within:ring-0"
                   label={t('search.label')}
                   placeholder={t('search.label')}
                   value={search}
@@ -212,21 +195,31 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
                 />
               </div>
             ) : null}
-            {list.isPending ? <Skeleton className="m-3 h-24" label={t('loading')} /> : null}
-            {list.isError ? (
-              <div className="p-3">
-                <Callout variant="critical" title={t('loadError')} />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="mt-2"
-                  onClick={() => void client.invalidateQueries({ queryKey: conversationsKey })}
-                >
-                  {t('retry')}
-                </Button>
+            {list.isPending ? (
+              <div className="flex flex-col gap-4 p-4">
+                {[0, 1, 2].map((row) => (
+                  <div key={row} className="flex items-center gap-3">
+                    <Skeleton
+                      className="size-12 shrink-0 rounded-full"
+                      label={row === 0 ? t('loading') : undefined}
+                    />
+                    <div className="flex flex-1 flex-col gap-2">
+                      <Skeleton className="h-3.5 w-2/3" />
+                      <Skeleton className="h-3 w-full" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : null}
-            <ul>
+            {list.isError ? (
+              <LoadError
+                className="p-3"
+                title={t('loadError')}
+                retry={t('retry')}
+                onRetry={() => void client.invalidateQueries({ queryKey: conversationsKey })}
+              />
+            ) : null}
+            <ul className="flex flex-col gap-0.5 pb-2">
               {shown.map((conversation, index) => (
                 <Row
                   key={conversation.id}
@@ -240,11 +233,11 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
               <p className="p-4 text-sm text-text-muted">{t('search.none')}</p>
             ) : null}
           </nav>
-          <div className={conversationId ? '' : 'hidden md:block'}>
+          <div className={conversationId ? 'min-h-0 min-w-0' : 'hidden min-h-0 md:block'}>
             {conversationId ? (
               <ChatView id={conversationId} live={live} />
             ) : (
-              <div className="flex h-full min-h-[40vh] flex-col items-center justify-center gap-3 p-6 text-center">
+              <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
                 {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, like EmptyState */}
                 <img
                   src="/illustrations/groups.svg"
@@ -261,7 +254,9 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
           </div>
         </div>
       )}
-      <p className="text-sm text-text-muted">{t('whoCanWrite')}</p>
+      <p className={`px-1 text-sm text-text-muted ${conversationId ? 'max-md:hidden' : ''}`}>
+        {t('whoCanWrite')}
+      </p>
       <NewChatDialog open={creating} onOpenChange={setCreating} />
     </div>
   );

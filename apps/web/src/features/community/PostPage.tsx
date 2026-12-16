@@ -1,6 +1,5 @@
 'use client';
 
-import { Button, Callout } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
@@ -12,14 +11,14 @@ import { Comments } from './Comments';
 import { CommunityGate } from './CommunityPage';
 import { PostCard } from './PostCard';
 import { PostCardSkeleton } from './PostCardSkeleton';
+import { Button, Icon, LoadError, pageClass } from './ui';
 
 function Back() {
   const t = useTranslations('community');
   return (
-    <Link href="/community" className="inline-flex min-h-11 items-center px-4 text-sm font-medium text-brand underline-offset-2 hover:underline sm:px-0">
-      <span aria-hidden="true">← </span>
-      {t('post.back')}
-    </Link>
+    <Button asChild variant="ghost" size="sm" icon={<Icon name="back" />} className="self-start pl-2">
+      <Link href="/community">{t('post.back')}</Link>
+    </Button>
   );
 }
 
@@ -34,16 +33,12 @@ function Body({ id, userId }: { id: string; userId: string }) {
   if (query.isError) {
     const gone = query.error instanceof ApiError && query.error.status === 404;
     return (
-      <div className="flex flex-col items-start gap-3 px-4 sm:px-0">
-        <Callout variant="critical" title={gone ? t('post.notFound') : t('post.loadFailed')}>
-          {gone ? t('post.notFoundText') : t(`errors.${errorKey(query.error)}`)}
-        </Callout>
-        {gone ? null : (
-          <Button variant="secondary" onClick={() => void query.refetch()}>
-            {t('feed.retry')}
-          </Button>
-        )}
-      </div>
+      <LoadError
+        title={gone ? t('post.notFound') : t('post.loadFailed')}
+        text={gone ? t('post.notFoundText') : t(`errors.${errorKey(query.error)}`)}
+        retry={t('feed.retry')}
+        onRetry={gone ? undefined : () => void query.refetch()}
+      />
     );
   }
 
@@ -61,7 +56,7 @@ export function PostPage({ id }: { id: string }) {
   return (
     <CommunityGate next={`/community/posts/${id}`}>
       {(userId) => (
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-0 py-4 sm:px-4 sm:py-6">
+        <div className={`${pageClass} max-w-2xl`}>
           <Back />
           <Body id={id} userId={userId} />
         </div>

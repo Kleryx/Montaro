@@ -1,10 +1,12 @@
 'use client';
 
-import { Badge, Button, Callout } from '@montaro/ui';
+import { Badge, Callout } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { decideRequest, errorKey, fetchRequests, toursKey } from './api';
+import { Avatar } from '../shared';
+import { Button } from '../ui';
 
 /** For the author: who asked to join, with accept and decline. Accepting shows the meeting place to that person. */
 export function RequestsList({ tourId }: { tourId: string }) {
@@ -20,7 +22,7 @@ export function RequestsList({ tourId }: { tourId: string }) {
 
   return (
     <section aria-labelledby={`req-${tourId}`} className="flex flex-col gap-2">
-      <h3 id={`req-${tourId}`} className="text-lg font-semibold">
+      <h3 id={`req-${tourId}`} className="text-lg font-bold">
         {t('requests.title')}
       </h3>
       {query.isPending ? <p role="status">{t('loading')}</p> : null}
@@ -41,11 +43,12 @@ export function RequestsList({ tourId }: { tourId: string }) {
         {query.data?.items.map((request) => (
           <li
             key={request.id}
-            className="community-rise flex flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-card list-none"
+            className="community-rise community-inset flex list-none flex-col gap-3 p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <strong>{request.user.display_name || t('unknown')}</strong>
-              <Badge tone={request.status === 'accepted' ? 'brand' : 'neutral'}>
+              <Avatar author={request.user} size={36} />
+              <strong className="min-w-0 flex-1 truncate">{request.user.display_name || t('unknown')}</strong>
+              <Badge tone={request.status === 'accepted' ? 'accent' : 'neutral'}>
                 {t(`requests.status.${request.status}`)}
               </Badge>
             </div>
@@ -53,6 +56,7 @@ export function RequestsList({ tourId }: { tourId: string }) {
             <div className="flex flex-wrap gap-2">
               {request.status === 'pending' ? (
                 <Button
+                  size="sm"
                   disabled={decide.isPending}
                   onClick={() => decide.mutate({ id: request.id, status: 'accepted' })}
                 >
@@ -62,6 +66,7 @@ export function RequestsList({ tourId }: { tourId: string }) {
               {request.status === 'pending' || request.status === 'accepted' ? (
                 <Button
                   variant="secondary"
+                  size="sm"
                   disabled={decide.isPending}
                   onClick={() => decide.mutate({ id: request.id, status: 'declined' })}
                 >

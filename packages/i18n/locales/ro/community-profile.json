@@ -24,7 +24,13 @@
     "tripsEmpty": "Nicio tură publică încă.",
     "tripUnnamed": "Tură",
     "distance": "Distanță",
-    "ascent": "Urcare"
+    "ascent": "Urcare",
+    "retry": "Încearcă din nou",
+    "blockConfirm": {
+      "title": "Blochezi pe {name}?",
+      "text": "Nu vă mai vedeți și nu vă mai puteți scrie. Prietenia și urmărirea se opresc în ambele sensuri. Nu primește nicio notificare.",
+      "cancel": "Anulează"
+    }
   },
   "settings": {
     "heading": "Profil în comunitate",

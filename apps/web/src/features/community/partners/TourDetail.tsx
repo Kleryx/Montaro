@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Callout, Checkbox } from '@montaro/ui';
+import { Badge, Callout, Checkbox } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -19,6 +19,8 @@ import { Journal } from './Journal';
 import { RequestsList } from './RequestsList';
 import { MAX_REQUEST_MESSAGE, type Tour } from './schemas';
 import { SpotDots } from './TourCard';
+import { Avatar } from '../shared';
+import { Button, ConfirmDialog, fieldClass } from '../ui';
 
 function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => void }) {
   const t = useTranslations('community-partners');
@@ -45,7 +47,7 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
         <Button
           variant="secondary"
           className="self-start"
-          disabled={leave.isPending}
+          loading={leave.isPending}
           onClick={() => leave.mutate()}
         >
           {status === 'accepted' ? t('mine.leave') : t('mine.withdraw')}
@@ -78,7 +80,7 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
         disabled={join.isPending}
         onChange={(event) => setMessage(event.target.value)}
         placeholder={t('join.messagePlaceholder')}
-        className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+        className={fieldClass}
       />
       <Checkbox
         label={t('join.understood')}
@@ -90,7 +92,7 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
           {t(`errors.${errorKey(join.error)}`)}
         </Callout>
       ) : null}
-      <Button type="submit" className="self-start" disabled={!understood || join.isPending}>
+      <Button type="submit" className="self-end" loading={join.isPending} disabled={!understood}>
         {join.isPending ? t('join.sending') : t('join.submit')}
       </Button>
     </form>
@@ -112,10 +114,12 @@ function AuthorBox({
     onSuccess: onChanged,
   });
   const remove = useMutation({ mutationFn: () => deleteTour(tour.id), onSuccess: onDeleted });
-  const error = patch.error ?? remove.error;
+  const [confirming, setConfirming] = useState<'cancel' | 'delete' | null>(null);
+  // A failed cancel or delete is shown in its own window.
+  const error = confirming ? null : patch.error;
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-lg font-semibold">{t('author.title')}</h3>
+    <section className="community-inset flex flex-col gap-3 p-4">
+      <h3 className="text-lg font-bold">{t('author.title')}</h3>
       <Checkbox
         label={t('author.journal')}
         checked={tour.journal_enabled}
@@ -144,14 +148,23 @@ function AuthorBox({
         ) : null}
         {tour.status !== 'cancelled' ? (
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={patch.isPending}
-            onClick={() => patch.mutate({ status: 'cancelled' })}
+            onClick={() => {
+              patch.reset();
+              setConfirming('cancel');
+            }}
           >
             {t('author.cancel')}
           </Button>
         ) : null}
-        <Button variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
+        <Button
+          variant="dangerSoft"
+          onClick={() => {
+            remove.reset();
+            setConfirming('delete');
+          }}
+        >
           {t('author.delete')}
         </Button>
       </div>
@@ -160,6 +173,30 @@ function AuthorBox({
           {t(`errors.${errorKey(error)}`)}
         </Callout>
       ) : null}
+      <ConfirmDialog
+        open={confirming === 'cancel'}
+        onOpenChange={(open) => setConfirming(open ? 'cancel' : null)}
+        title={t('author.cancelConfirm.title')}
+        text={t('author.cancelConfirm.text')}
+        confirm={t('author.cancel')}
+        cancel={t('author.keep')}
+        pending={patch.isPending}
+        error={patch.error ? t(`errors.${errorKey(patch.error)}`) : null}
+        onConfirm={() =>
+          patch.mutate({ status: 'cancelled' }, { onSuccess: () => setConfirming(null) })
+        }
+      />
+      <ConfirmDialog
+        open={confirming === 'delete'}
+        onOpenChange={(open) => setConfirming(open ? 'delete' : null)}
+        title={t('author.deleteConfirm.title')}
+        text={t('author.deleteConfirm.text')}
+        confirm={t('author.delete')}
+        cancel={t('author.keep')}
+        pending={remove.isPending}
+        error={remove.error ? t(`errors.${errorKey(remove.error)}`) : null}
+        onConfirm={() => remove.mutate()}
+      />
     </section>
   );
 }
@@ -191,7 +228,7 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
           <Badge>{t(`level.${tour.level}`)}</Badge>
-          <Badge tone={tour.status === 'open' ? 'brand' : 'neutral'}>
+          <Badge tone={tour.status === 'open' ? 'accent' : 'neutral'}>
             {t(`status.${tour.status}`)}
           </Badge>
         </div>
@@ -210,8 +247,8 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
         {tour.text ? <p className="whitespace-pre-line">{tour.text}</p> : null}
       </header>
 
-      <section className="flex flex-col gap-1 rounded-card border border-border bg-surface-muted p-4">
-        <h3 className="text-lg font-semibold">{t('meeting.title')}</h3>
+      <section className="flex flex-col gap-1 community-inset p-4">
+        <h3 className="text-lg font-bold">{t('meeting.title')}</h3>
         {tour.meeting_place !== null ? (
           <p>{tour.meeting_place}</p>
         ) : tour.meeting_place_set ? (
@@ -222,15 +259,18 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
       </section>
 
       {tour.participants ? (
-        <section className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">{t('participants.title')}</h3>
+        <section className="flex flex-col gap-2">
+          <h3 className="text-lg font-bold">{t('participants.title')}</h3>
           <ul className="flex flex-wrap gap-2">
             {tour.participants.map((p) => (
               <li key={p.user.id} className="list-none">
-                <Badge>
+                <span className="inline-flex items-center gap-2 rounded-full bg-surface-muted py-1 pr-3.5 pl-1 text-sm font-semibold">
+                  <Avatar author={p.user} size={28} />
                   {p.user.display_name || t('unknown')}
-                  {p.is_author ? ` · ${t('participants.author')}` : ''}
-                </Badge>
+                  {p.is_author ? (
+                    <span className="font-normal text-text-muted">{t('participants.author')}</span>
+                  ) : null}
+                </span>
               </li>
             ))}
           </ul>

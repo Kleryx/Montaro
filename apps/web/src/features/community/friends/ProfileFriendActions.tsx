@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
@@ -8,7 +7,8 @@ import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import { searchKey, searchPeople } from './api';
-import { ActionError, AddFriendButton, useFriendActions } from './FriendsPage';
+import { ActionError, AddFriendButton, stateClass, useFriendActions } from './FriendsPage';
+import { Button, Icon } from '../ui';
 
 /**
  * "Add friend" and "Message" on a public profile (#1375). The state of the friendship comes from
@@ -40,14 +40,14 @@ export function ProfileFriendActions({
   return (
     <>
       {person && relation === 'none' && person.can_request ? (
-        <AddFriendButton userId={userId} actions={actions} />
+        <AddFriendButton userId={userId} actions={actions} size="md" />
       ) : null}
       {person && relation === 'none' && !person.can_request ? (
-        <p className="flex min-h-11 items-center text-text-muted">{t('state.noRequests')}</p>
+        <p className={stateClass}>{t('state.noRequests')}</p>
       ) : null}
       {relation === 'request_sent' ? (
         <>
-          <p className="flex min-h-11 items-center text-text-muted">{t('state.sent')}</p>
+          <p className={stateClass}>{t('state.sent')}</p>
           <Button
             type="button"
             variant="ghost"
@@ -78,10 +78,13 @@ export function ProfileFriendActions({
         </>
       ) : null}
       {relation === 'friend' ? (
-        <p className="flex min-h-11 items-center font-semibold">{t('state.friend')}</p>
+        <p className={`${stateClass} min-h-11`}>
+          <Icon name="check" className="size-4" />
+          {t('state.friend')}
+        </p>
       ) : null}
       {canMessage ? (
-        <Button asChild variant="secondary">
+        <Button asChild variant="secondary" icon={<Icon name="chat" className="size-[18px]" />}>
           <Link href={`/community/messages?to=${encodeURIComponent(userId)}`}>{t('message')}</Link>
         </Button>
       ) : null}

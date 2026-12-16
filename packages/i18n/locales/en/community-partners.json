@@ -9,21 +9,52 @@
   "open": "Open",
   "by": "By {name}",
   "spotsLeft": "{left, plural, =0 {no places left} one {1 place left} other {# places left}} of {total}",
-  "tabs": { "label": "Tours with partners", "open": "Open tours", "mine": "My tours" },
-  "filter": { "level": "Wanted level", "all": "All levels" },
-  "level": { "easy": "Easy", "moderate": "Moderate", "demanding": "Demanding" },
-  "state": { "open": "Looking for partners", "closed": "Full or closed", "cancelled": "Cancelled", "going": "You are going" },
-  "status": { "open": "Open", "closed": "Closed", "cancelled": "Cancelled" },
-  "visibility": { "followers": "Only people who follow me", "public": "All members" },
-  "empty": {
-    "open": { "title": "No open tours", "text": "Nobody is looking for partners right now. Announce a tour yourself." },
-    "mine": { "title": "No tours yet", "text": "Tours you announced or asked to join appear here." }
+  "tabs": {
+    "label": "Tours with partners",
+    "open": "Open tours",
+    "mine": "My tours"
   },
-  "list": { "failed": "Could not load the tours." },
+  "filter": {
+    "level": "Wanted level",
+    "all": "All levels"
+  },
+  "level": {
+    "easy": "Easy",
+    "moderate": "Moderate",
+    "demanding": "Demanding"
+  },
+  "state": {
+    "open": "Looking for partners",
+    "closed": "Full or closed",
+    "cancelled": "Cancelled",
+    "going": "You are going"
+  },
+  "status": {
+    "open": "Open",
+    "closed": "Closed",
+    "cancelled": "Cancelled"
+  },
+  "visibility": {
+    "followers": "Only people who follow me",
+    "public": "All members"
+  },
+  "empty": {
+    "open": {
+      "title": "No open tours",
+      "text": "Nobody is looking for partners right now. Announce a tour yourself."
+    },
+    "mine": {
+      "title": "No tours yet",
+      "text": "Tours you announced or asked to join appear here."
+    }
+  },
+  "list": {
+    "failed": "Could not load the tours."
+  },
   "warning": {
     "title": "Meeting people you do not know",
     "text": "You meet people you do not know at your own responsibility. Pick a public place, tell someone you trust where you are going and decide for yourself whether to set off with them.",
-    "footer": "Montaro does not declare any trail safe. Check the weather, the conditions and your own preparation before any tour."
+    "footer": "Muntaro does not declare any trail safe. Check the weather, the conditions and your own preparation before any tour."
   },
   "form": {
     "title": "Looking for tour partners",
@@ -42,18 +73,24 @@
       "followers": "The post reaches only the people who follow you.",
       "public": "The post can be seen by every community member."
     },
-    "needFields": "Pick the trail, the day and the number of places.",
+    "needFields": "Choose the trail, the day (today or later) and the number of places.",
     "submit": "Post the announcement",
     "creating": "Posting…",
     "failed": "Could not post the announcement."
   },
-  "detail": { "title": "Tour with partners", "failed": "Could not load the tour." },
+  "detail": {
+    "title": "Tour with partners",
+    "failed": "Could not load the tour."
+  },
   "meeting": {
     "title": "Meeting place",
     "hidden": "The author set one. You see it once you are accepted.",
     "unknown": "Not specified."
   },
-  "participants": { "title": "Who is going", "author": "author" },
+  "participants": {
+    "title": "Who is going",
+    "author": "author"
+  },
   "join": {
     "message": "A message for the author (optional)",
     "messagePlaceholder": "Who you are, your experience, why the tour suits you…",
@@ -79,7 +116,16 @@
     "reopen": "Reopen requests",
     "cancel": "Cancel the tour",
     "delete": "Delete the post",
-    "failed": "Could not make the change."
+    "failed": "Could not make the change.",
+    "keep": "Never mind",
+    "cancelConfirm": {
+      "title": "Cancel the tour?",
+      "text": "The people you accepted and those waiting for an answer are told. A cancelled tour cannot be opened again."
+    },
+    "deleteConfirm": {
+      "title": "Delete the announcement?",
+      "text": "The requests and the journal with its photos are deleted too. This cannot be undone."
+    }
   },
   "requests": {
     "title": "Requests to join",
@@ -89,7 +135,12 @@
     "accept": "Accept",
     "decline": "Decline",
     "remove": "Remove from the tour",
-    "status": { "pending": "Waiting", "accepted": "Accepted", "declined": "Declined", "withdrawn": "Withdrawn" }
+    "status": {
+      "pending": "Waiting",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    }
   },
   "journal": {
     "title": "Tour journal",
@@ -106,7 +157,11 @@
     "photoWaiting": "The photo is waiting for review.",
     "failed": "Could not add to the journal.",
     "loadFailed": "Could not load the journal.",
-    "deleteFailed": "Could not delete the note."
+    "deleteFailed": "Could not delete the note.",
+    "deleteConfirm": {
+      "title": "Delete this journal note?",
+      "text": "Its photos go too. This cannot be undone."
+    }
   },
   "thanks": {
     "action": "Thank you, hiker",

@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, Input } from '@montaro/ui';
+import { Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { MIN_QUERY } from '@/features/search/api';
 import { useSearch } from '@/features/search/useSearch';
+import { Button, Icon } from './ui';
 
 export interface County {
   id: string;
@@ -70,11 +71,14 @@ export function CountyPicker({
 
   if (county) {
     return (
-      <div className="flex flex-wrap items-center gap-3 px-4 sm:px-0">
-        <p className="text-sm">
-          {t('nearby.showing')} <strong>{county.name}</strong>
+      <div className="community-card flex flex-wrap items-center justify-between gap-3 py-2.5 pr-2.5 pl-4">
+        <p className="inline-flex items-center gap-2 text-sm">
+          <Icon name="pin" className="size-4" />
+          <span>
+            {t('nearby.showing')} <strong>{county.name}</strong>
+          </span>
         </p>
-        <Button variant="ghost" onClick={() => onChange(null)}>
+        <Button variant="secondary" size="sm" onClick={() => onChange(null)}>
           {t('nearby.change')}
         </Button>
       </div>
@@ -82,7 +86,7 @@ export function CountyPicker({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 sm:px-0">
+    <div className="community-card flex flex-col gap-3 p-4 sm:p-5">
       <p className="text-sm text-text-muted">{t('nearby.hint')}</p>
       <Input
         label={t('nearby.label')}
@@ -108,7 +112,7 @@ export function CountyPicker({
           <ul className="flex flex-wrap gap-2">
             {counties.map((item) => (
               <li key={item.id}>
-                <Button variant="secondary" onClick={() => onChange({ id: item.id, name: item.name })}>
+                <Button variant="secondary" size="sm" onClick={() => onChange({ id: item.id, name: item.name })}>
                   {item.name}
                 </Button>
               </li>

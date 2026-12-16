@@ -5,7 +5,7 @@ export function PostCardSkeleton({ label }: { label?: string }) {
   return (
     <div
       aria-hidden={label ? undefined : 'true'}
-      className="community-shimmer flex flex-col gap-3 border-y border-border bg-surface py-3 shadow-card sm:rounded-card sm:border"
+      className="community-shimmer flex flex-col gap-3 community-card py-4"
     >
       <div className="flex items-center gap-3 px-4">
         <Skeleton className="size-10 rounded-full" />
@@ -14,7 +14,7 @@ export function PostCardSkeleton({ label }: { label?: string }) {
           <Skeleton className="h-3 w-20" />
         </div>
       </div>
-      <Skeleton className="aspect-square w-full rounded-none sm:aspect-[4/3]" label={label} />
+      <Skeleton className="mx-3 aspect-square rounded-2xl sm:mx-4 sm:aspect-[4/3]" label={label} />
       <div className="flex gap-3 px-4">
         <Skeleton className="size-8 rounded-full" />
         <Skeleton className="size-8 rounded-full" />

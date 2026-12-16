@@ -1,11 +1,11 @@
 'use client';
 
-import { Button } from '@montaro/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { type MuteScope, setBlocked, setMuted } from './client';
+import { Button } from '../ui';
 
 /** Block or unblock a person. The other person is never told. */
 export function BlockButton({ userId, initialBlocked = false }: { userId: string; initialBlocked?: boolean }) {

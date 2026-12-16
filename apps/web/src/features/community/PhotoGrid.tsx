@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Skeleton } from '@montaro/ui';
+import { Callout, Skeleton } from '@montaro/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation';
 
 import { errorKey, fetchGrid, type GridFilter, gridKey } from './client';
 import { PlaceLine } from './shared';
+import { Button } from './ui';
 
 /**
  * Photos of the community, as a grid like Instagram's: the public photos of one person
