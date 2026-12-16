@@ -113,7 +113,7 @@ async def notify_join_request(
         db, recipient_id, requester_id, "community_join_request",
         {"ro": "Cerere de alăturare", "en": "Request to join"},
         {"ro": f"{ro} vrea să se alăture clubului tău.", "en": f"{en} wants to join your club."},
-        f"/groups/{club_id}", club_id=club_id,
+        f"/community/clubs/{club_id}", club_id=club_id,
     )  # fmt: skip
 
 

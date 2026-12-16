@@ -25,6 +25,8 @@ GROUP_ROLL_CALLS = "group_roll_calls"
 ROLES = ("organizer", "guide", "member")
 RSVPS = ("going", "maybe", "not_going")
 MAX_MEMBERS = 50
+# A club (#1338) has no tour limit; the limit of a tour is kept by `service.join`.
+MAX_CLUB_MEMBERS = 2000
 MAX_CHECKPOINTS = 20
 INVITE_TTL = timedelta(days=7)
 # An expired invite answers `410 invite_expired` for a while, then it is removed.
@@ -57,7 +59,7 @@ VALIDATORS = {
                 "name": {"bsonType": "string", "minLength": 1, "maxLength": 80},
                 "plan_id": {"bsonType": ["binData", "null"]},
                 "trail_id": {"bsonType": ["binData", "null"]},
-                "start_at": {"bsonType": "date"},
+                "start_at": {"bsonType": ["date", "null"]},  # null for a club (#1338)
                 "meeting_point": {
                     "bsonType": ["object", "null"],
                     "required": ["lon", "lat", "label"],
@@ -68,7 +70,11 @@ VALIDATORS = {
                     },
                 },
                 "notes": {"bsonType": ["string", "null"], "maxLength": 2000},
-                "member_count": {"bsonType": ["int", "long"], "minimum": 0, "maximum": MAX_MEMBERS},
+                "member_count": {
+                    "bsonType": ["int", "long"],
+                    "minimum": 0,
+                    "maximum": MAX_CLUB_MEMBERS,
+                },
                 "created_at": {"bsonType": "date"},
                 "updated_at": {"bsonType": "date"},
             },
@@ -147,7 +153,14 @@ VALIDATORS = {
 }
 
 INDEXES = {
-    GROUPS: [IndexModel([("organizer_id", ASCENDING)], name="ix_groups_organizer")],
+    GROUPS: [
+        IndexModel([("organizer_id", ASCENDING)], name="ix_groups_organizer"),
+        IndexModel(
+            [("kind", ASCENDING), ("club_type", ASCENDING), ("county_id", ASCENDING)],
+            name="ix_groups_club_kind",
+            sparse=True,
+        ),
+    ],
     GROUP_MEMBERS: [
         IndexModel(
             [("group_id", ASCENDING), ("user_id", ASCENDING)], name="uq_group_members", unique=True

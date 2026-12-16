@@ -20,6 +20,12 @@ from montaro_api.core.config import get_settings
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
+from montaro_api.modules.community.clubs_schema import (
+    CLUB_EVENT_RSVPS,
+    CLUB_EVENTS,
+    TOPIC_COMMENTS,
+    TOPICS,
+)
 from montaro_api.modules.groups.schema import (
     GROUP_CHECKPOINTS,
     GROUP_INVITES,
@@ -91,7 +97,8 @@ def _invalid(field: str, issue: str) -> AppError:
 
 
 async def load_group(db: Database, group_id: uuid.UUID) -> Document:
-    group = await db[GROUPS].find_one({"_id": group_id})
+    # A club (#1338) lives in the same collection but is not a tour: it has its own routes.
+    group = await db[GROUPS].find_one({"_id": group_id, "kind": {"$ne": "club"}})
     if group is None:
         raise _not_found()
     return group
@@ -215,7 +222,7 @@ def _after(cursor: Cursor) -> Document:
 async def list_groups(db: Database, user_id: uuid.UUID, page: PageParams, locale: str) -> GroupPage:
     """The groups the user is in, latest start first."""
     group_ids = await db[GROUP_MEMBERS].distinct("group_id", {"user_id": user_id})
-    query: Document = {"_id": {"$in": group_ids}}
+    query: Document = {"_id": {"$in": group_ids}, "kind": {"$ne": "club"}}
     if page.cursor:
         query = {"$and": [query, _after(page.cursor)]}
     rows = (
@@ -316,6 +323,9 @@ async def delete_group(db: Database, group_id: uuid.UUID) -> None:
     await db[GROUPS].delete_one({"_id": group_id})
     for collection in (GROUP_MEMBERS, GROUP_INVITES, GROUP_CHECKPOINTS, GROUP_ROLL_CALLS):
         await db[collection].delete_many({"group_id": group_id})
+    # What hangs from a club (#1338): the forum and the events.
+    for collection in (TOPICS, TOPIC_COMMENTS, CLUB_EVENTS, CLUB_EVENT_RSVPS):
+        await db[collection].delete_many({"club_id": group_id})
 
 
 async def delete(db: Database, user_id: uuid.UUID, group_id: uuid.UUID) -> None:
