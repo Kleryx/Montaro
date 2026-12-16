@@ -8,6 +8,8 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
+import { RulesGate } from '../safety/RulesGate';
+
 import {
   acceptRequest,
   cancelRequest,
@@ -394,10 +396,33 @@ function RelationAction({
       <span className="flex min-h-11 items-center text-text-muted">{t('state.noRequests')}</span>
     );
   }
+  return <AddFriendButton userId={id} actions={actions} />;
+}
+
+/**
+ * "Add": the API refuses a friend request until the community rules are accepted (#1374), so the
+ * first request opens the rules dialog and is sent once they are accepted.
+ */
+export function AddFriendButton({
+  userId,
+  actions,
+}: {
+  userId: string;
+  actions: ReturnType<typeof useFriendActions>;
+}) {
+  const t = useTranslations('community-friends');
   return (
-    <Button type="button" disabled={actions.add.isPending} onClick={() => actions.add.mutate(id)}>
-      {t('add')}
-    </Button>
+    <RulesGate>
+      {(requestRules, loading) => (
+        <Button
+          type="button"
+          disabled={actions.add.isPending || loading}
+          onClick={() => requestRules(() => actions.add.mutate(userId))}
+        >
+          {t('add')}
+        </Button>
+      )}
+    </RulesGate>
   );
 }
 
@@ -474,13 +499,7 @@ function FindTab() {
                 handle={item.handle}
                 note={t('suggestions.mutual')}
               >
-                <Button
-                  type="button"
-                  disabled={actions.add.isPending}
-                  onClick={() => actions.add.mutate(item.user.id)}
-                >
-                  {t('add')}
-                </Button>
+                <AddFriendButton userId={item.user.id} actions={actions} />
               </Person>
             ))}
           </ul>

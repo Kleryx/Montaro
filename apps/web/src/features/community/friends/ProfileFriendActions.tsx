@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import { searchKey, searchPeople } from './api';
-import { ActionError, useFriendActions } from './FriendsPage';
+import { ActionError, AddFriendButton, useFriendActions } from './FriendsPage';
 
 /**
  * "Add friend" and "Message" on a public profile (#1375). The state of the friendship comes from
@@ -40,13 +40,7 @@ export function ProfileFriendActions({
   return (
     <>
       {person && relation === 'none' && person.can_request ? (
-        <Button
-          type="button"
-          disabled={actions.add.isPending}
-          onClick={() => actions.add.mutate(userId)}
-        >
-          {t('add')}
-        </Button>
+        <AddFriendButton userId={userId} actions={actions} />
       ) : null}
       {person && relation === 'none' && !person.can_request ? (
         <p className="flex min-h-11 items-center text-text-muted">{t('state.noRequests')}</p>
