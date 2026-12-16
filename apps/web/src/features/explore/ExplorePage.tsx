@@ -19,7 +19,6 @@ import { CompareBar } from '../trail-compare/CompareBar';
 import { type Bbox, formatBbox, MAX_QUERY, MIN_QUERY } from './api';
 import { AreaStep } from './AreaStep';
 import { ExploreMap } from './ExploreMap';
-import { ExploreWeatherBand } from './ExploreWeatherBand';
 import { TrailList } from './TrailList';
 import { useMediaQuery } from './useMediaQuery';
 import { useTrails } from './useTrails';
@@ -225,10 +224,8 @@ export function ExplorePage() {
   // The filters open in the place of the list, in the same card (#1174).
   const toggleFilters = () => setFiltersOpen((open) => !open);
   // On phones a trail's short summary sits at the top: the list steps down to its smallest height.
-  const [previewOpen, setPreviewOpen] = useState(false);
   const onPreviewChange = useCallback(
     (open: boolean) => {
-      setPreviewOpen(open);
       if (open && !desktop) setSnap(25);
     },
     [desktop],
@@ -320,8 +317,6 @@ export function ExplorePage() {
           leftPanelOpen={sheetOpen}
           onPreviewChange={onPreviewChange}
         />
-        {/* The weather band steps aside while a trail's preview card is open (#1167). */}
-        <ExploreWeatherBand hidden={previewOpen} leftInset={sheetOpen ? 408 : 0} />
       </MapView>
       <Sheet
         variant="glass"

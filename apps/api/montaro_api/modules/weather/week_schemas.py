@@ -14,6 +14,8 @@ class WeekDay(BaseModel):
     date: date
     # The point the day is computed for: the highest point when the trail has a profile.
     point: Literal["highest", "start"]
+    # WMO code of the hour closest to noon; `None` when the provider has none near it.
+    weather_code: int | None = None
     temperature_min_c: float | None = None
     temperature_max_c: float | None = None
     precipitation_sum_mm: float | None = None

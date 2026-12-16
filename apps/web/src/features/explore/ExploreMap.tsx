@@ -29,6 +29,7 @@ import { usePoiLongPress } from './usePoiLongPress';
 import { ReportIncident } from './ReportIncident';
 import { type Bbox, clampBbox, parseBbox, type TrailSummary } from './api';
 import { MapTrailCard } from './MapTrailCard';
+import { TrailForecast } from './TrailForecast';
 import { AscentIcon, ClockIcon, EffortDot, RouteIcon } from './TrailCard';
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
 
@@ -802,6 +803,7 @@ function Preview({
           </div>
         }
       />
+      <TrailForecast slug={slug} />
     </section>
   );
 }
