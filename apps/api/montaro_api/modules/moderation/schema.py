@@ -10,7 +10,7 @@ from pymongo import ASCENDING, IndexModel
 FLAGS = "flags"
 MODERATION_ITEMS = "moderation_items"
 
-TARGET_TYPES = ("review", "photo", "report", "hazard", "question", "answer", "marking_report")
+TARGET_TYPES = ("review", "photo", "report", "hazard", "question", "answer", "marking_report", "post", "comment")
 REASONS = ("spam", "offensive", "wrong_location", "personal_data", "dangerous_advice", "other")
 ITEM_STATUSES = ("open", "resolved")
 ACTIONS = ("approve", "hide", "delete")
