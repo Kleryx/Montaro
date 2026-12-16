@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { useHoverMenu } from '@/components/hoverMenu';
@@ -68,6 +68,7 @@ function Badge({ count }: { count: number }) {
 function Row({ conversation }: { conversation: Conversation }) {
   const t = useTranslations('community-messages');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const last = conversation.last_message;
   const name = conversationName(conversation, t('unknown'));
   const other = conversation.kind === 'direct' ? conversation.members[0] : undefined;
@@ -79,19 +80,32 @@ function Row({ conversation }: { conversation: Conversation }) {
       >
         <ChatAvatar author={other ?? { display_name: name, avatar: null }} size={40} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className={`truncate ${conversation.unread ? 'font-bold' : 'font-semibold'}`}>{name}</span>
-          <span className={`truncate text-sm ${conversation.unread ? 'font-semibold' : 'text-text-muted'}`}>
-            {last ? (conversation.unread ? t('bell.newMessage') : t('bell.noNews')) : t('noMessagesYet')}
+          <span className={`truncate ${conversation.unread ? 'font-bold' : 'font-semibold'}`}>
+            {name}
+          </span>
+          <span
+            className={`truncate text-sm ${conversation.unread ? 'font-semibold' : 'text-text-muted'}`}
+          >
+            {last
+              ? conversation.unread
+                ? t('bell.newMessage')
+                : t('bell.noNews')
+              : t('noMessagesYet')}
             {last ? (
               <>
                 {' · '}
-                <time dateTime={last.created_at}>{format.relativeTime(new Date(last.created_at))}</time>
+                <time dateTime={last.created_at}>
+                  {format.relativeTime(new Date(last.created_at), now)}
+                </time>
               </>
             ) : null}
           </span>
         </span>
         {conversation.unread ? (
-          <span aria-hidden="true" className="community-pop size-2.5 shrink-0 rounded-full bg-accent" />
+          <span
+            aria-hidden="true"
+            className="community-pop size-2.5 shrink-0 rounded-full bg-accent"
+          />
         ) : null}
       </Link>
     </DropdownMenuItem>
@@ -141,7 +155,12 @@ export function MessagesBell() {
 
   return (
     <>
-      <Link href="/community/messages" aria-label={label} title={t('title')} className={`${button} sm:hidden`}>
+      <Link
+        href="/community/messages"
+        aria-label={label}
+        title={t('title')}
+        className={`${button} sm:hidden`}
+      >
         <span className={circle}>
           <ChatIcon />
         </span>
@@ -149,7 +168,12 @@ export function MessagesBell() {
       </Link>
       <div className="hidden sm:block">
         <DropdownMenu {...menu.root}>
-          <DropdownMenuTrigger aria-label={label} title={t('title')} className={button} {...menu.trigger}>
+          <DropdownMenuTrigger
+            aria-label={label}
+            title={t('title')}
+            className={button}
+            {...menu.trigger}
+          >
             <span className={circle}>
               <ChatIcon />
             </span>
@@ -174,7 +198,9 @@ export function MessagesBell() {
               </button>
             </div>
             <div className="max-h-[min(28rem,70vh)] overflow-y-auto">
-              {latest.isPending ? <p className="px-2.5 py-4 text-sm text-text-muted">{t('loading')}</p> : null}
+              {latest.isPending ? (
+                <p className="px-2.5 py-4 text-sm text-text-muted">{t('loading')}</p>
+              ) : null}
               {latest.isError ? (
                 <div className="flex flex-col items-start gap-1 px-2.5 py-3">
                   <p role="alert" className="text-sm font-semibold text-critical-text">
@@ -197,7 +223,10 @@ export function MessagesBell() {
               ))}
             </div>
             <DropdownMenuItem asChild>
-              <Link href="/community/messages" className="mt-1 justify-center border-t border-border font-semibold">
+              <Link
+                href="/community/messages"
+                className="mt-1 justify-center border-t border-border font-semibold"
+              >
                 {t('bell.seeAll')}
               </Link>
             </DropdownMenuItem>
