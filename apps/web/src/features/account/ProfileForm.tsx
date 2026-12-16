@@ -5,8 +5,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 
-import { Achievements } from '@/features/peaks/Achievements';
-
 import { useAccountMe } from './AccountGate';
 import { AvatarPicker } from './AvatarPicker';
 import { accountMeKey, updateProfile } from './client';
@@ -88,7 +86,6 @@ export function ProfileForm() {
       <h1 className="text-2xl font-semibold">{t('profile.title')}</h1>
       {me.data ? <Form me={me.data} /> : null}
       <AvatarPicker />
-      <Achievements />
     </section>
   );
 }
