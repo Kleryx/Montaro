@@ -29,6 +29,7 @@ import {
   sentKey,
   suggestionsKey,
 } from './api';
+import { avatarUrl } from '@/features/account/avatars';
 
 function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
@@ -48,7 +49,7 @@ function Avatar({ user }: { user: FriendAuthor }) {
   return user.avatar ? (
     // eslint-disable-next-line @next/next/no-img-element -- a small avatar from the media bucket
     <img
-      src={user.avatar}
+      src={avatarUrl(user.avatar)}
       alt=""
       width={48}
       height={48}
