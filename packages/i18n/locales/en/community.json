@@ -17,7 +17,6 @@
   "empty": {
     "suggestions": {
       "regions": "Follow regions: in the “Near me” tab, pick a county to see posts about its trails.",
-      "clubs": "Join a club, by region or by activity.",
       "post": "Post your first hike: use the post button above."
     },
     "following": {

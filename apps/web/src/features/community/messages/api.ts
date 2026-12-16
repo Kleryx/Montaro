@@ -151,18 +151,11 @@ export function leaveConversation(id: string) {
   return apiFetch(`${base}/${encodeURIComponent(id)}/leave`, { method: 'POST', schema: emptySchema });
 }
 
-// --- what can be chosen: people, clubs, plans, trails ---------------------------------------
+// --- what can be chosen: people, plans, trails ---------------------------------------
 
 export const followingSchema = pageOf(z.object({ user: authorSchema, since: z.string() }));
 export function listFollowing(signal?: AbortSignal) {
   return apiFetch('/api/v1/community/following?limit=100', { schema: followingSchema, signal });
-}
-
-export function listMyClubs(signal?: AbortSignal) {
-  return apiFetch('/api/v1/groups?limit=100', {
-    schema: pageOf(z.object({ id: z.string(), name: z.string() })),
-    signal,
-  });
 }
 
 export function listMyPlans(signal?: AbortSignal) {
