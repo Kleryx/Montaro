@@ -12,6 +12,7 @@ from montaro_api.core import models as m
 from montaro_api.core.db import Database
 from montaro_api.core.errors import AppError
 from montaro_api.core.mail import render_email, send_email
+from montaro_api.modules.community.clubs import hand_over_club
 from montaro_api.modules.groups.schema import GROUP_MEMBERS, GROUPS
 from montaro_api.modules.groups.service import delete_group
 
@@ -40,6 +41,8 @@ async def _notify(db: Database, user_ids: list[uuid.UUID], group_name: str) -> N
 
 async def delete_user_data(db: Database, user_id: uuid.UUID) -> None:
     for group in await db[GROUPS].find({"organizer_id": user_id}).to_list(None):
+        if group.get("kind") == "club" and await hand_over_club(db, group, user_id):
+            continue  # another person runs the club now (#1338)
         members = await db[GROUP_MEMBERS].distinct("user_id", {"group_id": group["_id"]})
         await delete_group(db, group["_id"])
         await _notify(db, [i for i in members if i != user_id], group["name"])

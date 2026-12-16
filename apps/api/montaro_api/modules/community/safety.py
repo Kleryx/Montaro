@@ -28,6 +28,7 @@ from montaro_api.modules.community.safety_schema import (
     MUTES,
     RULE_ACCEPTANCES,
 )
+from montaro_api.modules.community.clubs_schema import TOPIC_COMMENTS, TOPICS
 from montaro_api.modules.community.schema import COMMENTS, FOLLOWS, POSTS
 from montaro_api.modules.groups.schema import GROUPS
 
@@ -173,6 +174,43 @@ async def check_new_comment(db: Database, user_id: uuid.UUID, text: str) -> None
     await _check_rate(db, COMMENTS, user_id, timedelta(minutes=1), COMMENTS_PER_MINUTE)
     await _check_rate(db, COMMENTS, user_id, timedelta(days=1), COMMENTS_PER_DAY)
     await _check_spam(db, user_id, text)
+
+
+TOPICS_PER_HOUR = 5
+TOPICS_PER_DAY = 15
+CLUBS_PER_DAY = 3
+
+
+async def check_new_topic(db: Database, user_id: uuid.UUID, text: str) -> None:
+    """A forum topic of a club (#1338): the rules and suspension of posts, its own limits, and
+    the same spam checks."""
+    await require_may_post(db, user_id)
+    await _check_rate(db, TOPICS, user_id, timedelta(hours=1), TOPICS_PER_HOUR)
+    await _check_rate(db, TOPICS, user_id, timedelta(days=1), TOPICS_PER_DAY)
+    await _check_spam(db, user_id, text)
+
+
+async def check_new_topic_comment(db: Database, user_id: uuid.UUID, text: str) -> None:
+    """A comment in a forum topic of a club (#1338): the limits of comments."""
+    await require_may_post(db, user_id)
+    await _check_rate(db, TOPIC_COMMENTS, user_id, timedelta(minutes=1), COMMENTS_PER_MINUTE)
+    await _check_rate(db, TOPIC_COMMENTS, user_id, timedelta(days=1), COMMENTS_PER_DAY)
+    await _check_spam(db, user_id, text)
+
+
+async def check_new_club(db: Database, user_id: uuid.UUID) -> None:
+    """Creating a club: the rules accepted, not suspended, and a limit per day."""
+    await require_may_post(db, user_id)
+    since = _now() - timedelta(days=1)
+    count = await db[GROUPS].count_documents(
+        {"kind": "club", "organizer_id": user_id, "created_at": {"$gte": since}},
+        limit=CLUBS_PER_DAY,
+    )
+    if count >= CLUBS_PER_DAY:
+        raise AppError(
+            "rate_limited", 429, "Too many requests.",
+            headers={"Retry-After": str(86400)},
+        )  # fmt: skip
 
 
 async def check_new_message(db: Database, user_id: uuid.UUID, text: str) -> None:
