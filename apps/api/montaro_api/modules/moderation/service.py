@@ -14,7 +14,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams, encode_cursor
 from montaro_api.core.registry import collect_moderation_handlers
-from montaro_api.modules.moderation.schema import FLAGS, MODERATION_ITEMS
+from montaro_api.modules.moderation.schema import FLAGS, MODERATION_ITEMS, WARNINGS
 from montaro_api.modules.moderation.schemas import (
     DecisionIn,
     FlagIn,
@@ -24,6 +24,8 @@ from montaro_api.modules.moderation.schemas import (
     Preview,
     PreviewAuthor,
     Target,
+    Warning_,
+    WarningPage,
 )
 
 AUTO_HIDE_AT = 3
@@ -263,6 +265,65 @@ async def list_queue(
     return ItemPage(items=items, next_cursor=next_cursor)
 
 
+# --- warnings --------------------------------------------------------------------------------
+
+
+async def _warn(
+    db: Database, user_id: uuid.UUID, target_type: str, target_id: uuid.UUID, note: str | None
+) -> None:
+    """Records the warning (always shown to the person) and tells them in the app and by the
+    channels they chose. A failed notification does not undo the warning."""
+    await db[WARNINGS].insert_one(
+        {
+            "_id": uuid.uuid4(),
+            "user_id": user_id,
+            "target_type": target_type,
+            "target_id": target_id,
+            "note": note,
+            "created_at": _ms(m.now()),
+        }
+    )
+    try:
+        from montaro_api.modules.notifications.service import notify  # noqa: PLC0415
+
+        await notify(
+            db, user_id, "community_warning",
+            title={"ro": "Avertisment de la moderatori", "en": "Warning from the moderators"},
+            body={
+                "ro": "Un conținut al tău a încălcat regulile comunității. Citește regulile și "
+                "ține cont de ele data viitoare.",
+                "en": "Something you posted broke the community rules. Please read the rules and "
+                "keep them in mind next time.",
+            },
+            url="/community/rules",
+        )  # fmt: skip
+    except Exception:  # noqa: BLE001
+        pass
+
+
+async def list_warnings(db: Database, user_id: uuid.UUID, page: PageParams) -> WarningPage:
+    """The warnings the person received, newest first."""
+    rows = [
+        w
+        async for w in db[WARNINGS]
+        .find({"user_id": user_id})
+        .sort([("created_at", -1), ("_id", -1)])
+        .limit(page.limit)
+    ]
+    return WarningPage(
+        items=[
+            Warning_(
+                id=w["_id"],
+                target=Target(type=w["target_type"], id=w["target_id"]),
+                note=w.get("note"),
+                created_at=w["created_at"],
+            )
+            for w in rows
+        ],
+        next_cursor=None,
+    )
+
+
 # --- decisions -------------------------------------------------------------------------------
 
 
@@ -281,8 +342,10 @@ async def decide(
         raise AppError("conflict", 409, "This item was already decided.")
     handler = handler_for(handlers, doc["target_type"])
     days = payload.ban_user_days or 0
-    if days and payload.action == "approve":
-        raise AppError("validation_error", 422, "A user is not suspended for approved content.")
+    if days and payload.action in ("approve", "warn"):
+        raise AppError(
+            "validation_error", 422, "A user is not suspended by an approval or a warning."
+        )
 
     target_id = doc["target_id"]
     preview = await handler.preview(db, target_id)
@@ -290,6 +353,11 @@ async def decide(
 
     if payload.action == "approve":
         await handler.unhide(db, target_id)
+    elif payload.action == "warn":
+        # The content stays as it is (hidden stays hidden); the author gets a warning.
+        if author_id is None:
+            raise AppError("validation_error", 422, "The content has no author to warn.")
+        await _warn(db, author_id, doc["target_type"], target_id, payload.note)
     elif payload.action == "hide":
         await handler.hide(db, target_id)
     else:

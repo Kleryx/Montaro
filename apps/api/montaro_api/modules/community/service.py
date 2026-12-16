@@ -22,6 +22,8 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
 from montaro_api.modules.activities.schema import ACTIVITIES
+from montaro_api.modules.community import notifications as community_notifications
+from montaro_api.modules.community import safety
 from montaro_api.modules.community.schema import (
     ACTIVITY_TYPES,
     COMMENTS,
@@ -118,7 +120,7 @@ async def visible_to(db: Database, viewer_id: uuid.UUID) -> Document:
     """The query selecting the posts the viewer may see."""
     followed = await _followed_ids(db, viewer_id)
     groups = await _group_ids(db, viewer_id)
-    return {
+    allowed: Document = {
         "$or": [
             {"author_id": viewer_id},
             {"status": "visible", "visibility": "public"},
@@ -126,6 +128,11 @@ async def visible_to(db: Database, viewer_id: uuid.UUID) -> Document:
             {"status": "visible", "visibility": "group", "group_id": {"$in": groups}},
         ]
     }
+    # Blocking works both ways: neither person sees the other's posts (#1341).
+    blocked = await safety.blocked_between(db, viewer_id)
+    if blocked:
+        return {"$and": [{"author_id": {"$nin": blocked}}, allowed]}
+    return allowed
 
 
 async def _load_visible(db: Database, post_id: uuid.UUID, viewer_id: uuid.UUID) -> Document:
@@ -260,6 +267,7 @@ async def _reference_part(db: Database, user_id: uuid.UUID, payload: PostCreate)
 async def create_post(
     db: Database, user_id: uuid.UUID, payload: PostCreate, locale: str
 ) -> Post:
+    await safety.check_new_post(db, user_id, payload.text)
     if payload.visibility == "group":
         assert payload.group_id is not None  # noqa: S101 - checked by PostCreate
         await _require_member(db, user_id, payload.group_id)
@@ -629,10 +637,15 @@ async def add_comment(
     post = await _load_visible(db, post_id, user_id)
     if post["status"] != "visible":
         raise _not_found()
+    await safety.check_new_comment(db, user_id, payload.text)
+    parent_author: uuid.UUID | None = None
     if payload.parent_id is not None:
         parent = await db[COMMENTS].find_one({"_id": payload.parent_id, "post_id": post_id})
         if parent is None or parent["status"] != "visible":
             raise _invalid("parent_id", "not_found")
+        if await safety.is_blocked_between(db, user_id, parent["author_id"]):
+            raise _invalid("parent_id", "not_found")
+        parent_author = parent["author_id"]
         if parent.get("parent_id") is not None:
             raise _invalid("parent_id", "replies_have_one_level")
     doc: Document = {
@@ -647,6 +660,7 @@ async def add_comment(
     }
     await db[COMMENTS].insert_one(doc)
     await db[POSTS].update_one({"_id": post_id}, {"$inc": {"comment_count": 1}})
+    await community_notifications.notify_comment(db, user_id, post, parent_author)
     return (await _to_comments(db, [doc], user_id))[0]
 
 
@@ -679,6 +693,9 @@ async def list_comments(
         "post_id": post_id,
         "$or": [{"status": "visible"}, {"author_id": viewer_id}],
     }
+    blocked = await safety.blocked_between(db, viewer_id)
+    if blocked:
+        query["author_id"] = {"$nin": blocked}
     if page.cursor:
         query = {"$and": [query, _after(page.cursor, direction=1)]}
     rows = [
@@ -732,6 +749,8 @@ async def _target(
     comment = await db[COMMENTS].find_one({"_id": target_id})
     if comment is None or (comment["status"] != "visible" and comment["author_id"] != viewer_id):
         raise _not_found("Comment")
+    if await safety.is_blocked_between(db, viewer_id, comment["author_id"]):
+        raise _not_found("Comment")
     await _load_visible(db, comment["post_id"], viewer_id)
     return COMMENTS
 
@@ -740,8 +759,10 @@ async def react(
     db: Database, user_id: uuid.UUID, target_type: str, target_id: uuid.UUID, kind: str
 ) -> ReactionOut:
     """One reaction per person and item: a new kind replaces the old one."""
+    await safety.require_not_suspended(db, user_id)
     collection = await _target(db, user_id, target_type, target_id)
     key = {"target_type": target_type, "target_id": target_id, "user_id": user_id}
+    added = False
     for _ in range(2):
         existing = await db[REACTIONS].find_one(key)
         if existing is not None:
@@ -759,9 +780,28 @@ async def react(
         except DuplicateKeyError:
             continue  # two requests at once: the second one replaces
         await db[collection].update_one({"_id": target_id}, {"$inc": {f"reaction_counts.{kind}": 1}})
+        added = True
         break
+    if added:  # a new reaction only: changing the kind does not notify again
+        await _notify_reaction(db, user_id, target_type, target_id)
     doc = await db[collection].find_one({"_id": target_id}, {"reaction_counts": 1})
     return ReactionOut(kind=kind, reaction_counts=_counts(doc or {}))  # type: ignore[arg-type]
+
+
+async def _notify_reaction(
+    db: Database, actor_id: uuid.UUID, target_type: str, target_id: uuid.UUID
+) -> None:
+    target = await db[POSTS if target_type == "post" else COMMENTS].find_one({"_id": target_id})
+    if target is None:
+        return
+    post = target
+    if target_type == "comment":
+        post = await db[POSTS].find_one({"_id": target["post_id"]}) or {}
+        if not post:
+            return
+    await community_notifications.notify_reaction(
+        db, actor_id, post, target_type, target["author_id"]
+    )
 
 
 async def unreact(
@@ -785,8 +825,9 @@ async def unreact(
 async def follow(db: Database, user_id: uuid.UUID, followee_id: uuid.UUID) -> FollowOut:
     if followee_id == user_id:
         raise AppError("cannot_follow_self", 422, "You cannot follow yourself.")
+    await safety.require_not_suspended(db, user_id)
     target = await db[m.USERS].find_one({"_id": followee_id, "deleted_at": None}, {"_id": 1})
-    if target is None:
+    if target is None or await safety.is_blocked_between(db, user_id, followee_id):
         raise _not_found("User")
     try:
         await db[FOLLOWS].insert_one(
@@ -798,7 +839,8 @@ async def follow(db: Database, user_id: uuid.UUID, followee_id: uuid.UUID) -> Fo
             }
         )
     except DuplicateKeyError:
-        pass  # already following: the request is repeated, not an error
+        return FollowOut(user_id=followee_id, following=True)  # repeated: no second notification
+    await community_notifications.notify_follow(db, user_id, followee_id)
     return FollowOut(user_id=followee_id, following=True)
 
 
