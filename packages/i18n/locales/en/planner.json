@@ -1,17 +1,19 @@
 {
   "title": "Planner",
   "panelLabel": "Route planner",
-  "profile": {
-    "label": "Profile",
+  "activity": {
+    "label": "What you do",
     "hiking": "Hiking",
+    "via_ferrata": "Via ferrata",
     "mtb": "MTB",
-    "bicycle": "Bicycle",
-    "running": "Running"
-  },
-  "options": {
-    "label": "Routing options",
-    "preferMarked": "Prefer marked trails",
-    "avoidRoads": "Avoid roads"
+    "running": "Running",
+    "trekking": "Multi-day trekking",
+    "ski_touring": "Ski touring",
+    "snowshoe": "Snowshoeing",
+    "nordic_walking": "Nordic walking",
+    "bicycle": "Cycling",
+    "photography": "Photo and nature",
+    "untimed": "The route follows walking paths. We do not estimate the time for this activity, so it shows as “unknown”. Check the conditions and the gear you need separately."
   },
   "actions": {
     "label": "Plan actions",
@@ -22,7 +24,7 @@
   },
   "points": {
     "heading": "Route points",
-    "empty": "Tap the map or add coordinates to start.",
+    "empty": "Tap the map to start.",
     "item": "Point {n}",
     "marker": "Marker {label}",
     "up": "Move up",
@@ -36,13 +38,6 @@
     "dragHint": "You can also reorder points by dragging them with the mouse or finger, or with the \"Move up\" and \"Move down\" buttons.",
     "dragFor": "Drag to move point {n}",
     "moved": "Point {from} moved to position {to} of {total}."
-  },
-  "coordinates": {
-    "label": "Add a point by coordinates",
-    "hint": "Latitude, longitude. Example: 45.4012, 25.4563",
-    "submit": "Add point",
-    "invalid": "Invalid coordinates. Use the format 45.4012, 25.4563.",
-    "outOfRange": "Latitude must be between -90 and 90, and longitude between -180 and 180."
   },
   "selected": {
     "title": "Point {n}",
@@ -81,15 +76,15 @@
     "steps": {
       "1": {
         "title": "Put points on the map",
-        "body": "Tap or click the map to add points; the route is calculated on trails between them. You can also add a point by coordinates (latitude, longitude) from the form on the right. A plan can have a limited number of points."
+        "body": "Tap or click the map to add points; the route is calculated on paths between them. A plan can have a limited number of points."
       },
       "2": {
         "title": "Adjust the route",
         "body": "Drag a marker to move it, or tap it to delete it. Dragging the route line adds a new point there. The „Route points” list lets you move points Up and Down without the map. Below the map you also have Undo, Redo, Reverse and Clear all."
       },
       "3": {
-        "title": "Pick the profile",
-        "body": "Choose Hiking, MTB, Bicycle or Running, then, if you want, tick „Prefer marked trails” or „Avoid roads”. The route is recalculated after your choice."
+        "title": "Choose the activity",
+        "body": "Choose what you do: hiking, via ferrata, MTB, running and more. The route is recalculated after you choose. Below you can put on the map the places where you camp, and add the departure and return times, notes and your gear."
       },
       "4": {
         "title": "Read the statistics",

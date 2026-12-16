@@ -258,6 +258,7 @@ async def public_plan(db: Database, token: str, now: datetime | None = None) -> 
         name=plan.name,
         description=plan.description,
         profile=plan.profile,
+        activity=plan.activity,
         stats=plan.stats,
         waypoints=[Waypoint(lon=w.lon, lat=w.lat) for w in plan.waypoints],
         geometry=LineStringGeometry(coordinates=plan.geometry.coordinates),

@@ -97,7 +97,7 @@ export function PublicPlanPage({ token }: { token: string }) {
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm sm:grid-cols-5">
         {fact(
           t('public.profile'),
-          tPlanner(`profile.${plan.profile}`),
+          tPlanner(`activity.${plan.activity ?? plan.profile}`),
         )}
         {fact(
           t('public.length'),

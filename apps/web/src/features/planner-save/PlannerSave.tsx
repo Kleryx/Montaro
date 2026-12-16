@@ -5,12 +5,21 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 
-import { usePlannerStore } from '@/features/planner/store';
-import { planPoint } from '@/features/planner/types';
+import { type PlannerState, usePlannerStore } from '@/features/planner/store';
+import { EMPTY_TRIP, type PlanContent, planPoint } from '@/features/planner/types';
+import { returnBeforeDeparture } from '@/features/planner-trip/times';
 import { routing } from '@/i18n/routing';
 import { ApiError } from '@/lib/api';
 
-import { createPlan, fetchPlan, type Plan, type PlanInput, plansKey, updatePlan } from './api';
+import {
+  createPlan,
+  fetchPlan,
+  type Plan,
+  type PlanInput,
+  plansKey,
+  tripOf,
+  updatePlan,
+} from './api';
 import { PlanShare } from './PlanShare';
 import {
   clearPendingRoute,
@@ -22,6 +31,36 @@ import {
 
 const NAME_MAX = 120;
 const DESCRIPTION_MAX = 2000;
+
+const EMPTY_SIGNATURE = signatureOf({
+  waypoints: [],
+  profile: 'hiking',
+  activity: 'hiking',
+  trip: EMPTY_TRIP,
+  camps: [],
+});
+
+/** What the planner holds now. */
+function contentOf(state: PlannerState): PlanContent {
+  return {
+    waypoints: state.waypoints.map(planPoint),
+    profile: state.profile,
+    activity: state.activity,
+    trip: state.trip,
+    camps: state.camps.map(({ lon, lat, kind }) => ({ lon, lat, kind })),
+  };
+}
+
+/** What a saved plan holds; a plan without an activity was made for its profile. */
+function contentOfPlan(plan: Plan): PlanContent {
+  return {
+    waypoints: plan.waypoints,
+    profile: plan.profile,
+    activity: plan.activity ?? plan.profile,
+    trip: plan.trip ? tripOf(plan.trip) : EMPTY_TRIP,
+    camps: plan.camps,
+  };
+}
 
 type Message =
   | { kind: 'saved' | 'updated' | 'loaded' }
@@ -57,12 +96,18 @@ export function PlannerSave() {
   }, []);
 
   const waypoints = usePlannerStore((state) => state.waypoints);
-  const profile = usePlannerStore((state) => state.profile);
+  const signature = usePlannerStore((state) => signatureOf(contentOf(state)));
+  // Nothing put in the planner yet: the activity alone is not worth a warning.
+  const empty = usePlannerStore(
+    (state) =>
+      state.waypoints.length === 0 && state.camps.length === 0 && state.trip === EMPTY_TRIP,
+  );
+  const tripInvalid = usePlannerStore((state) => returnBeforeDeparture(state.trip));
   const status = usePlannerStore((state) => state.status);
 
   const [open, setOpen] = useState<Plan | null>(null);
   const openId = useRef<string | null>(null);
-  const [baseline, setBaseline] = useState(() => signatureOf([], 'hiking'));
+  const [baseline, setBaseline] = useState(EMPTY_SIGNATURE);
   const [dialog, setDialog] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -75,8 +120,8 @@ export function PlannerSave() {
   const [visibility, setVisibility] = useState<'private' | 'link'>('private');
   const [nameError, setNameError] = useState<string | null>(null);
 
-  const dirty = signatureOf(waypoints, profile) !== baseline;
-  const canSave = waypoints.length >= 2 && status !== 'loading' && !busy;
+  const dirty = signature !== baseline && !empty;
+  const canSave = waypoints.length >= 2 && status !== 'loading' && !busy && !tripInvalid;
 
   // Restores the route an anonymous user had before signing in.
   const restored = useRef(false);
@@ -88,9 +133,8 @@ export function PlannerSave() {
     clearPendingRoute();
     usePlannerStore.getState().loadPlan({
       name: '',
-      waypoints: pending.waypoints,
       geometry: null,
-      profile: pending.profile,
+      ...pending,
     });
   }, [planParam]);
 
@@ -104,13 +148,12 @@ export function PlannerSave() {
       .then((plan) => {
         usePlannerStore.getState().loadPlan({
           name: plan.name,
-          waypoints: plan.waypoints,
           geometry: plan.geometry,
-          profile: plan.profile,
+          ...contentOfPlan(plan),
         });
         openId.current = plan.id;
         setOpen(plan);
-        setBaseline(signatureOf(plan.waypoints, plan.profile));
+        setBaseline(signatureOf(contentOfPlan(plan)));
         setShareUrl(plan.share_url);
         setMessage({ kind: 'loaded' });
       })
@@ -128,31 +171,26 @@ export function PlannerSave() {
 
   // Unsaved changes: the browser asks before the page is left.
   useEffect(() => {
-    if (!dirty || waypoints.length === 0) return;
+    if (!dirty) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = '';
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [dirty, waypoints.length]);
+  }, [dirty]);
 
-  const snapshot = useCallback((): Pick<PlanInput, 'waypoints' | 'geometry' | 'profile'> => {
+  const snapshot = useCallback((): PlanContent & Pick<PlanInput, 'geometry'> => {
     const state = usePlannerStore.getState();
     const geometry = state.loadedGeometry ?? state.route?.geometry ?? null;
     return {
-      waypoints: state.waypoints.map(planPoint),
+      ...contentOf(state),
       geometry: geometry ? { type: 'LineString', coordinates: geometry.coordinates } : null,
-      profile: state.profile,
     };
   }, []);
 
   function goToLogin() {
-    const state = usePlannerStore.getState();
-    storePendingRoute({
-      waypoints: state.waypoints.map(planPoint),
-      profile: state.profile,
-    });
+    storePendingRoute(contentOf(usePlannerStore.getState()));
     const prefix = locale === routing.defaultLocale ? '' : `/${locale}`;
     const path = window.location.pathname;
     const here = `${prefix && path.startsWith(prefix) ? path.slice(prefix.length) || '/' : path}${window.location.search}`;
@@ -162,7 +200,7 @@ export function PlannerSave() {
   function afterSave(plan: Plan, kind: 'saved' | 'updated') {
     openId.current = plan.id;
     setOpen(plan);
-    setBaseline(signatureOf(plan.waypoints, plan.profile));
+    setBaseline(signatureOf(contentOfPlan(plan)));
     setShareUrl(plan.share_url);
     setMessage({ kind });
     setCopied(false);
@@ -257,7 +295,7 @@ export function PlannerSave() {
           {t(`status.${message.kind}`)}
         </p>
       ) : null}
-      {dirty && waypoints.length > 0 ? (
+      {dirty ? (
         <p role="status" className="text-sm text-text-muted">
           {t('unsaved')}
         </p>

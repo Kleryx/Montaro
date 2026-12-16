@@ -10,13 +10,14 @@ import type {
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { CAMP_ICON } from '@/features/planner-camps/icons';
 import { type MapLayerInput, useMap, useMapConfig, useMapLayer } from '@/features/map';
 
 import { markerLabel } from './coords';
 import { failedPoint } from './errors';
 import { insertionIndex } from './geometry';
 import { usePlannerStore } from './store';
-import type { Waypoint } from './types';
+import type { Camp, Waypoint } from './types';
 
 const GROUP = 'planner';
 const ROUTE_SOURCE = 'planner-route';
@@ -26,6 +27,8 @@ const LOADED_LAYER = 'planner-loaded-line';
 const ROUTE_HIT_LAYER = 'planner-route-hit';
 const POINTS_LAYER = 'planner-points-circle';
 const LABELS_LAYER = 'planner-points-label';
+const CAMPS_SOURCE = 'planner-camps';
+const CAMPS_LAYER = 'planner-camps-circle';
 
 /** Space kept around a trail when the map frames it, in pixels. */
 const FIT_PADDING_PX = 48;
@@ -40,6 +43,7 @@ const CLICK_AFTER_DRAG_MS = 300;
 const ROUTE_COLOR = '#0b5cad';
 const POINT_COLOR = '#1d4ed8';
 const ERROR_COLOR = '#b91c1c';
+const CAMP_COLOR = '#c2410c';
 
 type Position = [number, number];
 interface Feature {
@@ -77,6 +81,16 @@ export function pointsData(
         geometry: { type: 'Point', coordinates: [lon, lat] },
       };
     }),
+  );
+}
+
+function campsData(camps: readonly Camp[]): Collection {
+  return emptyCollection(
+    camps.map(({ id, kind, lon, lat }) => ({
+      type: 'Feature',
+      properties: { id, icon: `poi-${CAMP_ICON[kind]}` },
+      geometry: { type: 'Point', coordinates: [lon, lat] },
+    })),
   );
 }
 
@@ -149,16 +163,20 @@ type PointerEvent = MapLayerMouseEvent | MapLayerTouchEvent;
  */
 export function PlannerMap() {
   const t = useTranslations('planner');
+  const tTrip = useTranslations('planner-trip');
   const { map, styleVersion, reducedMotion } = useMap();
   const glyphs = useMapConfig().data?.glyphs;
   const waypoints = usePlannerStore((state) => state.waypoints);
   const route = usePlannerStore((state) => state.route);
   const loadedGeometry = usePlannerStore((state) => state.loadedGeometry);
   const error = usePlannerStore((state) => state.error);
+  const camps = usePlannerStore((state) => state.camps);
+  const placing = usePlannerStore((state) => state.placing);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const failedIndex = failedPoint(error);
   const points = useMemo(() => pointsData(waypoints, failedIndex), [waypoints, failedIndex]);
+  const campPoints = useMemo(() => campsData(camps), [camps]);
   const lines = useMemo(
     () => routeData(route?.geometry.coordinates ?? null, loadedGeometry?.coordinates ?? null, null),
     [route, loadedGeometry],
@@ -246,6 +264,53 @@ export function PlannerMap() {
     ],
   });
 
+  // Places to camp (#1424): the symbol of the POI map on a white disc with an orange ring, so a
+  // camp of the plan is not taken for a hut or a camp site of the map.
+  useMapLayer({
+    id: CAMPS_SOURCE,
+    group: GROUP,
+    source: { type: 'geojson', data: campPoints },
+    layers: [
+      {
+        id: CAMPS_LAYER,
+        type: 'circle',
+        paint: {
+          'circle-radius': 17,
+          'circle-color': '#ffffff',
+          'circle-stroke-color': CAMP_COLOR,
+          'circle-stroke-width': 3,
+        },
+      },
+      {
+        id: 'planner-camps-icon',
+        type: 'symbol',
+        layout: {
+          'icon-image': ['get', 'icon'],
+          'icon-size': 0.85,
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      },
+    ],
+  });
+
+  // While a camp is being placed, the pointer says that the next press puts it.
+  useEffect(() => {
+    if (!map || !placing) return;
+    const canvas = map.getCanvas();
+    const before = canvas.style.cursor;
+    canvas.style.cursor = 'crosshair';
+    // On a phone the kinds are far below the map: bring it back, so that it can be pressed.
+    const container = map.getContainer();
+    const { top, bottom } = container.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) {
+      container.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    return () => {
+      canvas.style.cursor = before;
+    };
+  }, [map, placing]);
+
   // Frames the map on a plan loaded from a trail (`?from_trail`): once on the trail line, then once
   // on the route calculated from its points. Only when the map is ready and the user has not moved
   // the map by hand; a new loaded trail starts over.
@@ -298,7 +363,8 @@ export function PlannerMap() {
     if (!map) return;
     (map.getSource(POINTS_SOURCE) as GeoJSONSource | undefined)?.setData(points);
     (map.getSource(ROUTE_SOURCE) as GeoJSONSource | undefined)?.setData(lines);
-  }, [map, points, lines]);
+    (map.getSource(CAMPS_SOURCE) as GeoJSONSource | undefined)?.setData(campPoints);
+  }, [map, points, lines, campPoints]);
 
   useEffect(() => {
     if (!map) return;
@@ -325,7 +391,8 @@ export function PlannerMap() {
     };
 
     const begin = (event: PointerEvent, next: Drag | null) => {
-      if (drag || !next) return;
+      // A camp can be put right on a point or on the route: the press is not a drag then.
+      if (drag || !next || store.getState().placing) return;
       event.preventDefault();
       drag = next;
     };
@@ -401,6 +468,20 @@ export function PlannerMap() {
 
     const onClick = (event: MapLayerMouseEvent) => {
       if (Date.now() - lastDragEnd < CLICK_AFTER_DRAG_MS) return;
+      const { placing: kind } = store.getState();
+      if (kind) {
+        const at = event.lngLat.wrap();
+        store.getState().addCamp({ lon: at.lng, lat: at.lat, kind });
+        return;
+      }
+      if (map.getLayer(CAMPS_LAYER)) {
+        const camp = map.queryRenderedFeatures(event.point, { layers: [CAMPS_LAYER] })[0];
+        const id: unknown = camp?.properties?.id;
+        if (typeof id === 'string') {
+          setSelectedId(id);
+          return;
+        }
+      }
       const layers = [POINTS_LAYER, ROUTE_HIT_LAYER].filter((id) => map.getLayer(id));
       if (layers.length > 0 && map.queryRenderedFeatures(event.point, { layers }).length > 0) {
         return;
@@ -437,6 +518,45 @@ export function PlannerMap() {
 
   const selectedIndex = waypoints.findIndex((point) => point.id === selectedId);
   const selected = selectedIndex >= 0 ? waypoints[selectedIndex] : undefined;
+  const camp = camps.find((item) => item.id === selectedId);
+
+  if (placing) {
+    return (
+      <div className="absolute top-2 left-2 flex max-w-[calc(100%-4.5rem)] flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-2 text-text shadow-raised">
+        <span className="px-2 font-medium">
+          {tTrip('camps.onMap', { kind: tTrip(`camps.kind.${placing}`) })}
+        </span>
+        <Button variant="secondary" onClick={() => usePlannerStore.getState().setPlacing(null)}>
+          {tTrip('camps.cancel')}
+        </Button>
+      </div>
+    );
+  }
+
+  if (camp) {
+    const kind = tTrip(`camps.kind.${camp.kind}`);
+    return (
+      <div
+        role="dialog"
+        aria-label={kind}
+        className="absolute top-2 left-2 flex items-center gap-2 rounded-lg border border-border bg-surface p-2 text-text shadow-raised"
+      >
+        <span className="px-2 font-medium">{kind}</span>
+        <Button
+          variant="danger"
+          onClick={() => {
+            usePlannerStore.getState().removeCamp(camp.id);
+            setSelectedId(null);
+          }}
+        >
+          {tTrip('remove')}
+        </Button>
+        <Button variant="secondary" onClick={() => setSelectedId(null)}>
+          {t('selected.close')}
+        </Button>
+      </div>
+    );
+  }
 
   return selected ? (
     <div

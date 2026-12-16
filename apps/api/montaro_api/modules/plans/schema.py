@@ -13,6 +13,19 @@ PLANS = "plans"
 PLAN_SHARES = "plan_shares"
 PROFILES = ("hiking", "mtb", "bicycle", "running")
 VISIBILITIES = ("private", "link")
+ACTIVITIES = (
+    "hiking",
+    "trekking",
+    "via_ferrata",
+    "mtb",
+    "bicycle",
+    "running",
+    "nordic_walking",
+    "ski_touring",
+    "snowshoe",
+    "photography",
+)
+CAMP_KINDS = ("tent", "refuge", "hut")
 
 _UUID = {"bsonType": "binData"}
 _NUMBER_OR_NULL = {"bsonType": ["int", "long", "null"]}
@@ -66,6 +79,26 @@ VALIDATORS = {
                         "duration_s": _NUMBER_OR_NULL,
                         "min_ele_m": _NUMBER_OR_NULL,
                         "max_ele_m": _NUMBER_OR_NULL,
+                    },
+                },
+                # #1424. Optional: plans saved before do not have them, so nothing is migrated.
+                "activity": {"enum": [*ACTIVITIES, None]},
+                "trip": {
+                    "bsonType": ["object", "null"],
+                    "properties": {
+                        "departure_at": {"bsonType": ["date", "null"]},
+                        "return_at": {"bsonType": ["date", "null"]},
+                        "notes": {"bsonType": "string", "maxLength": 2000},
+                        "gear": {"bsonType": "array", "maxItems": 100},
+                    },
+                },
+                "camps": {
+                    "bsonType": "array",
+                    "maxItems": 30,
+                    "items": {
+                        "bsonType": "object",
+                        "required": ["lon", "lat", "kind"],
+                        "properties": {"kind": {"enum": list(CAMP_KINDS)}},
                     },
                 },
                 # "public" is deliberately not allowed for plans.

@@ -12,6 +12,13 @@ def _iso(value: Any) -> str:
     return str(value.isoformat().replace("+00:00", "Z"))
 
 
+def _trip(trip: dict[str, Any] | None) -> dict[str, Any] | None:
+    if trip is None:
+        return None
+    times = {k: _iso(trip[k]) if trip.get(k) else None for k in ("departure_at", "return_at")}
+    return {**trip, **times}
+
+
 async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
     rows = [
         r async for r in db[PLANS].find({"user_id": user_id}).sort([("created_at", 1), ("_id", 1)])
@@ -23,6 +30,9 @@ async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
                 "name": r["name"],
                 "description": r["description"],
                 "profile": r["profile"],
+                "activity": r.get("activity"),
+                "trip": _trip(r.get("trip")),
+                "camps": r.get("camps", []),
                 "waypoints": r["waypoints"],
                 "geometry": r["geometry"],
                 "stats": r["stats"],

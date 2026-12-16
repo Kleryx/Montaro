@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
+    AwareDatetime,
     BaseModel,
     ConfigDict,
     Field,
@@ -20,7 +21,26 @@ Visibility = Literal["private", "link"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Description = Annotated[str, StringConstraints(max_length=2000)]
 
+# What the user does on the trip (#1424). It is not the routing profile: several activities use
+# the paths in the same way, and `profile` stays one of the four the routing service knows.
+Activity = Literal[
+    "hiking",
+    "trekking",
+    "via_ferrata",
+    "mtb",
+    "bicycle",
+    "running",
+    "nordic_walking",
+    "ski_touring",
+    "snowshoe",
+    "photography",
+]
+# The walking-time model does not describe these, so their duration stays unknown.
+UNTIMED_ACTIVITIES = frozenset({"via_ferrata", "ski_touring", "snowshoe"})
+
 MAX_WAYPOINTS = 50
+MAX_CAMPS = 30
+MAX_GEAR = 100
 MAX_GEOMETRY_POINTS = 20_000
 
 
@@ -35,6 +55,50 @@ class Night(BaseModel):
 
 class PlanWaypoint(Waypoint):
     night: Night | None = None
+
+
+class Camp(Waypoint):
+    """A place to camp, put by the user on the map (#1424); it is not a point of the route."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["tent", "refuge", "hut"]
+
+
+class GearEntry(BaseModel):
+    """A line of the packing checklist: an item of the app's catalogue (`key`) or the user's own
+    (`name`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    key: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z_]{0,39}$")] | None = None
+    name: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None
+    ) = None
+    packed: bool = False
+
+    @model_validator(mode="after")
+    def _one_of(self) -> Self:
+        if (self.key is None) == (self.name is None):
+            raise ValueError("send exactly one of key and name")
+        return self
+
+
+class Trip(BaseModel):
+    """The practical side of the trip (#1424). Times the user has not chosen are null."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    departure_at: AwareDatetime | None = None
+    return_at: AwareDatetime | None = None
+    notes: Annotated[str, StringConstraints(max_length=2000)] = ""
+    gear: list[GearEntry] = Field(default=[], max_length=MAX_GEAR)
+
+    @model_validator(mode="after")
+    def _return_after_departure(self) -> Self:
+        if self.departure_at and self.return_at and self.return_at <= self.departure_at:
+            raise ValueError("return_at must be after departure_at")
+        return self
 
 
 class GeometryIn(BaseModel):
@@ -65,6 +129,9 @@ class PlanCreate(BaseModel):
     waypoints: list[PlanWaypoint] = Field(min_length=2, max_length=MAX_WAYPOINTS)
     geometry: GeometryIn | None = None
     visibility: Visibility = "private"
+    activity: Activity | None = None
+    trip: Trip | None = None
+    camps: list[Camp] = Field(default=[], max_length=MAX_CAMPS)
 
 
 class PlanPatch(BaseModel):
@@ -81,10 +148,13 @@ class PlanPatch(BaseModel):
     )
     geometry: GeometryIn | None = None
     visibility: Visibility | None = None
+    activity: Activity | None = None
+    trip: Trip | None = None
+    camps: list[Camp] | None = Field(default=None, max_length=MAX_CAMPS)
 
     @model_validator(mode="after")
     def _no_null_for_required(self) -> Self:
-        for field in ("name", "profile", "waypoints", "visibility"):
+        for field in ("name", "profile", "waypoints", "visibility", "camps"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         return self
@@ -105,6 +175,8 @@ class PlanSummary(BaseModel):
     name: str
     description: str | None
     profile: Profile
+    # Null for plans saved before #1424: their activity is the profile.
+    activity: Activity | None = None
     stats: PlanStats
     visibility: Visibility
     share_url: str | None
@@ -115,6 +187,8 @@ class PlanSummary(BaseModel):
 class Plan(PlanSummary):
     waypoints: list[PlanWaypoint]
     geometry: LineStringGeometry
+    trip: Trip | None = None
+    camps: list[Camp] = []
 
 
 class PlanPage(BaseModel):
@@ -185,6 +259,7 @@ class PublicPlan(BaseModel):
     name: str
     description: str | None
     profile: Profile
+    activity: Activity | None = None
     stats: PlanStats
     waypoints: list[Waypoint]
     geometry: LineStringGeometry

@@ -1,25 +1,20 @@
-import type { PlanPoint, Profile } from '@/features/planner/types';
+import type { PlanContent } from '@/features/planner/types';
 
 const KEY = 'montaro:planner-save:pending';
 
-export interface PendingRoute {
-  waypoints: PlanPoint[];
-  profile: Profile;
-}
-
 /** The plan as a comparable string: what "unsaved changes" is measured against. */
-export function signatureOf(
-  waypoints: PlanPoint[],
-  profile: Profile,
-): string {
+export function signatureOf({ waypoints, activity, trip, camps }: PlanContent): string {
   return JSON.stringify([
-    profile,
+    activity,
     waypoints.map(({ lon, lat, night }) => [lon, lat, night ? night.sleep_min : 'no-night']),
+    [trip.departure, trip.return, trip.notes],
+    trip.gear.map((entry) => ['key' in entry ? entry.key : `+${entry.name}`, entry.packed]),
+    camps.map(({ lon, lat, kind }) => [lon, lat, kind]),
   ]);
 }
 
-/** Keeps the route of an anonymous user until they come back from signing in. */
-export function storePendingRoute(route: PendingRoute): void {
+/** Keeps the plan of an anonymous user until they come back from signing in. */
+export function storePendingRoute(route: PlanContent): void {
   try {
     window.sessionStorage.setItem(KEY, JSON.stringify(route));
   } catch {
@@ -27,12 +22,12 @@ export function storePendingRoute(route: PendingRoute): void {
   }
 }
 
-export function readPendingRoute(): PendingRoute | null {
+export function readPendingRoute(): PlanContent | null {
   try {
     const raw = window.sessionStorage.getItem(KEY);
     if (!raw) return null;
-    const value = JSON.parse(raw) as PendingRoute;
-    return Array.isArray(value.waypoints) && value.waypoints.length > 0 ? value : null;
+    const value = JSON.parse(raw) as PlanContent;
+    return Array.isArray(value.waypoints) ? value : null;
   } catch {
     return null;
   }

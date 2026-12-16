@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { apiFetch } from '@/lib/api';
 
-import type { Profile, RouteOptions, Waypoint } from './types';
+import type { Profile, Waypoint } from './types';
 
 const lineStringSchema = z.object({
   type: z.literal('LineString'),
@@ -51,7 +51,6 @@ export type RouteResponse = z.infer<typeof routeResponseSchema>;
 export interface RouteRequest {
   waypoints: Pick<Waypoint, 'lon' | 'lat'>[];
   profile: Profile;
-  options: RouteOptions;
 }
 
 export function fetchRoute(request: RouteRequest, signal?: AbortSignal): Promise<RouteResponse> {
@@ -60,7 +59,6 @@ export function fetchRoute(request: RouteRequest, signal?: AbortSignal): Promise
     body: {
       waypoints: request.waypoints.map(({ lon, lat }) => ({ lon, lat })),
       profile: request.profile,
-      options: request.options,
     },
     schema: routeResponseSchema,
     signal,

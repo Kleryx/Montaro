@@ -62,7 +62,7 @@
   "public": {
     "loading": "Loading the plan…",
     "gone": "This link does not work. It may have expired or been stopped by its owner.",
-    "profile": "Profile",
+    "profile": "Activity",
     "length": "Length",
     "ascent": "Ascent",
     "descent": "Descent",

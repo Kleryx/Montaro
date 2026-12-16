@@ -14,6 +14,7 @@ export function ActionBar() {
   const canUndo = usePlannerStore((state) => state.past.length > 0);
   const canRedo = usePlannerStore((state) => state.future.length > 0);
   const count = usePlannerStore((state) => state.waypoints.length);
+  const camps = usePlannerStore((state) => state.camps.length);
   const { undo, redo, reverse, clear } = usePlannerStore.getState();
 
   return (
@@ -37,7 +38,7 @@ export function ActionBar() {
       <Button variant="secondary" disabled={count < 2} onClick={reverse}>
         {t('actions.reverse')}
       </Button>
-      <Button variant="secondary" disabled={count === 0} onClick={clear}>
+      <Button variant="secondary" disabled={count === 0 && camps === 0} onClick={clear}>
         {t('actions.clear')}
       </Button>
     </div>
