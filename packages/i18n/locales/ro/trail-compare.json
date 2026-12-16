@@ -4,12 +4,15 @@
   "back": "Înapoi la explorare",
   "toggle": {
     "label": "Compară",
+    "selected": "În comparație",
     "aria": "Compară traseul {name}",
     "limit": "Poți compara cel mult 3 trasee. Scoate unul ca să adaugi altul."
   },
   "bar": {
     "region": "Trasee de comparat",
     "open": "Compară ({count})",
+    "add": "Alege încă un traseu",
+    "addAria": "Un traseu ales. Alege încă unul ca să compari",
     "openAria": "Compară cele {count} trasee alese",
     "clear": "Golește selecția"
   },
@@ -109,6 +112,7 @@
     "note": "Distanța la start e în linie dreaptă, de la locația ta. Locația nu e salvată."
   },
   "pick": {
+    "addAnother": "Adaugă alt traseu",
     "searchLabel": "Caută un traseu",
     "searchHint": "Scrie cel puțin 2 litere din numele traseului sau alege un card din listă.",
     "results": "Rezultate",

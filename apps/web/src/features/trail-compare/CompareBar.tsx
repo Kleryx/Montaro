@@ -7,14 +7,18 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import './compare-bar.css';
 import { clearCompare, MIN_COMPARE, useCompareSelection, useLimitNotice } from './selection';
 
-/** The floating "Compare (n)" button: shown with two or more trails chosen. */
+/**
+ * The floating bar of the comparison. With one trail chosen it says so and leads to `/compare`,
+ * where a second one can be added (#1421); from two on it is the "Compare (n)" button.
+ */
 export function CompareBar() {
   const t = useTranslations('trail-compare');
   const router = useRouter();
   const pathname = usePathname();
   const slugs = useCompareSelection();
   const limit = useLimitNotice();
-  if (slugs.length < MIN_COMPARE && !limit) return null;
+  if (slugs.length === 0 && !limit) return null;
+  const ready = slugs.length >= MIN_COMPARE;
   return (
     <div
       role="region"
@@ -26,11 +30,11 @@ export function CompareBar() {
           {t('toggle.limit')}
         </p>
       ) : null}
-      {slugs.length >= MIN_COMPARE ? (
+      {slugs.length > 0 ? (
         <div className="flex items-center gap-2 rounded-full bg-surface p-1 text-text shadow-lg">
           <Link
             href={`/compare?slugs=${slugs.map(encodeURIComponent).join(',')}`}
-            aria-label={t('bar.openAria', { count: slugs.length })}
+            aria-label={ready ? t('bar.openAria', { count: slugs.length }) : t('bar.addAria')}
             onClick={(event) => {
               // Plain clicks carry the Explore query and map hash along, so "Back to explore"
               // can restore the same map and filters (#826); modified clicks keep the plain link.
@@ -44,7 +48,7 @@ export function CompareBar() {
             }}
             className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-semibold text-on-brand shadow-sm transition duration-150 hover:bg-brand/85 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-[0.97] motion-safe:hover:-translate-y-px motion-reduce:transition-none"
           >
-            {t('bar.open', { count: slugs.length })}
+            {ready ? t('bar.open', { count: slugs.length }) : t('bar.add')}
           </Link>
           <button
             type="button"

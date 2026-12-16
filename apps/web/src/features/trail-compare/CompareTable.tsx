@@ -178,7 +178,7 @@ export function CompareTable({
         <caption className="sr-only">{t('tableCaption')}</caption>
         <thead>
           <tr>
-            <td className="p-2" />
+            <td className="sticky -left-px z-10 bg-bg p-2" />
             {columns.map((column) => (
               <th
                 key={column.slug}
@@ -208,9 +208,12 @@ export function CompareTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.key} className="border-b border-border">
-              <th scope="row" className="p-2 font-medium text-text-muted">
+              <th
+                scope="row"
+                className="sticky -left-px z-10 max-w-32 bg-bg p-2 font-medium text-text-muted sm:max-w-none"
+              >
                 <span className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className="inline-flex w-4 justify-center text-brand">
+                  <span aria-hidden="true" className="inline-flex w-4 shrink-0 justify-center text-brand">
                     {row.icon}
                   </span>
                   {row.label}
