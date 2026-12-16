@@ -17,6 +17,7 @@ import {
   listMessages,
   markRead,
   messagesKey,
+  unreadKey,
 } from './api';
 import { Composer } from './Composer';
 import { MessageItem } from './Message';
@@ -106,7 +107,10 @@ export function ChatView({ id, live }: { id: string; live: boolean }) {
     if (!newest) return;
     bottom.current?.scrollIntoView?.({ block: 'end' });
     void markRead(id)
-      .then(() => client.invalidateQueries({ queryKey: conversationsKey }))
+      .then(() => {
+        void client.invalidateQueries({ queryKey: unreadKey });
+        return client.invalidateQueries({ queryKey: conversationsKey });
+      })
       .catch(() => undefined);
   }, [newest, id, client]);
 

@@ -1,0 +1,88 @@
+{
+  "title": "Prieteni",
+  "intro": "Prietenii pot să-și scrie între ei. Poți fi găsit doar dacă ai bifat „Apar în comunitate”, iar cererile le poți opri din Setări, la Confidențialitate.",
+  "tabsLabel": "Secțiuni de prieteni",
+  "tabs": {
+    "friends": "Prieteni",
+    "received": "Cereri primite",
+    "receivedCount": "Cereri primite ({count})",
+    "sent": "Cereri trimise",
+    "find": "Găsește oameni"
+  },
+  "loading": "Se încarcă…",
+  "loadError": "Nu am putut încărca lista. Încearcă din nou.",
+  "retry": "Reîncearcă",
+  "close": "Închide",
+  "loginRequired": "Autentifică-te ca să vezi prietenii.",
+  "login": "Autentifică-te",
+  "noHandle": "fără profil încă",
+  "message": "Mesaj",
+  "add": "Adaugă prieten",
+  "accept": "Acceptă",
+  "decline": "Refuză",
+  "cancel": "Anulează cererea",
+  "state": {
+    "friend": "Prieteni",
+    "sent": "Cerere trimisă",
+    "noRequests": "Nu primește cereri"
+  },
+  "errors": {
+    "notAllowed": "Această persoană nu primește cereri de prietenie.",
+    "notListed": "Bifează „Apar în comunitate” în Setări, la Confidențialitate, ca să folosești prietenii.",
+    "tooMany": "Prea multe cereri într-un timp scurt. Încearcă mai târziu.",
+    "failed": "Nu am putut face asta. Încearcă din nou."
+  },
+  "friends": {
+    "filter": "Caută printre prieteni",
+    "noMatch": "Niciun prieten nu se potrivește.",
+    "since": "prieteni din {date}",
+    "remove": "Șterge",
+    "empty": {
+      "title": "Niciun prieten încă",
+      "text": "Caută oameni în „Găsește oameni” și trimite o cerere. Când o acceptă, apar aici."
+    },
+    "confirm": {
+      "title": "Ștergi prietenul?",
+      "text": "{name} nu va mai fi în lista ta de prieteni. Mesajele de până acum rămân. Poți trimite o cerere nouă oricând.",
+      "keep": "Păstrează",
+      "remove": "Șterge"
+    }
+  },
+  "received": {
+    "empty": {
+      "title": "Nicio cerere primită",
+      "text": "Când cineva îți trimite o cerere de prietenie, o vezi aici."
+    }
+  },
+  "sent": {
+    "empty": {
+      "title": "Nicio cerere trimisă",
+      "text": "Cererile trimise și încă fără răspuns apar aici."
+    }
+  },
+  "find": {
+    "label": "Caută după nume sau după @handle",
+    "hint": "Scrie cel puțin {min} caractere. Apar doar oamenii care au bifat „Apar în comunitate”.",
+    "results": "Rezultatele căutării",
+    "none": "Nu am găsit pe nimeni.",
+    "notListed": "Ca să cauți oameni, bifează mai întâi „Apar în comunitate”.",
+    "notListedLink": "Deschide setările de confidențialitate"
+  },
+  "suggestions": {
+    "title": "Sugestii",
+    "hint": "Oameni pe care îi urmărești și care te urmăresc.",
+    "none": "Nicio sugestie acum.",
+    "mutual": "vă urmăriți reciproc"
+  },
+  "profile": {
+    "notListed": "Ca să adaugi prieteni, bifează „Apar în comunitate”.",
+    "stateError": "Nu am putut verifica starea prieteniei."
+  },
+  "settings": {
+    "whoCanFriend": "Cine îmi poate trimite cereri de prietenie",
+    "friend": {
+      "everyone": "Oricine din comunitate",
+      "nobody": "Nimeni"
+    }
+  }
+}

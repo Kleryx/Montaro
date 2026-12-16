@@ -95,6 +95,7 @@ export const myProfileSchema = z.object({
     show_recent_trips: z.boolean(),
     show_followers: z.boolean(),
     who_can_follow: z.enum(FOLLOW_POLICIES),
+    who_can_friend: z.enum(FOLLOW_POLICIES).default('everyone'),
   }),
 });
 export type MyProfile = z.infer<typeof myProfileSchema>;
@@ -115,6 +116,7 @@ export interface MyProfilePatch {
   show_recent_trips?: boolean;
   show_followers?: boolean;
   who_can_follow?: FollowPolicy;
+  who_can_friend?: FollowPolicy;
 }
 
 export function patchMyProfile(patch: MyProfilePatch) {

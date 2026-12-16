@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { RulesGate } from '@/features/community/safety/RulesGate';
+import { listFriends } from '@/features/community/friends/api';
 import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
@@ -39,6 +40,11 @@ export function NewChatDialog({
     queryFn: ({ signal }) => listFollowing(signal),
     enabled: open,
   });
+  const friends = useQuery({
+    queryKey: ['community', 'friends-pick'],
+    queryFn: ({ signal }) => listFriends('', signal),
+    enabled: open,
+  });
   const create = useMutation({
     mutationFn: (body: NewConversation) => openConversation(body),
     onSuccess: (conversation) => {
@@ -58,6 +64,15 @@ export function NewChatDialog({
             ? [...current, id]
             : current,
     );
+
+  // Friends first, then the people followed who are not friends; each person once.
+  const friendIds = new Set((friends.data?.items ?? []).map((item) => item.user.id));
+  const pool = [
+    ...(friends.data?.items ?? []).map((item) => ({ user: item.user, friend: true })),
+    ...(following.data?.items ?? [])
+      .filter((item) => !friendIds.has(item.user.id))
+      .map((item) => ({ user: item.user, friend: false })),
+  ];
 
   const error =
     create.error instanceof ApiError && create.error.code === 'message_not_allowed'
@@ -89,10 +104,11 @@ export function NewChatDialog({
             <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
               <legend className="mb-1 font-semibold">{t(mode === 'direct' ? 'new.pickPerson' : 'new.pickPeople')}</legend>
               {following.isError ? <p role="alert" className="font-semibold text-critical-text">{t('new.failed')}</p> : null}
-              {following.data && following.data.items.length === 0 ? (
+              {friends.isError ? <p role="alert" className="font-semibold text-critical-text">{t('new.friendsFailed')}</p> : null}
+              {following.data && friends.data && pool.length === 0 ? (
                 <p className="text-text-muted">{t('new.noFollowing')}</p>
               ) : null}
-              {following.data?.items.map(({ user }) => (
+              {pool.map(({ user, friend }) => (
                 <label key={user.id} className="flex min-h-11 items-center gap-2">
                   <input
                     type={mode === 'direct' ? 'radio' : 'checkbox'}
@@ -101,6 +117,7 @@ export function NewChatDialog({
                     onChange={() => toggle(user.id)}
                   />
                   {user.display_name}
+                  {friend ? <span className="text-sm text-text-muted">{t('new.friendTag')}</span> : null}
                 </label>
               ))}
             </fieldset>

@@ -189,3 +189,18 @@ export function listMyPhotos(userId: string, signal?: AbortSignal) {
     signal,
   });
 }
+
+// --- unread counter of the top bar (#1375) --------------------------------------------------
+
+/** `total` is the sum of the counts, each capped at 99 by the API. */
+export const unreadSchema = z.object({
+  total: z.number().int().nonnegative(),
+  conversations: z.array(z.object({ conversation_id: z.string(), count: z.number().int().nonnegative() })),
+});
+export type UnreadCounts = z.infer<typeof unreadSchema>;
+
+export const unreadKey = ['community', 'messages-unread'] as const;
+
+export function fetchUnreadCount(signal?: AbortSignal) {
+  return apiFetch('/api/v1/community/messages/unread-count', { schema: unreadSchema, signal });
+}

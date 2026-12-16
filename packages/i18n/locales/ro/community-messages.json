@@ -28,7 +28,18 @@
     "title": "Nicio conversație încă",
     "text": "Începe o conversație cu cineva pe care îl urmărești și care te urmărește, sau cu clubul tău."
   },
+  "bell": {
+    "open": "Mesaje",
+    "openUnread": "Mesaje, {count} necitite",
+    "newMessage": "Mesaj nou",
+    "noNews": "Conversație",
+    "newMessageAction": "Mesaj nou",
+    "empty": "Nicio conversație încă. Începe una cu un prieten.",
+    "seeAll": "Vezi toate"
+  },
   "new": {
+    "friendsFailed": "Nu am putut încărca lista de prieteni.",
+    "friendTag": " · prieten",
     "action": "Conversație nouă",
     "title": "Conversație nouă",
     "description": "Alege cu cine vorbești. Doar oamenii care se urmăresc reciproc sau sunt în același club își pot scrie.",

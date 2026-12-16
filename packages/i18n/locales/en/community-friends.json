@@ -1,0 +1,88 @@
+{
+  "title": "Friends",
+  "intro": "Friends can write to each other. You can be found only if you turned on “Appear in the community”, and you can stop requests in Settings, under Privacy.",
+  "tabsLabel": "Friends sections",
+  "tabs": {
+    "friends": "Friends",
+    "received": "Requests received",
+    "receivedCount": "Requests received ({count})",
+    "sent": "Requests sent",
+    "find": "Find people"
+  },
+  "loading": "Loading…",
+  "loadError": "Could not load the list. Try again.",
+  "retry": "Try again",
+  "close": "Close",
+  "loginRequired": "Sign in to see your friends.",
+  "login": "Sign in",
+  "noHandle": "no profile yet",
+  "message": "Message",
+  "add": "Add friend",
+  "accept": "Accept",
+  "decline": "Decline",
+  "cancel": "Cancel request",
+  "state": {
+    "friend": "Friends",
+    "sent": "Request sent",
+    "noRequests": "Does not accept requests"
+  },
+  "errors": {
+    "notAllowed": "This person does not accept friend requests.",
+    "notListed": "Turn on “Appear in the community” in Settings, under Privacy, to use friends.",
+    "tooMany": "Too many requests in a short time. Try again later.",
+    "failed": "Could not do that. Try again."
+  },
+  "friends": {
+    "filter": "Search your friends",
+    "noMatch": "No friend matches.",
+    "since": "friends since {date}",
+    "remove": "Remove",
+    "empty": {
+      "title": "No friends yet",
+      "text": "Look for people in “Find people” and send a request. When they accept, they show up here."
+    },
+    "confirm": {
+      "title": "Remove this friend?",
+      "text": "{name} will no longer be in your friends list. Earlier messages stay. You can send a new request any time.",
+      "keep": "Keep",
+      "remove": "Remove"
+    }
+  },
+  "received": {
+    "empty": {
+      "title": "No requests received",
+      "text": "When someone sends you a friend request, you see it here."
+    }
+  },
+  "sent": {
+    "empty": {
+      "title": "No requests sent",
+      "text": "Requests you sent that are still waiting for an answer show up here."
+    }
+  },
+  "find": {
+    "label": "Search by name or @handle",
+    "hint": "Type at least {min} characters. Only people who turned on “Appear in the community” show up.",
+    "results": "Search results",
+    "none": "Nobody found.",
+    "notListed": "To search for people, first turn on “Appear in the community”.",
+    "notListedLink": "Open privacy settings"
+  },
+  "suggestions": {
+    "title": "Suggestions",
+    "hint": "People you follow who follow you back.",
+    "none": "No suggestions right now.",
+    "mutual": "you follow each other"
+  },
+  "profile": {
+    "notListed": "To add friends, turn on “Appear in the community”.",
+    "stateError": "Could not check the friendship status."
+  },
+  "settings": {
+    "whoCanFriend": "Who can send me friend requests",
+    "friend": {
+      "everyone": "Anyone in the community",
+      "nobody": "Nobody"
+    }
+  }
+}

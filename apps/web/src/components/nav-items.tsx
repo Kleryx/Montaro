@@ -154,6 +154,13 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
       <path d="M8 8h8M8 12h8M8 16h5" />
     </svg>
   ),
+  friends: (
+    <svg {...iconProps} width={16} height={16}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M19 8v6M16 11h6" />
+    </svg>
+  ),
   messages: (
     <svg {...iconProps} width={16} height={16}>
       <path d="M4 5h16v11H9l-5 4z" />
@@ -226,6 +233,7 @@ export const NAV_ITEMS: NavItem[] = [
     key: 'community',
     shortcuts: [
       { href: '/community', key: 'feed' },
+      { href: '/community/friends', key: 'friends' },
       { href: '/community/messages', key: 'messages' },
     ],
     icon: (
