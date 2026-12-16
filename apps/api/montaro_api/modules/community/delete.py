@@ -5,7 +5,15 @@ down by what the user added."""
 import uuid
 
 from montaro_api.core.db import Database
-from montaro_api.modules.community import clubs, messages, profiles, safety, service
+from montaro_api.modules.community import (
+    clubs,
+    messages,
+    partners,
+    profiles,
+    safety,
+    service,
+    thanks,
+)
 from montaro_api.modules.community.schema import COMMENTS, FOLLOWS, POSTS, REACTIONS, SAVES
 
 
@@ -30,5 +38,7 @@ async def delete_user_data(db: Database, user_id: uuid.UUID) -> None:
     )
     await clubs.delete_user_data(db, user_id)
     await messages.delete_user_data(db, user_id)
+    await partners.delete_user_data(db, user_id)
+    await thanks.delete_user_data(db, user_id)
     await safety.delete_user_data(db, user_id)
     await profiles.delete_profile_data(db, user_id)

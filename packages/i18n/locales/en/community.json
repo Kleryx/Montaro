@@ -11,7 +11,8 @@
     "label": "Post feeds",
     "following": "Following",
     "for_you": "For you",
-    "nearby": "Near me"
+    "nearby": "Near me",
+    "tours": "Tour partners"
   },
   "empty": {
     "suggestions": {

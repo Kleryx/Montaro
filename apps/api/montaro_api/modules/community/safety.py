@@ -29,6 +29,12 @@ from montaro_api.modules.community.safety_schema import (
     RULE_ACCEPTANCES,
 )
 from montaro_api.modules.community.clubs_schema import TOPIC_COMMENTS, TOPICS
+from montaro_api.modules.community.partners_schema import (
+    THANKS,
+    TOUR_JOURNAL,
+    TOUR_POSTS,
+    TOUR_REQUESTS,
+)
 from montaro_api.modules.community.schema import COMMENTS, FOLLOWS, POSTS
 from montaro_api.modules.groups.schema import GROUPS
 
@@ -41,6 +47,10 @@ COMMENTS_PER_MINUTE = 5
 COMMENTS_PER_DAY = 200
 MESSAGES_PER_MINUTE = 20
 MESSAGES_PER_DAY = 1000
+TOURS_PER_DAY = 5
+JOIN_REQUESTS_PER_DAY = 20
+NOTES_PER_DAY = 50
+THANKS_PER_DAY = 40
 MAX_LINKS = 2
 MAX_CHAR_RUN = 15
 DUPLICATE_WINDOW = timedelta(hours=24)
@@ -149,11 +159,16 @@ async def _check_spam(db: Database, user_id: uuid.UUID, text: str) -> None:
 
 
 async def _check_rate(
-    db: Database, collection: str, user_id: uuid.UUID, window: timedelta, limit: int
+    db: Database,
+    collection: str,
+    user_id: uuid.UUID,
+    window: timedelta,
+    limit: int,
+    field: str = "author_id",
 ) -> None:
     since = _now() - window
     count = await db[collection].count_documents(
-        {"author_id": user_id, "created_at": {"$gte": since}}, limit=limit
+        {field: user_id, "created_at": {"$gte": since}}, limit=limit
     )
     if count >= limit:
         raise AppError(
@@ -224,6 +239,42 @@ async def check_new_message(db: Database, user_id: uuid.UUID, text: str) -> None
         raise _invalid("text", "too_many_links")
     if _has_char_run(text):
         raise _invalid("text", "repeated_characters")
+
+
+def check_text_shape(text: str) -> None:
+    """The link and repeated-character checks, for texts that may repeat (requests, notes)."""
+    if len(_LINK.findall(text)) > MAX_LINKS:
+        raise _invalid("text", "too_many_links")
+    if _has_char_run(text):
+        raise _invalid("text", "repeated_characters")
+
+
+async def check_new_tour(db: Database, user_id: uuid.UUID, text: str) -> None:
+    """To announce a tour (#1340): the rules accepted, not suspended, a daily limit."""
+    await require_may_post(db, user_id)
+    await _check_rate(db, TOUR_POSTS, user_id, timedelta(days=1), TOURS_PER_DAY)
+    check_text_shape(text)
+
+
+async def check_new_join_request(db: Database, user_id: uuid.UUID, text: str) -> None:
+    await require_may_post(db, user_id)
+    await _check_rate(
+        db, TOUR_REQUESTS, user_id, timedelta(days=1), JOIN_REQUESTS_PER_DAY, field="user_id"
+    )
+    check_text_shape(text)
+
+
+async def check_new_note(db: Database, user_id: uuid.UUID, text: str) -> None:
+    await require_may_post(db, user_id)
+    await _check_rate(db, TOUR_JOURNAL, user_id, timedelta(days=1), NOTES_PER_DAY)
+    check_text_shape(text)
+
+
+async def check_new_thanks(db: Database, user_id: uuid.UUID) -> None:
+    await require_may_post(db, user_id)
+    await _check_rate(
+        db, THANKS, user_id, timedelta(days=1), THANKS_PER_DAY, field="from_user_id"
+    )
 
 
 # --- blocks -----------------------------------------------------------------------------------
