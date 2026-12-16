@@ -77,41 +77,6 @@
   --mt-on-mark-green: #07210F;
 }
 
-[data-theme='sun'] {
-  color-scheme: light;
-  --mt-bg: #FFFFFF;
-  --mt-surface: #FFFFFF;
-  --mt-surface-muted: #FFFFFF;
-  --mt-text: #000000;
-  --mt-text-muted: #1F262B;
-  --mt-border: #D0D6CE;
-  --mt-border-strong: #000000;
-  --mt-brand: #000000;
-  --mt-brand-secondary: #1F262B;
-  --mt-accent: #000000;
-  --mt-on-accent: #FFFFFF;
-  --mt-on-brand: #FFFFFF;
-  --mt-warning: #E8A23D;
-  --mt-on-warning: #101915;
-  --mt-warning-text: #8A5A00;
-  --mt-critical: #E9653A;
-  --mt-critical-strong: #BA4C21;
-  --mt-on-critical-strong: #FFFFFF;
-  --mt-critical-text: #BA4C21;
-  --mt-focus: #000000;
-  --mt-chrome: #000000;
-  --mt-on-chrome: #FFFFFF;
-  --mt-chrome-accent: #FFFFFF;
-  --mt-mark-red: #D7263D;
-  --mt-on-mark-red: #FFFFFF;
-  --mt-mark-blue: #1E5BB8;
-  --mt-on-mark-blue: #FFFFFF;
-  --mt-mark-yellow: #E8B400;
-  --mt-on-mark-yellow: #101915;
-  --mt-mark-green: #1A7F3C;
-  --mt-on-mark-green: #FFFFFF;
-}
-
 @media (prefers-color-scheme: dark) {
   [data-theme='system'] {
     color-scheme: dark;
@@ -202,33 +167,6 @@
   --mt-glass-primary-text: var(--mt-on-brand);
   --mt-glass-primary-shadow: 0 0 0 0 transparent;
   --mt-glass-primary-border: 0 solid transparent;
-}
-
-[data-theme='sun'] {
-  --mt-glass-bg: #FFFFFF;
-  --mt-glass-bg-onlight: #FFFFFF;
-  --mt-glass-filter: none;
-  --mt-glass-rim: 0 0 0 0 transparent;
-  --mt-glass-shadow: 0 0 0 0 transparent;
-  --mt-glass-border: 2px solid #000000;
-  --mt-glass-text: #000000;
-  --mt-glass-text-shadow: none;
-  --mt-glass-text-onlight: #000000;
-  --mt-glass-text-shadow-onlight: none;
-  --mt-glass-text-ondark: #000000;
-  --mt-glass-text-shadow-ondark: none;
-  --mt-glass-text-muted: #1F262B;
-  --mt-glass-selected-bg: #000000;
-  --mt-glass-selected-text: #FFFFFF;
-  --mt-glass-sheet-bg: #FFFFFF;
-  --mt-glass-sheet-image: none;
-  --mt-glass-sheet-filter: none;
-  --mt-glass-divider: #000000;
-  --mt-glass-tile-rim: inset 0 0 0 2px #000000;
-  --mt-glass-primary-bg: #000000;
-  --mt-glass-primary-text: #FFFFFF;
-  --mt-glass-primary-shadow: 0 0 0 0 transparent;
-  --mt-glass-primary-border: 2px solid #000000;
 }
 
 @media (prefers-color-scheme: dark) {

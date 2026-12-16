@@ -8,7 +8,14 @@ import { useSyncExternalStore } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { LOCALE_COOKIE, type Locale, routing } from '@/i18n/routing';
 
-import { applyTheme, currentTheme, parseTheme, subscribeTheme, THEME_PREFERENCES } from './theme';
+import {
+  applyTheme,
+  currentTheme,
+  parseTheme,
+  serverTheme,
+  subscribeTheme,
+  THEME_PREFERENCES,
+} from './theme';
 import { THEME_ICONS } from './ThemeMenu';
 
 const NATIVE_NAMES: Record<Locale, string> = { ro: 'Română', en: 'English' };
@@ -28,7 +35,9 @@ export function PreferenceItems({ initialTheme }: { initialTheme: ThemePreferenc
   const router = useRouter();
   // The menu content unmounts when the menu closes, so the checked theme is read from the page
   // (where `applyTheme` puts it), not kept in local state that would reset to `initialTheme`.
-  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => initialTheme);
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () =>
+    serverTheme(parseTheme(initialTheme)),
+  );
 
   return (
     <>
@@ -36,7 +45,7 @@ export function PreferenceItems({ initialTheme }: { initialTheme: ThemePreferenc
       <DropdownMenuRadioGroup
         value={theme}
         onValueChange={(value) => {
-          applyTheme(parseTheme(value));
+          if (value === 'light' || value === 'dark') applyTheme(value);
         }}
       >
         {THEME_PREFERENCES.map((option) => (

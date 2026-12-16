@@ -11,9 +11,17 @@ import {
   IconButton,
 } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
 
-import { applyTheme, parseTheme, THEME_PREFERENCES } from './theme';
+import {
+  applyTheme,
+  currentTheme,
+  parseTheme,
+  serverTheme,
+  subscribeTheme,
+  type Theme,
+  THEME_PREFERENCES,
+} from './theme';
 
 function ThemeIcon() {
   return (
@@ -45,7 +53,7 @@ const ICON_PROPS = {
 };
 
 /** An icon for each theme in the menu. */
-export const THEME_ICONS: Record<ThemePreference, ReactNode> = {
+export const THEME_ICONS: Record<Theme, ReactNode> = {
   light: (
     <svg {...ICON_PROPS}>
       <circle cx="12" cy="12" r="4" />
@@ -57,23 +65,14 @@ export const THEME_ICONS: Record<ThemePreference, ReactNode> = {
       <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />
     </svg>
   ),
-  sun: (
-    <svg {...ICON_PROPS}>
-      <circle cx="12" cy="12" r="5" fill="currentColor" />
-      <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" />
-    </svg>
-  ),
-  system: (
-    <svg {...ICON_PROPS}>
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
-    </svg>
-  ),
 };
 
 export function ThemeMenu({ initialTheme }: { initialTheme: ThemePreference }) {
   const t = useTranslations('common');
-  const [theme, setTheme] = useState<ThemePreference>(initialTheme);
+  // Read from the page: a first visit resolves `system` before paint (`THEME_BOOT_SCRIPT`).
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () =>
+    serverTheme(parseTheme(initialTheme)),
+  );
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -89,9 +88,7 @@ export function ThemeMenu({ initialTheme }: { initialTheme: ThemePreference }) {
         <DropdownMenuRadioGroup
           value={theme}
           onValueChange={(value) => {
-            const next = parseTheme(value);
-            setTheme(next);
-            applyTheme(next);
+            if (value === 'light' || value === 'dark') applyTheme(value);
           }}
         >
           {THEME_PREFERENCES.map((option) => (

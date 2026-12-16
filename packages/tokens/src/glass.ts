@@ -118,7 +118,6 @@ export function buildGlassVarsCss(): string {
   return [
     `:root,\n[data-theme='light'] {\n${glassVars(light, '  ')}\n}`,
     `[data-theme='dark'] {\n${glassVars(dark, '  ')}\n}`,
-    `[data-theme='sun'] {\n${glassVars(opaque, '  ')}\n}`,
     `@media (prefers-color-scheme: dark) {\n  [data-theme='system'] {\n${glassVars(dark, '    ')}\n  }\n}`,
   ].join('\n\n');
 }
