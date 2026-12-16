@@ -350,12 +350,31 @@ async def user_from_token(db: Database, token: str) -> Document | None:
     """The user of a live session; refreshes `last_seen_at` (at most every 5 minutes) and the
     30-day expiry. A banned user raises `403 account_banned`."""
     now = m.now()
-    session = await db[SESSIONS].find_one(
-        {"token_hash": crypto.token_hash(token), "revoked_at": None, "expires_at": {"$gt": now}}
+    # The session and its user in one round trip: this runs on every request.
+    found = await db[SESSIONS].aggregate(
+        [
+            {
+                "$match": {
+                    "token_hash": crypto.token_hash(token),
+                    "revoked_at": None,
+                    "expires_at": {"$gt": now},
+                }
+            },
+            {"$limit": 1},
+            {
+                "$lookup": {
+                    "from": m.USERS,
+                    "localField": "user_id",
+                    "foreignField": "_id",
+                    "as": "users",
+                }
+            },
+        ]
     )
+    session = next(iter(await found.to_list(1)), None)
     if session is None:
         return None
-    user = await db[m.USERS].find_one({"_id": session["user_id"]})
+    user: Document | None = next(iter(session["users"]), None)
     if user is None or user.get("deleted_at") is not None:
         return None
     if is_banned(user):

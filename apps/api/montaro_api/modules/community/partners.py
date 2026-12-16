@@ -21,6 +21,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from montaro_api.core import models as m
+from montaro_api.core.background import together
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams, encode_cursor
@@ -84,8 +85,11 @@ async def _my_tour_ids(db: Database, user_id: uuid.UUID) -> list[uuid.UUID]:
 async def _visible_to(db: Database, viewer_id: uuid.UUID) -> Document:
     """The author sees their own posts always; the others only the visible ones that are public,
     or that follow the author, or that they asked to join. Blocks work both ways."""
-    followed = await service._followed_ids(db, viewer_id)
-    mine = await _my_tour_ids(db, viewer_id)
+    followed, mine, blocked = await together(
+        service._followed_ids(db, viewer_id),
+        _my_tour_ids(db, viewer_id),
+        safety.blocked_between(db, viewer_id),
+    )
     shown: Document = {"moderation_status": "visible"}
     query: Document = {
         "$or": [
@@ -95,7 +99,6 @@ async def _visible_to(db: Database, viewer_id: uuid.UUID) -> Document:
             {**shown, "_id": {"$in": mine}},
         ]
     }
-    blocked = await safety.blocked_between(db, viewer_id)
     if blocked:
         return {"$and": [{"author_id": {"$nin": blocked}}, query]}
     return query
@@ -144,10 +147,16 @@ async def _to_tours(
     if not docs:
         return []
     tour_ids = [d["_id"] for d in docs]
-    mine = {
-        r["tour_id"]: r
-        async for r in db[TOUR_REQUESTS].find({"tour_id": {"$in": tour_ids}, "user_id": viewer_id})
-    }
+    requests, trail_docs = await together(
+        db[TOUR_REQUESTS]
+        .find({"tour_id": {"$in": tour_ids}, "user_id": viewer_id})
+        .to_list(None),
+        db[m.TRAILS]
+        .find({"_id": {"$in": list({d["trail_id"] for d in docs})}}, service.TRAIL_NAME_FIELDS)
+        .to_list(None),
+    )
+    mine = {r["tour_id"]: r for r in requests}
+    trails = {t["_id"]: t for t in trail_docs}
     # The people of the tours the viewer is part of (as author or accepted).
     shared_ids = [
         d["_id"]
@@ -162,10 +171,6 @@ async def _to_tours(
             accepted[r["tour_id"]].append(r["user_id"])
     people = {d["author_id"] for d in docs} | {i for ids in accepted.values() for i in ids}
     authors = await service._authors(db, people)
-    trails = {
-        t["_id"]: t
-        async for t in db[m.TRAILS].find({"_id": {"$in": list({d["trail_id"] for d in docs})}})
-    }
     out: list[Tour] = []
     for doc in docs:
         request = mine.get(doc["_id"])
@@ -281,13 +286,16 @@ async def list_tours(
 ) -> TourPage:
     """`open`: tours that still take requests, soonest first. `mine`: the tours the caller
     announced or asked to join, whatever their day."""
-    clauses: list[Document] = [await _visible_to(db, viewer_id)]
+    visible, my_tours = await together(
+        _visible_to(db, viewer_id), _my_tour_ids(db, viewer_id)
+    )
+    clauses: list[Document] = [visible]
     if scope == "mine":
         clauses.append(
             {
                 "$or": [
                     {"author_id": viewer_id},
-                    {"_id": {"$in": await _my_tour_ids(db, viewer_id)}},
+                    {"_id": {"$in": my_tours}},
                 ]
             }
         )

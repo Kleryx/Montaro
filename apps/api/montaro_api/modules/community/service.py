@@ -15,9 +15,11 @@ here uses a person's position: `nearby` is a county the caller names.
 import uuid
 from datetime import datetime, timedelta
 
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from montaro_api.core import models as m
+from montaro_api.core.background import in_background, together
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
@@ -65,6 +67,8 @@ from montaro_api.modules.trails.service import display_name as trail_name
 ROUTE_POINTS = 40
 HUT_CATEGORIES = ("alpine_hut", "wilderness_hut")
 FOR_YOU_SAMPLE = 50
+# What the name and the link of a trail need; the document also holds the whole track.
+TRAIL_NAME_FIELDS = {"name": 1, "from_name": 1, "to_name": 1, "slug": 1}
 
 
 def _now() -> datetime:
@@ -118,8 +122,12 @@ async def _group_ids(db: Database, user_id: uuid.UUID) -> list[uuid.UUID]:
 
 async def visible_to(db: Database, viewer_id: uuid.UUID) -> Document:
     """The query selecting the posts the viewer may see."""
-    followed = await _followed_ids(db, viewer_id)
-    groups = await _group_ids(db, viewer_id)
+    # Blocking works both ways: neither person sees the other's posts (#1341).
+    followed, groups, blocked = await together(
+        _followed_ids(db, viewer_id),
+        _group_ids(db, viewer_id),
+        safety.blocked_between(db, viewer_id),
+    )
     allowed: Document = {
         "$or": [
             {"author_id": viewer_id},
@@ -128,8 +136,6 @@ async def visible_to(db: Database, viewer_id: uuid.UUID) -> Document:
             {"status": "visible", "visibility": "group", "group_id": {"$in": groups}},
         ]
     }
-    # Blocking works both ways: neither person sees the other's posts (#1341).
-    blocked = await safety.blocked_between(db, viewer_id)
     if blocked:
         return {"$and": [{"author_id": {"$nin": blocked}}, allowed]}
     return allowed
@@ -424,29 +430,53 @@ async def _my_reactions(
     }
 
 
-async def _ref_out(db: Database, post: Document, locale: str) -> RefOut | None:
-    ref = post.get("ref")
-    if not ref:
-        return None
-    kind, ref_id = ref["kind"], ref["id"]
-    name: str | None = None
-    slug: str | None = None
-    thumb: str | None = None
-    if kind == "trail":
-        trail = await db[m.TRAILS].find_one({"_id": ref_id})
-        if trail:
-            name, slug = trail_name(trail, locale), trail.get("slug")
-    elif kind in ("peak", "hut"):
-        poi = await db[m.POIS].find_one({"_id": ref_id}, {"name": 1, "tags": 1})
-        if poi:
-            name = poi.get("name") or (poi.get("tags") or {}).get("name")
-    elif kind == "activity":
-        activity = await db[ACTIVITIES].find_one({"_id": ref_id}, {"name": 1})
-        name = activity["name"] if activity else None
-    elif kind == "photo":
-        photo = await db[PHOTOS].find_one({"_id": ref_id, "status": "visible"}, {"_id": 1})
-        thumb = photo_urls(ref_id).thumb_400 if photo else None
-    return RefOut(kind=kind, id=ref_id, name=name, slug=slug, thumb_url=thumb)
+async def _refs_out(
+    db: Database, docs: list[Document], locale: str
+) -> dict[uuid.UUID, RefOut | None]:
+    """What each post is about, by post id; one query per kind, whatever the number of posts."""
+    wanted: dict[str, set[uuid.UUID]] = {
+        "trail": set(), "poi": set(), "activity": set(), "photo": set()
+    }  # fmt: skip
+    for doc in docs:
+        if ref := doc.get("ref"):
+            wanted["poi" if ref["kind"] in ("peak", "hut") else ref["kind"]].add(ref["id"])
+
+    async def read(
+        kind: str, collection: str, fields: Document, extra: Document
+    ) -> dict[uuid.UUID, Document]:
+        if not wanted[kind]:
+            return {}
+        query = {"_id": {"$in": list(wanted[kind])}, **extra}
+        return {d["_id"]: d async for d in db[collection].find(query, fields)}
+
+    trails, pois, activities, visible_photos = await together(
+        read("trail", m.TRAILS, TRAIL_NAME_FIELDS, {}),
+        read("poi", m.POIS, {"name": 1, "tags": 1}, {}),
+        read("activity", ACTIVITIES, {"name": 1}, {}),
+        read("photo", PHOTOS, {"_id": 1}, {"status": "visible"}),
+    )
+    out: dict[uuid.UUID, RefOut | None] = {}
+    for doc in docs:
+        ref = doc.get("ref")
+        if not ref:
+            out[doc["_id"]] = None
+            continue
+        kind, ref_id = ref["kind"], ref["id"]
+        name: str | None = None
+        slug: str | None = None
+        thumb: str | None = None
+        if kind == "trail":
+            if trail := trails.get(ref_id):
+                name, slug = trail_name(trail, locale), trail.get("slug")
+        elif kind in ("peak", "hut"):
+            if poi := pois.get(ref_id):
+                name = poi.get("name") or (poi.get("tags") or {}).get("name")
+        elif kind == "activity":
+            name = activities[ref_id]["name"] if ref_id in activities else None
+        elif kind == "photo":
+            thumb = photo_urls(ref_id).thumb_400 if ref_id in visible_photos else None
+        out[doc["_id"]] = RefOut(kind=kind, id=ref_id, name=name, slug=slug, thumb_url=thumb)
+    return out
 
 
 def _share_out(post: Document, now: datetime) -> ShareOut | None:
@@ -472,18 +502,23 @@ async def _to_posts(
     db: Database, docs: list[Document], viewer_id: uuid.UUID, locale: str
 ) -> list[Post]:
     ids = [d["_id"] for d in docs]
-    authors = await _authors(db, {d["author_id"] for d in docs})
-    mine = await _my_reactions(db, viewer_id, "post", ids)
-    saved = set(await db[SAVES].distinct("post_id", {"user_id": viewer_id, "post_id": {"$in": ids}}))
+    if not docs:
+        return []
+    authors, mine, saved, photos, refs = await together(
+        _authors(db, {d["author_id"] for d in docs}),
+        _my_reactions(db, viewer_id, "post", ids),
+        db[SAVES].distinct("post_id", {"user_id": viewer_id, "post_id": {"$in": ids}}),
+        post_photos.photos_of_posts(db, docs, viewer_id, locale),
+        _refs_out(db, docs, locale),
+    )
     now = _now()
-    photos = await post_photos.photos_of_posts(db, docs, viewer_id, locale)
     return [
         Post(
             id=d["_id"],
             type=d["type"],
             author=_author(authors, d["author_id"]),
             text=d["text"],
-            ref=await _ref_out(db, d, locale),
+            ref=refs[d["_id"]],
             visibility=d["visibility"],
             group_id=d.get("group_id"),
             county_id=d.get("county_id"),
@@ -537,12 +572,18 @@ async def _interests(db: Database, user_id: uuid.UUID) -> tuple[list[str], list[
     """The activity types and the counties of the person's own recent activities and posts."""
     types: set[str] = set()
     trail_ids: set[uuid.UUID] = set()
-    async for a in (
+    activities, posts = await together(
         db[ACTIVITIES]
         .find({"user_id": user_id}, {"type": 1, "trail_id": 1})
         .sort([("started_at", -1), ("_id", -1)])
         .limit(FOR_YOU_SAMPLE)
-    ):
+        .to_list(None),
+        db[POSTS]
+        .find({"author_id": user_id}, {"county_id": 1, "activity_type": 1})
+        .limit(FOR_YOU_SAMPLE)
+        .to_list(None),
+    )
+    for a in activities:
         if a["type"] in ACTIVITY_TYPES:
             types.add(a["type"])
         if a.get("trail_id"):
@@ -551,9 +592,7 @@ async def _interests(db: Database, user_id: uuid.UUID) -> tuple[list[str], list[
     if trail_ids:
         area_ids = await db[m.TRAIL_AREAS].distinct("area_id", {"trail_id": {"$in": list(trail_ids)}})
         counties.update(await db[m.AREAS].distinct("_id", {"_id": {"$in": area_ids}, "kind": "county"}))
-    async for p in db[POSTS].find({"author_id": user_id}, {"county_id": 1, "activity_type": 1}).limit(
-        FOR_YOU_SAMPLE
-    ):
+    for p in posts:
         if p.get("activity_type"):
             types.add(p["activity_type"])
         if p.get("county_id"):
@@ -569,21 +608,25 @@ async def feed(
     page: PageParams,
     locale: str,
 ) -> PostPage:
-    visible = await visible_to(db, viewer_id)
     if scope == "following":
-        followed = await _followed_ids(db, viewer_id)
+        visible, followed = await together(visible_to(db, viewer_id), _followed_ids(db, viewer_id))
         query = {"$and": [visible, {"author_id": {"$in": followed}}]}
         return await _page(db, query, page, viewer_id, locale)
     if scope == "nearby":
         if county_id is None:
             raise _invalid("county_id", "required")
-        county = await db[m.AREAS].find_one({"_id": county_id, "kind": "county"}, {"_id": 1})
+        visible, county = await together(
+            visible_to(db, viewer_id),
+            db[m.AREAS].find_one({"_id": county_id, "kind": "county"}, {"_id": 1}),
+        )
         if county is None:
             raise _invalid("county_id", "not_found")
         return await _page(
             db, {"$and": [visible, {"county_id": county_id}]}, page, viewer_id, locale
         )
-    types, counties = await _interests(db, viewer_id)
+    visible, (types, counties) = await together(
+        visible_to(db, viewer_id), _interests(db, viewer_id)
+    )
     if not types and not counties:
         # Nothing known about the person: the newest public posts, and the answer says so.
         query = {"$and": [visible, {"visibility": "public", "author_id": {"$ne": viewer_id}}]}
@@ -611,17 +654,23 @@ async def saved_posts(
         query = {"$and": [query, _after(page.cursor)]}
     rows: list[Document] = []
     has_more = False
+    visible = await visible_to(db, viewer_id)
     # A saved post can have become invisible: read on until the page is full.
-    async for save in db[SAVES].find(query).sort([("created_at", -1), ("_id", -1)]):
-        post = await db[POSTS].find_one(
-            {"$and": [{"_id": save["post_id"]}, await visible_to(db, viewer_id)]}
-        )
-        if post is None:
-            continue
-        if len(rows) == page.limit:
-            has_more = True
-            break
-        rows.append({**post, "_saved_at": save["created_at"], "_save_id": save["_id"]})
+    async with db[SAVES].find(query).sort([("created_at", -1), ("_id", -1)]) as cursor:
+        while not has_more and (saves := await cursor.to_list(page.limit + 1)):
+            ids = [s["post_id"] for s in saves]
+            posts = {
+                p["_id"]: p
+                async for p in db[POSTS].find({"$and": [{"_id": {"$in": ids}}, visible]})
+            }
+            for save in saves:
+                post = posts.get(save["post_id"])
+                if post is None:
+                    continue
+                if len(rows) == page.limit:
+                    has_more = True
+                    break
+                rows.append({**post, "_saved_at": save["created_at"], "_save_id": save["_id"]})
     next_cursor = (
         encode_cursor(rows[-1]["_saved_at"].isoformat(), rows[-1]["_save_id"]) if has_more else None
     )
@@ -634,10 +683,14 @@ async def saved_posts(
 async def add_comment(
     db: Database, user_id: uuid.UUID, post_id: uuid.UUID, payload: CommentCreate
 ) -> Comment:
-    post = await _load_visible(db, post_id, user_id)
-    if post["status"] != "visible":
-        raise _not_found()
-    await safety.check_new_comment(db, user_id, payload.text)
+
+    async def target() -> Document:
+        found = await _load_visible(db, post_id, user_id)
+        if found["status"] != "visible":
+            raise _not_found()
+        return found
+
+    post, _ = await together(target(), safety.check_new_comment(db, user_id, payload.text))
     parent_author: uuid.UUID | None = None
     if payload.parent_id is not None:
         parent = await db[COMMENTS].find_one({"_id": payload.parent_id, "post_id": post_id})
@@ -659,14 +712,21 @@ async def add_comment(
         "created_at": _now(),
     }
     await db[COMMENTS].insert_one(doc)
-    await db[POSTS].update_one({"_id": post_id}, {"$inc": {"comment_count": 1}})
     await community_notifications.notify_comment(db, user_id, post, parent_author)
-    return (await _to_comments(db, [doc], user_id))[0]
+    _, comments = await together(
+        db[POSTS].update_one({"_id": post_id}, {"$inc": {"comment_count": 1}}),
+        _to_comments(db, [doc], user_id),
+    )
+    return comments[0]  # type: ignore[no-any-return]
 
 
 async def _to_comments(db: Database, docs: list[Document], viewer_id: uuid.UUID) -> list[Comment]:
-    authors = await _authors(db, {d["author_id"] for d in docs})
-    mine = await _my_reactions(db, viewer_id, "comment", [d["_id"] for d in docs])
+    if not docs:
+        return []
+    authors, mine = await together(
+        _authors(db, {d["author_id"] for d in docs}),
+        _my_reactions(db, viewer_id, "comment", [d["_id"] for d in docs]),
+    )
     return [
         Comment(
             id=d["_id"],
@@ -688,12 +748,13 @@ async def list_comments(
 ) -> CommentPage:
     """Comments oldest first; a reply follows the comment it answers is up to the client
     (`parent_id`). A hidden comment is listed only to its author."""
-    await _load_visible(db, post_id, viewer_id)
+    _, blocked = await together(
+        _load_visible(db, post_id, viewer_id), safety.blocked_between(db, viewer_id)
+    )
     query: Document = {
         "post_id": post_id,
         "$or": [{"status": "visible"}, {"author_id": viewer_id}],
     }
-    blocked = await safety.blocked_between(db, viewer_id)
     if blocked:
         query["author_id"] = {"$nin": blocked}
     if page.cursor:
@@ -727,8 +788,10 @@ async def delete_comment(
     db: Database, user_id: uuid.UUID, post_id: uuid.UUID, comment_id: uuid.UUID
 ) -> None:
     """The author of the comment, or the author of the post, can delete it."""
-    post = await db[POSTS].find_one({"_id": post_id})
-    comment = await db[COMMENTS].find_one({"_id": comment_id, "post_id": post_id})
+    post, comment = await together(
+        db[POSTS].find_one({"_id": post_id}, {"author_id": 1}),
+        db[COMMENTS].find_one({"_id": comment_id, "post_id": post_id}, {"author_id": 1}),
+    )
     if post is None or comment is None:
         raise _not_found("Comment")
     if user_id not in (comment["author_id"], post["author_id"]):
@@ -749,28 +812,51 @@ async def _target(
     comment = await db[COMMENTS].find_one({"_id": target_id})
     if comment is None or (comment["status"] != "visible" and comment["author_id"] != viewer_id):
         raise _not_found("Comment")
-    if await safety.is_blocked_between(db, viewer_id, comment["author_id"]):
+    blocked, _ = await together(
+        safety.is_blocked_between(db, viewer_id, comment["author_id"]),
+        _load_visible(db, comment["post_id"], viewer_id),
+    )
+    if blocked:
         raise _not_found("Comment")
-    await _load_visible(db, comment["post_id"], viewer_id)
     return COMMENTS
+
+
+async def _add_to_counts(
+    db: Database,
+    collection: str,
+    target_id: uuid.UUID,
+    changes: dict[str, int],
+    match: Document | None = None,
+) -> Document | None:
+    """Changes the counters of a post or comment and returns them, in one round trip."""
+    return await db[collection].find_one_and_update(
+        {"_id": target_id, **(match or {})},
+        {"$inc": {f"reaction_counts.{kind}": by for kind, by in changes.items()}},
+        projection={"reaction_counts": 1},
+        return_document=ReturnDocument.AFTER,
+    )
 
 
 async def react(
     db: Database, user_id: uuid.UUID, target_type: str, target_id: uuid.UUID, kind: str
 ) -> ReactionOut:
     """One reaction per person and item: a new kind replaces the old one."""
-    await safety.require_not_suspended(db, user_id)
-    collection = await _target(db, user_id, target_type, target_id)
     key = {"target_type": target_type, "target_id": target_id, "user_id": user_id}
+    _, collection, existing = await together(
+        safety.require_not_suspended(db, user_id),
+        _target(db, user_id, target_type, target_id),
+        db[REACTIONS].find_one(key),
+    )
     added = False
-    for _ in range(2):
-        existing = await db[REACTIONS].find_one(key)
+    doc: Document | None = None
+    for attempt in range(2):
+        if attempt:
+            existing = await db[REACTIONS].find_one(key)
         if existing is not None:
             if existing["kind"] != kind:
                 await db[REACTIONS].update_one({"_id": existing["_id"]}, {"$set": {"kind": kind}})
-                await db[collection].update_one(
-                    {"_id": target_id},
-                    {"$inc": {f"reaction_counts.{existing['kind']}": -1, f"reaction_counts.{kind}": 1}},
+                doc = await _add_to_counts(
+                    db, collection, target_id, {existing["kind"]: -1, kind: 1}
                 )
             break
         try:
@@ -779,15 +865,17 @@ async def react(
             )
         except DuplicateKeyError:
             continue  # two requests at once: the second one replaces
-        await db[collection].update_one({"_id": target_id}, {"$inc": {f"reaction_counts.{kind}": 1}})
+        doc = await _add_to_counts(db, collection, target_id, {kind: 1})
         added = True
         break
     if added:  # a new reaction only: changing the kind does not notify again
         await _notify_reaction(db, user_id, target_type, target_id)
-    doc = await db[collection].find_one({"_id": target_id}, {"reaction_counts": 1})
+    if doc is None:
+        doc = await db[collection].find_one({"_id": target_id}, {"reaction_counts": 1})
     return ReactionOut(kind=kind, reaction_counts=_counts(doc or {}))  # type: ignore[arg-type]
 
 
+@in_background
 async def _notify_reaction(
     db: Database, actor_id: uuid.UUID, target_type: str, target_id: uuid.UUID
 ) -> None:
@@ -810,12 +898,14 @@ async def unreact(
     collection = await _target(db, user_id, target_type, target_id)
     key = {"target_type": target_type, "target_id": target_id, "user_id": user_id}
     existing = await db[REACTIONS].find_one_and_delete(key)
+    doc: Document | None = None
     if existing is not None:
-        await db[collection].update_one(
-            {"_id": target_id, f"reaction_counts.{existing['kind']}": {"$gt": 0}},
-            {"$inc": {f"reaction_counts.{existing['kind']}": -1}},
+        was = existing["kind"]
+        doc = await _add_to_counts(
+            db, collection, target_id, {was: -1}, {f"reaction_counts.{was}": {"$gt": 0}}
         )
-    doc = await db[collection].find_one({"_id": target_id}, {"reaction_counts": 1})
+    if doc is None:
+        doc = await db[collection].find_one({"_id": target_id}, {"reaction_counts": 1})
     return ReactionOut(kind=None, reaction_counts=_counts(doc or {}))
 
 
@@ -825,11 +915,21 @@ async def unreact(
 async def follow(db: Database, user_id: uuid.UUID, followee_id: uuid.UUID) -> FollowOut:
     if followee_id == user_id:
         raise AppError("cannot_follow_self", 422, "You cannot follow yourself.")
-    await safety.require_not_suspended(db, user_id)
-    target = await db[m.USERS].find_one({"_id": followee_id, "deleted_at": None}, {"_id": 1})
-    if target is None or await safety.is_blocked_between(db, user_id, followee_id):
-        raise _not_found("User")
-    await follow_policy.ensure_may_follow(db, followee_id)
+
+    async def reachable() -> None:
+        target, blocked = await together(
+            db[m.USERS].find_one({"_id": followee_id, "deleted_at": None}, {"_id": 1}),
+            safety.is_blocked_between(db, user_id, followee_id),
+        )
+        if target is None or blocked:
+            raise _not_found("User")
+
+    # In this order: somebody blocked learns "not found", never the choice of the person.
+    await together(
+        safety.require_not_suspended(db, user_id),
+        reachable(),
+        follow_policy.ensure_may_follow(db, followee_id),
+    )
     try:
         await db[FOLLOWS].insert_one(
             {

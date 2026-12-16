@@ -16,6 +16,7 @@ import uuid
 from pymongo.errors import DuplicateKeyError
 
 from montaro_api.core import models as m
+from montaro_api.core.background import together
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.text import normalize
@@ -37,6 +38,7 @@ from montaro_api.modules.community.profiles_schemas import (
 )
 from montaro_api.modules.community.safety_schema import BLOCKS
 from montaro_api.modules.community.schema import FOLLOWS, POSTS
+from montaro_api.modules.community.schemas import Author
 
 RECENT_TRIPS = 5
 _DEFINITIONS = {d.id: d for d in CATALOG}
@@ -175,6 +177,27 @@ async def update_my_profile(
 # --- the public page ------------------------------------------------------------------------
 
 
+async def _nothing() -> None:
+    """Stands in for a part of the profile the person keeps private."""
+
+
+async def _recent_trips(db: Database, owner_id: uuid.UUID) -> list[Document]:
+    return (
+        await db[POSTS]
+        .find(
+            {
+                "author_id": owner_id,
+                "type": "activity",
+                "visibility": "public",
+                "status": "visible",
+            }
+        )
+        .sort([("created_at", -1), ("_id", -1)])
+        .limit(RECENT_TRIPS)
+        .to_list(None)
+    )
+
+
 async def public_profile(
     db: Database, viewer_id: uuid.UUID, handle: str, locale: str
 ) -> PublicProfile:
@@ -183,28 +206,36 @@ async def public_profile(
         raise _not_found()
     owner_id: uuid.UUID = doc["_id"]
     is_self = owner_id == viewer_id
-    user = await db[m.USERS].find_one({"_id": owner_id, "deleted_at": None})
-    if user is None:
-        raise _not_found()
-    if not is_self:
-        blocked_by_them = await db[BLOCKS].find_one(
-            {"blocker_id": owner_id, "blocked_id": viewer_id}, {"_id": 1}
+    user, blocks, follow, unlocked, rows, regions, followers = await together(
+        db[m.USERS].find_one(
+            {"_id": owner_id, "deleted_at": None}, {"display_name": 1, "avatar": 1}
+        ),
+        db[BLOCKS]
+        .find(
+            {
+                "$or": [
+                    {"blocker_id": owner_id, "blocked_id": viewer_id},
+                    {"blocker_id": viewer_id, "blocked_id": owner_id},
+                ]
+            },
+            {"blocker_id": 1},
         )
-        if blocked_by_them is not None:
-            raise _not_found()
-    blocked = (
-        not is_self
-        and await db[BLOCKS].find_one({"blocker_id": viewer_id, "blocked_id": owner_id}, {"_id": 1})
-        is not None
+        .to_list(None),
+        db[FOLLOWS].find_one({"follower_id": viewer_id, "followee_id": owner_id}, {"_id": 1}),
+        _unlocked(db, owner_id, list(doc["showcase"]) if doc["show_showcase"] else []),
+        _recent_trips(db, owner_id) if doc["show_recent_trips"] else _nothing(),
+        _regions(db, list(doc["region_ids"])) if doc["show_regions"] else _nothing(),
+        db[FOLLOWS].count_documents({"followee_id": owner_id})
+        if doc["show_followers"]
+        else _nothing(),
     )
-    following = (
-        await db[FOLLOWS].find_one({"follower_id": viewer_id, "followee_id": owner_id}, {"_id": 1})
-        is not None
-    )
+    blockers = {b["blocker_id"] for b in blocks}
+    if user is None or (not is_self and owner_id in blockers):
+        raise _not_found()
+    blocked = not is_self and viewer_id in blockers
 
     showcase: list[ShowcaseBadge] | None = None
     if doc["show_showcase"]:
-        unlocked = await _unlocked(db, owner_id, list(doc["showcase"]))
         showcase = [
             ShowcaseBadge(
                 id=i,
@@ -216,37 +247,18 @@ async def public_profile(
             if i in _DEFINITIONS and i in unlocked
         ]
     trips = None
-    if doc["show_recent_trips"] and not blocked:
-        rows = (
-            await db[POSTS]
-            .find(
-                {
-                    "author_id": owner_id,
-                    "type": "activity",
-                    "visibility": "public",
-                    "status": "visible",
-                }
-            )
-            .sort([("created_at", -1), ("_id", -1)])
-            .limit(RECENT_TRIPS)
-            .to_list(None)
-        )
+    if rows is not None and not blocked:
         trips = await service._to_posts(db, rows, viewer_id, locale)
-    authors = await service._authors(db, {owner_id})
     return PublicProfile(
-        user=service._author(authors, owner_id),
+        user=Author(id=owner_id, display_name=user["display_name"], avatar=user.get("avatar")),
         handle=doc["handle"],
         is_self=is_self,
         bio=doc["bio"] if doc["show_bio"] else None,
-        regions=await _regions(db, list(doc["region_ids"])) if doc["show_regions"] else None,
+        regions=regions,
         showcase=showcase,
         recent_trips=trips,
-        follower_count=(
-            await db[FOLLOWS].count_documents({"followee_id": owner_id})
-            if doc["show_followers"]
-            else None
-        ),
-        following=following,
+        follower_count=followers,
+        following=follow is not None,
         can_follow=not is_self and not blocked and doc["who_can_follow"] == "everyone",
         blocked=blocked,
     )

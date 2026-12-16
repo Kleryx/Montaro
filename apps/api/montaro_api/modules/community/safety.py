@@ -17,6 +17,7 @@ from typing import Any
 from pymongo.errors import DuplicateKeyError
 
 from montaro_api.core import models as m
+from montaro_api.core.background import together
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams
@@ -115,13 +116,18 @@ async def _check_spam(db: Database, user_id: uuid.UUID, text: str) -> None:
         raise _invalid("text", "repeated_characters")
     since = _now() - DUPLICATE_WINDOW
     wanted = _normal(text)
-    for collection in (POSTS, COMMENTS):
-        recent = db[collection].find(
-            {"author_id": user_id, "created_at": {"$gte": since}}, {"text": 1}
-        ).sort("created_at", -1).limit(10)
-        async for doc in recent:
-            if _normal(doc["text"]) == wanted:
-                raise _invalid("text", "duplicate")
+    recent = await together(
+        *(
+            db[collection]
+            .find({"author_id": user_id, "created_at": {"$gte": since}}, {"text": 1})
+            .sort("created_at", -1)
+            .limit(10)
+            .to_list(None)
+            for collection in (POSTS, COMMENTS)
+        )
+    )
+    if any(_normal(doc["text"]) == wanted for docs in recent for doc in docs):
+        raise _invalid("text", "duplicate")
 
 
 async def _check_rate(
@@ -144,26 +150,32 @@ async def _check_rate(
 
 
 async def check_new_post(db: Database, user_id: uuid.UUID, text: str) -> None:
-    await require_may_post(db, user_id)
-    await _check_rate(db, POSTS, user_id, timedelta(hours=1), POSTS_PER_HOUR)
-    await _check_rate(db, POSTS, user_id, timedelta(days=1), POSTS_PER_DAY)
-    await _check_spam(db, user_id, text)
+    await together(
+        require_may_post(db, user_id),
+        _check_rate(db, POSTS, user_id, timedelta(hours=1), POSTS_PER_HOUR),
+        _check_rate(db, POSTS, user_id, timedelta(days=1), POSTS_PER_DAY),
+        _check_spam(db, user_id, text),
+    )
 
 
 async def check_new_comment(db: Database, user_id: uuid.UUID, text: str) -> None:
-    await require_may_post(db, user_id)
-    await _check_rate(db, COMMENTS, user_id, timedelta(minutes=1), COMMENTS_PER_MINUTE)
-    await _check_rate(db, COMMENTS, user_id, timedelta(days=1), COMMENTS_PER_DAY)
-    await _check_spam(db, user_id, text)
+    await together(
+        require_may_post(db, user_id),
+        _check_rate(db, COMMENTS, user_id, timedelta(minutes=1), COMMENTS_PER_MINUTE),
+        _check_rate(db, COMMENTS, user_id, timedelta(days=1), COMMENTS_PER_DAY),
+        _check_spam(db, user_id, text),
+    )
 
 
 async def check_new_message(db: Database, user_id: uuid.UUID, text: str) -> None:
     """To write in a chat: the same rules and suspension as for posts, a limit per minute and per
     day, and the link and repeated-character checks. A message may repeat an earlier one ("ok"),
     so the duplicate check of posts does not apply."""
-    await require_may_post(db, user_id)
-    await _check_rate(db, MESSAGES, user_id, timedelta(minutes=1), MESSAGES_PER_MINUTE)
-    await _check_rate(db, MESSAGES, user_id, timedelta(days=1), MESSAGES_PER_DAY)
+    await together(
+        require_may_post(db, user_id),
+        _check_rate(db, MESSAGES, user_id, timedelta(minutes=1), MESSAGES_PER_MINUTE),
+        _check_rate(db, MESSAGES, user_id, timedelta(days=1), MESSAGES_PER_DAY),
+    )
     if len(_LINK.findall(text)) > MAX_LINKS:
         raise _invalid("text", "too_many_links")
     if _has_char_run(text):
@@ -173,15 +185,17 @@ async def check_new_message(db: Database, user_id: uuid.UUID, text: str) -> None
 async def check_new_friend_request(db: Database, user_id: uuid.UUID) -> None:
     """A friend request (#1374): not suspended, a limit per hour and per day
     on the requests that exist, and a cap on the requests waiting for an answer."""
-    await require_may_post(db, user_id)
-    await _check_rate(
-        db, FRIENDSHIPS, user_id, timedelta(hours=1), FRIEND_REQUESTS_PER_HOUR, "requester_id"
-    )
-    await _check_rate(
-        db, FRIENDSHIPS, user_id, timedelta(days=1), FRIEND_REQUESTS_PER_DAY, "requester_id"
-    )
-    waiting = await db[FRIENDSHIPS].count_documents(
-        {"requester_id": user_id, "status": "pending"}, limit=MAX_PENDING_SENT
+    *_, waiting = await together(
+        require_may_post(db, user_id),
+        _check_rate(
+            db, FRIENDSHIPS, user_id, timedelta(hours=1), FRIEND_REQUESTS_PER_HOUR, "requester_id"
+        ),
+        _check_rate(
+            db, FRIENDSHIPS, user_id, timedelta(days=1), FRIEND_REQUESTS_PER_DAY, "requester_id"
+        ),
+        db[FRIENDSHIPS].count_documents(
+            {"requester_id": user_id, "status": "pending"}, limit=MAX_PENDING_SENT
+        ),
     )
     if waiting >= MAX_PENDING_SENT:
         raise AppError(
@@ -231,9 +245,15 @@ async def check_new_thanks(db: Database, user_id: uuid.UUID) -> None:
 async def blocked_between(db: Database, user_id: uuid.UUID) -> list[uuid.UUID]:
     """People the person blocked and people who blocked the person: neither side sees or
     reaches the other."""
-    mine = await db[BLOCKS].distinct("blocked_id", {"blocker_id": user_id})
-    theirs = await db[BLOCKS].distinct("blocker_id", {"blocked_id": user_id})
-    return list({*mine, *theirs})
+    rows = (
+        await db[BLOCKS]
+        .find(
+            {"$or": [{"blocker_id": user_id}, {"blocked_id": user_id}]},
+            {"blocker_id": 1, "blocked_id": 1},
+        )
+        .to_list(None)
+    )
+    return list({i for r in rows for i in (r["blocker_id"], r["blocked_id"])} - {user_id})
 
 
 async def is_blocked_between(db: Database, a: uuid.UUID, b: uuid.UUID) -> bool:

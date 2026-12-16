@@ -19,9 +19,17 @@ CODEC_OPTIONS: CodecOptions[Document] = CodecOptions(
 )
 
 
+# Connections kept open, so that reads started together do not wait for a new TLS handshake.
+MIN_POOL_SIZE = 10
+
+
 def make_client(url: str) -> AsyncMongoClient[Document]:
     return AsyncMongoClient(
-        url, tz_aware=True, uuidRepresentation="standard", serverSelectionTimeoutMS=5000
+        url,
+        tz_aware=True,
+        uuidRepresentation="standard",
+        serverSelectionTimeoutMS=5000,
+        minPoolSize=MIN_POOL_SIZE,
     )
 
 
