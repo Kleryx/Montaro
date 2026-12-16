@@ -57,3 +57,21 @@ export function firstTrail(
   }
   return null;
 }
+
+/** Half of the square that finds the trails sharing the tapped line (they overlap exactly). */
+export const SHARED_LINE_PX = 5;
+
+/** Every trail among the features, once each (by slug), in the order the map returns them. */
+export function uniqueTrails(
+  features: readonly { properties?: Record<string, unknown> | null }[],
+): TappedTrail[] {
+  const seen = new Set<string>();
+  const result: TappedTrail[] = [];
+  for (const feature of features) {
+    const trail = parseTrailFeature(feature.properties);
+    if (!trail || seen.has(trail.slug)) continue;
+    seen.add(trail.slug);
+    result.push(trail);
+  }
+  return result;
+}

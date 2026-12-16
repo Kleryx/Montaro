@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, EmptyState, Input, Skeleton } from '@montaro/ui';
+import { Button, Callout, Input, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -138,6 +138,9 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
     );
   }
 
+  // With no conversations at all there is nothing to list or pick: one empty state for the whole card.
+  const empty = !conversationId && !to && list.data?.items.length === 0;
+
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-3 p-4 md:p-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -147,8 +150,19 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
         </Button>
       </div>
       {live ? null : <p className="text-sm text-text-muted">{t('polling')}</p>}
+      {empty ? (
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 rounded-card border border-border bg-surface p-8 text-center shadow-card">
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, like EmptyState */}
+          <img src="/illustrations/groups.svg" alt="" aria-hidden="true" loading="lazy" width={240} height={150} className="h-auto w-full max-w-56" />
+          <h2 className="text-xl font-bold">{t('emptyList.title')}</h2>
+          <p className="max-w-md text-text-muted">{t('emptyList.text')}</p>
+          <Button type="button" icon={<PlusMark />} onClick={() => setCreating(true)}>
+            {t('new.action')}
+          </Button>
+        </div>
+      ) : (
       <div className="grid min-h-[70vh] overflow-hidden rounded-card border border-border bg-surface shadow-card md:grid-cols-[21rem_1fr]">
-        <nav aria-label={t('listLabel')} className={conversationId ? 'hidden md:block' : ''}>
+        <nav aria-label={t('listLabel')} className={conversationId ? 'hidden md:block md:border-r md:border-border' : 'md:border-r md:border-border'}>
           {to ? <StartFromProfile userId={to} /> : null}
           {list.data && list.data.items.length > 0 ? (
             <div className="border-b border-border p-3">
@@ -172,13 +186,6 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
               </Button>
             </div>
           ) : null}
-          {list.data && list.data.items.length === 0 ? (
-            <EmptyState
-              illustration="/illustrations/groups.svg"
-              title={t('emptyList.title')}
-              description={t('emptyList.text')}
-            />
-          ) : null}
           <ul>
             {shown.map((conversation, index) => (
               <Row
@@ -199,12 +206,13 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
           ) : (
             <div className="flex h-full min-h-[40vh] flex-col items-center justify-center gap-3 p-6 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, like EmptyState */}
-              <img src="/illustrations/groups.svg" alt="" aria-hidden="true" loading="lazy" width={240} height={150} className="h-auto w-full max-w-60" />
+              <img src="/illustrations/groups.svg" alt="" aria-hidden="true" loading="lazy" width={240} height={150} className="h-auto w-full max-w-48" />
               <p className="text-text-muted">{t('pickOne')}</p>
             </div>
           )}
         </div>
       </div>
+      )}
       <p className="text-sm text-text-muted">{t('whoCanWrite')}</p>
       <NewChatDialog open={creating} onOpenChange={setCreating} />
     </div>

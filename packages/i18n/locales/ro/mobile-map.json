@@ -88,7 +88,11 @@
       "blue": "albastru",
       "yellow": "galben"
     },
-    "duration": "Durată"
+    "duration": "Durată",
+    "variants": {
+      "label": "Traseele de pe această porțiune",
+      "title": "{count} trasee pe această porțiune"
+    }
   },
   "terrain": {
     "unavailable": "Relieful 3D nu e disponibil acum: harta e doar înclinată.",

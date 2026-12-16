@@ -17,9 +17,8 @@ import { enabledGroupsFrom, LayersPanel, toggleGroup } from './LayersPanel';
 import { MapControls } from './MapControls';
 import { MontaroMapView } from './MontaroMapView';
 import { loadDisabledGroups, saveDisabledGroups } from './styleCache';
-import { TrailSheet } from './TrailSheet';
+import { TrailHighlight, TrailPickCard, useTrailPick } from './TrailPick';
 import { afterCompass, nextTrackingMode, type TrackingMode } from './tracking';
-import { firstTrail, HIT_SLOP_PX, TRAIL_LINE_LAYERS, type TappedTrail } from './trailFeature';
 
 type Permission = 'unknown' | 'granted' | 'denied';
 
@@ -37,7 +36,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
   const [bearing, setBearing] = useState(0);
   const [layersOpen, setLayersOpen] = useState(false);
   const [disabled, setDisabled] = useState<string[]>([]);
-  const [trail, setTrail] = useState<TappedTrail | null>(null);
+  const pick = useTrailPick(mapRef);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -106,21 +105,13 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
     });
   }, []);
 
-  const onPress = useCallback(async (event: NativeSyntheticEvent<PressEvent>) => {
-    const [x, y] = event.nativeEvent.point;
-    try {
-      const features = await mapRef.current?.queryRenderedFeatures(
-        [
-          [x - HIT_SLOP_PX, y - HIT_SLOP_PX],
-          [x + HIT_SLOP_PX, y + HIT_SLOP_PX],
-        ],
-        { layers: TRAIL_LINE_LAYERS },
-      );
-      setTrail(firstTrail(features ?? []));
-    } catch {
-      setTrail(null);
-    }
-  }, []);
+  const onPress = useCallback(
+    (event: NativeSyntheticEvent<PressEvent>) => {
+      const [x, y] = event.nativeEvent.point;
+      void pick.pickAt(x, y);
+    },
+    [pick.pickAt],
+  );
 
   const openTrail = useCallback(
     (slug: string) => {
@@ -137,11 +128,12 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
         onTrackingModeChange={setMode}
         showUserLocation={permission === 'granted'}
         terrain3d={false}
-        onPress={(event) => void onPress(event)}
+        onPress={onPress}
         onBearingChange={setBearing}
         mapRef={mapRef}
         cameraRef={cameraRef}
       >
+        <TrailHighlight slugs={pick.highlighted} />
         {children}
       </MontaroMapView>
       {message ? (
@@ -163,11 +155,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
           />
         </View>
       ) : null}
-      {trail ? (
-        <View style={styles.panel}>
-          <TrailSheet trail={trail} onOpen={openTrail} onClose={() => setTrail(null)} />
-        </View>
-      ) : null}
+      <TrailPickCard pick={pick} onOpen={openTrail} />
       <View style={styles.controls} pointerEvents="box-none">
         <MapControls
           mode={mode}

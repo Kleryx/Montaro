@@ -96,7 +96,12 @@
       "clear": "Șterge zona {name}"
     },
     "selected": "ales",
-    "notSelected": "neales"
+    "notSelected": "neales",
+    "duration": {
+      "label": "Durată maximă",
+      "hours": "{value} h"
+    },
+    "noneActive": "Niciun filtru activ"
   },
   "sort": {
     "label": "Sortare",

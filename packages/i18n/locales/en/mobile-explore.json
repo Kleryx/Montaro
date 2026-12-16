@@ -96,7 +96,12 @@
       "clear": "Remove area {name}"
     },
     "selected": "selected",
-    "notSelected": "not selected"
+    "notSelected": "not selected",
+    "duration": {
+      "label": "Maximum duration",
+      "hours": "{value} h"
+    },
+    "noneActive": "No active filters"
   },
   "sort": {
     "label": "Sort",

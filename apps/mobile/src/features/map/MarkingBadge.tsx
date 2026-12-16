@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 
 /** Same colours as the web `MarkingBadge` (`@montaro/ui`). */
@@ -12,25 +13,85 @@ export const MARKING_FILL: Record<string, string> = {
 };
 
 const SIZE = 28;
+const INK = '#101915';
+const PAPER = '#FFFFFF';
 
-function Symbol({ shape, fill }: { shape: string; fill: string }): ReactNode {
+/**
+ * The painted plate, drawn like the web's `MarkingBadge` (#1354) on a 32×32 grid: stripe and cross
+ * fill a white square edge to edge; the dot sits in a white circle and the triangle in a white
+ * triangle, each outlined in black.
+ */
+export function MarkingPlate({
+  shape,
+  fill,
+  size = SIZE,
+}: {
+  shape: string;
+  fill: string;
+  size?: number;
+}): ReactNode {
+  const square = <Rect x="1" y="1" width="30" height="30" fill="none" stroke={INK} strokeWidth={1.2} />;
+  let body: ReactNode;
   switch (shape) {
     case 'stripe':
-      return <View style={[styles.stripe, { backgroundColor: fill }]} />;
-    case 'cross':
-      return (
+      body = (
         <>
-          <View style={[styles.crossH, { backgroundColor: fill }]} />
-          <View style={[styles.crossV, { backgroundColor: fill }]} />
+          <Rect x="1" y="1" width="30" height="30" fill={PAPER} />
+          <Rect x="11" y="1" width="10" height="30" fill={fill} />
+          {square}
         </>
       );
+      break;
+    case 'cross':
+      body = (
+        <>
+          <Rect x="1" y="1" width="30" height="30" fill={PAPER} />
+          <Path d="M11 1h10v10h10v10H21v10H11V21H1V11h10z" fill={fill} />
+          {square}
+        </>
+      );
+      break;
     case 'triangle':
-      return <View style={[styles.triangle, { borderBottomColor: fill }]} />;
+      body = (
+        <>
+          <Path d="M16 2.5 30.5 28.5H1.5z" fill={PAPER} stroke={INK} strokeWidth={1.2} strokeLinejoin="round" />
+          <Path d="M16 12 23.5 25H8.5z" fill={fill} />
+        </>
+      );
+      break;
     case 'dot':
-      return <View style={[styles.dot, { backgroundColor: fill }]} />;
+      body = (
+        <>
+          <Circle cx="16" cy="16" r="14.5" fill={PAPER} stroke={INK} strokeWidth={1.2} />
+          <Circle cx="16" cy="16" r="8" fill={fill} />
+        </>
+      );
+      break;
+    case 'color':
+      // Only the colour (the filters): a round drop of paint, so it is not taken for a shape.
+      body = <Circle cx="16" cy="16" r="13" fill={fill} stroke={INK} strokeWidth={1.2} />;
+      break;
     default:
-      return <Text style={[styles.unknown, { color: fill }]}>?</Text>;
+      body = (
+        <>
+          <Rect x="1" y="1" width="30" height="30" rx="6" fill={PAPER} stroke={INK} strokeWidth={1.2} />
+          <Circle cx="16" cy="16" r="9.6" fill={fill} />
+          <Path
+            d="M12.9 13.7a3.2 3.2 0 1 1 4.8 2.8c-1 .6-1.7 1.2-1.7 2.2"
+            stroke={PAPER}
+            strokeWidth={2.4}
+            strokeLinecap="round"
+            fill="none"
+          />
+          <Circle cx="16" cy="22" r="1.4" fill={PAPER} />
+        </>
+      );
   }
+  return (
+    <Svg width={size} height={size} viewBox="0 0 32 32">
+      {body}
+    </Svg>
+  );
 }
 
 /**
@@ -51,8 +112,8 @@ export function MarkingBadge({
   const fill = MARKING_FILL[color] ?? MARKING_FILL.unknown ?? '#6B7A70';
   return (
     <View style={styles.row} accessible accessibilityLabel={label}>
-      <View style={styles.square} importantForAccessibility="no-hide-descendants">
-        <Symbol shape={shape} fill={fill} />
+      <View importantForAccessibility="no-hide-descendants">
+        <MarkingPlate shape={shape} fill={fill} />
       </View>
       <Text style={[styles.label, { color: textColor }]}>{label}</Text>
     </View>
@@ -61,29 +122,5 @@ export function MarkingBadge({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  square: {
-    width: SIZE,
-    height: SIZE,
-    backgroundColor: '#FFFFFF',
-    borderColor: '#101915',
-    borderWidth: 1,
-    borderRadius: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stripe: { width: 9, height: SIZE - 2 },
-  crossH: { position: 'absolute', width: 18, height: 5 },
-  crossV: { position: 'absolute', width: 5, height: 18 },
-  triangle: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 9,
-    borderRightWidth: 9,
-    borderBottomWidth: 16,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
-  dot: { width: 14, height: 14, borderRadius: 7 },
-  unknown: { fontSize: 16, fontWeight: '700' },
   label: { fontSize: 16, flexShrink: 1 },
 });
