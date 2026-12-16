@@ -138,6 +138,8 @@ async def build_response(
             Leg(
                 length_m=round(length_m),
                 duration_s=routing.duration_s(profile, length_m, ascent, descent),
+                ascent_m=routing._whole(ascent),
+                descent_m=routing._whole(descent),
             )
         ],
         surfaces=[

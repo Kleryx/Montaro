@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { PROFILES } from '@/features/planner/types';
+import { type PlanPoint, PROFILES } from '@/features/planner/types';
 import { apiFetch } from '@/lib/api';
 
 export const PLAN_PAGE_LIMIT = 20;
@@ -38,7 +38,15 @@ const summaryShape = {
 /** `Plan` of `POST|GET|PATCH /api/v1/plans` (contract in #200). */
 export const planSchema = z.object({
   ...summaryShape,
-  waypoints: z.array(z.object({ lon: z.number(), lat: z.number() })),
+  waypoints: z.array(
+    z
+      .object({
+        lon: z.number(),
+        lat: z.number(),
+        night: z.object({ sleep_min: z.number().nullable() }).nullish(),
+      })
+      .transform(({ lon, lat, night }): PlanPoint => (night ? { lon, lat, night } : { lon, lat })),
+  ),
   geometry: lineStringSchema.nullable(),
 });
 export type Plan = z.infer<typeof planSchema>;
@@ -56,7 +64,7 @@ export interface PlanInput {
   name: string;
   description: string | null;
   profile: (typeof PROFILES)[number];
-  waypoints: Array<{ lon: number; lat: number }>;
+  waypoints: PlanPoint[];
   geometry: z.infer<typeof lineStringSchema> | null;
   visibility: Visibility;
 }

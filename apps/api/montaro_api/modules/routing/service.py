@@ -260,6 +260,8 @@ async def route(
             Leg(
                 length_m=round(leg_length),
                 duration_s=duration_s(profile, leg_length, leg_asc, leg_desc),
+                ascent_m=_whole(leg_asc),
+                descent_m=_whole(leg_desc),
             )
         )
 

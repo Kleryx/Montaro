@@ -24,6 +24,19 @@ MAX_WAYPOINTS = 50
 MAX_GEOMETRY_POINTS = 20_000
 
 
+class Night(BaseModel):
+    """The user sleeps at this waypoint, so a day of the trip ends here (#1420)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Planned sleep, in minutes; null while the user has not chosen it, never 0 in its place.
+    sleep_min: int | None = Field(default=None, ge=0, le=24 * 60)
+
+
+class PlanWaypoint(Waypoint):
+    night: Night | None = None
+
+
 class GeometryIn(BaseModel):
     """A GeoJSON LineString with `[lon, lat]` or `[lon, lat, ele]` positions."""
 
@@ -49,7 +62,7 @@ class PlanCreate(BaseModel):
     name: Name
     description: Description | None = None
     profile: Profile = "hiking"
-    waypoints: list[Waypoint] = Field(min_length=2, max_length=MAX_WAYPOINTS)
+    waypoints: list[PlanWaypoint] = Field(min_length=2, max_length=MAX_WAYPOINTS)
     geometry: GeometryIn | None = None
     visibility: Visibility = "private"
 
@@ -63,7 +76,9 @@ class PlanPatch(BaseModel):
     name: Name | None = None
     description: Description | None = None
     profile: Profile | None = None
-    waypoints: list[Waypoint] | None = Field(default=None, min_length=2, max_length=MAX_WAYPOINTS)
+    waypoints: list[PlanWaypoint] | None = Field(
+        default=None, min_length=2, max_length=MAX_WAYPOINTS
+    )
     geometry: GeometryIn | None = None
     visibility: Visibility | None = None
 
@@ -98,7 +113,7 @@ class PlanSummary(BaseModel):
 
 
 class Plan(PlanSummary):
-    waypoints: list[Waypoint]
+    waypoints: list[PlanWaypoint]
     geometry: LineStringGeometry
 
 
@@ -107,8 +122,12 @@ class PlanPage(BaseModel):
     next_cursor: str | None
 
 
-def waypoint_dicts(points: list[Waypoint]) -> list[dict[str, Any]]:
-    return [{"lon": p.lon, "lat": p.lat} for p in points]
+def waypoint_dicts(points: list[PlanWaypoint]) -> list[dict[str, Any]]:
+    """As stored: `night` only on the waypoints that have one."""
+    return [
+        {"lon": p.lon, "lat": p.lat} | ({"night": p.night.model_dump()} if p.night else {})
+        for p in points
+    ]
 
 
 # --- sharing (#1243) ---------------------------------------------------------------------------

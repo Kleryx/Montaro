@@ -1,18 +1,21 @@
-import type { Profile } from '@/features/planner/types';
+import type { PlanPoint, Profile } from '@/features/planner/types';
 
 const KEY = 'montaro:planner-save:pending';
 
 export interface PendingRoute {
-  waypoints: Array<{ lon: number; lat: number }>;
+  waypoints: PlanPoint[];
   profile: Profile;
 }
 
 /** The plan as a comparable string: what "unsaved changes" is measured against. */
 export function signatureOf(
-  waypoints: Array<{ lon: number; lat: number }>,
+  waypoints: PlanPoint[],
   profile: Profile,
 ): string {
-  return JSON.stringify([profile, waypoints.map(({ lon, lat }) => [lon, lat])]);
+  return JSON.stringify([
+    profile,
+    waypoints.map(({ lon, lat, night }) => [lon, lat, night ? night.sleep_min : 'no-night']),
+  ]);
 }
 
 /** Keeps the route of an anonymous user until they come back from signing in. */

@@ -25,7 +25,15 @@ export const routeResponseSchema = z.object({
     min_ele_m: nullableInt,
     max_ele_m: nullableInt,
   }),
-  legs: z.array(z.object({ length_m: z.number(), duration_s: nullableInt })),
+  legs: z.array(
+    z.object({
+      length_m: z.number(),
+      duration_s: nullableInt,
+      // Missing from an API older than #1420: unknown, like `null`.
+      ascent_m: nullableInt.optional(),
+      descent_m: nullableInt.optional(),
+    }),
+  ),
   surfaces: z.array(z.object({ type: z.string(), length_m: z.number() })),
   sac_scale: z.array(z.object({ value: z.string(), length_m: z.number() })),
   trails_used: z.array(

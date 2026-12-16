@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePlannerStore } from '@/features/planner/store';
+import { planPoint } from '@/features/planner/types';
 import { routing } from '@/i18n/routing';
 import { ApiError } from '@/lib/api';
 
@@ -140,7 +141,7 @@ export function PlannerSave() {
     const state = usePlannerStore.getState();
     const geometry = state.loadedGeometry ?? state.route?.geometry ?? null;
     return {
-      waypoints: state.waypoints.map(({ lon, lat }) => ({ lon, lat })),
+      waypoints: state.waypoints.map(planPoint),
       geometry: geometry ? { type: 'LineString', coordinates: geometry.coordinates } : null,
       profile: state.profile,
     };
@@ -149,7 +150,7 @@ export function PlannerSave() {
   function goToLogin() {
     const state = usePlannerStore.getState();
     storePendingRoute({
-      waypoints: state.waypoints.map(({ lon, lat }) => ({ lon, lat })),
+      waypoints: state.waypoints.map(planPoint),
       profile: state.profile,
     });
     const prefix = locale === routing.defaultLocale ? '' : `/${locale}`;
