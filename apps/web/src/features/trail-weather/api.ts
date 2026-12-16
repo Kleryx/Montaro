@@ -77,6 +77,8 @@ export function fetchWeather(
 const weekDaySchema = z.object({
   date: z.string(),
   point: z.enum(['highest', 'start']),
+  /** WMO code near noon; an older API leaves it out. */
+  weather_code: z.number().nullish(),
   temperature_min_c: z.number().nullable(),
   temperature_max_c: z.number().nullable(),
   precipitation_sum_mm: z.number().nullable(),

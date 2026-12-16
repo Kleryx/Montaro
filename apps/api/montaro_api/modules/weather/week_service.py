@@ -11,6 +11,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.modules.weather import service, trail_service
 from montaro_api.modules.weather.models import Daily, Forecast, Hourly
+from montaro_api.modules.weather.point_service import noon_code
 from montaro_api.modules.weather.providers import RO_TZ, WeatherProvider
 from montaro_api.modules.weather.week_schemas import Flag, WeekDay, WeekWeather
 
@@ -70,6 +71,7 @@ def build_days(forecast: Forecast, point: str, ele_m: float | None, first: date)
             WeekDay(
                 date=day,
                 point="highest" if point == "highest" else "start",
+                weather_code=noon_code(forecast, day),
                 temperature_min_c=daily.temperature_min_c,
                 temperature_max_c=daily.temperature_max_c,
                 precipitation_sum_mm=daily.precipitation_sum_mm,
