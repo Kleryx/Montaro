@@ -28,7 +28,7 @@
   "gate": {
     "title": "Înainte de prima postare",
     "description": "Citește pe scurt regulile comunității și confirmă că le accepți.",
-    "age": "Am vârsta minimă cerută de politica de confidențialitate și accept regulile comunității.",
+    "age": "Am cel puțin 16 ani și accept regulile comunității.",
     "ageRequired": "Confirmă ca să continui.",
     "accept": "Accept regulile",
     "working": "Se salvează…",

@@ -13,7 +13,7 @@ Muntaro este oferit de **[de completat: denumirea operatorului]**, **[de complet
 
 ## Contul și datele de acces
 
-- Poți crea un cont cu e-mail și parolă sau cu Google ori Apple. Vârsta minimă pentru cont: **[de completat: vârsta minimă]**.
+- Poți crea un cont cu e-mail și parolă sau cu Google ori Apple. Vârsta minimă pentru cont: **16 ani**.
 - Datele din cont trebuie să fie corecte, iar adresa de e-mail trebuie confirmată prin linkul primit.
 - Ești răspunzător de păstrarea parolei și a dispozitivelor tale. Poți activa verificarea în doi pași.
 - Anunță-ne dacă bănuiești o folosire neautorizată a contului.
