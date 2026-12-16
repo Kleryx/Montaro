@@ -7,6 +7,7 @@ Whatever cannot be known (no elevations, no walking-time model for the profile) 
 """
 
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
@@ -28,6 +29,7 @@ from montaro_api.modules.plans.schemas import (
     PlanPatch,
     PlanStats,
     PlanSummary,
+    PlanWaypoint,
     waypoint_dicts,
 )
 from montaro_api.modules.routing.schemas import LineStringGeometry, Waypoint
@@ -86,9 +88,9 @@ def compute_stats(coordinates: list[list[float]], profile: str) -> PlanStats:
 
 
 async def _routed(
-    db: Database, waypoints: list[Waypoint], profile: Any
+    db: Database, waypoints: Sequence[Waypoint], profile: Any
 ) -> tuple[dict[str, Any], PlanStats]:
-    result = await route(db, waypoints, profile)
+    result = await route(db, list(waypoints), profile)
     geometry = {"type": "LineString", "coordinates": result.geometry.coordinates}
     return geometry, PlanStats(**result.stats.model_dump())
 
@@ -116,10 +118,18 @@ def to_summary(doc: Document) -> PlanSummary:
     return PlanSummary(**_summary_fields(doc))
 
 
-def to_plan(doc: Document) -> Plan:
+def _positions(waypoints: list[dict[str, Any]]) -> list[tuple[float, float]]:
+    return [(w["lon"], w["lat"]) for w in waypoints]
+
+
+def to_plan(doc: Document, *, nights: bool = True) -> Plan:
+    """`nights=False` leaves out where the owner sleeps, for a reader who only has the link."""
     return Plan(
         **_summary_fields(doc),
-        waypoints=[Waypoint(**w) for w in doc["waypoints"]],
+        waypoints=[
+            PlanWaypoint(**w) if nights else PlanWaypoint(lon=w["lon"], lat=w["lat"])
+            for w in doc["waypoints"]
+        ],
         geometry=LineStringGeometry(coordinates=doc["geometry"]["coordinates"]),
     )
 
@@ -160,16 +170,17 @@ async def get(db: Database, plan_id: uuid.UUID, user_id: uuid.UUID | None) -> Pl
     doc = await db[PLANS].find_one({"_id": plan_id})
     if doc is None:
         raise _not_found()
-    if doc["user_id"] != user_id and doc["visibility"] != "link":
-        # A plan shared with this account (#1243) is readable by them.
-        shared = (
-            user_id is not None
-            and await db[PLAN_SHARES].find_one({"plan_id": plan_id, "recipient_id": user_id})
-            is not None
-        )
-        if not shared:
-            raise _not_found()
-    return to_plan(doc)
+    if doc["user_id"] == user_id:
+        return to_plan(doc)
+    # A plan shared with this account (#1243) is readable by them.
+    shared = (
+        user_id is not None
+        and await db[PLAN_SHARES].find_one({"plan_id": plan_id, "recipient_id": user_id})
+        is not None
+    )
+    if not shared and doc["visibility"] != "link":
+        raise _not_found()
+    return to_plan(doc, nights=shared)
 
 
 async def update(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID, patch: PlanPatch) -> Plan:
@@ -191,9 +202,14 @@ async def update(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID, patch: Pl
     if patch.geometry is not None:
         changes["geometry"] = patch.geometry.model_dump()
         changes["stats"] = compute_stats(patch.geometry.coordinates, profile).model_dump()
-    elif "geometry" in sent or "profile" in changes or "waypoints" in changes:
-        # `geometry: null`, or a new profile or waypoints without a geometry: the old geometry
-        # no longer matches, so a new route is asked from the routing service.
+    elif (
+        "geometry" in sent
+        or "profile" in changes
+        or ("waypoints" in changes and _positions(waypoints or []) != _positions(doc["waypoints"]))
+    ):
+        # `geometry: null`, or a new profile or moved waypoints without a geometry: the old
+        # geometry no longer matches, so a new route is asked from the routing service. A change
+        # of the nights alone keeps the route.
         points = [
             Waypoint(**w)
             for w in (changes["waypoints"] if "waypoints" in changes else doc["waypoints"])

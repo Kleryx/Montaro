@@ -51,6 +51,9 @@ class RouteStats(BaseModel):
 class Leg(BaseModel):
     length_m: int
     duration_s: int | None
+    # Of this leg only (#1420); unknown (null) when the route has no elevations.
+    ascent_m: int | None = None
+    descent_m: int | None = None
 
 
 class SurfaceShare(BaseModel):

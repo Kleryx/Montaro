@@ -1,0 +1,21 @@
+{
+  "title": "Days and stages",
+  "empty": "Add at least two points on the map to split the route into stages.",
+  "hint": "Every point on the map ends a stage. Drag the route line to add a point. The day ends where you sleep.",
+  "day": "Day {n}",
+  "stageCount": "{count, plural, one {# stage} other {# stages}}",
+  "stage": "Stage {n}: {from} → {to}",
+  "moving": "Moving time",
+  "ascent": "Elevation gain",
+  "descent": "Elevation loss",
+  "sleep": "Sleep",
+  "noNight": "not sleeping here",
+  "sleepHere": "I sleep at point {to}",
+  "sleepChoice": "How long you sleep",
+  "unknown": "unknown",
+  "hours": "{hours} h",
+  "minutes": "{minutes} min",
+  "hoursMinutes": "{hours} h {minutes} min",
+  "metres": "{value} m",
+  "note": "The moving time is an estimate, without breaks. Check the weather and the trail before you go."
+}

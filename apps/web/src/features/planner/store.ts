@@ -5,8 +5,11 @@ import {
   type LineString,
   MAX_HISTORY,
   MAX_WAYPOINTS,
+  type Night,
   type PlannerError,
   type PlannerStatus,
+  type PlanPoint,
+  planPoint,
   type Profile,
   type RouteOptions,
   type Waypoint,
@@ -37,6 +40,8 @@ export interface PlannerState extends Snapshot {
   insertWaypoint: (index: number, lon: number, lat: number) => boolean;
   moveWaypoint: (id: string, lon: number, lat: number) => void;
   removeWaypoint: (id: string) => void;
+  /** Marks (or, with `null`, unmarks) the point as a place to sleep; the route stays the same. */
+  setNight: (id: string, night: Night | null) => void;
   reorderWaypoint: (from: number, to: number) => void;
   reverse: () => void;
   clear: () => void;
@@ -46,7 +51,7 @@ export interface PlannerState extends Snapshot {
   redo: () => void;
   loadPlan: (plan: {
     name: string;
-    waypoints: Array<Pick<Waypoint, 'lon' | 'lat'>>;
+    waypoints: PlanPoint[];
     geometry: LineString | null;
     profile: Profile;
   }) => void;
@@ -118,6 +123,33 @@ function changed(state: PlannerState, next: Partial<Snapshot>): Partial<PlannerS
   };
 }
 
+/** Whether two steps have the same route: only something else, such as a night, differs. */
+function sameRoute(a: Snapshot, b: Snapshot): boolean {
+  return (
+    a.profile === b.profile &&
+    a.options === b.options &&
+    a.waypoints.length === b.waypoints.length &&
+    a.waypoints.every((point, index) => {
+      const other = b.waypoints[index];
+      return other?.id === point.id && other.lon === point.lon && other.lat === point.lat;
+    })
+  );
+}
+
+/** What undo and redo restore: a step with another route also drops the route on the screen. */
+function restored(state: PlannerState, step: Snapshot): Partial<PlannerState> {
+  if (!sameRoute(state, step)) {
+    return { ...step, ...stale(state), notice: null, name: null, loadedGeometry: null };
+  }
+  return {
+    notice: null,
+    waypoints: step.waypoints.map((point, index) => {
+      const snapped = state.waypoints[index]?.snapped;
+      return snapped ? { ...point, snapped } : point;
+    }),
+  };
+}
+
 function stale(state: PlannerState): Partial<PlannerState> {
   return { route: null, error: null, status: 'idle', revision: state.revision + 1 };
 }
@@ -153,7 +185,9 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
     if (!state.waypoints.some((point) => point.id === id)) return;
     set(
       changed(state, {
-        waypoints: state.waypoints.map((point) => (point.id === id ? { id, lon, lat } : point)),
+        waypoints: state.waypoints.map((point) =>
+          point.id === id ? { id, ...planPoint({ ...point, lon, lat }) } : point,
+        ),
       }),
     );
   },
@@ -162,6 +196,20 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
     const state = get();
     if (!state.waypoints.some((point) => point.id === id)) return;
     set(changed(state, { waypoints: state.waypoints.filter((point) => point.id !== id) }));
+  },
+
+  setNight: (id, night) => {
+    const state = get();
+    if (!state.waypoints.some((point) => point.id === id)) return;
+    set({
+      waypoints: state.waypoints.map((point) => {
+        if (point.id !== id) return point;
+        const { night: _before, ...rest } = point;
+        return night ? { ...rest, night } : rest;
+      }),
+      past: [...state.past, snapshot(state)].slice(-MAX_HISTORY),
+      future: [],
+    });
   },
 
   reorderWaypoint: (from, to) => {
@@ -204,13 +252,9 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
     const previous = state.past.at(-1);
     if (!previous) return;
     set({
-      ...previous,
+      ...restored(state, previous),
       past: state.past.slice(0, -1),
       future: [snapshot(state), ...state.future],
-      ...stale(state),
-      notice: null,
-      name: null,
-      loadedGeometry: null,
     });
   },
 
@@ -219,13 +263,9 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
     const [next, ...rest] = state.future;
     if (!next) return;
     set({
-      ...next,
+      ...restored(state, next),
       past: [...state.past, snapshot(state)].slice(-MAX_HISTORY),
       future: rest,
-      ...stale(state),
-      notice: null,
-      name: null,
-      loadedGeometry: null,
     });
   },
 
@@ -235,11 +275,9 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
       ...initialPlannerData(),
       options: state.options,
       revision: state.revision + 1,
-      waypoints: waypoints.slice(0, MAX_WAYPOINTS).map(({ lon, lat }) => ({
-        id: newWaypointId(),
-        lon,
-        lat,
-      })),
+      waypoints: waypoints
+        .slice(0, MAX_WAYPOINTS)
+        .map((point) => ({ id: newWaypointId(), ...planPoint(point) })),
       profile,
       name,
       loadedGeometry: geometry,

@@ -1,0 +1,21 @@
+{
+  "title": "Zile și etape",
+  "empty": "Adaugă cel puțin două puncte pe hartă ca să împarți ruta pe etape.",
+  "hint": "Fiecare punct de pe hartă încheie o etapă. Trage de linia rutei ca să adaugi un punct. Unde dormi se încheie ziua.",
+  "day": "Ziua {n}",
+  "stageCount": "{count, plural, one {o etapă} few {# etape} other {# de etape}}",
+  "stage": "Etapa {n}: {from} → {to}",
+  "moving": "Timp de mers",
+  "ascent": "Urcare",
+  "descent": "Coborâre",
+  "sleep": "Timp de dormit",
+  "noNight": "nu dormi aici",
+  "sleepHere": "Dorm la punctul {to}",
+  "sleepChoice": "Cât dormi",
+  "unknown": "necunoscut",
+  "hours": "{hours} h",
+  "minutes": "{minutes} min",
+  "hoursMinutes": "{hours} h {minutes} min",
+  "metres": "{value} m",
+  "note": "Timpul de mers e o estimare, fără pauze. Verifică vremea și starea traseului înainte de plecare."
+}

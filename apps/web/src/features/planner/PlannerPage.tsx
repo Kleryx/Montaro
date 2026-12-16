@@ -12,6 +12,7 @@ import { PlannerGpx } from '@/features/planner-gpx/PlannerGpx';
 import { PlannerLoop } from '@/features/planner-loop/PlannerLoop';
 import { MyPlansPanel } from '@/features/plans-list/MyPlansPanel';
 import { PlannerSave } from '@/features/planner-save/PlannerSave';
+import { PlannerStages } from '@/features/planner-stages/PlannerStages';
 import { PlannerStats } from '@/features/planner-stats/PlannerStats';
 import { PlannerStatsMarker } from '@/features/planner-stats/PlannerStatsMarker';
 
@@ -97,6 +98,7 @@ export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null })
           <CoordinateForm />
           <WaypointList />
           <PlannerStats />
+          <PlannerStages />
           <PlannerSave />
           <MyPlansPanel />
           <PlannerGpx />
