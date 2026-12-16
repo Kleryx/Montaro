@@ -87,7 +87,7 @@
   },
   "panelSearch": {
     "label": "Caută trasee",
-    "placeholder": "Numele traseului sau al locului",
+    "placeholder": "Traseu sau loc",
     "clear": "Șterge căutarea",
     "group": "Căutarea și filtrele listei de trasee"
   },
