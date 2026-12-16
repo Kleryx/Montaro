@@ -69,10 +69,10 @@ function CommentItem({
   });
   const error = react.error ?? remove.error;
   return (
-    <div className="flex gap-3">
+    <div className="community-rise flex gap-3">
       <Avatar author={comment.author} size={32} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="rounded-card bg-surface-muted px-3 py-2">
+        <div className="w-fit max-w-full rounded-2xl rounded-tl-md bg-surface-muted px-3.5 py-2">
           <p className="text-sm font-semibold">{comment.author.display_name}</p>
           {comment.status === 'hidden' ? (
             <p className="text-sm text-text-muted italic">{t('comments.hidden')}</p>
@@ -94,7 +94,7 @@ function CommentItem({
               type="button"
               onClick={onReply}
               aria-pressed={replying}
-              className="min-h-11 px-2 font-medium hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+              className="mt-press min-h-11 rounded-full px-2 font-medium hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
             >
               {t('comments.reply')}
             </button>
@@ -166,7 +166,7 @@ function CommentForm({
         maxLength={MAX_COMMENT_TEXT}
         disabled={send.isPending}
         onChange={(event) => setText(event.target.value)}
-        className="w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-focus"
+        className="mt-ease w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-focus"
       />
       {send.error ? (
         <p role="alert" className="text-sm font-medium text-critical-text">
@@ -179,7 +179,24 @@ function CommentForm({
             {t('comments.cancel')}
           </Button>
         ) : null}
-        <Button type="submit" disabled={!text.trim() || send.isPending}>
+        <Button
+          type="submit"
+          disabled={!text.trim() || send.isPending}
+          icon={
+            send.isPending ? (
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5 motion-safe:animate-spin"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+              >
+                <path d="M12 3a9 9 0 1 0 9 9" />
+              </svg>
+            ) : undefined
+          }
+        >
           {send.isPending ? t('comments.sending') : t('comments.send')}
         </Button>
       </div>
@@ -233,7 +250,7 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
                 onReply={() => setReplyTo(replyTo?.id === comment.id ? null : comment)}
               />
               {repliesOf(comment.id).length > 0 ? (
-                <ul className="ml-6 flex flex-col gap-3 border-l border-border pl-3">
+                <ul className="ml-6 flex flex-col gap-3 border-l-2 border-border pl-3">
                   {repliesOf(comment.id).map((reply) => (
                     <li key={reply.id}>
                       <CommentItem
@@ -248,7 +265,7 @@ export function Comments({ post, userId }: { post: Post; userId: string }) {
                 </ul>
               ) : null}
               {replyTo?.id === comment.id ? (
-                <div className="ml-6">
+                <div className="community-rise ml-6">
                   <CommentForm post={post} parent={comment} onDone={() => setReplyTo(null)} />
                 </div>
               ) : null}

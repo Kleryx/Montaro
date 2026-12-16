@@ -3,7 +3,7 @@
 import { Button, Callout, EmptyState } from '@montaro/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 
 import { errorKey, fetchFeed, feedKey } from './client';
 import { PostCard } from './PostCard';
@@ -84,6 +84,22 @@ export function PostFeed({
       );
     return (
       <EmptyState
+        className="community-rise items-center rounded-card border border-dashed border-border-strong bg-surface px-4 text-center"
+        icon={
+          <svg
+            viewBox="0 0 64 64"
+            className="size-16 text-brand"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="8" y="14" width="48" height="36" rx="6" />
+            <path d="M8 42l13-13 10 10 8-8 17 17" />
+            <circle cx="43" cy="26" r="4" />
+          </svg>
+        }
         title={empty.title}
         description={empty.description}
         action={welcome}
@@ -96,8 +112,13 @@ export function PostFeed({
     <div className="flex flex-col gap-4">
       {generic ? <p className="px-4 text-sm text-text-muted sm:px-0">{t('feed.notPersonalized')}</p> : null}
       <ul className="flex flex-col gap-4">
-        {posts.map((post) => (
-          <li key={post.id}>
+        {posts.map((post, index) => (
+          // The first cards come in one after the other; later pages appear at once.
+          <li
+            key={post.id}
+            className="community-rise"
+            style={{ '--community-delay': `${Math.min(index, 4) * 60}ms` } as CSSProperties}
+          >
             <PostCard post={post} />
           </li>
         ))}

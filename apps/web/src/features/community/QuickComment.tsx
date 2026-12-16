@@ -47,13 +47,15 @@ export function QuickComment({ post, inputRef }: { post: Post; inputRef: Ref<HTM
           onChange={(event) => setText(event.target.value)}
           className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
         />
-        <button
-          type="submit"
-          disabled={!text.trim() || send.isPending}
-          className="min-h-11 px-2 text-sm font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-50"
-        >
-          {send.isPending ? t('comments.sending') : t('post.quickSend')}
-        </button>
+        {text.trim() ? (
+          <button
+            type="submit"
+            disabled={send.isPending}
+            className="community-elastic mt-press min-h-11 rounded-full px-3 text-sm font-semibold text-brand hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none"
+          >
+            {send.isPending ? t('comments.sending') : t('post.quickSend')}
+          </button>
+        ) : null}
       </div>
       {failure ? (
         <p role="alert" className="text-sm font-medium text-critical-text">

@@ -23,7 +23,15 @@ export function PhotoGrid({ filter, showPlace = true }: { filter: GridFilter; sh
     getNextPageParam: (last) => last.next_cursor,
   });
 
-  if (query.isPending) return <Skeleton className="h-48" label={t('grid.loading')} />;
+  if (query.isPending) {
+    return (
+      <div className="community-shimmer grid grid-cols-3 gap-1 sm:gap-2">
+        <Skeleton className="aspect-square rounded-xl" label={t('grid.loading')} />
+        <Skeleton className="aspect-square rounded-xl" />
+        <Skeleton className="aspect-square rounded-xl" />
+      </div>
+    );
+  }
   if (query.isError) {
     return (
       <div className="flex flex-col items-start gap-2">
@@ -43,10 +51,10 @@ export function PhotoGrid({ filter, showPlace = true }: { filter: GridFilter; sh
     <section aria-label={t('grid.title')} className="flex flex-col gap-3">
       <ul className="grid grid-cols-3 gap-1 sm:gap-2">
         {photos.map((photo) => (
-          <li key={photo.id} className="flex flex-col gap-1">
+          <li key={photo.id} className="community-rise flex flex-col gap-1">
             <Link
               href={`/community/posts/${encodeURIComponent(photo.post_id)}`}
-              className="block aspect-square overflow-hidden rounded-md bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
+              className="group relative block aspect-square overflow-hidden rounded-xl bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
             >
               <img
                 src={photo.urls.thumb_400}
@@ -54,7 +62,11 @@ export function PhotoGrid({ filter, showPlace = true }: { filter: GridFilter; sh
                 sizes="(min-width: 768px) 12rem, 33vw"
                 alt={photo.alt_text || photo.caption || t('grid.photoBy', { name: photo.author.display_name })}
                 loading="lazy"
-                className="size-full object-cover transition-transform motion-safe:hover:scale-105"
+                className="size-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/15 motion-reduce:transition-none"
               />
             </Link>
             {showPlace && photo.place ? <PlaceLine place={photo.place} /> : null}

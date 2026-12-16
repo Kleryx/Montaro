@@ -168,6 +168,7 @@
     "photoCount": "({count} of {max})",
     "fromGallery": "From gallery",
     "fromCamera": "Take a photo",
+    "dropHere": "Drag photos here, or pick them from your gallery or camera.",
     "photoHint": "JPEG, PNG, WebP or HEIC, up to 20 MB each. We do not keep the location in the file: you choose the place above.",
     "previewAlt": "Preview of photo {index}",
     "caption": "Caption",

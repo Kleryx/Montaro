@@ -2,7 +2,7 @@
 
 import { Button, Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { errorKey } from './client';
 import { MAX_PHOTO_TEXT, MAX_POST_PHOTOS } from './schemas';
@@ -49,6 +49,7 @@ export function PhotoPicker({
   const gallery = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const full = photos.length >= MAX_POST_PHOTOS;
+  const [dragging, setDragging] = useState(false);
 
   function picked(files: FileList | null) {
     if (files && files.length > 0) onAdd(Array.from(files));
@@ -62,39 +63,57 @@ export function PhotoPicker({
           {t('composer.photoCount', { count: photos.length, max: MAX_POST_PHOTOS })}
         </span>
       </legend>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" disabled={full} onClick={() => gallery.current?.click()}>
-          {t('composer.fromGallery')}
-        </Button>
-        <Button type="button" variant="secondary" disabled={full} onClick={() => camera.current?.click()}>
-          {t('composer.fromCamera')}
-        </Button>
-        <input
-          ref={gallery}
-          type="file"
-          accept={ACCEPT}
-          multiple
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(event) => {
-            picked(event.target.files);
-            event.target.value = '';
-          }}
-        />
-        <input
-          ref={camera}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(event) => {
-            picked(event.target.files);
-            event.target.value = '';
-          }}
-        />
+      <div
+        onDragOver={(event) => {
+          if (full || disabled) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          if (!full && !disabled) picked(event.dataTransfer.files);
+        }}
+        className={`mt-ease flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-4 text-center ${
+          dragging ? 'border-brand bg-brand/10' : 'border-border-strong bg-surface-muted/50'
+        }`}
+      >
+        <p className="text-sm text-text-muted">{t('composer.dropHere')}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button type="button" variant="secondary" disabled={full} onClick={() => gallery.current?.click()}>
+            {t('composer.fromGallery')}
+          </Button>
+          <Button type="button" variant="secondary" disabled={full} onClick={() => camera.current?.click()}>
+            {t('composer.fromCamera')}
+          </Button>
+          <input
+            ref={gallery}
+            type="file"
+            accept={ACCEPT}
+            multiple
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => {
+              picked(event.target.files);
+              event.target.value = '';
+            }}
+          />
+          <input
+            ref={camera}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => {
+              picked(event.target.files);
+              event.target.value = '';
+            }}
+          />
+        </div>
       </div>
       <p className="text-xs text-text-muted">{t('composer.photoHint')}</p>
 
@@ -113,7 +132,7 @@ export function PhotoPicker({
           {photos.map((photo, index) => (
             <li
               key={photo.key}
-              className="flex flex-col gap-3 rounded-card border border-border p-3 sm:flex-row"
+              className="community-rise flex flex-col gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:flex-row"
             >
               <div className="relative size-28 shrink-0 self-center overflow-hidden rounded-control bg-surface-muted sm:self-start">
                 <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-xs break-all text-text-muted">
@@ -152,7 +171,7 @@ export function PhotoPicker({
                       max={100}
                       value={photo.progress}
                       aria-label={t('composer.uploading', { index: index + 1 })}
-                      className="h-2 flex-1 accent-[var(--color-brand)]"
+                      className="h-2 flex-1 overflow-hidden rounded-full accent-[var(--color-brand)]"
                     />
                     <span className="text-xs text-text-muted">{photo.progress}%</span>
                   </div>

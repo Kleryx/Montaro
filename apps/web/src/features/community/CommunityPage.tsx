@@ -80,27 +80,30 @@ function FeedTabs() {
       items={SCOPES.map((value) => ({
         value,
         label: t(`tabs.${value}`),
-        content:
-          value === 'tours' ? (
-            <ToursPanel initialTourId={params.get('tour')} />
-          ) : value === 'nearby' ? (
-            <div className="flex flex-col gap-4">
-              <CountyPicker county={county} onChange={pickCounty} />
-              {county ? (
-                <PostFeed
-                  scope="nearby"
-                  countyId={county.id}
-                  empty={{ title: t('empty.nearby.title'), description: t('empty.nearby.text') }}
-                />
-              ) : null}
-            </div>
-          ) : (
-            <PostFeed
-              scope={value}
-              countyId={null}
-              empty={{ title: t(`empty.${value}.title`), description: t(`empty.${value}.text`) }}
-            />
-          ),
+        content: (
+          <div className="community-rise">
+            {value === 'tours' ? (
+              <ToursPanel initialTourId={params.get('tour')} />
+            ) : value === 'nearby' ? (
+              <div className="flex flex-col gap-4">
+                <CountyPicker county={county} onChange={pickCounty} />
+                {county ? (
+                  <PostFeed
+                    scope="nearby"
+                    countyId={county.id}
+                    empty={{ title: t('empty.nearby.title'), description: t('empty.nearby.text') }}
+                  />
+                ) : null}
+              </div>
+            ) : (
+              <PostFeed
+                scope={value}
+                countyId={null}
+                empty={{ title: t(`empty.${value}.title`), description: t(`empty.${value}.text`) }}
+              />
+            )}
+          </div>
+        ),
       }))}
     />
   );
@@ -126,14 +129,34 @@ export function CommunityPage() {
     <CommunityGate next="/community">
       {() => (
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-0 py-4 sm:px-4 sm:py-6">
-          <div className="flex items-center justify-between gap-3 px-4 sm:px-0">
-            <h1 className="text-2xl font-bold">{t('title')}</h1>
-            <Button onClick={() => setComposing(true)}>{t('composer.open')}</Button>
-          </div>
-          <p className="px-4 text-sm text-text-muted sm:px-0">{t('intro')}</p>
+          <header className="community-rise flex flex-col gap-2 border-b border-border px-4 pb-4 sm:rounded-card sm:border sm:bg-surface sm:p-5 sm:shadow-card">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
+              <Button
+                size="lg"
+                className="shadow-card hover:shadow-raised"
+                icon={
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.25"
+                    strokeLinecap="round"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                }
+                onClick={() => setComposing(true)}
+              >
+                {t('composer.open')}
+              </Button>
+            </div>
+            <p className="text-sm text-text-muted">{t('intro')}</p>
+          </header>
 
           {posted ? (
-            <div className="px-4 sm:px-0" role="status">
+            <div className="community-rise px-4 sm:px-0" role="status">
               <Callout variant="success" title={t('composer.posted')}>
                 {waiting ? t('composer.photosWaiting') : null}{' '}
                 <Link

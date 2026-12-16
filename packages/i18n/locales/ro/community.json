@@ -168,6 +168,7 @@
     "photoCount": "({count} din {max})",
     "fromGallery": "Din galerie",
     "fromCamera": "Fă o poză",
+    "dropHere": "Trage pozele aici sau alege-le din galerie ori de la cameră.",
     "photoHint": "JPEG, PNG, WebP sau HEIC, până la 20 MB fiecare. Nu păstrăm locația din fișier: locul îl alegi tu mai sus.",
     "previewAlt": "Previzualizarea pozei {index}",
     "caption": "Descriere",
