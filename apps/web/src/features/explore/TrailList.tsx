@@ -23,6 +23,8 @@ export interface TrailListProps {
   trails: ReturnType<typeof useTrails>;
   /** The list sits on a clear-glass sheet: the cards are glass tiles. */
   glass?: boolean;
+  /** Shows the details popover when the pointer rests on a card (Explore); off on /trails (#1318). */
+  popover?: boolean;
 }
 
 /** The list: loading, empty, error and offline states; infinite scroll; windowing over 50 cards. */
@@ -32,6 +34,7 @@ export function TrailList({
   onReset,
   trails,
   glass = false,
+  popover = true,
 }: TrailListProps) {
   const t = useTranslations('explore');
   const online = useOnlineStatus();
@@ -128,6 +131,7 @@ export function TrailList({
               highlighted={trail.id === highlightedId}
               onHighlight={onHighlight}
               glass={glass}
+              popover={popover}
               compare
               position={{ index, size: items.length }}
               style={

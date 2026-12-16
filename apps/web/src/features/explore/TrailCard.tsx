@@ -50,6 +50,8 @@ export interface TrailCardProps {
   glass?: boolean;
   /** Offers the "Compare" option (explore only). */
   compare?: boolean;
+  /** Opens the details popover on hover (desktop); `false` on /trails, where it is not wanted (#1318). */
+  popover?: boolean;
 }
 
 /**
@@ -67,6 +69,7 @@ export function TrailCard({
   style,
   position,
   compare = false,
+  popover = true,
 }: TrailCardProps) {
   const t = useTranslations('explore');
   const locale = useLocale() as MarkingLocale;
@@ -111,9 +114,7 @@ export function TrailCard({
   // Only a known restriction (forbidden, on a leash) gets a badge; "unknown" is not shown in the list.
 
   const known = [
-    ascent
-      ? { key: 'ascent', label: t('card.ascent'), value: ascent, icon: <AscentIcon /> }
-      : null,
+    ascent ? { key: 'ascent', label: t('card.ascent'), value: ascent, icon: <AscentIcon /> } : null,
     duration
       ? { key: 'duration', label: t('card.duration'), value: duration, icon: <ClockIcon /> }
       : null,
@@ -153,7 +154,7 @@ export function TrailCard({
       data-highlighted={highlighted ? 'true' : undefined}
       onMouseEnter={(event) => {
         onHighlight?.(trail.id);
-        if (hoverCapable) setAnchor(event.currentTarget.getBoundingClientRect());
+        if (popover && hoverCapable) setAnchor(event.currentTarget.getBoundingClientRect());
       }}
       onMouseLeave={() => {
         onHighlight?.(null);
@@ -169,7 +170,9 @@ export function TrailCard({
           animationFillMode: 'backwards',
         }}
         className={`mt-pop mt-ease relative flex h-full flex-col justify-start gap-1 overflow-hidden rounded-md border bg-surface p-2.5 text-text hover:bg-surface-muted hover:shadow-raised motion-safe:hover:-translate-y-px ${
-          highlighted ? 'border-brand ring-2 ring-brand' : 'border-border hover:border-border-strong'
+          highlighted
+            ? 'border-brand ring-2 ring-brand'
+            : 'border-border hover:border-border-strong'
         }`}
       >
         <div className="flex items-start gap-2.5">
