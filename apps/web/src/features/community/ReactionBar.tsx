@@ -12,14 +12,25 @@ const ICONS: Record<ReactionKind, string> = {
   heart: 'M12 20s-7.5-4.8-7.5-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 7.5 2.6C19.5 15.2 12 20 12 20z',
 };
 
-export function ReactionIcon({ kind, filled = false }: { kind: ReactionKind; filled?: boolean }) {
+export function ReactionIcon({
+  kind,
+  filled = false,
+  solid = false,
+  className = 'size-5',
+}: {
+  kind: ReactionKind;
+  filled?: boolean;
+  /** A fully filled shape (the like button), not the light fill of the reaction row. */
+  solid?: boolean;
+  className?: string;
+}) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-5"
+      className={className}
       fill={filled ? 'currentColor' : 'none'}
-      fillOpacity={filled ? 0.25 : undefined}
+      fillOpacity={filled && !solid ? 0.25 : undefined}
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"

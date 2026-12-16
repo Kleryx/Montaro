@@ -5,6 +5,8 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 
+import { FlagButton } from '@/features/flag-content/FlagButton';
+
 import {
   commentsKey,
   createComment,
@@ -14,6 +16,7 @@ import {
   patchPost,
   reactToComment,
 } from './client';
+import { commentsPreviewKey } from './commentsPreview';
 import { ReactionBar } from './ReactionBar';
 import { type Comment, type CommentPageData, MAX_COMMENT_TEXT, type Post } from './schemas';
 import { Avatar, When } from './shared';
@@ -57,6 +60,7 @@ function CommentItem({
     mutationFn: () => deleteComment(post.id, comment.id),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: commentsKey(post.id) });
+      void client.invalidateQueries({ queryKey: commentsPreviewKey(post.id) });
       patchPost(client, post.id, (old) => ({
         ...old,
         comment_count: Math.max(0, old.comment_count - 1),
@@ -106,7 +110,9 @@ function CommentItem({
             >
               {t('comments.delete')}
             </button>
-          ) : null}
+          ) : (
+            <FlagButton target={{ type: 'comment', id: comment.id }} />
+          )}
         </div>
         {error ? (
           <p role="alert" className="text-sm font-medium text-critical-text">
@@ -137,6 +143,7 @@ function CommentForm({
     onSuccess: () => {
       setText('');
       void client.invalidateQueries({ queryKey: commentsKey(post.id) });
+      void client.invalidateQueries({ queryKey: commentsPreviewKey(post.id) });
       patchPost(client, post.id, (old) => ({ ...old, comment_count: old.comment_count + 1 }));
       onDone();
     },

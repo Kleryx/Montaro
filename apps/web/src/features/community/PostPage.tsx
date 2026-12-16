@@ -1,16 +1,17 @@
 'use client';
 
-import { Button, Callout, Skeleton } from '@montaro/ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button, Callout } from '@montaro/ui';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
-import { communityKey, deletePost, errorKey, fetchPost, postKey } from './client';
+import { errorKey, fetchPost, postKey } from './client';
 import { Comments } from './Comments';
 import { CommunityGate } from './CommunityPage';
 import { PostCard } from './PostCard';
+import { PostCardSkeleton } from './PostCardSkeleton';
 
 function Back() {
   const t = useTranslations('community');
@@ -24,23 +25,12 @@ function Back() {
 
 function Body({ id, userId }: { id: string; userId: string }) {
   const t = useTranslations('community');
-  const router = useRouter();
-  const client = useQueryClient();
   const query = useQuery({
     queryKey: postKey(id),
     queryFn: ({ signal }) => fetchPost(id, signal),
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
   });
-  const remove = useMutation({
-    mutationFn: () => deletePost(id),
-    onSuccess: () => {
-      client.removeQueries({ queryKey: postKey(id) });
-      void client.invalidateQueries({ queryKey: communityKey });
-      router.push('/community');
-    },
-  });
-
-  if (query.isPending) return <Skeleton className="m-4 h-80" label={t('feed.loading')} />;
+  if (query.isPending) return <PostCardSkeleton label={t('feed.loading')} />;
   if (query.isError) {
     const gone = query.error instanceof ApiError && query.error.status === 404;
     return (
@@ -61,24 +51,6 @@ function Body({ id, userId }: { id: string; userId: string }) {
   return (
     <>
       <PostCard post={post} detail />
-      {post.author.id === userId ? (
-        <div className="flex flex-col items-start gap-2 px-4 sm:px-0">
-          <Button
-            variant="danger"
-            disabled={remove.isPending}
-            onClick={() => {
-              if (window.confirm(t('post.confirmDelete'))) remove.mutate();
-            }}
-          >
-            {remove.isPending ? t('post.deleting') : t('post.delete')}
-          </Button>
-          {remove.error ? (
-            <p role="alert" className="text-sm font-medium text-critical-text">
-              {t('post.deleteFailed')} {t(`errors.${errorKey(remove.error)}`)}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
       <Comments post={post} userId={userId} />
     </>
   );
