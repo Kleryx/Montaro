@@ -21,6 +21,7 @@ import {
   listConversations,
   unreadKey,
 } from './api';
+import { ChatAvatar } from './ChatAvatar';
 import { conversationName } from './ChatView';
 import { NewChatDialog } from './NewChatDialog';
 import { UNREAD_POLL_MS, useUnreadStream } from './useUnreadStream';
@@ -55,8 +56,9 @@ function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
     <span
+      key={count}
       aria-hidden="true"
-      className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-critical-strong px-1 text-[11px] font-bold leading-none text-on-critical-strong tabular-nums"
+      className="community-pop absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-critical-strong px-1 text-[11px] font-bold leading-none text-on-critical-strong tabular-nums"
     >
       {count > MAX_BADGE ? `${MAX_BADGE}+` : count}
     </span>
@@ -68,19 +70,14 @@ function Row({ conversation }: { conversation: Conversation }) {
   const format = useFormatter();
   const last = conversation.last_message;
   const name = conversationName(conversation, t('unknown'));
-  const initial = Array.from(name)[0]?.toUpperCase() ?? '?';
+  const other = conversation.kind === 'direct' ? conversation.members[0] : undefined;
   return (
     <DropdownMenuItem asChild>
       <Link
         href={`/community/messages/${conversation.id}`}
-        className="flex w-full items-center gap-3 py-2 !h-auto"
+        className={`flex w-full items-center gap-3 rounded-lg py-2 !h-auto ${conversation.unread ? 'bg-surface-muted/60' : ''}`}
       >
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted font-bold"
-        >
-          {initial}
-        </span>
+        <ChatAvatar author={other ?? { display_name: name, avatar: null }} size={40} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className={`truncate ${conversation.unread ? 'font-bold' : 'font-semibold'}`}>{name}</span>
           <span className={`truncate text-sm ${conversation.unread ? 'font-semibold' : 'text-text-muted'}`}>
@@ -94,7 +91,7 @@ function Row({ conversation }: { conversation: Conversation }) {
           </span>
         </span>
         {conversation.unread ? (
-          <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-accent" />
+          <span aria-hidden="true" className="community-pop size-2.5 shrink-0 rounded-full bg-accent" />
         ) : null}
       </Link>
     </DropdownMenuItem>

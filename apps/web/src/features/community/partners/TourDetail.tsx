@@ -20,6 +20,7 @@ import {
 import { Journal } from './Journal';
 import { RequestsList } from './RequestsList';
 import { MAX_REQUEST_MESSAGE, type Tour } from './schemas';
+import { SpotDots } from './TourCard';
 
 function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => void }) {
   const t = useTranslations('community-partners');
@@ -64,7 +65,7 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
             if (understood && !join.isPending) request(() => join.mutate());
           }}
         >
-          <Callout variant="warning" title={t('warning.title')}>
+          <Callout variant="info" title={t('warning.title')}>
             {t('warning.text')}
           </Callout>
           <label htmlFor={`${id}-msg`} className="text-sm font-medium">
@@ -78,7 +79,7 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
             disabled={join.isPending}
             onChange={(event) => setMessage(event.target.value)}
             placeholder={t('join.messagePlaceholder')}
-            className="w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-focus"
+            className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
           />
           <Checkbox
             label={t('join.understood')}
@@ -169,7 +170,7 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
   const tour = query.data;
   const day = new Date(`${tour.day}T00:00:00Z`);
   return (
-    <div className="flex flex-col gap-5">
+    <div className="community-rise flex flex-col gap-5">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
           <Badge>{t(`level.${tour.level}`)}</Badge>
@@ -181,13 +182,14 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
           {' · '}
           {t('spotsLeft', { left: tour.spots_left, total: tour.spots })}
         </p>
+        <SpotDots left={tour.spots_left} total={tour.spots} />
         <p className="text-sm text-text-muted">
           {t('by', { name: tour.author.display_name || t('unknown') })}
         </p>
         {tour.text ? <p className="whitespace-pre-line">{tour.text}</p> : null}
       </header>
 
-      <section className="flex flex-col gap-1">
+      <section className="flex flex-col gap-1 rounded-card border border-border bg-surface-muted p-4">
         <h3 className="text-lg font-semibold">{t('meeting.title')}</h3>
         {tour.meeting_place !== null ? (
           <p>{tour.meeting_place}</p>

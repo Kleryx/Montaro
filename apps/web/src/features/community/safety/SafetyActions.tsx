@@ -20,6 +20,7 @@ export function BlockButton({ userId, initialBlocked = false }: { userId: string
       <Button
         type="button"
         variant="secondary"
+        className="aria-pressed:bg-surface-muted"
         aria-pressed={blocked}
         disabled={change.isPending}
         onClick={() => change.mutate(!blocked)}
@@ -56,6 +57,7 @@ export function MuteButton({
       <Button
         type="button"
         variant="ghost"
+        className="aria-pressed:bg-surface-muted"
         aria-pressed={muted}
         disabled={change.isPending}
         onClick={() => change.mutate(!muted)}

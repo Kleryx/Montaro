@@ -2,7 +2,7 @@
 
 import { ChatIcon, InfoIcon, RouteIcon, StarIcon, WarningIcon } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { type Category, type Notification, pick } from './api';
 
@@ -34,20 +34,61 @@ const ICONS: Record<Category, ReactNode> = {
   system: <InfoIcon />,
 };
 
-/** The round icon of a notification; achievements get the accent (the badge look). */
-export function NotificationIcon({ category }: { category: Category }) {
-  const accent = category === 'achievements';
+const CONFETTI = [
+  { x: '-26px', y: '-22px', delay: '0ms' },
+  { x: '0px', y: '-34px', delay: '60ms' },
+  { x: '26px', y: '-22px', delay: '30ms' },
+  { x: '-18px', y: '-8px', delay: '90ms' },
+  { x: '18px', y: '-10px', delay: '120ms' },
+];
+
+/** A few CSS dots that fly up once; hidden when the person asked for less motion. */
+function Confetti() {
   return (
-    <span
-      aria-hidden="true"
-      data-category={category}
-      className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-        accent
-          ? 'bg-accent text-on-accent ring-2 ring-accent/40'
-          : 'bg-surface-muted text-text'
-      }`}
-    >
-      {ICONS[category]}
+    <span aria-hidden="true" className="community-confetti pointer-events-none absolute inset-0">
+      {CONFETTI.map((dot, index) => (
+        <span
+          key={index}
+          className={`absolute left-1/2 top-1/2 size-1.5 rounded-full opacity-0 ${
+            index % 2 === 0 ? 'bg-accent' : 'bg-brand'
+          }`}
+          style={
+            {
+              '--community-x': dot.x,
+              '--community-y': dot.y,
+              '--community-delay': dot.delay,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </span>
+  );
+}
+
+const TONES: Record<Category, string> = {
+  achievements: 'bg-accent text-on-accent ring-2 ring-accent/40',
+  messages: 'bg-surface-muted text-brand',
+  community: 'bg-surface-muted text-brand',
+  alerts: 'bg-surface-muted text-critical-text',
+  plans: 'bg-surface-muted text-brand',
+  system: 'bg-surface-muted text-text',
+};
+
+/**
+ * The round icon of a notification; achievements get the accent (the badge look), and a new
+ * (unread) one a small burst of confetti.
+ */
+export function NotificationIcon({ category, fresh = false }: { category: Category; fresh?: boolean }) {
+  return (
+    <span className="relative shrink-0">
+      <span
+        aria-hidden="true"
+        data-category={category}
+        className={`flex size-10 items-center justify-center rounded-full ${TONES[category]}`}
+      >
+        {ICONS[category]}
+      </span>
+      {fresh && category === 'achievements' ? <Confetti /> : null}
     </span>
   );
 }
@@ -65,7 +106,7 @@ export function NotificationContent({ item }: { item: Notification }) {
   const body = pick(item.body, locale);
   return (
     <>
-      <NotificationIcon category={item.category} />
+      <NotificationIcon category={item.category} fresh={unread} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
         <span className="flex items-start gap-2">
           <span className={`min-w-0 flex-1 break-words ${unread ? 'font-bold' : 'font-semibold'}`}>
@@ -73,7 +114,7 @@ export function NotificationContent({ item }: { item: Notification }) {
           </span>
           {item.count > 1 ? (
             <span
-              className="shrink-0 rounded-full bg-surface-muted px-2 text-xs font-semibold tabular-nums"
+              className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold tabular-nums"
               title={t('grouped', { count: item.count })}
             >
               <span aria-hidden="true">×{item.count}</span>
@@ -87,7 +128,7 @@ export function NotificationContent({ item }: { item: Notification }) {
         </time>
       </span>
       {unread ? (
-        <span className="mt-2 size-2.5 shrink-0 rounded-full bg-brand" role="img" aria-label={t('unreadDot')} />
+        <span className="community-pop mt-2 size-2.5 shrink-0 rounded-full bg-brand" role="img" aria-label={t('unreadDot')} />
       ) : null}
     </>
   );

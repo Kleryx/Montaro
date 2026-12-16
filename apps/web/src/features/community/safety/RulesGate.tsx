@@ -63,7 +63,7 @@ export function RulesGate({
       >
         <div className="space-y-4">
           <RulesContent summary />
-          <label htmlFor={ageId} className="flex min-h-11 cursor-pointer items-center gap-3">
+          <label htmlFor={ageId} className="mt-ease flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-surface-muted">
             <input
               id={ageId}
               type="checkbox"
@@ -72,7 +72,7 @@ export function RulesGate({
                 setAge(event.target.checked);
                 setMissingAge(false);
               }}
-              className="size-5"
+              className="size-5 accent-[var(--color-brand)]"
             />
             {t('gate.age')}
           </label>
@@ -86,12 +86,12 @@ export function RulesGate({
               <Callout variant="critical" title={t('gate.failed')} />
             ) : null}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" disabled={accept.isPending || !state.data} onClick={submit}>
-              {accept.isPending ? t('gate.working') : t('gate.accept')}
-            </Button>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setPending(null)}>
               {t('gate.cancel')}
+            </Button>
+            <Button type="button" disabled={accept.isPending || !state.data} onClick={submit}>
+              {accept.isPending ? t('gate.working') : t('gate.accept')}
             </Button>
           </div>
         </div>

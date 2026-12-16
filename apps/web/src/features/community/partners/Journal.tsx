@@ -136,7 +136,7 @@ function EntryForm({ tourId }: { tourId: string }) {
             maxLength={MAX_NOTE_TEXT}
             disabled={busy}
             onChange={(event) => setText(event.target.value)}
-            className="w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text focus-visible:outline-2 focus-visible:outline-focus"
+            className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
           />
           <PhotoPicker
             photos={photos}
@@ -228,13 +228,13 @@ export function Journal({ tour }: { tour: Tour }) {
       ) : null}
       <ul className="flex flex-col gap-3">
         {query.data?.items.map((entry) => (
-          <li key={entry.id} className="flex flex-col gap-2 rounded-md border border-border p-3 list-none">
+          <li key={entry.id} className="community-rise flex flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-card list-none">
             <p className="text-sm font-semibold">{entry.author.display_name || t('unknown')}</p>
             {entry.text ? <p className="whitespace-pre-line">{entry.text}</p> : null}
             {entry.photos.length > 0 ? (
               <ul className="grid grid-cols-2 gap-2">
                 {entry.photos.map((photo) => (
-                  <li key={photo.id} className="list-none overflow-hidden rounded-md bg-surface-muted">
+                  <li key={photo.id} className="list-none overflow-hidden rounded-xl bg-surface-muted">
                     {photo.urls ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

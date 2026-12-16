@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
@@ -36,7 +36,9 @@ function Row({
   onRead,
   onDelete,
   busy,
+  index,
 }: {
+  index: number;
   item: Notification;
   onRead: () => void;
   onDelete: () => void;
@@ -48,12 +50,13 @@ function Row({
   const body = 'flex min-w-0 flex-1 items-start gap-3 p-3';
   return (
     <li
-      className={`flex items-stretch rounded-card border border-border ${
-        unread ? 'bg-surface' : 'bg-surface-muted/50'
+      style={{ '--community-delay': `${Math.min(index, 8) * 30}ms` } as CSSProperties}
+      className={`community-rise mt-ease flex items-stretch rounded-card border shadow-card ${
+        unread ? 'border-brand/40 bg-surface' : 'border-border bg-surface-muted/50'
       }`}
     >
       {href ? (
-        <Link href={href} onClick={unread ? onRead : undefined} className={`${body} rounded-card hover:bg-surface-muted`}>
+        <Link href={href} onClick={unread ? onRead : undefined} className={`${body} mt-ease rounded-card hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus`}>
           <NotificationContent item={item} />
         </Link>
       ) : (
@@ -67,7 +70,7 @@ function Row({
             type="button"
             disabled={busy}
             onClick={onRead}
-            className="min-h-11 rounded-lg px-2 text-sm font-semibold underline-offset-2 hover:underline disabled:opacity-50"
+            className="mt-press mt-ease min-h-11 rounded-lg px-3 text-sm font-semibold hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-50"
           >
             {t('markRead')}
           </button>
@@ -77,7 +80,7 @@ function Row({
           disabled={busy}
           onClick={onDelete}
           aria-label={t('delete')}
-          className="min-h-11 rounded-lg px-2 text-sm text-text-muted underline-offset-2 hover:underline disabled:opacity-50"
+          className="mt-press mt-ease min-h-11 rounded-lg px-3 text-sm text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-50"
         >
           {t('delete')}
         </button>
@@ -172,7 +175,7 @@ export function NotificationsPage() {
         <Button type="button" variant="secondary" disabled={readAll.isPending} onClick={() => readAll.mutate()}>
           {t('markAll')}
         </Button>
-        <Link href="/account/notifications" className="min-h-11 content-center text-sm font-semibold underline">
+        <Link href="/account/notifications" className="mt-ease min-h-11 content-center rounded-lg px-2 text-sm font-semibold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
           {t('preferences')}
         </Link>
       </div>
@@ -187,7 +190,11 @@ export function NotificationsPage() {
         ))}
       </div>
       {actionFailed ? <Callout variant="critical" title={t('actionFailed')} /> : null}
-      {list.isPending ? <Skeleton className="h-40" label={t('loading')} /> : null}
+      {list.isPending ? <div className="flex flex-col gap-2">
+          <Skeleton className="h-20" label={t('loading')} />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+        </div> : null}
       {list.isError ? (
         <Callout variant="critical" title={t('loadError')}>
           <Button type="button" variant="secondary" onClick={() => void list.refetch()}>
@@ -197,14 +204,16 @@ export function NotificationsPage() {
       ) : null}
       {list.isSuccess && items.length === 0 && !hasNextPage ? (
         <EmptyState
+          illustration="/illustrations/search.svg"
           title={filter === 'all' ? t('empty.title') : t('empty.filteredTitle')}
           description={filter === 'all' ? t('empty.text') : t('empty.filteredText')}
         />
       ) : null}
       <ul className="flex flex-col gap-2">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <Row
             key={item.id}
+            index={index}
             item={item}
             busy={read.isPending || remove.isPending}
             onRead={() => read.mutate(item.id)}
