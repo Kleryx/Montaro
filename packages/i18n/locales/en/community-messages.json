@@ -1,0 +1,113 @@
+{
+  "title": "Messages",
+  "listLabel": "Your conversations",
+  "unknown": "unknown",
+  "close": "Close",
+  "loading": "Loading…",
+  "loadError": "We could not load the messages. Try again.",
+  "retry": "Try again",
+  "notFound": "The conversation does not exist or you no longer have access to it.",
+  "loginRequired": "Sign in to see your messages.",
+  "login": "Sign in",
+  "polling": "The real-time connection is not working right now. Messages reload every few seconds.",
+  "pickOne": "Pick a conversation or start a new one.",
+  "whoCanWrite": "You can write only to people who follow you and whom you follow, or who are in the same club as you. Do not send your live location.",
+  "fromProfile": "Start a conversation with the person from the profile.",
+  "attachmentPreview": "Attachment",
+  "noMessagesYet": "No messages yet.",
+  "unread": "New",
+  "empty": "No messages yet. Write the first one.",
+  "older": "Older messages",
+  "back": "Back to conversations",
+  "members": "{count, plural, one {# member} other {# members}}",
+  "leave": "Leave group",
+  "block": "Block",
+  "actionFailed": "We could not do that. Try again.",
+  "cannotWrite": "You can no longer write in this conversation: you must follow each other or be in the same club. Earlier messages stay.",
+  "emptyList": {
+    "title": "No conversations yet",
+    "text": "Start a conversation with someone you follow who follows you back, or with your club."
+  },
+  "new": {
+    "action": "New conversation",
+    "title": "New conversation",
+    "description": "Pick who to talk to. Only people who follow each other or share a club can write to each other.",
+    "kind": "Kind of conversation",
+    "direct": "Direct",
+    "group": "Friends group",
+    "club": "Club",
+    "groupTitle": "Group name",
+    "pickPerson": "Pick a person",
+    "pickPeople": "Pick the people of the group",
+    "noFollowing": "You do not follow anyone yet.",
+    "pickClub": "Pick a club",
+    "noClubs": "You are not in any club.",
+    "start": "Start conversation",
+    "notAllowed": "You cannot write to this person: you must follow each other or be in the same club.",
+    "failed": "We could not start the conversation. Try again."
+  },
+  "composer": {
+    "label": "Your message",
+    "placeholder": "Write a message…",
+    "privacy": "Do not send your live location or other people's personal data.",
+    "send": "Send",
+    "attachTrail": "Attach a trail",
+    "attachPlan": "Attach a plan",
+    "attachPhoto": "Attach a photo",
+    "removeAttachment": "Remove attachment",
+    "join": "Ask “Coming along?”",
+    "planShared": "The attached plan is also shared with the others in the conversation, so they can open it."
+  },
+  "send": {
+    "rateLimited": "You are writing too fast. Wait a moment and try again.",
+    "notAllowed": "You can no longer write to this person: you must follow each other or be in the same club.",
+    "shareLimit": "The plan cannot be shared with that many accounts.",
+    "invalid": "The message is not valid: check the text and the attachment.",
+    "forbidden": "You cannot send right now. Check the community rules or your account suspension.",
+    "failed": "The message was not sent. Try again."
+  },
+  "picker": {
+    "loading": "Loading…",
+    "failed": "We could not load the list.",
+    "noPlans": "You have no saved plans.",
+    "noPhotos": "You have no photos published in the community.",
+    "noTrails": "No trail found.",
+    "trailSearch": "Search for a trail",
+    "search": "Search"
+  },
+  "attachment": {
+    "trail": "Trail",
+    "plan": "Plan",
+    "photo": "Photo",
+    "unavailable": "{kind}: no longer available"
+  },
+  "join": {
+    "question": "Coming along?",
+    "answers": { "yes": "I'm in", "maybe": "Maybe", "no": "Can't make it" },
+    "noAnswers": "No answers yet.",
+    "failed": "We could not send the answer."
+  },
+  "delete": {
+    "action": "Delete",
+    "confirm": "Delete the message for everyone?",
+    "yes": "Delete",
+    "no": "Cancel",
+    "failed": "We could not delete the message."
+  },
+  "report": {
+    "action": "Report",
+    "title": "Report the message",
+    "description": "Moderators can read the reported message. The author is not told.",
+    "reason": "Reason",
+    "reasons": {
+      "spam": "Spam",
+      "offensive": "Offensive or harassment",
+      "personal_data": "Personal data",
+      "dangerous_advice": "Dangerous advice",
+      "other": "Something else"
+    },
+    "send": "Send report",
+    "done": "Thank you. The report was sent.",
+    "failed": "We could not send the report."
+  }
+}

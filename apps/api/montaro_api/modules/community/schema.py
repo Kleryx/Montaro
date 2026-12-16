@@ -228,3 +228,9 @@ from montaro_api.modules.community import profiles_schema as _profiles_schema  #
 
 VALIDATORS.update(_profiles_schema.PROFILE_VALIDATORS)
 INDEXES.update(_profiles_schema.PROFILE_INDEXES)
+
+# Messages and chats (#1339) are declared in `messages_schema.py`.
+from montaro_api.modules.community import messages_schema as _messages_schema  # noqa: E402
+
+VALIDATORS.update(_messages_schema.VALIDATORS)
+INDEXES.update(_messages_schema.INDEXES)
