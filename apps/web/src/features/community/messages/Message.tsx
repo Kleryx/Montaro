@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog, NoteIcon, RouteIcon } from '@montaro/ui';
+import { Dialog, NoteIcon, RouteIcon } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -19,8 +19,11 @@ import {
   reportMessage,
 } from './api';
 import { ChatAvatar } from './ChatAvatar';
+import { Button, ConfirmDialog, Icon, RoundButton } from '../ui';
 
-const SMALL = 'h-9 min-h-9 px-2.5 text-sm pointer-coarse:h-11 pointer-coarse:min-h-11';
+/** Out of the way until the message is pointed at; always there on a touch screen and by keyboard. */
+const SIDE =
+  'size-9 min-h-9 min-w-9 shrink-0 self-center opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-70';
 
 function AttachmentCard({ attachment }: { attachment: Attachment }) {
   const t = useTranslations('community-messages');
@@ -85,9 +88,10 @@ function JoinAnswers({ message }: { message: ChatMessage }) {
             <Button
               key={value}
               type="button"
-              size="md"
+              size="sm"
               variant={message.my_answer === value ? 'primary' : 'secondary'}
               aria-pressed={message.my_answer === value}
+              loading={answer.isPending && answer.variables === value}
               disabled={answer.isPending}
               onClick={() => answer.mutate(value)}
             >
@@ -155,7 +159,7 @@ function ReportDialog({
             {REPORT_REASONS.map((value) => (
               <label
                 key={value}
-                className="mt-ease flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-surface-muted"
+                className="mt-ease flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 hover:bg-surface-muted"
               >
                 <input
                   type="radio"
@@ -173,7 +177,7 @@ function ReportDialog({
               {t('report.failed')}
             </p>
           ) : null}
-          <Button type="submit" disabled={report.isPending}>
+          <Button type="submit" className="self-end" loading={report.isPending}>
             {t('report.send')}
           </Button>
         </form>
@@ -204,74 +208,72 @@ export function MessageItem({
   });
   return (
     <li
-      className={`community-rise flex items-end gap-2 ${message.mine ? 'flex-row-reverse' : ''} ${
-        startsGroup ? 'mt-2' : '-mt-1.5'
-      }`}
+      className={`group/message community-rise flex items-end gap-2 ${
+        message.mine ? 'flex-row-reverse' : ''
+      } ${startsGroup ? 'mt-3 first:mt-0' : ''}`}
     >
       {message.mine ? null : (
-        <span className="w-8 shrink-0 self-start">
-          {startsGroup ? <ChatAvatar author={message.author} size={32} /> : null}
+        <span className="w-9 shrink-0 self-start">
+          {startsGroup ? <ChatAvatar author={message.author} size={36} /> : null}
         </span>
       )}
-      <div className={`flex min-w-0 max-w-[85%] flex-col ${message.mine ? 'items-end' : 'items-start'}`}>
       <div
-        className={`rounded-2xl px-3.5 py-2.5 shadow-card ${
+        className={`max-w-[78%] min-w-0 rounded-[20px] px-4 py-2.5 ${
           message.mine
-            ? `bg-brand text-on-brand ${startsGroup ? 'rounded-tr-md' : ''}`
+            ? `community-bubble-mine ${startsGroup ? 'rounded-tr-md' : ''}`
             : `bg-surface-muted text-text ${startsGroup ? 'rounded-tl-md' : ''}`
         }`}
       >
         {showAuthor && !message.mine && startsGroup ? (
-          <p className="text-sm font-semibold">{message.author.display_name || t('unknown')}</p>
+          <p className="text-sm font-bold">{message.author.display_name || t('unknown')}</p>
         ) : null}
-        {message.text ? <p className="whitespace-pre-line break-words">{message.text}</p> : null}
+        {message.text ? (
+          <p className="text-[0.9375rem] leading-relaxed break-words whitespace-pre-line">
+            {message.text}
+          </p>
+        ) : null}
         {message.attachment ? (
-          <div className="mt-2">
+          <div className={message.text ? 'mt-2' : ''}>
             <AttachmentCard attachment={message.attachment} />
           </div>
         ) : null}
         {message.kind === 'join' ? <JoinAnswers message={message} /> : null}
-        <p className={`mt-1 text-xs ${message.mine ? 'text-on-brand/80' : 'text-text-muted'}`}>
+        <p className="mt-0.5 text-right text-[11px] opacity-75">
           <time dateTime={message.created_at}>
             {format.dateTime(new Date(message.created_at), { timeStyle: 'short' })}
           </time>
         </p>
       </div>
-      <div className="mt-1 flex items-center gap-2 text-sm">
-        {message.mine ? (
-          confirming ? (
-            <>
-              <span>{t('delete.confirm')}</span>
-              <Button
-                type="button"
-                variant="secondary"
-                className={SMALL}
-                disabled={remove.isPending}
-                onClick={() => remove.mutate()}
-              >
-                {t('delete.yes')}
-              </Button>
-              <Button type="button" variant="ghost" className={SMALL} onClick={() => setConfirming(false)}>
-                {t('delete.no')}
-              </Button>
-            </>
-          ) : (
-            <Button type="button" variant="ghost" className={SMALL} onClick={() => setConfirming(true)}>
-              {t('delete.action')}
-            </Button>
-          )
-        ) : (
-          <Button type="button" variant="ghost" className={SMALL} onClick={() => setReporting(true)}>
-            {t('report.action')}
-          </Button>
-        )}
-        {remove.isError ? (
-          <span role="alert" className="font-semibold text-critical-text">
-            {t('delete.failed')}
-          </span>
-        ) : null}
-      </div>
-      </div>
+      {message.mine ? (
+        <RoundButton
+          label={t('delete.action')}
+          icon={<Icon name="trash" className="size-4" />}
+          className={SIDE}
+          onClick={() => {
+            remove.reset();
+            setConfirming(true);
+          }}
+        />
+      ) : (
+        <RoundButton
+          label={t('report.action')}
+          icon={<Icon name="flag" className="size-4" />}
+          className={SIDE}
+          onClick={() => setReporting(true)}
+        />
+      )}
+      {message.mine ? (
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={t('delete.confirm')}
+          confirm={t('delete.yes')}
+          cancel={t('delete.no')}
+          pending={remove.isPending}
+          error={remove.isError ? t('delete.failed') : null}
+          onConfirm={() => remove.mutate()}
+        />
+      ) : null}
       {message.mine ? null : (
         <ReportDialog message={message} open={reporting} onOpenChange={setReporting} />
       )}

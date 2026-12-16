@@ -71,13 +71,17 @@ export function ReactionBar({
             aria-pressed={pressed}
             disabled={pending}
             onClick={() => onChange(pressed ? null : kind)}
-            className={`mt-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 ${
+            className={`mt-press inline-flex items-center justify-center gap-1.5 rounded-full font-semibold tabular-nums ${
+              compact
+                ? 'min-h-9 min-w-9 px-2 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11'
+                : 'min-h-11 min-w-11 px-3 text-sm'
+            } focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 ${
               pressed
-                ? 'bg-brand/15 text-brand'
+                ? 'community-liked bg-accent/20'
                 : 'text-text-muted hover:bg-surface-muted hover:text-text'
             }`}
           >
-            <ReactionIcon kind={kind} filled={pressed} />
+            <ReactionIcon kind={kind} filled={pressed} className={compact ? 'size-4' : 'size-5'} />
             <span className="sr-only">{t(`reactions.${kind}`)}</span>
             {count > 0 ? <span>{count}</span> : null}
           </button>

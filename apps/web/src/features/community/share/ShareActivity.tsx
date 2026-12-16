@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Dialog } from '@montaro/ui';
+import { Callout, Dialog } from '@montaro/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ import { communityKey } from '../client';
 import { CommunityGate } from '../CommunityPage';
 import { Composer } from '../Composer';
 import type { Post } from '../schemas';
+import { Button } from '../ui';
 
 /**
  * "Post in the community" on the page of one of the user's own activities. The author picks what

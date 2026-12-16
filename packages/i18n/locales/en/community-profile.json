@@ -24,7 +24,13 @@
     "tripsEmpty": "No public trip yet.",
     "tripUnnamed": "Trip",
     "distance": "Distance",
-    "ascent": "Ascent"
+    "ascent": "Ascent",
+    "retry": "Try again",
+    "blockConfirm": {
+      "title": "Block {name}?",
+      "text": "You will no longer see or write to each other. The friendship and the following end both ways. They are not notified.",
+      "cancel": "Cancel"
+    }
   },
   "settings": {
     "heading": "Community profile",

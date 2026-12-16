@@ -9,21 +9,52 @@
   "open": "Deschide",
   "by": "De {name}",
   "spotsLeft": "{left, plural, =0 {niciun loc liber} one {1 loc liber} few {# locuri libere} other {# de locuri libere}} din {total}",
-  "tabs": { "label": "Ture cu parteneri", "open": "Ture deschise", "mine": "Turele mele" },
-  "filter": { "level": "Nivel dorit", "all": "Toate nivelurile" },
-  "level": { "easy": "Ușor", "moderate": "Mediu", "demanding": "Solicitant" },
-  "state": { "open": "Caută parteneri", "closed": "Fără locuri sau închisă", "cancelled": "Anulată", "going": "Participi" },
-  "status": { "open": "Deschisă", "closed": "Închisă", "cancelled": "Anulată" },
-  "visibility": { "followers": "Doar cei care mă urmăresc", "public": "Toți membrii" },
-  "empty": {
-    "open": { "title": "Nicio tură deschisă", "text": "Nimeni nu caută parteneri acum. Anunță tu o tură." },
-    "mine": { "title": "Nicio tură încă", "text": "Aici apar turele anunțate de tine sau la care ai cerut să te alături." }
+  "tabs": {
+    "label": "Ture cu parteneri",
+    "open": "Ture deschise",
+    "mine": "Turele mele"
   },
-  "list": { "failed": "Nu am putut încărca turele." },
+  "filter": {
+    "level": "Nivel dorit",
+    "all": "Toate nivelurile"
+  },
+  "level": {
+    "easy": "Ușor",
+    "moderate": "Mediu",
+    "demanding": "Solicitant"
+  },
+  "state": {
+    "open": "Caută parteneri",
+    "closed": "Fără locuri sau închisă",
+    "cancelled": "Anulată",
+    "going": "Participi"
+  },
+  "status": {
+    "open": "Deschisă",
+    "closed": "Închisă",
+    "cancelled": "Anulată"
+  },
+  "visibility": {
+    "followers": "Doar cei care mă urmăresc",
+    "public": "Toți membrii"
+  },
+  "empty": {
+    "open": {
+      "title": "Nicio tură deschisă",
+      "text": "Nimeni nu caută parteneri acum. Anunță tu o tură."
+    },
+    "mine": {
+      "title": "Nicio tură încă",
+      "text": "Aici apar turele anunțate de tine sau la care ai cerut să te alături."
+    }
+  },
+  "list": {
+    "failed": "Nu am putut încărca turele."
+  },
   "warning": {
     "title": "Întâlnirea cu persoane necunoscute",
     "text": "Te întâlnești cu persoane pe care nu le cunoști pe răspunderea fiecăruia. Alege un loc public, anunță pe cineva de încredere unde mergi și hotărăște singur dacă pleci cu ele.",
-    "footer": "Montaro nu declară niciun traseu sigur. Verifică vremea, condițiile și pregătirea ta înainte de orice tură."
+    "footer": "Muntaro nu declară niciun traseu sigur. Verifică vremea, condițiile și pregătirea ta înainte de orice tură."
   },
   "form": {
     "title": "Caut parteneri de tură",
@@ -42,18 +73,24 @@
       "followers": "Anunțul ajunge doar la cei care te urmăresc.",
       "public": "Anunțul poate fi văzut de toți membrii comunității."
     },
-    "needFields": "Alege traseul, ziua și numărul de locuri.",
+    "needFields": "Alege traseul, ziua (de azi înainte) și numărul de locuri.",
     "submit": "Postează anunțul",
     "creating": "Se postează…",
     "failed": "Nu am putut posta anunțul."
   },
-  "detail": { "title": "Tură cu parteneri", "failed": "Nu am putut încărca tura." },
+  "detail": {
+    "title": "Tură cu parteneri",
+    "failed": "Nu am putut încărca tura."
+  },
   "meeting": {
     "title": "Loc de întâlnire",
     "hidden": "Autorul l-a trecut. Îl vezi după ce ești acceptat.",
     "unknown": "Nu a fost precizat."
   },
-  "participants": { "title": "Cine merge", "author": "autor" },
+  "participants": {
+    "title": "Cine merge",
+    "author": "autor"
+  },
   "join": {
     "message": "Un mesaj pentru autor (opțional)",
     "messagePlaceholder": "Cine ești, ce experiență ai, de ce ți se potrivește tura…",
@@ -79,7 +116,16 @@
     "reopen": "Redeschide cererile",
     "cancel": "Anulează tura",
     "delete": "Șterge anunțul",
-    "failed": "Nu am putut face schimbarea."
+    "failed": "Nu am putut face schimbarea.",
+    "keep": "Renunță",
+    "cancelConfirm": {
+      "title": "Anulezi tura?",
+      "text": "Cei acceptați și cei care așteaptă un răspuns sunt anunțați. O tură anulată nu mai poate fi redeschisă."
+    },
+    "deleteConfirm": {
+      "title": "Ștergi anunțul?",
+      "text": "Se șterg și cererile, și jurnalul turei cu pozele lui. Nu se poate anula."
+    }
   },
   "requests": {
     "title": "Cereri de alăturare",
@@ -89,7 +135,12 @@
     "accept": "Acceptă",
     "decline": "Refuză",
     "remove": "Scoate din tură",
-    "status": { "pending": "În așteptare", "accepted": "Acceptat", "declined": "Refuzat", "withdrawn": "Retrasă" }
+    "status": {
+      "pending": "În așteptare",
+      "accepted": "Acceptat",
+      "declined": "Refuzat",
+      "withdrawn": "Retrasă"
+    }
   },
   "journal": {
     "title": "Jurnalul turei",
@@ -106,7 +157,11 @@
     "photoWaiting": "Poza așteaptă verificarea.",
     "failed": "Nu am putut adăuga în jurnal.",
     "loadFailed": "Nu am putut încărca jurnalul.",
-    "deleteFailed": "Nu am putut șterge nota."
+    "deleteFailed": "Nu am putut șterge nota.",
+    "deleteConfirm": {
+      "title": "Ștergi nota din jurnal?",
+      "text": "Dispar și pozele ei. Nu se poate anula."
+    }
   },
   "thanks": {
     "action": "Mulțumesc, drumeț",

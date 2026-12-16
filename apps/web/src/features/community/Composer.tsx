@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Checkbox, Select } from '@montaro/ui';
+import { Callout, Checkbox, Select } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
@@ -19,6 +19,7 @@ import {
 import { PhotoPicker, type PickedPhoto } from './PhotoPicker';
 import { type PickedPlace, PlacePicker } from './PlacePicker';
 import { MAX_POST_PHOTOS, MAX_POST_TEXT, type Post } from './schemas';
+import { Button, fieldClass } from './ui';
 
 type Kind = 'trail' | 'conditions' | 'question' | 'activity';
 
@@ -247,7 +248,7 @@ export function Composer({
         if (blocked || busy) return;
         void submit();
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
       noValidate
     >
       <Select
@@ -264,7 +265,7 @@ export function Composer({
       {kind === 'activity' ? (
         <>
           {preset?.activity ? (
-            <p className="rounded-control border border-border bg-surface-muted px-3 py-2">
+            <p className="community-inset px-4 py-3">
               <span className="text-xs text-text-muted">{t('composer.activity')} · </span>
               <strong>{preset.activity.name}</strong>
             </p>
@@ -309,7 +310,7 @@ export function Composer({
           disabled={busy}
           onChange={(event) => setText(event.target.value)}
           placeholder={t(`composer.placeholders.${kind}`)}
-          className="mt-ease min-h-28 w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+          className={`${fieldClass} min-h-28`}
         />
         <p
           className={`text-right text-xs ${text.length >= MAX_POST_TEXT * 0.9 ? 'font-medium text-critical-text' : 'text-text-muted'}`}
@@ -354,8 +355,8 @@ export function Composer({
         </Callout>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-text-muted" role="status">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <p className="text-sm text-text-muted" role="status">
           {blocked && !busy
             ? textMissing
               ? t('composer.needText')
@@ -372,21 +373,8 @@ export function Composer({
           type="submit"
           size="lg"
           className="min-w-40"
-          disabled={blocked || busy}
-          icon={
-            busy ? (
-              <svg
-                viewBox="0 0 24 24"
-                className="size-5 motion-safe:animate-spin"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-              >
-                <path d="M12 3a9 9 0 1 0 9 9" />
-              </svg>
-            ) : undefined
-          }
+          loading={busy}
+          disabled={blocked}
         >
           {busy ? t('composer.posting') : t('composer.submit')}
         </Button>

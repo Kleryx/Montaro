@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, Input } from '@montaro/ui';
+import { Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { MIN_QUERY, type SearchItem } from '@/features/search/api';
 import { useSearch } from '@/features/search/useSearch';
+import { Button, Icon } from './ui';
 
 export interface PickedPlace {
   kind: 'trail' | 'peak' | 'hut';
@@ -58,12 +59,12 @@ export function PlacePicker({
     return (
       <div className="flex flex-col gap-1">
         <span className="text-sm font-medium">{label}</span>
-        <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
+        <div className="flex items-center justify-between gap-3 community-inset py-1.5 pr-1.5 pl-4">
           <span className="min-w-0 truncate">
             <span className="text-xs text-text-muted">{t(`place.${value.kind}`)} · </span>
             <strong>{value.name}</strong>
           </span>
-          <Button variant="ghost" onClick={() => onChange(null)}>
+          <Button variant="ghost" size="sm" onClick={() => onChange(null)}>
             {t('composer.removePlace')}
           </Button>
         </div>
@@ -95,7 +96,7 @@ export function PlacePicker({
             {t('composer.noPlaces')}
           </p>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="community-card flex max-h-72 flex-col gap-0.5 overflow-y-auto p-1.5">
             {places.map((place) => (
               <li key={`${place.kind}-${place.id}`}>
                 <button
@@ -104,10 +105,11 @@ export function PlacePicker({
                     onChange(place);
                     setText('');
                   }}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-control px-3 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
                 >
-                  <span className="text-xs text-text-muted">{t(`place.${place.kind}`)}</span>
-                  <span className="truncate font-medium">{place.name}</span>
+                  <Icon name="pin" className="size-4 text-text-muted" />
+                  <span className="min-w-0 flex-1 truncate font-medium">{place.name}</span>
+                  <span className="shrink-0 text-xs text-text-muted">{t(`place.${place.kind}`)}</span>
                 </button>
               </li>
             ))}

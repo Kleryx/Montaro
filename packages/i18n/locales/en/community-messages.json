@@ -11,7 +11,7 @@
   "login": "Sign in",
   "polling": "The real-time connection is not working right now. Messages reload every few seconds.",
   "pickOne": "Pick a conversation or start a new one.",
-  "whoCanWrite": "You can write only to people who follow you and whom you follow, or who are in the same club as you. Do not send your live location.",
+  "whoCanWrite": "You can write only to friends, to people who follow you and whom you follow, or to people in the same club as you. Do not send your live location.",
   "fromProfile": "Start a conversation with the person from the profile.",
   "attachmentPreview": "Attachment",
   "noMessagesYet": "No messages yet.",
@@ -23,10 +23,10 @@
   "leave": "Leave group",
   "block": "Block",
   "actionFailed": "We could not do that. Try again.",
-  "cannotWrite": "You can no longer write in this conversation: you must follow each other or be in the same club. Earlier messages stay.",
+  "cannotWrite": "You can no longer write in this conversation: you must be friends, follow each other or be in the same club. Earlier messages stay.",
   "emptyList": {
     "title": "No conversations yet",
-    "text": "Start a conversation with someone you follow who follows you back, or with your club."
+    "text": "Start a conversation with a friend, with someone you follow and who follows you, or with your club."
   },
   "bell": {
     "open": "Messages",
@@ -39,10 +39,10 @@
   },
   "new": {
     "friendsFailed": "Could not load the friends list.",
-    "friendTag": " · friend",
+    "friendTag": "friend",
     "action": "New conversation",
     "title": "New conversation",
-    "description": "Pick who to talk to. Only people who follow each other or share a club can write to each other.",
+    "description": "Choose who to talk to. Only friends, people who follow each other, or people in the same club can write to each other.",
     "kind": "Kind of conversation",
     "direct": "Direct",
     "group": "Friends group",
@@ -50,11 +50,11 @@
     "groupTitle": "Group name",
     "pickPerson": "Pick a person",
     "pickPeople": "Pick the people of the group",
-    "noFollowing": "You do not follow anyone yet.",
+    "noFollowing": "You have no friends yet and you do not follow anyone.",
     "pickClub": "Pick a club",
     "noClubs": "You are not in any club.",
     "start": "Start conversation",
-    "notAllowed": "You cannot write to this person: you must follow each other or be in the same club.",
+    "notAllowed": "You cannot write to this person: you must be friends, follow each other or be in the same club.",
     "failed": "We could not start the conversation. Try again."
   },
   "composer": {
@@ -73,7 +73,7 @@
   },
   "send": {
     "rateLimited": "You are writing too fast. Wait a moment and try again.",
-    "notAllowed": "You can no longer write to this person: you must follow each other or be in the same club.",
+    "notAllowed": "You can no longer write to this person: you must be friends, follow each other or be in the same club.",
     "shareLimit": "The plan cannot be shared with that many accounts.",
     "invalid": "The message is not valid: check the text and the attachment.",
     "forbidden": "You cannot send right now. Check the community rules or your account suspension.",
@@ -96,7 +96,11 @@
   },
   "join": {
     "question": "Coming along?",
-    "answers": { "yes": "I'm in", "maybe": "Maybe", "no": "Can't make it" },
+    "answers": {
+      "yes": "I'm in",
+      "maybe": "Maybe",
+      "no": "Can't make it"
+    },
     "noAnswers": "No answers yet.",
     "failed": "We could not send the answer."
   },
@@ -123,5 +127,16 @@
     "done": "Thank you. The report was sent.",
     "failed": "We could not send the report."
   },
-  "search": { "label": "Search conversations", "none": "No conversation matches." }
+  "search": {
+    "label": "Search conversations",
+    "none": "No conversation matches."
+  },
+  "leaveConfirm": {
+    "title": "Leave the group?",
+    "text": "You will no longer see its messages. If only one person is left, the conversation is deleted."
+  },
+  "blockConfirm": {
+    "title": "Block {name}?",
+    "text": "You will no longer see or write to each other. The friendship and the following end both ways. They are not notified."
+  }
 }

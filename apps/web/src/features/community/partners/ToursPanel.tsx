@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Dialog, EmptyState, Select, Skeleton, Tabs } from '@montaro/ui';
+import { Dialog, Select, Skeleton } from '@montaro/ui';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { TourCard } from './TourCard';
 import { TourDetail } from './TourDetail';
 import { TourForm } from './TourForm';
 import { TOUR_LEVELS, type TourLevel } from './schemas';
+import { Button, EmptyState, Icon, LoadError, Tabs } from '../ui';
 
 function TourList({
   scope,
@@ -31,21 +32,19 @@ function TourList({
   if (query.isPending) {
     return (
       <div className="flex flex-col gap-3">
-        <Skeleton className="h-32" label={t('loading')} />
-        <Skeleton className="h-32" />
+        <Skeleton className="h-48 rounded-[20px]" label={t('loading')} />
+        <Skeleton className="h-48 rounded-[20px]" />
       </div>
     );
   }
   if (query.isError) {
     return (
-      <div className="flex flex-col gap-2">
-        <Callout variant="critical" title={t('list.failed')}>
-          {t(`errors.${errorKey(query.error)}`)}
-        </Callout>
-        <Button variant="secondary" className="self-start" onClick={() => void query.refetch()}>
-          {t('retry')}
-        </Button>
-      </div>
+      <LoadError
+        title={t('list.failed')}
+        text={t(`errors.${errorKey(query.error)}`)}
+        retry={t('retry')}
+        onRetry={() => void query.refetch()}
+      />
     );
   }
   if (items.length === 0) {
@@ -58,7 +57,7 @@ function TourList({
   }
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {items.map((tour) => (
           <TourCard key={tour.id} tour={tour} onOpen={onOpen} />
         ))}
@@ -67,7 +66,7 @@ function TourList({
         <Button
           variant="secondary"
           className="self-center"
-          disabled={query.isFetchingNextPage}
+          loading={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
           {t('more')}
@@ -86,20 +85,30 @@ export function ToursPanel({ initialTourId }: { initialTourId: string | null }) 
   const [level, setLevel] = useState<TourLevel | null>(null);
 
   return (
-    <div className="flex flex-col gap-4 px-4 sm:px-0">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-0 flex-1 text-sm text-text-muted">{t('intro')}</p>
-        <Button onClick={() => setCreating(true)}>{t('create')}</Button>
+    <div className="flex flex-col gap-4">
+      <div className="community-card flex flex-col gap-4 p-4 sm:p-5">
+        <p className="text-sm text-text-muted">{t('intro')}</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-48 flex-1">
+            <Select
+              label={t('filter.level')}
+              value={level ?? 'all'}
+              onValueChange={(value) => setLevel(value === 'all' ? null : (value as TourLevel))}
+              options={[
+                { value: 'all', label: t('filter.all') },
+                ...TOUR_LEVELS.map((value) => ({ value, label: t(`level.${value}`) })),
+              ]}
+            />
+          </div>
+          <Button
+            icon={<Icon name="plus" />}
+            className="max-sm:w-full"
+            onClick={() => setCreating(true)}
+          >
+            {t('create')}
+          </Button>
+        </div>
       </div>
-      <Select
-        label={t('filter.level')}
-        value={level ?? 'all'}
-        onValueChange={(value) => setLevel(value === 'all' ? null : (value as TourLevel))}
-        options={[
-          { value: 'all', label: t('filter.all') },
-          ...TOUR_LEVELS.map((value) => ({ value, label: t(`level.${value}`) })),
-        ]}
-      />
       <Tabs
         label={t('tabs.label')}
         items={(['open', 'mine'] as const).map((scope) => ({

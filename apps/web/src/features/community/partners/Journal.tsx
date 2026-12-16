@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Checkbox } from '@montaro/ui';
+import { Callout, Checkbox } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
@@ -13,6 +13,8 @@ import { PhotoPicker, type PickedPhoto } from '../PhotoPicker';
 
 import { addJournalEntry, deleteJournalEntry, errorKey, fetchJournal, toursKey } from './api';
 import { MAX_ENTRY_PHOTOS, MAX_NOTE_TEXT, type Tour } from './schemas';
+import { Avatar } from '../shared';
+import { Button, ConfirmDialog, fieldClass, Icon } from '../ui';
 
 function EntryForm({ tourId }: { tourId: string }) {
   const t = useTranslations('community-partners');
@@ -129,7 +131,7 @@ function EntryForm({ tourId }: { tourId: string }) {
         maxLength={MAX_NOTE_TEXT}
         disabled={busy}
         onChange={(event) => setText(event.target.value)}
-        className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+        className={fieldClass}
       />
       <PhotoPicker
         photos={photos}
@@ -167,7 +169,7 @@ function EntryForm({ tourId }: { tourId: string }) {
           {t(`errors.${errorKey(error)}`)}
         </Callout>
       ) : null}
-      <Button type="submit" className="self-end" disabled={blocked || busy}>
+      <Button type="submit" className="self-end" loading={busy} disabled={blocked}>
         {busy ? t('journal.adding') : t('journal.add')}
       </Button>
     </form>
@@ -179,6 +181,7 @@ export function Journal({ tour }: { tour: Tour }) {
   const t = useTranslations('community-partners');
   const client = useQueryClient();
   const key = [...toursKey, 'journal', tour.id] as const;
+  const [deleting, setDeleting] = useState<string | null>(null);
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => fetchJournal(tour.id, signal),
@@ -186,13 +189,16 @@ export function Journal({ tour }: { tour: Tour }) {
   });
   const remove = useMutation({
     mutationFn: (entryId: string) => deleteJournalEntry(tour.id, entryId),
-    onSuccess: () => void client.invalidateQueries({ queryKey: key }),
+    onSuccess: () => {
+      setDeleting(null);
+      void client.invalidateQueries({ queryKey: key });
+    },
   });
 
   if (!tour.journal_enabled) {
     return (
       <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-semibold">{t('journal.title')}</h3>
+        <h3 className="text-lg font-bold">{t('journal.title')}</h3>
         <p className="text-sm text-text-muted">
           {tour.is_author ? t('journal.offAuthor') : t('journal.off')}
         </p>
@@ -201,7 +207,7 @@ export function Journal({ tour }: { tour: Tour }) {
   }
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-lg font-semibold">{t('journal.title')}</h3>
+      <h3 className="text-lg font-bold">{t('journal.title')}</h3>
       <p className="text-sm text-text-muted">{t('journal.intro')}</p>
       {query.isPending ? <p role="status">{t('loading')}</p> : null}
       {query.isError ? (
@@ -212,18 +218,35 @@ export function Journal({ tour }: { tour: Tour }) {
       {query.data && query.data.items.length === 0 ? (
         <p className="text-sm text-text-muted">{t('journal.empty')}</p>
       ) : null}
-      {remove.isError ? (
-        <Callout variant="critical" title={t('journal.deleteFailed')}>
-          {t(`errors.${errorKey(remove.error)}`)}
-        </Callout>
-      ) : null}
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title={t('journal.deleteConfirm.title')}
+        text={t('journal.deleteConfirm.text')}
+        confirm={t('journal.delete')}
+        cancel={t('author.keep')}
+        pending={remove.isPending}
+        error={
+          remove.isError
+            ? `${t('journal.deleteFailed')} ${t(`errors.${errorKey(remove.error)}`)}`
+            : null
+        }
+        onConfirm={() => {
+          if (deleting) remove.mutate(deleting);
+        }}
+      />
       <ul className="flex flex-col gap-3">
         {query.data?.items.map((entry) => (
           <li
             key={entry.id}
-            className="community-rise flex flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-card list-none"
+            className="community-rise community-inset flex list-none flex-col gap-2 p-4"
           >
-            <p className="text-sm font-semibold">{entry.author.display_name || t('unknown')}</p>
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Avatar author={entry.author} size={28} />
+              {entry.author.display_name || t('unknown')}
+            </p>
             {entry.text ? <p className="whitespace-pre-line">{entry.text}</p> : null}
             {entry.photos.length > 0 ? (
               <ul className="grid grid-cols-2 gap-2">
@@ -249,9 +272,13 @@ export function Journal({ tour }: { tour: Tour }) {
             {entry.mine || tour.is_author ? (
               <Button
                 variant="ghost"
+                size="sm"
                 className="self-start"
-                disabled={remove.isPending}
-                onClick={() => remove.mutate(entry.id)}
+                icon={<Icon name="trash" className="size-4" />}
+                onClick={() => {
+                  remove.reset();
+                  setDeleting(entry.id);
+                }}
               >
                 {t('journal.delete')}
               </Button>

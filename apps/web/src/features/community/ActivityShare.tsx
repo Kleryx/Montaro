@@ -4,6 +4,7 @@ import { UnknownValue } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import type { PostShare } from './schemas';
+import { Icon } from './ui';
 
 const VIEW = 200;
 const PAD = 12;
@@ -34,7 +35,7 @@ function RouteLine({ points, label }: { points: number[][]; label: string }) {
       role="img"
       aria-label={label}
       viewBox={`0 0 ${VIEW} ${VIEW}`}
-      className="h-32 w-full rounded-control bg-surface-muted text-brand"
+      className="h-40 w-full rounded-xl bg-surface text-brand"
     >
       <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -68,9 +69,10 @@ export function ActivityShare({ share }: { share: PostShare }) {
       ]
     : [];
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
+    <div className="community-inset flex flex-col gap-3 p-3">
       {share.day ? (
-        <p className="text-sm text-text-muted">
+        <p className="inline-flex items-center gap-1.5 px-1 text-sm font-medium text-text-muted">
+          <Icon name="calendar" className="size-4" />
           <time dateTime={share.day}>
             {format.dateTime(new Date(share.day), { dateStyle: 'long', timeZone: 'UTC' })}
           </time>
@@ -79,9 +81,9 @@ export function ActivityShare({ share }: { share: PostShare }) {
       {cells.length > 0 ? (
         <dl className="grid grid-cols-3 gap-2 text-center">
           {cells.map((cell) => (
-            <div key={cell.key} className="rounded-control bg-surface-muted px-2 py-2">
+            <div key={cell.key} className="rounded-xl bg-surface px-2 py-3">
               <dt className="text-xs text-text-muted">{t(`activity.${cell.key}`)}</dt>
-              <dd className="text-base font-semibold">
+              <dd className="text-lg font-bold tabular-nums">
                 {cell.value ?? <UnknownValue label={t('unknown')} />}
               </dd>
             </div>

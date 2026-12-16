@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, Input } from '@montaro/ui';
+import { Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { errorKey } from './client';
 import { MAX_PHOTO_TEXT, MAX_POST_PHOTOS } from './schemas';
+import { Button, Icon, RoundButton } from './ui';
 
 export interface PickedPhoto {
   key: number;
@@ -75,16 +76,28 @@ export function PhotoPicker({
           setDragging(false);
           if (!full && !disabled) picked(event.dataTransfer.files);
         }}
-        className={`mt-ease flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-4 text-center ${
-          dragging ? 'border-brand bg-brand/10' : 'border-border-strong bg-surface-muted/50'
+        className={`mt-ease flex flex-col items-center gap-3 rounded-[20px] border-2 border-dashed px-4 py-6 text-center ${
+          dragging ? 'border-accent bg-accent/15' : 'border-border bg-surface-muted/40'
         }`}
       >
         <p className="text-sm text-text-muted">{t('composer.dropHere')}</p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button type="button" variant="secondary" disabled={full} onClick={() => gallery.current?.click()}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Icon name="image" className="size-4" />}
+            disabled={full}
+            onClick={() => gallery.current?.click()}
+          >
             {t('composer.fromGallery')}
           </Button>
-          <Button type="button" variant="secondary" disabled={full} onClick={() => camera.current?.click()}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Icon name="camera" className="size-4" />}
+            disabled={full}
+            onClick={() => camera.current?.click()}
+          >
             {t('composer.fromCamera')}
           </Button>
           <input
@@ -132,9 +145,9 @@ export function PhotoPicker({
           {photos.map((photo, index) => (
             <li
               key={photo.key}
-              className="community-rise flex flex-col gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:flex-row"
+              className="community-rise flex flex-col gap-3 community-card p-3 sm:flex-row"
             >
-              <div className="relative size-28 shrink-0 self-center overflow-hidden rounded-control bg-surface-muted sm:self-start">
+              <div className="relative size-28 shrink-0 self-center overflow-hidden rounded-2xl bg-surface-muted sm:self-start">
                 <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-xs break-all text-text-muted">
                   {photo.file.name}
                 </span>
@@ -185,24 +198,26 @@ export function PhotoPicker({
                     {t(`errors.${errorKey(photo.error)}`)}
                   </p>
                 ) : null}
-                <div className="flex flex-wrap gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
+                <div className="flex items-center gap-1">
+                  <RoundButton
+                    label={t('composer.moveUp')}
+                    icon={<Icon name="up" />}
                     disabled={index === 0}
                     onClick={() => onMove(photo.key, -1)}
-                  >
-                    {t('composer.moveUp')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
+                  />
+                  <RoundButton
+                    label={t('composer.moveDown')}
+                    icon={<Icon name="down" />}
                     disabled={index === photos.length - 1}
                     onClick={() => onMove(photo.key, 1)}
+                  />
+                  <Button
+                    variant="dangerSoft"
+                    size="sm"
+                    className="ml-auto"
+                    icon={<Icon name="trash" className="size-4" />}
+                    onClick={() => onRemove(photo.key)}
                   >
-                    {t('composer.moveDown')}
-                  </Button>
-                  <Button type="button" variant="ghost" onClick={() => onRemove(photo.key)}>
                     {t('composer.remove')}
                   </Button>
                 </div>

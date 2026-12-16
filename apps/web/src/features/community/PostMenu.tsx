@@ -1,6 +1,6 @@
 'use client';
 
-import { Dialog, IconButton, MoreIcon } from '@montaro/ui';
+import { Dialog, MoreIcon } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ import { communityKey, deletePost, errorKey, postKey } from './client';
 import { useCopyPostLink } from './postLink';
 import { MuteButton } from './safety/SafetyActions';
 import type { Post } from './schemas';
+import { Button, ConfirmDialog, Icon, RoundButton } from './ui';
 
 /** The "⋯" menu of a post: copy the link, report, mute, and delete for the author. */
 export function PostMenu({
@@ -27,11 +28,12 @@ export function PostMenu({
   const router = useRouter();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const copy = useCopyPostLink(post.id);
   const remove = useMutation({
     mutationFn: () => deletePost(post.id),
     onSuccess: () => {
-      setOpen(false);
+      setConfirming(false);
       client.removeQueries({ queryKey: postKey(post.id) });
       void client.invalidateQueries({ queryKey: communityKey });
       if (detail) router.push('/community');
@@ -41,7 +43,7 @@ export function PostMenu({
 
   return (
     <>
-      <IconButton
+      <RoundButton
         label={t('post.menu')}
         icon={<MoreIcon />}
         aria-haspopup="dialog"
@@ -53,14 +55,10 @@ export function PostMenu({
         title={t('post.menuTitle')}
         closeLabel={t('post.close')}
       >
-        <div className="flex flex-col items-start gap-1">
-          <button
-            type="button"
-            onClick={() => void copy.copy()}
-            className="mt-press min-h-11 rounded-control px-3 text-left font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
-          >
+        <div className="community-menu flex flex-col gap-1">
+          <Button variant="ghost" icon={<Icon name="link" />} onClick={() => void copy.copy()}>
             {t('post.copyLink')}
-          </button>
+          </Button>
           <p
             role="status"
             className={copy.state === 'idle' ? 'sr-only' : 'px-3 text-sm text-text-muted'}
@@ -74,24 +72,32 @@ export function PostMenu({
           {mine ? null : <FlagButton target={{ type: 'post', id: post.id }} />}
           {mine ? null : <MuteButton scope="post" targetId={post.id} />}
           {mine ? (
-            <button
-              type="button"
-              disabled={remove.isPending}
+            <Button
+              variant="ghost"
+              className="community-menu-danger"
+              icon={<Icon name="trash" />}
               onClick={() => {
-                if (window.confirm(t('post.confirmDelete'))) remove.mutate();
+                setOpen(false);
+                remove.reset();
+                setConfirming(true);
               }}
-              className="mt-press min-h-11 rounded-control px-3 text-left font-medium text-critical-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
             >
-              {remove.isPending ? t('post.deleting') : t('post.delete')}
-            </button>
-          ) : null}
-          {failure ? (
-            <p role="alert" className="px-3 text-sm font-medium text-critical-text">
-              {t('post.deleteFailed')} {t(`errors.${errorKey(failure)}`)}
-            </p>
+              {t('post.delete')}
+            </Button>
           ) : null}
         </div>
       </Dialog>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('post.deleteTitle')}
+        text={t('post.deleteText')}
+        confirm={remove.isPending ? t('post.deleting') : t('post.delete')}
+        cancel={t('comments.cancel')}
+        pending={remove.isPending}
+        error={failure ? `${t('post.deleteFailed')} ${t(`errors.${errorKey(failure)}`)}` : null}
+        onConfirm={() => remove.mutate()}
+      />
     </>
   );
 }

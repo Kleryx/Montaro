@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input } from '@montaro/ui';
+import { Input } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ import {
   sendMessage,
 } from '../messages/api';
 import type { PickedPlace } from '../PlacePicker';
+import { Button, Icon } from '../ui';
 
 function errorMessageKey(error: unknown): string {
   if (error instanceof ApiError) {
@@ -102,19 +103,23 @@ export function ShareChat({ place, userId }: { place: PickedPlace; userId: strin
         maxLength={Math.min(MAX_MESSAGE - 400, 600)}
         onChange={(event) => setNote(event.target.value)}
       />
-      <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+      <ul className="flex max-h-64 flex-col gap-2 p-0.5 overflow-y-auto">
         {writable.map((conversation) => (
           <li key={conversation.id}>
             <Button
               type="button"
               variant="secondary"
               className="w-full justify-between"
+              loading={send.isPending && send.variables?.id === conversation.id}
               disabled={send.isPending}
               onClick={() => send.mutate(conversation)}
             >
               <span className="truncate">{label(conversation) || t('unknown')}</span>
               {sentTo === conversation.id && send.isSuccess ? (
-                <span className="text-xs">{t('share.sent')}</span>
+                <span className="inline-flex items-center gap-1 text-sm text-text-muted">
+                  <Icon name="check" className="size-4" />
+                  {t('share.sent')}
+                </span>
               ) : null}
             </Button>
           </li>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Sheet, type SheetSnap } from '@montaro/ui';
+import { Input, Sheet, type SheetSnap } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -17,6 +17,7 @@ import {
 } from '../messages/api';
 import { postUrl, useCopyPostLink } from '../postLink';
 import type { Post } from '../schemas';
+import { Button, Icon } from '../ui';
 
 function errorMessageKey(error: unknown): string {
   if (error instanceof ApiError) {
@@ -90,19 +91,23 @@ function SendToChat({ post, userId }: { post: Post; userId: string }) {
         maxLength={Math.min(MAX_MESSAGE - 400, 600)}
         onChange={(event) => setNote(event.target.value)}
       />
-      <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+      <ul className="flex max-h-64 flex-col gap-2 p-0.5 overflow-y-auto">
         {writable.map((conversation) => (
           <li key={conversation.id}>
             <Button
               type="button"
               variant="secondary"
               className="w-full justify-between"
+              loading={send.isPending && send.variables?.id === conversation.id}
               disabled={send.isPending}
               onClick={() => send.mutate(conversation)}
             >
               <span className="truncate">{label(conversation) || t('unknown')}</span>
               {sentTo === conversation.id && send.isSuccess ? (
-                <span className="text-xs">{t('share.sent')}</span>
+                <span className="inline-flex items-center gap-1 text-sm text-text-muted">
+                  <Icon name="check" className="size-4" />
+                  {t('share.sent')}
+                </span>
               ) : null}
             </Button>
           </li>
@@ -167,17 +172,21 @@ export function SharePost({
     >
       <div className="flex flex-col gap-4 pt-2">
         {isPublic ? null : (
-          <p role="note" className="rounded-control bg-surface-muted p-3 text-sm">
+          <p role="note" className="community-inset p-4 text-sm">
             {t('share.notPublic')}
           </p>
         )}
 
         <div className="flex flex-col gap-2">
-          <Button type="button" variant="secondary" onClick={() => void copy.copy()}>
+          <Button
+            variant="secondary"
+            icon={<Icon name={copy.state === 'copied' ? 'check' : 'link'} />}
+            onClick={() => void copy.copy()}
+          >
             {t('post.copyLink')}
           </Button>
           {isPublic && nativeShare ? (
-            <Button type="button" variant="secondary" onClick={() => void shareOnDevice()}>
+            <Button variant="secondary" icon={<Icon name="share" />} onClick={() => void shareOnDevice()}>
               {t('share.device')}
             </Button>
           ) : null}

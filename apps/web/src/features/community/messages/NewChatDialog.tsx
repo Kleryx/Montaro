@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog, Input, SegmentedControl } from '@montaro/ui';
+import { Dialog, Input, SegmentedControl } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ import {
   openConversation,
 } from './api';
 import { ChatAvatar } from './ChatAvatar';
+import { Button } from '../ui';
 
 type Mode = 'direct' | 'group';
 
@@ -91,6 +92,7 @@ export function NewChatDialog({
     >
       <div className="flex flex-col gap-4">
         <SegmentedControl
+          fullWidth
           label={t('new.kind')}
           value={mode}
           onValueChange={(value) => {
@@ -110,7 +112,7 @@ export function NewChatDialog({
             onChange={(e) => setTitle(e.target.value)}
           />
         ) : null}
-        <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+        <fieldset className="flex max-h-64 min-w-0 flex-col gap-1 overflow-y-auto">
           <legend className="mb-1 font-semibold">
             {t(mode === 'direct' ? 'new.pickPerson' : 'new.pickPeople')}
           </legend>
@@ -130,7 +132,7 @@ export function NewChatDialog({
           {pool.map(({ user, friend }) => (
             <label
               key={user.id}
-              className="mt-ease flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-surface-muted has-[:checked]:bg-surface-muted"
+              className="mt-ease flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl px-3 hover:bg-surface-muted/70 has-[:checked]:bg-accent/20"
             >
               <input
                 type={mode === 'direct' ? 'radio' : 'checkbox'}
@@ -138,10 +140,10 @@ export function NewChatDialog({
                 checked={people.includes(user.id)}
                 onChange={() => toggle(user.id)}
               />
-              <ChatAvatar author={user} size={32} />
+              <ChatAvatar author={user} size={40} />
               <span className="min-w-0 flex-1 truncate font-semibold">{user.display_name}</span>
               {friend ? (
-                <span className="shrink-0 rounded-full bg-surface-muted px-2 text-sm text-text-muted">
+                <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text-muted">
                   {t('new.friendTag')}
                 </span>
               ) : null}
@@ -155,8 +157,10 @@ export function NewChatDialog({
         ) : null}
         <Button
           type="button"
+          size="lg"
+          loading={create.isPending}
           disabled={
-            create.isPending || people.length === 0 || (mode === 'group' && title.trim() === '')
+            people.length === 0 || (mode === 'group' && title.trim() === '')
           }
           onClick={() =>
             create.mutate(

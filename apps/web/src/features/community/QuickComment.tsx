@@ -7,6 +7,7 @@ import { type FormEvent, type Ref, useId, useState } from 'react';
 import { commentsKey, createComment, errorKey, patchPost } from './client';
 import { commentsPreviewKey } from './commentsPreview';
 import { type Post, MAX_COMMENT_TEXT } from './schemas';
+import { Button } from './ui';
 
 /** The quick comment field of the card. The count and the list change only after the API accepts it. */
 export function QuickComment({ post, inputRef }: { post: Post; inputRef: Ref<HTMLInputElement> }) {
@@ -31,8 +32,8 @@ export function QuickComment({ post, inputRef }: { post: Post; inputRef: Ref<HTM
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-1 px-4">
-      <div className="flex items-center gap-2 border-t border-border pt-2">
+    <form onSubmit={submit} className="flex flex-col gap-1 px-3 pt-1 sm:px-4">
+      <div className="community-field flex items-center gap-1 !rounded-full pr-1 pl-4">
         <label htmlFor={id} className="sr-only">
           {t('post.quickComment')}
         </label>
@@ -45,16 +46,12 @@ export function QuickComment({ post, inputRef }: { post: Post; inputRef: Ref<HTM
           disabled={send.isPending}
           placeholder={t('post.quickComment')}
           onChange={(event) => setText(event.target.value)}
-          className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-text placeholder:text-text-muted focus-visible:outline-none"
         />
         {text.trim() ? (
-          <button
-            type="submit"
-            disabled={send.isPending}
-            className="community-elastic mt-press min-h-11 rounded-full px-3 text-sm font-semibold text-brand hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none"
-          >
+          <Button type="submit" size="sm" className="community-elastic" loading={send.isPending}>
             {send.isPending ? t('comments.sending') : t('post.quickSend')}
-          </button>
+          </Button>
         ) : null}
       </div>
       {failure ? (

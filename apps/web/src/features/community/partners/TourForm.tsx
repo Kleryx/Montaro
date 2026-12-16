@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout, Input, Select } from '@montaro/ui';
+import { Callout, Input, Select } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 
@@ -15,6 +15,14 @@ import {
   type Tour,
   type TourLevel,
 } from './schemas';
+import { Button, fieldClass } from '../ui';
+
+/** Today on the person's own clock, as the date field writes it. */
+function today(): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
 
 /** "Looking for tour partners": a trail, a day, the wanted level and the free places. */
 export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
@@ -32,7 +40,8 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
 
   const count = Number(spots);
   const spotsValid = Number.isInteger(count) && count >= 1 && count <= MAX_SPOTS;
-  const blocked = place === null || day === '' || !spotsValid;
+  // The calendar hides past days, but a date can still be typed.
+  const blocked = place === null || day === '' || day < today() || !spotsValid;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -54,10 +63,11 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-5" noValidate>
       <PlacePicker value={place} onChange={setPlace} onlyTrails required label={t('form.trail')} />
       <Input
         type="date"
+        min={today()}
         label={t('form.day')}
         required
         value={day}
@@ -94,7 +104,7 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
           disabled={busy}
           onChange={(event) => setText(event.target.value)}
           placeholder={t('form.textPlaceholder')}
-          className="mt-ease min-h-24 w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+          className={`${fieldClass} min-h-24`}
         />
       </div>
       <Input
@@ -125,10 +135,10 @@ export function TourForm({ onCreated }: { onCreated: (tour: Tour) => void }) {
         </Callout>
       ) : null}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-text-muted" role="status">
+        <p className="text-sm text-text-muted" role="status">
           {blocked && !busy ? t('form.needFields') : ''}
         </p>
-        <Button type="submit" disabled={blocked || busy}>
+        <Button type="submit" size="lg" loading={busy} disabled={blocked}>
           {busy ? t('form.creating') : t('form.submit')}
         </Button>
       </div>

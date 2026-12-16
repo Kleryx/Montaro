@@ -11,7 +11,7 @@
   "login": "Autentifică-te",
   "polling": "Conexiunea în timp real nu merge acum. Mesajele se reîncarcă la câteva secunde.",
   "pickOne": "Alege o conversație sau începe una nouă.",
-  "whoCanWrite": "Poți scrie doar oamenilor care te urmăresc și pe care îi urmărești, sau care sunt în același club cu tine. Nu trimite locația ta în timp real.",
+  "whoCanWrite": "Poți scrie doar prietenilor, oamenilor care te urmăresc și pe care îi urmărești, sau celor din același club cu tine. Nu trimite locația ta în timp real.",
   "fromProfile": "Începe o conversație cu persoana din profil.",
   "attachmentPreview": "Atașament",
   "noMessagesYet": "Niciun mesaj încă.",
@@ -23,10 +23,10 @@
   "leave": "Părăsește grupul",
   "block": "Blochează",
   "actionFailed": "Nu am putut face asta. Încearcă din nou.",
-  "cannotWrite": "Nu mai poți scrie în această conversație: trebuie să vă urmăriți reciproc sau să fiți în același club. Mesajele de până acum rămân.",
+  "cannotWrite": "Nu mai poți scrie în această conversație: trebuie să fiți prieteni, să vă urmăriți reciproc sau să fiți în același club. Mesajele de până acum rămân.",
   "emptyList": {
     "title": "Nicio conversație încă",
-    "text": "Începe o conversație cu cineva pe care îl urmărești și care te urmărește, sau cu clubul tău."
+    "text": "Începe o conversație cu un prieten, cu cineva pe care îl urmărești și care te urmărește, sau cu clubul tău."
   },
   "bell": {
     "open": "Mesaje",
@@ -39,10 +39,10 @@
   },
   "new": {
     "friendsFailed": "Nu am putut încărca lista de prieteni.",
-    "friendTag": " · prieten",
+    "friendTag": "prieten",
     "action": "Conversație nouă",
     "title": "Conversație nouă",
-    "description": "Alege cu cine vorbești. Doar oamenii care se urmăresc reciproc sau sunt în același club își pot scrie.",
+    "description": "Alege cu cine vorbești. Își pot scrie doar prietenii, oamenii care se urmăresc reciproc sau cei din același club.",
     "kind": "Tipul conversației",
     "direct": "Direct",
     "group": "Grup de prieteni",
@@ -50,11 +50,11 @@
     "groupTitle": "Numele grupului",
     "pickPerson": "Alege o persoană",
     "pickPeople": "Alege oamenii din grup",
-    "noFollowing": "Nu urmărești pe nimeni încă.",
+    "noFollowing": "Nu ai încă prieteni și nu urmărești pe nimeni.",
     "pickClub": "Alege un club",
     "noClubs": "Nu ești în niciun club.",
     "start": "Începe conversația",
-    "notAllowed": "Nu poți scrie acestei persoane: trebuie să vă urmăriți reciproc sau să fiți în același club.",
+    "notAllowed": "Nu poți scrie acestei persoane: trebuie să fiți prieteni, să vă urmăriți reciproc sau să fiți în același club.",
     "failed": "Nu am putut porni conversația. Încearcă din nou."
   },
   "composer": {
@@ -73,7 +73,7 @@
   },
   "send": {
     "rateLimited": "Scrii prea repede. Așteaptă puțin și încearcă din nou.",
-    "notAllowed": "Nu mai poți scrie acestei persoane: trebuie să vă urmăriți reciproc sau să fiți în același club.",
+    "notAllowed": "Nu mai poți scrie acestei persoane: trebuie să fiți prieteni, să vă urmăriți reciproc sau să fiți în același club.",
     "shareLimit": "Planul nu mai poate fi trimis la atât de multe conturi.",
     "invalid": "Mesajul nu e valid: verifică textul și atașamentul.",
     "forbidden": "Nu poți trimite acum. Verifică regulile comunității sau suspendarea contului.",
@@ -96,7 +96,11 @@
   },
   "join": {
     "question": "Vii cu mine?",
-    "answers": { "yes": "Vin", "maybe": "Poate", "no": "Nu pot" },
+    "answers": {
+      "yes": "Vin",
+      "maybe": "Poate",
+      "no": "Nu pot"
+    },
     "noAnswers": "Niciun răspuns încă.",
     "failed": "Nu am putut trimite răspunsul."
   },
@@ -123,5 +127,16 @@
     "done": "Mulțumim. Raportul a fost trimis.",
     "failed": "Nu am putut trimite raportul."
   },
-  "search": { "label": "Caută în conversații", "none": "Nicio conversație nu se potrivește." }
+  "search": {
+    "label": "Caută în conversații",
+    "none": "Nicio conversație nu se potrivește."
+  },
+  "leaveConfirm": {
+    "title": "Părăsești grupul?",
+    "text": "Nu mai vezi mesajele grupului. Dacă rămâne o singură persoană, conversația se șterge."
+  },
+  "blockConfirm": {
+    "title": "Blochezi pe {name}?",
+    "text": "Nu vă mai vedeți și nu vă mai puteți scrie. Prietenia și urmărirea se opresc în ambele sensuri. Nu primește nicio notificare."
+  }
 }
