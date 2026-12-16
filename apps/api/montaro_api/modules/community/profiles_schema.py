@@ -19,6 +19,8 @@ MAX_BIO = 280
 MAX_REGIONS = 5
 MAX_SHOWCASE = 3
 FOLLOW_POLICIES = ("everyone", "nobody")
+# Who may send friend requests (#1374); a profile made before it counts as `everyone`.
+FRIEND_POLICIES = ("everyone", "nobody")
 SHOW_FLAGS = ("show_bio", "show_regions", "show_showcase", "show_recent_trips", "show_followers")
 
 _UUID = {"bsonType": "binData"}
@@ -49,6 +51,7 @@ PROFILE_VALIDATORS: dict[str, Any] = {
                     "items": {"bsonType": "string", "maxLength": 80},
                 },
                 "who_can_follow": {"enum": list(FOLLOW_POLICIES)},
+                "who_can_friend": {"enum": list(FRIEND_POLICIES)},
                 **{flag: {"bsonType": "bool"} for flag in SHOW_FLAGS},
                 "created_at": {"bsonType": "date"},
                 "updated_at": {"bsonType": "date"},

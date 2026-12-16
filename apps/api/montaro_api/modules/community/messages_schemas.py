@@ -162,3 +162,16 @@ class ReportOut(BaseModel):
 class ReadOut(BaseModel):
     conversation_id: uuid.UUID
     read_at: datetime
+
+
+class UnreadConversation(BaseModel):
+    conversation_id: uuid.UUID
+    count: int
+
+
+class UnreadOut(BaseModel):
+    """`total` is the sum of the counts (each capped at 99); only conversations with unread
+    messages are listed."""
+
+    total: int
+    conversations: list[UnreadConversation]

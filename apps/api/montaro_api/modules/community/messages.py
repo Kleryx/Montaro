@@ -1,6 +1,6 @@
 """Community chats: direct chats, chats of friends and club chats (issue #1339).
 
-Who may write: two people who follow each other, or who are in the same club (same rule for the
+Who may write: two friends (#1374), two people who follow each other, or who are in the same club (same rule for the
 first message and for every later one, so unfollowing ends the writing but not the history). A
 chat of friends is made by someone who may write to each person they add. A club chat is open to
 the members of the club, whoever they are at that moment.
@@ -27,7 +27,8 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams, encode_cursor
 from montaro_api.modules.community import notifications as community_notifications
-from montaro_api.modules.community import safety
+from montaro_api.modules.community import friends, safety
+from montaro_api.modules.community.safety_schema import MUTES
 from montaro_api.modules.community.messages_schema import (
     CONVERSATIONS,
     MAX_GROUP_MEMBERS,
@@ -50,6 +51,8 @@ from montaro_api.modules.community.messages_schemas import (
     ReportIn,
     ReportOut,
     ResponseOut,
+    UnreadConversation,
+    UnreadOut,
 )
 from montaro_api.modules.community.schema import FOLLOWS
 from montaro_api.modules.community.schemas import Author
@@ -103,7 +106,7 @@ async def _club_ids_of(db: Database, user_id: uuid.UUID) -> list[uuid.UUID]:
 
 
 async def may_message(db: Database, a: uuid.UUID, b: uuid.UUID) -> bool:
-    """Not blocked, and the two follow each other or are in the same club."""
+    """Not blocked, and the two are friends (#1374), follow each other or are in the same club."""
     if a == b or await safety.is_blocked_between(db, a, b):
         return False
     mutual = await db[FOLLOWS].count_documents(
@@ -115,7 +118,7 @@ async def may_message(db: Database, a: uuid.UUID, b: uuid.UUID) -> bool:
         },
         limit=2,
     )
-    if mutual == 2:
+    if mutual == 2 or await friends.are_friends(db, a, b):
         return True
     mine = await _club_ids_of(db, a)
     if not mine:
@@ -450,6 +453,51 @@ async def mark_read(db: Database, user_id: uuid.UUID, conversation_id: uuid.UUID
         upsert=True,
     )
     return ReadOut(conversation_id=conversation_id, read_at=stamp)
+
+
+# --- unread counter ---------------------------------------------------------------------------
+
+# A conversation counts at most this many unread messages, and at most this many conversations
+# are looked at (the most recent ones): the counter of the top bar needs no exact big numbers.
+UNREAD_CAP = 99
+UNREAD_CONVERSATIONS_SCANNED = 200
+
+
+async def unread_counts(db: Database, user_id: uuid.UUID) -> UnreadOut:
+    """Unread messages of the person: the total and the count of each conversation with some.
+
+    A message is unread when somebody else wrote it after the last read of the conversation (a
+    conversation never read counts all its messages). Messages of people blocked in either
+    direction are not counted, and neither are those of people the person muted, nor the whole
+    chat of a muted club. The read marks are the ones of `mark_read` (#1339)."""
+    clubs = await _club_ids_of(db, user_id)
+    blocked = await safety.blocked_between(db, user_id)
+    muted_users = await db[MUTES].distinct("target_id", {"user_id": user_id, "scope": "user"})
+    muted_clubs = set(await db[MUTES].distinct("target_id", {"user_id": user_id, "scope": "club"}))
+    skipped = list({*blocked, *muted_users, user_id})
+    convs = (
+        await db[CONVERSATIONS]
+        .find(_my_conversations_query(user_id, clubs, blocked), {"club_id": 1})
+        .sort([("last_message_at", -1), ("_id", -1)])
+        .limit(UNREAD_CONVERSATIONS_SCANNED)
+        .to_list(None)
+    )
+    convs = [c for c in convs if c.get("club_id") not in muted_clubs]
+    reads = {
+        r["conversation_id"]: r["read_at"]
+        async for r in db[READS].find(
+            {"user_id": user_id, "conversation_id": {"$in": [c["_id"] for c in convs]}}
+        )
+    }
+    items: list[UnreadConversation] = []
+    for conv in convs:
+        query: Document = {"conversation_id": conv["_id"], "author_id": {"$nin": skipped}}
+        if conv["_id"] in reads:
+            query["created_at"] = {"$gt": reads[conv["_id"]]}
+        count = await db[MESSAGES].count_documents(query, limit=UNREAD_CAP)
+        if count:
+            items.append(UnreadConversation(conversation_id=conv["_id"], count=count))
+    return UnreadOut(total=sum(i.count for i in items), conversations=items)
 
 
 # --- messages ---------------------------------------------------------------------------------
