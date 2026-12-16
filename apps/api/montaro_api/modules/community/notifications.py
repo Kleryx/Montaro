@@ -103,20 +103,6 @@ async def notify_follow(db: Database, actor_id: uuid.UUID, followee_id: uuid.UUI
     )  # fmt: skip
 
 
-async def notify_join_request(
-    db: Database, requester_id: uuid.UUID, recipient_id: uuid.UUID, club_id: uuid.UUID
-) -> None:
-    """For the club that receives a request to join. The clubs module calls this when it has
-    such a request; `recipient_id` is the person who decides on it."""
-    ro, en = _who(await _name(db, requester_id), "Cineva", "Someone")
-    await _send(
-        db, recipient_id, requester_id, "community_join_request",
-        {"ro": "Cerere de alăturare", "en": "Request to join"},
-        {"ro": f"{ro} vrea să se alăture clubului tău.", "en": f"{en} wants to join your club."},
-        f"/community/clubs/{club_id}", club_id=club_id,
-    )  # fmt: skip
-
-
 async def notify_message(
     db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID, conv: dict[str, Any], kind: str
 ) -> None:
