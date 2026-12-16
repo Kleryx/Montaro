@@ -31,8 +31,12 @@ export function LiveView({ token }: { token: string }) {
     queryKey: liveShareKey(token),
     queryFn: ({ signal }) => fetchLiveShare(token, signal),
     staleTime: 0,
+    // A per-share link that ended stays ended; a fixed link (#1289) keeps asking while nothing is
+    // shared, so the map appears within 5 s of the next start, without a refresh.
     refetchInterval: (state) =>
-      state.state.data && state.state.data.status !== 'active' ? false : REFRESH_MS,
+      state.state.data?.status === 'ended' || state.state.data?.status === 'expired'
+        ? false
+        : REFRESH_MS,
     refetchIntervalInBackground: true,
     retry: false,
   });
@@ -54,6 +58,8 @@ export function LiveView({ token }: { token: string }) {
     ) : (
       <p role="status">{t('loading')}</p>
     );
+  } else if (share.status === 'not_sharing') {
+    body = <NotSharing />;
   } else if (share.status !== 'active') {
     body = <Ended share={share} />;
   } else {
@@ -81,6 +87,20 @@ function EmergencyNote() {
         {t('emergency.call')}
       </a>
     </section>
+  );
+}
+
+/** A fixed link while its owner shares nothing: no name, no position, no time (#1289). */
+function NotSharing() {
+  const t = useTranslations('live-view');
+  return (
+    <>
+      <Title label={null} />
+      <p role="status" className="text-lg font-medium">
+        {t('notSharing')}
+      </p>
+      <p className="text-sm text-text-muted">{t('notSharingHint')}</p>
+    </>
   );
 }
 

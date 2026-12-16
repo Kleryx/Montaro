@@ -1,11 +1,14 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useFormatter, useTranslations } from 'use-intl';
 
+import { ApiError } from '@/lib/api';
 import { usePreferences } from '@/providers/preferences';
 
 import { Button, Choice } from '../recording/ui';
+import { fetchLiveLink, LIVE_LINK_KEY, regenerateLiveLink } from './api';
 import { LiveShareBanner } from './LiveShareBanner';
 import { DURATION_HOURS, MAX_LABEL_LENGTH, type LiveShareErrorCode } from './manager';
 import { useLiveShare, useMinuteClock } from './runtime';
@@ -23,6 +26,12 @@ export function LiveShareScreen(): ReactNode {
   const format = useFormatter();
   const { palette } = usePreferences();
   const { manager, snapshot } = useLiveShare();
+  // The same query as `FixedLink`: a new link made during a share replaces the one it started with.
+  const fixed = useQuery({
+    queryKey: LIVE_LINK_KEY,
+    queryFn: ({ signal }) => fetchLiveLink(signal),
+    retry: false,
+  });
   const params = useLocalSearchParams<{ planId?: string }>();
   const planId = planIdFrom(params.planId);
 
@@ -91,11 +100,18 @@ export function LiveShareScreen(): ReactNode {
           {snapshot.share.label ? (
             <Text style={[styles.body, textColor]}>{snapshot.share.label}</Text>
           ) : null}
-          <Text selectable style={[styles.body, textColor]}>
-            {snapshot.share.shareUrl}
-          </Text>
           {errorBlock}
-          <Button label={t('active.send')} onPress={() => void onSend()} />
+          {fixed.data ? (
+            // The fixed link, with its own "send" and "create a new link" (#1289).
+            <FixedLink />
+          ) : (
+            <>
+              <Text selectable style={[styles.body, textColor]}>
+                {snapshot.share.shareUrl}
+              </Text>
+              <Button label={t('active.send')} onPress={() => void onSend()} />
+            </>
+          )}
           <Button label={t('active.stop')} kind="danger" onPress={() => void manager.stop()} />
         </ScrollView>
       </View>
@@ -112,6 +128,7 @@ export function LiveShareScreen(): ReactNode {
           {t(`ended.${snapshot.endReason ?? 'stopped'}`)}
         </Text>
         {errorBlock}
+        <FixedLink />
         <Button label={t('ended.again')} onPress={() => manager.reset()} />
       </ScrollView>
     );
@@ -128,6 +145,7 @@ export function LiveShareScreen(): ReactNode {
         {t('title')}
       </Text>
       <Text style={[styles.body, mutedColor]}>{t('intro')}</Text>
+      <FixedLink />
       <Text style={[styles.label, textColor]}>{t('form.duration')}</Text>
       <View accessibilityRole="radiogroup" style={styles.row}>
         {DURATION_HOURS.map((value) => (
@@ -140,7 +158,9 @@ export function LiveShareScreen(): ReactNode {
         ))}
       </View>
       <Text style={[styles.hint, mutedColor]}>
-        {t('form.endsAt', { time: format.dateTime(clock + hours * 3_600_000, { timeStyle: 'short' }) })}
+        {t('form.endsAt', {
+          time: format.dateTime(clock + hours * 3_600_000, { timeStyle: 'short' }),
+        })}
       </Text>
       <Text style={[styles.label, textColor]}>{t('form.label')}</Text>
       <TextInput
@@ -152,7 +172,11 @@ export function LiveShareScreen(): ReactNode {
         placeholderTextColor={palette['text-muted']}
         style={[
           styles.input,
-          { color: palette.text, backgroundColor: palette.surface, borderColor: palette['border-strong'] },
+          {
+            color: palette.text,
+            backgroundColor: palette.surface,
+            borderColor: palette['border-strong'],
+          },
         ]}
       />
       {planId ? (
@@ -172,7 +196,93 @@ export function LiveShareScreen(): ReactNode {
   );
 }
 
+/**
+ * The fixed tracking link (#1289): always the same, shown even while nothing is shared, with the
+ * share sheet and "Create a new link" (after a confirmation; the old link stops working).
+ */
+function FixedLink(): ReactNode {
+  const t = useTranslations('mobile-live-share');
+  const { palette } = usePreferences();
+  const queryClient = useQueryClient();
+  const [message, setMessage] = useState('');
+  const link = useQuery({
+    queryKey: LIVE_LINK_KEY,
+    queryFn: ({ signal }) => fetchLiveLink(signal),
+    retry: false,
+  });
+  const regenerate = useMutation({
+    mutationFn: regenerateLiveLink,
+    onSuccess: (next) => {
+      queryClient.setQueryData(LIVE_LINK_KEY, next);
+      setMessage(t('link.regenerated'));
+    },
+    onError: () => setMessage(t('link.regenerateFailed')),
+  });
+  const textColor = { color: palette.text };
+  const mutedColor = { color: palette['text-muted'] };
+  const status = link.error instanceof ApiError ? link.error.status : null;
+
+  if (!link.data) {
+    if (status === 503) {
+      return <Text style={[styles.hint, mutedColor]}>{t('link.notConfigured')}</Text>;
+    }
+    if (link.isError && status !== 401) {
+      return (
+        <Text accessibilityRole="alert" style={[styles.body, textColor]}>
+          {t('link.loadFailed')}
+        </Text>
+      );
+    }
+    return null;
+  }
+
+  const url = link.data.url;
+  async function onSend(): Promise<void> {
+    try {
+      await Share.share({ message: t('link.message', { url }) });
+    } catch {
+      // The share sheet was closed or could not open; the link stays on screen.
+    }
+  }
+  function onRegenerate(): void {
+    Alert.alert(t('link.regenerateTitle'), t('link.regenerateMessage'), [
+      { text: t('link.regenerateCancel'), style: 'cancel' },
+      {
+        text: t('link.regenerateConfirm'),
+        style: 'destructive',
+        onPress: () => {
+          setMessage('');
+          regenerate.mutate();
+        },
+      },
+    ]);
+  }
+
+  return (
+    <View style={[styles.card, { borderColor: palette.border }]}>
+      <Text style={[styles.label, textColor]}>{t('link.title')}</Text>
+      <Text selectable style={[styles.body, textColor]}>
+        {url}
+      </Text>
+      <Text style={[styles.hint, mutedColor]}>{t('link.hint')}</Text>
+      <Button label={t('link.send')} kind="secondary" onPress={() => void onSend()} />
+      <Button
+        label={t('link.regenerate')}
+        kind="secondary"
+        disabled={regenerate.isPending}
+        onPress={onRegenerate}
+      />
+      {message ? (
+        <Text accessibilityRole="alert" style={[styles.body, textColor]}>
+          {message}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  card: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 10 },
   content: { padding: 16, gap: 12 },
   title: { fontSize: 24, fontWeight: '700' },
   body: { fontSize: 16 },

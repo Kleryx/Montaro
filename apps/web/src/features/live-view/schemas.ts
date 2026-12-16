@@ -22,14 +22,15 @@ export const lastPositionSchema = z.object({
 });
 export type LastPosition = z.infer<typeof lastPositionSchema>;
 
-export const SHARE_STATUSES = ['active', 'ended', 'expired'] as const;
+/** `not_sharing`: a fixed link (#1289) whose owner shares nothing right now; nothing else is sent. */
+export const SHARE_STATUSES = ['active', 'ended', 'expired', 'not_sharing'] as const;
 export type ShareStatus = (typeof SHARE_STATUSES)[number];
 
 /** Response of `GET /api/v1/public/live-shares/{token}`. */
 export const publicLiveShareSchema = z.object({
   label: z.string().nullable(),
   status: z.enum(SHARE_STATUSES),
-  expires_at: z.string(),
+  expires_at: z.string().nullable(),
   last_position: lastPositionSchema.nullable(),
   track: lineStringSchema.nullable(),
   plan: z

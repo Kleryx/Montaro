@@ -12,6 +12,7 @@ from montaro_api.core.redis import redis_client
 from montaro_api.core.security import CurrentUser, get_current_user
 from montaro_api.modules.live_share import service
 from montaro_api.modules.live_share.schemas import (
+    LiveLink,
     PositionsIn,
     PublicShare,
     ShareCreate,
@@ -41,12 +42,29 @@ def _out(share: Document) -> ShareOut:
 @router.post("/live-shares", response_model=ShareCreated, status_code=201)
 async def create(payload: ShareCreate, db: Db, user: User) -> ShareCreated:
     share, token = await service.create_share(db, user.id, payload)
+    # The fixed link of the person when the server has its key (#1289); otherwise the share's own.
+    if service.link_configured():
+        token = await service.fixed_link(db, user.id)
     return ShareCreated(
         id=share["_id"],
         token=token,
         share_url=service.share_url(token),
         expires_at=share["expires_at"],
     )
+
+
+@router.get("/live-link", response_model=LiveLink)
+async def link(db: Db, user: User) -> LiveLink:
+    """The person's fixed tracking link; it exists (and can be sent) even while nothing is shared."""
+    code = await service.fixed_link(db, user.id)
+    return LiveLink(code=code, url=service.share_url(code))
+
+
+@router.post("/live-link/regenerate", response_model=LiveLink)
+async def regenerate_link(db: Db, user: User) -> LiveLink:
+    """A new fixed link; the old one answers 404 from now on."""
+    code = await service.fixed_link(db, user.id, regenerate=True)
+    return LiveLink(code=code, url=service.share_url(code))
 
 
 @router.get("/live-shares", response_model=ShareList)

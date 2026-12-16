@@ -48,5 +48,20 @@
     "stop_failed": "The app stopped sending your position, but the server did not confirm it. The link may stay active until it expires.",
     "network": "No connection. Positions from the last 30 minutes are kept on your phone and sent when you are back online.",
     "send_failed": "Positions could not be sent. The app tries again with the next position."
+  },
+  "link": {
+    "title": "Your tracking link",
+    "hint": "The link is always the same. You can send it to your family once: they see your location only while sharing is on.",
+    "send": "Send the link",
+    "message": "You can see my location here while I share it on Muntaro: {url}",
+    "regenerate": "Create a new link",
+    "regenerateTitle": "Create a new link?",
+    "regenerateMessage": "The old link will stop working, and whoever has it will no longer be able to follow you.",
+    "regenerateConfirm": "Create",
+    "regenerateCancel": "Cancel",
+    "regenerated": "The new link is ready. The old one no longer works.",
+    "regenerateFailed": "We could not create a new link. Try again.",
+    "loadFailed": "We could not load your tracking link.",
+    "notConfigured": "The fixed link is not set up on the server: each time you start, you get a new link."
   }
 }

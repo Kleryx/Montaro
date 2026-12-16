@@ -17,6 +17,21 @@ export type CreatedShare = z.infer<typeof createdSchema>;
 
 const emptySchema = z.unknown();
 
+export const LIVE_LINK_PATH = '/api/v1/live-link';
+const linkSchema = z.object({ code: z.string(), url: z.string() });
+export type LiveLink = z.infer<typeof linkSchema>;
+export const LIVE_LINK_KEY = ['live-link'] as const;
+
+/** The person's fixed tracking link (#1289): the same for every share until a new one is made. */
+export function fetchLiveLink(signal?: AbortSignal): Promise<LiveLink> {
+  return apiFetch(LIVE_LINK_PATH, { schema: linkSchema, signal });
+}
+
+/** A new fixed link; the old one stops working at once. */
+export function regenerateLiveLink(): Promise<LiveLink> {
+  return apiFetch(`${LIVE_LINK_PATH}/regenerate`, { method: 'POST', schema: linkSchema });
+}
+
 export interface PositionBody {
   lon: number;
   lat: number;
