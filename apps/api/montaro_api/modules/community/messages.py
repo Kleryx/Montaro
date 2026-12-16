@@ -16,18 +16,20 @@ the messages of the person and their direct chats (`delete_user_data`).
 """
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import structlog
 from pymongo.errors import DuplicateKeyError
 
 from montaro_api.core import models as m
+from montaro_api.core.background import in_background, together
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams, encode_cursor
 from montaro_api.modules.community import notifications as community_notifications
-from montaro_api.modules.community import friends, safety
+from montaro_api.modules.community import safety
+from montaro_api.modules.community.friends_schema import FRIENDSHIPS, pair_key
 from montaro_api.modules.community.safety_schema import MUTES
 from montaro_api.modules.community.messages_schema import (
     CONVERSATIONS,
@@ -107,26 +109,41 @@ async def _club_ids_of(db: Database, user_id: uuid.UUID) -> list[uuid.UUID]:
 
 async def may_message(db: Database, a: uuid.UUID, b: uuid.UUID) -> bool:
     """Not blocked, and the two are friends (#1374), follow each other or are in the same club."""
-    if a == b or await safety.is_blocked_between(db, a, b):
+    if a == b:
         return False
-    mutual = await db[FOLLOWS].count_documents(
-        {
-            "$or": [
-                {"follower_id": a, "followee_id": b},
-                {"follower_id": b, "followee_id": a},
-            ]
-        },
-        limit=2,
+    blocked, writable = await together(safety.is_blocked_between(db, a, b), _writable(db, a, [b]))
+    return not blocked and b in writable
+
+
+async def _writable(
+    db: Database, user_id: uuid.UUID, others: list[uuid.UUID]
+) -> set[uuid.UUID]:
+    """Those of `others` the person may write to, leaving blocks aside (the caller checks them).
+    The number of queries does not grow with the number of people."""
+    if not others:
+        return set()
+    following, followers, befriended, clubs = await together(
+        db[FOLLOWS].distinct(
+            "followee_id", {"follower_id": user_id, "followee_id": {"$in": others}}
+        ),
+        db[FOLLOWS].distinct(
+            "follower_id", {"followee_id": user_id, "follower_id": {"$in": others}}
+        ),
+        db[FRIENDSHIPS].distinct(
+            "user_ids",
+            {"pair_key": {"$in": [pair_key(user_id, i) for i in others]}, "status": "accepted"},
+        ),
+        _club_ids_of(db, user_id),
     )
-    if mutual == 2 or await friends.are_friends(db, a, b):
-        return True
-    mine = await _club_ids_of(db, a)
-    if not mine:
-        return False
-    shared = await db[GROUP_MEMBERS].find_one(
-        {"user_id": b, "group_id": {"$in": mine}}, {"_id": 1}
-    )
-    return shared is not None
+    allowed = (set(following) & set(followers)) | (set(befriended) & set(others))
+    left = [i for i in others if i not in allowed]
+    if left and clubs:
+        allowed.update(
+            await db[GROUP_MEMBERS].distinct(
+                "user_id", {"user_id": {"$in": left}, "group_id": {"$in": clubs}}
+            )
+        )
+    return allowed - {user_id}
 
 
 async def _participants(db: Database, conv: Document) -> list[uuid.UUID]:
@@ -207,12 +224,16 @@ async def _create_direct(db: Database, user_id: uuid.UUID, body: ConversationCre
     other = body.user_id
     if other is None or other == user_id:
         raise _invalid("user_id", "invalid")
-    if await _active_user(db, other) is None:
-        raise _not_found("User")
-    if not await may_message(db, user_id, other):
-        raise _not_allowed()
     key = _direct_key(user_id, other)
-    existing = await db[CONVERSATIONS].find_one({"direct_key": key})
+    active, allowed, existing = await together(
+        _active_user(db, other),
+        may_message(db, user_id, other),
+        db[CONVERSATIONS].find_one({"direct_key": key}),
+    )
+    if active is None:
+        raise _not_found("User")
+    if not allowed:
+        raise _not_allowed()
     if existing is not None:
         return existing
     try:
@@ -234,10 +255,15 @@ async def _create_group(db: Database, user_id: uuid.UUID, body: ConversationCrea
         raise _invalid("member_ids", "required")
     if len(others) + 1 > MAX_GROUP_MEMBERS:
         raise _invalid("member_ids", "too_many")
+    active, writable, blocked = await together(
+        db[m.USERS].distinct("_id", {"_id": {"$in": others}, "deleted_at": None}),
+        _writable(db, user_id, others),
+        safety.blocked_between(db, user_id),
+    )
     for other in others:
-        if await _active_user(db, other) is None:
+        if other not in active:
             raise _not_found("User")
-        if not await may_message(db, user_id, other):
+        if other in blocked or other not in writable:
             raise AppError(
                 "message_not_allowed", 403,
                 "Only people who follow each other or share a club can be added.",
@@ -311,30 +337,76 @@ def _author(authors: dict[uuid.UUID, Author], user_id: uuid.UUID) -> Author:
     return authors.get(user_id) or Author(id=user_id, display_name="")
 
 
+async def _last_messages(
+    db: Database, ids: list[uuid.UUID], blocked: list[uuid.UUID]
+) -> dict[uuid.UUID, Document]:
+    """The newest message of each conversation, without those of blocked people."""
+    cursor = await db[CONVERSATIONS].aggregate(
+        [
+            {"$match": {"_id": {"$in": ids}}},
+            {
+                "$lookup": {
+                    "from": MESSAGES,
+                    "localField": "_id",
+                    "foreignField": "conversation_id",
+                    "pipeline": [
+                        {"$match": {"author_id": {"$nin": blocked}}},
+                        {"$sort": {"created_at": -1, "_id": -1}},
+                        {"$limit": 1},
+                    ],
+                    "as": "last",
+                }
+            },
+            {"$project": {"last": 1}},
+        ]
+    )
+    return {r["_id"]: r["last"][0] for r in await cursor.to_list(None) if r["last"]}
+
+
+async def _club_sizes(db: Database, club_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    if not club_ids:
+        return {}
+    cursor = await db[GROUP_MEMBERS].aggregate(
+        [
+            {"$match": {"group_id": {"$in": club_ids}}},
+            {"$group": {"_id": "$group_id", "count": {"$sum": 1}}},
+        ]
+    )
+    return {r["_id"]: r["count"] for r in await cursor.to_list(None)}
+
+
 async def _outs(
-    db: Database, user_id: uuid.UUID, convs: list[Document]
+    db: Database,
+    user_id: uuid.UUID,
+    convs: list[Document],
+    blocked: list[uuid.UUID] | None = None,
 ) -> list[ConversationOut]:
-    blocked = await safety.blocked_between(db, user_id)
+    if not convs:
+        return []
+    if blocked is None:
+        blocked = await safety.blocked_between(db, user_id)
     ids = [c["_id"] for c in convs]
-    reads = {
-        r["conversation_id"]: r["read_at"]
-        async for r in db[READS].find({"user_id": user_id, "conversation_id": {"$in": ids}})
-    }
     club_ids = [c["club_id"] for c in convs if c["kind"] == "club"]
-    clubs = {
-        g["_id"]: g["name"] async for g in db[GROUPS].find({"_id": {"$in": club_ids}}, {"name": 1})
-    }
     people: set[uuid.UUID] = set()
+    direct: set[uuid.UUID] = set()
     for conv in convs:
         if conv["kind"] != "club":
             people.update(i for i in conv["member_ids"] if i != user_id)
-    authors = await _authors(db, people)
+        if conv["kind"] == "direct":
+            direct.update(i for i in conv["member_ids"] if i != user_id and i not in blocked)
+    lasts, read_rows, club_rows, sizes, authors, writable = await together(
+        _last_messages(db, ids, blocked),
+        db[READS].find({"user_id": user_id, "conversation_id": {"$in": ids}}).to_list(None),
+        db[GROUPS].find({"_id": {"$in": club_ids}}, {"name": 1}).to_list(None),
+        _club_sizes(db, club_ids),
+        _authors(db, people),
+        _writable(db, user_id, list(direct)),
+    )
+    reads = {r["conversation_id"]: r["read_at"] for r in read_rows}
+    clubs = {g["_id"]: g["name"] for g in club_rows}
     out: list[ConversationOut] = []
     for conv in convs:
-        last = await db[MESSAGES].find_one(
-            {"conversation_id": conv["_id"], "author_id": {"$nin": blocked}},
-            sort=[("created_at", -1), ("_id", -1)],
-        )
+        last = lasts.get(conv["_id"])
         read_at = reads.get(conv["_id"])
         unread = (
             last is not None
@@ -343,7 +415,7 @@ async def _outs(
         )
         if conv["kind"] == "club":
             members: list[Author] = []
-            count = await db[GROUP_MEMBERS].count_documents({"group_id": conv["club_id"]})
+            count = sizes.get(conv["club_id"], 0)
             club = ClubOut(id=conv["club_id"], name=clubs.get(conv["club_id"], ""))
             can_write = True
         else:
@@ -352,7 +424,7 @@ async def _outs(
             count = len(conv["member_ids"])
             club = None
             can_write = (
-                await may_message(db, user_id, others[0])
+                others[0] in writable
                 if conv["kind"] == "direct" and others
                 else conv["kind"] == "group"
             )
@@ -404,8 +476,9 @@ async def my_conversation_ids(db: Database, user_id: uuid.UUID) -> list[uuid.UUI
 async def list_conversations(
     db: Database, user_id: uuid.UUID, page: PageParams
 ) -> ConversationPage:
-    clubs = await _club_ids_of(db, user_id)
-    blocked = await safety.blocked_between(db, user_id)
+    clubs, blocked = await together(
+        _club_ids_of(db, user_id), safety.blocked_between(db, user_id)
+    )
     query = _my_conversations_query(user_id, clubs, blocked)
     if page.cursor is not None:
         when, last_id = _cursor_point(page.cursor.k, page.cursor.id)
@@ -422,7 +495,7 @@ async def list_conversations(
     )
     more = len(rows) > page.limit
     rows = rows[: page.limit]
-    items = await _outs(db, user_id, rows)
+    items = await _outs(db, user_id, rows, blocked)
     cursor = encode_cursor(_millis(rows[-1]["last_message_at"]), rows[-1]["_id"]) if more else None
     return ConversationPage(items=items, next_cursor=cursor)
 
@@ -461,6 +534,7 @@ async def mark_read(db: Database, user_id: uuid.UUID, conversation_id: uuid.UUID
 # are looked at (the most recent ones): the counter of the top bar needs no exact big numbers.
 UNREAD_CAP = 99
 UNREAD_CONVERSATIONS_SCANNED = 200
+_LONG_AGO = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 async def unread_counts(db: Database, user_id: uuid.UUID) -> UnreadOut:
@@ -470,33 +544,61 @@ async def unread_counts(db: Database, user_id: uuid.UUID) -> UnreadOut:
     conversation never read counts all its messages). Messages of people blocked in either
     direction are not counted, and neither are those of people the person muted, nor the whole
     chat of a muted club. The read marks are the ones of `mark_read` (#1339)."""
-    clubs = await _club_ids_of(db, user_id)
-    blocked = await safety.blocked_between(db, user_id)
-    muted_users = await db[MUTES].distinct("target_id", {"user_id": user_id, "scope": "user"})
-    muted_clubs = set(await db[MUTES].distinct("target_id", {"user_id": user_id, "scope": "club"}))
-    skipped = list({*blocked, *muted_users, user_id})
-    convs = (
-        await db[CONVERSATIONS]
-        .find(_my_conversations_query(user_id, clubs, blocked), {"club_id": 1})
-        .sort([("last_message_at", -1), ("_id", -1)])
-        .limit(UNREAD_CONVERSATIONS_SCANNED)
-        .to_list(None)
+    clubs, blocked, mutes = await together(
+        _club_ids_of(db, user_id),
+        safety.blocked_between(db, user_id),
+        db[MUTES]
+        .find({"user_id": user_id, "scope": {"$in": ["user", "club"]}}, {"scope": 1, "target_id": 1})
+        .to_list(None),
     )
-    convs = [c for c in convs if c.get("club_id") not in muted_clubs]
-    reads = {
-        r["conversation_id"]: r["read_at"]
-        async for r in db[READS].find(
-            {"user_id": user_id, "conversation_id": {"$in": [c["_id"] for c in convs]}}
-        )
-    }
-    items: list[UnreadConversation] = []
-    for conv in convs:
-        query: Document = {"conversation_id": conv["_id"], "author_id": {"$nin": skipped}}
-        if conv["_id"] in reads:
-            query["created_at"] = {"$gt": reads[conv["_id"]]}
-        count = await db[MESSAGES].count_documents(query, limit=UNREAD_CAP)
-        if count:
-            items.append(UnreadConversation(conversation_id=conv["_id"], count=count))
+    muted_clubs = [r["target_id"] for r in mutes if r["scope"] == "club"]
+    skipped = list({*blocked, *(r["target_id"] for r in mutes if r["scope"] == "user"), user_id})
+    cursor = await db[CONVERSATIONS].aggregate(
+        [
+            {"$match": _my_conversations_query(user_id, clubs, blocked)},
+            {"$match": {"club_id": {"$nin": muted_clubs}}},
+            {"$sort": {"last_message_at": -1, "_id": -1}},
+            {"$limit": UNREAD_CONVERSATIONS_SCANNED},
+            {"$project": {"last_message_at": 1}},
+            {
+                "$lookup": {
+                    "from": READS,
+                    "localField": "_id",
+                    "foreignField": "conversation_id",
+                    "pipeline": [{"$match": {"user_id": user_id}}, {"$project": {"read_at": 1}}],
+                    "as": "read",
+                }
+            },
+            {"$set": {"read_at": {"$ifNull": [{"$first": "$read.read_at"}, _LONG_AGO]}}},
+            # Nothing was written after the last read: most chats end here.
+            {"$match": {"$expr": {"$gt": ["$last_message_at", "$read_at"]}}},
+            {
+                "$lookup": {
+                    "from": MESSAGES,
+                    "localField": "_id",
+                    "foreignField": "conversation_id",
+                    "let": {"read_at": "$read_at"},
+                    "pipeline": [
+                        {
+                            "$match": {
+                                "author_id": {"$nin": skipped},
+                                "$expr": {"$gt": ["$created_at", "$$read_at"]},
+                            }
+                        },
+                        {"$limit": UNREAD_CAP},
+                        {"$project": {"_id": 1}},
+                    ],
+                    "as": "unread",
+                }
+            },
+            {"$project": {"count": {"$size": "$unread"}}},
+        ]
+    )
+    items = [
+        UnreadConversation(conversation_id=r["_id"], count=r["count"])
+        for r in await cursor.to_list(None)
+        if r["count"]
+    ]
     return UnreadOut(total=sum(i.count for i in items), conversations=items)
 
 
@@ -512,24 +614,38 @@ async def _attachments(
         if item.get("attachment"):
             wanted[item["attachment"]["kind"]].add(item["attachment"]["id"])
     out: dict[tuple[str, uuid.UUID], AttachmentOut] = {}
+    if not any(wanted.values()):
+        return out
+    trail_docs, plan_docs, photo_ids = await together(
+        db[m.TRAILS]
+        .find(
+            {"_id": {"$in": list(wanted["trail"])}, "status": "active"},
+            {"name": 1, "from_name": 1, "to_name": 1, "slug": 1},
+        )
+        .to_list(None),
+        db[PLANS].find({"_id": {"$in": list(wanted["plan"])}}, {"name": 1}).to_list(None),
+        db[PHOTOS].distinct("_id", {"_id": {"$in": list(wanted["photo"])}, "status": "visible"}),
+    )
+    trails = {t["_id"]: t for t in trail_docs}
+    plans = {p["_id"]: p for p in plan_docs}
     for trail_id in wanted["trail"]:
-        trail = await db[m.TRAILS].find_one({"_id": trail_id, "status": "active"})
+        trail = trails.get(trail_id)
         out[("trail", trail_id)] = AttachmentOut(
             kind="trail", id=trail_id, available=trail is not None,
             name=trail_name(trail, locale) if trail else None,
             slug=trail.get("slug") if trail else None,
         )  # fmt: skip
     for plan_id in wanted["plan"]:
-        plan = await db[PLANS].find_one({"_id": plan_id}, {"name": 1})
+        plan = plans.get(plan_id)
         out[("plan", plan_id)] = AttachmentOut(
             kind="plan", id=plan_id, available=plan is not None,
             name=plan["name"] if plan else None,
         )  # fmt: skip
     for photo_id in wanted["photo"]:
-        photo = await db[PHOTOS].find_one({"_id": photo_id, "status": "visible"}, {"_id": 1})
+        shown = photo_id in photo_ids
         out[("photo", photo_id)] = AttachmentOut(
-            kind="photo", id=photo_id, available=photo is not None,
-            thumb_url=photo_urls(photo_id).thumb_400 if photo else None,
+            kind="photo", id=photo_id, available=shown,
+            thumb_url=photo_urls(photo_id).thumb_400 if shown else None,
         )  # fmt: skip
     return out
 
@@ -540,8 +656,9 @@ async def _message_outs(
     people = {r["author_id"] for r in rows}
     for r in rows:
         people.update(x["user_id"] for x in r.get("responses", []))
-    authors = await _authors(db, people)
-    attachments = await _attachments(db, rows, locale)
+    authors, attachments = await together(
+        _authors(db, people), _attachments(db, rows, locale)
+    )
     out: list[MessageOut] = []
     for r in rows:
         responses = [
@@ -575,8 +692,9 @@ async def list_messages(
     db: Database, user_id: uuid.UUID, conversation_id: uuid.UUID, page: PageParams, locale: str
 ) -> MessagePage:
     """Newest first. The messages of people blocked in either direction are left out."""
-    await _conversation(db, user_id, conversation_id)
-    blocked = await safety.blocked_between(db, user_id)
+    _, blocked = await together(
+        _conversation(db, user_id, conversation_id), safety.blocked_between(db, user_id)
+    )
     query: Document = {"conversation_id": conversation_id, "author_id": {"$nin": blocked}}
     if page.cursor is not None:
         when, last_id = _cursor_point(page.cursor.k, page.cursor.id)
@@ -625,12 +743,15 @@ async def _check_attachment(
 
 async def _visible_recipients(
     db: Database, conv: Document, user_id: uuid.UUID
-) -> list[uuid.UUID]:
-    """The other people of the chat who are not blocked in either direction and still exist."""
-    blocked = set(await safety.blocked_between(db, user_id))
-    others = [i for i in await _participants(db, conv) if i != user_id and i not in blocked]
+) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
+    """The other people of the chat who are not blocked in either direction and still exist, and
+    the people blocked in either direction."""
+    blocked, members = await together(
+        safety.blocked_between(db, user_id), _participants(db, conv)
+    )
+    others = [i for i in members if i != user_id and i not in blocked]
     active = await db[m.USERS].distinct("_id", {"_id": {"$in": others}, "deleted_at": None})
-    return list(active)
+    return list(active), blocked
 
 
 async def send_message(
@@ -641,9 +762,11 @@ async def send_message(
     locale: str,
 ) -> MessageOut:
     conv = await _conversation(db, user_id, conversation_id)
-    await safety.check_new_message(db, user_id, body.text)
-    await _ensure_may_write(db, conv, user_id)
-    recipients = await _visible_recipients(db, conv, user_id)
+    _, _, (recipients, blocked) = await together(
+        safety.check_new_message(db, user_id, body.text),
+        _ensure_may_write(db, conv, user_id),
+        _visible_recipients(db, conv, user_id),
+    )
     if body.attachment is not None:
         await _check_attachment(db, user_id, body.attachment, recipients)
         if body.attachment.kind == "plan":
@@ -665,19 +788,24 @@ async def send_message(
         "created_at": stamp,
     }
     await db[MESSAGES].insert_one(message)
-    await db[CONVERSATIONS].update_one(
-        {"_id": conversation_id}, {"$set": {"last_message_at": stamp, "has_messages": True}}
-    )
-    await db[READS].update_one(
-        {"conversation_id": conversation_id, "user_id": user_id},
-        {"$set": {"read_at": stamp}, "$setOnInsert": {"_id": uuid.uuid4()}},
-        upsert=True,
+    _, _, outs = await together(
+        # `$max`: of two messages sent at once, the newer one gives the time of the chat.
+        db[CONVERSATIONS].update_one(
+            {"_id": conversation_id},
+            {"$max": {"last_message_at": stamp}, "$set": {"has_messages": True}},
+        ),
+        db[READS].update_one(
+            {"conversation_id": conversation_id, "user_id": user_id},
+            {"$set": {"read_at": stamp}, "$setOnInsert": {"_id": uuid.uuid4()}},
+            upsert=True,
+        ),
+        _message_outs(db, user_id, [message], locale, blocked),
     )
     await _notify_recipients(db, conv, user_id, recipients, previous, message["kind"])
-    blocked = await safety.blocked_between(db, user_id)
-    return (await _message_outs(db, user_id, [message], locale, blocked))[0]
+    return outs[0]  # type: ignore[no-any-return]
 
 
+@in_background
 async def _notify_recipients(
     db: Database,
     conv: Document,
@@ -748,8 +876,9 @@ async def respond(
     await community_notifications.notify_join_answer(
         db, user_id, message["author_id"], conv, answer
     )
-    fresh = await db[MESSAGES].find_one({"_id": message_id})
-    blocked = await safety.blocked_between(db, user_id)
+    fresh, blocked = await together(
+        db[MESSAGES].find_one({"_id": message_id}), safety.blocked_between(db, user_id)
+    )
     return (await _message_outs(db, user_id, [fresh or message], locale, blocked))[0]
 
 
@@ -811,10 +940,11 @@ async def new_messages_since(
     not blocked in either direction. The stream sends only ids; the client reads the content
     through the normal endpoints, which check access again."""
     when, last_id = since
-    conversations = await my_conversation_ids(db, user_id)
+    conversations, blocked = await together(
+        my_conversation_ids(db, user_id), safety.blocked_between(db, user_id)
+    )
     if not conversations:
         return []
-    blocked = await safety.blocked_between(db, user_id)
     return (
         await db[MESSAGES]
         .find(

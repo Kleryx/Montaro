@@ -20,6 +20,7 @@ from typing import Any
 from pymongo.errors import DuplicateKeyError
 
 from montaro_api.core import models as m
+from montaro_api.core.background import together
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams, encode_cursor
@@ -74,16 +75,15 @@ def _not_found(what: str = "Person") -> AppError:
 
 async def _target(db: Database, viewer_id: uuid.UUID, target_id: uuid.UUID) -> Document:
     """An active person who is not blocked in either direction, else a plain 404."""
-    user = await db[m.USERS].find_one(
-        {"_id": target_id, "deleted_at": None}, {"display_name": 1, "avatar": 1}
+    user, blocked = await together(
+        db[m.USERS].find_one(
+            {"_id": target_id, "deleted_at": None}, {"display_name": 1, "avatar": 1}
+        ),
+        safety.is_blocked_between(db, viewer_id, target_id),
     )
-    if (
-        user is None
-        or target_id == viewer_id
-        or await safety.is_blocked_between(db, viewer_id, target_id)
-    ):
+    if user is None or target_id == viewer_id or blocked:
         raise _not_found()
-    return user
+    return user  # type: ignore[no-any-return]
 
 
 async def _who_can_friend(db: Database, user_id: uuid.UUID) -> str:
@@ -94,17 +94,19 @@ async def _who_can_friend(db: Database, user_id: uuid.UUID) -> str:
 async def _people(
     db: Database, ids: set[uuid.UUID]
 ) -> tuple[dict[uuid.UUID, Author], dict[uuid.UUID, str]]:
+    if not ids:
+        return {}, {}
+    people, profiles = await together(
+        db[m.USERS]
+        .find({"_id": {"$in": list(ids)}, "deleted_at": None}, {"display_name": 1, "avatar": 1})
+        .to_list(None),
+        db[PROFILES].find({"_id": {"$in": list(ids)}}, {"handle": 1}).to_list(None),
+    )
     users = {
         u["_id"]: Author(id=u["_id"], display_name=u["display_name"], avatar=u.get("avatar"))
-        async for u in db[m.USERS].find(
-            {"_id": {"$in": list(ids)}, "deleted_at": None}, {"display_name": 1, "avatar": 1}
-        )
+        for u in people
     }
-    handles = {
-        p["_id"]: p["handle"]
-        async for p in db[PROFILES].find({"_id": {"$in": list(ids)}}, {"handle": 1})
-    }
-    return users, handles
+    return users, {p["_id"]: p["handle"] for p in profiles}
 
 
 def _other(doc: Document, user_id: uuid.UUID) -> uuid.UUID:
@@ -126,10 +128,13 @@ def _relation(doc: Document | None, user_id: uuid.UUID) -> Relation:
 async def send_request(db: Database, user_id: uuid.UUID, target_id: uuid.UUID) -> FriendshipOut:
     if target_id == user_id:
         raise _invalid("user_id", "invalid")
-    await safety.require_not_suspended(db, user_id)
-    await _target(db, user_id, target_id)
     key = pair_key(user_id, target_id)
-    existing = await db[FRIENDSHIPS].find_one({"pair_key": key})
+    _, _, existing, who_can_friend = await together(
+        safety.require_not_suspended(db, user_id),
+        _target(db, user_id, target_id),
+        db[FRIENDSHIPS].find_one({"pair_key": key}),
+        _who_can_friend(db, target_id),
+    )
     if existing is not None:
         if existing["status"] == "accepted":
             raise AppError("already_friends", 409, "You are already friends.")
@@ -137,7 +142,7 @@ async def send_request(db: Database, user_id: uuid.UUID, target_id: uuid.UUID) -
             return FriendshipOut(user_id=target_id, status="pending", requested_by_me=True)
         # The other person already asked: asking back is accepting.
         return await accept_request(db, user_id, target_id)
-    if await _who_can_friend(db, target_id) == "nobody":
+    if who_can_friend == "nobody":
         raise AppError(
             "friend_requests_not_allowed", 403, "This person does not accept friend requests."
         )  # fmt: skip
@@ -304,27 +309,26 @@ def _name_pattern(text: str) -> str:
 async def search_users(db: Database, user_id: uuid.UUID, text: str) -> SearchOut:
     """People by part of the name or the start of the handle. Never the
     caller, people the caller blocked or who blocked the caller, or deleted accounts."""
-    blocked = await safety.blocked_between(db, user_id)
-    by_name = await db[m.USERS].distinct(
-        "_id",
-        {"display_name": {"$regex": _name_pattern(text), "$options": "i"}, "deleted_at": None},
+    blocked, by_name, by_handle, mine = await together(
+        safety.blocked_between(db, user_id),
+        db[m.USERS].distinct(
+            "_id",
+            {"display_name": {"$regex": _name_pattern(text), "$options": "i"}, "deleted_at": None},
+        ),
+        db[PROFILES].distinct("_id", {"handle": {"$regex": f"^{re.escape(text.lower())}"}}),
+        db[FRIENDSHIPS]
+        .find({"user_ids": user_id, "status": {"$in": ["pending", "accepted"]}})
+        .to_list(None),
     )
-    by_handle = await db[PROFILES].distinct(
-        "_id", {"handle": {"$regex": f"^{re.escape(text.lower())}"}}
+    candidates = {*by_name[:CANDIDATE_CAP], *by_handle[:CANDIDATE_CAP]} - {user_id, *blocked}
+    (users, handles), closed_ids = await together(
+        _people(db, candidates),
+        db[PROFILES].distinct(
+            "_id", {"_id": {"$in": list(candidates)}, "who_can_friend": "nobody"}
+        ),
     )
-    candidates = list({*by_name[:CANDIDATE_CAP], *by_handle[:CANDIDATE_CAP]} - {user_id, *blocked})
-    users, handles = await _people(db, set(candidates))
-    relations = {
-        _other(f, user_id): f
-        async for f in db[FRIENDSHIPS].find({"user_ids": user_id, "status": {"$in": ["pending", "accepted"]}})
-        if _other(f, user_id) in users
-    }  # fmt: skip
-    closed = {
-        p["_id"]
-        async for p in db[PROFILES].find(
-            {"_id": {"$in": list(users)}, "who_can_friend": "nobody"}, {"_id": 1}
-        )
-    }
+    closed = set(closed_ids)
+    relations = {_other(f, user_id): f for f in mine}
     items = []
     for other in sorted(users, key=lambda i: (users[i].display_name.casefold(), str(i)))[
         :SEARCH_LIMIT
@@ -344,16 +348,19 @@ async def search_users(db: Database, user_id: uuid.UUID, text: str) -> SearchOut
 async def suggestions(db: Database, user_id: uuid.UUID) -> SuggestionsOut:
     """Simple suggestions: people who follow each other with the caller. Listed people only; not
     friends, not already asked, not blocked, not closed to requests. Ordered by name."""
-    following = set(await db[FOLLOWS].distinct("followee_id", {"follower_id": user_id}))
-    followers = set(await db[FOLLOWS].distinct("follower_id", {"followee_id": user_id}))
-    mutual = set(list(following & followers)[:CANDIDATE_CAP])
+    following, followers = await together(
+        db[FOLLOWS].distinct("followee_id", {"follower_id": user_id}),
+        db[FOLLOWS].distinct("follower_id", {"followee_id": user_id}),
+    )
+    mutual = set(list(set(following) & set(followers))[:CANDIDATE_CAP])
     candidates = mutual - {user_id}
     if not candidates:
         return SuggestionsOut(items=[])
-    excluded = {*await safety.blocked_between(db, user_id)}
-    async for f in db[FRIENDSHIPS].find({"user_ids": user_id}, {"user_ids": 1}):
-        excluded.add(_other(f, user_id))
-    candidates -= excluded
+    blocked, known = await together(
+        safety.blocked_between(db, user_id),
+        db[FRIENDSHIPS].find({"user_ids": user_id}, {"user_ids": 1}).to_list(None),
+    )
+    candidates -= {*blocked, *(_other(f, user_id) for f in known)}
     closed = set(
         await db[PROFILES].distinct(
             "_id", {"_id": {"$in": list(candidates)}, "who_can_friend": "nobody"}

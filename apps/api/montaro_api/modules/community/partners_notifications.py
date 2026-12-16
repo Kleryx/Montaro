@@ -9,10 +9,12 @@ of a notification: it could be read on a locked screen or in an e-mail.
 import uuid
 from typing import Any
 
+from montaro_api.core.background import in_background
 from montaro_api.core.db import Database
 from montaro_api.modules.community.notifications import _name, _send, _who
 
 
+@in_background
 async def notify_join_request(
     db: Database, actor_id: uuid.UUID, tour: dict[str, Any]
 ) -> None:
@@ -25,6 +27,7 @@ async def notify_join_request(
     )  # fmt: skip
 
 
+@in_background
 async def notify_decision(
     db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID, tour: dict[str, Any], accepted: bool
 ) -> None:
@@ -47,6 +50,7 @@ async def notify_decision(
     )  # fmt: skip
 
 
+@in_background
 async def notify_cancelled(
     db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID, tour: dict[str, Any]
 ) -> None:
@@ -59,6 +63,7 @@ async def notify_cancelled(
     )  # fmt: skip
 
 
+@in_background
 async def notify_thanks(db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID) -> None:
     """The reporter learns that somebody found the report useful. No name is shown: the
     appreciation counts, not who gave it."""

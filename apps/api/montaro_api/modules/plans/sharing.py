@@ -15,6 +15,7 @@ import uuid
 from datetime import datetime, timedelta
 
 from montaro_api.core import models as m
+from montaro_api.core.background import in_background
 from montaro_api.core.config import get_settings
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
@@ -139,6 +140,7 @@ async def share_with(
     return await shared_with(db, user_id, plan_id)
 
 
+@in_background
 async def _notify(
     db: Database, owner_id: uuid.UUID, recipient_id: uuid.UUID, plan: Document
 ) -> None:

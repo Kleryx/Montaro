@@ -4,6 +4,8 @@ Every kind starts with `community_`, so the person's `community_replies` prefere
 channels they chose apply. Nothing is sent to the author of the action, to somebody who blocked
 or is blocked by them, or to somebody who muted the post, the person or the club. A delivery
 problem never fails the action that caused it: it is logged by `notify` and swallowed here.
+Every `notify_*` runs in the background (#1412): the action answers without waiting for the
+inbox, the push service or the mail server.
 """
 
 import uuid
@@ -12,6 +14,7 @@ from typing import Any
 import structlog
 
 from montaro_api.core import models as m
+from montaro_api.core.background import in_background
 from montaro_api.core.db import Database
 from montaro_api.modules.community import safety
 from montaro_api.modules.notifications.service import notify
@@ -57,6 +60,7 @@ def _who(name: str, ro_fallback: str, en_fallback: str) -> tuple[str, str]:
     return (name or ro_fallback, name or en_fallback)
 
 
+@in_background
 async def notify_reaction(
     db: Database, actor_id: uuid.UUID, post: dict[str, Any], target_type: str,
     target_author_id: uuid.UUID,
@@ -74,6 +78,7 @@ async def notify_reaction(
     )  # fmt: skip
 
 
+@in_background
 async def notify_comment(
     db: Database, actor_id: uuid.UUID, post: dict[str, Any], parent_author_id: uuid.UUID | None
 ) -> None:
@@ -93,6 +98,7 @@ async def notify_comment(
         )  # fmt: skip
 
 
+@in_background
 async def notify_follow(db: Database, actor_id: uuid.UUID, followee_id: uuid.UUID) -> None:
     ro, en = _who(await _name(db, actor_id), "Cineva", "Someone")
     await _send(
@@ -103,6 +109,7 @@ async def notify_follow(db: Database, actor_id: uuid.UUID, followee_id: uuid.UUI
     )  # fmt: skip
 
 
+@in_background
 async def notify_message(
     db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID, conv: dict[str, Any], kind: str
 ) -> None:
@@ -130,6 +137,7 @@ async def notify_message(
     )  # fmt: skip
 
 
+@in_background
 async def notify_join_answer(
     db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID, conv: dict[str, Any], answer: str
 ) -> None:
@@ -147,6 +155,7 @@ async def notify_join_answer(
     )  # fmt: skip
 
 
+@in_background
 async def notify_friend_request(db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID) -> None:
     """A new friend request. Requests of one person are grouped in the inbox."""
     ro, en = _who(await _name(db, actor_id), "Cineva", "Someone")
@@ -158,6 +167,7 @@ async def notify_friend_request(db: Database, actor_id: uuid.UUID, recipient_id:
     )  # fmt: skip
 
 
+@in_background
 async def notify_friend_accepted(db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID) -> None:
     """The person who asked learns that the request was accepted."""
     ro, en = _who(await _name(db, actor_id), "Cineva", "Someone")

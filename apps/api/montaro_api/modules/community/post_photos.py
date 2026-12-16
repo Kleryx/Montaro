@@ -17,6 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from montaro_api.core import models as m
+from montaro_api.core.background import together
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
@@ -190,13 +191,20 @@ async def _place_names(
     names: dict[tuple[str, uuid.UUID], str | None] = {key: None for key in wanted}
     trails = [i for k, i in wanted if k == "trail"]
     pois = [i for k, i in wanted if k != "trail"]
-    if trails:
-        async for trail in db[m.TRAILS].find({"_id": {"$in": trails}}):
-            names[("trail", trail["_id"])] = trail_name(trail, locale)
-    if pois:
-        async for poi in db[m.POIS].find({"_id": {"$in": pois}}, {"name": 1, "tags": 1, "category": 1}):
-            kind = "peak" if poi.get("category") == "peak" else "hut"
-            names[(kind, poi["_id"])] = poi.get("name") or (poi.get("tags") or {}).get("name")
+    if not wanted:
+        return names
+    trail_docs, poi_docs = await together(
+        # Only the fields of the name: the whole track of a trail is large.
+        db[m.TRAILS]
+        .find({"_id": {"$in": trails}}, {"name": 1, "from_name": 1, "to_name": 1})
+        .to_list(None),
+        db[m.POIS].find({"_id": {"$in": pois}}, {"name": 1, "tags": 1, "category": 1}).to_list(None),
+    )
+    for trail in trail_docs:
+        names[("trail", trail["_id"])] = trail_name(trail, locale)
+    for poi in poi_docs:
+        kind = "peak" if poi.get("category") == "peak" else "hut"
+        names[(kind, poi["_id"])] = poi.get("name") or (poi.get("tags") or {}).get("name")
     return names
 
 
