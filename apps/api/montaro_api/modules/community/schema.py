@@ -235,11 +235,6 @@ from montaro_api.modules.community import messages_schema as _messages_schema  #
 VALIDATORS.update(_messages_schema.VALIDATORS)
 INDEXES.update(_messages_schema.INDEXES)
 
-# Clubs and their forum (#1338) are declared in `clubs_schema.py`.
-from montaro_api.modules.community import clubs_schema as _clubs_schema  # noqa: E402
-
-VALIDATORS.update(_clubs_schema.VALIDATORS)
-INDEXES.update(_clubs_schema.INDEXES)
 # Tour partners and "Thank you, hiker" (#1340) are declared in `partners_schema.py`.
 from montaro_api.modules.community import partners_schema as _partners_schema  # noqa: E402
 

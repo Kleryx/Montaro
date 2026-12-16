@@ -1,13 +1,10 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { ClubPage } from '@/features/community/clubs/ClubPage';
+import { redirect } from '@/i18n/navigation';
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string; id: string }>;
-}) {
-  const { locale, id } = await params;
+/** Clubs were removed from the community (#1376): the old addresses lead to the feed. */
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   setRequestLocale(locale);
-  return <ClubPage id={decodeURIComponent(id)} />;
+  redirect({ href: '/community', locale });
 }

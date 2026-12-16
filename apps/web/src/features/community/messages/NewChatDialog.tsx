@@ -12,16 +12,15 @@ import { ApiError } from '@/lib/api';
 import {
   conversationsKey,
   listFollowing,
-  listMyClubs,
   MAX_GROUP_MEMBERS,
   type NewConversation,
   openConversation,
 } from './api';
 
-type Mode = 'direct' | 'group' | 'club';
+type Mode = 'direct' | 'group';
 
-/** Starts a direct chat (with somebody you follow, who follows you back or shares a club), a chat
- * of friends, or the chat of one of your clubs. The API checks who may write to whom. */
+/** Starts a direct chat (with somebody you follow and who follows you back) or a chat of friends.
+ * The API checks who may write to whom. */
 export function NewChatDialog({
   open,
   onOpenChange,
@@ -38,12 +37,7 @@ export function NewChatDialog({
   const following = useQuery({
     queryKey: ['community', 'following-pick'],
     queryFn: ({ signal }) => listFollowing(signal),
-    enabled: open && mode !== 'club',
-  });
-  const clubs = useQuery({
-    queryKey: ['community', 'clubs-pick'],
-    queryFn: ({ signal }) => listMyClubs(signal),
-    enabled: open && mode === 'club',
+    enabled: open,
   });
   const create = useMutation({
     mutationFn: (body: NewConversation) => openConversation(body),
@@ -87,69 +81,47 @@ export function NewChatDialog({
               options={[
                 { value: 'direct', label: t('new.direct') },
                 { value: 'group', label: t('new.group') },
-                { value: 'club', label: t('new.club') },
               ]}
             />
             {mode === 'group' ? (
               <Input label={t('new.groupTitle')} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
             ) : null}
-            {mode !== 'club' ? (
-              <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-                <legend className="mb-1 font-semibold">{t(mode === 'direct' ? 'new.pickPerson' : 'new.pickPeople')}</legend>
-                {following.isError ? <p role="alert" className="font-semibold text-critical-text">{t('new.failed')}</p> : null}
-                {following.data && following.data.items.length === 0 ? (
-                  <p className="text-text-muted">{t('new.noFollowing')}</p>
-                ) : null}
-                {following.data?.items.map(({ user }) => (
-                  <label key={user.id} className="flex min-h-11 items-center gap-2">
-                    <input
-                      type={mode === 'direct' ? 'radio' : 'checkbox'}
-                      name="person"
-                      checked={people.includes(user.id)}
-                      onChange={() => toggle(user.id)}
-                    />
-                    {user.display_name}
-                  </label>
-                ))}
-              </fieldset>
-            ) : (
-              <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-                <legend className="mb-1 font-semibold">{t('new.pickClub')}</legend>
-                {clubs.isError ? <p role="alert" className="font-semibold text-critical-text">{t('new.failed')}</p> : null}
-                {clubs.data && clubs.data.items.length === 0 ? <p className="text-text-muted">{t('new.noClubs')}</p> : null}
-                {clubs.data?.items.map((club) => (
-                  <Button
-                    key={club.id}
-                    type="button"
-                    variant="secondary"
-                    disabled={create.isPending}
-                    onClick={() => request(() => create.mutate({ kind: 'club', club_id: club.id }))}
-                  >
-                    {club.name}
-                  </Button>
-                ))}
-              </fieldset>
-            )}
+            <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+              <legend className="mb-1 font-semibold">{t(mode === 'direct' ? 'new.pickPerson' : 'new.pickPeople')}</legend>
+              {following.isError ? <p role="alert" className="font-semibold text-critical-text">{t('new.failed')}</p> : null}
+              {following.data && following.data.items.length === 0 ? (
+                <p className="text-text-muted">{t('new.noFollowing')}</p>
+              ) : null}
+              {following.data?.items.map(({ user }) => (
+                <label key={user.id} className="flex min-h-11 items-center gap-2">
+                  <input
+                    type={mode === 'direct' ? 'radio' : 'checkbox'}
+                    name="person"
+                    checked={people.includes(user.id)}
+                    onChange={() => toggle(user.id)}
+                  />
+                  {user.display_name}
+                </label>
+              ))}
+            </fieldset>
             {error ? <p role="alert" className="font-semibold text-critical-text">{error}</p> : null}
-            {mode !== 'club' ? (
-              <Button
-                type="button"
-                disabled={
-                  create.isPending || people.length === 0 || (mode === 'group' && title.trim() === '')
-                }
-                onClick={() =>
-                  request(() =>
-                    create.mutate(
-                      mode === 'direct'
-                        ? { kind: 'direct', user_id: people[0] ?? '' }
-                        : { kind: 'group', member_ids: people, title: title.trim() },
-                    ),
-                  )
-                }
-              >
-                {t('new.start')}
-              </Button>
-            ) : null}
+            <Button
+              type="button"
+              disabled={
+                create.isPending || people.length === 0 || (mode === 'group' && title.trim() === '')
+              }
+              onClick={() =>
+                request(() =>
+                  create.mutate(
+                    mode === 'direct'
+                      ? { kind: 'direct', user_id: people[0] ?? '' }
+                      : { kind: 'group', member_ids: people, title: title.trim() },
+                  ),
+                )
+              }
+            >
+              {t('new.start')}
+            </Button>
           </div>
         )}
       </RulesGate>

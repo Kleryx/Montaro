@@ -5,8 +5,6 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
-import { Link } from '@/i18n/navigation';
-
 import { errorKey, fetchFeed, feedKey } from './client';
 import { PostCard } from './PostCard';
 import type { FeedScope } from './schemas';
@@ -80,11 +78,6 @@ export function PostFeed({
       scope === 'nearby' ? undefined : (
         <ul className="flex flex-col gap-2 text-left text-sm">
           <li>{t('empty.suggestions.regions')}</li>
-          <li>
-            <Link href="/community/clubs" className="font-semibold underline">
-              {t('empty.suggestions.clubs')}
-            </Link>
-          </li>
           <li>{t('empty.suggestions.post')}</li>
         </ul>
       );
