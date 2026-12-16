@@ -16,6 +16,7 @@ from montaro_api.core.errors import AppError
 from montaro_api.core.mail import render_email, send_email
 from montaro_api.modules.notifications.schema import (
     DEVICES,
+    INBOX,
     NOTIFICATION_LOG,
     NOTIFICATION_PREFS,
 )
@@ -33,6 +34,7 @@ BUTTON = {"ro": "Deschide în Muntaro", "en": "Open in Muntaro"}
 KIND_PREFERENCES = {
     "alert_saved_trail": "alerts_saved_trails",
     "trail_retired": "alerts_saved_trails",
+    "achievement": "achievements",
 }
 KIND_PREFIXES = {"trip_plan_": "trip_plan", "community_": "community_replies"}
 
@@ -44,6 +46,59 @@ def preference_for(kind: str) -> str:
         if kind.startswith(prefix):
             return preference
     raise ValueError(f"Unknown notification kind: {kind}")
+
+
+def category_for(kind: str) -> str:
+    """The group a notification belongs to in the inbox. Messages have their own group, even
+    though they follow the `community_replies` preference."""
+    if kind == "achievement":
+        return "achievements"
+    if kind == "community_message":
+        return "messages"
+    if kind.startswith("community_"):
+        return "community"
+    if kind in ("alert_saved_trail", "trail_retired"):
+        return "alerts"
+    if kind.startswith("trip_plan_"):
+        return "plans"
+    return "system"
+
+
+async def _write_inbox(
+    db: Database,
+    user_id: uuid.UUID,
+    notification_id: uuid.UUID,
+    kind: str,
+    title: Mapping[str, str],
+    body: Mapping[str, str],
+    url: str,
+    group_key: str | None,
+    now: datetime,
+) -> None:
+    """One row in the in-site inbox. With a `group_key`, a new notification of the same group
+    refreshes the unread row (and counts it) instead of adding another one."""
+    fields: Document = {
+        "notification_id": notification_id,
+        "title": dict(title),
+        "body": dict(body),
+        "url": url,
+        "created_at": now,
+    }
+    if group_key is None:
+        await db[INBOX].insert_one(
+            {"_id": uuid.uuid4(), "user_id": user_id, "kind": kind,
+             "category": category_for(kind), "count": 1, "read_at": None, **fields}
+        )  # fmt: skip
+        return
+    await db[INBOX].update_one(
+        {"user_id": user_id, "group_key": group_key, "read_at": None},
+        {
+            "$set": fields,
+            "$inc": {"count": 1},
+            "$setOnInsert": {"_id": uuid.uuid4(), "kind": kind, "category": category_for(kind)},
+        },
+        upsert=True,
+    )
 
 
 # --- devices ---------------------------------------------------------------------------------
@@ -263,8 +318,9 @@ async def notify(
     url: str,
     client: httpx.AsyncClient | None = None,
     now: datetime | None = None,
+    group_key: str | None = None,
 ) -> NotifyResult:
-    """Send a notification on the channels the user allows. Never raises for delivery problems:
+    """Send a notification on the channels the user allows (in-site inbox, push, e-mail). Never raises for delivery problems:
     failures are logged and returned in the result, so a failure is never reported as success."""
     preference = preference_for(kind)
     stamp = now or m.now()
@@ -280,9 +336,18 @@ async def notify(
     devices = (
         [d async for d in db[DEVICES].find({"user_id": user_id})] if prefs.channels.push else []
     )
+    if prefs.channels.in_app:  # not counted in the daily limit, which is for push and e-mail
+        try:
+            await _write_inbox(
+                db, user_id, result.notification_id, kind, title, body, url, group_key, stamp
+            )
+            result.sent.append("in_app")
+        except Exception:  # noqa: BLE001 - reported in the result, never raised
+            result.failed.append("in_app")
     channels = (["push"] if devices else []) + (["email"] if prefs.channels.email else [])
     if not channels:
-        result.skipped = "no_channel"
+        if not result.sent and not result.failed:
+            result.skipped = "no_channel"
         return result
 
     limit = get_notification_settings().daily_limit
