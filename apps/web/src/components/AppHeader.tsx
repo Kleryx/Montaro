@@ -19,7 +19,14 @@ import { ExploreActions } from './ExploreActions';
 import { HeaderActions } from './HeaderActions';
 import { BoldSafeLabel } from './BoldSafeLabel';
 import { useHoverMenu } from './hoverMenu';
-import { activeShortcut, NAV_ITEMS, type NavItem, SHORTCUT_ICONS } from './nav-items';
+import {
+  activeShortcut,
+  NAV_ITEMS,
+  type NavItem,
+  SHORTCUT_ICONS,
+  startNavigation,
+  useNavPathname,
+} from './nav-items';
 
 /** Height of the bar (`h-14`): the landing hero is under it until its bottom passes this line. */
 const BAR_HEIGHT_PX = 56;
@@ -88,11 +95,13 @@ function LogoMark() {
 /** A top-level entry without a submenu: a plain link. */
 function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
+  const page = usePathname();
   const active = activeShortcut(pathname, item) !== null;
   return (
     <Link
       href={item.href}
       aria-current={active ? 'page' : undefined}
+      onClick={(event) => startNavigation(item.href, page, event)}
       className="group relative flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-control px-2 text-[15px] opacity-85 transition-[opacity,color] duration-150 after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 hover:text-chrome-accent hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70 aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-chrome-accent motion-reduce:after:transition-none lg:px-3"
     >
       <BoldSafeLabel>{t(`nav.${item.key}`)}</BoldSafeLabel>
@@ -102,6 +111,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
 
 function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
   const t = useTranslations('common');
+  const page = usePathname();
   const current = activeShortcut(pathname, item);
   const active = current !== null;
   const router = useRouter();
@@ -124,6 +134,7 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
         }}
         onClick={(event) => {
           if (event.detail > 0 && menu.byHover.current) {
+            startNavigation(item.href, page);
             menu.setOpen(false);
             router.push(item.href);
           }
@@ -166,6 +177,7 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
             <Link
               href={shortcut.href}
               aria-current={current === shortcut.href ? 'page' : undefined}
+              onClick={(event) => startNavigation(shortcut.href, page, event)}
               className="[&_svg]:text-text-muted data-[highlighted]:[&_svg]:text-brand aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-on-accent aria-[current=page]:[&_svg]:text-on-accent data-[highlighted]:aria-[current=page]:bg-accent"
             >
               {SHORTCUT_ICONS[shortcut.key]}
@@ -181,6 +193,8 @@ function NavMenu({ item, pathname }: { item: NavItem; pathname: string }) {
 export function AppHeader({ theme }: { theme: ThemePreference }) {
   const t = useTranslations('common');
   const pathname = usePathname();
+  // The menu marks the clicked item at once, before the new page has loaded (#1292).
+  const navPathname = useNavPathname();
   const explore = pathname === '/explore';
   // A pathname change means in-app navigation: the landing page must not read a leftover `#map=…`.
   const previousPath = useRef(pathname);
@@ -212,9 +226,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
         >
           {t('app.skipToContent')}
         </a>
-        <div
-          className="mx-auto flex h-full max-w-[1440px] items-center gap-3 px-4 lg:gap-6"
-        >
+        <div className="mx-auto flex h-full max-w-[1440px] items-center gap-3 px-4 lg:gap-6">
           <Link
             href="/"
             aria-label={t('nav.logo')}
@@ -228,9 +240,9 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
               {NAV_ITEMS.map((item) => (
                 <li key={item.key}>
                   {item.shortcuts.length === 0 ? (
-                    <NavLink item={item} pathname={pathname} />
+                    <NavLink item={item} pathname={navPathname} />
                   ) : (
-                    <NavMenu item={item} pathname={pathname} />
+                    <NavMenu item={item} pathname={navPathname} />
                   )}
                 </li>
               ))}

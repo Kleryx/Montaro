@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { type MouseEvent, type ReactNode, useSyncExternalStore } from 'react';
+
+import { usePathname } from '@/i18n/navigation';
 
 /** A shortcut in a desktop dropdown; `href` is always a route that exists under `app/[locale]`. */
 export interface NavShortcut {
@@ -238,4 +240,48 @@ export function activeShortcut(pathname: string, item: NavItem): string | null {
   ];
   const matches = hrefs.filter((href) => isActive(pathname, href));
   return matches.sort((a, b) => b.length - a.length)[0] ?? null;
+}
+
+/**
+ * The address a click in the menus is going to, until the page changes (#1292). Without it the
+ * clicked item became selected only once the new page had loaded, and in between the bar showed
+ * neither the old nor the new item as it should: the flicker.
+ */
+let pending: { href: string; from: string } | null = null;
+const listeners = new Set<() => void>();
+
+function subscribePending(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function readPending() {
+  return pending;
+}
+
+/**
+ * Marks the item for `href` as selected at once, on click. A click that opens a new tab or window
+ * (modifier keys, middle button) changes nothing here.
+ */
+export function startNavigation(href: string, from: string, event?: MouseEvent<HTMLElement>): void {
+  if (
+    event &&
+    (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+  ) {
+    return;
+  }
+  pending = { href: href.split(/[?#]/)[0] ?? href, from };
+  for (const listener of listeners) listener();
+}
+
+/**
+ * The address the menus mark as current: the one being opened after a click, else the page's.
+ * Once the page changes the click is spent, so a cancelled navigation does not stick.
+ */
+export function useNavPathname(): string {
+  const pathname = usePathname();
+  const next = useSyncExternalStore(subscribePending, readPending, () => null);
+  return next && next.from === pathname ? next.href : pathname;
 }
