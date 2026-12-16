@@ -4,6 +4,7 @@ import { Badge, Button, Callout } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { ShareOnward } from '@/features/community/share/ShareOnward';
 import { fetchMe, meQueryKey } from '@/features/auth/client';
 import { fetchPlace, placeKey } from '@/features/places/client';
 import { Link } from '@/i18n/navigation';
@@ -32,8 +33,25 @@ export function HutStatusSection({ placeId }: { placeId: string }) {
     retry: false,
     staleTime: Infinity,
   });
-  if (!place.data || !isHutCategory(place.data.category)) return null;
-  return <HutStatusBlock placeId={placeId} />;
+  if (!place.data) return null;
+  const { category, id, name } = place.data;
+  // "Send onward" lives here because this is the slot every place page already mounts: it covers
+  // peaks (which have no slot of their own) and huts.
+  const share =
+    category === 'peak' || isHutCategory(category) ? (
+      <div>
+        <ShareOnward
+          place={{ kind: category === 'peak' ? 'peak' : 'hut', id, name: name ?? '' }}
+        />
+      </div>
+    ) : null;
+  if (!isHutCategory(category)) return share;
+  return (
+    <>
+      {share}
+      <HutStatusBlock placeId={placeId} />
+    </>
+  );
 }
 
 const ICONS = { open: '✓', closed: '✕', unknown: '?' } as const;
