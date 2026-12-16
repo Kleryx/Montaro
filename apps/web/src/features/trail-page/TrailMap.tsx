@@ -44,6 +44,7 @@ function useDomMarkers(
 ) {
   const { map, styleVersion } = useMap();
   const { activePoiId, setActivePoiId, selectPoi } = useTrailPage();
+  // The visible badge of each place marker, inside the element MapLibre positions.
   const elements = useRef(new Map<string, HTMLElement>());
   const handlers = useRef({ setActivePoiId, selectPoi });
   handlers.current = { setActivePoiId, selectPoi };
@@ -55,6 +56,10 @@ function useDomMarkers(
       if (cancelled) return;
       for (const item of markers) {
         const element = document.createElement('div');
+        // The badge is a child: MapLibre places `element` with `transform`, and any `scale` on it
+        // would scale that offset too, so a highlighted marker jumped away from its spot (#1316).
+        const badge = document.createElement('div');
+        element.appendChild(badge);
         element.setAttribute('aria-label', item.label);
         const poiId = item.poiId;
         if (poiId) {
@@ -77,14 +82,14 @@ function useDomMarkers(
             event.preventDefault();
             element.click();
           });
-          elements.current.set(poiId, element);
+          elements.current.set(poiId, badge);
         } else {
           element.setAttribute('role', 'img');
         }
         element.dataset.testid = `trail-marker-${item.id}`;
-        element.textContent = item.text;
         element.className = `trail-marker trail-marker-${item.variant}`;
-        element.style.cssText =
+        badge.textContent = item.text;
+        badge.style.cssText =
           'display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;' +
           'padding:0 6px;border-radius:14px;border:2px solid #fff;font:600 13px sans-serif;' +
           `color:#fff;background:${SPRUCE};box-shadow:0 1px 4px rgba(23,37,30,.35);`;
@@ -100,13 +105,14 @@ function useDomMarkers(
 
   // The marker of the hovered place is larger and ringed (not colour alone).
   useEffect(() => {
-    for (const [id, element] of elements.current) {
+    for (const [id, badge] of elements.current) {
       const active = id === activePoiId;
-      // `scale` (not `transform`): MapLibre positions the marker with `transform`, and clearing it
-      // would send the marker to the top-left corner of the map (#1166).
-      element.style.scale = active ? '1.3' : '';
-      element.style.outline = active ? '3px solid #F2B705' : '';
-      element.style.zIndex = active ? '2' : '';
+      // Only the badge grows, around its own centre; the marker element MapLibre moves with
+      // `transform` is left alone, so the badge stays on its spot (#1166, #1316).
+      badge.style.scale = active ? '1.3' : '';
+      badge.style.outline = active ? '3px solid #F2B705' : '';
+      const marker = badge.parentElement;
+      if (marker) marker.style.zIndex = active ? '2' : '';
     }
   }, [activePoiId, markers, map, styleVersion]);
 }
@@ -346,7 +352,11 @@ function TrailFullscreenButton({ trail }: { trail: TrailDetail }) {
         <span aria-hidden="true" className="inline-flex">
           <svg {...fullscreenIcon}>
             <path
-              d={active ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}
+              d={
+                active
+                  ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'
+                  : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
+              }
             />
           </svg>
         </span>
