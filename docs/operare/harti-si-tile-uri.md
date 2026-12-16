@@ -264,6 +264,32 @@ Sentinel-2). Datele sunt gratuite, cu atribuire obligatorie (textul e în `ATTRI
 - Valorile reale ale variabilelor stau doar în panourile Render și Vercel. Modelul local e
   `.env.example`.
 
+## Rutarea locală (planificatorul)
+
+Planificatorul calculează rutele prin GraphHopper. Local îl rulezi direct cu Java (17 sau mai nou),
+fără Docker. Datele rutării: © OpenStreetMap contributors (ODbL), relief Copernicus DEM.
+
+- **Configurarea:** `infra/graphhopper/config.local.yml`, cu căi relative la rădăcina repo-ului.
+  Serverul ascultă pe `http://127.0.0.1:8989`.
+- **Programul:** `graphhopper-web-11.0.jar` de pe
+  <https://github.com/graphhopper/graphhopper/releases/download/11.0/graphhopper-web-11.0.jar>,
+  pus în `data/tools/graphhopper/`. Versiunea trebuie să fie aceeași cu a grafului.
+- **Graful gata construit:** arhiva `graph-cache` (~460 MB, ~700 MB dezarhivată) se urcă în bucket-ul
+  de media, la `dev/graphhopper/graphhopper-graph-<data>.zip`. Cine n-are acces la R2 primește de la
+  Teo un link de descărcare temporar. Arhiva se dezarhivează în `data/graphhopper/`, ca să rezulte
+  `data/graphhopper/graph-cache/`. Serverul are nevoie doar de acest folder, nu de extrasul OSM sau
+  de relief.
+- **Construirea grafului de la zero** (în loc de arhivă): extrasul OSM în
+  `data/graphhopper/romania.osm.pbf`, relieful exportat ca HGT în `data/graphhopper/elevation/`, apoi
+  `java -Xmx3g -jar data/tools/graphhopper/graphhopper-web-11.0.jar import infra/graphhopper/config.local.yml`
+  (zeci de minute, ~3 GB memorie).
+- **Pornirea**, din rădăcina repo-ului:
+  `java -Xmx3g -jar data/tools/graphhopper/graphhopper-web-11.0.jar server infra/graphhopper/config.local.yml`.
+  Prima pornire durează 1–2 minute. E gata când `http://127.0.0.1:8989/health` răspunde `OK`.
+- **API-ul:** `MONTARO_ROUTING_GH_URL=http://127.0.0.1:8989` în mediul API-ului. Fără variabilă,
+  planificatorul spune că rutarea nu e disponibilă (`503`), nu arată o rută falsă.
+- **Când se reface:** graful se reconstruiește (și arhiva se reurcă) după un extras OSM nou.
+
 ## S3 local (MinIO) și alte bucket-uri
 
 - `.env.example` definește un S3 local (MinIO, `http://localhost:9000`) cu bucket-urile
