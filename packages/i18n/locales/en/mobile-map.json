@@ -88,7 +88,11 @@
       "blue": "blue",
       "yellow": "yellow"
     },
-    "duration": "Time"
+    "duration": "Time",
+    "variants": {
+      "label": "Trails on this stretch",
+      "title": "{count} trails on this stretch"
+    }
   },
   "terrain": {
     "unavailable": "3D relief isn't available right now: the map is only tilted.",

@@ -23,35 +23,22 @@ export const SORTS = [
 export type Activity = (typeof ACTIVITIES)[number];
 export type Sort = (typeof SORTS)[number];
 
-export interface LengthRange {
-  id: string;
-  min?: number;
-  max?: number;
-}
-export interface AscentRange {
-  id: string;
-  max: number;
-}
-
-/** Length presets in meters. */
-export const LENGTH_RANGES: readonly LengthRange[] = [
-  { id: 'upTo5', max: 5000 },
-  { id: 'from5to10', min: 5000, max: 10000 },
-  { id: 'from10to20', min: 10000, max: 20000 },
-  { id: 'from20', min: 20000 },
-];
-
-/** Maximum ascent presets in meters. */
-export const ASCENT_RANGES: readonly AscentRange[] = [
-  { id: 'upTo300', max: 300 },
-  { id: 'upTo600', max: 600 },
-  { id: 'upTo1000', max: 1000 },
-];
+/**
+ * Stops of the sliders, the same as on the web (#1354). The last stop means "no limit", so the
+ * parameter is left out at the ends.
+ */
+export const LENGTH_STOPS_M = [
+  0, 1_000, 2_000, 3_000, 5_000, 8_000, 10_000, 15_000, 20_000, 30_000, 40_000, 50_000,
+] as const;
+export const ASCENT_STOPS_M = [0, 100, 200, 300, 500, 750, 1_000, 1_500, 2_000, 3_000] as const;
+export const DURATION_STOPS_S = [1, 2, 3, 4, 5, 6, 8, 10, 12, 24].map((hours) => hours * 3600);
 
 export interface ExploreFilters {
   activity: Activity;
-  length: string | null;
-  ascent: string | null;
+  lengthMin: number | null;
+  lengthMax: number | null;
+  ascentMax: number | null;
+  durationMax: number | null;
   effort: number[];
   markingShape: string[];
   markingColor: string[];
@@ -65,8 +52,10 @@ export interface ExploreFilters {
 
 export const DEFAULT_FILTERS: ExploreFilters = {
   activity: 'hiking',
-  length: null,
-  ascent: null,
+  lengthMin: null,
+  lengthMax: null,
+  ascentMax: null,
+  durationMax: null,
   effort: [],
   markingShape: [],
   markingColor: [],
@@ -82,8 +71,9 @@ export const DEFAULT_FILTERS: ExploreFilters = {
 export function activeFilterCount(filters: ExploreFilters): number {
   let count = 0;
   if (filters.activity !== DEFAULT_FILTERS.activity) count += 1;
-  if (filters.length !== null) count += 1;
-  if (filters.ascent !== null) count += 1;
+  if (filters.lengthMin !== null || filters.lengthMax !== null) count += 1;
+  if (filters.ascentMax !== null) count += 1;
+  if (filters.durationMax !== null) count += 1;
   if (filters.effort.length > 0) count += 1;
   if (filters.markingShape.length > 0 || filters.markingColor.length > 0) count += 1;
   if (filters.loop !== null) count += 1;
@@ -112,11 +102,10 @@ export function trailParams(
   const text = q.trim();
   if (text) params.push(['q', text]);
   params.push(['activity', filters.activity]);
-  const length = LENGTH_RANGES.find((range) => range.id === filters.length);
-  if (length?.min !== undefined) params.push(['length_min', String(length.min)]);
-  if (length?.max !== undefined) params.push(['length_max', String(length.max)]);
-  const ascent = ASCENT_RANGES.find((range) => range.id === filters.ascent);
-  if (ascent) params.push(['ascent_max', String(ascent.max)]);
+  if (filters.lengthMin !== null) params.push(['length_min', String(filters.lengthMin)]);
+  if (filters.lengthMax !== null) params.push(['length_max', String(filters.lengthMax)]);
+  if (filters.ascentMax !== null) params.push(['ascent_max', String(filters.ascentMax)]);
+  if (filters.durationMax !== null) params.push(['duration_max', String(filters.durationMax)]);
   for (const effort of [...filters.effort].sort()) params.push(['effort', String(effort)]);
   for (const shape of filters.markingShape) params.push(['marking_shape', shape]);
   for (const color of filters.markingColor) params.push(['marking_color', color]);

@@ -84,6 +84,9 @@ export function TrailSheet({
   });
   const cover = detail.data?.cover ?? null;
   const area = detail.data?.areas.find((a) => a.name)?.name ?? null;
+  // The tile may not carry the numbers; the trail's own record does.
+  const lengthM = trail.lengthM ?? detail.data?.length_m ?? null;
+  const ascentM = trail.ascentM ?? detail.data?.ascent_m ?? null;
   return (
     <View
       accessibilityViewIsModal={false}
@@ -129,13 +132,13 @@ export function TrailSheet({
             </Text>
           ) : null}
           <View style={styles.facts}>
-            <Fact label={t('trail.length')} value={formatLength(t, trail.lengthM, locale)} />
+            <Fact label={t('trail.length')} value={formatLength(t, lengthM, locale)} />
             <Fact
               label={t('trail.ascent')}
               value={
-                trail.ascentM === null
+                ascentM === null
                   ? t('trail.unknown')
-                  : t('trail.m', { value: Math.round(trail.ascentM).toLocaleString(locale) })
+                  : t('trail.m', { value: Math.round(ascentM).toLocaleString(locale) })
               }
             />
             <Fact
