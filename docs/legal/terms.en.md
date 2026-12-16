@@ -13,7 +13,7 @@ Muntaro is provided by **[to be completed: operator name]**, **[to be completed:
 
 ## Account and sign-in
 
-- You can create an account with e-mail and password, or with Google or Apple. Minimum age for an account: **[to be completed: minimum age]**.
+- You can create an account with e-mail and password, or with Google or Apple. Minimum age for an account: **16 years**.
 - The account details must be correct, and the e-mail address must be confirmed through the link we send you.
 - You are responsible for keeping your password and devices safe. You can turn on two-step verification.
 - Tell us if you suspect unauthorised use of your account.

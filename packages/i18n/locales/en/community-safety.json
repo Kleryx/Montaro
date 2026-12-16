@@ -28,7 +28,7 @@
   "gate": {
     "title": "Before your first post",
     "description": "Read the community rules in short and confirm that you accept them.",
-    "age": "I meet the minimum age required by the privacy policy and I accept the community rules.",
+    "age": "I am at least 16 years old and I accept the community rules.",
     "ageRequired": "Confirm to continue.",
     "accept": "I accept the rules",
     "working": "Saving…",
