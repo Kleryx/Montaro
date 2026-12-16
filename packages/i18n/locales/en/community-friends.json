@@ -29,6 +29,7 @@
   "errors": {
     "notAllowed": "This person does not accept friend requests.",
     "tooMany": "Too many requests in a short time. Try again later.",
+    "suspended": "Your account is suspended from the community, so you cannot send or accept friend requests.",
     "failed": "Could not do that. Try again."
   },
   "friends": {
