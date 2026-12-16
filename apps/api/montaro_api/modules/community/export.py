@@ -10,6 +10,7 @@ from typing import Any
 from montaro_api.core import models as m
 from montaro_api.core.db import Database
 from montaro_api.modules.community.schema import COMMENTS, FOLLOWS, POSTS, REACTIONS, SAVES
+from montaro_api.modules.photos.schema import PHOTOS
 
 
 def _iso(value: datetime) -> str:
@@ -48,6 +49,10 @@ async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
     follows = (
         await db[FOLLOWS].find({"follower_id": user_id}).sort([("created_at", 1), ("_id", 1)]).to_list(None)
     )
+    photos = {
+        p["_id"]: p
+        async for p in db[PHOTOS].find({"author_id": user_id, "post_id": {"$type": "binData"}})
+    }
     followers = await db[FOLLOWS].count_documents({"followee_id": user_id})
     names = {
         u["_id"]: u["display_name"]
@@ -67,6 +72,24 @@ async def export_user_data(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
                 "county_id": _id(p.get("county_id")),
                 "activity_type": p.get("activity_type"),
                 "share": _share(p.get("share")),
+                # The photos of the post, in order. Only what the author wrote and chose: never
+                # coordinates (none are kept). The file of each is `photos/<id>/large_2048.webp`.
+                "photos": [
+                    {
+                        "id": str(i),
+                        "status": photos[i]["status"],
+                        "caption": photos[i]["caption"],
+                        "alt_text": photos[i]["alt_text"],
+                        "place": (
+                            {"kind": photos[i]["place"]["kind"], "id": str(photos[i]["place"]["id"])}
+                            if photos[i].get("place")
+                            else None
+                        ),
+                        "created_at": _iso(photos[i]["created_at"]),
+                    }
+                    for i in p.get("photo_ids", [])
+                    if i in photos
+                ],
                 "status": p["status"],
                 "reaction_counts": p["reaction_counts"],
                 "comment_count": p["comment_count"],

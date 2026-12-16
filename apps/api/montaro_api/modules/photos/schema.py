@@ -19,13 +19,17 @@ SOURCES = ("user", "import")
 # The last storage report of the cleanup job; `_id` is always "latest".
 PHOTO_STORAGE_REPORTS = "photo_storage_reports"
 # Imported photos can also hang on a protected area or a massif (not allowed for user uploads).
-PHOTO_TARGET_TYPES = (*TARGET_TYPES, "area")
+PHOTO_TARGET_TYPES = (*TARGET_TYPES, "area", "post")
+# An upload for a community post is made before the post exists: it hangs on the author until the
+# post (or the photo added to a post) is saved (#1345). It can be completed only by the community.
+UPLOAD_TARGET_TYPES = (*TARGET_TYPES, "user")
 # Providers of imported photos (#747); the credit of each photo says which one it came from.
 IMPORT_PROVIDERS = ("commons", "flickr", "openverse", "mapillary")
 # What an imported photo can be linked to.
 LINK_TYPES = ("trail", "poi", "area")
 
 _UUID = {"bsonType": "binData"}
+_UUID_OR_NULL = {"bsonType": ["binData", "null"]}
 
 VALIDATORS: dict[str, Any] = {
     PHOTOS: {
@@ -86,6 +90,14 @@ VALIDATORS: dict[str, Any] = {
                         },
                     },
                 },
+                # Photos of a community post (#1345): the post, the place the author chose (a
+                # trail, peak or hut; never read from the file) and the "this photo is mine" box.
+                "post_id": _UUID_OR_NULL,
+                "place": {
+                    "bsonType": ["object", "null"],
+                    "properties": {"kind": {"enum": ["trail", "peak", "hut"]}, "id": _UUID},
+                },
+                "own_content": {"bsonType": "bool"},
                 "caption": {"bsonType": ["string", "null"], "maxLength": 300},
                 "alt_text": {"bsonType": ["string", "null"], "maxLength": 300},
                 "location": {"bsonType": ["object", "null"]},
@@ -114,7 +126,7 @@ VALIDATORS: dict[str, Any] = {
                 "user_id": _UUID,
                 "content_type": {"enum": list(CONTENT_TYPES)},
                 "size_bytes": {"bsonType": ["int", "long"], "minimum": 1},
-                "target_type": {"enum": list(TARGET_TYPES)},
+                "target_type": {"enum": list(UPLOAD_TARGET_TYPES)},
                 "target_id": _UUID,
                 "status": {"enum": list(UPLOAD_STATUSES)},
                 "created_at": {"bsonType": "date"},
@@ -175,6 +187,18 @@ INDEXES: dict[str, list[IndexModel]] = {
             partialFilterExpression={"subject_location": {"$type": "object"}},
         ),
         IndexModel([("links.type", ASCENDING), ("links.id", ASCENDING)], name="ix_photos_links"),
+        # The photo grids of the community (#1345): by author and by place, newest first.
+        IndexModel(
+            [("author_id", ASCENDING), ("created_at", DESCENDING), ("_id", DESCENDING)],
+            name="ix_photos_author_recent",
+            partialFilterExpression={"post_id": {"$type": "binData"}},
+        ),
+        IndexModel(
+            [("place.kind", ASCENDING), ("place.id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_photos_place",
+            partialFilterExpression={"post_id": {"$type": "binData"}},
+        ),
+        IndexModel([("post_id", ASCENDING)], name="ix_photos_post", sparse=True),
     ],
     PHOTO_UPLOADS: [
         IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="ix_uploads_user"),

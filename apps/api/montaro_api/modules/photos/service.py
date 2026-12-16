@@ -27,7 +27,6 @@ from montaro_api.modules.photos.schemas import (
     MapPhotos,
     Photo,
     PhotoPage,
-    Target,
     UploadIn,
     Urls,
 )
@@ -46,6 +45,7 @@ TARGET_COLLECTIONS = {
     "report": "trail_reports",
     "hazard": "hazards",
     "marking_report": "marking_reports",
+    "user": m.USERS,
 }
 OPTIONAL_TARGETS = ("report", "hazard", "marking_report")
 
@@ -82,14 +82,14 @@ async def is_moderator(db: Database, user_id: uuid.UUID) -> bool:
     return role is not None
 
 
-async def check_target(db: Database, target: Target) -> None:
+async def check_target(db: Database, target_type: str, target_id: uuid.UUID) -> None:
     invalid = AppError("invalid_target", 422, "The photo target does not exist.")
-    collection = TARGET_COLLECTIONS[target.type]
-    if target.type in OPTIONAL_TARGETS and not await db.list_collection_names(
+    collection = TARGET_COLLECTIONS[target_type]
+    if target_type in OPTIONAL_TARGETS and not await db.list_collection_names(
         filter={"name": collection}
     ):
         raise invalid
-    if await db[collection].find_one({"_id": target.id}, {"_id": 1}) is None:
+    if await db[collection].find_one({"_id": target_id}, {"_id": 1}) is None:
         raise invalid
 
 
@@ -121,12 +121,28 @@ async def create_upload(
     db: Database, user_id: uuid.UUID, payload: UploadIn, quota: TrustQuota | None = None
 ) -> tuple[Document, str]:
     """With `quota`, a new account has a stricter daily limit (#119)."""
+    return await create_upload_for(
+        db, user_id, payload.content_type, payload.size_bytes,
+        payload.target.type, payload.target.id, quota,
+    )  # fmt: skip
+
+
+async def create_upload_for(
+    db: Database,
+    user_id: uuid.UUID,
+    content_type: str,
+    size_bytes: int,
+    target_type: str,
+    target_id: uuid.UUID,
+    quota: TrustQuota | None = None,
+) -> tuple[Document, str]:
+    """The upload record and the presigned URL. The community uses it with target `user` (#1345)."""
     settings = get_photo_settings()
-    if payload.content_type not in CONTENT_TYPES:
+    if content_type not in CONTENT_TYPES:
         raise AppError("unsupported_media_type", 415, "Use JPEG, PNG, WebP or HEIC.")
-    if payload.size_bytes > settings.max_bytes:
+    if size_bytes > settings.max_bytes:
         raise AppError("file_too_large", 413, "The photo is larger than 20 MB.")
-    await check_target(db, payload.target)
+    await check_target(db, target_type, target_id)
 
     now = m.now()
     if quota is not None:
@@ -146,10 +162,10 @@ async def create_upload(
     upload: Document = {
         "_id": uuid.uuid4(),
         "user_id": user_id,
-        "content_type": payload.content_type,
-        "size_bytes": payload.size_bytes,
-        "target_type": payload.target.type,
-        "target_id": payload.target.id,
+        "content_type": content_type,
+        "size_bytes": size_bytes,
+        "target_type": target_type,
+        "target_id": target_id,
         "status": "pending",
         "created_at": now.replace(microsecond=now.microsecond // 1000 * 1000),
         "expires_at": (now + UPLOAD_TTL).replace(
@@ -157,18 +173,31 @@ async def create_upload(
         ),
     }
     url = await media().presign_put(
-        upload_key(upload["_id"]), payload.content_type, int(UPLOAD_TTL.total_seconds())
+        upload_key(upload["_id"]), content_type, int(UPLOAD_TTL.total_seconds())
     )
     await db[PHOTO_UPLOADS].insert_one(upload)
     return upload, url
 
 
 async def complete_upload(
-    db: Database, user_id: uuid.UUID, upload_id: uuid.UUID, payload: CompleteIn, enqueue: Enqueue
+    db: Database,
+    user_id: uuid.UUID,
+    upload_id: uuid.UUID,
+    payload: CompleteIn,
+    enqueue: Enqueue,
+    attach: Document | None = None,
 ) -> Document:
+    """`attach` (the community only, #1345) turns an upload made for the user into a photo of a
+    post: it replaces the target and adds the post fields. Such an upload cannot be completed
+    without it, and a normal one cannot be completed with it."""
     not_found = AppError("upload_not_found", 422, "The upload does not exist.")
     claimed = await db[PHOTO_UPLOADS].find_one_and_update(
-        {"_id": upload_id, "user_id": user_id, "status": "pending"},
+        {
+            "_id": upload_id,
+            "user_id": user_id,
+            "status": "pending",
+            "target_type": "user" if attach else {"$ne": "user"},
+        },
         {"$set": {"status": "completed"}},
     )
     if claimed is None:
@@ -197,6 +226,8 @@ async def complete_upload(
     }
     if payload.taken_at is not None and payload.taken_at.tzinfo is None:
         photo["taken_at"] = payload.taken_at.replace(tzinfo=m.now().tzinfo)
+    if attach:
+        photo.update(attach)
     await db[PHOTOS].insert_one(photo)
     try:
         await enqueue("process_photo", str(photo["_id"]))
@@ -411,6 +442,14 @@ async def delete_photo_objects(photo: Document, store: Storage | None = None) ->
         await store.delete(key)
 
 
+async def unlink_from_post(db: Database, photo: Document) -> None:
+    """A photo of a community post is also removed from the post's ordered list (#1345)."""
+    if photo.get("post_id") is not None:
+        await db["community_posts"].update_one(
+            {"_id": photo["post_id"]}, {"$pull": {"photo_ids": photo["_id"]}}
+        )
+
+
 async def delete_photo(db: Database, user_id: uuid.UUID, photo_id: uuid.UUID) -> None:
     photo = await db[PHOTOS].find_one({"_id": photo_id})
     if photo is None:
@@ -419,3 +458,4 @@ async def delete_photo(db: Database, user_id: uuid.UUID, photo_id: uuid.UUID) ->
         raise AppError("forbidden", 403, "You cannot delete this photo.")
     await delete_photo_objects(photo)
     await db[PHOTOS].delete_one({"_id": photo_id})
+    await unlink_from_post(db, photo)

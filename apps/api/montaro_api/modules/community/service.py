@@ -41,15 +41,19 @@ from montaro_api.modules.community.schemas import (
     FollowedPage,
     FollowedUser,
     FollowOut,
+    GridPage,
+    PlaceRef,
     Post,
     PostCreate,
     PostPage,
     PostPatch,
+    PostPhotoIn,
     ReactionOut,
     RefOut,
     SaveOut,
     ShareOut,
 )
+from montaro_api.modules.community import post_photos
 from montaro_api.modules.groups.schema import GROUP_MEMBERS
 from montaro_api.modules.photos.schema import PHOTOS
 from montaro_api.modules.photos.service import _urls as photo_urls
@@ -265,8 +269,11 @@ async def create_post(
         if payload.type == "activity"
         else await _reference_part(db, user_id, payload)
     )
+    post_id = uuid.uuid4()
+    # The photos are processed first: if one fails, no post is made and the error is shown.
+    photo_ids = await post_photos.attach(db, user_id, post_id, payload.photos)
     doc: Document = {
-        "_id": uuid.uuid4(),
+        "_id": post_id,
         "author_id": user_id,
         "type": payload.type,
         "text": payload.text,
@@ -276,6 +283,7 @@ async def create_post(
         "county_id": None,
         "activity_type": None,
         "share": None,
+        "photo_ids": photo_ids,
         "status": "visible",
         "reaction_counts": _blank_counts(),
         "comment_count": 0,
@@ -283,7 +291,11 @@ async def create_post(
         "updated_at": now,
         **extra,
     }
-    await db[POSTS].insert_one(doc)
+    try:
+        await db[POSTS].insert_one(doc)
+    except BaseException:
+        await post_photos.discard(db, photo_ids)
+        raise
     return (await _to_posts(db, [doc], user_id, locale))[0]
 
 
@@ -323,6 +335,7 @@ async def update_post(
 
 async def delete_post_by_id(db: Database, post_id: uuid.UUID) -> None:
     """Deletes a post with its comments, reactions and saves (used by users and moderators)."""
+    await post_photos.delete_for_post(db, post_id)
     comment_ids = await db[COMMENTS].distinct("_id", {"post_id": post_id})
     await db[REACTIONS].delete_many(
         {
@@ -340,6 +353,40 @@ async def delete_post_by_id(db: Database, post_id: uuid.UUID) -> None:
 async def delete_post(db: Database, user_id: uuid.UUID, post_id: uuid.UUID) -> None:
     await _load_own(db, post_id, user_id)
     await delete_post_by_id(db, post_id)
+
+
+async def add_photo(
+    db: Database, user_id: uuid.UUID, post_id: uuid.UUID, item: PostPhotoIn, locale: str
+) -> Post:
+    post = await _load_own(db, post_id, user_id)
+    await post_photos.add(db, user_id, post, item)
+    return await get_post(db, user_id, post_id, locale)
+
+
+async def remove_photo(
+    db: Database, user_id: uuid.UUID, post_id: uuid.UUID, photo_id: uuid.UUID, locale: str
+) -> Post:
+    post = await _load_own(db, post_id, user_id)
+    await post_photos.remove(db, post, photo_id)
+    return await get_post(db, user_id, post_id, locale)
+
+
+async def reorder_photos(
+    db: Database, user_id: uuid.UUID, post_id: uuid.UUID, order: list[uuid.UUID], locale: str
+) -> Post:
+    post = await _load_own(db, post_id, user_id)
+    await post_photos.reorder(db, post, order)
+    return await get_post(db, user_id, post_id, locale)
+
+
+async def photo_grid(
+    db: Database,
+    page: PageParams,
+    locale: str,
+    user_id: uuid.UUID | None,
+    place: PlaceRef | None,
+) -> GridPage:
+    return await post_photos.grid(db, page, locale, user_id=user_id, place=place)
 
 
 # --- answers --------------------------------------------------------------------------------
@@ -421,6 +468,7 @@ async def _to_posts(
     mine = await _my_reactions(db, viewer_id, "post", ids)
     saved = set(await db[SAVES].distinct("post_id", {"user_id": viewer_id, "post_id": {"$in": ids}}))
     now = _now()
+    photos = await post_photos.photos_of_posts(db, docs, viewer_id, locale)
     return [
         Post(
             id=d["_id"],
@@ -433,6 +481,7 @@ async def _to_posts(
             county_id=d.get("county_id"),
             activity_type=d.get("activity_type"),
             share=_share_out(d, now),
+            photos=photos.get(d["_id"], []),
             status=d["status"],
             reaction_counts=_counts(d),
             my_reaction=mine.get(d["_id"]),  # type: ignore[arg-type]
