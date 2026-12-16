@@ -16,6 +16,8 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import structlog
+
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
 from montaro_api.core.text import normalize
@@ -24,6 +26,9 @@ from montaro_api.modules.achievements.schema import USER_ACHIEVEMENTS
 from montaro_api.modules.achievements.schemas import Achievement, Achievements
 from montaro_api.modules.activities.schema import ACTIVITIES
 from montaro_api.modules.activity_peaks.schema import ACTIVITY_PEAKS
+from montaro_api.modules.notifications.service import notify
+
+log = structlog.get_logger(__name__)
 
 ZONE = ZoneInfo("Europe/Bucharest")
 SEASONS = {
@@ -282,6 +287,33 @@ async def collect(db: Database, user_id: uuid.UUID) -> Stats:
     return stats
 
 
+async def _notify_new(db: Database, user_id: uuid.UUID, new: int) -> None:
+    """One notification for everything unlocked in this evaluation, so that a first look at a
+    long history is not a flood. Awarding is done above; this only tells the person. A delivery
+    problem never fails the request."""
+    if new == 0:
+        return
+    try:
+        await notify(
+            db,
+            user_id,
+            "achievement",
+            title={
+                "ro": "Realizare nouă" if new == 1 else "Realizări noi",
+                "en": "New achievement" if new == 1 else "New achievements",
+            },
+            body={
+                "ro": "Ai deblocat o realizare nouă." if new == 1 else f"Ai deblocat {new} realizări noi.",
+                "en": "You unlocked a new achievement."
+                if new == 1
+                else f"You unlocked {new} new achievements.",
+            },
+            url="/account",
+        )
+    except Exception:  # noqa: BLE001 - the notification must never break the page
+        log.warning("achievement_notification_failed")
+
+
 async def my_achievements(db: Database, user_id: uuid.UUID) -> Achievements:
     stats = await collect(db, user_id)
     stored = {
@@ -316,6 +348,7 @@ async def my_achievements(db: Database, user_id: uuid.UUID) -> Achievements:
                 is_new=is_new,
             )
         )
+    await _notify_new(db, user_id, sum(1 for i in items if i.is_new))
     return Achievements(
         unlocked=sum(1 for i in items if i.unlocked_at is not None), total=len(items), items=items
     )
