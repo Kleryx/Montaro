@@ -14,8 +14,10 @@ import {
   LENGTH_RANGES,
   MARKING_COLORS,
   MARKING_SHAPES,
+  SORTS,
   toggleIn,
   type ExploreFilters,
+  type Sort,
 } from './filters';
 import { TOUCH_MIN } from './TrailCard';
 
@@ -73,13 +75,17 @@ export function FiltersSheet({
   visible,
   filters,
   onChange,
+  onSort,
   onClose,
 }: {
   visible: boolean;
   filters: ExploreFilters;
   onChange(next: ExploreFilters): void;
+  /** Sorting by distance asks for the location, so the screen handles it. */
+  onSort(sort: Sort): void;
   onClose(): void;
 }): ReactNode {
+  const tSort = useTranslations('mobile-explore.sort');
   const t = useTranslations('mobile-explore');
   const { palette } = usePreferences();
   const insets = useSafeAreaInsets();
@@ -110,6 +116,16 @@ export function FiltersSheet({
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={styles.body}>
+          <Group title={tSort('label')}>
+            {SORTS.map((sort) => (
+              <Chip
+                key={sort}
+                label={tSort(sort)}
+                selected={filters.sort === sort}
+                onPress={() => onSort(sort)}
+              />
+            ))}
+          </Group>
           <Group title={t('filters.activity.label')}>
             {ACTIVITIES.map((activity) => (
               <Chip
