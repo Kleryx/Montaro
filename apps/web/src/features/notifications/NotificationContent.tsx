@@ -1,7 +1,7 @@
 'use client';
 
 import { ChatIcon, InfoIcon, RouteIcon, StarIcon, WarningIcon } from '@montaro/ui';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { type Category, type Notification, pick } from './api';
@@ -78,7 +78,13 @@ const TONES: Record<Category, string> = {
  * The round icon of a notification; achievements get the accent (the badge look), and a new
  * (unread) one a small burst of confetti.
  */
-export function NotificationIcon({ category, fresh = false }: { category: Category; fresh?: boolean }) {
+export function NotificationIcon({
+  category,
+  fresh = false,
+}: {
+  category: Category;
+  fresh?: boolean;
+}) {
   return (
     <span className="relative shrink-0">
       <span
@@ -101,6 +107,7 @@ export function NotificationContent({ item }: { item: Notification }) {
   const t = useTranslations('notifications');
   const locale = useLocale();
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const unread = item.read_at === null;
   const title = pick(item.title, locale);
   const body = pick(item.body, locale);
@@ -122,13 +129,19 @@ export function NotificationContent({ item }: { item: Notification }) {
             </span>
           ) : null}
         </span>
-        {body ? <span className="break-words text-sm font-normal text-text-muted">{body}</span> : null}
+        {body ? (
+          <span className="break-words text-sm font-normal text-text-muted">{body}</span>
+        ) : null}
         <time className="text-xs font-normal text-text-muted" dateTime={item.created_at}>
-          {format.relativeTime(new Date(item.created_at))}
+          {format.relativeTime(new Date(item.created_at), now)}
         </time>
       </span>
       {unread ? (
-        <span className="community-pop mt-2 size-2.5 shrink-0 rounded-full bg-brand" role="img" aria-label={t('unreadDot')} />
+        <span
+          className="community-pop mt-2 size-2.5 shrink-0 rounded-full bg-brand"
+          role="img"
+          aria-label={t('unreadDot')}
+        />
       ) : null}
     </>
   );

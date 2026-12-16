@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 
 import type { Photo } from '@/features/trail-photos/api';
 import { Link } from '@/i18n/navigation';
@@ -59,6 +59,7 @@ export function Avatar({
 /** "3 hours ago" in the active language, as a `<time>` with the exact date in its title. */
 export function When({ iso }: { iso: string }) {
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   return (
@@ -67,7 +68,7 @@ export function When({ iso }: { iso: string }) {
       title={format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })}
       suppressHydrationWarning
     >
-      {format.relativeTime(date)}
+      {format.relativeTime(date, now)}
     </time>
   );
 }
@@ -110,6 +111,8 @@ export function PlaceLine({ place, slug }: { place: Place; slug?: string | null 
       {body}
     </Link>
   ) : (
-    <span className="inline-flex max-w-full items-center gap-1 text-sm text-text-muted">{body}</span>
+    <span className="inline-flex max-w-full items-center gap-1 text-sm text-text-muted">
+      {body}
+    </span>
   );
 }

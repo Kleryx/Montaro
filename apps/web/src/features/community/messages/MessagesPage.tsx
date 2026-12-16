@@ -2,7 +2,7 @@
 
 import { Button, Callout, Input, Skeleton } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { type CSSProperties, useState } from 'react';
 
@@ -26,6 +26,7 @@ function Row({
 }) {
   const t = useTranslations('community-messages');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const last = conversation.last_message;
   const name = conversationName(conversation, t('unknown'));
   const other = conversation.kind === 'direct' ? conversation.members[0] : undefined;
@@ -54,7 +55,7 @@ function Row({
             </span>
             {last ? (
               <time className="shrink-0 text-xs text-text-muted" dateTime={last.created_at}>
-                {format.relativeTime(new Date(last.created_at))}
+                {format.relativeTime(new Date(last.created_at), now)}
               </time>
             ) : null}
           </span>

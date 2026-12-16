@@ -2,7 +2,7 @@
 
 import { Button, Callout, Dialog, EmptyState, Input, Skeleton, Tabs } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
@@ -249,6 +249,7 @@ function FriendsTab() {
 function ReceivedTab() {
   const t = useTranslations('community-friends');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const actions = useFriendActions();
   const list = useQuery({ queryKey: receivedKey, queryFn: ({ signal }) => listReceived(signal) });
   const items = list.data?.items ?? [];
@@ -271,7 +272,7 @@ function ReceivedTab() {
             key={item.user.id}
             user={item.user}
             handle={item.handle}
-            note={format.relativeTime(new Date(item.since))}
+            note={format.relativeTime(new Date(item.since), now)}
           >
             <Button
               type="button"
@@ -298,6 +299,7 @@ function ReceivedTab() {
 function SentTab() {
   const t = useTranslations('community-friends');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const actions = useFriendActions();
   const list = useQuery({ queryKey: sentKey, queryFn: ({ signal }) => listSent(signal) });
   const items = list.data?.items ?? [];
@@ -319,7 +321,7 @@ function SentTab() {
             key={item.user.id}
             user={item.user}
             handle={item.handle}
-            note={format.relativeTime(new Date(item.since))}
+            note={format.relativeTime(new Date(item.since), now)}
           >
             <Button
               type="button"
