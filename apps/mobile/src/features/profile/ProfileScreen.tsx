@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { SosButton } from '@/components/SosButton';
 import { Settings } from '@/components/Settings';
 import { Button, logout, Notice, useMe, useSetMe, webUrl } from '@/features/auth';
 import { AppleHealthSection } from '@/features/health-apple';
@@ -172,18 +173,9 @@ export function ProfileScreen(): ReactNode {
       </Text>
       {account}
 
-      <Section title={t('profile.settings')}>
-        <Settings />
-        <BatterySaver />
-      </Section>
-
-      <AppleHealthSection />
-
-      <HealthConnectSection />
-
-      <TripPlansSection />
-
+      {/* First, so it is easy to find: the SOS button lives here, not over every screen (#1315). */}
       <Section title={t('profile.safety')}>
+        <SosButton />
         <Button
           variant="secondary"
           label={t('profile.signalEntry')}
@@ -200,6 +192,17 @@ export function ProfileScreen(): ReactNode {
           onPress={() => router.push('/emergency')}
         />
       </Section>
+
+      <Section title={t('profile.settings')}>
+        <Settings />
+        <BatterySaver />
+      </Section>
+
+      <AppleHealthSection />
+
+      <HealthConnectSection />
+
+      <TripPlansSection />
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
