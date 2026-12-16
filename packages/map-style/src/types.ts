@@ -24,6 +24,11 @@ export interface BuildStyleOptions {
   config: MapConfig;
   /** Grupurile afișate; implicit toate. */
   enabledGroups?: readonly string[];
+  /**
+   * Relieful din afara României (imagine WebP inline, `data:` URL). Implicit `true`. Aplicația mobilă
+   * trimite `false`: MapLibre Native nu poate citi un `data:` URL ca sursă (#1315).
+   */
+  outsideRelief?: boolean;
 }
 
 export interface LegendEntry {

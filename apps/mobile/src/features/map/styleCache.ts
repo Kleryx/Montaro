@@ -1,10 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  ALL_LAYER_GROUPS,
-  buildStyle,
-  type MapLocale,
-  type MapTheme,
-} from '@montaro/map-style';
+import { ALL_LAYER_GROUPS, buildStyle, type MapLocale, type MapTheme } from '@montaro/map-style';
 import { File, Paths } from 'expo-file-system';
 
 import { fetchMapConfig, mapConfigSchema, withDataVersion, type MapConfigResponse } from './config';
@@ -16,6 +11,10 @@ export const MAP_GROUPS_STORAGE_KEY = 'montaro:map-disabled-groups';
 export const CONFIG_TIMEOUT_MS = 8000;
 
 export type MapStyleSource = 'network' | 'cache';
+
+/** The terrain exaggeration and camera tilt of 3D mode, the same as on the web. */
+export const TERRAIN_EXAGGERATION = 1.3;
+export const TERRAIN_PITCH = 60;
 
 export interface ResolvedMapStyle {
   /** `file://` URI of the style JSON, used as the map style. */
@@ -58,8 +57,9 @@ export function styleFileName(
   theme: MapTheme,
   locale: MapLocale,
   enabledGroups?: readonly string[],
+  terrain3d = false,
 ): string {
-  const base = `map-style-${theme}-${locale}`;
+  const base = `map-style-${theme}-${locale}${terrain3d ? '-3d' : ''}`;
   if (!enabledGroups) return `${base}.json`;
   const enabled = new Set(enabledGroups);
   if (ALL_LAYER_GROUPS.every((group) => enabled.has(group))) return `${base}.json`;
@@ -92,6 +92,8 @@ export interface ResolveOptions {
   theme: MapTheme;
   locale: MapLocale;
   enabledGroups?: readonly string[];
+  /** 3D terrain (#1315), as on the web: the elevation source raised 1.3 times. */
+  terrain3d?: boolean;
   /** Replaces the network call (used by other features and by tests later). */
   fetchConfig?: () => Promise<MapConfigResponse>;
 }
@@ -101,7 +103,13 @@ export interface ResolveOptions {
  * builds the style with `buildStyle` and writes it as a local file for `styleURL`.
  */
 export async function resolveMapStyle(options: ResolveOptions): Promise<ResolvedMapStyle> {
-  const { theme, locale, enabledGroups, fetchConfig = fetchWithTimeout } = options;
+  const {
+    theme,
+    locale,
+    enabledGroups,
+    terrain3d = false,
+    fetchConfig = fetchWithTimeout,
+  } = options;
   let config: MapConfigResponse;
   let source: MapStyleSource = 'network';
   try {
@@ -125,9 +133,19 @@ export async function resolveMapStyle(options: ResolveOptions): Promise<Resolved
     locale,
     config: withDataVersion(config),
     ...(enabledGroups ? { enabledGroups } : {}),
+    // The relief outside Romania is an inline `data:` image, which MapLibre Native cannot read
+    // ("Unable to parse resourceUrl data:…"); the mobile style leaves it out (#1315).
+    outsideRelief: false,
   });
+  // Same terrain as the web's 3D button: the `terrain` elevation source, exaggerated 1.3 times.
+  if (terrain3d && style.sources.terrain) {
+    style.terrain = { source: 'terrain', exaggeration: TERRAIN_EXAGGERATION };
+  }
   try {
-    const styleUri = writeStyleFile(styleFileName(theme, locale, enabledGroups), JSON.stringify(style));
+    const styleUri = writeStyleFile(
+      styleFileName(theme, locale, enabledGroups, terrain3d),
+      JSON.stringify(style),
+    );
     return { styleUri, config, source };
   } catch {
     throw new MapUnavailableError('style_write_failed', 'The map style could not be saved.');
