@@ -12,6 +12,7 @@ import { SaveTrailButton } from '@/features/saved-trails/SaveTrailButton';
 import { ReportButton } from '@/features/trail-reports/ReportButton';
 import { CompareBar } from '@/features/trail-compare/CompareBar';
 import { CompareToggle } from '@/features/trail-compare/CompareToggle';
+import { ShareOnward } from '@/features/community/share/ShareOnward';
 import { Link } from '@/i18n/navigation';
 
 import type { TrailDetail } from './api';
@@ -100,6 +101,7 @@ export function TrailActions({ trail }: { trail: TrailDetail }) {
         {t('actions.plan')}
       </Link>
       <SaveTrailButton trail={trail} />
+      <ShareOnward place={{ kind: 'trail', id: trail.id, name: trail.name }} />
       <a href={`${API_URL}/api/v1/trails/${slug}/gpx?direction=${direction}`} className={button}>
         <DownloadIcon />
         {t('actions.gpx')}

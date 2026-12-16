@@ -17,6 +17,7 @@ import {
   type Visibility,
 } from '@/features/activities/api';
 import { joined, useDistance, useDuration, useElevation } from '@/features/activities/format';
+import { ShareActivity } from '@/features/community/share/ShareActivity';
 import { JournalButton } from '@/features/activity-journal/JournalButton';
 import { ElevationProfile } from '@/features/elevation-profile';
 import { RecordsSection } from '@/features/personal-records/RecordsSection';
@@ -319,6 +320,9 @@ export function ActivityDetail({ activity }: { activity: Activity }) {
           </p>
         ) : null}
         <JournalButton activityId={activity.id} />
+        <ShareActivity
+          activity={{ id: activity.id, name: activity.name, source: activity.source }}
+        />
       </div>
       <ActivityMap geometry={activity.geometry} />
       <Stats activity={activity} />

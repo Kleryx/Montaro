@@ -21,6 +21,13 @@ import { type PickedPlace, PlacePicker } from './PlacePicker';
 import { MAX_POST_PHOTOS, MAX_POST_TEXT, type Post } from './schemas';
 
 type Kind = 'trail' | 'conditions' | 'question' | 'activity';
+
+/** What a form opened from another page starts with (a trail, a peak, a hut or an activity). */
+export interface ComposerPreset {
+  kind: Kind;
+  place?: PickedPlace;
+  activity?: { id: string; name: string };
+}
 const KINDS: Kind[] = ['trail', 'conditions', 'question', 'activity'];
 
 /** Errors that mean a photo has to go up again. */
@@ -71,13 +78,19 @@ function ActivityChoice({
  * "Post": text, a trail, peak or hut, an activity (only what the author turns on is shared) and
  * up to 10 photos. Nothing is posted or shown as posted until the API says so.
  */
-export function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
+export function Composer({
+  onPosted,
+  preset,
+}: {
+  onPosted: (post: Post) => void;
+  preset?: ComposerPreset;
+}) {
   const t = useTranslations('community');
   const id = useId();
-  const [kind, setKind] = useState<Kind>('trail');
+  const [kind, setKind] = useState<Kind>(preset?.kind ?? 'trail');
   const [text, setText] = useState('');
-  const [place, setPlace] = useState<PickedPlace | null>(null);
-  const [activityId, setActivityId] = useState('');
+  const [place, setPlace] = useState<PickedPlace | null>(preset?.place ?? null);
+  const [activityId, setActivityId] = useState(preset?.activity?.id ?? '');
   const [showMap, setShowMap] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [visibility, setVisibility] = useState<'public' | 'followers'>('followers');
@@ -239,12 +252,19 @@ export function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
           if (value === 'activity') setPlace(null);
         }}
         options={KINDS.map((value) => ({ value, label: t(`composer.kinds.${value}`) }))}
-        disabled={busy}
+        disabled={busy || preset?.kind === 'activity'}
       />
 
       {kind === 'activity' ? (
         <>
-          <ActivityChoice activityId={activityId} onChange={setActivityId} />
+          {preset?.activity ? (
+            <p className="rounded-control border border-border bg-surface-muted px-3 py-2">
+              <span className="text-xs text-text-muted">{t('composer.activity')} · </span>
+              <strong>{preset.activity.name}</strong>
+            </p>
+          ) : (
+            <ActivityChoice activityId={activityId} onChange={setActivityId} />
+          )}
           <fieldset className="flex flex-col gap-2" disabled={busy}>
             <legend className="text-sm font-medium">{t('composer.shareWhat')}</legend>
             <Checkbox
