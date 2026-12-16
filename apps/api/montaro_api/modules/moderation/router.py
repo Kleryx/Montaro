@@ -17,6 +17,7 @@ from montaro_api.modules.moderation.schemas import (
     ItemPage,
     Target,
     TargetType,
+    WarningPage,
 )
 
 router = APIRouter(tags=["moderation"])
@@ -36,6 +37,14 @@ async def create_flag(payload: FlagIn, db: Db, user: User, handlers: Handlers) -
         reason=flag["reason"],
         created_at=flag["created_at"],
     )
+
+
+@router.get("/moderation/warnings", response_model=WarningPage)
+async def my_warnings(
+    db: Db, user: User, page: Annotated[PageParams, Depends(page_params)]
+) -> WarningPage:
+    """The warnings the signed-in person received from the moderators."""
+    return await service.list_warnings(db, user.id, page)
 
 
 @router.get("/admin/moderation/queue", response_model=ItemPage)

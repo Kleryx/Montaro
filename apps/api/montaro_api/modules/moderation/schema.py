@@ -13,10 +13,12 @@ MODERATION_ITEMS = "moderation_items"
 TARGET_TYPES = ("review", "photo", "report", "hazard", "question", "answer", "marking_report", "post", "comment")
 REASONS = ("spam", "offensive", "wrong_location", "personal_data", "dangerous_advice", "other")
 ITEM_STATUSES = ("open", "resolved")
-ACTIONS = ("approve", "hide", "delete")
+ACTIONS = ("approve", "hide", "delete", "warn")
+WARNINGS = "moderation_warnings"
 
 _UUID = {"bsonType": "binData"}
 
+# `warn` (#1341) leaves the content as it is and records a warning for its author.
 VALIDATORS: dict[str, Any] = {
     FLAGS: {
         "$jsonSchema": {
@@ -29,6 +31,20 @@ VALIDATORS: dict[str, Any] = {
                 "user_id": _UUID,
                 "reason": {"enum": list(REASONS)},
                 "text": {"bsonType": ["string", "null"], "maxLength": 500},
+                "created_at": {"bsonType": "date"},
+            },
+        }
+    },
+    WARNINGS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "user_id", "target_type", "target_id", "created_at"],
+            "properties": {
+                "_id": _UUID,
+                "user_id": _UUID,
+                "target_type": {"enum": list(TARGET_TYPES)},
+                "target_id": _UUID,
+                "note": {"bsonType": ["string", "null"], "maxLength": 500},
                 "created_at": {"bsonType": "date"},
             },
         }
@@ -65,6 +81,11 @@ VALIDATORS: dict[str, Any] = {
 }
 
 INDEXES: dict[str, list[IndexModel]] = {
+    WARNINGS: [
+        IndexModel(
+            [("user_id", ASCENDING), ("created_at", ASCENDING)], name="ix_moderation_warnings_user"
+        )
+    ],
     FLAGS: [
         IndexModel(
             [("target_type", ASCENDING), ("target_id", ASCENDING), ("user_id", ASCENDING)],

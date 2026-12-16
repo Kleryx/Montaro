@@ -34,7 +34,7 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
   const open = item.status === 'open';
 
   function choose(action: DecisionAction) {
-    const suspends = action !== 'approve' && ban > 0;
+    const suspends = action !== 'approve' && action !== 'warn' && ban > 0;
     if (action === 'delete' || suspends) {
       setConfirming(action);
       return;
@@ -44,14 +44,18 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
 
   function send(action: DecisionAction) {
     setConfirming(null);
-    onDecide({ action, note, banUserDays: action === 'approve' ? null : ban });
+    onDecide({
+      action,
+      note,
+      banUserDays: action === 'approve' || action === 'warn' ? null : ban,
+    });
   }
 
   let failure: string | null = null;
   if (error instanceof ApiError && error.status === 404) failure = t('decision.notFound');
   else if (error) failure = t('decision.failed');
 
-  const days = confirming && confirming !== 'approve' ? ban : 0;
+  const days = confirming && confirming !== 'approve' && confirming !== 'warn' ? ban : 0;
 
   return (
     <li className="rounded-card border border-border bg-surface p-4 shadow-card" aria-labelledby={headingId}>
@@ -132,6 +136,10 @@ export function QueueItemCard({ item, pending, error, onDecide }: Props) {
           <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => choose('approve')}>
               {t('decision.approve')}
+              <span className="sr-only"> ({typeLabel})</span>
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => choose('warn')}>
+              {t('decision.warn')}
               <span className="sr-only"> ({typeLabel})</span>
             </Button>
             <Button type="button" variant="secondary" onClick={() => choose('hide')}>

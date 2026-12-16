@@ -13,6 +13,7 @@ from montaro_api.modules.trust.dependencies import require_trust_quota
 from montaro_api.modules.trust.service import TrustQuota
 from montaro_api.modules.community import post_photos, service
 from montaro_api.modules.photos import service as photos_service
+from montaro_api.modules.community.safety_router import router as safety_router
 from montaro_api.modules.community.schemas import (
     Comment,
     CommentCreate,
@@ -37,6 +38,7 @@ from montaro_api.modules.community.schemas import (
 )
 
 router = APIRouter(prefix="/community", tags=["community"])
+router.include_router(safety_router)  # rules, blocks and mutes (#1341)
 
 Db = Annotated[Database, Depends(get_db)]
 User = Annotated[CurrentUser, Depends(get_current_user)]

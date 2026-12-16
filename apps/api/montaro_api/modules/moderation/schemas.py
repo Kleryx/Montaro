@@ -62,9 +62,21 @@ class Item(BaseModel):
 ItemPage = Page[Item]
 
 
+class Warning_(BaseModel):
+    """A warning a moderator gave the caller. The text of the note is the moderator's."""
+
+    id: uuid.UUID
+    target: Target
+    note: str | None
+    created_at: datetime
+
+
+WarningPage = Page[Warning_]
+
+
 class DecisionIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    action: Literal["approve", "hide", "delete"]
+    action: Literal["approve", "hide", "delete", "warn"]
     note: str | None = Field(default=None, max_length=500)
     ban_user_days: Literal[0, 7, 30] | None = None

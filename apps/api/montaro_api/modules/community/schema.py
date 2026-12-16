@@ -216,3 +216,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("post_id", ASCENDING)], name="ix_community_saves_post"),
     ],
 }
+
+# Blocks, mutes and rule acceptances (issue #1341) live in `safety_schema.py`.
+from montaro_api.modules.community import safety_schema as _safety_schema  # noqa: E402
+
+VALIDATORS.update(_safety_schema.VALIDATORS)
+INDEXES.update(_safety_schema.INDEXES)

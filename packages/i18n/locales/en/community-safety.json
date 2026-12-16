@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "title": "Community rules",
+    "intro": "The Muntaro community is a pleasant place for people who love the mountains. To keep it that way, we follow a few simple rules.",
+    "items": {
+      "respect": {
+        "title": "Respect others.",
+        "text": "No insults, harassment, discrimination or personal attacks. We can disagree without being unkind."
+      },
+      "safety": {
+        "title": "Do not encourage risk.",
+        "text": "Do not call a trail safe, start risky challenges or urge anyone to go beyond their limits. Do not give technical climbing or avalanche rescue instructions."
+      },
+      "privacy": {
+        "title": "Protect privacy.",
+        "text": "Do not post other people's personal data, their exact location or photos of them without their consent. Your exact location and live activity stay private."
+      },
+      "spam": {
+        "title": "No spam.",
+        "text": "No ads, excessive links or repeated messages. Posting or commenting too often is limited automatically."
+      },
+      "reports": {
+        "title": "Report what is wrong.",
+        "text": "If you see content that breaks the rules, report it. Moderators review it and can hide it, delete it, warn you or suspend an account. You can block a person or turn off notifications at any time."
+      }
+    }
+  },
+  "gate": {
+    "title": "Before your first post",
+    "description": "Read the community rules in short and confirm that you accept them.",
+    "age": "I meet the minimum age required by the privacy policy and I accept the community rules.",
+    "ageRequired": "Confirm to continue.",
+    "accept": "I accept the rules",
+    "working": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "We could not save your acceptance of the rules. Try again."
+  },
+  "block": {
+    "block": "Block",
+    "unblock": "Unblock",
+    "failed": "We could not change the block. Try again."
+  },
+  "mute": {
+    "post": { "mute": "Turn off notifications for this post", "unmute": "Turn on notifications for this post" },
+    "user": { "mute": "Turn off notifications from this person", "unmute": "Turn on notifications from this person" },
+    "club": { "mute": "Turn off notifications for this club", "unmute": "Turn on notifications for this club" },
+    "failed": "We could not change the notifications. Try again."
+  }
+}

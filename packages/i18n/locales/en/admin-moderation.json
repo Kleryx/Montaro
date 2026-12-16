@@ -44,7 +44,9 @@
     "hazard": "Hazard",
     "question": "Question",
     "answer": "Answer",
-    "marking_report": "Marking report"
+    "marking_report": "Marking report",
+    "post": "Post",
+    "comment": "Comment"
   },
   "reasons": {
     "spam": "Spam",
@@ -74,7 +76,7 @@
     "note": "Note (optional)",
     "noteHint": "Kept in the audit log. At most {max} characters.",
     "ban": "Suspend author",
-    "banHint": "Applies to Hide and Delete only.",
+    "banHint": "Applies to Hide and Delete only. A warning leaves the content as it is and does not suspend the author.",
     "banOptions": {
       "0": "No suspension",
       "7": "7 days",
@@ -92,6 +94,7 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "close": "Close",
-    "working": "Saving…"
+    "working": "Saving…",
+    "warn": "Warn"
   }
 }
