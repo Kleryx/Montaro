@@ -275,7 +275,7 @@
   },
   "members": {
     "title": "New members",
-    "lead": "People who joined Muntaro and chose to appear here.",
+    "lead": "People who recently joined Muntaro.",
     "joined": "Joined {month}",
     "previous": "Previous members",
     "next": "Next members",

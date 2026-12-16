@@ -3,8 +3,7 @@ on a trail (a trail condition report or a marking report).
 
 Reputation here is help, not performance: only thanks received are counted, never speed, altitude
 or the number of peaks. There is no public list of "the most helpful": the number is shown only on
-the profile of a person who turned it on (off by default), and only when the profile exists
-(`member_opt_ins`). A report never shows how many thanks it has. Thanks cannot be given to your
+the profile of a person who turned it on (off by default). A report never shows how many thanks it has. Thanks cannot be given to your
 own report, between blocked people or for a report a moderator hid.
 """
 
@@ -27,7 +26,6 @@ from montaro_api.modules.community.partners_schemas import (
     ThanksStatusList,
 )
 from montaro_api.modules.marking_reports.schema import MARKING_REPORTS
-from montaro_api.modules.privacy.schema import MEMBER_OPT_INS
 from montaro_api.modules.trail_reports.schema import TRAIL_REPORTS
 
 MAX_STATUS_IDS = 50
@@ -112,13 +110,12 @@ async def set_show(db: Database, user_id: uuid.UUID, show: bool) -> ThanksMine:
 
 
 async def of_user(db: Database, viewer_id: uuid.UUID, target_id: uuid.UUID) -> ThanksOfUser:
-    """The number of thanks of a person, only when they chose to show it. A person who does not
-    have a public profile, or who blocked the viewer, reads as not found."""
+    """The number of thanks of a person, only when they chose to show it. A deleted account, or a
+    person who blocked the viewer, reads as not found."""
     if target_id == viewer_id:
         return ThanksOfUser(user_id=target_id, count=await db[THANKS].count_documents({"to_user_id": target_id}))
-    listed = await db[MEMBER_OPT_INS].find_one({"_id": target_id}, {"_id": 1})
     user = await db[m.USERS].find_one({"_id": target_id, "deleted_at": None}, {"_id": 1})
-    if listed is None or user is None or await safety.is_blocked_between(db, viewer_id, target_id):
+    if user is None or await safety.is_blocked_between(db, viewer_id, target_id):
         raise AppError("not_found", 404, "User not found.")
     if not await _show(db, target_id):
         return ThanksOfUser(user_id=target_id, count=None)

@@ -137,13 +137,18 @@ async def set_member_public(db: Database, user_id: uuid.UUID, enabled: bool) -> 
 
 
 async def new_public_members(db: Database, limit: int = 12) -> list[dict[str, str]]:
-    """The newest users who agreed to be listed: display name and joining month, nothing more."""
+    """The newest members: display name and joining month, nothing more. Everyone is visible in
+    the community (owner, 16.12.2026), so there is no opt-in here."""
     out: list[dict[str, str]] = []
-    cursor = db[MEMBER_OPT_INS].find({}).sort([("created_at", -1), ("_id", 1)]).limit(limit * 2)
-    async for opt in cursor:
-        user = await db[m.USERS].find_one({"_id": opt["_id"]}, {"display_name": 1, "created_at": 1})
-        name = (user or {}).get("display_name", "").strip()
-        if not name or user.get("deleted_at"):
+    cursor = (
+        db[m.USERS]
+        .find({"deleted_at": None}, {"display_name": 1, "created_at": 1})
+        .sort([("created_at", -1), ("_id", 1)])
+        .limit(limit * 2)
+    )
+    async for user in cursor:
+        name = (user.get("display_name") or "").strip()
+        if not name:
             continue
         out.append({"name": name[:40], "joined_at": user["created_at"].strftime("%Y-%m")})
         if len(out) >= limit:

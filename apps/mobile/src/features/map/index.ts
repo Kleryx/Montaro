@@ -1,5 +1,5 @@
 export { fetchMapConfig, mapConfigSchema, withDataVersion, type MapConfigResponse } from './config';
-export { LayersPanel, enabledGroupsFrom, toggleGroup, TOGGLEABLE_GROUPS } from './LayersPanel';
+export { LayersPanel } from './LayersPanel';
 export { MapAttribution } from './MapAttribution';
 export { MapControls } from './MapControls';
 export { MapScreen } from './MapScreen';

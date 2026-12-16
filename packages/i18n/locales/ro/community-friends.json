@@ -1,6 +1,6 @@
 {
   "title": "Prieteni",
-  "intro": "Prietenii pot să-și scrie între ei. Poți fi găsit doar dacă ai bifat „Apar în comunitate”, iar cererile le poți opri din Setări, la Confidențialitate.",
+  "intro": "Prietenii pot să-și scrie între ei. Cererile de prietenie le poți opri din Setări, la Confidențialitate.",
   "tabsLabel": "Secțiuni de prieteni",
   "tabs": {
     "friends": "Prieteni",
@@ -28,7 +28,6 @@
   },
   "errors": {
     "notAllowed": "Această persoană nu primește cereri de prietenie.",
-    "notListed": "Bifează „Apar în comunitate” în Setări, la Confidențialitate, ca să folosești prietenii.",
     "tooMany": "Prea multe cereri într-un timp scurt. Încearcă mai târziu.",
     "failed": "Nu am putut face asta. Încearcă din nou."
   },
@@ -62,11 +61,9 @@
   },
   "find": {
     "label": "Caută după nume sau după @handle",
-    "hint": "Scrie cel puțin {min} caractere. Apar doar oamenii care au bifat „Apar în comunitate”.",
+    "hint": "Scrie cel puțin {min} caractere.",
     "results": "Rezultatele căutării",
-    "none": "Nu am găsit pe nimeni.",
-    "notListed": "Ca să cauți oameni, bifează mai întâi „Apar în comunitate”.",
-    "notListedLink": "Deschide setările de confidențialitate"
+    "none": "Nu am găsit pe nimeni."
   },
   "suggestions": {
     "title": "Sugestii",
@@ -75,7 +72,6 @@
     "mutual": "vă urmăriți reciproc"
   },
   "profile": {
-    "notListed": "Ca să adaugi prieteni, bifează „Apar în comunitate”.",
     "stateError": "Nu am putut verifica starea prieteniei."
   },
   "settings": {

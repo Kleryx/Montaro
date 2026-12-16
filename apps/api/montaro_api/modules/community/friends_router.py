@@ -36,9 +36,8 @@ async def list_friends(
 
 @router.get("/search", response_model=SearchOut)
 async def search_users(q: Annotated[SearchText, Query()], db: Db, user: User) -> SearchOut:
-    """Finds people by name or handle. Only people who agreed to be listed in the community;
-    never the people the caller blocked or who blocked the caller. Needs the caller's own
-    opt-in (403 `not_listed`)."""
+    """Finds people by name or handle; never the people the caller blocked or who blocked the
+    caller, nor deleted accounts."""
     return await friends.search_users(db, user.id, q)
 
 

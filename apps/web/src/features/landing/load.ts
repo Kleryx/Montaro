@@ -14,7 +14,7 @@ export type LandingTrails =
   | { kind: 'ok'; trails: TrailSummary[]; popular: boolean }
   | { kind: 'unavailable' };
 
-/** A member who chose to be listed (#1177): a display name and the month of joining, nothing more. */
+/** A new member (#1177): a display name and the month of joining, nothing more. */
 export const membersSchema = z.object({
   items: z.array(z.object({ name: z.string(), joined_at: z.string() })),
 });
@@ -35,7 +35,7 @@ export interface LandingLinks {
 export interface LandingData {
   trails: LandingTrails;
   links: LandingLinks;
-  /** New members who opted in to be listed (#1177); empty when none or when they could not load. */
+  /** The newest members (#1177); empty when none or when they could not load. */
   members: LandingMember[];
   /** The line of a real trail (the longest), `[lon, lat]` points, for the hero animation (#685); null when unknown. */
   route: [number, number][] | null;

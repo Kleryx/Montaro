@@ -17,6 +17,7 @@ import {
   requestPhotoUpload,
 } from './client';
 import { PhotoPicker, type PickedPhoto } from './PhotoPicker';
+import { RulesGate } from './safety/RulesGate';
 import { type PickedPlace, PlacePicker } from './PlacePicker';
 import { MAX_POST_PHOTOS, MAX_POST_TEXT, type Post } from './schemas';
 
@@ -171,8 +172,7 @@ export function Composer({
   const ownMissing = photos.length > 0 && !ownContent;
   const blocked = textMissing || placeMissing || activityMissing || ownMissing;
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit() {
     if (blocked || busy) return;
     setBusy(true);
     setError(null);
@@ -203,8 +203,7 @@ export function Composer({
     }
 
     // The place of the photos is the one the author picked for the post, never read from the file.
-    const photoPlace =
-      place && kind !== 'activity' ? { kind: place.kind, id: place.id } : null;
+    const photoPlace = place && kind !== 'activity' ? { kind: place.kind, id: place.id } : null;
     const body: CreatePostBody = {
       type: kind,
       text: text.trim(),
@@ -243,148 +242,161 @@ export function Composer({
 
   const textId = `${id}-text`;
   return (
-    <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4" noValidate>
-      <Select
-        label={t('composer.kind')}
-        value={kind}
-        onValueChange={(value) => {
-          setKind(value as Kind);
-          if (value === 'activity') setPlace(null);
-        }}
-        options={KINDS.map((value) => ({ value, label: t(`composer.kinds.${value}`) }))}
-        disabled={busy || preset?.kind === 'activity'}
-      />
+    <RulesGate>
+      {(requestRules) => (
+        <form
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault();
+            if (blocked || busy) return;
+            // The API refuses a first post until the community rules are accepted (#1395).
+            requestRules(() => void submit());
+          }}
+          className="flex flex-col gap-4"
+          noValidate
+        >
+          <Select
+            label={t('composer.kind')}
+            value={kind}
+            onValueChange={(value) => {
+              setKind(value as Kind);
+              if (value === 'activity') setPlace(null);
+            }}
+            options={KINDS.map((value) => ({ value, label: t(`composer.kinds.${value}`) }))}
+            disabled={busy || preset?.kind === 'activity'}
+          />
 
-      {kind === 'activity' ? (
-        <>
-          {preset?.activity ? (
-            <p className="rounded-control border border-border bg-surface-muted px-3 py-2">
-              <span className="text-xs text-text-muted">{t('composer.activity')} · </span>
-              <strong>{preset.activity.name}</strong>
-            </p>
+          {kind === 'activity' ? (
+            <>
+              {preset?.activity ? (
+                <p className="rounded-control border border-border bg-surface-muted px-3 py-2">
+                  <span className="text-xs text-text-muted">{t('composer.activity')} · </span>
+                  <strong>{preset.activity.name}</strong>
+                </p>
+              ) : (
+                <ActivityChoice activityId={activityId} onChange={setActivityId} />
+              )}
+              <fieldset className="flex flex-col gap-2" disabled={busy}>
+                <legend className="text-sm font-medium">{t('composer.shareWhat')}</legend>
+                <Checkbox
+                  label={t('composer.shareStats')}
+                  checked={showStats}
+                  onCheckedChange={(value) => setShowStats(value === true)}
+                />
+                <Checkbox
+                  label={t('composer.shareMap')}
+                  checked={showMap}
+                  onCheckedChange={(value) => setShowMap(value === true)}
+                />
+                <p className="text-xs text-text-muted">{t('composer.sharePrivacy')}</p>
+              </fieldset>
+            </>
           ) : (
-            <ActivityChoice activityId={activityId} onChange={setActivityId} />
+            <PlacePicker
+              value={place}
+              onChange={setPlace}
+              onlyTrails={kind === 'trail'}
+              required={kind === 'trail'}
+              label={t(kind === 'trail' ? 'composer.trail' : 'composer.placeOptional')}
+            />
           )}
-          <fieldset className="flex flex-col gap-2" disabled={busy}>
-            <legend className="text-sm font-medium">{t('composer.shareWhat')}</legend>
-            <Checkbox
-              label={t('composer.shareStats')}
-              checked={showStats}
-              onCheckedChange={(value) => setShowStats(value === true)}
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor={textId} className="text-sm font-medium">
+              {t('composer.text')}
+              {needsText ? <span className="text-critical-text"> *</span> : null}
+            </label>
+            <textarea
+              id={textId}
+              value={text}
+              maxLength={MAX_POST_TEXT}
+              rows={4}
+              disabled={busy}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={t(`composer.placeholders.${kind}`)}
+              className="mt-ease min-h-28 w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-focus"
             />
+            <p
+              className={`text-right text-xs ${text.length >= MAX_POST_TEXT * 0.9 ? 'font-medium text-critical-text' : 'text-text-muted'}`}
+            >
+              {text.length}/{MAX_POST_TEXT}
+            </p>
+          </div>
+
+          <PhotoPicker
+            photos={photos}
+            disabled={busy}
+            problems={problems}
+            onAdd={addFiles}
+            onChange={(key, patch) => patchPhoto(key, patch)}
+            onRemove={removePhoto}
+            onMove={movePhoto}
+          />
+          {photos.length > 0 ? (
             <Checkbox
-              label={t('composer.shareMap')}
-              checked={showMap}
-              onCheckedChange={(value) => setShowMap(value === true)}
+              label={t('composer.ownContent')}
+              checked={ownContent}
+              disabled={busy}
+              onCheckedChange={(value) => setOwnContent(value === true)}
             />
-            <p className="text-xs text-text-muted">{t('composer.sharePrivacy')}</p>
-          </fieldset>
-        </>
-      ) : (
-        <PlacePicker
-          value={place}
-          onChange={setPlace}
-          onlyTrails={kind === 'trail'}
-          required={kind === 'trail'}
-          label={t(kind === 'trail' ? 'composer.trail' : 'composer.placeOptional')}
-        />
+          ) : null}
+
+          <Select
+            label={t('composer.visibility')}
+            value={visibility}
+            onValueChange={(value) => setVisibility(value as 'public' | 'followers')}
+            options={[
+              { value: 'followers', label: t('visibility.followers') },
+              { value: 'public', label: t('visibility.public') },
+            ]}
+            hint={t(`composer.visibilityHint.${visibility}`)}
+            disabled={busy}
+          />
+
+          {error ? (
+            <Callout variant="critical" title={t('composer.failed')}>
+              {t(`errors.${errorKey(error)}`)}
+            </Callout>
+          ) : null}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-text-muted" role="status">
+              {blocked && !busy
+                ? textMissing
+                  ? t('composer.needText')
+                  : placeMissing
+                    ? t('composer.needTrail')
+                    : activityMissing
+                      ? t('composer.needActivity')
+                      : t('composer.needOwn')
+                : busy
+                  ? t('composer.posting')
+                  : ''}
+            </p>
+            <Button
+              type="submit"
+              size="lg"
+              className="min-w-40"
+              disabled={blocked || busy}
+              icon={
+                busy ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-5 motion-safe:animate-spin"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  >
+                    <path d="M12 3a9 9 0 1 0 9 9" />
+                  </svg>
+                ) : undefined
+              }
+            >
+              {busy ? t('composer.posting') : t('composer.submit')}
+            </Button>
+          </div>
+        </form>
       )}
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor={textId} className="text-sm font-medium">
-          {t('composer.text')}
-          {needsText ? <span className="text-critical-text"> *</span> : null}
-        </label>
-        <textarea
-          id={textId}
-          value={text}
-          maxLength={MAX_POST_TEXT}
-          rows={4}
-          disabled={busy}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={t(`composer.placeholders.${kind}`)}
-          className="mt-ease min-h-28 w-full rounded-control border-[1.5px] border-border-strong bg-surface p-3 text-base text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-focus"
-        />
-        <p
-          className={`text-right text-xs ${text.length >= MAX_POST_TEXT * 0.9 ? 'font-medium text-critical-text' : 'text-text-muted'}`}
-        >
-          {text.length}/{MAX_POST_TEXT}
-        </p>
-      </div>
-
-      <PhotoPicker
-        photos={photos}
-        disabled={busy}
-        problems={problems}
-        onAdd={addFiles}
-        onChange={(key, patch) => patchPhoto(key, patch)}
-        onRemove={removePhoto}
-        onMove={movePhoto}
-      />
-      {photos.length > 0 ? (
-        <Checkbox
-          label={t('composer.ownContent')}
-          checked={ownContent}
-          disabled={busy}
-          onCheckedChange={(value) => setOwnContent(value === true)}
-        />
-      ) : null}
-
-      <Select
-        label={t('composer.visibility')}
-        value={visibility}
-        onValueChange={(value) => setVisibility(value as 'public' | 'followers')}
-        options={[
-          { value: 'followers', label: t('visibility.followers') },
-          { value: 'public', label: t('visibility.public') },
-        ]}
-        hint={t(`composer.visibilityHint.${visibility}`)}
-        disabled={busy}
-      />
-
-      {error ? (
-        <Callout variant="critical" title={t('composer.failed')}>
-          {t(`errors.${errorKey(error)}`)}
-        </Callout>
-      ) : null}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-text-muted" role="status">
-          {blocked && !busy
-            ? textMissing
-              ? t('composer.needText')
-              : placeMissing
-                ? t('composer.needTrail')
-                : activityMissing
-                  ? t('composer.needActivity')
-                  : t('composer.needOwn')
-            : busy
-              ? t('composer.posting')
-              : ''}
-        </p>
-        <Button
-          type="submit"
-          size="lg"
-          className="min-w-40"
-          disabled={blocked || busy}
-          icon={
-            busy ? (
-              <svg
-                viewBox="0 0 24 24"
-                className="size-5 motion-safe:animate-spin"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-              >
-                <path d="M12 3a9 9 0 1 0 9 9" />
-              </svg>
-            ) : undefined
-          }
-        >
-          {busy ? t('composer.posting') : t('composer.submit')}
-        </Button>
-      </div>
-    </form>
+    </RulesGate>
   );
 }

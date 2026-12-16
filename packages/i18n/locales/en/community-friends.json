@@ -1,6 +1,6 @@
 {
   "title": "Friends",
-  "intro": "Friends can write to each other. You can be found only if you turned on “Appear in the community”, and you can stop requests in Settings, under Privacy.",
+  "intro": "Friends can write to each other. You can turn off friend requests in Settings, under Privacy.",
   "tabsLabel": "Friends sections",
   "tabs": {
     "friends": "Friends",
@@ -28,7 +28,6 @@
   },
   "errors": {
     "notAllowed": "This person does not accept friend requests.",
-    "notListed": "Turn on “Appear in the community” in Settings, under Privacy, to use friends.",
     "tooMany": "Too many requests in a short time. Try again later.",
     "failed": "Could not do that. Try again."
   },
@@ -62,11 +61,9 @@
   },
   "find": {
     "label": "Search by name or @handle",
-    "hint": "Type at least {min} characters. Only people who turned on “Appear in the community” show up.",
+    "hint": "Type at least {min} characters.",
     "results": "Search results",
-    "none": "Nobody found.",
-    "notListed": "To search for people, first turn on “Appear in the community”.",
-    "notListedLink": "Open privacy settings"
+    "none": "Nobody found."
   },
   "suggestions": {
     "title": "Suggestions",
@@ -75,7 +72,6 @@
     "mutual": "you follow each other"
   },
   "profile": {
-    "notListed": "To add friends, turn on “Appear in the community”.",
     "stateError": "Could not check the friendship status."
   },
   "settings": {

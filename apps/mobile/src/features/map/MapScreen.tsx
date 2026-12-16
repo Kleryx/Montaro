@@ -1,5 +1,4 @@
 import type { CameraRef, MapRef, PressEvent } from '@maplibre/maplibre-react-native';
-import { ALL_LAYER_GROUPS } from '@montaro/map-style';
 import * as Location from 'expo-location';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
@@ -13,10 +12,19 @@ import { useTranslations } from 'use-intl';
 import { webUrl } from '@/features/auth/config';
 import { usePreferences } from '@/providers/preferences';
 
-import { enabledGroupsFrom, LayersPanel, toggleGroup } from './LayersPanel';
+import {
+  availableToggles,
+  type Basemap,
+  DEFAULT_CHOICES,
+  enabledGroupsFor,
+  groupsWithData,
+  type LayerChoices,
+  loadLayerChoices,
+  saveLayerChoices,
+} from './layerChoices';
+import { LayersPanel } from './LayersPanel';
 import { MapControls } from './MapControls';
 import { MontaroMapView } from './MontaroMapView';
-import { loadDisabledGroups, saveDisabledGroups } from './styleCache';
 import { TrailHighlight, TrailPickCard, useTrailPick } from './TrailPick';
 import { afterCompass, nextTrackingMode, type TrackingMode } from './tracking';
 
@@ -35,14 +43,15 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
   const [permission, setPermission] = useState<Permission>('unknown');
   const [bearing, setBearing] = useState(0);
   const [layersOpen, setLayersOpen] = useState(false);
-  const [disabled, setDisabled] = useState<string[]>([]);
+  const [choices, setChoices] = useState<LayerChoices>(DEFAULT_CHOICES);
+  const [sources, setSources] = useState<Record<string, string | null | undefined>>({});
   const pick = useTrailPick(mapRef);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    void loadDisabledGroups().then((groups) => {
-      if (alive) setDisabled(groups);
+    void loadLayerChoices().then((saved) => {
+      if (alive) setChoices(saved);
     });
     void Location.getForegroundPermissionsAsync()
       .then((result) => {
@@ -97,13 +106,23 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
     }
   }, [locale, t]);
 
-  const onToggle = useCallback((group: string) => {
-    setDisabled((current) => {
-      const next = toggleGroup(current, group);
-      void saveDisabledGroups(next).catch(() => undefined);
+  const updateChoices = useCallback((change: (current: LayerChoices) => LayerChoices) => {
+    setChoices((current) => {
+      const next = change(current);
+      void saveLayerChoices(next).catch(() => undefined);
       return next;
     });
   }, []);
+  const onToggle = useCallback(
+    (id: string, shown: boolean) =>
+      updateChoices((current) => ({ ...current, shown: { ...current.shown, [id]: shown } })),
+    [updateChoices],
+  );
+  const onBasemap = useCallback(
+    (basemap: Basemap) => updateChoices((current) => ({ ...current, basemap })),
+    [updateChoices],
+  );
+  const enabledGroups = enabledGroupsFor(choices);
 
   const onPress = useCallback(
     (event: NativeSyntheticEvent<PressEvent>) => {
@@ -123,7 +142,9 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
   return (
     <View style={[styles.fill, { backgroundColor: palette.bg }]}>
       <MontaroMapView
-        enabledGroups={enabledGroupsFrom(ALL_LAYER_GROUPS, disabled)}
+        enabledGroups={enabledGroups}
+        basemap={choices.basemap}
+        onSources={setSources}
         trackingMode={mode}
         onTrackingModeChange={setMode}
         showUserLocation={permission === 'granted'}
@@ -149,7 +170,10 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
       {layersOpen ? (
         <View style={styles.panel}>
           <LayersPanel
-            disabled={disabled}
+            choices={choices}
+            toggles={availableToggles(sources)}
+            activeGroups={groupsWithData(enabledGroups, sources)}
+            onBasemap={onBasemap}
             onToggle={onToggle}
             onClose={() => setLayersOpen(false)}
           />

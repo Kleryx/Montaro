@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ALL_LAYER_GROUPS, buildStyle, type MapLocale, type MapTheme } from '@montaro/map-style';
+import { ALL_LAYER_GROUPS, buildStyle, groupOf, type MapLocale, type MapTheme } from '@montaro/map-style';
 import { File, Paths } from 'expo-file-system';
 
+import type { Basemap } from './layerChoices';
 import { fetchMapConfig, mapConfigSchema, withDataVersion, type MapConfigResponse } from './config';
 
 export const MAP_CONFIG_STORAGE_KEY = 'montaro:map-config';
@@ -58,8 +59,9 @@ export function styleFileName(
   locale: MapLocale,
   enabledGroups?: readonly string[],
   terrain3d = false,
+  basemap: Basemap = 'map',
 ): string {
-  const base = `map-style-${theme}-${locale}${terrain3d ? '-3d' : ''}`;
+  const base = `map-style-${theme}-${locale}${terrain3d ? '-3d' : ''}${basemap === 'map' ? '' : `-${basemap}`}`;
   if (!enabledGroups) return `${base}.json`;
   const enabled = new Set(enabledGroups);
   if (ALL_LAYER_GROUPS.every((group) => enabled.has(group))) return `${base}.json`;
@@ -94,6 +96,8 @@ export interface ResolveOptions {
   enabledGroups?: readonly string[];
   /** 3D terrain (#1315), as on the web: the elevation source raised 1.3 times. */
   terrain3d?: boolean;
+  /** The base map chosen in the layers panel; `hybrid` is the satellite image with the names. */
+  basemap?: Basemap;
   /** Replaces the network call (used by other features and by tests later). */
   fetchConfig?: () => Promise<MapConfigResponse>;
 }
@@ -108,6 +112,7 @@ export async function resolveMapStyle(options: ResolveOptions): Promise<Resolved
     locale,
     enabledGroups,
     terrain3d = false,
+    basemap = 'map',
     fetchConfig = fetchWithTimeout,
   } = options;
   let config: MapConfigResponse;
@@ -137,18 +142,46 @@ export async function resolveMapStyle(options: ResolveOptions): Promise<Resolved
     // ("Unable to parse resourceUrl data:…"); the mobile style leaves it out (#1315).
     outsideRelief: false,
   });
+  applyBasemap(style, basemap);
   // Same terrain as the web's 3D button: the `terrain` elevation source, exaggerated 1.3 times.
   if (terrain3d && style.sources.terrain) {
     style.terrain = { source: 'terrain', exaggeration: TERRAIN_EXAGGERATION };
   }
   try {
     const styleUri = writeStyleFile(
-      styleFileName(theme, locale, enabledGroups, terrain3d),
+      styleFileName(theme, locale, enabledGroups, terrain3d, basemap),
       JSON.stringify(style),
     );
     return { styleUri, config, source };
   } catch {
     throw new MapUnavailableError('style_write_failed', 'The map style could not be saved.');
+  }
+}
+
+/** Layers the style hides until a panel turns them on (`layout.visibility: none`). */
+const SHOWN_WHEN_BUILT = new Set(['satellite', 'slope']);
+/** Only on the drawn map. */
+const MAP_ONLY_LAYERS = new Set(['buildings']);
+/** Labels that get light text on a dark halo over the image (as on the web). */
+const HYBRID_LABELS = new Set(['places', 'pois', 'peaks', 'trails-labels']);
+const HYBRID_TEXT = { 'text-color': '#FFFFFF', 'text-halo-color': '#1B1F1C', 'text-halo-width': 1.8 };
+
+/**
+ * What the web does at run time with `setLayoutProperty`, done once in the file: the satellite and
+ * slope layers are shown when their group is in the style, and over the image the buildings go
+ * and the names get light text.
+ */
+function applyBasemap(style: ReturnType<typeof buildStyle>, basemap: Basemap): void {
+  const hybrid = basemap === 'hybrid';
+  style.layers = style.layers.filter((layer) => !(hybrid && MAP_ONLY_LAYERS.has(layer.id)));
+  for (const layer of style.layers) {
+    const group = groupOf(layer);
+    if (group && SHOWN_WHEN_BUILT.has(group)) {
+      layer.layout = { ...(layer.layout ?? {}), visibility: 'visible' } as never;
+    }
+    if (hybrid && layer.type === 'symbol' && HYBRID_LABELS.has(layer.id)) {
+      layer.paint = { ...(layer.paint ?? {}), ...HYBRID_TEXT } as never;
+    }
   }
 }
 

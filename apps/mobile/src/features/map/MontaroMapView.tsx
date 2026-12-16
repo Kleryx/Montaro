@@ -8,7 +8,7 @@ import {
   type ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native';
 import type { MapTheme } from '@montaro/map-style';
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useEffect } from 'react';
 import { type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { IconText } from '@/components/ui/StatusIcon';
@@ -19,6 +19,7 @@ import { usePreferences } from '@/providers/preferences';
 
 import { MapAttribution } from './MapAttribution';
 import { fromCameraTracking, toCameraTracking, type TrackingMode } from './tracking';
+import type { Basemap } from './layerChoices';
 import { useMapStyle } from './useMapStyle';
 
 /** Center of Romania, shown until the user's position or another camera is set. */
@@ -42,6 +43,10 @@ export interface MontaroMapViewProps {
   terrain3d?: boolean;
   /** Space on the left of the attribution, in points. */
   attributionInset?: number;
+  /** The base map chosen in the layers panel (#1354); the drawn map when omitted. */
+  basemap?: Basemap;
+  /** Called with the map sources once the style is ready (which layers have data). */
+  onSources?(sources: Record<string, string | null | undefined>): void;
 }
 
 /**
@@ -61,11 +66,23 @@ export function MontaroMapView({
   children,
   attributionInset = 12,
   terrain3d = false,
+  basemap = 'map',
+  onSources,
 }: MontaroMapViewProps): ReactNode {
   const t = useTranslations('mobile-map');
   const { palette, theme, locale } = usePreferences();
   const insets = useSafeAreaInsets();
-  const { state, reload } = useMapStyle(theme as MapTheme, locale, enabledGroups, terrain3d);
+  const { state, reload } = useMapStyle(
+    theme as MapTheme,
+    locale,
+    enabledGroups,
+    terrain3d,
+    basemap,
+  );
+  const readySources = state.status === 'ready' ? state.style.config.sources : null;
+  useEffect(() => {
+    if (readySources) onSources?.(readySources);
+  }, [readySources, onSources]);
 
   if (state.status === 'loading') {
     return (
