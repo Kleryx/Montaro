@@ -27,16 +27,27 @@ function VerifiedIcon() {
   );
 }
 
-/** On `/guides`: a button to the verified list (#1416) and a link to the application form. */
+/** A document with a plus: sending an application. */
+function ApplyIcon() {
+  return (
+    <svg {...ICON} aria-hidden="true" className="shrink-0">
+      <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z" />
+      <path d="M14 3v5h5M12 11.5v6M9 14.5h6" />
+    </svg>
+  );
+}
+
+/** On `/guides`: buttons to the verified list (#1416) and to the application form (#1417). */
 export function VerifiedGuideLinks() {
   const c = useCopy();
   return (
-    <nav className="flex flex-wrap items-center gap-x-4 gap-y-3">
+    <nav className="flex flex-wrap items-center gap-3">
       <Link href="/guides/verified" className={buttonVariants({ variant: 'primary' })}>
         <VerifiedIcon />
         {c.link.all}
       </Link>
-      <Link href="/guides/apply" className="inline-flex min-h-11 items-center underline">
+      <Link href="/guides/apply" className={buttonVariants({ variant: 'secondary' })}>
+        <ApplyIcon />
         {c.link.apply}
       </Link>
     </nav>

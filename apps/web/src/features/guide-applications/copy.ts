@@ -34,7 +34,7 @@ const COPY = {
     },
     link: {
       all: 'Ghizi montani verificați',
-      apply: 'Ești ghid montan? Aplică pentru verificare',
+      apply: 'Ești ghid montan? Aplică aici',
     },
     trail: 'Pentru ture dificile, poți merge cu un ghid',
     apply: {
@@ -167,7 +167,7 @@ const COPY = {
     },
     link: {
       all: 'Verified mountain guides',
-      apply: 'Are you a mountain guide? Apply for verification',
+      apply: 'Are you a mountain guide? Apply here',
     },
     trail: 'For difficult hikes, you can go with a guide',
     apply: {
