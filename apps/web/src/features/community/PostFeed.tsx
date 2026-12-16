@@ -29,7 +29,7 @@ export function PostFeed({
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
   });
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, error } = query;
 
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -111,7 +111,7 @@ export function PostFeed({
       <div ref={end} />
       {query.isFetchNextPageError ? (
         <Callout variant="critical" title={t('feed.moreFailed')}>
-          {t(`errors.${errorKey(query.error)}`)}
+          {t(`errors.${errorKey(error)}`)}
         </Callout>
       ) : null}
       {hasNextPage ? (
