@@ -93,7 +93,7 @@ async def put_member_opt_in(payload: MemberOptInIn, db: Db, user: User) -> Membe
 
 @router.get("/public/new-members", response_model=NewMemberList)
 async def list_new_members(db: Db) -> NewMemberList:
-    """The newest members who chose to be listed. Public: no login, and only opted-in people."""
+    """The newest members: name and joining month only. Public: no login."""
     return NewMemberList(
         items=[NewMemberOut(**item) for item in await service.new_public_members(db)]
     )

@@ -28,8 +28,7 @@
   },
   "settings": {
     "heading": "Profil în comunitate",
-    "explanation": "Dacă alegi să apari în comunitate, alți membri îți pot vedea pagina de profil și numele apare printre membrii noi de pe prima pagină. Implicit nimic nu e public, iar fiecare parte a profilului rămâne privată până o activezi.",
-    "optIn": "Apar în comunitate",
+    "explanation": "Ceilalți membri îți pot vedea pagina de profil. Fiecare parte a profilului rămâne privată până o activezi.",
     "loading": "Se încarcă…",
     "loadError": "Nu am putut încărca setările profilului.",
     "saveError": "Nu am putut salva. Încearcă din nou.",

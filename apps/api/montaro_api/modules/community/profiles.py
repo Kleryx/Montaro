@@ -1,7 +1,7 @@
 """The public profile and the showcase of the community (#1337).
 
-Privacy: the profile page exists only for people who agreed to be listed (`member_opt_ins`, the
-switch in Settings); inside it every part is private until the person turns it on. The showcase
+Privacy: every active member has a profile page (owner, 16.12.2026: everyone is visible in the
+community); inside it every part is private until the person turns it on. The showcase
 holds at most three achievements that the person really unlocked. Recent trips are only the
 person's public activity posts, which already follow the rules of an activity post (no exact
 track, route delayed). There is no ranking: nothing here orders or compares people.
@@ -37,7 +37,6 @@ from montaro_api.modules.community.profiles_schemas import (
 )
 from montaro_api.modules.community.safety_schema import BLOCKS
 from montaro_api.modules.community.schema import FOLLOWS, POSTS
-from montaro_api.modules.privacy.schema import MEMBER_OPT_INS
 
 RECENT_TRIPS = 5
 _DEFINITIONS = {d.id: d for d in CATALOG}
@@ -116,7 +115,7 @@ def _settings(doc: Document) -> ProfileSettings:
 async def _my_profile(db: Database, user_id: uuid.UUID, doc: Document) -> MyProfile:
     return MyProfile(
         handle=doc["handle"],
-        listed=await db[MEMBER_OPT_INS].find_one({"_id": user_id}, {"_id": 1}) is not None,
+        listed=True,
         bio=doc["bio"],
         regions=await _regions(db, list(doc["region_ids"])),
         showcase=list(doc["showcase"]),
@@ -188,8 +187,6 @@ async def public_profile(
     if user is None:
         raise _not_found()
     if not is_self:
-        if await db[MEMBER_OPT_INS].find_one({"_id": owner_id}, {"_id": 1}) is None:
-            raise _not_found()
         blocked_by_them = await db[BLOCKS].find_one(
             {"blocker_id": owner_id, "blocked_id": viewer_id}, {"_id": 1}
         )

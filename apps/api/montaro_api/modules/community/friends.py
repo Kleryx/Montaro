@@ -1,7 +1,7 @@
 """Friends of the community (issue #1374): requests, the list, search and suggestions.
 
-Privacy: only people who agreed to be listed (`member_opt_ins`, "Apar în comunitate") can be found,
-asked or suggested, and only a listed person can ask. A person who turned `who_can_friend` to
+Privacy: every active member can be found, asked or suggested (owner, 16.12.2026: everyone is
+visible in the community, there is no opt-in). A person who turned `who_can_friend` to
 `nobody` can still be found but gets no new requests. Blocking (`safety.py`, #1341) ends a
 friendship and deletes the requests between the two; a blocked pair is invisible to each other
 here. Nothing here stores or shows a position.
@@ -40,7 +40,6 @@ from montaro_api.modules.community.friends_schemas import (
 from montaro_api.modules.community.profiles_schema import PROFILES
 from montaro_api.modules.community.schema import FOLLOWS
 from montaro_api.modules.community.schemas import Author
-from montaro_api.modules.privacy.schema import MEMBER_OPT_INS
 
 SEARCH_LIMIT = 20
 SUGGESTION_LIMIT = 20
@@ -73,27 +72,14 @@ def _not_found(what: str = "Person") -> AppError:
 # --- people -----------------------------------------------------------------------------------
 
 
-async def _is_listed(db: Database, user_id: uuid.UUID) -> bool:
-    return await db[MEMBER_OPT_INS].find_one({"_id": user_id}, {"_id": 1}) is not None
-
-
-async def _require_listed(db: Database, user_id: uuid.UUID) -> None:
-    """Asking and searching show the person to others, so they need the opt-in themselves."""
-    if not await _is_listed(db, user_id):
-        raise AppError(
-            "not_listed", 403, "Turn on “Appear in the community” to use friends."
-        )  # fmt: skip
-
-
 async def _target(db: Database, viewer_id: uuid.UUID, target_id: uuid.UUID) -> Document:
-    """An active, listed person who is not blocked in either direction, else a plain 404."""
+    """An active person who is not blocked in either direction, else a plain 404."""
     user = await db[m.USERS].find_one(
         {"_id": target_id, "deleted_at": None}, {"display_name": 1, "avatar": 1}
     )
     if (
         user is None
         or target_id == viewer_id
-        or not await _is_listed(db, target_id)
         or await safety.is_blocked_between(db, viewer_id, target_id)
     ):
         raise _not_found()
@@ -141,7 +127,6 @@ async def send_request(db: Database, user_id: uuid.UUID, target_id: uuid.UUID) -
     if target_id == user_id:
         raise _invalid("user_id", "invalid")
     await safety.require_not_suspended(db, user_id)
-    await _require_listed(db, user_id)
     await _target(db, user_id, target_id)
     key = pair_key(user_id, target_id)
     existing = await db[FRIENDSHIPS].find_one({"pair_key": key})
@@ -317,9 +302,8 @@ def _name_pattern(text: str) -> str:
 
 
 async def search_users(db: Database, user_id: uuid.UUID, text: str) -> SearchOut:
-    """People who agreed to be listed, by part of the name or the start of the handle. Never the
+    """People by part of the name or the start of the handle. Never the
     caller, people the caller blocked or who blocked the caller, or deleted accounts."""
-    await _require_listed(db, user_id)
     blocked = await safety.blocked_between(db, user_id)
     by_name = await db[m.USERS].distinct(
         "_id",
@@ -329,8 +313,7 @@ async def search_users(db: Database, user_id: uuid.UUID, text: str) -> SearchOut
         "_id", {"handle": {"$regex": f"^{re.escape(text.lower())}"}}
     )
     candidates = list({*by_name[:CANDIDATE_CAP], *by_handle[:CANDIDATE_CAP]} - {user_id, *blocked})
-    listed = await db[MEMBER_OPT_INS].distinct("_id", {"_id": {"$in": candidates}})
-    users, handles = await _people(db, set(listed))
+    users, handles = await _people(db, set(candidates))
     relations = {
         _other(f, user_id): f
         async for f in db[FRIENDSHIPS].find({"user_ids": user_id, "status": {"$in": ["pending", "accepted"]}})
@@ -371,11 +354,12 @@ async def suggestions(db: Database, user_id: uuid.UUID) -> SuggestionsOut:
     async for f in db[FRIENDSHIPS].find({"user_ids": user_id}, {"user_ids": 1}):
         excluded.add(_other(f, user_id))
     candidates -= excluded
-    listed = set(await db[MEMBER_OPT_INS].distinct("_id", {"_id": {"$in": list(candidates)}}))
     closed = set(
-        await db[PROFILES].distinct("_id", {"_id": {"$in": list(listed)}, "who_can_friend": "nobody"})
+        await db[PROFILES].distinct(
+            "_id", {"_id": {"$in": list(candidates)}, "who_can_friend": "nobody"}
+        )
     )
-    users, handles = await _people(db, listed - closed)
+    users, handles = await _people(db, candidates - closed)
     ranked = sorted(
         users,
         key=lambda i: (users[i].display_name.casefold(), str(i)),

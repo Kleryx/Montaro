@@ -29,18 +29,22 @@ export function ProfileFriendActions({
   const state = useQuery({
     queryKey: searchKey(handle),
     queryFn: ({ signal }) => searchPeople(handle, signal),
-    retry: (count, error) => !(error instanceof ApiError && [401, 403].includes(error.status)) && count < 2,
+    retry: (count, error) =>
+      !(error instanceof ApiError && [401, 403].includes(error.status)) && count < 2,
   });
   const person = state.data?.items.find((item) => item.user.id === userId);
   const relation = person?.relation;
-  const notListed = state.error instanceof ApiError && state.error.code === 'not_listed';
-  const failed = state.isError && !notListed;
+  const failed = state.isError;
   const canMessage = relation === 'friend' || following;
 
   return (
     <>
       {person && relation === 'none' && person.can_request ? (
-        <Button type="button" disabled={actions.add.isPending} onClick={() => actions.add.mutate(userId)}>
+        <Button
+          type="button"
+          disabled={actions.add.isPending}
+          onClick={() => actions.add.mutate(userId)}
+        >
           {t('add')}
         </Button>
       ) : null}
@@ -50,17 +54,31 @@ export function ProfileFriendActions({
       {relation === 'request_sent' ? (
         <>
           <p className="flex min-h-11 items-center text-text-muted">{t('state.sent')}</p>
-          <Button type="button" variant="ghost" disabled={actions.cancel.isPending} onClick={() => actions.cancel.mutate(userId)}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={actions.cancel.isPending}
+            onClick={() => actions.cancel.mutate(userId)}
+          >
             {t('cancel')}
           </Button>
         </>
       ) : null}
       {relation === 'request_received' ? (
         <>
-          <Button type="button" disabled={actions.accept.isPending} onClick={() => actions.accept.mutate(userId)}>
+          <Button
+            type="button"
+            disabled={actions.accept.isPending}
+            onClick={() => actions.accept.mutate(userId)}
+          >
             {t('accept')}
           </Button>
-          <Button type="button" variant="secondary" disabled={actions.decline.isPending} onClick={() => actions.decline.mutate(userId)}>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={actions.decline.isPending}
+            onClick={() => actions.decline.mutate(userId)}
+          >
             {t('decline')}
           </Button>
         </>
@@ -73,20 +91,19 @@ export function ProfileFriendActions({
           <Link href={`/community/messages?to=${encodeURIComponent(userId)}`}>{t('message')}</Link>
         </Button>
       ) : null}
-      {notListed ? (
-        <p className="flex min-h-11 items-center text-sm text-text-muted">
-          {t('profile.notListed')}{' '}
-          <Link href="/account/privacy" className="ml-1 underline">
-            {t('find.notListedLink')}
-          </Link>
-        </p>
-      ) : null}
       {failed ? (
-        <p role="alert" className="flex min-h-11 items-center text-sm font-semibold text-critical-text">
+        <p
+          role="alert"
+          className="flex min-h-11 items-center text-sm font-semibold text-critical-text"
+        >
           {t('profile.stateError')}
         </p>
       ) : null}
-      <ActionError error={actions.add.error ?? actions.accept.error ?? actions.decline.error ?? actions.cancel.error} />
+      <ActionError
+        error={
+          actions.add.error ?? actions.accept.error ?? actions.decline.error ?? actions.cancel.error
+        }
+      />
     </>
   );
 }

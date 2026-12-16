@@ -9,17 +9,14 @@ import {
   blockedKey,
   FOLLOW_POLICIES,
   fetchBlocked,
-  fetchMemberOptIn,
   fetchMyProfile,
   MAX_BIO,
   MAX_REGIONS,
   MAX_SHOWCASE,
-  memberOptInKey,
   type MyProfile,
   type MyProfilePatch,
   myProfileKey,
   patchMyProfile,
-  setMemberOptIn,
   type FollowPolicy,
   type ShowFlag,
 } from '@/features/community/profile-api';
@@ -55,7 +52,10 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
     queryKey: ['community', 'massifs'],
     queryFn: ({ signal }) => fetchMassifs(signal),
   });
-  const achievements = useQuery({ queryKey: achievementsKey, queryFn: ({ signal }) => fetchAchievements(signal) });
+  const achievements = useQuery({
+    queryKey: achievementsKey,
+    queryFn: ({ signal }) => fetchAchievements(signal),
+  });
   const save = useMutation({
     mutationFn: (patch: MyProfilePatch) => patchMyProfile(patch),
     onSuccess: (data) => {
@@ -93,14 +93,20 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           label={t('settings.whoCanFollow')}
           value={profile.settings.who_can_follow}
           disabled={save.isPending}
-          options={FOLLOW_POLICIES.map((value) => ({ value, label: t(`settings.follow.${value}`) }))}
+          options={FOLLOW_POLICIES.map((value) => ({
+            value,
+            label: t(`settings.follow.${value}`),
+          }))}
           onValueChange={(value) => save.mutate({ who_can_follow: value as FollowPolicy })}
         />
         <Select
           label={friends('settings.whoCanFriend')}
           value={profile.settings.who_can_friend}
           disabled={save.isPending}
-          options={FOLLOW_POLICIES.map((value) => ({ value, label: friends(`settings.friend.${value}`) }))}
+          options={FOLLOW_POLICIES.map((value) => ({
+            value,
+            label: friends(`settings.friend.${value}`),
+          }))}
           onValueChange={(value) => save.mutate({ who_can_friend: value as FollowPolicy })}
         />
       </fieldset>
@@ -132,9 +138,13 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
         </div>
 
         <fieldset className="flex flex-col gap-1">
-          <legend className="text-lg font-semibold">{t('settings.regions', { max: MAX_REGIONS })}</legend>
+          <legend className="text-lg font-semibold">
+            {t('settings.regions', { max: MAX_REGIONS })}
+          </legend>
           {massifs.isPending ? <Skeleton className="h-11" label={t('settings.loading')} /> : null}
-          {massifs.isError ? <Callout variant="critical" title={t('settings.regionsError')} /> : null}
+          {massifs.isError ? (
+            <Callout variant="critical" title={t('settings.regionsError')} />
+          ) : null}
           {massifs.isSuccess && massifs.data.items.length === 0 ? (
             <p className="text-text-muted">{t('settings.regionsNone')}</p>
           ) : null}
@@ -152,10 +162,16 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-1">
-          <legend className="text-lg font-semibold">{t('settings.showcase', { max: MAX_SHOWCASE })}</legend>
+          <legend className="text-lg font-semibold">
+            {t('settings.showcase', { max: MAX_SHOWCASE })}
+          </legend>
           <p className="text-text-muted">{t('settings.showcaseHint')}</p>
-          {achievements.isPending ? <Skeleton className="h-11" label={t('settings.loading')} /> : null}
-          {achievements.isError ? <Callout variant="critical" title={t('settings.showcaseError')} /> : null}
+          {achievements.isPending ? (
+            <Skeleton className="h-11" label={t('settings.loading')} />
+          ) : null}
+          {achievements.isError ? (
+            <Callout variant="critical" title={t('settings.showcaseError')} />
+          ) : null}
           {achievements.isSuccess && unlocked.length === 0 ? (
             <p className="text-text-muted">{t('settings.showcaseNone')}</p>
           ) : null}
@@ -204,14 +220,22 @@ function BlockedUsers() {
       </h3>
       <p className="text-text-muted">{t('settings.blocked.hint')}</p>
       {blocked.isPending ? <Skeleton className="h-11" label={t('settings.loading')} /> : null}
-      {blocked.isError ? <Callout variant="critical" title={t('settings.blocked.loadError')} /> : null}
-      {blocked.isSuccess && blocked.data.items.length === 0 ? <p>{t('settings.blocked.none')}</p> : null}
+      {blocked.isError ? (
+        <Callout variant="critical" title={t('settings.blocked.loadError')} />
+      ) : null}
+      {blocked.isSuccess && blocked.data.items.length === 0 ? (
+        <p>{t('settings.blocked.none')}</p>
+      ) : null}
       {blocked.isSuccess ? (
         <ul className="flex flex-col gap-1">
           {blocked.data.items.map((item) => (
             <li key={item.user.id} className="flex items-center justify-between gap-3">
               <span>{item.user.display_name}</span>
-              <Button variant="secondary" disabled={unblock.isPending} onClick={() => unblock.mutate(item.user.id)}>
+              <Button
+                variant="secondary"
+                disabled={unblock.isPending}
+                onClick={() => unblock.mutate(item.user.id)}
+              >
                 {t('settings.blocked.unblock')}
               </Button>
             </li>
@@ -224,29 +248,14 @@ function BlockedUsers() {
 }
 
 /**
- * Settings of the community profile (#1337). The first switch is the opt-in to appear in the
- * community (and in the new members carousel of the landing page, #1177): off by default. The
- * rest of the profile is private until each part is turned on.
+ * Settings of the community profile (#1337). Every member is visible in the community (owner,
+ * 16.12.2026); each part of the profile stays private until it is turned on.
  */
 export function CommunityProfileSettings() {
   const t = useTranslations('community-profile');
-  const queryClient = useQueryClient();
-  const [failed, setFailed] = useState(false);
-  const optIn = useQuery({ queryKey: memberOptInKey, queryFn: ({ signal }) => fetchMemberOptIn(signal) });
-  const enabled = optIn.data?.enabled === true;
   const profile = useQuery({
     queryKey: myProfileKey,
     queryFn: ({ signal }) => fetchMyProfile(signal),
-    enabled,
-  });
-  const change = useMutation({
-    mutationFn: setMemberOptIn,
-    onSuccess: (data) => {
-      setFailed(false);
-      queryClient.setQueryData(memberOptInKey, data);
-      void queryClient.invalidateQueries({ queryKey: myProfileKey });
-    },
-    onError: () => setFailed(true),
   });
   return (
     <section aria-labelledby="community-profile-heading" className="flex max-w-xl flex-col gap-3">
@@ -254,23 +263,10 @@ export function CommunityProfileSettings() {
         {t('settings.heading')}
       </h2>
       <p>{t('settings.explanation')}</p>
-      {optIn.isPending ? <Skeleton className="h-11" label={t('settings.loading')} /> : null}
-      {optIn.isError ? <Callout variant="critical" title={t('settings.loadError')} /> : null}
-      {optIn.isSuccess ? (
-        <Switch
-          label={t('settings.optIn')}
-          checked={optIn.data.enabled}
-          disabled={change.isPending}
-          onCheckedChange={(value) => change.mutate(value)}
-        />
-      ) : null}
-      {failed ? <Callout variant="critical" title={t('settings.saveError')} /> : null}
-      {enabled && profile.isPending ? <Skeleton className="h-40" label={t('settings.loading')} /> : null}
-      {enabled && profile.isError ? <Callout variant="critical" title={t('settings.loadError')} /> : null}
-      {enabled && profile.isSuccess ? (
-        <ProfileForm key={profile.data.handle} profile={profile.data} />
-      ) : null}
-      {optIn.isSuccess ? <BlockedUsers /> : null}
+      {profile.isPending ? <Skeleton className="h-40" label={t('settings.loading')} /> : null}
+      {profile.isError ? <Callout variant="critical" title={t('settings.loadError')} /> : null}
+      {profile.isSuccess ? <ProfileForm key={profile.data.handle} profile={profile.data} /> : null}
+      <BlockedUsers />
     </section>
   );
 }

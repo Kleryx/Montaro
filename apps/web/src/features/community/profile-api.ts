@@ -42,7 +42,9 @@ export const publicProfileSchema = z.object({
   bio: z.string().nullable(),
   regions: z.array(regionSchema).nullable(),
   showcase: z
-    .array(z.object({ id: z.string(), group: z.string(), tier: z.string(), unlocked_at: z.string() }))
+    .array(
+      z.object({ id: z.string(), group: z.string(), tier: z.string(), unlocked_at: z.string() }),
+    )
     .nullable(),
   recent_trips: z.array(recentTripSchema).nullable(),
   follower_count: z.number().nullable(),
@@ -134,19 +136,4 @@ export const blockedKey = ['community', 'blocks'] as const;
 
 export function fetchBlocked(signal?: AbortSignal) {
   return apiFetch('/api/v1/community/blocks', { schema: blockedSchema, signal });
-}
-
-const optInSchema = z.object({ enabled: z.boolean() });
-export const memberOptInKey = ['community', 'member-opt-in'] as const;
-
-export function fetchMemberOptIn(signal?: AbortSignal) {
-  return apiFetch('/api/v1/me/member-opt-in', { schema: optInSchema, signal });
-}
-
-export function setMemberOptIn(enabled: boolean) {
-  return apiFetch('/api/v1/me/member-opt-in', {
-    method: 'PUT',
-    body: { enabled },
-    schema: optInSchema,
-  });
 }

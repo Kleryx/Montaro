@@ -11,5 +11,5 @@ declare const require: {
 export const messageFiles = require.context(
   '../../../../packages/i18n/locales',
   true,
-  /\/(mobile-[a-z0-9-]+|sync)\.json$/,
+  /\/(mobile-[a-z0-9-]+|sync|map-layers|map-slope|map-winter|map-mtb|map-vertical)\.json$/,
 );

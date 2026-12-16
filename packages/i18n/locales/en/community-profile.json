@@ -28,8 +28,7 @@
   },
   "settings": {
     "heading": "Community profile",
-    "explanation": "If you choose to appear in the community, other members can see your profile page and your name appears among the new members on the home page. Nothing is public by default, and every part of the profile stays private until you turn it on.",
-    "optIn": "Appear in the community",
+    "explanation": "Other members can see your profile page. Every part of the profile stays private until you turn it on.",
     "loading": "Loading…",
     "loadError": "The profile settings could not be loaded.",
     "saveError": "Could not save. Try again.",
