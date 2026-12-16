@@ -47,9 +47,12 @@ function isUnauthorized(error: unknown): boolean {
 }
 
 /** The text of an error of the friends API; never a success message. */
-export function friendErrorKey(error: unknown): 'notAllowed' | 'tooMany' | 'failed' {
+export function friendErrorKey(
+  error: unknown,
+): 'notAllowed' | 'tooMany' | 'suspended' | 'failed' {
   if (error instanceof ApiError) {
     if (error.code === 'friend_requests_not_allowed') return 'notAllowed';
+    if (error.code === 'account_banned') return 'suspended';
     if (error.status === 429) return 'tooMany';
   }
   return 'failed';

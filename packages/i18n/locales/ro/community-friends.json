@@ -29,6 +29,7 @@
   "errors": {
     "notAllowed": "Această persoană nu primește cereri de prietenie.",
     "tooMany": "Prea multe cereri într-un timp scurt. Încearcă mai târziu.",
+    "suspended": "Contul tău e suspendat din comunitate, așa că nu poți trimite sau accepta cereri de prietenie.",
     "failed": "Nu am putut face asta. Încearcă din nou."
   },
   "friends": {
