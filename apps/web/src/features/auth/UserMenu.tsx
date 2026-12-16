@@ -76,16 +76,6 @@ const ICONS = {
       <path d="M4 21a8 8 0 0 1 16 0" />
     </MenuIcon>
   ),
-  activities: (
-    <MenuIcon>
-      <path d="M3 17l6-8 4 5 3-4 5 7z" />
-    </MenuIcon>
-  ),
-  saved: (
-    <MenuIcon>
-      <path d="M6 3h12v18l-6-4-6 4z" />
-    </MenuIcon>
-  ),
   plus: (
     <MenuIcon>
       <path d="M12 5v14M5 12h14" />
@@ -227,18 +217,6 @@ export function UserMenu(_props: { theme?: ThemePreference }) {
           <Link href="/account" className={linkClass}>
             {ICONS.account}
             {a('menu.account')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/activities" className={linkClass}>
-            {ICONS.activities}
-            {a('menu.activities')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/activities?tab=favorites" className={linkClass}>
-            {ICONS.saved}
-            {a('menu.saved')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
