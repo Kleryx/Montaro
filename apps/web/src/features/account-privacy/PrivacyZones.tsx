@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 
 import { AggregateOptIn } from './AggregateOptIn';
+import { CommunityProfileSettings } from './CommunityProfileSettings';
 import { createZone, deleteZone, fetchZones, zonesKey } from './client';
 import { CenterPicker, type CenterValue } from './CenterPicker';
 import { privacyErrorKey } from './errors';
@@ -166,6 +167,7 @@ export function PrivacyZones() {
       <AggregateOptIn />
       <TrailHeatOptIn />
       <PlanBadgeOptIn />
+      <CommunityProfileSettings />
     </section>
   );
 }

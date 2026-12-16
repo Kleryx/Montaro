@@ -1,0 +1,72 @@
+{
+  "unknown": "unknown",
+  "profile": {
+    "loading": "Loading profile…",
+    "loadError": "The profile could not be loaded.",
+    "notFound": "This profile does not exist or is not public.",
+    "loginRequired": "Log in to see community profiles.",
+    "login": "Log in",
+    "editOwn": "Edit in Settings",
+    "selfNote": "This is how your profile looks to other members. Whatever you did not choose to share stays private.",
+    "follow": "Follow",
+    "following": "Following",
+    "noFollowers": "This person is not accepting new followers.",
+    "blockedByYou": "You blocked this person.",
+    "block": "Block",
+    "unblock": "Unblock",
+    "actionError": "The change could not be made. Try again.",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "regions": "Favourite regions",
+    "showcase": "Showcase",
+    "showcaseEmpty": "No badge chosen yet.",
+    "unlockedOn": "Unlocked on {date}",
+    "recentTrips": "Recent trips",
+    "tripsEmpty": "No public trip yet.",
+    "tripUnnamed": "Trip",
+    "distance": "Distance",
+    "ascent": "Ascent"
+  },
+  "settings": {
+    "heading": "Community profile",
+    "explanation": "If you choose to appear in the community, other members can see your profile page and your name appears among the new members on the home page. Nothing is public by default, and every part of the profile stays private until you turn it on.",
+    "optIn": "Appear in the community",
+    "loading": "Loading…",
+    "loadError": "The profile settings could not be loaded.",
+    "saveError": "Could not save. Try again.",
+    "viewProfile": "See your public page: @{handle}",
+    "visibility": "What is public",
+    "visibilityHint": "Your name and avatar are visible while you appear in the community. The rest is private until you turn it on.",
+    "flags": {
+      "bio": "Short bio",
+      "regions": "Favourite regions",
+      "showcase": "Badge showcase",
+      "recentTrips": "Recent public trips",
+      "followers": "Number of followers"
+    },
+    "whoCanFollow": "Who can follow me",
+    "follow": {
+      "everyone": "Anyone in the community",
+      "nobody": "Nobody"
+    },
+    "bio": "Short bio",
+    "bioHint": "At most {max} characters.",
+    "regions": "Favourite regions (at most {max})",
+    "regionsError": "The regions could not be loaded.",
+    "regionsNone": "No region available yet.",
+    "showcase": "Showcase: up to {max} badges",
+    "showcaseHint": "You can only pick badges you have already unlocked. The showcase does not compare people and has no rankings.",
+    "showcaseError": "The achievements could not be loaded.",
+    "showcaseNone": "You have not unlocked any badge yet.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "blocked": {
+      "heading": "Blocked users",
+      "hint": "A blocked person cannot follow you, comment on or react to your posts, or see your profile.",
+      "none": "You have not blocked anyone.",
+      "unblock": "Unblock",
+      "loadError": "The list of blocked users could not be loaded.",
+      "actionError": "The person could not be unblocked. Try again."
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "unknown": "necunoscut",
+  "profile": {
+    "loading": "Se încarcă profilul…",
+    "loadError": "Nu am putut încărca profilul.",
+    "notFound": "Profilul nu există sau nu este public.",
+    "loginRequired": "Autentifică-te ca să vezi profilurile din comunitate.",
+    "login": "Autentifică-te",
+    "editOwn": "Editează în Setări",
+    "selfNote": "Așa se vede profilul tău pentru ceilalți membri. Ce nu ai ales să arăți rămâne privat.",
+    "follow": "Urmărește",
+    "following": "Urmărești",
+    "noFollowers": "Această persoană nu acceptă urmăritori noi.",
+    "blockedByYou": "Ai blocat această persoană.",
+    "block": "Blochează",
+    "unblock": "Deblochează",
+    "actionError": "Nu am putut face schimbarea. Încearcă din nou.",
+    "followers": "{count, plural, one {# urmăritor} few {# urmăritori} other {# de urmăritori}}",
+    "regions": "Regiuni preferate",
+    "showcase": "Vitrina",
+    "showcaseEmpty": "Nicio insignă aleasă încă.",
+    "unlockedOn": "Obținută pe {date}",
+    "recentTrips": "Ture recente",
+    "tripsEmpty": "Nicio tură publică încă.",
+    "tripUnnamed": "Tură",
+    "distance": "Distanță",
+    "ascent": "Urcare"
+  },
+  "settings": {
+    "heading": "Profil în comunitate",
+    "explanation": "Dacă alegi să apari în comunitate, alți membri îți pot vedea pagina de profil și numele apare printre membrii noi de pe prima pagină. Implicit nimic nu e public, iar fiecare parte a profilului rămâne privată până o activezi.",
+    "optIn": "Apar în comunitate",
+    "loading": "Se încarcă…",
+    "loadError": "Nu am putut încărca setările profilului.",
+    "saveError": "Nu am putut salva. Încearcă din nou.",
+    "viewProfile": "Vezi pagina ta publică: @{handle}",
+    "visibility": "Ce se vede public",
+    "visibilityHint": "Numele și avatarul se văd cât timp apari în comunitate. Restul e privat până îl activezi.",
+    "flags": {
+      "bio": "Descrierea scurtă",
+      "regions": "Regiunile preferate",
+      "showcase": "Vitrina de insigne",
+      "recentTrips": "Turele recente publice",
+      "followers": "Numărul de urmăritori"
+    },
+    "whoCanFollow": "Cine mă poate urmări",
+    "follow": {
+      "everyone": "Oricine din comunitate",
+      "nobody": "Nimeni"
+    },
+    "bio": "Descriere scurtă",
+    "bioHint": "Cel mult {max} de caractere.",
+    "regions": "Regiuni preferate (cel mult {max})",
+    "regionsError": "Nu am putut încărca regiunile.",
+    "regionsNone": "Nicio regiune disponibilă încă.",
+    "showcase": "Vitrina: până la {max} insigne",
+    "showcaseHint": "Poți alege doar insigne pe care le-ai obținut deja. Vitrina nu compară oameni și nu are clasamente.",
+    "showcaseError": "Nu am putut încărca realizările.",
+    "showcaseNone": "Nu ai obținut încă nicio insignă.",
+    "save": "Salvează",
+    "saving": "Se salvează…",
+    "saved": "Salvat.",
+    "blocked": {
+      "heading": "Utilizatori blocați",
+      "hint": "O persoană blocată nu te poate urmări, nu poate comenta sau reacționa la postările tale și nu îți vede profilul.",
+      "none": "Nu ai blocat pe nimeni.",
+      "unblock": "Deblochează",
+      "loadError": "Nu am putut încărca lista de blocați.",
+      "actionError": "Nu am putut debloca persoana. Încearcă din nou."
+    }
+  }
+}
