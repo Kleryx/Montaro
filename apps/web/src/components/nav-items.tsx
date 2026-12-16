@@ -148,6 +148,25 @@ export const SHORTCUT_ICONS: Record<string, ReactNode> = {
       <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
     </svg>
   ),
+  feed: (
+    <svg {...iconProps} width={16} height={16}>
+      <rect x="4" y="3" width="16" height="18" rx="3" />
+      <path d="M8 8h8M8 12h8M8 16h5" />
+    </svg>
+  ),
+  clubs: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" />
+      <circle cx="12" cy="10" r="2" />
+      <path d="M8.5 16a3.5 3.5 0 0 1 7 0" />
+    </svg>
+  ),
+  messages: (
+    <svg {...iconProps} width={16} height={16}>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M8 10h8" />
+    </svg>
+  ),
   learn: (
     <svg {...iconProps} width={16} height={16}>
       <path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" />
@@ -212,7 +231,11 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: '/community',
     key: 'community',
-    shortcuts: [],
+    shortcuts: [
+      { href: '/community', key: 'feed' },
+      { href: '/community/clubs', key: 'clubs' },
+      { href: '/community/messages', key: 'messages' },
+    ],
     icon: (
       <svg {...iconProps}>
         <circle cx="9" cy="8" r="3.5" />
