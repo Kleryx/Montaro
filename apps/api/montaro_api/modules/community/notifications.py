@@ -35,6 +35,7 @@ async def _send(
     *,
     post_id: uuid.UUID | None = None,
     club_id: uuid.UUID | None = None,
+    group_key: str | None = None,
 ) -> None:
     if recipient_id == actor_id:
         return
@@ -45,7 +46,9 @@ async def _send(
             db, recipient_id, actor_id=actor_id, post_id=post_id, club_id=club_id
         ):
             return
-        await notify(db, recipient_id, kind, title=title, body=body, url=url)
+        await notify(
+            db, recipient_id, kind, title=title, body=body, url=url, group_key=group_key
+        )
     except Exception:  # noqa: BLE001 - a notification must never break the action itself
         log.warning("community_notification_failed", kind=kind)
 
@@ -137,6 +140,7 @@ async def notify_message(
     await _send(
         db, recipient_id, actor_id, "community_message", title, body,
         f"/community/messages/{conv['_id']}", club_id=conv.get("club_id"),
+        group_key=f"conversation:{conv['_id']}",
     )  # fmt: skip
 
 
