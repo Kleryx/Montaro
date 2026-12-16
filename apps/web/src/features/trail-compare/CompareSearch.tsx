@@ -13,7 +13,7 @@ import { Link } from '@/i18n/navigation';
 import { type CompareColumn, columnName } from './columns';
 import { SeriesSwatch, seriesAt } from './palette';
 import { addRecent, loadRecent } from './recent';
-import { MAX_COMPARE } from './selection';
+import { MAX_COMPARE, MIN_COMPARE } from './selection';
 import { TrailPickCard } from './TrailPickCard';
 
 const DEBOUNCE_MS = 250;
@@ -108,6 +108,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /**
  * Chooses the trails of the comparison: the chosen ones (removable), a search over the names, and
  * the saved and recent trails, and a link to pick them on the map. One click on a card adds it.
+ * With enough trails to compare, the picking part closes, so the comparison is right below (#1421).
  */
 export function CompareSearch({
   columns,
@@ -131,11 +132,15 @@ export function CompareSearch({
   const full = columns.length >= MAX_COMPARE;
   const chosen = new Set(columns.map((column) => column.slug));
   const searching = debounced.length >= MIN_QUERY;
+  const [adding, setAdding] = useState(false);
+  const picking = columns.length < MIN_COMPARE || (adding && !full);
   const short = text.trim().length > 0 && text.trim().length < MIN_QUERY;
 
   const onPick = (trail: TrailSummary) => {
     if (chosen.has(trail.slug) || full) return;
     setRecent(addRecent(trail));
+    setAdding(false);
+    setText('');
     onAdd(trail.slug);
   };
   const pick: PickProps = { chosen, full, onPick };
@@ -147,7 +152,7 @@ export function CompareSearch({
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
     retry: false,
-    enabled: !searching,
+    enabled: picking && !searching,
   });
   const savedTrails = saved.data?.pages.flatMap((page) => page.items.map((item) => item.trail)) ?? [];
 
@@ -180,55 +185,70 @@ export function CompareSearch({
         </ul>
       ) : null}
       {full ? <Callout variant="info">{t('toggle.limit')}</Callout> : null}
-      <div className="max-w-xl">
-        <Input
-          label={t('pick.searchLabel')}
-          hint={t('pick.searchHint')}
-          type="search"
-          value={text}
-          autoComplete="off"
-          onChange={(event) => setText(event.target.value)}
-        />
-      </div>
-      {short ? <p className="text-text-muted">{t('search.hint')}</p> : null}
-      {searching ? (
-        <Section title={t('pick.results')}>
-          <PagedGrid
-            queryKey={['compare-pick', 'search', debounced]}
-            fetchPage={(cursor, signal) => fetchTrailPage(`q=${encodeURIComponent(debounced)}`, cursor, signal)}
-            {...pick}
-          />
-        </Section>
-      ) : (
+      {!picking && !full ? (
+        <Button
+          type="button"
+          variant="secondary"
+          className="self-start"
+          onClick={() => setAdding(true)}
+        >
+          <span aria-hidden="true">+</span>
+          {t('pick.addAnother')}
+        </Button>
+      ) : null}
+      {picking ? (
         <>
-          {savedTrails.length > 0 ? (
-            <Section title={t('pick.saved')}>
-              <Grid trails={savedTrails} {...pick} />
-              {saved.hasNextPage ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="self-start"
-                  disabled={saved.isFetchingNextPage}
-                  onClick={() => void saved.fetchNextPage()}
-                >
-                  {t('pick.more')}
-                </Button>
+          <div className="max-w-xl">
+            <Input
+              label={t('pick.searchLabel')}
+              hint={t('pick.searchHint')}
+              type="search"
+              value={text}
+              autoComplete="off"
+              onChange={(event) => setText(event.target.value)}
+            />
+          </div>
+          {short ? <p className="text-text-muted">{t('search.hint')}</p> : null}
+          {searching ? (
+            <Section title={t('pick.results')}>
+              <PagedGrid
+                queryKey={['compare-pick', 'search', debounced]}
+                fetchPage={(cursor, signal) => fetchTrailPage(`q=${encodeURIComponent(debounced)}`, cursor, signal)}
+                {...pick}
+              />
+            </Section>
+          ) : (
+            <>
+              {savedTrails.length > 0 ? (
+                <Section title={t('pick.saved')}>
+                  <Grid trails={savedTrails} {...pick} />
+                  {saved.hasNextPage ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="self-start"
+                      disabled={saved.isFetchingNextPage}
+                      onClick={() => void saved.fetchNextPage()}
+                    >
+                      {t('pick.more')}
+                    </Button>
+                  ) : null}
+                </Section>
               ) : null}
-            </Section>
-          ) : null}
-          {recent.length > 0 ? (
-            <Section title={t('pick.recent')}>
-              <Grid trails={recent} {...pick} />
-            </Section>
-          ) : null}
-          <p>
-            <Link href="/explore" className="font-medium underline">
-              {t('pick.fromMap')}
-            </Link>
-          </p>
+              {recent.length > 0 ? (
+                <Section title={t('pick.recent')}>
+                  <Grid trails={recent} {...pick} />
+                </Section>
+              ) : null}
+              <p>
+                <Link href="/explore" className="font-medium underline">
+                  {t('pick.fromMap')}
+                </Link>
+              </p>
+            </>
+          )}
         </>
-      )}
+      ) : null}
     </section>
   );
 }

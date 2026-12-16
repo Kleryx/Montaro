@@ -81,9 +81,14 @@ export function toggleCompare(slug: string): ToggleResult {
   return 'added';
 }
 
-export function clearCompare() {
+/** Replaces the selection, e.g. after a trail was added or removed on `/compare`. */
+export function setCompare(slugs: string[]) {
   limitNotice = false;
-  write([]);
+  write([...new Set(slugs)].slice(0, MAX_COMPARE));
+}
+
+export function clearCompare() {
+  setCompare([]);
 }
 
 /** The slugs chosen for comparison in this browser tab, in the order they were added. */

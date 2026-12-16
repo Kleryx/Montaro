@@ -16,7 +16,7 @@ import { CompareSearch } from './CompareSearch';
 import { CompareSummary } from './CompareSummary';
 import { CompareTable } from './CompareTable';
 import { type CompareColumn, type ColumnState } from './columns';
-import { MAX_COMPARE, MIN_COMPARE } from './selection';
+import { MAX_COMPARE, MIN_COMPARE, setCompare, useCompareSelection } from './selection';
 import { useUserLocation } from './useUserLocation';
 
 /** The slugs of `?slugs=a,b,c`, without blanks or repeats. */
@@ -55,13 +55,17 @@ export function ComparePage() {
   const router = useRouter();
   const { state: location, locate } = useUserLocation();
   const params = useSearchParams();
-  const all = parseSlugs(params.get('slugs'));
+  const chosen = useCompareSelection();
+  // Opened without trails in the address (from the menu): the ones already chosen in this tab.
+  const all = params.has('slugs') ? parseSlugs(params.get('slugs')) : chosen;
   const from = params.get('from');
   const back = exploreHref(from);
   const usable = all.slice(0, MAX_COMPARE);
   const ready = usable.length >= MIN_COMPARE;
 
   const setSlugs = (next: string[]) => {
+    // The trail pages and the list show the same choice after a change made here.
+    setCompare(next);
     const query = next.map(encodeURIComponent).join(',');
     const keep = from ? `from=${encodeURIComponent(from)}` : '';
     const search = [query ? `slugs=${query}` : '', keep].filter(Boolean).join('&');
@@ -131,8 +135,6 @@ export function ComparePage() {
       {ready ? (
         <>
           <CompareSummary columns={columns} />
-          <CompareBars columns={columns} />
-          <CompareProfiles columns={columns} />
           <section aria-labelledby="compare-table-title" className="flex flex-col gap-3">
             <h2 id="compare-table-title" className="text-xl font-semibold">
               {t('table.title')}
@@ -159,6 +161,8 @@ export function ComparePage() {
               userPoint={location.kind === 'ok' ? location.point : null}
             />
           </section>
+          <CompareBars columns={columns} />
+          <CompareProfiles columns={columns} />
         </>
       ) : (
         <Callout variant="info" title={t('invalid.title')}>

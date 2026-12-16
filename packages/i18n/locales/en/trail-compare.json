@@ -4,12 +4,15 @@
   "back": "Back to explore",
   "toggle": {
     "label": "Compare",
+    "selected": "In comparison",
     "aria": "Compare the trail {name}",
     "limit": "You can compare at most 3 trails. Remove one to add another."
   },
   "bar": {
     "region": "Trails to compare",
     "open": "Compare ({count})",
+    "add": "Choose another trail",
+    "addAria": "One trail chosen. Choose another one to compare",
     "openAria": "Compare the {count} chosen trails",
     "clear": "Clear selection"
   },
@@ -109,6 +112,7 @@
     "note": "The distance to the start is in a straight line from your location. The location is not saved."
   },
   "pick": {
+    "addAnother": "Add another trail",
     "searchLabel": "Search for a trail",
     "searchHint": "Type at least 2 letters of the trail name, or pick a card from the list.",
     "results": "Results",
