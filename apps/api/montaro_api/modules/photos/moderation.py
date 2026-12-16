@@ -55,6 +55,7 @@ class PhotoModeration:
             return
         await service.delete_photo_objects(photo)
         await db[PHOTOS].delete_one({"_id": target_id})
+        await service.unlink_from_post(db, photo)
 
     async def list_pending(self, db: Database, limit: int = 50) -> list[dict[str, Any]]:
         """Photos waiting for review, oldest first."""
