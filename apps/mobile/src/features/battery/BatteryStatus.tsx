@@ -2,6 +2,7 @@ import { TOUCH_TARGET } from '@montaro/tokens';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -96,10 +97,9 @@ export function BatteryStatus({ etaMs = null }: BatteryStatusProps): ReactNode {
         {reading.charging ? ` ${t('level.charging')}` : ''}
       </Text>
       {reading.failed ? (
-        <Text accessibilityRole="alert" style={[styles.hint, { color: palette['critical-text'] }]}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={[styles.hint, { color: palette['critical-text'] }]}>
           {t('level.failed')}
-        </Text>
+        </IconText>
       ) : null}
       {saver ? (
         <View style={styles.row}>
@@ -119,10 +119,9 @@ export function BatteryStatus({ etaMs = null }: BatteryStatusProps): ReactNode {
       ) : null}
       {showWarning ? (
         <View style={styles.gap}>
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.status, textColor]}>
-            {'⚠ '}
+          <IconText glyph="⚠" accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.status, textColor]}>
             {t('warning.text', { percent: prediction.levelAtArrival ?? 0 })}
-          </Text>
+          </IconText>
           <Button label={t('actions.activate')} onPress={() => void activate()} />
         </View>
       ) : null}
@@ -138,10 +137,9 @@ export function BatteryStatus({ etaMs = null }: BatteryStatusProps): ReactNode {
         <Text style={[styles.hint, mutedColor]}>{t('estimate.unknown')}</Text>
       ) : null}
       {error ? (
-        <Text accessibilityRole="alert" style={[styles.hint, { color: palette['critical-text'] }]}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={[styles.hint, { color: palette['critical-text'] }]}>
           {t('errors.saver_failed')}
-        </Text>
+        </IconText>
       ) : null}
     </View>
   );

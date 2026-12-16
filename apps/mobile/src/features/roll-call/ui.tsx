@@ -2,6 +2,7 @@ import { TOUCH_TARGET } from '@montaro/tokens';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { IconText, type StatusGlyph } from '@/components/ui/StatusIcon';
 import { Text, TextInput } from '@/components/ui/Text';
 
 import { usePreferences } from '@/providers/preferences';
@@ -37,7 +38,7 @@ export function Notice({
 }: {
   children: string;
   kind?: 'info' | 'error';
-  prefix: string;
+  prefix: StatusGlyph;
 }): ReactNode {
   const { palette } = usePreferences();
   const color = kind === 'error' ? palette['critical-text'] : palette.text;
@@ -46,7 +47,9 @@ export function Notice({
       accessibilityRole={kind === 'error' ? 'alert' : undefined}
       style={[styles.notice, { borderColor: color, backgroundColor: palette.surface }]}
     >
-      <Text style={{ color, fontSize: 15, fontWeight: '600' }}>{`${prefix} ${children}`}</Text>
+      <IconText glyph={prefix} style={{ color, fontSize: 15, fontWeight: '600' }}>
+        {children}
+      </IconText>
     </View>
   );
 }

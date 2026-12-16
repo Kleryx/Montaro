@@ -71,7 +71,6 @@ function Toggle({
         value={value}
         disabled={disabled}
         onValueChange={onChange}
-        trackColor={{ true: palette.brand, false: palette['border-strong'] }}
         style={styles.switch}
       />
     </View>

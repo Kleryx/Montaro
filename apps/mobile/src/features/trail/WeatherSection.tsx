@@ -1,3 +1,4 @@
+import { radii } from '@montaro/tokens';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -77,12 +78,15 @@ function PointCard({ point }: { point: WeatherPoint }): ReactNode {
         {title}
         {elevation}
       </Text>
-      {rows.map(([label, value]) => (
-        <Text key={label} style={[styles.row, { color: palette.text }]}>
-          <Text style={{ color: palette['text-muted'] }}>{label}: </Text>
-          {value}
-        </Text>
-      ))}
+      {/* Two columns of label over value, with room to read (#1354). */}
+      <View style={styles.grid}>
+        {rows.map(([label, value]) => (
+          <View key={label} style={styles.cell}>
+            <Text style={[styles.label, { color: palette['text-muted'] }]}>{label}</Text>
+            <Text style={[styles.value, { color: palette.text }]}>{value}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -148,8 +152,11 @@ export function WeatherSection({
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 2 },
+  card: { borderWidth: 1, borderRadius: radii.card, padding: 14, gap: 10 },
   pointTitle: { fontSize: 16, fontWeight: '700' },
-  row: { fontSize: 15, lineHeight: 21 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+  cell: { width: '50%', paddingRight: 8, gap: 2 },
+  label: { fontSize: 13, lineHeight: 17 },
+  value: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
   meta: { fontSize: 13, lineHeight: 18 },
 });

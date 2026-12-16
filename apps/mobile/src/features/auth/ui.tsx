@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 
 import { usePreferences } from '@/providers/preferences';
+import { IconText } from '@/components/ui/StatusIcon';
 
 export function Button({
   label,
@@ -90,10 +91,9 @@ export function Field({
       />
       {hint && !error ? <Text style={{ color: palette['text-muted'] }}>{hint}</Text> : null}
       {error ? (
-        <Text style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" style={{ color: palette['critical-text'] }}>
           {error}
-        </Text>
+        </IconText>
       ) : null}
     </View>
   );
@@ -115,10 +115,9 @@ export function Notice({
       accessibilityLiveRegion="polite"
       style={[styles.notice, { borderColor: color, backgroundColor: palette.surface }]}
     >
-      <Text style={{ color }}>
-        {tone === 'error' ? '⚠ ' : 'ℹ '}
+      <IconText glyph={tone === 'error' ? '⚠' : 'ℹ'} style={{ color }}>
         {children}
-      </Text>
+      </IconText>
     </View>
   );
 }

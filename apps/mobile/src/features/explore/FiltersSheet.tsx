@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -44,10 +45,13 @@ export function Chip({
         },
       ]}
     >
-      <Text style={[styles.chipLabel, { color: selected ? palette['on-brand'] : palette.text }]}>
-        {selected ? '✓ ' : ''}
-        {label}
-      </Text>
+      {selected ? (
+        <IconText glyph="✓" style={[styles.chipLabel, { color: selected ? palette['on-brand'] : palette.text }]}>
+          {label}
+        </IconText>
+      ) : (
+        <Text style={[styles.chipLabel, { color: selected ? palette['on-brand'] : palette.text }]}>{label}</Text>
+      )}
     </Pressable>
   );
 }

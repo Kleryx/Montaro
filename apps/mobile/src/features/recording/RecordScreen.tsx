@@ -18,6 +18,7 @@ import { paceSecondsPerKm } from './stats';
 import { ACTIVITY_TYPES, DEFAULT_TYPE, VISIBILITIES, type ActivityType, type Visibility } from './types';
 import { useNow, useRecorder } from './useRecorder';
 import { Button, Choice, Stat } from './ui';
+import { IconText } from '@/components/ui/StatusIcon';
 
 type Denied = Extract<PermissionOutcome, { status: 'denied' }>;
 
@@ -220,14 +221,14 @@ export function RecordScreen(): ReactNode {
           </MontaroMapView>
         </View>
         <ScrollView contentContainerStyle={styles.panel}>
-          <Text
+          <IconText
+            glyph={paused ? '⏸' : '●'}
             accessibilityRole="header"
             accessibilityLiveRegion="polite"
             style={[styles.status, textColor]}
           >
-            {paused ? '⏸ ' : '● '}
             {paused ? t('status.paused') : t('status.recording')}
-          </Text>
+          </IconText>
           {paused && machine.pauseReason === 'auto' ? (
             <Text style={[styles.hint, mutedColor]}>{t('status.autoPaused')}</Text>
           ) : null}
@@ -263,10 +264,9 @@ export function RecordScreen(): ReactNode {
         {t('title')}
       </Text>
       {savedNotice ? (
-        <Text accessibilityRole="alert" style={[styles.body, textColor]}>
-          {'✓ '}
+        <IconText glyph="✓" accessibilityRole="alert" style={[styles.body, textColor]}>
           {t('finished.saved')}
-        </Text>
+        </IconText>
       ) : null}
       <Text style={[styles.label, textColor]}>{t('idle.typeLabel')}</Text>
       <View accessibilityRole="radiogroup" style={styles.row}>

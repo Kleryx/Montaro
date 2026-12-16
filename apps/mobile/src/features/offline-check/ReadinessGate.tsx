@@ -2,6 +2,7 @@ import { TOUCH_TARGET } from '@montaro/tokens';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText, StatusIcon, type StatusGlyph } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { openLocationSettings } from '../location';
@@ -22,6 +23,9 @@ export interface ReadinessGateProps {
   /** Phone services; defaults to the real ones. */
   deps?: ReadinessDeps;
 }
+
+/** The marks drawn as icons (#1354); "?" and "…" stay as text. */
+const ICON_MARKS: Partial<Record<CheckState, StatusGlyph>> = { ok: '✓', missing: '✗', warning: '⚠' };
 
 const MARKS: Record<CheckState, string> = {
   ok: '✓',
@@ -90,7 +94,13 @@ export function ReadinessGate({ trail, plan, children, deps = defaultDeps }: Rea
             accessibilityLabel={`${label}: ${stateWord}. ${detail}`}
             style={styles.row}
           >
-            <Text style={[styles.mark, { color: markColor(result.state) }]}>{MARKS[result.state]}</Text>
+            {ICON_MARKS[result.state] ? (
+              <View style={styles.markIcon}>
+                <StatusIcon glyph={ICON_MARKS[result.state] as StatusGlyph} color={markColor(result.state)} size={22} />
+              </View>
+            ) : (
+              <Text style={[styles.mark, { color: markColor(result.state) }]}>{MARKS[result.state]}</Text>
+            )}
             <View style={styles.rowText}>
               <Text style={[styles.rowLabel, { color: palette.text }]}>
                 {label}
@@ -104,10 +114,9 @@ export function ReadinessGate({ trail, plan, children, deps = defaultDeps }: Rea
       })}
       <Text style={[styles.body, muted]}>{t('scope')}</Text>
       {readiness.downloadError ? (
-        <Text accessibilityRole="alert" style={[styles.body, { color: palette['critical-text'], fontWeight: '600' }]}>
-          {'✗ '}
+        <IconText glyph="✗" accessibilityRole="alert" style={[styles.body, { color: palette['critical-text'], fontWeight: '600' }]}>
           {t(`errors.${readiness.downloadError}` as never)}
-        </Text>
+        </IconText>
       ) : null}
       {clear ? (
         <Text accessibilityLiveRegion="polite" style={[styles.body, { color: palette.text }]}>
@@ -136,6 +145,7 @@ export function ReadinessGate({ trail, plan, children, deps = defaultDeps }: Rea
 }
 
 const styles = StyleSheet.create({
+  markIcon: { width: 28, alignItems: 'center', paddingTop: 2 },
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 },
   title: { fontSize: 18, fontWeight: '700' },
   body: { fontSize: 14, lineHeight: 20 },

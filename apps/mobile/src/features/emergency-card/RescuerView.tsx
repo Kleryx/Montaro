@@ -3,6 +3,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { isCardEmpty, type EmergencyCard } from './card';
@@ -63,16 +64,14 @@ export function RescuerView({ card, onClose }: { card: EmergencyCard; onClose():
         </View>
       ) : null}
       {awakeFailed ? (
-        <Text accessibilityRole="alert" style={styles.label}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={styles.label}>
           {t('rescuer.awakeFailed')}
-        </Text>
+        </IconText>
       ) : null}
       {callFailed ? (
-        <Text accessibilityRole="alert" style={styles.value}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={styles.value}>
           {t('rescuer.callFailed')}
-        </Text>
+        </IconText>
       ) : null}
       <Text style={styles.label}>{t('privacy')}</Text>
       <Pressable

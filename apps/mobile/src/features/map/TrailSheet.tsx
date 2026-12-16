@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { StatusIcon } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { fetchTrail, trailKey } from '@/features/trail/api';
@@ -18,11 +19,17 @@ type Translate = ReturnType<typeof useTranslations>;
 const KNOWN_COLORS = ['red', 'blue', 'yellow'];
 const KNOWN_SHAPES = ['stripe', 'cross', 'triangle', 'dot'];
 
+/** Shapes whose Romanian name is masculine/neuter (triunghi, punct). */
+const MASCULINE_SHAPES: ReadonlySet<string> = new Set(['triangle', 'dot']);
+
 /** Romanian agrees the colour with the shape: "bandă roșie", "cruce albastră", "punct galben". */
 export function markingText(t: Translate, shape: string, color: string): string {
   const known = KNOWN_COLORS.includes(color);
   if (KNOWN_SHAPES.includes(shape)) {
-    if (known) return t(`trail.markingShapes.${shape}`, { color: t(`trail.colors.${color}`) });
+    if (known) return t(`trail.markingShapes.${shape}`, {
+        // „bandă/cruce roșie” but „triunghi/punct roșu”: the colour agrees with the shape.
+        color: t(`trail.${MASCULINE_SHAPES.has(shape) ? 'colorsMasculine' : 'colors'}.${color}`),
+      });
     return t('trail.markingUnknown');
   }
   if (known) return t('trail.markingColorOnly', { color: t(`trail.colorsMasculine.${color}`) });
@@ -107,7 +114,7 @@ export function TrailSheet({
               hitSlop={4}
               style={styles.close}
             >
-              <Text style={[styles.closeGlyph, { color: palette.text }]}>✕</Text>
+              <StatusIcon glyph="✕" color={palette.text} size={20} />
             </Pressable>
           </View>
           <MarkingBadge

@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
+import { StatusIcon } from '@/components/ui/StatusIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -147,7 +148,7 @@ export function ExploreScreen(): ReactNode {
               }}
               style={styles.clear}
             >
-              <Text style={[styles.clearGlyph, { color: palette.text }]}>✕</Text>
+              <StatusIcon glyph="✕" color={palette.text} size={20} />
             </Pressable>
           ) : null}
         </View>
@@ -204,13 +205,8 @@ export function ExploreScreen(): ReactNode {
         </View>
       ) : null}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        accessibilityLabel={t('sort.label')}
-        style={styles.sortScroll}
-        contentContainerStyle={styles.sortRow}
-      >
+      {/* The sort options wrap onto a second line instead of running off the screen (#1354). */}
+      <View accessibilityLabel={t('sort.label')} style={styles.sortRow}>
         {SORTS.map((sort) => (
           <Chip
             key={sort}
@@ -219,7 +215,7 @@ export function ExploreScreen(): ReactNode {
             onPress={() => void onSort(sort)}
           />
         ))}
-      </ScrollView>
+      </View>
       {nearText ? (
         <Text accessibilityRole="alert" style={[styles.message, { color: palette.text }]}>
           {nearText}
@@ -335,8 +331,7 @@ const styles = StyleSheet.create({
   submit: { minHeight: TOUCH_MIN, justifyContent: 'center', paddingHorizontal: 6 },
   submitLabel: { fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
   areaRow: { paddingHorizontal: 12, paddingTop: 8, flexDirection: 'row' },
-  sortScroll: { flexGrow: 0, marginTop: 8 },
-  sortRow: { paddingHorizontal: 12, gap: 8 },
+  sortRow: { paddingHorizontal: 12, marginTop: 8, gap: 8, flexDirection: 'row', flexWrap: 'wrap' },
   viewRow: {
     flexDirection: 'row',
     alignItems: 'center',

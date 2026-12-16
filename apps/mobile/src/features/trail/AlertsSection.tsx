@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText, type StatusGlyph } from '@/components/ui/StatusIcon';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -10,7 +11,7 @@ import { fetchTrailAlerts, type TrailAlert } from './api';
 import { isActive, isHttps, parseDate, sortBySeverity } from './format';
 import { ActionButton, ExternalLink, Notice, Section } from './ui';
 
-const GLYPH: Record<TrailAlert['severity'], string> = { critical: '⛔', warning: '⚠', info: 'ⓘ' };
+const GLYPH: Record<TrailAlert['severity'], StatusGlyph> = { critical: '⛔', warning: '⚠', info: 'ⓘ' };
 
 /** One official alert: severity (glyph and word), type, text, source, publication date, validity. */
 function AlertCard({ alert }: { alert: TrailAlert }): ReactNode {
@@ -34,9 +35,9 @@ function AlertCard({ alert }: { alert: TrailAlert }): ReactNode {
       accessible
       accessibilityLabel={`${heading}. ${title}. ${body}`}
     >
-      <Text style={[styles.heading, { color: palette.text }]}>
-        {GLYPH[alert.severity]} {heading}
-      </Text>
+      <IconText glyph={GLYPH[alert.severity]} style={[styles.heading, { color: palette.text }]}>
+        {heading}
+      </IconText>
       <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
       <Text style={[styles.body, { color: palette.text }]}>{body}</Text>
       {romanianOnly ? (

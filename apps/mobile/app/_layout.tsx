@@ -53,7 +53,12 @@ function Shell(): ReactNode {
         {onLiveShareScreen ? null : <LiveShareBanner />}
         <Stack
           screenOptions={{
-            headerStyle: { backgroundColor: palette.surface },
+            // The shell already pads below the status bar: without this the header added the
+            // inset again, an empty white band above the title (#1354).
+            headerStatusBarHeight: 0,
+            headerStyle: { backgroundColor: palette.bg },
+            headerShadowVisible: false,
+            headerTitleStyle: { fontFamily: 'Quicksand_700Bold', fontSize: 18 },
             headerTintColor: palette.text,
             contentStyle: { backgroundColor: palette.bg },
           }}
@@ -67,11 +72,13 @@ function Shell(): ReactNode {
             options={{ title: title('emergency'), presentation: 'modal' }}
           />
           <Stack.Screen name="offline" options={{ title: title('offline') }} />
-          <Stack.Screen name="login" options={{ title: title('login') }} />
+          {/* The page has its own heading; the header keeps only the back arrow. */}
+          <Stack.Screen name="login" options={{ title: title('login'), headerTitle: '' }} />
           <Stack.Screen name="live-share" options={{ title: title('liveShare') }} />
           <Stack.Screen name="activities/index" options={{ title: title('activities') }} />
           <Stack.Screen name="record" options={{ title: title('record') }} />
           <Stack.Screen name="saved" options={{ title: title('saved') }} />
+          <Stack.Screen name="trip-plans" options={{ title: title('tripPlans') }} />
         </Stack>
       </View>
     </ThemeProvider>

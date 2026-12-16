@@ -197,7 +197,7 @@ export function PoiList({ trail }: { trail: TrailDetail }): ReactNode {
   const pois = [...trail.pois].sort((a, b) => a.distance_along_m - b.distance_along_m);
   return (
     <Section title={t('pois.title')}>
-      {pois.map((poi, index) => {
+      {pois.map((poi) => {
         const category = t(`pois.category.${CATEGORIES.includes(poi.category) ? poi.category : 'other'}`);
         const distance = t('pois.fromStart', {
           distance: formatLength(poi.distance_along_m, t, (value, options) =>
@@ -207,20 +207,18 @@ export function PoiList({ trail }: { trail: TrailDetail }): ReactNode {
         const altitude = `${t('pois.altitude')}: ${
           poi.ele_m === null ? t('unknown') : t('stats.meters', { value: format.number(Math.round(poi.ele_m)) })
         }`;
-        const name = poi.name ?? t('unknown');
+        // A place without a name is shown by its kind („Izvor”), not as „necunoscut” (#1354).
+        const title = poi.name ?? category;
+        const details = [poi.name ? category : null, distance, altitude].filter(Boolean).join(' · ');
         return (
           <View
             key={poi.id}
             accessible
-            accessibilityLabel={`${index + 1}. ${name}. ${category}. ${distance}. ${altitude}`}
+            accessibilityLabel={`${title}. ${details}`}
             style={[styles.poi, { borderColor: palette.border }]}
           >
-            <Text style={[styles.poiName, { color: palette.text }]}>
-              {index + 1}. {name}
-            </Text>
-            <Text style={[styles.muted, { color: palette['text-muted'] }]}>
-              {category} · {distance} · {altitude}
-            </Text>
+            <Text style={[styles.poiName, { color: palette.text }]}>{title}</Text>
+            <Text style={[styles.muted, { color: palette['text-muted'] }]}>{details}</Text>
           </View>
         );
       })}

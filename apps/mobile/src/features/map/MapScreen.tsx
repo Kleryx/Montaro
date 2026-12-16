@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -148,10 +149,9 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
           accessibilityRole="alert"
           style={[styles.message, { top: insets.top + 8, backgroundColor: palette.warning }]}
         >
-          <Text style={[styles.messageText, { color: palette['on-warning'] }]}>
-            {'⚠ '}
+          <IconText glyph="⚠" style={[styles.messageText, { color: palette['on-warning'] }]}>
             {message}
-          </Text>
+          </IconText>
         </View>
       ) : null}
       {layersOpen ? (

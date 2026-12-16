@@ -4,6 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { IconText } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -49,10 +50,9 @@ export function SosSignalButton(): ReactNode {
 
       {warning ? (
         <View style={styles.group}>
-          <Text accessibilityRole="alert" style={{ color: palette['warning-text'] }}>
-            {'⚠ '}
+          <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['warning-text'] }}>
             {t('warning')}
-          </Text>
+          </IconText>
           <Action label={t('confirm')} onPress={() => void confirm()} />
           <Action label={t('cancel')} onPress={() => setWarning(false)} />
         </View>
@@ -72,16 +72,14 @@ export function SosSignalButton(): ReactNode {
             <Text style={{ color: foreground }}>{t('reducedMotion')}</Text>
           ) : null}
           {!torchGranted ? (
-            <Text accessibilityRole="alert" style={{ color: foreground }}>
-              {'⚠ '}
+            <IconText glyph="⚠" accessibilityRole="alert" style={{ color: foreground }}>
               {t('noTorch')}
-            </Text>
+            </IconText>
           ) : null}
           {error === 'brightness' ? (
-            <Text accessibilityRole="alert" style={{ color: foreground }}>
-              {'⚠ '}
+            <IconText glyph="⚠" accessibilityRole="alert" style={{ color: foreground }}>
               {t('brightnessFailed')}
-            </Text>
+            </IconText>
           ) : null}
           <Pressable
             accessibilityRole="button"
@@ -101,19 +99,17 @@ export function SosSignalButton(): ReactNode {
             />
           ))}
           {callFailed ? (
-            <Text accessibilityRole="alert" style={{ color: foreground }}>
-              {'⚠ '}
+            <IconText glyph="⚠" accessibilityRole="alert" style={{ color: foreground }}>
               {t('callFailed')}
-            </Text>
+            </IconText>
           ) : null}
         </View>
       </Modal>
 
       {error === 'brightness' && !active ? (
-        <Text accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
-          {'⚠ '}
+        <IconText glyph="⚠" accessibilityRole="alert" style={{ color: palette['critical-text'] }}>
           {t('brightnessFailed')}
-        </Text>
+        </IconText>
       ) : null}
     </View>
   );
