@@ -1,6 +1,7 @@
 import { themeNames, type ThemePreference } from '@montaro/tokens';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { IconText } from '@/components/ui/StatusIcon';
 import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
@@ -33,10 +34,13 @@ function Choice({
         },
       ]}
     >
-      <Text style={{ color: palette.text, fontWeight: selected ? '700' : '400' }}>
-        {selected ? '✓ ' : ''}
-        {label}
-      </Text>
+      {selected ? (
+        <IconText glyph="✓" style={{ color: palette.text, fontWeight: '700' }}>
+          {label}
+        </IconText>
+      ) : (
+        <Text style={{ color: palette.text }}>{label}</Text>
+      )}
     </Pressable>
   );
 }

@@ -39,6 +39,8 @@ export default function TabsLayout(): ReactNode {
       borderTopColor: palette.border,
     },
     tabBarLabelStyle: { fontSize: 12, fontFamily: 'Quicksand_600SemiBold' },
+    // Room for the whole lime pill: the default icon box is narrower and cut its round ends.
+    tabBarIconStyle: { width: 56, height: 30 },
   };
   return (
     <View style={{ flex: 1 }}>
@@ -94,6 +96,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 30,
     borderRadius: 15,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
