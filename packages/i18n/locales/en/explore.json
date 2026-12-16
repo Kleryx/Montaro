@@ -87,7 +87,7 @@
   },
   "panelSearch": {
     "label": "Search trails",
-    "placeholder": "Trail name or place",
+    "placeholder": "Trail or place",
     "clear": "Clear search",
     "group": "Search and filters of the trail list"
   },
