@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { ActionButton, Notice } from '@/features/trail/ui';

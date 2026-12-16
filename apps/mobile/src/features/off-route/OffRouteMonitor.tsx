@@ -1,7 +1,9 @@
 import { TOUCH_TARGET } from '@montaro/tokens';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, Text, Vibration, View } from 'react-native';
+import { Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Switch } from '@/components/ui/Switch';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { locationService } from '../location';

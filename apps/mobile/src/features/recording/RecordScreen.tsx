@@ -2,7 +2,9 @@ import { TOUCH_TARGET } from '@montaro/tokens';
 import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Switch } from '@/components/ui/Switch';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { MontaroMapView } from '@/features/map';

@@ -78,6 +78,15 @@ export const trailDetailSchema = z.object({
   }),
   attribution: z.array(z.string()),
   tags: z.record(z.string(), z.unknown()),
+  /** The cover photo (#638): an editor's choice or the most recent visible photo. */
+  cover: z
+    .object({
+      photo_id: z.string(),
+      urls: z.object({ thumb_400: z.string(), medium_1024: z.string(), large_2048: z.string() }),
+      alt_text: z.string().nullable(),
+    })
+    .nullable()
+    .optional(),
 });
 export type TrailDetail = z.infer<typeof trailDetailSchema>;
 

@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Switch } from '@/components/ui/Switch';
+import { Text } from '@/components/ui/Text';
 import * as Linking from 'expo-linking';
 import { useTranslations } from 'use-intl';
 

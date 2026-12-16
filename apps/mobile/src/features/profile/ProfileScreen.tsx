@@ -2,15 +2,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Switch } from '@/components/ui/Switch';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
-import { SosButton } from '@/components/SosButton';
 import { Settings } from '@/components/Settings';
 import { Button, logout, Notice, useMe, useSetMe, webUrl } from '@/features/auth';
 import { AppleHealthSection } from '@/features/health-apple';
 import { HealthConnectSection } from '@/features/health-android';
-import { TripPlansSection } from '@/features/trip-plan';
 import { usePreferences } from '@/providers/preferences';
 
 import { useLocalAccountStore } from './localStore';
@@ -173,25 +173,6 @@ export function ProfileScreen(): ReactNode {
       </Text>
       {account}
 
-      {/* First, so it is easy to find: the SOS button lives here, not over every screen (#1315). */}
-      <Section title={t('profile.safety')}>
-        <SosButton />
-        <Button
-          variant="secondary"
-          label={t('profile.signalEntry')}
-          onPress={() => router.push('/signal')}
-        />
-        <Button
-          variant="secondary"
-          label={t('profile.groups')}
-          onPress={() => router.push('/group')}
-        />
-        <Button
-          variant="secondary"
-          label={t('profile.emergencyEntry')}
-          onPress={() => router.push('/emergency')}
-        />
-      </Section>
 
       <Section title={t('profile.settings')}>
         <Settings />
@@ -202,7 +183,6 @@ export function ProfileScreen(): ReactNode {
 
       <HealthConnectSection />
 
-      <TripPlansSection />
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 

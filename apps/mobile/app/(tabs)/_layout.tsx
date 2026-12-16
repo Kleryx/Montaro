@@ -7,12 +7,13 @@ import { TAB_BAR_HEIGHT } from '@/components/SosButton';
 import { TabIcon, type TabIconName } from '@/components/TabIcon';
 import { usePreferences } from '@/providers/preferences';
 
-type TabName = 'index' | 'explore' | 'record' | 'saved' | 'profile';
+type TabName = 'index' | 'explore' | 'activity' | 'safety' | 'profile';
+// The web's sections (nav-items.tsx), plus Profile, which the web keeps in the header menu.
 const TABS: readonly { name: TabName; key: string; icon: TabIconName }[] = [
   { name: 'index', key: 'map', icon: 'map' },
   { name: 'explore', key: 'explore', icon: 'explore' },
-  { name: 'record', key: 'record', icon: 'record' },
-  { name: 'saved', key: 'saved', icon: 'saved' },
+  { name: 'activity', key: 'activity', icon: 'activity' },
+  { name: 'safety', key: 'safety', icon: 'safety' },
   { name: 'profile', key: 'profile', icon: 'profile' },
 ];
 
@@ -28,7 +29,7 @@ export default function TabsLayout(): ReactNode {
       backgroundColor: palette.surface,
       borderTopColor: palette.border,
     },
-    tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+    tabBarLabelStyle: { fontSize: 12, fontFamily: 'Quicksand_600SemiBold' },
   };
   return (
     <View style={{ flex: 1 }}>

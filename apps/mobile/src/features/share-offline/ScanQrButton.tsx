@@ -1,7 +1,8 @@
 import { GeoJSONSource, Layer, type CameraRef } from '@maplibre/maplibre-react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { MontaroMapView } from '@/features/map';

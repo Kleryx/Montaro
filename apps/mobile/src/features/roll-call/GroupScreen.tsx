@@ -1,7 +1,8 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Alert, ScrollView, Share, Text, View } from 'react-native';
+import { Alert, ScrollView, Share, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { useMe } from '@/features/auth';

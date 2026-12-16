@@ -4,7 +4,9 @@
     "explore": "Explorează",
     "record": "Înregistrează",
     "saved": "Salvate",
-    "profile": "Profil"
+    "profile": "Profil",
+    "activity": "Activitate",
+    "safety": "Siguranță"
   },
   "sos": {
     "label": "SOS",
@@ -43,5 +45,24 @@
       "ro": "Română",
       "en": "English"
     }
+  },
+  "hub": {
+    "activityTitle": "Activitatea mea",
+    "record": "Înregistrează o tură",
+    "activities": "Activitățile mele",
+    "activitiesHint": "Turele înregistrate, cu traseu și statistici",
+    "saved": "Salvate",
+    "savedHint": "Trasee și locuri păstrate pentru mai târziu",
+    "offline": "Hărți offline",
+    "offlineHint": "Zone descărcate pentru când nu ai semnal",
+    "safetyTitle": "Siguranță",
+    "emergency": "Urgență și fișa medicală",
+    "emergencyHint": "Numere de urgență, locația ta, fișa pentru salvatori",
+    "liveShare": "Distribuie locația live",
+    "liveShareHint": "Cineva de acasă vede unde ești în timpul turei",
+    "groups": "Grupuri de tură",
+    "groupsHint": "Apelul de prezență pentru cei cu care urci",
+    "signal": "Semnal SOS",
+    "signalHint": "Lanterna și ecranul semnalizează SOS"
   }
 }

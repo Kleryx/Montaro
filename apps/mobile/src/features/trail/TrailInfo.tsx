@@ -1,7 +1,8 @@
 import { markingLabel } from '@montaro/geo';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { MarkingBadge } from '@/features/map/MarkingBadge';

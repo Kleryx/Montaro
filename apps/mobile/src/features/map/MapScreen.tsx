@@ -1,18 +1,21 @@
 import type { CameraRef, MapRef, PressEvent } from '@maplibre/maplibre-react-native';
 import { ALL_LAYER_GROUPS } from '@montaro/map-style';
 import * as Location from 'expo-location';
+import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { type NativeSyntheticEvent, StyleSheet, Text, View } from 'react-native';
+import { type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { webUrl } from '@/features/auth/config';
 import { usePreferences } from '@/providers/preferences';
 
 import { enabledGroupsFrom, LayersPanel, toggleGroup } from './LayersPanel';
 import { MapControls } from './MapControls';
 import { MontaroMapView } from './MontaroMapView';
-import { loadDisabledGroups, saveDisabledGroups, TERRAIN_PITCH } from './styleCache';
+import { loadDisabledGroups, saveDisabledGroups } from './styleCache';
 import { TrailSheet } from './TrailSheet';
 import { afterCompass, nextTrackingMode, type TrackingMode } from './tracking';
 import { firstTrail, HIT_SLOP_PX, TRAIL_LINE_LAYERS, type TappedTrail } from './trailFeature';
@@ -22,7 +25,7 @@ type Permission = 'unknown' | 'granted' | 'denied';
 /** The Map screen: user position with direction, tracking modes, layers and the trail card. */
 export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
   const t = useTranslations('mobile-map');
-  const { palette } = usePreferences();
+  const { palette, locale } = usePreferences();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapRef>(null);
@@ -32,7 +35,6 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
   const [permission, setPermission] = useState<Permission>('unknown');
   const [bearing, setBearing] = useState(0);
   const [layersOpen, setLayersOpen] = useState(false);
-  const [terrain3d, setTerrain3d] = useState(false);
   const [disabled, setDisabled] = useState<string[]>([]);
   const [trail, setTrail] = useState<TappedTrail | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -76,14 +78,24 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
     setMode((current) => afterCompass(current));
   }, []);
 
-  // 3D as on the web: terrain raised in the style, and the camera tilted to 60° (back to 0° in 2D).
-  const onTerrain = useCallback(() => {
-    setTerrain3d((current) => {
-      const next = !current;
-      cameraRef.current?.easeTo({ pitch: next ? TERRAIN_PITCH : 0 });
-      return next;
-    });
-  }, []);
+  // MapLibre Native can't raise the terrain yet, so 3D opens the web map (MapLibre GL JS) in the
+  // in-app browser, at the same place, already in 3D (`?3d=1`). It needs internet.
+  const onTerrain = useCallback(async () => {
+    setMessage(null);
+    try {
+      const [center, zoom] = await Promise.all([
+        mapRef.current?.getCenter(),
+        mapRef.current?.getZoom(),
+      ]);
+      const hash =
+        center && zoom !== undefined
+          ? `#map=${zoom.toFixed(2)}/${center[1].toFixed(5)}/${center[0].toFixed(5)}`
+          : '';
+      await WebBrowser.openBrowserAsync(webUrl(`/explore?3d=1${hash}`, locale));
+    } catch {
+      setMessage(t('terrain.openFailed'));
+    }
+  }, [locale, t]);
 
   const onToggle = useCallback((group: string) => {
     setDisabled((current) => {
@@ -123,7 +135,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
         trackingMode={mode}
         onTrackingModeChange={setMode}
         showUserLocation={permission === 'granted'}
-        terrain3d={terrain3d}
+        terrain3d={false}
         onPress={(event) => void onPress(event)}
         onBearingChange={setBearing}
         mapRef={mapRef}
@@ -164,8 +176,8 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
           onCompass={onCompass}
           onLayers={() => setLayersOpen((open) => !open)}
           layersOpen={layersOpen}
-          terrain3d={terrain3d}
-          onTerrain={onTerrain}
+          terrain3d={false}
+          onTerrain={() => void onTerrain()}
         />
       </View>
     </View>

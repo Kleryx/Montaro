@@ -2,7 +2,8 @@ import { CONTACTS } from '@montaro/safety-data';
 import { TOUCH_TARGET } from '@montaro/tokens';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';

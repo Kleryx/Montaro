@@ -47,7 +47,14 @@
       "trails": "Trasee marcate",
       "trail_labels": "Numele traseelor",
       "trailheads": "Începuturi de traseu",
-      "pois": "Puncte de interes"
+      "pois": "Puncte de interes",
+      "poi_wayside_cross": "Troițe și cruci",
+      "poi_ruins": "Ruine și cetăți",
+      "poi_via_ferrata": "Via ferrata",
+      "poi_weather_station": "Stații meteo",
+      "poi_landforms": "Forme de relief (hornuri, doline, chei)",
+      "poi_mast": "Antene",
+      "poi_barrier": "Bariere"
     }
   },
   "trail": {
@@ -80,9 +87,11 @@
       "red": "roșu",
       "blue": "albastru",
       "yellow": "galben"
-    }
+    },
+    "duration": "Durată"
   },
   "terrain": {
-    "unavailable": "Relieful 3D nu e disponibil acum: harta e doar înclinată."
+    "unavailable": "Relieful 3D nu e disponibil acum: harta e doar înclinată.",
+    "openFailed": "Harta 3D nu s-a putut deschide. Verifică conexiunea la internet."
   }
 }

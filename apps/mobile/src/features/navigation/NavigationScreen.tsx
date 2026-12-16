@@ -2,7 +2,9 @@ import { GeoJSONSource, Layer, type CameraRef } from '@maplibre/maplibre-react-n
 import { TOUCH_TARGET } from '@montaro/tokens';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Switch } from '@/components/ui/Switch';
+import { Text } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { BatteryStatus } from '../battery/BatteryStatus';
@@ -201,7 +203,7 @@ function NavigationView({
           <Button
             label={t('summary.openRecord')}
             kind="secondary"
-            onPress={() => router.push('/(tabs)/record')}
+            onPress={() => router.push('/record')}
           />
         ) : null}
         <CheckInButton
