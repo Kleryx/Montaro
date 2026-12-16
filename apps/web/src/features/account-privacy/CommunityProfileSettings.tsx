@@ -43,6 +43,7 @@ function toggle(list: string[], value: string, max: number): string[] {
 
 function ProfileForm({ profile }: { profile: MyProfile }) {
   const t = useTranslations('community-profile');
+  const friends = useTranslations('community-friends');
   const names = useTranslations('achievements');
   const queryClient = useQueryClient();
   const [bio, setBio] = useState(profile.bio);
@@ -94,6 +95,13 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           disabled={save.isPending}
           options={FOLLOW_POLICIES.map((value) => ({ value, label: t(`settings.follow.${value}`) }))}
           onValueChange={(value) => save.mutate({ who_can_follow: value as FollowPolicy })}
+        />
+        <Select
+          label={friends('settings.whoCanFriend')}
+          value={profile.settings.who_can_friend}
+          disabled={save.isPending}
+          options={FOLLOW_POLICIES.map((value) => ({ value, label: friends(`settings.friend.${value}`) }))}
+          onValueChange={(value) => save.mutate({ who_can_friend: value as FollowPolicy })}
         />
       </fieldset>
 

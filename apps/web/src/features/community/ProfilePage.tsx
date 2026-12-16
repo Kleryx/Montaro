@@ -18,6 +18,7 @@ import {
   type RecentTrip,
   setFollow,
 } from './profile-api';
+import { ProfileFriendActions } from './friends/ProfileFriendActions';
 import { ThanksProfile } from './partners/ThanksProfile';
 
 const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'special'] as const;
@@ -64,6 +65,13 @@ function Actions({ profile }: { profile: PublicProfile }) {
           <p className="flex min-h-11 items-center text-text-muted">
             {profile.blocked ? t('profile.blockedByYou') : t('profile.noFollowers')}
           </p>
+        )}
+        {profile.blocked ? null : (
+          <ProfileFriendActions
+            userId={profile.user.id}
+            handle={profile.handle}
+            following={profile.following}
+          />
         )}
         <Button variant="ghost" disabled={block.isPending} onClick={() => block.mutate()}>
           {profile.blocked ? t('profile.unblock') : t('profile.block')}
