@@ -6,4 +6,10 @@ declare const require: {
   context(path: string, deep: boolean, filter: RegExp): { keys(): string[]; (id: string): unknown };
 };
 
-export const messageFiles = require.context('../../../../packages/i18n/locales', true, /\.json$/);
+// Only the namespaces of the app (`mobile-*`, and `sync`): the web's ~120 files (1.3 MB of JSON)
+// were bundled and parsed at start-up for nothing (#1315).
+export const messageFiles = require.context(
+  '../../../../packages/i18n/locales',
+  true,
+  /\/(mobile-[a-z0-9-]+|sync)\.json$/,
+);

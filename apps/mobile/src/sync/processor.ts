@@ -11,6 +11,9 @@ import type { Outbox } from './outbox';
 import { classify, parseRetryAfter } from './retry';
 import { errorMessage, sendWithFetch, type Send } from './transport';
 
+/** The shortest wait before the timer runs the queue again. */
+export const MIN_WAKE_MS = 5_000;
+
 export interface ProcessorOptions {
   send?: Send;
   isOnline?: () => Promise<boolean>;
@@ -60,7 +63,11 @@ export class Processor {
         } while (this.again && total.stopped === null);
       } finally {
         this.running = null;
-        this.scheduleWake();
+        // Offline, the next run comes from the connection trigger, not from the timer: a retry
+        // already due made the timer fire at once, again and again, and kept the JS thread busy
+        // until Android reported "app not responding" (#1315).
+        if (total.stopped === 'offline') this.clearTimer();
+        else this.scheduleWake();
       }
       return total;
     })();
@@ -136,7 +143,8 @@ export class Processor {
         this.timer = null;
         void this.run();
       },
-      Math.max(0, wakeAt - this.now()),
+      // Never sooner than MIN_WAKE_MS: a retry time in the past must not turn into a busy loop.
+      Math.max(MIN_WAKE_MS, wakeAt - this.now()),
     );
   }
 
