@@ -4,6 +4,9 @@ from pymongo import ASCENDING, IndexModel
 
 LIVE_SHARES = "live_shares"
 LIVE_POSITIONS = "live_positions"
+# One fixed tracking link per person (#1289): `_id` is the user id; only the hash of the code is
+# stored, with the random nonce the code is derived from (with the server key).
+LIVE_LINKS = "live_links"
 STATUSES = ("active", "ended", "expired")
 
 _UUID = {"bsonType": "binData"}
@@ -50,6 +53,18 @@ VALIDATORS = {
             },
         }
     },
+    LIVE_LINKS: {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "nonce", "code_hash", "created_at"],
+            "properties": {
+                "_id": _UUID,
+                "nonce": {"bsonType": "binData"},
+                "code_hash": {"bsonType": "binData"},
+                "created_at": {"bsonType": "date"},
+            },
+        }
+    },
 }
 
 INDEXES = {
@@ -65,4 +80,5 @@ INDEXES = {
             [("share_id", ASCENDING), ("recorded_at", ASCENDING)], name="ix_live_positions_share"
         )
     ],
+    LIVE_LINKS: [IndexModel([("code_hash", ASCENDING)], name="uq_live_links_code", unique=True)],
 }

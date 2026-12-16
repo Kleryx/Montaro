@@ -41,5 +41,7 @@
     "label": "Urgență",
     "text": "Muntaro nu anunță automat serviciile de urgență. Dacă ești îngrijorat, sună la 112.",
     "call": "Sună la 112"
-  }
+  },
+  "notSharing": "Locația nu e partajată acum.",
+  "notSharingHint": "Pagina se actualizează singură când partajarea pornește."
 }

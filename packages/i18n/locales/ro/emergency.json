@@ -82,7 +82,17 @@
     "startFailed": "Nu am putut porni partajarea. Verifică semnalul și încearcă din nou.",
     "signin": "Ca să trimiți locația în timp real trebuie să fii conectat.",
     "signinLink": "Intră în cont",
-    "privacy": "Locația se trimite doar cât timp partajarea e pornită și doar celor care au linkul."
+    "privacy": "Locația se trimite doar cât timp partajarea e pornită și doar celor care au linkul.",
+    "fixedLink": "Linkul tău de urmărire",
+    "fixedHint": "Linkul e mereu același. Îl poți trimite o dată familiei: îți văd locația doar cât timp partajarea e pornită.",
+    "fixedMessage": "Aici îmi poți vedea locația cât timp o partajez: {link}",
+    "regenerate": "Generează link nou",
+    "regenerateConfirm": "Linkul vechi nu va mai funcționa, iar cine l-a primit nu te va mai putea urmări. Generezi un link nou?",
+    "regenerating": "Se generează…",
+    "regenerated": "Linkul nou e gata. Cel vechi nu mai funcționează.",
+    "regenerateFailed": "Nu am putut genera un link nou. Încearcă din nou.",
+    "linkLoadFailed": "Nu am putut încărca linkul tău de urmărire.",
+    "linkNotConfigured": "Linkul fix nu e configurat pe server: la fiecare pornire primești un link nou."
   },
   "links": {
     "nav": "Siguranță",

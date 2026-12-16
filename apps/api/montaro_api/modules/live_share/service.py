@@ -8,6 +8,7 @@ wants to be found). Positions are deleted for good 24 hours after the share ends
 
 import base64
 import hashlib
+import hmac
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -21,8 +22,9 @@ from montaro_api.core import models as m
 from montaro_api.core.config import get_settings
 from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
-from montaro_api.modules.live_share.schema import LIVE_POSITIONS, LIVE_SHARES
+from montaro_api.modules.live_share.schema import LIVE_LINKS, LIVE_POSITIONS, LIVE_SHARES
 from montaro_api.modules.live_share.schemas import PositionIn, ShareCreate
+from montaro_api.modules.live_share.settings import MIN_KEY_LENGTH, get_live_share_settings
 
 MAX_FUTURE = timedelta(minutes=1)
 POSITIONS_INTERVAL_S = 4
@@ -72,6 +74,56 @@ async def create_share(
 
 def share_url(token: str) -> str:
     return f"{get_settings().web_url.rstrip('/')}/live/{token}"
+
+
+# The fixed link (#1289) -----------------------------------------------------------------------
+
+
+def _link_key() -> bytes | None:
+    key = get_live_share_settings().link_key
+    return key.encode() if key and len(key) >= MIN_KEY_LENGTH else None
+
+
+def link_configured() -> bool:
+    return _link_key() is not None
+
+
+def _derive_code(key: bytes, user_id: uuid.UUID, nonce: bytes) -> str:
+    """The code of the link: HMAC of the user and a random nonce with the server key. The database
+    holds the nonce and the hash of the code, never the code: without the key it cannot be read."""
+    digest = hmac.new(key, user_id.bytes + nonce, hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+
+async def fixed_link(db: Database, user_id: uuid.UUID, *, regenerate: bool = False) -> str:
+    """The person's tracking code, created the first time. `regenerate`: a new code; the old one
+    stops working at once (404, like a link that never existed)."""
+    key = _link_key()
+    if key is None:
+        raise AppError(
+            "provider_not_configured", 503, "The fixed tracking link is not configured."
+        )
+    link = None if regenerate else await db[LIVE_LINKS].find_one({"_id": user_id})
+    if link is None:
+        nonce = secrets.token_bytes(16)
+        code = _derive_code(key, user_id, nonce)
+        await db[LIVE_LINKS].replace_one(
+            {"_id": user_id},
+            {"_id": user_id, "nonce": nonce, "code_hash": token_hash(code), "created_at": m.now()},
+            upsert=True,
+        )
+        return code
+    code = _derive_code(key, user_id, bytes(link["nonce"]))
+    if bytes(link["code_hash"]) != token_hash(code):
+        # The server key changed: the old code is gone anyway; the hash follows the new one.
+        await db[LIVE_LINKS].update_one({"_id": user_id}, {"$set": {"code_hash": token_hash(code)}})
+    return code
+
+
+async def _current_share(db: Database, user_id: uuid.UUID, now: datetime) -> Document | None:
+    """The newest share of the person that is on right now, if any."""
+    query = {"user_id": user_id, "status": "active", "ended_at": None, "expires_at": {"$gt": now}}
+    return await db[LIVE_SHARES].find_one(query, sort=[("created_at", -1)])
 
 
 async def own_share(db: Database, user_id: uuid.UUID, share_id: uuid.UUID) -> Document:
@@ -154,11 +206,33 @@ def simplify(points: list[list[float]], limit: int = TRACK_MAX_POINTS) -> list[l
     return [points[round(i * step)] for i in range(limit)]
 
 
+NOT_SHARING: dict[str, Any] = {
+    "label": "",
+    "status": "not_sharing",
+    "expires_at": None,
+    "last_position": None,
+    "track": None,
+    "plan": None,
+}
+
+
 async def public_view(db: Database, token: str) -> dict[str, Any]:
-    share = await db[LIVE_SHARES].find_one({"token_hash": token_hash(token)})
+    """The page behind a link. A fixed link (#1289) shows the share that is on right now, and
+    nothing at all while none is; a per-share link (before #1289) shows its own share."""
+    now = m.now()
+    hashed = token_hash(token)
+    link = await db[LIVE_LINKS].find_one({"code_hash": hashed}, {"_id": 1})
+    if link is not None:
+        current = await _current_share(db, link["_id"], now)
+        return dict(NOT_SHARING) if current is None else await _share_view(db, current, now)
+    share = await db[LIVE_SHARES].find_one({"token_hash": hashed})
     if share is None:
         raise AppError("not_found", 404, "Share not found.")
-    now = m.now()
+    return await _share_view(db, share, now)
+
+
+async def _share_view(db: Database, share: Document, now: datetime) -> dict[str, Any]:
+    """Positions are those sent in this share only."""
     status = effective_status(share, now)
     since = now - TRACK_WINDOW
     rows = [

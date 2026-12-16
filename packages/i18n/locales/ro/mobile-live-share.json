@@ -48,5 +48,20 @@
     "stop_failed": "Aplicația a oprit trimiterea poziției, dar serverul nu a confirmat oprirea. Linkul poate rămâne activ până la expirare.",
     "network": "Fără conexiune. Pozițiile din ultimele 30 de minute se păstrează pe telefon și se trimit la revenire.",
     "send_failed": "Pozițiile nu au putut fi trimise. Aplicația încearcă din nou la următoarea poziție."
+  },
+  "link": {
+    "title": "Linkul tău de urmărire",
+    "hint": "Linkul e mereu același. Îl poți trimite o dată familiei: îți văd locația doar cât timp partajarea e pornită.",
+    "send": "Trimite linkul",
+    "message": "Aici îmi poți vedea locația cât timp o partajez pe Muntaro: {url}",
+    "regenerate": "Generează link nou",
+    "regenerateTitle": "Generezi un link nou?",
+    "regenerateMessage": "Linkul vechi nu va mai funcționa, iar cine l-a primit nu te va mai putea urmări.",
+    "regenerateConfirm": "Generează",
+    "regenerateCancel": "Anulează",
+    "regenerated": "Linkul nou e gata. Cel vechi nu mai funcționează.",
+    "regenerateFailed": "Nu am putut genera un link nou. Încearcă din nou.",
+    "loadFailed": "Nu am putut încărca linkul tău de urmărire.",
+    "notConfigured": "Linkul fix nu e configurat pe server: la fiecare pornire primești un link nou."
   }
 }

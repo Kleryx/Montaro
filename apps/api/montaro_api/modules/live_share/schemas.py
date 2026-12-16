@@ -55,10 +55,20 @@ class PositionOut(BaseModel):
     battery_pct: int | None
 
 
+class LiveLink(BaseModel):
+    """The person's fixed tracking link (#1289); the same for every share until regenerated."""
+
+    code: str
+    url: str
+
+
 class PublicShare(BaseModel):
+    """`not_sharing`: a fixed link whose owner shares nothing right now; then nothing else is said
+    (no label, no position, no track, no time)."""
+
     label: str
-    status: Literal["active", "ended", "expired"]
-    expires_at: datetime
+    status: Literal["active", "ended", "expired", "not_sharing"]
+    expires_at: datetime | None
     last_position: PositionOut | None
     track: dict[str, Any] | None
     plan: dict[str, Any] | None
