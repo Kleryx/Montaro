@@ -10,10 +10,10 @@ import {
 import type { ThemePreference } from '@montaro/tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
 
 import { useHoverMenu } from '@/components/hoverMenu';
-import { MenuSeparator } from '@/components/PreferenceItems';
+import { MenuSeparator, PreferenceItems } from '@/components/PreferenceItems';
 import { avatarSrc, isAvatarId } from '@/features/account/avatars';
 import { fetchAccountMe, headerMeKey } from '@/features/account/client';
 import type { AccountMe } from '@/features/account/schemas';
@@ -31,6 +31,28 @@ async function fetchMeOrNull(signal?: AbortSignal): Promise<AccountMe | null> {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
   }
+}
+
+/** The signed-in account of the header, shared (same query key) by the account menu and the header layout. */
+export function useHeaderAccount() {
+  return useQuery({ queryKey: headerMeKey, queryFn: ({ signal }) => fetchMeOrNull(signal) });
+}
+
+const NARROW_QUERY = '(max-width: 639.98px)';
+
+function subscribeNarrow(onChange: () => void): () => void {
+  const list = window.matchMedia(NARROW_QUERY);
+  list.addEventListener('change', onChange);
+  return () => list.removeEventListener('change', onChange);
+}
+
+/** True below 640 px (the `sm` breakpoint), where the settings move into the account menu (#1391). */
+function useNarrowScreen(): boolean {
+  return useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
 }
 
 export function initials(name: string): string {
@@ -124,12 +146,13 @@ const triggerClass =
  * Header slot: one round button with the account menu. Visitors get log in and sign up, signed-in
  * users their pages. The theme and the language are in the settings button beside it (#1306).
  */
-export function UserMenu(_props: { theme?: ThemePreference }) {
+export function UserMenu({ theme = 'light' }: { theme?: ThemePreference }) {
   const t = useTranslations('common');
   const a = useTranslations('auth');
   const router = useRouter();
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: headerMeKey, queryFn: ({ signal }) => fetchMeOrNull(signal) });
+  const query = useHeaderAccount();
+  const narrow = useNarrowScreen();
   const user = query.data;
   const planBadge = useOwnPlanBadge(Boolean(user));
   // With a mouse the menu opens on hover, like the toolbar menus.
@@ -232,6 +255,12 @@ export function UserMenu(_props: { theme?: ThemePreference }) {
               {a('menu.admin')}
             </Link>
           </DropdownMenuItem>
+        ) : null}
+        {narrow ? (
+          <>
+            <MenuSeparator />
+            <PreferenceItems initialTheme={theme} />
+          </>
         ) : null}
         <MenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()} className="gap-2.5">

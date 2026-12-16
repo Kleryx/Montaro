@@ -25,8 +25,8 @@ export function SettingsMenu({ theme }: { theme: ThemePreference }) {
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-tint-strong group-hover:bg-tint group-focus-visible:ring-2 group-focus-visible:ring-current group-data-[state=open]:bg-tint">
           <svg
-            width="17"
-            height="17"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

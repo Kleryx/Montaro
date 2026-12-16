@@ -14,7 +14,7 @@ function MagnifierIcon({ size = 18 }: { size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -35,9 +35,11 @@ export function SearchIconButton() {
       aria-label={t('pill.open')}
       aria-keyshortcuts="Control+K Meta+K"
       aria-haspopup="dialog"
-      className="mt-search-pill mt-ring flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current/70"
+      className="group flex size-11 shrink-0 items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none"
     >
-      <MagnifierIcon size={20} />
+      <span className="mt-search-pill mt-ring flex size-8 items-center justify-center rounded-full group-focus-visible:ring-2 group-focus-visible:ring-current">
+        <MagnifierIcon size={18} />
+      </span>
     </button>
   );
 }
