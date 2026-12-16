@@ -195,7 +195,8 @@
     "network_error": "Nu am putut ajunge la server. Verifică conexiunea și încearcă din nou.",
     "validation_error": "Datele trimise nu sunt valide. Verifică formularul.",
     "forbidden": "Nu ai voie să faci asta.",
-    "generic": "Ceva nu a mers. Încearcă din nou."
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "not_shareable": "Această tură nu poate fi postată (de exemplu, vine din Strava)."
   },
   "comments": {
     "title": "{count, plural, one {# comentariu} other {# comentarii}}",
@@ -220,5 +221,38 @@
     "loadFailed": "Nu am putut încărca pozele",
     "empty": "Nu sunt încă poze din comunitate aici.",
     "photoBy": "Poză de {name}"
+  },
+  "share": {
+    "button": "Trimite mai departe",
+    "title": "Trimite mai departe",
+    "description": "Alege cum trimiți. Nu se postează și nu se trimite nimic până nu apeși butonul final.",
+    "how": "Cum trimiți",
+    "toCommunity": "Postează în Comunitate",
+    "toChat": "Trimite unui prieten sau grup",
+    "chatsLoading": "Se încarcă conversațiile tale…",
+    "chatsFailed": "Nu am putut încărca conversațiile. Încearcă din nou.",
+    "noChats": "Nu ai încă nicio conversație în care poți scrie. Începe una din Mesaje, apoi revino aici.",
+    "note": "Un mesaj (opțional)",
+    "sent": "Trimis",
+    "chatHint": "Se trimite doar în conversația pe care o alegi. Cei din conversație văd linkul sau traseul atașat.",
+    "chatErrors": {
+      "failed": "Nu am putut trimite. Încearcă din nou.",
+      "rateLimited": "Prea multe mesaje. Așteaptă puțin și încearcă din nou.",
+      "notAllowed": "Nu poți scrie în această conversație.",
+      "shareLimit": "Ai atins limita de trimiteri pentru acum. Încearcă mai târziu.",
+      "forbidden": "Nu ai voie să scrii aici."
+    },
+    "postActivity": "Postează în Comunitate",
+    "activityTitle": "Postează tura în Comunitate",
+    "activityDescription": "Tu alegi ce se vede. Nu se postează nimic până nu apeși „Postează”.",
+    "stravaBlocked": "Turele importate din Strava nu pot fi postate în Comunitate.",
+    "publicTitle": "Ce devine public prin această postare",
+    "public": {
+      "day": "Ziua turei (fără ora și fără punctul de start).",
+      "stats": "Distanța, urcarea și timpul, doar dacă bifezi asta mai jos.",
+      "map": "Forma generală a traseului, simplificată (precizie de aproximativ 1 km), doar dacă bifezi asta mai jos. Părțile din zonele tale de intimitate sunt scoase, iar harta apare abia după un timp de la postare.",
+      "photos": "Pozele pe care le adaugi în formular.",
+      "audience": "Postarea o văd cei pe care îi alegi la „Cine vede postarea”. Tura în sine rămâne privată, cu setarea ei de acum."
+    }
   }
 }

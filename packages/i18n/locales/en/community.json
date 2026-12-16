@@ -195,7 +195,8 @@
     "network_error": "We could not reach the server. Check your connection and try again.",
     "validation_error": "The data sent is not valid. Check the form.",
     "forbidden": "You are not allowed to do this.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "not_shareable": "This activity cannot be posted (for example, it comes from Strava)."
   },
   "comments": {
     "title": "{count, plural, one {# comment} other {# comments}}",
@@ -220,5 +221,38 @@
     "loadFailed": "We could not load the photos",
     "empty": "There are no community photos here yet.",
     "photoBy": "Photo by {name}"
+  },
+  "share": {
+    "button": "Send onward",
+    "title": "Send onward",
+    "description": "Choose how to send it. Nothing is posted or sent until you press the final button.",
+    "how": "How to send",
+    "toCommunity": "Post in Community",
+    "toChat": "Send to a friend or group",
+    "chatsLoading": "Loading your conversations…",
+    "chatsFailed": "We could not load your conversations. Try again.",
+    "noChats": "You do not have a conversation you can write in yet. Start one from Messages, then come back.",
+    "note": "A message (optional)",
+    "sent": "Sent",
+    "chatHint": "It is sent only to the conversation you choose. People in it see the link or the attached trail.",
+    "chatErrors": {
+      "failed": "We could not send it. Try again.",
+      "rateLimited": "Too many messages. Wait a moment and try again.",
+      "notAllowed": "You cannot write in this conversation.",
+      "shareLimit": "You have reached the sending limit for now. Try again later.",
+      "forbidden": "You are not allowed to write here."
+    },
+    "postActivity": "Post in Community",
+    "activityTitle": "Post your tour in Community",
+    "activityDescription": "You choose what is shown. Nothing is posted until you press \"Post\".",
+    "stravaBlocked": "Activities imported from Strava cannot be posted in Community.",
+    "publicTitle": "What becomes public with this post",
+    "public": {
+      "day": "The day of the tour (no time of day and no start point).",
+      "stats": "Distance, ascent and time, only if you tick that below.",
+      "map": "The general shape of the route, simplified (about 1 km precision), only if you tick that below. Parts inside your privacy zones are removed, and the map appears only some time after you post.",
+      "photos": "The photos you add in the form.",
+      "audience": "The post is seen by the audience you pick under \"Who sees the post\". The activity itself stays private, with its current setting."
+    }
   }
 }

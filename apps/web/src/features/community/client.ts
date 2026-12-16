@@ -197,6 +197,7 @@ export function errorKey(error: unknown): string {
       'network_error',
       'validation_error',
       'forbidden',
+      'not_shareable',
     ];
     if (known.includes(error.code)) return error.code;
   }
