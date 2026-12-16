@@ -1,6 +1,6 @@
-import { Stack, usePathname } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
@@ -18,32 +18,52 @@ function Shell(): ReactNode {
   // The live-share screen shows its own banner; elsewhere the banner stays visible while sharing.
   const onLiveShareScreen = usePathname() === '/live-share';
   const title = (key: string): string => t(`screens.${key}`);
+  // The navigation (tabs, stack, headers) in the app's theme: without it React Navigation kept its
+  // own light theme, so in dark mode the screens had a white background under light text (#1315).
+  const navTheme = useMemo(() => {
+    const base = theme === 'dark' ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      dark: theme === 'dark',
+      colors: {
+        ...base.colors,
+        primary: palette.brand,
+        background: palette.bg,
+        card: palette.surface,
+        text: palette.text,
+        border: palette.border,
+        notification: palette['critical-strong'],
+      },
+    };
+  }, [theme, palette]);
   return (
-    <View style={{ flex: 1, backgroundColor: palette.bg, paddingTop: insets.top }}>
-      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-      <OfflineBanner />
-      {onLiveShareScreen ? null : <LiveShareBanner />}
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: palette.surface },
-          headerTintColor: palette.text,
-          contentStyle: { backgroundColor: palette.bg },
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="trail/[slug]" options={{ title: title('trail') }} />
-        <Stack.Screen name="navigate" options={{ title: title('navigate') }} />
-        <Stack.Screen name="group" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="emergency"
-          options={{ title: title('emergency'), presentation: 'modal' }}
-        />
-        <Stack.Screen name="offline" options={{ title: title('offline') }} />
-        <Stack.Screen name="login" options={{ title: title('login') }} />
-        <Stack.Screen name="live-share" options={{ title: title('liveShare') }} />
-        <Stack.Screen name="activities/index" options={{ title: title('activities') }} />
-      </Stack>
-    </View>
+    <ThemeProvider value={navTheme}>
+      <View style={{ flex: 1, backgroundColor: palette.bg, paddingTop: insets.top }}>
+        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+        <OfflineBanner />
+        {onLiveShareScreen ? null : <LiveShareBanner />}
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: palette.surface },
+            headerTintColor: palette.text,
+            contentStyle: { backgroundColor: palette.bg },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="trail/[slug]" options={{ title: title('trail') }} />
+          <Stack.Screen name="navigate" options={{ title: title('navigate') }} />
+          <Stack.Screen name="group" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="emergency"
+            options={{ title: title('emergency'), presentation: 'modal' }}
+          />
+          <Stack.Screen name="offline" options={{ title: title('offline') }} />
+          <Stack.Screen name="login" options={{ title: title('login') }} />
+          <Stack.Screen name="live-share" options={{ title: title('liveShare') }} />
+          <Stack.Screen name="activities/index" options={{ title: title('activities') }} />
+        </Stack>
+      </View>
+    </ThemeProvider>
   );
 }
 

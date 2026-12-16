@@ -1,27 +1,20 @@
 import { Tabs } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
-import { Text, View, type ColorValue } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { SosButton, TAB_BAR_HEIGHT } from '@/components/SosButton';
+import { TAB_BAR_HEIGHT } from '@/components/SosButton';
+import { TabIcon, type TabIconName } from '@/components/TabIcon';
 import { usePreferences } from '@/providers/preferences';
 
 type TabName = 'index' | 'explore' | 'record' | 'saved' | 'profile';
-const TABS: readonly { name: TabName; key: string; glyph: string }[] = [
-  { name: 'index', key: 'map', glyph: '◉' },
-  { name: 'explore', key: 'explore', glyph: '⌕' },
-  { name: 'record', key: 'record', glyph: '●' },
-  { name: 'saved', key: 'saved', glyph: '★' },
-  { name: 'profile', key: 'profile', glyph: '☺' },
+const TABS: readonly { name: TabName; key: string; icon: TabIconName }[] = [
+  { name: 'index', key: 'map', icon: 'map' },
+  { name: 'explore', key: 'explore', icon: 'explore' },
+  { name: 'record', key: 'record', icon: 'record' },
+  { name: 'saved', key: 'saved', icon: 'saved' },
+  { name: 'profile', key: 'profile', icon: 'profile' },
 ];
-
-function Glyph({ children, color }: { children: string; color: ColorValue }): ReactNode {
-  return (
-    <Text accessible={false} style={{ color, fontSize: 20 }}>
-      {children}
-    </Text>
-  );
-}
 
 export default function TabsLayout(): ReactNode {
   const t = useTranslations('mobile-common');
@@ -47,12 +40,12 @@ export default function TabsLayout(): ReactNode {
             options={{
               title: t(`tabs.${tab.key}`),
               tabBarAccessibilityLabel: t(`tabs.${tab.key}`),
-              tabBarIcon: ({ color }) => <Glyph color={color}>{tab.glyph}</Glyph>,
+              tabBarIcon: ({ color }) => <TabIcon name={tab.icon} color={color} />,
             }}
           />
         ))}
       </Tabs>
-      <SosButton />
+      {/* No floating SOS over the screens any more (#1315): it is in Profile → Safety. */}
     </View>
   );
 }
