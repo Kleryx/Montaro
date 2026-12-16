@@ -67,6 +67,7 @@ async def _create_profile(db: Database, user: Document) -> Document:
             "region_ids": [],
             "showcase": [],
             "who_can_follow": "everyone",
+            "who_can_friend": "everyone",
             **dict.fromkeys(SHOW_FLAGS, False),
             "created_at": now,
             "updated_at": now,
@@ -106,7 +107,9 @@ async def _regions(db: Database, ids: list[uuid.UUID]) -> list[RegionOut]:
 
 def _settings(doc: Document) -> ProfileSettings:
     return ProfileSettings(
-        **{flag: bool(doc[flag]) for flag in SHOW_FLAGS}, who_can_follow=doc["who_can_follow"]
+        **{flag: bool(doc[flag]) for flag in SHOW_FLAGS},
+        who_can_follow=doc["who_can_follow"],
+        who_can_friend=doc.get("who_can_friend", "everyone"),
     )
 
 
@@ -161,6 +164,8 @@ async def update_my_profile(
             changes[flag] = value
     if patch.who_can_follow is not None:
         changes["who_can_follow"] = patch.who_can_follow
+    if patch.who_can_friend is not None:
+        changes["who_can_friend"] = patch.who_can_friend
     if changes:
         changes["updated_at"] = service._now()
         await db[PROFILES].update_one({"_id": user_id}, {"$set": changes})
@@ -264,6 +269,7 @@ async def export_profile_data(db: Database, user_id: uuid.UUID) -> dict[str, obj
             "region_ids": [str(i) for i in doc["region_ids"]],
             "showcase": list(doc["showcase"]),
             "who_can_follow": doc["who_can_follow"],
+            "who_can_friend": doc.get("who_can_friend", "everyone"),
             **{flag: doc[flag] for flag in SHOW_FLAGS},
         },
     }

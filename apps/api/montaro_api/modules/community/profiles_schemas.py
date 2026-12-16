@@ -36,6 +36,7 @@ class ProfileSettings(BaseModel):
     show_recent_trips: bool
     show_followers: bool
     who_can_follow: FollowPolicy
+    who_can_friend: FollowPolicy = "everyone"
 
 
 class MyProfile(BaseModel):
@@ -63,6 +64,7 @@ class MyProfilePatch(BaseModel):
     show_recent_trips: bool | None = None
     show_followers: bool | None = None
     who_can_follow: FollowPolicy | None = None
+    who_can_friend: FollowPolicy | None = None
 
 
 class PublicProfile(BaseModel):

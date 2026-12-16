@@ -28,6 +28,7 @@ from montaro_api.modules.community.messages_schemas import (
     ReportIn,
     ReportOut,
     ResponseIn,
+    UnreadOut,
 )
 
 router = APIRouter()
@@ -41,6 +42,7 @@ Page = Annotated[PageParams, Depends(page_params)]
 STREAM_SECONDS = 50
 POLL_SECONDS = 2.0
 PING_EVERY = 10
+UNREAD_EVERY = 5  # polls between two checks of the unread counter when nothing arrived
 
 
 @router.get("/conversations", response_model=ConversationPage)
@@ -54,6 +56,13 @@ async def create_conversation(body: ConversationCreate, db: Db, user: User) -> C
     """Opens a direct chat (or returns the one that exists), a chat of friends or the chat of a
     club. Writing is allowed only between people who follow each other or share a club."""
     return await messages.create_conversation(db, user.id, body)
+
+
+@router.get("/messages/unread-count", response_model=UnreadOut)
+async def unread_count(db: Db, user: User) -> UnreadOut:
+    """Unread messages: the total and per conversation. Respects blocks and mutes. The stream
+    below sends the same numbers as an `unread` event, so the top bar updates in real time."""
+    return await messages.unread_counts(db, user.id)
 
 
 @router.get("/conversations/{conversation_id}", response_model=ConversationOut)
@@ -132,6 +141,8 @@ async def _events(
     deadline = loop.time() + STREAM_SECONDS
     quiet = 0
     yield "retry: 3000\n\n"
+    last_total: int | None = None
+    polls = 0
     while loop.time() < deadline:
         if await request.is_disconnected():
             return
@@ -146,6 +157,14 @@ async def _events(
                 },
                 messages.event_id(message),
             )
+        # The counter is sent when the stream opens, when something arrived, and now and then
+        # (a chat read on another device lowers it).
+        if last_total is None or found or polls % UNREAD_EVERY == 0:
+            unread = await messages.unread_counts(db, user_id)
+            if unread.total != last_total:
+                last_total = unread.total
+                yield _frame("unread", unread.model_dump(mode="json"))
+        polls += 1
         quiet = 0 if found else quiet + 1
         if quiet and quiet % PING_EVERY == 0:
             yield ": ping\n\n"  # keeps the connection open through proxies
@@ -161,7 +180,8 @@ async def stream(
     last_event_id: Annotated[str | None, Header(max_length=80)] = None,
 ) -> StreamingResponse:
     """Server-Sent Events: one `message` event (`conversation_id`, `message_id`, never the text)
-    for each new message in the chats of the caller. It starts after `Last-Event-ID` (or
+    for each new message in the chats of the caller, and an `unread` event (the body of
+    `GET /messages/unread-count`) when the stream opens and whenever the total changes. It starts after `Last-Event-ID` (or
     `after`), or from now, and ends after about a minute; EventSource then reconnects. The
     client reads the content through the normal endpoints, which check access again, and
     reloads the chats when the stream opens, so nothing is lost between two connections."""

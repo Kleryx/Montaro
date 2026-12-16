@@ -159,3 +159,25 @@ async def notify_join_answer(
         {"ro": f"{ro} {said[0]}.", "en": f"{en} {said[1]}."},
         f"/community/messages/{conv['_id']}", club_id=conv.get("club_id"),
     )  # fmt: skip
+
+
+async def notify_friend_request(db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID) -> None:
+    """A new friend request. Requests of one person are grouped in the inbox."""
+    ro, en = _who(await _name(db, actor_id), "Cineva", "Someone")
+    await _send(
+        db, recipient_id, actor_id, "community_friend_request",
+        {"ro": "Cerere de prietenie", "en": "Friend request"},
+        {"ro": f"{ro} vrea să fie prieten cu tine.", "en": f"{en} wants to be your friend."},
+        "/community/friends", group_key="friend_requests",
+    )  # fmt: skip
+
+
+async def notify_friend_accepted(db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID) -> None:
+    """The person who asked learns that the request was accepted."""
+    ro, en = _who(await _name(db, actor_id), "Cineva", "Someone")
+    await _send(
+        db, recipient_id, actor_id, "community_friend_accepted",
+        {"ro": "Cerere acceptată", "en": "Request accepted"},
+        {"ro": f"{ro} a acceptat cererea ta de prietenie.", "en": f"{en} accepted your friend request."},
+        "/community/friends", group_key="friend_accepted",
+    )  # fmt: skip

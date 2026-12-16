@@ -14,6 +14,7 @@ from montaro_api.modules.trust.service import TrustQuota
 from montaro_api.modules.community import post_photos, service
 from montaro_api.modules.photos import service as photos_service
 from montaro_api.modules.community.clubs_router import router as clubs_router
+from montaro_api.modules.community.friends_router import router as friends_router
 from montaro_api.modules.community.messages_router import router as messages_router
 from montaro_api.modules.community.partners_router import router as partners_router
 from montaro_api.modules.community.profiles_router import router as profiles_router
@@ -45,6 +46,7 @@ router = APIRouter(prefix="/community", tags=["community"])
 router.include_router(safety_router)  # rules, blocks and mutes (#1341)
 router.include_router(profiles_router)  # public profile and showcase (#1337)
 router.include_router(messages_router)  # chats (#1339)
+router.include_router(friends_router)  # friends (#1374)
 router.include_router(clubs_router)  # clubs and forum (#1338)
 router.include_router(partners_router)  # tour partners and "Thank you, hiker" (#1340)
 

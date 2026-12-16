@@ -1,5 +1,5 @@
 """Account deletion: the user's posts (with the comments, reactions and saves on them), comments,
-reactions, follows (both ways), saves and chat messages (with the direct chats) go. Counters on other people's posts and comments go
+reactions, follows (both ways), friendships and friend requests, saves and chat messages (with the direct chats) go. Counters on other people's posts and comments go
 down by what the user added."""
 
 import uuid
@@ -7,6 +7,7 @@ import uuid
 from montaro_api.core.db import Database
 from montaro_api.modules.community import (
     clubs,
+    friends,
     messages,
     partners,
     profiles,
@@ -37,6 +38,7 @@ async def delete_user_data(db: Database, user_id: uuid.UUID) -> None:
         {"$or": [{"follower_id": user_id}, {"followee_id": user_id}]}
     )
     await clubs.delete_user_data(db, user_id)
+    await friends.delete_user_data(db, user_id)
     await messages.delete_user_data(db, user_id)
     await partners.delete_user_data(db, user_id)
     await thanks.delete_user_data(db, user_id)

@@ -21,6 +21,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams
 from montaro_api.modules.auth.service import ban_error, is_banned
+from montaro_api.modules.community.friends_schema import FRIENDSHIPS, MAX_PENDING_SENT, pair_key
 from montaro_api.modules.community.messages_schema import MESSAGES
 from montaro_api.modules.community.safety_schema import (
     BLOCKS,
@@ -51,6 +52,8 @@ TOURS_PER_DAY = 5
 JOIN_REQUESTS_PER_DAY = 20
 NOTES_PER_DAY = 50
 THANKS_PER_DAY = 40
+FRIEND_REQUESTS_PER_HOUR = 10
+FRIEND_REQUESTS_PER_DAY = 30
 MAX_LINKS = 2
 MAX_CHAR_RUN = 15
 DUPLICATE_WINDOW = timedelta(hours=24)
@@ -241,6 +244,25 @@ async def check_new_message(db: Database, user_id: uuid.UUID, text: str) -> None
         raise _invalid("text", "repeated_characters")
 
 
+async def check_new_friend_request(db: Database, user_id: uuid.UUID) -> None:
+    """A friend request (#1374): the rules accepted, not suspended, a limit per hour and per day
+    on the requests that exist, and a cap on the requests waiting for an answer."""
+    await require_may_post(db, user_id)
+    await _check_rate(
+        db, FRIENDSHIPS, user_id, timedelta(hours=1), FRIEND_REQUESTS_PER_HOUR, "requester_id"
+    )
+    await _check_rate(
+        db, FRIENDSHIPS, user_id, timedelta(days=1), FRIEND_REQUESTS_PER_DAY, "requester_id"
+    )
+    waiting = await db[FRIENDSHIPS].count_documents(
+        {"requester_id": user_id, "status": "pending"}, limit=MAX_PENDING_SENT
+    )
+    if waiting >= MAX_PENDING_SENT:
+        raise AppError(
+            "too_many_pending_requests", 429, "Too many friend requests are waiting for an answer."
+        )  # fmt: skip
+
+
 def check_text_shape(text: str) -> None:
     """The link and repeated-character checks, for texts that may repeat (requests, notes)."""
     if len(_LINK.findall(text)) > MAX_LINKS:
@@ -324,6 +346,8 @@ async def block(db: Database, user_id: uuid.UUID, target_id: uuid.UUID) -> dict[
             ]
         }
     )
+    # A friendship, or a request in either direction, ends too (#1374).
+    await db[FRIENDSHIPS].delete_many({"pair_key": pair_key(user_id, target_id)})
     return {"user_id": target_id, "blocked": True}
 
 

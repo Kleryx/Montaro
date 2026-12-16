@@ -245,3 +245,9 @@ from montaro_api.modules.community import partners_schema as _partners_schema  #
 
 VALIDATORS.update(_partners_schema.VALIDATORS)
 INDEXES.update(_partners_schema.INDEXES)
+
+# The friends of the community (#1374).
+from montaro_api.modules.community import friends_schema as _friends_schema  # noqa: E402
+
+VALIDATORS.update(_friends_schema.VALIDATORS)
+INDEXES.update(_friends_schema.INDEXES)
