@@ -1,0 +1,43 @@
+{
+  "title": "Notificări",
+  "unknown": "necunoscut",
+  "loading": "Se încarcă notificările…",
+  "loadError": "Nu am putut încărca notificările. Încearcă din nou.",
+  "actionFailed": "Nu am putut face modificarea. Încearcă din nou.",
+  "retry": "Reîncearcă",
+  "loadMore": "Încarcă mai multe",
+  "markAll": "Marchează toate ca citite",
+  "markRead": "Marchează ca citită",
+  "delete": "Șterge",
+  "seeAll": "Vezi toate",
+  "preferences": "Preferințe",
+  "unreadDot": "Necitită",
+  "grouped": "{count, plural, one {# notificare grupată} few {# notificări grupate} other {# de notificări grupate}}",
+  "loginRequired": "Autentifică-te ca să-ți vezi notificările.",
+  "login": "Autentifică-te",
+  "bell": {
+    "open": "Notificări",
+    "openUnread": "Notificări: {count, plural, one {# necitită} few {# necitite} other {# necitite}}"
+  },
+  "filters": {
+    "label": "Filtrează notificările",
+    "all": "Toate",
+    "unread": "Necitite",
+    "achievements": "Realizări",
+    "messages": "Mesaje",
+    "community": "Comunitate",
+    "alerts": "Alerte",
+    "plans": "Planuri"
+  },
+  "empty": {
+    "menu": "Nu ai nicio notificare.",
+    "title": "Nu ai nicio notificare",
+    "text": "Când primești o realizare, un mesaj sau o alertă pe traseele salvate, apare aici.",
+    "filteredTitle": "Nimic în această categorie",
+    "filteredText": "Nu ai notificări care să se potrivească filtrului ales."
+  },
+  "toast": {
+    "region": "Notificări noi",
+    "close": "Închide notificarea"
+  }
+}
