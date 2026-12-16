@@ -1,0 +1,113 @@
+{
+  "title": "Mesaje",
+  "listLabel": "Conversațiile tale",
+  "unknown": "necunoscut",
+  "close": "Închide",
+  "loading": "Se încarcă…",
+  "loadError": "Nu am putut încărca mesajele. Încearcă din nou.",
+  "retry": "Reîncearcă",
+  "notFound": "Conversația nu există sau nu mai ai acces la ea.",
+  "loginRequired": "Autentifică-te ca să vezi mesajele.",
+  "login": "Autentifică-te",
+  "polling": "Conexiunea în timp real nu merge acum. Mesajele se reîncarcă la câteva secunde.",
+  "pickOne": "Alege o conversație sau începe una nouă.",
+  "whoCanWrite": "Poți scrie doar oamenilor care te urmăresc și pe care îi urmărești, sau care sunt în același club cu tine. Nu trimite locația ta în timp real.",
+  "fromProfile": "Începe o conversație cu persoana din profil.",
+  "attachmentPreview": "Atașament",
+  "noMessagesYet": "Niciun mesaj încă.",
+  "unread": "Nou",
+  "empty": "Niciun mesaj încă. Scrie primul.",
+  "older": "Mesaje mai vechi",
+  "back": "Înapoi la conversații",
+  "members": "{count, plural, one {# membru} few {# membri} other {# de membri}}",
+  "leave": "Părăsește grupul",
+  "block": "Blochează",
+  "actionFailed": "Nu am putut face asta. Încearcă din nou.",
+  "cannotWrite": "Nu mai poți scrie în această conversație: trebuie să vă urmăriți reciproc sau să fiți în același club. Mesajele de până acum rămân.",
+  "emptyList": {
+    "title": "Nicio conversație încă",
+    "text": "Începe o conversație cu cineva pe care îl urmărești și care te urmărește, sau cu clubul tău."
+  },
+  "new": {
+    "action": "Conversație nouă",
+    "title": "Conversație nouă",
+    "description": "Alege cu cine vorbești. Doar oamenii care se urmăresc reciproc sau sunt în același club își pot scrie.",
+    "kind": "Tipul conversației",
+    "direct": "Direct",
+    "group": "Grup de prieteni",
+    "club": "Club",
+    "groupTitle": "Numele grupului",
+    "pickPerson": "Alege o persoană",
+    "pickPeople": "Alege oamenii din grup",
+    "noFollowing": "Nu urmărești pe nimeni încă.",
+    "pickClub": "Alege un club",
+    "noClubs": "Nu ești în niciun club.",
+    "start": "Începe conversația",
+    "notAllowed": "Nu poți scrie acestei persoane: trebuie să vă urmăriți reciproc sau să fiți în același club.",
+    "failed": "Nu am putut porni conversația. Încearcă din nou."
+  },
+  "composer": {
+    "label": "Mesajul tău",
+    "placeholder": "Scrie un mesaj…",
+    "privacy": "Nu trimite locația ta în timp real și nu da date personale ale altora.",
+    "send": "Trimite",
+    "attachTrail": "Atașează un traseu",
+    "attachPlan": "Atașează un plan",
+    "attachPhoto": "Atașează o poză",
+    "removeAttachment": "Scoate atașamentul",
+    "join": "Întreabă „Vii cu mine?”",
+    "planShared": "Planul atașat se trimite și celorlalți din conversație, ca să-l poată deschide."
+  },
+  "send": {
+    "rateLimited": "Scrii prea repede. Așteaptă puțin și încearcă din nou.",
+    "notAllowed": "Nu mai poți scrie acestei persoane: trebuie să vă urmăriți reciproc sau să fiți în același club.",
+    "shareLimit": "Planul nu mai poate fi trimis la atât de multe conturi.",
+    "invalid": "Mesajul nu e valid: verifică textul și atașamentul.",
+    "forbidden": "Nu poți trimite acum. Verifică regulile comunității sau suspendarea contului.",
+    "failed": "Mesajul nu a fost trimis. Încearcă din nou."
+  },
+  "picker": {
+    "loading": "Se încarcă…",
+    "failed": "Nu am putut încărca lista.",
+    "noPlans": "Nu ai niciun plan salvat.",
+    "noPhotos": "Nu ai poze publicate în comunitate.",
+    "noTrails": "Niciun traseu găsit.",
+    "trailSearch": "Caută un traseu",
+    "search": "Caută"
+  },
+  "attachment": {
+    "trail": "Traseu",
+    "plan": "Plan",
+    "photo": "Poză",
+    "unavailable": "{kind}: nu mai e disponibil"
+  },
+  "join": {
+    "question": "Vii cu mine?",
+    "answers": { "yes": "Vin", "maybe": "Poate", "no": "Nu pot" },
+    "noAnswers": "Niciun răspuns încă.",
+    "failed": "Nu am putut trimite răspunsul."
+  },
+  "delete": {
+    "action": "Șterge",
+    "confirm": "Ștergi mesajul pentru toți?",
+    "yes": "Șterge",
+    "no": "Anulează",
+    "failed": "Nu am putut șterge mesajul."
+  },
+  "report": {
+    "action": "Raportează",
+    "title": "Raportează mesajul",
+    "description": "Moderatorii văd mesajul raportat. Autorul nu este anunțat.",
+    "reason": "Motivul",
+    "reasons": {
+      "spam": "Spam",
+      "offensive": "Jignitor sau hărțuire",
+      "personal_data": "Date personale",
+      "dangerous_advice": "Sfaturi periculoase",
+      "other": "Altceva"
+    },
+    "send": "Trimite raportul",
+    "done": "Mulțumim. Raportul a fost trimis.",
+    "failed": "Nu am putut trimite raportul."
+  }
+}
