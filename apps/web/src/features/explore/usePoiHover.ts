@@ -8,14 +8,15 @@ import { useMap, useMapHover } from '../map';
 const POI_LAYER = 'pois';
 export const POI_HOVER_LAYER = 'explore-poi-hover';
 const NONE = ['==', ['get', 'id'], ''];
-/** Size of the hovered icon at rest, and the extra size at the top of the hop. */
-const REST = 1.2;
-const HOP = 0.25;
-const HOP_MS = 260;
+/** The hovered icon grows from its usual size to this one, and stays there. */
+const NORMAL = 1;
+const GROWN = 1.35;
+const GROW_MS = 180;
 
 /**
- * The icon under the pointer hops once and stays a little larger (#637): a copy of it on its own
- * layer, whose `icon-size` is animated. With reduced motion it only grows, without the hop.
+ * The icon under the pointer grows and stays large until the pointer leaves (#637, #1423): a copy of
+ * it on its own layer, whose `icon-size` is animated. It never shrinks back while hovered. With
+ * reduced motion it is large at once.
  */
 export function usePoiHover(): void {
   const { map, styleVersion, reducedMotion } = useMap();
@@ -35,7 +36,7 @@ export function usePoiHover(): void {
           'icon-image': ['concat', 'poi-', ['get', 'category']],
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
-          'icon-size': REST,
+          'icon-size': GROWN,
         },
       });
     }
@@ -52,13 +53,14 @@ export function usePoiHover(): void {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     map.setFilter(POI_HOVER_LAYER, (id ? ['==', ['get', 'id'], id] : NONE) as never);
     if (!id || reducedMotion) {
-      map.setLayoutProperty(POI_HOVER_LAYER, 'icon-size', REST);
+      map.setLayoutProperty(POI_HOVER_LAYER, 'icon-size', GROWN);
       return;
     }
     const start = performance.now();
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / HOP_MS);
-      map.setLayoutProperty(POI_HOVER_LAYER, 'icon-size', REST + HOP * Math.sin(Math.PI * t));
+      const t = Math.min(1, Math.max(0, (now - start) / GROW_MS));
+      const eased = 1 - (1 - t) ** 3;
+      map.setLayoutProperty(POI_HOVER_LAYER, 'icon-size', NORMAL + (GROWN - NORMAL) * eased);
       frame.current = t < 1 ? requestAnimationFrame(step) : null;
     };
     frame.current = requestAnimationFrame(step);
