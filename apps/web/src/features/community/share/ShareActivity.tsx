@@ -11,7 +11,7 @@ import { communityKey } from '../client';
 import { CommunityGate } from '../CommunityPage';
 import { Composer } from '../Composer';
 import type { Post } from '../schemas';
-import { Button } from '../ui';
+import { Button, Icon } from '../ui';
 
 /**
  * "Post in the community" on the page of one of the user's own activities. The author picks what
@@ -37,6 +37,7 @@ export function ShareActivity({
   return (
     <>
       <Button
+        icon={<Icon name="share" className="size-[18px]" />}
         type="button"
         variant="secondary"
         className="self-start"
@@ -62,8 +63,9 @@ export function ShareActivity({
                 <Callout variant="success" title={t('composer.posted')}>
                   <Link
                     href={`/community/posts/${encodeURIComponent(posted.id)}`}
-                    className="font-semibold text-brand underline"
+                    className="inline-flex items-center gap-1 font-semibold text-brand underline"
                   >
+                    <Icon name="eye" className="size-4" />
                     {t('composer.viewPost')}
                   </Link>
                 </Callout>

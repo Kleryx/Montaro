@@ -16,31 +16,14 @@ import { PostText } from './PostText';
 import { QuickComment } from './QuickComment';
 import { ReactionBar, ReactionIcon } from './ReactionBar';
 import { totalReactions, usePostReaction, usePostSave } from './reactions';
-import type { Post } from './schemas';
+import type { Post, ReactionKind } from './schemas';
 import { SharePost } from './share/SharePost';
 import { Avatar, PlaceLine, When } from './shared';
-import { cardClass, Icon } from './ui';
+import { cardClass, Detail, Icon } from './ui';
 
 const LONG_PRESS_MS = 500;
 /** A post with only a short text and no picture shows that text on a calm panel. */
 const PANEL_TEXT = 240;
-
-function Bookmark({ filled }: { filled: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-6"
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 3h12v18l-6-4-6 4z" />
-    </svg>
-  );
-}
 
 const actionClass =
   'mt-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-semibold tabular-nums text-text hover:bg-surface-muted active:bg-tint focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none';
@@ -48,8 +31,8 @@ const actionClass =
 /**
  * A post in the feed or on its own page, laid out like an Instagram card: header, picture across
  * the full width, the row of like / comment / share / save, the likes line, the description and the
- * latest comments with a quick field. Reactions and saves change only after the API answers; if it
- * does not, the error is shown under the card and nothing looks done.
+ * latest comments with a quick field. Reactions and saves show at once; if the API refuses, the card
+ * goes back to how it was and the error is shown under it.
  */
 export function PostCard({ post, detail = false }: { post: Post; detail?: boolean }) {
   const t = useTranslations('community');
@@ -66,7 +49,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
 
   const [picker, setPicker] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  // The short "pop" plays when the API confirms a new like or save, never on a card that was already liked.
+  // The short "pop" plays on a new like or save, never on a card that was already liked.
   const [likePop, setLikePop] = useState(false);
   const [savePop, setSavePop] = useState(false);
   const wasLiked = useRef(post.my_reaction !== null);
@@ -98,13 +81,25 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
     pressTimer.current = null;
   }
 
+  // A new action clears the error of the other one, so an old failure never sits under a success.
+  function changeReaction(kind: ReactionKind | null) {
+    if (react.isPending) return;
+    if (save.isError) save.reset();
+    react.mutate(kind);
+  }
+
+  function changeSaved() {
+    if (save.isPending) return;
+    if (react.isError) react.reset();
+    save.mutate(!post.saved);
+  }
+
   function toggleLike() {
     if (longPressed.current) {
       longPressed.current = false;
       return;
     }
-    if (react.isPending) return;
-    react.mutate(post.my_reaction ? null : 'heart');
+    changeReaction(post.my_reaction ? null : 'heart');
   }
 
   function focusComment() {
@@ -141,7 +136,10 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           <span className="truncate font-semibold">{post.author.display_name}</span>
           {place ? <PlaceLine place={place} slug={ref?.slug} /> : null}
           <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted">
-            <When iso={post.created_at} />
+            <span className="inline-flex items-center gap-1">
+              <Icon name="clock" className="size-3.5" />
+              <When iso={post.created_at} />
+            </span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
               <Icon
@@ -152,7 +150,12 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
             </span>
           </span>
         </div>
-        {post.status === 'hidden' ? <Badge tone="warning">{t('post.hidden')}</Badge> : null}
+        {post.status === 'hidden' ? (
+          <Badge tone="warning" className="gap-1">
+            <Icon name="warning" className="size-3.5" />
+            {t('post.hidden')}
+          </Badge>
+        ) : null}
         <PostMenu post={post} mine={mine} detail={detail} />
       </header>
 
@@ -163,7 +166,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           fallbackAlt={t('photo.noDescription')}
           onDoubleTap={() => {
             // Like on a double tap, never take one back; another reaction stays as it is.
-            if (post.my_reaction === null && !react.isPending) react.mutate('heart');
+            if (post.my_reaction === null) changeReaction('heart');
           }}
         />
       ) : null}
@@ -184,7 +187,6 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
         <button
           type="button"
           aria-pressed={post.my_reaction !== null}
-          disabled={react.isPending}
           onClick={toggleLike}
           onPointerDown={() => {
             longPressed.current = false;
@@ -243,10 +245,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
         <button
           type="button"
           aria-pressed={post.saved}
-          disabled={save.isPending}
-          onClick={() => {
-            save.mutate(!post.saved);
-          }}
+          onClick={changeSaved}
           className={`${actionClass} ml-auto ${post.saved ? 'text-brand' : ''}`}
         >
           <span
@@ -254,7 +253,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
             className={`inline-flex ${savePop ? 'community-pop' : ''}`}
             onAnimationEnd={() => setSavePop(false)}
           >
-            <Bookmark filled={post.saved} />
+            <Icon name="bookmark" filled={post.saved} className="size-6" />
           </span>
           <span className="sr-only">{post.saved ? t('post.unsave') : t('post.save')}</span>
         </button>
@@ -267,7 +266,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
             mine={post.my_reaction}
             pending={react.isPending}
             onChange={(kind) => {
-              react.mutate(kind);
+              changeReaction(kind);
               setPicker(false);
             }}
           />
@@ -275,7 +274,10 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
       ) : null}
 
       {total > 0 ? (
-        <p className="px-4 text-sm font-semibold sm:px-5">{t('post.likes', { count: total })}</p>
+        <p className="flex items-center gap-1.5 px-4 text-sm font-semibold sm:px-5">
+          <Icon name="heart" filled className="community-liked size-4" />
+          {t('post.likes', { count: total })}
+        </p>
       ) : null}
 
       {text && !textPanel ? (
@@ -289,7 +291,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
               href={`/community/posts/${encodeURIComponent(post.id)}`}
               className="inline-flex min-h-9 w-fit items-center font-medium text-text-muted hover:text-text pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-focus"
             >
-              {t('post.viewAllComments', { count: post.comment_count })}
+              <Detail icon="chat">{t('post.viewAllComments', { count: post.comment_count })}</Detail>
             </Link>
           ) : null}
           {preview.isLoading ? (

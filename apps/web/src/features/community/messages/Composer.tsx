@@ -59,6 +59,7 @@ function PlanPicker({ onPick }: { onPick: (item: Picked) => void }) {
       {plans.data.items.map((plan) => (
         <li key={plan.id}>
           <Button
+            icon={<Icon name="plan" className="size-4" />}
             type="button"
             variant="secondary"
             size="sm"
@@ -145,7 +146,12 @@ function TrailPicker({ onPick }: { onPick: (item: Picked) => void }) {
           onChange={(e) => setText(e.target.value)}
           className="flex-1"
         />
-        <Button type="submit" variant="secondary" disabled={text.trim().length < 2}>
+        <Button
+          type="submit"
+          variant="secondary"
+          disabled={text.trim().length < 2}
+          icon={<Icon name="search" className="size-[18px]" />}
+        >
           {t('picker.search')}
         </Button>
       </form>
@@ -161,6 +167,7 @@ function TrailPicker({ onPick }: { onPick: (item: Picked) => void }) {
         {results.data?.items.map((trail) => (
           <li key={trail.id}>
             <Button
+              icon={<Icon name="route" className="size-4" />}
               type="button"
               variant="secondary"
               size="sm"

@@ -18,9 +18,9 @@ import {
 import { Journal } from './Journal';
 import { RequestsList } from './RequestsList';
 import { MAX_REQUEST_MESSAGE, type Tour } from './schemas';
-import { SpotDots } from './TourCard';
+import { LEVEL_ICONS, SpotDots } from './TourCard';
 import { Avatar } from '../shared';
-import { Button, ConfirmDialog, fieldClass } from '../ui';
+import { Button, ConfirmDialog, Detail, fieldClass, Icon, SectionTitle } from '../ui';
 
 function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => void }) {
   const t = useTranslations('community-partners');
@@ -45,6 +45,7 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
           </Callout>
         ) : null}
         <Button
+          icon={<Icon name="exit" className="size-[18px]" />}
           variant="secondary"
           className="self-start"
           loading={leave.isPending}
@@ -92,7 +93,13 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
           {t(`errors.${errorKey(join.error)}`)}
         </Callout>
       ) : null}
-      <Button type="submit" className="self-end" loading={join.isPending} disabled={!understood}>
+      <Button
+        type="submit"
+        className="self-end"
+        loading={join.isPending}
+        disabled={!understood}
+        icon={<Icon name="send" className="size-[18px]" />}
+      >
         {join.isPending ? t('join.sending') : t('join.submit')}
       </Button>
     </form>
@@ -119,7 +126,9 @@ function AuthorBox({
   const error = confirming ? null : patch.error;
   return (
     <section className="community-inset flex flex-col gap-3 p-4">
-      <h3 className="text-lg font-bold">{t('author.title')}</h3>
+      <SectionTitle level={3} icon="edit" tone="tour">
+        {t('author.title')}
+      </SectionTitle>
       <Checkbox
         label={t('author.journal')}
         checked={tour.journal_enabled}
@@ -130,6 +139,7 @@ function AuthorBox({
       <div className="flex flex-wrap gap-2">
         {tour.status === 'open' ? (
           <Button
+            icon={<Icon name="lock" className="size-[18px]" />}
             variant="secondary"
             disabled={patch.isPending}
             onClick={() => patch.mutate({ status: 'closed' })}
@@ -139,6 +149,7 @@ function AuthorBox({
         ) : null}
         {tour.status === 'closed' ? (
           <Button
+            icon={<Icon name="unlock" className="size-[18px]" />}
             variant="secondary"
             disabled={patch.isPending}
             onClick={() => patch.mutate({ status: 'open' })}
@@ -148,6 +159,7 @@ function AuthorBox({
         ) : null}
         {tour.status !== 'cancelled' ? (
           <Button
+            icon={<Icon name="close" className="size-[18px]" />}
             variant="ghost"
             disabled={patch.isPending}
             onClick={() => {
@@ -159,6 +171,7 @@ function AuthorBox({
           </Button>
         ) : null}
         <Button
+          icon={<Icon name="trash" className="size-[18px]" />}
           variant="dangerSoft"
           onClick={() => {
             remove.reset();
@@ -179,6 +192,7 @@ function AuthorBox({
         title={t('author.cancelConfirm.title')}
         text={t('author.cancelConfirm.text')}
         confirm={t('author.cancel')}
+        icon="close"
         cancel={t('author.keep')}
         pending={patch.isPending}
         error={patch.error ? t(`errors.${errorKey(patch.error)}`) : null}
@@ -227,32 +241,46 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
     <div className="community-rise flex flex-col gap-5">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
-          <Badge>{t(`level.${tour.level}`)}</Badge>
-          <Badge tone={tour.status === 'open' ? 'accent' : 'neutral'}>
+          <Badge className="gap-1">
+            <Icon name={LEVEL_ICONS[tour.level]} className="size-3.5" />
+            {t(`level.${tour.level}`)}
+          </Badge>
+          <Badge tone={tour.status === 'open' ? 'accent' : 'neutral'} className="gap-1">
+            <Icon
+              name={tour.status === 'open' ? 'check' : tour.status === 'closed' ? 'lock' : 'close'}
+              className="size-3.5"
+            />
             {t(`status.${tour.status}`)}
           </Badge>
         </div>
         <h2 className="text-xl font-bold">{tour.trail.name ?? t('unknown')}</h2>
-        <p>
-          <time dateTime={tour.day}>
-            {format.dateTime(day, { dateStyle: 'full', timeZone: 'UTC' })}
-          </time>
-          {' · '}
-          {t('spotsLeft', { left: tour.spots_left, total: tour.spots })}
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <Detail icon="calendar">
+            <time dateTime={tour.day}>
+              {format.dateTime(day, { dateStyle: 'full', timeZone: 'UTC' })}
+            </time>
+          </Detail>
+          <Detail icon="people">
+            {t('spotsLeft', { left: tour.spots_left, total: tour.spots })}
+          </Detail>
         </p>
         <SpotDots left={tour.spots_left} total={tour.spots} />
         <p className="text-sm text-text-muted">
-          {t('by', { name: tour.author.display_name || t('unknown') })}
+          <Detail icon="user">{t('by', { name: tour.author.display_name || t('unknown') })}</Detail>
         </p>
         {tour.text ? <p className="whitespace-pre-line">{tour.text}</p> : null}
       </header>
 
-      <section className="flex flex-col gap-1 community-inset p-4">
-        <h3 className="text-lg font-bold">{t('meeting.title')}</h3>
+      <section className="flex flex-col gap-2 community-inset p-4">
+        <SectionTitle level={3} icon="pin" tone="trail">
+          {t('meeting.title')}
+        </SectionTitle>
         {tour.meeting_place !== null ? (
           <p>{tour.meeting_place}</p>
         ) : tour.meeting_place_set ? (
-          <p className="text-sm text-text-muted">{t('meeting.hidden')}</p>
+          <p className="text-sm text-text-muted">
+            <Detail icon="lock">{t('meeting.hidden')}</Detail>
+          </p>
         ) : (
           <p className="text-sm text-text-muted">{t('meeting.unknown')}</p>
         )}
@@ -260,7 +288,9 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
 
       {tour.participants ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-lg font-bold">{t('participants.title')}</h3>
+          <SectionTitle level={3} icon="people" tone="people">
+            {t('participants.title')}
+          </SectionTitle>
           <ul className="flex flex-wrap gap-2">
             {tour.participants.map((p) => (
               <li key={p.user.id} className="list-none">

@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
+import { Icon } from './ui';
+
 /**
  * The description of a post: three lines, and "more" only when there really is more to read. The
  * post's own page shows all of it from the start.
@@ -38,8 +40,9 @@ export function PostText({ name, text, full }: { name: string; text: string; ful
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((open) => !open)}
-          className="min-h-9 rounded-md text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+          className="inline-flex min-h-9 items-center gap-1 rounded-md text-sm font-semibold text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-11"
         >
+          <Icon name={expanded ? 'up' : 'down'} className="size-4" />
           {expanded ? t('post.less') : t('post.more')}
         </button>
       ) : null}

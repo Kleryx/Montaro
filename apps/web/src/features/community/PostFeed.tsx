@@ -8,7 +8,7 @@ import { errorKey, fetchFeed, feedKey } from './client';
 import { PostCard } from './PostCard';
 import { PostCardSkeleton } from './PostCardSkeleton';
 import type { FeedScope } from './schemas';
-import { Button, EmptyState, LoadError } from './ui';
+import { Button, Detail, EmptyState, Icon, LoadError, Tile } from './ui';
 
 /** One tab of the feed: posts one page at a time, the next page loads as the end comes into view. */
 export function PostFeed({
@@ -77,26 +77,20 @@ export function PostFeed({
     const welcome =
       scope === 'nearby' ? undefined : (
         <ul className="mt-2 flex w-full max-w-md flex-col gap-2 text-left text-sm">
-          <li className="community-inset px-4 py-3">{t('empty.suggestions.regions')}</li>
-          <li className="community-inset px-4 py-3">{t('empty.suggestions.post')}</li>
+          <li className="community-inset flex items-center gap-3 px-3 py-3">
+            <Tile icon="pin" tone="trail" size="sm" />
+            <span>{t('empty.suggestions.regions')}</span>
+          </li>
+          <li className="community-inset flex items-center gap-3 px-3 py-3">
+            <Tile icon="camera" tone="people" size="sm" />
+            <span>{t('empty.suggestions.post')}</span>
+          </li>
         </ul>
       );
     return (
       <EmptyState
         icon={
-          <svg
-            viewBox="0 0 64 64"
-            className="community-initial size-20 rounded-full p-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="8" y="14" width="48" height="36" rx="6" />
-            <path d="M8 42l13-13 10 10 8-8 17 17" />
-            <circle cx="43" cy="26" r="4" />
-          </svg>
+          <Tile icon="mountain" tone="trail" size="lg" />
         }
         title={empty.title}
         description={empty.description}
@@ -108,7 +102,11 @@ export function PostFeed({
 
   return (
     <div className="flex flex-col gap-4">
-      {generic ? <p className="px-1 text-sm text-text-muted">{t('feed.notPersonalized')}</p> : null}
+      {generic ? (
+        <p className="px-1 text-sm text-text-muted">
+          <Detail icon="info">{t('feed.notPersonalized')}</Detail>
+        </p>
+      ) : null}
       <ul className="flex flex-col gap-5">
         {posts.map((post, index) => (
           // The first cards come in one after the other; later pages appear at once.
@@ -129,13 +127,17 @@ export function PostFeed({
         <Button
           variant="secondary"
           className="self-center"
+          icon={<Icon name="down" className="size-[18px]" />}
           loading={isFetchingNextPage}
           onClick={() => void fetchNextPage()}
         >
           {isFetchingNextPage ? t('feed.loadingMore') : t('feed.more')}
         </Button>
       ) : (
-        <p className="py-2 text-center text-sm text-text-muted">{t('feed.end')}</p>
+        <p className="flex items-center justify-center gap-2 py-2 text-sm text-text-muted">
+          <Icon name="mountain" className="size-[18px]" />
+          {t('feed.end')}
+        </p>
       )}
     </div>
   );

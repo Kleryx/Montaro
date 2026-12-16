@@ -43,12 +43,19 @@ export function ProfileFriendActions({
         <AddFriendButton userId={userId} actions={actions} size="md" />
       ) : null}
       {person && relation === 'none' && !person.can_request ? (
-        <p className={stateClass}>{t('state.noRequests')}</p>
+        <p className={`${stateClass} min-h-11`}>
+          <Icon name="lock" className="size-4" />
+          {t('state.noRequests')}
+        </p>
       ) : null}
       {relation === 'request_sent' ? (
         <>
-          <p className={stateClass}>{t('state.sent')}</p>
+          <p className={`${stateClass} min-h-11`}>
+            <Icon name="clock" className="size-4" />
+            {t('state.sent')}
+          </p>
           <Button
+            icon={<Icon name="close" className="size-[18px]" />}
             type="button"
             variant="ghost"
             disabled={actions.cancel.isPending}
@@ -61,6 +68,7 @@ export function ProfileFriendActions({
       {relation === 'request_received' ? (
         <>
           <Button
+            icon={<Icon name="check" className="size-[18px]" />}
             type="button"
             disabled={actions.accept.isPending}
             onClick={() => actions.accept.mutate(userId)}
@@ -68,6 +76,7 @@ export function ProfileFriendActions({
             {t('accept')}
           </Button>
           <Button
+            icon={<Icon name="close" className="size-[18px]" />}
             type="button"
             variant="secondary"
             disabled={actions.decline.isPending}

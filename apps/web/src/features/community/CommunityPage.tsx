@@ -16,7 +16,16 @@ import { ToursPanel } from './partners/ToursPanel';
 import { PostCardSkeleton } from './PostCardSkeleton';
 import { PostFeed } from './PostFeed';
 import type { FeedScope, Post } from './schemas';
-import { Button, Icon, LoadError, LoginCard, PageHeader, pageClass, Tabs } from './ui';
+import {
+  Button,
+  Icon,
+  type IconName,
+  LoadError,
+  LoginCard,
+  PageHeader,
+  pageClass,
+  Tabs,
+} from './ui';
 
 /** Signed-out visitors cannot read the community (every endpoint needs an account): say it and offer log-in. */
 export function CommunityLogin({ next }: { next: string }) {
@@ -55,6 +64,12 @@ export function CommunityGate({
 
 type Scope = FeedScope | 'tours';
 const SCOPES: Scope[] = ['following', 'for_you', 'nearby', 'tours'];
+const SCOPE_ICONS: Record<Scope, IconName> = {
+  following: 'people',
+  for_you: 'compass',
+  nearby: 'pin',
+  tours: 'backpack',
+};
 
 function FeedTabs() {
   const t = useTranslations('community');
@@ -78,6 +93,7 @@ function FeedTabs() {
       items={SCOPES.map((value) => ({
         value,
         label: t(`tabs.${value}`),
+        icon: <Icon name={SCOPE_ICONS[value]} className="size-[18px]" />,
         content: (
           <div className="community-rise">
             {value === 'tours' ? (
@@ -128,6 +144,9 @@ export function CommunityPage() {
       {() => (
         <div className={`${pageClass} max-w-2xl`}>
           <PageHeader
+            hero
+            icon="mountain"
+            tone="trail"
             title={t('title')}
             intro={t('intro')}
             action={
@@ -143,8 +162,9 @@ export function CommunityPage() {
                 {waiting ? t('composer.photosWaiting') : null}{' '}
                 <Link
                   href={`/community/posts/${encodeURIComponent(posted.id)}`}
-                  className="font-semibold text-brand underline"
+                  className="inline-flex items-center gap-1 font-semibold text-brand underline"
                 >
+                  <Icon name="eye" className="size-4" />
                   {t('composer.viewPost')}
                 </Link>
               </Callout>

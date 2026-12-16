@@ -1,6 +1,6 @@
 'use client';
 
-import { Dialog, Input, SegmentedControl } from '@montaro/ui';
+import { Dialog, Input } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -17,7 +17,7 @@ import {
   openConversation,
 } from './api';
 import { ChatAvatar } from './ChatAvatar';
-import { Button } from '../ui';
+import { Button, Choices, Icon } from '../ui';
 
 type Mode = 'direct' | 'group';
 
@@ -91,17 +91,16 @@ export function NewChatDialog({
       closeLabel={t('close')}
     >
       <div className="flex flex-col gap-4">
-        <SegmentedControl
-          fullWidth
+        <Choices<Mode>
           label={t('new.kind')}
           value={mode}
           onValueChange={(value) => {
-            setMode(value as Mode);
+            setMode(value);
             setPeople([]);
           }}
           options={[
-            { value: 'direct', label: t('new.direct') },
-            { value: 'group', label: t('new.group') },
+            { value: 'direct', label: t('new.direct'), icon: 'user', tone: 'chat' },
+            { value: 'group', label: t('new.group'), icon: 'people', tone: 'people' },
           ]}
         />
         {mode === 'group' ? (
@@ -143,7 +142,8 @@ export function NewChatDialog({
               <ChatAvatar author={user} size={40} />
               <span className="min-w-0 flex-1 truncate font-semibold">{user.display_name}</span>
               {friend ? (
-                <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text-muted">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text-muted">
+                  <Icon name="check" className="size-3" />
                   {t('new.friendTag')}
                 </span>
               ) : null}
@@ -156,6 +156,7 @@ export function NewChatDialog({
           </p>
         ) : null}
         <Button
+          icon={<Icon name="chat" className="size-5" />}
           type="button"
           size="lg"
           loading={create.isPending}

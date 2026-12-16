@@ -24,7 +24,7 @@ import { ChatAvatar } from './ChatAvatar';
 import { Composer } from './Composer';
 import { MessageItem } from './Message';
 import { POLL_MS } from './useChatStream';
-import { Button, ConfirmDialog, Icon, LoadError } from '../ui';
+import { Button, ConfirmDialog, Detail, Icon, LoadError } from '../ui';
 
 export function conversationName(c: Conversation, fallback: string): string {
   if (c.kind === 'club') return c.club?.name || fallback;
@@ -70,7 +70,7 @@ function Header({ conversation }: { conversation: Conversation }) {
         <h2 className="truncate text-lg font-bold">{name}</h2>
         {conversation.kind !== 'direct' ? (
           <p className="text-sm text-text-muted">
-            {t('members', { count: conversation.member_count })}
+            <Detail icon="people">{t('members', { count: conversation.member_count })}</Detail>
           </p>
         ) : null}
       </div>
@@ -108,6 +108,7 @@ function Header({ conversation }: { conversation: Conversation }) {
         title={t('leaveConfirm.title')}
         text={t('leaveConfirm.text')}
         confirm={t('leave')}
+        icon="exit"
         cancel={t('delete.no')}
         pending={leave.isPending}
         error={leave.isError ? t('actionFailed') : null}
@@ -119,6 +120,7 @@ function Header({ conversation }: { conversation: Conversation }) {
         title={t('blockConfirm.title', { name })}
         text={t('blockConfirm.text')}
         confirm={t('block')}
+        icon="block"
         cancel={t('delete.no')}
         pending={block.isPending}
         error={block.isError ? t('actionFailed') : null}
@@ -201,6 +203,7 @@ export function ChatView({ id, live }: { id: string; live: boolean }) {
       >
         {messages.hasNextPage ? (
           <Button
+            icon={<Icon name="up" className="size-4" />}
             type="button"
             variant="secondary"
             size="sm"
@@ -252,7 +255,9 @@ export function ChatView({ id, live }: { id: string; live: boolean }) {
       {conversation.data.can_write ? (
         <Composer conversationId={id} />
       ) : (
-        <p className="border-t border-border p-4 text-sm text-text-muted">{t('cannotWrite')}</p>
+        <p className="border-t border-border p-4 text-sm text-text-muted">
+          <Detail icon="lock">{t('cannotWrite')}</Detail>
+        </p>
       )}
     </section>
   );

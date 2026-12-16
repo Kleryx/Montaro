@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { MIN_QUERY } from '@/features/search/api';
 import { useSearch } from '@/features/search/useSearch';
-import { Button, Icon } from './ui';
+import { Button, Icon, Tile } from './ui';
 
 export interface County {
   id: string;
@@ -71,14 +71,19 @@ export function CountyPicker({
 
   if (county) {
     return (
-      <div className="community-card flex flex-wrap items-center justify-between gap-3 py-2.5 pr-2.5 pl-4">
-        <p className="inline-flex items-center gap-2 text-sm">
-          <Icon name="pin" className="size-4" />
+      <div className="community-card flex flex-wrap items-center justify-between gap-3 p-2.5">
+        <p className="inline-flex items-center gap-3 text-sm">
+          <Tile icon="pin" tone="trail" size="sm" />
           <span>
             {t('nearby.showing')} <strong>{county.name}</strong>
           </span>
         </p>
-        <Button variant="secondary" size="sm" onClick={() => onChange(null)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Icon name="edit" className="size-4" />}
+          onClick={() => onChange(null)}
+        >
           {t('nearby.change')}
         </Button>
       </div>
@@ -87,7 +92,10 @@ export function CountyPicker({
 
   return (
     <div className="community-card flex flex-col gap-3 p-4 sm:p-5">
-      <p className="text-sm text-text-muted">{t('nearby.hint')}</p>
+      <div className="flex items-center gap-3">
+        <Tile icon="pin" tone="trail" />
+        <p className="text-sm text-text-muted">{t('nearby.hint')}</p>
+      </div>
       <Input
         label={t('nearby.label')}
         value={text}
@@ -112,7 +120,12 @@ export function CountyPicker({
           <ul className="flex flex-wrap gap-2">
             {counties.map((item) => (
               <li key={item.id}>
-                <Button variant="secondary" size="sm" onClick={() => onChange({ id: item.id, name: item.name })}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Icon name="pin" className="size-4" />}
+                  onClick={() => onChange({ id: item.id, name: item.name })}
+                >
                   {item.name}
                 </Button>
               </li>

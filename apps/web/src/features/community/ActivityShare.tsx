@@ -4,7 +4,7 @@ import { UnknownValue } from '@montaro/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import type { PostShare } from './schemas';
-import { Icon } from './ui';
+import { Icon, type IconName } from './ui';
 
 const VIEW = 200;
 const PAD = 12;
@@ -55,15 +55,17 @@ export function ActivityShare({ share }: { share: PostShare }) {
     const h = Math.floor(minutes / 60);
     return h > 0 ? `${h} h ${minutes % 60} min` : `${minutes} min`;
   };
-  const cells: { key: string; value: string | null }[] = stats
+  const cells: { key: string; icon: IconName; value: string | null }[] = stats
     ? [
-        { key: 'distance', value: stats.distance_m === null ? null : km(stats.distance_m) },
+        { key: 'distance', icon: 'ruler', value: stats.distance_m === null ? null : km(stats.distance_m) },
         {
           key: 'ascent',
+          icon: 'ascent',
           value: stats.ascent_m === null ? null : `${format.number(Math.round(stats.ascent_m))} m`,
         },
         {
           key: 'time',
+          icon: 'clock',
           value: stats.moving_time_s === null ? null : duration(stats.moving_time_s),
         },
       ]
@@ -82,7 +84,10 @@ export function ActivityShare({ share }: { share: PostShare }) {
         <dl className="grid grid-cols-3 gap-2 text-center">
           {cells.map((cell) => (
             <div key={cell.key} className="rounded-xl bg-surface px-2 py-3">
-              <dt className="text-xs text-text-muted">{t(`activity.${cell.key}`)}</dt>
+              <dt className="flex flex-col items-center gap-1 text-xs text-text-muted">
+                <Icon name={cell.icon} className="size-[18px]" />
+                {t(`activity.${cell.key}`)}
+              </dt>
               <dd className="text-lg font-bold tabular-nums">
                 {cell.value ?? <UnknownValue label={t('unknown')} />}
               </dd>

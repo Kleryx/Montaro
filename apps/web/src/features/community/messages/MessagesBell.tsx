@@ -25,6 +25,7 @@ import { ChatAvatar } from './ChatAvatar';
 import { conversationName } from './ChatView';
 import { NewChatDialog } from './NewChatDialog';
 import { UNREAD_POLL_MS, useUnreadStream } from './useUnreadStream';
+import { Icon } from '../ui';
 
 const MAX_BADGE = 99;
 const MENU_SIZE = 6;
@@ -192,8 +193,9 @@ export function MessagesBell() {
                   menu.setOpen(false);
                   setCreating(true);
                 }}
-                className="min-h-9 rounded-lg px-2 text-sm font-semibold underline-offset-2 hover:underline pointer-coarse:min-h-11"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold underline-offset-2 hover:underline pointer-coarse:min-h-11"
               >
+                <Icon name="plus" className="size-4" />
                 {t('bell.newMessageAction')}
               </button>
             </div>
@@ -209,8 +211,9 @@ export function MessagesBell() {
                   <button
                     type="button"
                     onClick={() => void latest.refetch()}
-                    className="min-h-9 text-sm font-semibold underline pointer-coarse:min-h-11"
+                    className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold underline pointer-coarse:min-h-11"
                   >
+                    <Icon name="refresh" className="size-4" />
                     {t('retry')}
                   </button>
                 </div>
@@ -225,8 +228,9 @@ export function MessagesBell() {
             <DropdownMenuItem asChild>
               <Link
                 href="/community/messages"
-                className="mt-1 justify-center border-t border-border font-semibold"
+                className="mt-1 justify-center gap-2 border-t border-border font-semibold"
               >
+                <Icon name="chat" className="size-[18px]" />
                 {t('bell.seeAll')}
               </Link>
             </DropdownMenuItem>

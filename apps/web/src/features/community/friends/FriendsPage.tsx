@@ -35,10 +35,13 @@ import {
   ConfirmDialog,
   EmptyState,
   Icon,
+  type IconName,
   LoadError,
   LoginCard,
   PageHeader,
   pageClass,
+  QuietNote,
+  SectionTitle,
   Tabs,
 } from '../ui';
 
@@ -62,11 +65,13 @@ function Person({
   user,
   handle,
   note,
+  noteIcon = 'clock',
   children,
 }: {
   user: FriendAuthor;
   handle: string | null | undefined;
   note?: string;
+  noteIcon?: IconName;
   children?: ReactNode;
 }) {
   const t = useTranslations('community-friends');
@@ -87,7 +92,12 @@ function Person({
         <span className="truncate text-sm text-text-muted">
           {handle ? `@${handle}` : t('noHandle')}
         </span>
-        {note ? <span className="truncate text-xs text-text-muted">{note}</span> : null}
+        {note ? (
+          <span className="flex min-w-0 items-center gap-1 text-xs text-text-muted">
+            <Icon name={noteIcon} className="size-3.5" />
+            <span className="truncate">{note}</span>
+          </span>
+        ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:pl-16">{children}</div>
     </li>
@@ -168,7 +178,7 @@ function FriendsTab() {
       {list.isError ? <FriendsLoadError onRetry={() => void list.refetch()} /> : null}
       {list.isSuccess && items.length === 0 ? (
         debounced ? (
-          <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('friends.noMatch')}</p>
+          <QuietNote icon="search">{t('friends.noMatch')}</QuietNote>
         ) : (
           <EmptyState
             illustration="/illustrations/groups.svg"
@@ -183,6 +193,7 @@ function FriendsTab() {
             key={item.user.id}
             user={item.user}
             handle={item.handle}
+            noteIcon="calendar"
             note={t('friends.since', {
               date: format.dateTime(new Date(item.since), { dateStyle: 'medium' }),
             })}
@@ -196,6 +207,7 @@ function FriendsTab() {
               type="button"
               variant="ghost"
               size="sm"
+              icon={<Icon name="close" className="size-4" />}
               onClick={() => {
                 actions.remove.reset();
                 setRemoving({ id: item.user.id, name: item.user.display_name });
@@ -254,6 +266,7 @@ function ReceivedTab() {
             note={format.relativeTime(new Date(item.since), now)}
           >
             <Button
+              icon={<Icon name="check" className="size-4" />}
               type="button"
               size="sm"
               disabled={busy}
@@ -262,6 +275,7 @@ function ReceivedTab() {
               {t('accept')}
             </Button>
             <Button
+              icon={<Icon name="close" className="size-4" />}
               type="button"
               size="sm"
               variant="secondary"
@@ -305,6 +319,7 @@ function SentTab() {
             note={format.relativeTime(new Date(item.since), now)}
           >
             <Button
+              icon={<Icon name="close" className="size-4" />}
               type="button"
               size="sm"
               variant="secondary"
@@ -336,6 +351,7 @@ function RelationAction({
   if (person.relation === 'friend')
     return (
       <span className={stateClass}>
+        <Icon name="check" className="size-4" />
         {t('state.friend')}
       </span>
     );
@@ -343,9 +359,11 @@ function RelationAction({
     return (
       <>
         <span className={stateClass}>
+          <Icon name="clock" className="size-4" />
           {t('state.sent')}
         </span>
         <Button
+          icon={<Icon name="close" className="size-4" />}
           type="button"
           size="sm"
           variant="ghost"
@@ -361,6 +379,7 @@ function RelationAction({
     return (
       <>
         <Button
+          icon={<Icon name="check" className="size-4" />}
           type="button"
           size="sm"
           disabled={actions.accept.isPending}
@@ -369,6 +388,7 @@ function RelationAction({
           {t('accept')}
         </Button>
         <Button
+          icon={<Icon name="close" className="size-4" />}
           type="button"
           size="sm"
           variant="secondary"
@@ -382,7 +402,10 @@ function RelationAction({
   }
   if (!person.can_request) {
     return (
-      <span className={stateClass}>{t('state.noRequests')}</span>
+      <span className={stateClass}>
+        <Icon name="lock" className="size-4" />
+        {t('state.noRequests')}
+      </span>
     );
   }
   return <AddFriendButton userId={id} actions={actions} />;
@@ -458,7 +481,7 @@ function FindTab() {
           {search.isPending ? <ListSkeleton /> : null}
           {search.isError ? <FriendsLoadError onRetry={() => void search.refetch()} /> : null}
           {search.isSuccess && results.length === 0 ? (
-            <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('find.none')}</p>
+            <QuietNote icon="search">{t('find.none')}</QuietNote>
           ) : null}
           <ul className="flex flex-col gap-3">
             {results.map((person) => (
@@ -470,14 +493,14 @@ function FindTab() {
         </section>
       ) : (
         <section aria-labelledby="friends-suggestions" className="flex flex-col gap-3">
-          <h2 id="friends-suggestions" className="text-xl font-bold">
+          <SectionTitle id="friends-suggestions" icon="people" tone="people">
             {t('suggestions.title')}
-          </h2>
-          <p className="-mt-2 text-sm text-text-muted">{t('suggestions.hint')}</p>
+          </SectionTitle>
+          <p className="text-sm text-text-muted">{t('suggestions.hint')}</p>
           {suggestions.isPending ? <ListSkeleton /> : null}
           {suggestions.isError ? <FriendsLoadError onRetry={() => void suggestions.refetch()} /> : null}
           {suggestions.isSuccess && suggested.length === 0 ? (
-            <p className="community-inset px-4 py-6 text-center text-sm text-text-muted">{t('suggestions.none')}</p>
+            <QuietNote icon="people">{t('suggestions.none')}</QuietNote>
           ) : null}
           <ul className="flex flex-col gap-3">
             {suggested.map((item) => (
@@ -485,6 +508,7 @@ function FindTab() {
                 key={item.user.id}
                 user={item.user}
                 handle={item.handle}
+                noteIcon="people"
                 note={t('suggestions.mutual')}
               >
                 <AddFriendButton userId={item.user.id} actions={actions} />
@@ -517,21 +541,37 @@ export function FriendsPage() {
 
   return (
     <div className={`${pageClass} max-w-3xl`}>
-      <PageHeader title={t('title')} intro={t('intro')} />
+      <PageHeader icon="people" tone="people" title={t('title')} intro={t('intro')} />
       <Tabs
         label={t('tabsLabel')}
         items={[
-          { value: 'friends', label: t('tabs.friends'), content: <FriendsTab /> },
+          {
+            value: 'friends',
+            label: t('tabs.friends'),
+            icon: <Icon name="people" className="size-[18px]" />,
+            content: <FriendsTab />,
+          },
           {
             value: 'received',
             label:
               receivedCount > 0
                 ? t('tabs.receivedCount', { count: receivedCount })
                 : t('tabs.received'),
+            icon: <Icon name="inbox" className="size-[18px]" />,
             content: <ReceivedTab />,
           },
-          { value: 'sent', label: t('tabs.sent'), content: <SentTab /> },
-          { value: 'find', label: t('tabs.find'), content: <FindTab /> },
+          {
+            value: 'sent',
+            label: t('tabs.sent'),
+            icon: <Icon name="send" className="size-[18px]" />,
+            content: <SentTab />,
+          },
+          {
+            value: 'find',
+            label: t('tabs.find'),
+            icon: <Icon name="search" className="size-[18px]" />,
+            content: <FindTab />,
+          },
         ]}
       />
     </div>

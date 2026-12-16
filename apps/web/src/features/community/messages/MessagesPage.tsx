@@ -14,7 +14,16 @@ import { ChatAvatar } from './ChatAvatar';
 import { ChatView, conversationName } from './ChatView';
 import { NewChatDialog } from './NewChatDialog';
 import { POLL_MS, useChatStream } from './useChatStream';
-import { Button, EmptyState, Icon, LoadError, LoginCard, PageHeader, pageClass } from '../ui';
+import {
+  Button,
+  Detail,
+  EmptyState,
+  Icon,
+  LoadError,
+  LoginCard,
+  PageHeader,
+  pageClass,
+} from '../ui';
 
 function Row({
   conversation,
@@ -91,7 +100,13 @@ function StartFromProfile({ userId }: { userId: string }) {
   return (
     <div className="community-inset mx-3 mt-3 flex flex-col items-start gap-3 p-4">
       <p className="text-sm">{t('fromProfile')}</p>
-      <Button type="button" size="sm" loading={open.isPending} onClick={() => open.mutate()}>
+      <Button
+        type="button"
+        size="sm"
+        loading={open.isPending}
+        onClick={() => open.mutate()}
+        icon={<Icon name="chat" className="size-4" />}
+      >
         {t('new.start')}
       </Button>
       {open.isError ? (
@@ -150,6 +165,8 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
       {/* On a phone an open chat takes the whole page; its header has the way back. */}
       <PageHeader
         className={conversationId ? 'max-md:hidden' : undefined}
+        icon="chat"
+        tone="chat"
         title={t('title')}
         action={
           <Button type="button" size="lg" icon={<Icon name="plus" />} onClick={() => setCreating(true)}>
@@ -157,7 +174,11 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
           </Button>
         }
       />
-      {live ? null : <p className="px-1 text-sm text-text-muted">{t('polling')}</p>}
+      {live ? null : (
+        <p className="px-1 text-sm text-text-muted">
+          <Detail icon="refresh">{t('polling')}</Detail>
+        </p>
+      )}
       {empty ? (
         <EmptyState
           className="min-h-[50vh] justify-center"
@@ -255,7 +276,7 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
         </div>
       )}
       <p className={`px-1 text-sm text-text-muted ${conversationId ? 'max-md:hidden' : ''}`}>
-        {t('whoCanWrite')}
+        <Detail icon="lock">{t('whoCanWrite')}</Detail>
       </p>
       <NewChatDialog open={creating} onOpenChange={setCreating} />
     </div>

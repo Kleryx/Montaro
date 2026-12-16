@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { MIN_QUERY, type SearchItem } from '@/features/search/api';
 import { useSearch } from '@/features/search/useSearch';
-import { Button, Icon } from './ui';
+import { Button, Icon, type IconName } from './ui';
 
 export interface PickedPlace {
   kind: 'trail' | 'peak' | 'hut';
@@ -27,6 +27,12 @@ export function toPlace(item: SearchItem): PickedPlace | null {
   }
   return null;
 }
+
+const PLACE_ICONS: Record<PickedPlace['kind'], IconName> = {
+  trail: 'route',
+  peak: 'mountain',
+  hut: 'hut',
+};
 
 /** Looks up a trail, peak or hut by name (with or without diacritics) and keeps the chosen one. */
 export function PlacePicker({
@@ -59,12 +65,18 @@ export function PlacePicker({
     return (
       <div className="flex flex-col gap-1">
         <span className="text-sm font-medium">{label}</span>
-        <div className="flex items-center justify-between gap-3 community-inset py-1.5 pr-1.5 pl-4">
-          <span className="min-w-0 truncate">
+        <div className="flex items-center justify-between gap-3 community-inset py-1.5 pr-1.5 pl-3">
+          <Icon name={PLACE_ICONS[value.kind]} className="size-5 text-text-muted" />
+          <span className="min-w-0 flex-1 truncate">
             <span className="text-xs text-text-muted">{t(`place.${value.kind}`)} · </span>
             <strong>{value.name}</strong>
           </span>
-          <Button variant="ghost" size="sm" onClick={() => onChange(null)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Icon name="close" className="size-4" />}
+            onClick={() => onChange(null)}
+          >
             {t('composer.removePlace')}
           </Button>
         </div>
@@ -107,7 +119,7 @@ export function PlacePicker({
                   }}
                   className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
                 >
-                  <Icon name="pin" className="size-4 text-text-muted" />
+                  <Icon name={PLACE_ICONS[place.kind]} className="size-[18px] text-text-muted" />
                   <span className="min-w-0 flex-1 truncate font-medium">{place.name}</span>
                   <span className="shrink-0 text-xs text-text-muted">{t(`place.${place.kind}`)}</span>
                 </button>

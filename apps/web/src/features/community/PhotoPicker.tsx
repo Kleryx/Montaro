@@ -80,6 +80,7 @@ export function PhotoPicker({
           dragging ? 'border-accent bg-accent/15' : 'border-border bg-surface-muted/40'
         }`}
       >
+        <Icon name="image" className="size-8 text-text-muted" />
         <p className="text-sm text-text-muted">{t('composer.dropHere')}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button
@@ -190,7 +191,10 @@ export function PhotoPicker({
                   </div>
                 ) : null}
                 {photo.state === 'done' ? (
-                  <p className="text-xs font-medium text-text-muted">{t('composer.uploaded')}</p>
+                  <p className="inline-flex items-center gap-1 text-xs font-medium text-text-muted">
+                    <Icon name="check" className="size-3.5" />
+                    {t('composer.uploaded')}
+                  </p>
                 ) : null}
                 {photo.state === 'error' ? (
                   <p role="alert" className="text-sm font-medium text-critical-text">
