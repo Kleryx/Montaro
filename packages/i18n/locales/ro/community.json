@@ -1,0 +1,219 @@
+{
+  "title": "Comunitate",
+  "intro": "Poze, povești și întrebări de la oameni care merg la munte. Fiecare decide ce arată: locul exact și activitatea ta rămân private, dacă nu le împarți tu.",
+  "unknown": "necunoscut",
+  "login": {
+    "required": "Intră în cont ca să vezi comunitatea și să postezi.",
+    "action": "Intră în cont",
+    "error": "Nu am putut verifica dacă ești conectat. Încearcă din nou."
+  },
+  "tabs": {
+    "label": "Fluxuri de postări",
+    "following": "Urmăresc",
+    "for_you": "Pentru tine",
+    "nearby": "În zona mea"
+  },
+  "empty": {
+    "following": {
+      "title": "Nu ai nimic de văzut aici încă",
+      "text": "Postările oamenilor pe care îi urmărești apar aici. Nu urmărești pe nimeni sau încă nu au postat."
+    },
+    "for_you": {
+      "title": "Nicio postare deocamdată",
+      "text": "Când apar postări publice care se potrivesc cu ce faci tu, le vezi aici."
+    },
+    "nearby": {
+      "title": "Nicio postare din acest județ",
+      "text": "Nu există încă postări legate de trasee din județul ales. Poți fi primul."
+    }
+  },
+  "nearby": {
+    "showing": "Postări din județul",
+    "change": "Schimbă județul",
+    "hint": "Alege un județ ca să vezi postările legate de traseele lui. Nu folosim poziția telefonului tău.",
+    "label": "Județ",
+    "placeholder": "De exemplu Brașov",
+    "searching": "Se caută…",
+    "noResults": "Nu am găsit niciun județ cu acest nume.",
+    "searchFailed": "Nu am putut căuta județul. Încearcă din nou."
+  },
+  "feed": {
+    "loading": "Se încarcă postările…",
+    "loadFailed": "Nu am putut încărca postările",
+    "retry": "Încearcă din nou",
+    "notPersonalized": "Încă nu știm ce te interesează, așa că vezi cele mai noi postări publice, nu o selecție pentru tine.",
+    "moreFailed": "Nu am putut încărca mai multe postări",
+    "loadingMore": "Se încarcă…",
+    "more": "Mai multe postări",
+    "end": "Ai ajuns la capăt."
+  },
+  "post": {
+    "by": "Postare de {name}",
+    "hidden": "Ascunsă",
+    "shareTitle": "Postare din comunitatea Muntaro",
+    "share": "Partajează postarea",
+    "linkCopied": "Linkul a fost copiat.",
+    "shareFailed": "Nu am putut partaja sau copia linkul.",
+    "comments": "{count, plural, one {# comentariu} other {# comentarii}}",
+    "openComments": "{count, plural, one {# comentariu} other {# comentarii}}: deschide postarea",
+    "save": "Salvează postarea",
+    "unsave": "Scoate postarea din salvate",
+    "back": "Înapoi la comunitate",
+    "notFound": "Postarea nu există",
+    "notFoundText": "A fost ștearsă sau nu ai voie să o vezi.",
+    "loadFailed": "Nu am putut încărca postarea",
+    "confirmDelete": "Ștergi postarea? Nu se poate anula.",
+    "delete": "Șterge postarea",
+    "deleting": "Se șterge…",
+    "deleteFailed": "Nu am putut șterge postarea."
+  },
+  "visibility": {
+    "public": "Public",
+    "followers": "Doar cei care mă urmăresc",
+    "group": "Grup"
+  },
+  "reactions": {
+    "label": "Reacții",
+    "walk": "Drum bun",
+    "peak": "Vârf",
+    "forest": "Pădure",
+    "heart": "Inimă",
+    "total": "{count, plural, one {# reacție} other {# reacții}}"
+  },
+  "place": {
+    "trail": "Traseu",
+    "peak": "Vârf",
+    "hut": "Cabană"
+  },
+  "photo": {
+    "noDescription": "Poză din comunitate, fără descriere"
+  },
+  "photoStatus": {
+    "processing": "Poza se prelucrează.",
+    "visible": "Poza nu poate fi afișată.",
+    "pending_review": "Poza e verificată înainte să o vadă ceilalți.",
+    "rejected": "Poza nu a trecut de verificare și nu se afișează."
+  },
+  "carousel": {
+    "label": "Poze ({count})",
+    "slide": "Poza {index} din {total}",
+    "open": "Deschide poza {index} din {total}",
+    "previous": "Poza anterioară",
+    "next": "Poza următoare",
+    "position": "Alege poza"
+  },
+  "activity": {
+    "distance": "Distanță",
+    "ascent": "Urcare",
+    "time": "Timp în mișcare",
+    "routeLabel": "Forma generală a traseului parcurs, fără hartă și fără punct de start",
+    "routeLater": "Traseul parcurs apare după {date}.",
+    "routeUnknown": "Traseul parcurs nu e disponibil."
+  },
+  "composer": {
+    "open": "Postează",
+    "title": "Postează",
+    "close": "Închide",
+    "kind": "Despre ce postezi",
+    "kinds": {
+      "trail": "Un traseu",
+      "conditions": "Condiții pe teren",
+      "question": "O întrebare",
+      "activity": "O tură făcută"
+    },
+    "activity": "Tura",
+    "activityPlaceholder": "Alege o tură",
+    "activitiesLoading": "Se încarcă turele tale…",
+    "activitiesFailed": "Nu am putut încărca turele tale.",
+    "noActivities": "Nu ai nicio tură înregistrată de postat.",
+    "shareWhat": "Ce arăți din tură",
+    "shareStats": "Distanța, urcarea și timpul",
+    "shareMap": "Forma generală a traseului",
+    "sharePrivacy": "Harta e simplificată (precizie de aproximativ 1 km), apare abia după câteva ore și nu arată punctul de start. Nu arătăm nimic ce nu bifezi.",
+    "trail": "Traseul",
+    "placeOptional": "Locul (opțional): traseu, vârf sau cabană",
+    "trailPlaceholder": "Caută un traseu",
+    "placePlaceholder": "Caută un traseu, un vârf sau o cabană",
+    "removePlace": "Scoate",
+    "placeSearchFailed": "Nu am putut căuta. Încearcă din nou.",
+    "noPlaces": "Nu am găsit nimic cu acest nume.",
+    "text": "Text",
+    "placeholders": {
+      "trail": "Cum a fost? Ce au știut alții înainte să meargă?",
+      "conditions": "Ce ai găsit pe teren: zăpadă, noroi, marcaj, apă…",
+      "question": "Ce vrei să afli de la ceilalți?",
+      "activity": "Spune câteva cuvinte despre tură (opțional)"
+    },
+    "photos": "Poze",
+    "photoCount": "({count} din {max})",
+    "fromGallery": "Din galerie",
+    "fromCamera": "Fă o poză",
+    "photoHint": "JPEG, PNG, WebP sau HEIC, până la 20 MB fiecare. Nu păstrăm locația din fișier: locul îl alegi tu mai sus.",
+    "previewAlt": "Previzualizarea pozei {index}",
+    "caption": "Descriere",
+    "altText": "Text alternativ",
+    "altHint": "Pentru cine nu vede poza: ce se vede în ea.",
+    "uploading": "Se încarcă poza {index}",
+    "uploaded": "Încărcată",
+    "photoFailed": "Poza {index} nu s-a încărcat.",
+    "moveUp": "Mai sus",
+    "moveDown": "Mai jos",
+    "remove": "Scoate poza",
+    "ownContent": "Pozele sunt făcute de mine și am dreptul să le public.",
+    "visibility": "Cine vede postarea",
+    "visibilityHint": {
+      "public": "Oricine din Muntaro, inclusiv pozele.",
+      "followers": "Doar cei care te urmăresc."
+    },
+    "failed": "Postarea nu a fost publicată",
+    "posting": "Se publică…",
+    "submit": "Publică",
+    "needText": "Scrie un text ca să poți publica.",
+    "needTrail": "Alege traseul ca să poți publica.",
+    "needActivity": "Alege o tură ca să poți publica.",
+    "needOwn": "Bifează că pozele sunt ale tale ca să poți publica.",
+    "posted": "Postarea a fost publicată.",
+    "photosWaiting": "Pozele sunt verificate înainte să le vadă ceilalți; tu le vezi deja.",
+    "viewPost": "Vezi postarea"
+  },
+  "errors": {
+    "unauthorized": "Sesiunea a expirat. Intră din nou în cont.",
+    "rate_limited": "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
+    "file_too_large": "Fișierul e prea mare (maximum 20 MB).",
+    "unsupported_media_type": "Tipul fișierului nu e acceptat. Folosește JPEG, PNG, WebP sau HEIC.",
+    "not_found": "Nu am găsit ce cauți sau nu ai voie să vezi.",
+    "email_not_verified": "Confirmă adresa de e-mail ca să poți urca poze.",
+    "too_many_photos": "Maximum 10 poze la o postare.",
+    "photo_rejected": "O poză nu a putut fi folosită. Încearcă altă poză.",
+    "upload_not_found": "Încărcarea a expirat. Încearcă din nou.",
+    "upload_failed": "Încărcarea pozei a eșuat. Încearcă din nou.",
+    "network_error": "Nu am putut ajunge la server. Verifică conexiunea și încearcă din nou.",
+    "validation_error": "Datele trimise nu sunt valide. Verifică formularul.",
+    "forbidden": "Nu ai voie să faci asta.",
+    "generic": "Ceva nu a mers. Încearcă din nou."
+  },
+  "comments": {
+    "title": "{count, plural, one {# comentariu} other {# comentarii}}",
+    "write": "Scrie un comentariu",
+    "replyTo": "Răspuns pentru {name}",
+    "reply": "Răspunde",
+    "cancel": "Anulează",
+    "send": "Trimite",
+    "sending": "Se trimite…",
+    "sendFailed": "Comentariul nu a fost trimis.",
+    "empty": "Nu sunt comentarii încă.",
+    "loading": "Se încarcă comentariile…",
+    "loadFailed": "Nu am putut încărca comentariile",
+    "more": "Mai multe comentarii",
+    "delete": "Șterge",
+    "confirmDelete": "Ștergi comentariul?",
+    "hidden": "Comentariu ascuns de moderare."
+  },
+  "grid": {
+    "title": "Poze din comunitate",
+    "loading": "Se încarcă pozele…",
+    "loadFailed": "Nu am putut încărca pozele",
+    "empty": "Nu sunt încă poze din comunitate aici.",
+    "photoBy": "Poză de {name}"
+  }
+}

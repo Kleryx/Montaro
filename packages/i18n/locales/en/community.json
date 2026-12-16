@@ -1,0 +1,219 @@
+{
+  "title": "Community",
+  "intro": "Photos, stories and questions from people who go to the mountains. Everyone decides what to show: your exact location and activity stay private unless you share them.",
+  "unknown": "unknown",
+  "login": {
+    "required": "Sign in to see the community and post.",
+    "action": "Sign in",
+    "error": "We could not check whether you are signed in. Try again."
+  },
+  "tabs": {
+    "label": "Post feeds",
+    "following": "Following",
+    "for_you": "For you",
+    "nearby": "Near me"
+  },
+  "empty": {
+    "following": {
+      "title": "Nothing to see here yet",
+      "text": "Posts from the people you follow show up here. You follow nobody yet, or they have not posted."
+    },
+    "for_you": {
+      "title": "No posts yet",
+      "text": "When public posts that match what you do appear, you will see them here."
+    },
+    "nearby": {
+      "title": "No posts from this county",
+      "text": "There are no posts about trails in the chosen county yet. You could be the first."
+    }
+  },
+  "nearby": {
+    "showing": "Posts from",
+    "change": "Change county",
+    "hint": "Pick a county to see posts about its trails. We do not use your phone's position.",
+    "label": "County",
+    "placeholder": "For example Brașov",
+    "searching": "Searching…",
+    "noResults": "We found no county with this name.",
+    "searchFailed": "We could not search for the county. Try again."
+  },
+  "feed": {
+    "loading": "Loading posts…",
+    "loadFailed": "We could not load the posts",
+    "retry": "Try again",
+    "notPersonalized": "We do not know yet what you like, so you see the newest public posts, not a selection for you.",
+    "moreFailed": "We could not load more posts",
+    "loadingMore": "Loading…",
+    "more": "More posts",
+    "end": "You have reached the end."
+  },
+  "post": {
+    "by": "Post by {name}",
+    "hidden": "Hidden",
+    "shareTitle": "A post from the Muntaro community",
+    "share": "Share the post",
+    "linkCopied": "The link was copied.",
+    "shareFailed": "We could not share or copy the link.",
+    "comments": "{count, plural, one {# comment} other {# comments}}",
+    "openComments": "{count, plural, one {# comment} other {# comments}}: open the post",
+    "save": "Save the post",
+    "unsave": "Remove the post from saved",
+    "back": "Back to the community",
+    "notFound": "The post does not exist",
+    "notFoundText": "It was deleted or you are not allowed to see it.",
+    "loadFailed": "We could not load the post",
+    "confirmDelete": "Delete the post? This cannot be undone.",
+    "delete": "Delete the post",
+    "deleting": "Deleting…",
+    "deleteFailed": "We could not delete the post."
+  },
+  "visibility": {
+    "public": "Public",
+    "followers": "Only people who follow me",
+    "group": "Group"
+  },
+  "reactions": {
+    "label": "Reactions",
+    "walk": "Good walk",
+    "peak": "Summit",
+    "forest": "Forest",
+    "heart": "Heart",
+    "total": "{count, plural, one {# reaction} other {# reactions}}"
+  },
+  "place": {
+    "trail": "Trail",
+    "peak": "Peak",
+    "hut": "Hut"
+  },
+  "photo": {
+    "noDescription": "Community photo, no description"
+  },
+  "photoStatus": {
+    "processing": "The photo is being processed.",
+    "visible": "The photo cannot be shown.",
+    "pending_review": "The photo is checked before others see it.",
+    "rejected": "The photo did not pass the check and is not shown."
+  },
+  "carousel": {
+    "label": "Photos ({count})",
+    "slide": "Photo {index} of {total}",
+    "open": "Open photo {index} of {total}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "position": "Choose a photo"
+  },
+  "activity": {
+    "distance": "Distance",
+    "ascent": "Ascent",
+    "time": "Moving time",
+    "routeLabel": "General shape of the route, with no map and no start point",
+    "routeLater": "The route appears after {date}.",
+    "routeUnknown": "The route is not available."
+  },
+  "composer": {
+    "open": "Post",
+    "title": "Post",
+    "close": "Close",
+    "kind": "What are you posting about",
+    "kinds": {
+      "trail": "A trail",
+      "conditions": "Conditions on the ground",
+      "question": "A question",
+      "activity": "A hike I did"
+    },
+    "activity": "Hike",
+    "activityPlaceholder": "Choose a hike",
+    "activitiesLoading": "Loading your hikes…",
+    "activitiesFailed": "We could not load your hikes.",
+    "noActivities": "You have no recorded hike to post.",
+    "shareWhat": "What you show of the hike",
+    "shareStats": "Distance, ascent and time",
+    "shareMap": "General shape of the route",
+    "sharePrivacy": "The map is simplified (about 1 km precision), appears only after a few hours and does not show the start point. Nothing is shown unless you tick it.",
+    "trail": "Trail",
+    "placeOptional": "Place (optional): trail, peak or hut",
+    "trailPlaceholder": "Search for a trail",
+    "placePlaceholder": "Search for a trail, a peak or a hut",
+    "removePlace": "Remove",
+    "placeSearchFailed": "We could not search. Try again.",
+    "noPlaces": "We found nothing with this name.",
+    "text": "Text",
+    "placeholders": {
+      "trail": "How was it? What did others know before going?",
+      "conditions": "What you found on the ground: snow, mud, marking, water…",
+      "question": "What do you want to ask the others?",
+      "activity": "Say a few words about the hike (optional)"
+    },
+    "photos": "Photos",
+    "photoCount": "({count} of {max})",
+    "fromGallery": "From gallery",
+    "fromCamera": "Take a photo",
+    "photoHint": "JPEG, PNG, WebP or HEIC, up to 20 MB each. We do not keep the location in the file: you choose the place above.",
+    "previewAlt": "Preview of photo {index}",
+    "caption": "Caption",
+    "altText": "Alternative text",
+    "altHint": "For people who cannot see the photo: what it shows.",
+    "uploading": "Uploading photo {index}",
+    "uploaded": "Uploaded",
+    "photoFailed": "Photo {index} did not upload.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove photo",
+    "ownContent": "I took these photos and I have the right to publish them.",
+    "visibility": "Who sees the post",
+    "visibilityHint": {
+      "public": "Anyone on Muntaro, photos included.",
+      "followers": "Only the people who follow you."
+    },
+    "failed": "The post was not published",
+    "posting": "Publishing…",
+    "submit": "Publish",
+    "needText": "Write some text to publish.",
+    "needTrail": "Choose the trail to publish.",
+    "needActivity": "Choose a hike to publish.",
+    "needOwn": "Tick that the photos are yours to publish.",
+    "posted": "The post was published.",
+    "photosWaiting": "Photos are checked before others see them; you can already see them.",
+    "viewPost": "View the post"
+  },
+  "errors": {
+    "unauthorized": "Your session expired. Sign in again.",
+    "rate_limited": "Too many attempts. Wait a moment and try again.",
+    "file_too_large": "The file is too large (20 MB at most).",
+    "unsupported_media_type": "This file type is not accepted. Use JPEG, PNG, WebP or HEIC.",
+    "not_found": "We could not find it, or you are not allowed to see it.",
+    "email_not_verified": "Confirm your e-mail address to upload photos.",
+    "too_many_photos": "At most 10 photos in a post.",
+    "photo_rejected": "A photo could not be used. Try another one.",
+    "upload_not_found": "The upload expired. Try again.",
+    "upload_failed": "The photo upload failed. Try again.",
+    "network_error": "We could not reach the server. Check your connection and try again.",
+    "validation_error": "The data sent is not valid. Check the form.",
+    "forbidden": "You are not allowed to do this.",
+    "generic": "Something went wrong. Try again."
+  },
+  "comments": {
+    "title": "{count, plural, one {# comment} other {# comments}}",
+    "write": "Write a comment",
+    "replyTo": "Reply to {name}",
+    "reply": "Reply",
+    "cancel": "Cancel",
+    "send": "Send",
+    "sending": "Sending…",
+    "sendFailed": "The comment was not sent.",
+    "empty": "No comments yet.",
+    "loading": "Loading comments…",
+    "loadFailed": "We could not load the comments",
+    "more": "More comments",
+    "delete": "Delete",
+    "confirmDelete": "Delete the comment?",
+    "hidden": "Comment hidden by moderation."
+  },
+  "grid": {
+    "title": "Community photos",
+    "loading": "Loading photos…",
+    "loadFailed": "We could not load the photos",
+    "empty": "There are no community photos here yet.",
+    "photoBy": "Photo by {name}"
+  }
+}

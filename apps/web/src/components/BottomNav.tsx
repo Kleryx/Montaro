@@ -21,7 +21,7 @@ export function BottomNav() {
       data-testid="bottom-nav"
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] text-text shadow-raised data-[aria-hidden=true]:hidden md:hidden`}
     >
-      <ul className="grid grid-cols-5 md:flex">
+      <ul className="grid grid-cols-6 md:flex">
         {NAV_ITEMS.map((item) => (
           <li key={item.key}>
             <Link
