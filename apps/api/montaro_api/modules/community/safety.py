@@ -21,6 +21,7 @@ from montaro_api.core.db import Database, Document
 from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import PageParams
 from montaro_api.modules.auth.service import ban_error, is_banned
+from montaro_api.modules.community.messages_schema import MESSAGES
 from montaro_api.modules.community.safety_schema import (
     BLOCKS,
     MUTE_SCOPES,
@@ -37,6 +38,8 @@ POSTS_PER_HOUR = 10
 POSTS_PER_DAY = 30
 COMMENTS_PER_MINUTE = 5
 COMMENTS_PER_DAY = 200
+MESSAGES_PER_MINUTE = 20
+MESSAGES_PER_DAY = 1000
 MAX_LINKS = 2
 MAX_CHAR_RUN = 15
 DUPLICATE_WINDOW = timedelta(hours=24)
@@ -170,6 +173,19 @@ async def check_new_comment(db: Database, user_id: uuid.UUID, text: str) -> None
     await _check_rate(db, COMMENTS, user_id, timedelta(minutes=1), COMMENTS_PER_MINUTE)
     await _check_rate(db, COMMENTS, user_id, timedelta(days=1), COMMENTS_PER_DAY)
     await _check_spam(db, user_id, text)
+
+
+async def check_new_message(db: Database, user_id: uuid.UUID, text: str) -> None:
+    """To write in a chat: the same rules and suspension as for posts, a limit per minute and per
+    day, and the link and repeated-character checks. A message may repeat an earlier one ("ok"),
+    so the duplicate check of posts does not apply."""
+    await require_may_post(db, user_id)
+    await _check_rate(db, MESSAGES, user_id, timedelta(minutes=1), MESSAGES_PER_MINUTE)
+    await _check_rate(db, MESSAGES, user_id, timedelta(days=1), MESSAGES_PER_DAY)
+    if len(_LINK.findall(text)) > MAX_LINKS:
+        raise _invalid("text", "too_many_links")
+    if _has_char_run(text):
+        raise _invalid("text", "repeated_characters")
 
 
 # --- blocks -----------------------------------------------------------------------------------

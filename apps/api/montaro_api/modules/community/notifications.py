@@ -112,3 +112,46 @@ async def notify_join_request(
         {"ro": f"{ro} vrea să se alăture clubului tău.", "en": f"{en} wants to join your club."},
         f"/groups/{club_id}", club_id=club_id,
     )  # fmt: skip
+
+
+async def notify_message(
+    db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID, conv: dict[str, Any], kind: str
+) -> None:
+    """A new message in a chat. The text of the message is never part of the notification: it
+    could be read on a locked screen or in an e-mail. A club chat honours the mute of the club."""
+    ro, en = _who(await _name(db, actor_id), "Cineva", "Someone")
+    if kind == "join":
+        body = {
+            "ro": f"{ro} te întreabă dacă vii cu el/ea la un plan.",
+            "en": f"{en} asks if you will join a plan.",
+        }
+        title = {"ro": "Vii cu mine?", "en": "Coming along?"}
+    else:
+        where_ro = f" în „{conv['title']}”" if conv.get("title") else ""
+        where_en = f" in “{conv['title']}”" if conv.get("title") else ""
+        body = {
+            "ro": f"{ro} ți-a scris{where_ro}.",
+            "en": f"{en} wrote to you{where_en}.",
+        }
+        title = {"ro": "Mesaj nou", "en": "New message"}
+    await _send(
+        db, recipient_id, actor_id, "community_message", title, body,
+        f"/community/messages/{conv['_id']}", club_id=conv.get("club_id"),
+    )  # fmt: skip
+
+
+async def notify_join_answer(
+    db: Database, actor_id: uuid.UUID, recipient_id: uuid.UUID, conv: dict[str, Any], answer: str
+) -> None:
+    ro, en = _who(await _name(db, actor_id), "Cineva", "Someone")
+    said = {
+        "yes": ("vine cu tine", "is coming with you"),
+        "maybe": ("poate vine cu tine", "might come with you"),
+        "no": ("nu poate veni", "cannot come"),
+    }[answer]
+    await _send(
+        db, recipient_id, actor_id, "community_message",
+        {"ro": "Răspuns la „Vii cu mine?”", "en": "Answer to “Coming along?”"},
+        {"ro": f"{ro} {said[0]}.", "en": f"{en} {said[1]}."},
+        f"/community/messages/{conv['_id']}", club_id=conv.get("club_id"),
+    )  # fmt: skip
