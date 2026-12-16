@@ -18,6 +18,7 @@ import {
   type RecentTrip,
   setFollow,
 } from './profile-api';
+import { ThanksProfile } from './partners/ThanksProfile';
 
 const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'special'] as const;
 const isTier = (value: string): value is AchievementTier => (TIERS as readonly string[]).includes(value);
@@ -157,6 +158,7 @@ function Content({ profile }: { profile: PublicProfile }) {
         <Actions profile={profile} />
       </header>
       {profile.is_self ? <Callout variant="info" title={t('profile.selfNote')} /> : null}
+      <ThanksProfile userId={profile.user.id} isSelf={profile.is_self} />
       {profile.bio ? <p className="whitespace-pre-line">{profile.bio}</p> : null}
       {profile.regions && profile.regions.length > 0 ? (
         <section aria-labelledby="profile-regions" className="flex flex-col gap-2">

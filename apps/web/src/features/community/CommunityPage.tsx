@@ -3,6 +3,7 @@
 import { buttonVariants, Button, Callout, Dialog, Skeleton, Tabs } from '@montaro/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { Link } from '@/i18n/navigation';
@@ -11,6 +12,7 @@ import { useSession } from '@/lib/session';
 import { communityKey } from './client';
 import { Composer } from './Composer';
 import { type County, CountyPicker, readCounty, saveCounty } from './CountyPicker';
+import { ToursPanel } from './partners/ToursPanel';
 import { PostFeed } from './PostFeed';
 import type { FeedScope, Post } from './schemas';
 
@@ -53,11 +55,13 @@ export function CommunityGate({
   return <>{user ? children(user.id) : null}</>;
 }
 
-const SCOPES: FeedScope[] = ['following', 'for_you', 'nearby'];
+type Scope = FeedScope | 'tours';
+const SCOPES: Scope[] = ['following', 'for_you', 'nearby', 'tours'];
 
 function FeedTabs() {
   const t = useTranslations('community');
-  const [scope, setScope] = useState<FeedScope>('for_you');
+  const params = useSearchParams();
+  const [scope, setScope] = useState<Scope>(params.get('tab') === 'tours' ? 'tours' : 'for_you');
   const [county, setCounty] = useState<County | null>(null);
 
   // Read after the first paint: the server cannot know what the browser saved.
@@ -72,12 +76,14 @@ function FeedTabs() {
     <Tabs
       label={t('tabs.label')}
       value={scope}
-      onValueChange={(value) => setScope(value as FeedScope)}
+      onValueChange={(value) => setScope(value as Scope)}
       items={SCOPES.map((value) => ({
         value,
         label: t(`tabs.${value}`),
         content:
-          value === 'nearby' ? (
+          value === 'tours' ? (
+            <ToursPanel initialTourId={params.get('tour')} />
+          ) : value === 'nearby' ? (
             <div className="flex flex-col gap-4">
               <CountyPicker county={county} onChange={pickCounty} />
               {county ? (

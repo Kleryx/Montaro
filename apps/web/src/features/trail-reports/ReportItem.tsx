@@ -12,6 +12,7 @@ import { useSession } from '@/lib/session';
 
 import type { Freshness, TrailReport } from './api';
 import { ConditionLabel } from './ConditionLabel';
+import { ThanksButton } from './ThanksButton';
 
 const TONE = { recent: 'brand', older: 'neutral', old: 'warning' } as const;
 
@@ -116,6 +117,8 @@ export function ReportItem({ report }: { report: TrailReport }) {
         {text ? <p className="whitespace-pre-line">{text}</p> : null}
 
         <ReportPhotos report={report} />
+
+        <ThanksButton reportId={report.id} />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-text-muted">{t('by', { name: author })}</p>

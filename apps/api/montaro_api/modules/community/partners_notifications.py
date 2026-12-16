@@ -21,7 +21,7 @@ async def notify_join_request(
         db, tour["author_id"], actor_id, "community_tour_request",
         {"ro": "Cerere de alăturare la tură", "en": "Request to join your tour"},
         {"ro": f"{ro} vrea să vină cu tine la tură.", "en": f"{en} wants to join your tour."},
-        f"/community/tours/{tour['_id']}",
+        f"/community?tab=tours&tour={tour['_id']}",
     )  # fmt: skip
 
 
@@ -43,7 +43,7 @@ async def notify_decision(
         title = {"ro": "Răspuns la cererea ta", "en": "Answer to your request"}
     await _send(
         db, recipient_id, actor_id, "community_tour_decision", title, body,
-        f"/community/tours/{tour['_id']}",
+        f"/community?tab=tours&tour={tour['_id']}",
     )  # fmt: skip
 
 
@@ -55,7 +55,7 @@ async def notify_cancelled(
         db, recipient_id, actor_id, "community_tour_cancelled",
         {"ro": "Tură anulată", "en": "Tour cancelled"},
         {"ro": f"{ro} a anulat tura.", "en": f"{en} cancelled the tour."},
-        f"/community/tours/{tour['_id']}",
+        f"/community?tab=tours&tour={tour['_id']}",
     )  # fmt: skip
 
 
