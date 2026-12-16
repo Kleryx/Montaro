@@ -12,6 +12,7 @@ from montaro_api.core import models as m
 from montaro_api.core.db import Database
 from montaro_api.modules.community import service
 from montaro_api.modules.community.schema import COMMENTS, POSTS
+from montaro_api.modules.photos.service import _urls as photo_urls
 
 
 async def _preview(db: Database, collection: str, target_id: uuid.UUID) -> dict[str, Any] | None:
@@ -19,9 +20,12 @@ async def _preview(db: Database, collection: str, target_id: uuid.UUID) -> dict[
     if doc is None:
         return None
     author = await db[m.USERS].find_one({"_id": doc["author_id"]})
+    # The first photo of a post is its picture in the queue; a post waiting for a photo review is
+    # shown with it too, as the reviewer needs to see it.
+    first = (doc.get("photo_ids") or [None])[0]
     return {
         "text": doc["text"],
-        "image_url": None,
+        "image_url": photo_urls(first).medium_1024 if first else None,
         "author": {
             "id": doc["author_id"],
             "display_name": author["display_name"] if author else "",

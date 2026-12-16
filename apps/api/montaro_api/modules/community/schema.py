@@ -33,6 +33,9 @@ STATUSES = ("visible", "hidden")
 ACTIVITY_TYPES = ("hiking", "mtb", "bicycle", "running", "ski_touring", "snowshoe", "via_ferrata")
 
 MAX_POST_TEXT = 2000
+# A post is a carousel of at most this many photos (#1345).
+MAX_POST_PHOTOS = 10
+PLACE_KINDS = ("trail", "peak", "hut")
 MAX_COMMENT_TEXT = 1000
 # The route of an activity post is shown only this long after the activity ended.
 ROUTE_DELAY_HOURS = 24
@@ -72,6 +75,8 @@ VALIDATORS: dict[str, Any] = {
                 "group_id": _UUID_OR_NULL,
                 "county_id": _UUID_OR_NULL,
                 "activity_type": {"enum": [*ACTIVITY_TYPES, None]},
+                # The photos of the carousel, in order: ids in the `photos` collection (#1345).
+                "photo_ids": {"bsonType": "array", "maxItems": MAX_POST_PHOTOS, "items": _UUID},
                 "share": {
                     "bsonType": ["object", "null"],
                     "properties": {

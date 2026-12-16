@@ -7,7 +7,12 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from montaro_api.core.pagination import Page
-from montaro_api.modules.community.schema import MAX_COMMENT_TEXT, MAX_POST_TEXT
+from montaro_api.modules.community.schema import (
+    MAX_COMMENT_TEXT,
+    MAX_POST_PHOTOS,
+    MAX_POST_TEXT,
+)
+from montaro_api.modules.photos.schemas import Urls
 
 PostType = Literal["activity", "trail", "photo", "question", "conditions"]
 PostVisibility = Literal["public", "followers", "group"]
@@ -39,6 +44,52 @@ class ActivityShare(BaseModel):
     photo_ids: list[uuid.UUID] = Field(default_factory=list, max_length=6)
 
 
+PlaceKind = Literal["trail", "peak", "hut"]
+
+
+class PlaceRef(BaseModel):
+    """The place a photo is about, chosen by the author (never read from the file)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: PlaceKind
+    id: uuid.UUID
+
+
+class PostPhotoIn(BaseModel):
+    """A photo already uploaded (`POST /community/photo-uploads`) to put in a post."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    upload_id: uuid.UUID
+    caption: str | None = Field(default=None, max_length=300)
+    alt_text: str | None = Field(default=None, max_length=300)
+    place: PlaceRef | None = None
+    # The author declares the photo is theirs; `false` is refused.
+    own_content: Literal[True]
+
+
+class PhotoUploadIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    content_type: str
+    size_bytes: int = Field(gt=0)
+
+
+class PhotoUploadOut(BaseModel):
+    upload_id: uuid.UUID
+    upload_url: str
+    expires_at: datetime
+
+
+class PhotoOrderIn(BaseModel):
+    """All the photo ids of the post, in the new order."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    photo_ids: list[uuid.UUID] = Field(max_length=MAX_POST_PHOTOS)
+
+
 class PostCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -48,6 +99,7 @@ class PostCreate(BaseModel):
     visibility: PostVisibility = "followers"
     group_id: uuid.UUID | None = None
     share: ActivityShare | None = None
+    photos: list[PostPhotoIn] = Field(default_factory=list, max_length=MAX_POST_PHOTOS)
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -115,6 +167,42 @@ class ShareOut(BaseModel):
     photo_urls: list[str]
 
 
+class PlaceOut(BaseModel):
+    kind: PlaceKind
+    id: uuid.UUID
+    name: str | None
+
+
+class PostPhoto(BaseModel):
+    """`urls` is `null` while the photo is not shown (rejected or hidden); only the author sees
+    a photo that waits for review."""
+
+    id: uuid.UUID
+    status: Literal["processing", "visible", "pending_review", "rejected"]
+    urls: Urls | None
+    caption: str | None
+    alt_text: str | None
+    place: PlaceOut | None
+    created_at: datetime
+
+
+class GridPhoto(BaseModel):
+    """A photo of the community grid: always public, with the post it belongs to."""
+
+    id: uuid.UUID
+    post_id: uuid.UUID
+    urls: Urls
+    caption: str | None
+    alt_text: str | None
+    place: PlaceOut | None
+    author: Author
+    created_at: datetime
+
+
+class GridPage(Page[GridPhoto]):
+    pass
+
+
 class Post(BaseModel):
     id: uuid.UUID
     type: PostType
@@ -126,6 +214,7 @@ class Post(BaseModel):
     county_id: uuid.UUID | None
     activity_type: str | None
     share: ShareOut | None
+    photos: list[PostPhoto] = Field(default_factory=list)
     status: Literal["visible", "hidden"]
     reaction_counts: dict[str, int]
     my_reaction: ReactionKind | None
