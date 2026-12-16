@@ -109,7 +109,10 @@ function VisiblePeaks({ placeId, placeEle }: { placeId: string; placeEle: number
                 <DirectionArrow bearing={peak.bearing_deg} />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate">
-                    <span aria-hidden="true" className="mr-1.5 font-semibold tabular-nums text-text-muted">
+                    <span
+                      aria-hidden="true"
+                      className="mr-1.5 font-semibold tabular-nums text-text-muted"
+                    >
                       {index + 1}.
                     </span>
                     <span className="font-medium">{peak.name}</span>
@@ -136,9 +139,18 @@ function VisiblePeaks({ placeId, placeEle }: { placeId: string; placeEle: number
                   aria-label={t('open', { name: peak.name })}
                   title={t('open', { name: peak.name })}
                   onClick={(event) => event.stopPropagation()}
-                  className="flex size-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-[var(--mt-brand)] hover:text-[var(--mt-accent)] focus-visible:outline-2 focus-visible:outline-focus"
+                  className="flex size-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-[var(--mt-chrome)] hover:text-[var(--mt-chrome-accent)] focus-visible:outline-2 focus-visible:outline-focus"
                 >
-                  <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M6 3h7v7M13 3 4 12" />
                   </svg>
                 </Link>
@@ -178,9 +190,10 @@ function VisiblePeaks({ placeId, placeEle }: { placeId: string; placeEle: number
 function DirectionArrow({ bearing }: { bearing: number }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 22 22" className="size-[22px]">
-      <circle cx={11} cy={11} r={10} fill="var(--mt-brand)" />
+      {/* Lime on the dark bar colour in both themes; with `brand` it was lime on lime in dark (#1317). */}
+      <circle cx={11} cy={11} r={10} fill="var(--mt-chrome)" />
       <g transform={`rotate(${bearing} 11 11)`}>
-        <path d="M11 3.5 L15 13 L11 11 L7 13 Z" fill="var(--mt-accent)" />
+        <path d="M11 3.5 L15 13 L11 11 L7 13 Z" fill="var(--mt-chrome-accent)" />
       </g>
     </svg>
   );

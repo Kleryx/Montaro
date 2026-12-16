@@ -50,7 +50,13 @@ export function PeakCompass({
   const placed = peaks.map((peak, index) => {
     const a = (peak.bearing_deg * Math.PI) / 180;
     const r = radius(peak.distance_m / 1000);
-    return { peak, index, x: C + Math.sin(a) * r, y: C - Math.cos(a) * r, above: peak.elevation_angle_deg >= 0 };
+    return {
+      peak,
+      index,
+      x: C + Math.sin(a) * r,
+      y: C - Math.cos(a) * r,
+      above: peak.elevation_angle_deg >= 0,
+    };
   });
 
   // Names only for the highest peaks that have room: the rest keep their number in the list.
@@ -86,7 +92,9 @@ export function PeakCompass({
         aria-label={t('compass.label', { count: peaks.length })}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         className="peak-compass aspect-square w-full max-w-[640px] rounded-full"
-        style={{ background: 'var(--mt-brand)', color: 'var(--mt-on-brand)' }}
+        // The dark bar's colours, the same in every theme: in the dark theme `brand` is the lime
+        // accent, which made the whole circle green (#1317).
+        style={{ background: 'var(--mt-chrome)', color: 'var(--mt-on-chrome)' }}
         onMouseLeave={() => onActive(null)}
       >
         <style>{`
@@ -103,13 +111,13 @@ export function PeakCompass({
         `}</style>
         <defs>
           <radialGradient id="pc-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--mt-accent)" stopOpacity={0.14} />
-            <stop offset="70%" stopColor="var(--mt-accent)" stopOpacity={0.03} />
-            <stop offset="100%" stopColor="var(--mt-accent)" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--mt-chrome-accent)" stopOpacity={0.14} />
+            <stop offset="70%" stopColor="var(--mt-chrome-accent)" stopOpacity={0.03} />
+            <stop offset="100%" stopColor="var(--mt-chrome-accent)" stopOpacity={0} />
           </radialGradient>
           <linearGradient id="pc-sweep" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="var(--mt-accent)" stopOpacity={0} />
-            <stop offset="100%" stopColor="var(--mt-accent)" stopOpacity={0.35} />
+            <stop offset="0%" stopColor="var(--mt-chrome-accent)" stopOpacity={0} />
+            <stop offset="100%" stopColor="var(--mt-chrome-accent)" stopOpacity={0.35} />
           </linearGradient>
         </defs>
 
@@ -126,7 +134,10 @@ export function PeakCompass({
               strokeDasharray={km === outerKm ? undefined : '2 4'}
             />
             {/* The distance sits on the ring itself, on a small plate that breaks the line. */}
-            <RingLabel x={C + Math.sin(Math.PI / 4) * radius(km)} y={C - Math.cos(Math.PI / 4) * radius(km)}>
+            <RingLabel
+              x={C + Math.sin(Math.PI / 4) * radius(km)}
+              y={C - Math.cos(Math.PI / 4) * radius(km)}
+            >
               {t('distance', { value: format.number(km) })}
             </RingLabel>
           </g>
@@ -154,7 +165,7 @@ export function PeakCompass({
             textAnchor="middle"
             fontSize={13}
             fontWeight={700}
-            fill={c.key === 'n' ? 'var(--mt-accent)' : 'currentColor'}
+            fill={c.key === 'n' ? 'var(--mt-chrome-accent)' : 'currentColor'}
           >
             {t(`cardinal.${c.key}`)}
           </text>
@@ -186,7 +197,7 @@ export function PeakCompass({
               <circle cx={p.x} cy={p.y} r={9} fill="transparent" />
               <path
                 d={`M ${p.x} ${p.y - size} L ${p.x + size} ${p.y + size * 0.8} L ${p.x - size} ${p.y + size * 0.8} Z`}
-                fill={p.above ? 'var(--mt-accent)' : 'currentColor'}
+                fill={p.above ? 'var(--mt-chrome-accent)' : 'currentColor'}
                 fillOpacity={p.above ? 1 : 0.7}
                 pointerEvents="none"
               />
@@ -216,17 +227,24 @@ export function PeakCompass({
           const right = p.x <= C;
           return (
             <g pointerEvents="none">
-              <circle cx={p.x} cy={p.y} r={12} fill="var(--mt-brand)" stroke="var(--mt-accent)" strokeWidth={1.5} />
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={12}
+                fill="var(--mt-chrome)"
+                stroke="var(--mt-chrome-accent)"
+                strokeWidth={1.5}
+              />
               <path
                 d={`M ${p.x} ${p.y - 6.5} L ${p.x + 6.5} ${p.y + 5.2} L ${p.x - 6.5} ${p.y + 5.2} Z`}
-                fill={p.above ? 'var(--mt-accent)' : 'var(--mt-on-brand)'}
+                fill={p.above ? 'var(--mt-chrome-accent)' : 'var(--mt-on-chrome)'}
               />
               <Tag
                 x={right ? p.x + 18 : p.x - 18}
                 y={p.y}
                 anchor={right ? 'start' : 'end'}
-                fill="var(--mt-accent)"
-                color="var(--mt-brand)"
+                fill="var(--mt-chrome-accent)"
+                color="var(--mt-chrome)"
               >
                 {`${p.index + 1}. ${p.peak.name}`}
               </Tag>
@@ -234,19 +252,30 @@ export function PeakCompass({
           );
         })()}
 
-        <circle className="me" cx={C} cy={C} r={6} fill="var(--mt-accent)" />
-        <circle cx={C} cy={C} r={5} fill="var(--mt-accent)" stroke="var(--mt-brand)" strokeWidth={2} />
+        <circle className="me" cx={C} cy={C} r={6} fill="var(--mt-chrome-accent)" />
+        <circle
+          cx={C}
+          cy={C}
+          r={5}
+          fill="var(--mt-chrome-accent)"
+          stroke="var(--mt-chrome)"
+          strokeWidth={2}
+        />
       </svg>
       <figcaption className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-text-muted">
         <span className="inline-flex items-center gap-1.5">
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-            <path d="M6 1 L11 10 L1 10 Z" fill="var(--mt-accent)" stroke="var(--mt-brand)" />
+            <path
+              d="M6 1 L11 10 L1 10 Z"
+              fill="var(--mt-chrome-accent)"
+              stroke="var(--mt-chrome)"
+            />
           </svg>
           {t('compass.above')}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-            <path d="M6 1 L11 10 L1 10 Z" fill="var(--mt-brand)" fillOpacity={0.7} />
+            <path d="M6 1 L11 10 L1 10 Z" fill="var(--mt-text)" fillOpacity={0.7} />
           </svg>
           {t('compass.below')}
         </span>
@@ -260,8 +289,16 @@ function RingLabel({ x, y, children }: { x: number; y: number; children: string 
   const width = children.length * 5.6 + 8;
   return (
     <g>
-      <rect x={x - width / 2} y={y - 7} width={width} height={14} rx={7} fill="var(--mt-brand)" />
-      <text x={x} y={y + 3.5} textAnchor="middle" fontSize={9.5} fontWeight={600} fill="currentColor" fillOpacity={0.75}>
+      <rect x={x - width / 2} y={y - 7} width={width} height={14} rx={7} fill="var(--mt-chrome)" />
+      <text
+        x={x}
+        y={y + 3.5}
+        textAnchor="middle"
+        fontSize={9.5}
+        fontWeight={600}
+        fill="currentColor"
+        fillOpacity={0.75}
+      >
         {children}
       </text>
     </g>
