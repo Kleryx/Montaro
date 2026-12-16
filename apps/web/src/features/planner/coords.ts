@@ -13,17 +13,22 @@ export function formatCoordinates(point: Pick<Waypoint, 'lon' | 'lat'>): string 
 
 const NUMBER = /^[+-]?\d+(?:\.\d+)?$/;
 
-/** Parses "45.4012, 25.4563" (latitude, longitude); `null` when the text is not valid. */
-export function parseCoordinates(text: string): { lat: number; lon: number } | null {
+/** Why a text is not a point: it is not two numbers, or the numbers are not on the Earth. */
+export type CoordinatesProblem = 'format' | 'range';
+
+/** Parses "45.4012, 25.4563" (latitude, longitude); says what is wrong when it is not a point. */
+export function parseCoordinates(
+  text: string,
+): { lat: number; lon: number } | CoordinatesProblem {
   const parts = text
     .trim()
     .split(/\s*[,;]\s*|\s+/)
     .filter((part) => part !== '');
-  if (parts.length !== 2) return null;
+  if (parts.length !== 2) return 'format';
   const [lat, lon] = parts as [string, string];
-  if (!NUMBER.test(lat) || !NUMBER.test(lon)) return null;
+  if (!NUMBER.test(lat) || !NUMBER.test(lon)) return 'format';
   const latitude = Number(lat);
   const longitude = Number(lon);
-  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return 'range';
   return { lat: latitude, lon: longitude };
 }

@@ -14,6 +14,17 @@ export interface SchedulerOptions {
   delayMs?: number;
 }
 
+/** The point a `validation_error` is about: the API names the field, `waypoints.<n>.lat`. */
+function invalidPoint(error: ApiError): number | undefined {
+  const fields = error.details.fields;
+  if (!Array.isArray(fields)) return undefined;
+  for (const item of fields as Array<{ field?: unknown }>) {
+    const match = typeof item?.field === 'string' ? /^waypoints\.(\d+)\./.exec(item.field) : null;
+    if (match) return Number(match[1]);
+  }
+  return undefined;
+}
+
 /** Maps a failed routing request to what the planner shows. */
 export function toPlannerError(error: unknown): PlannerError {
   if (error instanceof ApiError) {
@@ -23,6 +34,10 @@ export function toPlannerError(error: unknown): PlannerError {
       return typeof index === 'number'
         ? { code: error.code, index }
         : { code: 'waypoint_not_snappable' };
+    }
+    if (error.code === 'validation_error') {
+      const index = invalidPoint(error);
+      if (index !== undefined) return { code: 'invalid_point', index };
     }
     return { code: error.code };
   }

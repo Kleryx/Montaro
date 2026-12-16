@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { type MapLayerInput, useMap, useMapConfig, useMapLayer } from '@/features/map';
 
 import { markerLabel } from './coords';
+import { failedPoint } from './errors';
 import { insertionIndex } from './geometry';
 import { usePlannerStore } from './store';
 import type { Waypoint } from './types';
@@ -156,7 +157,7 @@ export function PlannerMap() {
   const error = usePlannerStore((state) => state.error);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const failedIndex = error?.code === 'waypoint_not_snappable' ? error.index : undefined;
+  const failedIndex = failedPoint(error);
   const points = useMemo(() => pointsData(waypoints, failedIndex), [waypoints, failedIndex]);
   const lines = useMemo(
     () => routeData(route?.geometry.coordinates ?? null, loadedGeometry?.coordinates ?? null, null),
@@ -312,7 +313,7 @@ export function PlannerMap() {
     // Draws the plan as it is in the store (after a drag, committed or not).
     const restore = () => {
       const state = store.getState();
-      const failed = state.error?.code === 'waypoint_not_snappable' ? state.error.index : undefined;
+      const failed = failedPoint(state.error);
       setPoints(pointsData(state.waypoints, failed));
       setLines(
         routeData(
@@ -381,7 +382,7 @@ export function PlannerMap() {
       const current = drag;
       drag = null;
       if (!current) return;
-      const { lng, lat } = event.lngLat;
+      const { lng, lat } = event.lngLat.wrap();
       if (current.moved) {
         lastDragEnd = Date.now();
         if (current.kind === 'move') store.getState().moveWaypoint(current.id, lng, lat);
@@ -405,7 +406,9 @@ export function PlannerMap() {
         return;
       }
       setSelectedId(null);
-      store.getState().addWaypoint(event.lngLat.lng, event.lngLat.lat);
+      // Wrapped: on a copy of the world the map gives longitudes over 180, which are not valid.
+      const { lng, lat } = event.lngLat.wrap();
+      store.getState().addWaypoint(lng, lat);
     };
 
     map.on('mousedown', [POINTS_LAYER], onMarkerDown);

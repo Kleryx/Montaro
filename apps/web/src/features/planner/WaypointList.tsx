@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { formatCoordinates, markerLabel } from './coords';
+import { failedPoint } from './errors';
 import { usePlannerStore } from './store';
 
 /** The accessible alternative to the map: the points in order, with move up, move down and delete; also draggable. */
@@ -29,7 +30,7 @@ export function WaypointList() {
   if (waypoints.length === 0) {
     return <p className="text-text-muted">{t('points.empty')}</p>;
   }
-  const unsnappable = error?.code === 'waypoint_not_snappable' ? error.index : undefined;
+  const failedIndex = failedPoint(error);
 
   return (
     <div className="space-y-2">
@@ -43,7 +44,7 @@ export function WaypointList() {
     >
       {waypoints.map((point, index) => {
         const n = index + 1;
-        const failed = unsnappable === index;
+        const failed = failedIndex === index;
         return (
           <li
             key={point.id}
@@ -87,7 +88,7 @@ export function WaypointList() {
                 <p className="text-sm text-text-muted">{formatCoordinates(point)}</p>
                 {failed ? (
                   <p className="text-sm font-medium text-critical-text">
-                    {t('points.unsnappable')}
+                    {t(error?.code === 'invalid_point' ? 'points.invalid' : 'points.unsnappable')}
                   </p>
                 ) : null}
               </div>

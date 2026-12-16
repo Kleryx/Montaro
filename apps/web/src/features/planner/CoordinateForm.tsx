@@ -2,26 +2,36 @@
 
 import { Button, Input } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 
-import { parseCoordinates } from './coords';
+import { type CoordinatesProblem, parseCoordinates } from './coords';
 import { usePlannerStore } from './store';
 
-/** "Add a point by coordinates": the keyboard alternative to clicking the map. */
+/**
+ * "Add a point by coordinates": the keyboard alternative to clicking the map. It is optional: an
+ * empty field is never an error (#1422), because the points are usually put on the map.
+ */
 export function CoordinateForm() {
   const t = useTranslations('planner');
   const addWaypoint = usePlannerStore((state) => state.addWaypoint);
   const [text, setText] = useState('');
-  const [invalid, setInvalid] = useState(false);
+  const [problem, setProblem] = useState<CoordinatesProblem | null>(null);
+  const empty = text.trim() === '';
+
+  // A point was added, moved or removed in some other way: an old message here would look like it
+  // is about that point.
+  const waypoints = usePlannerStore((state) => state.waypoints);
+  useEffect(() => setProblem(null), [waypoints]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (empty) return;
     const point = parseCoordinates(text);
-    if (!point) {
-      setInvalid(true);
+    if (typeof point === 'string') {
+      setProblem(point);
       return;
     }
-    setInvalid(false);
+    setProblem(null);
     if (addWaypoint(point.lon, point.lat)) setText('');
   };
 
@@ -30,16 +40,22 @@ export function CoordinateForm() {
       <Input
         label={t('coordinates.label')}
         hint={t('coordinates.hint')}
-        error={invalid ? t('coordinates.invalid') : undefined}
+        error={
+          problem === 'format'
+            ? t('coordinates.invalid')
+            : problem === 'range'
+              ? t('coordinates.outOfRange')
+              : undefined
+        }
         value={text}
         inputMode="decimal"
         autoComplete="off"
         onChange={(event) => {
           setText(event.target.value);
-          setInvalid(false);
+          setProblem(null);
         }}
       />
-      <Button type="submit" variant="secondary">
+      <Button type="submit" variant="secondary" disabled={empty}>
         {t('coordinates.submit')}
       </Button>
     </form>

@@ -3,7 +3,7 @@
 import { Callout } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 
-import { errorKey } from './errors';
+import { errorKey, failedPoint } from './errors';
 import { usePlannerStore } from './store';
 import { MAX_WAYPOINTS } from './types';
 
@@ -19,12 +19,15 @@ export function RouteStatus() {
   let message: string | null = null;
   if (error) {
     const key = errorKey(error);
-    message =
-      key === 'waypoint_not_snappable' && error.index !== undefined
-        ? t('errors.waypoint_not_snappable', { n: error.index + 1 })
-        : key === 'waypoint_not_snappable'
-          ? t('points.unsnappable')
-          : t(`errors.${key}`);
+    const index = failedPoint(error);
+    if (key === 'waypoint_not_snappable' || key === 'invalid_point') {
+      message =
+        index !== undefined
+          ? t(`errors.${key}`, { n: index + 1 })
+          : t(key === 'invalid_point' ? 'errors.unknown' : 'points.unsnappable');
+    } else {
+      message = t(`errors.${key}`);
+    }
   }
 
   return (
