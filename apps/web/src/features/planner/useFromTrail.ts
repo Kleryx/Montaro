@@ -5,10 +5,10 @@ import { useEffect, useRef } from 'react';
 
 import { fetchTrail, type TrailForPlanner } from './api';
 import { usePlannerStore } from './store';
-import { PROFILES, type LineString, type Profile } from './types';
+import { ACTIVITIES, type Activity, type LineString, profileOf } from './types';
 
-function profileOf(activity: string): Profile {
-  return (PROFILES as readonly string[]).includes(activity) ? (activity as Profile) : 'hiking';
+function activityOf(activity: string): Activity {
+  return (ACTIVITIES as readonly string[]).includes(activity) ? (activity as Activity) : 'hiking';
 }
 
 /** The trail line as one list of positions, or `null` when the trail has no geometry. */
@@ -47,7 +47,8 @@ export function useFromTrail(slug: string | null) {
         { lon: end[0] ?? 0, lat: end[1] ?? 0 },
       ],
       geometry: line,
-      profile: profileOf(trail.activity),
+      profile: profileOf(activityOf(trail.activity)),
+      activity: activityOf(trail.activity),
     });
   }, [query.data, line]);
 

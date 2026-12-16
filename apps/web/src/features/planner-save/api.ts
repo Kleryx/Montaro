@@ -1,6 +1,16 @@
 import { z } from 'zod';
 
-import { type PlanPoint, PROFILES } from '@/features/planner/types';
+import {
+  ACTIVITIES,
+  CAMP_KINDS,
+  type CampPoint,
+  type GearEntry,
+  type PlanContent,
+  type PlanPoint,
+  PROFILES,
+  type Trip,
+} from '@/features/planner/types';
+import { toIso, toLocalInput } from '@/features/trip-plans/form';
 import { apiFetch } from '@/lib/api';
 
 export const PLAN_PAGE_LIMIT = 20;
@@ -28,12 +38,47 @@ const summaryShape = {
   name: z.string(),
   description: z.string().nullable(),
   profile: z.enum(PROFILES),
+  // `null` for plans saved before #1424: their activity is the profile.
+  activity: z.enum(ACTIVITIES).nullish(),
   stats: statsSchema,
   visibility: z.enum(VISIBILITIES),
   share_url: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
 };
+
+const tripSchema = z.object({
+  departure_at: z.string().nullable(),
+  return_at: z.string().nullable(),
+  notes: z.string(),
+  gear: z.array(
+    z.object({ key: z.string().nullable(), name: z.string().nullable(), packed: z.boolean() }),
+  ),
+});
+
+/** The trip of an answer as the planner keeps it, with local times. */
+export function tripOf(trip: z.infer<typeof tripSchema>): Trip {
+  const local = (iso: string | null) => (iso === null ? '' : toLocalInput(iso));
+  return {
+    departure: local(trip.departure_at),
+    return: local(trip.return_at),
+    notes: trip.notes,
+    gear: trip.gear.flatMap(({ key, name, packed }): GearEntry[] =>
+      key !== null ? [{ key, packed }] : name !== null ? [{ name, packed }] : [],
+    ),
+  };
+}
+
+/** The same trip as the API takes it: instants, and `null` for a time that is not chosen. */
+function tripBody(trip: Trip) {
+  const instant = (local: string) => (local === '' ? null : toIso(local));
+  return {
+    departure_at: instant(trip.departure),
+    return_at: instant(trip.return),
+    notes: trip.notes,
+    gear: trip.gear,
+  };
+}
 
 /** `Plan` of `POST|GET|PATCH /api/v1/plans` (contract in #200). */
 export const planSchema = z.object({
@@ -48,6 +93,11 @@ export const planSchema = z.object({
       .transform(({ lon, lat, night }): PlanPoint => (night ? { lon, lat, night } : { lon, lat })),
   ),
   geometry: lineStringSchema.nullable(),
+  // Missing for a reader who only has the link: the trip is personal.
+  trip: tripSchema.nullish(),
+  camps: z
+    .array(z.object({ lon: z.number(), lat: z.number(), kind: z.enum(CAMP_KINDS) }))
+    .default([]),
 });
 export type Plan = z.infer<typeof planSchema>;
 
@@ -60,22 +110,31 @@ export const planPageSchema = z.object({
 });
 export type PlanPage = z.infer<typeof planPageSchema>;
 
-export interface PlanInput {
+export interface PlanInput extends PlanContent {
   name: string;
   description: string | null;
-  profile: (typeof PROFILES)[number];
-  waypoints: PlanPoint[];
   geometry: z.infer<typeof lineStringSchema> | null;
   visibility: Visibility;
 }
 
-export const createPlan = (body: PlanInput) =>
-  apiFetch('/api/v1/plans', { method: 'POST', body, schema: planSchema });
+/** The body of a create or an update: only the fields that were given. */
+function planBody({ trip, camps, ...rest }: Partial<PlanInput>) {
+  return {
+    ...rest,
+    ...(trip ? { trip: tripBody(trip) } : {}),
+    ...(camps
+      ? { camps: camps.map(({ lon, lat, kind }): CampPoint => ({ lon, lat, kind })) }
+      : {}),
+  };
+}
 
-export const updatePlan = (id: string, body: Partial<PlanInput>) =>
+export const createPlan = (input: PlanInput) =>
+  apiFetch('/api/v1/plans', { method: 'POST', body: planBody(input), schema: planSchema });
+
+export const updatePlan = (id: string, input: Partial<PlanInput>) =>
   apiFetch(`/api/v1/plans/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    body,
+    body: planBody(input),
     schema: planSchema,
   });
 

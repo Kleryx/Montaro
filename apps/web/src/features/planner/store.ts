@@ -2,7 +2,13 @@ import { create } from 'zustand';
 
 import type { RouteResponse } from './api';
 import {
+  type Activity,
+  type Camp,
+  type CampKind,
+  type CampPoint,
+  EMPTY_TRIP,
   type LineString,
+  MAX_CAMPS,
   MAX_HISTORY,
   MAX_WAYPOINTS,
   type Night,
@@ -11,18 +17,25 @@ import {
   type PlanPoint,
   planPoint,
   type Profile,
-  type RouteOptions,
+  profileOf,
+  type Trip,
   type Waypoint,
 } from './types';
 
 /** What an undo step restores. */
 interface Snapshot {
   waypoints: Waypoint[];
+  activity: Activity;
+  /** Always `profileOf(activity)`. */
   profile: Profile;
-  options: RouteOptions;
+  camps: Camp[];
 }
 
 export interface PlannerState extends Snapshot {
+  /** Departure, return, notes and gear: typed in fields, so outside undo and redo. */
+  trip: Trip;
+  /** The kind of camp the next press on the map puts, or `null` when it adds a route point. */
+  placing: CampKind | null;
   route: RouteResponse | null;
   status: PlannerStatus;
   error: PlannerError | null;
@@ -45,8 +58,13 @@ export interface PlannerState extends Snapshot {
   reorderWaypoint: (from: number, to: number) => void;
   reverse: () => void;
   clear: () => void;
-  setProfile: (profile: Profile) => void;
-  setOption: (option: keyof RouteOptions, value: boolean) => void;
+  setActivity: (activity: Activity) => void;
+  setTrip: (changes: Partial<Trip>) => void;
+  setPlacing: (kind: CampKind | null) => void;
+  /** Puts the camp and goes back to adding route points. */
+  addCamp: (camp: CampPoint) => void;
+  setCampKind: (id: string, kind: CampKind) => void;
+  removeCamp: (id: string) => void;
   undo: () => void;
   redo: () => void;
   loadPlan: (plan: {
@@ -54,6 +72,10 @@ export interface PlannerState extends Snapshot {
     waypoints: PlanPoint[];
     geometry: LineString | null;
     profile: Profile;
+    /** Left out when only the route is replaced (GPX, loop): the rest of the trip stays. */
+    activity?: Activity;
+    trip?: Trip;
+    camps?: CampPoint[];
   }) => void;
   retry: () => void;
   dismissNotice: () => void;
@@ -71,13 +93,14 @@ export function newWaypointId(): string {
   return `wp-${nextId}`;
 }
 
-const DEFAULT_OPTIONS: RouteOptions = { prefer_marked: true, avoid_roads: true };
-
 type Data = Pick<
   PlannerState,
   | 'waypoints'
+  | 'activity'
   | 'profile'
-  | 'options'
+  | 'camps'
+  | 'trip'
+  | 'placing'
   | 'route'
   | 'status'
   | 'error'
@@ -92,8 +115,11 @@ type Data = Pick<
 export function initialPlannerData(): Data {
   return {
     waypoints: [],
+    activity: 'hiking',
     profile: 'hiking',
-    options: { ...DEFAULT_OPTIONS },
+    camps: [],
+    trip: EMPTY_TRIP,
+    placing: null,
     route: null,
     status: 'idle',
     error: null,
@@ -107,7 +133,12 @@ export function initialPlannerData(): Data {
 }
 
 function snapshot(state: Snapshot): Snapshot {
-  return { waypoints: state.waypoints, profile: state.profile, options: state.options };
+  return {
+    waypoints: state.waypoints,
+    activity: state.activity,
+    profile: state.profile,
+    camps: state.camps,
+  };
 }
 
 /** The state after a change: the old plan goes on the undo stack and the old route is dropped. */
@@ -123,11 +154,15 @@ function changed(state: PlannerState, next: Partial<Snapshot>): Partial<PlannerS
   };
 }
 
+/** A change that leaves the route as it is: only a new step for undo. */
+function kept(state: PlannerState, next: Partial<Snapshot>): Partial<PlannerState> {
+  return { ...next, past: [...state.past, snapshot(state)].slice(-MAX_HISTORY), future: [] };
+}
+
 /** Whether two steps have the same route: only something else, such as a night, differs. */
 function sameRoute(a: Snapshot, b: Snapshot): boolean {
   return (
     a.profile === b.profile &&
-    a.options === b.options &&
     a.waypoints.length === b.waypoints.length &&
     a.waypoints.every((point, index) => {
       const other = b.waypoints[index];
@@ -143,6 +178,10 @@ function restored(state: PlannerState, step: Snapshot): Partial<PlannerState> {
   }
   return {
     notice: null,
+    activity: step.activity,
+    camps: step.camps,
+    // The same way, but another activity may have another (or no) walking time.
+    ...(step.activity === state.activity ? {} : stale(state)),
     waypoints: step.waypoints.map((point, index) => {
       const snapped = state.waypoints[index]?.snapped;
       return snapped ? { ...point, snapped } : point;
@@ -201,15 +240,15 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
   setNight: (id, night) => {
     const state = get();
     if (!state.waypoints.some((point) => point.id === id)) return;
-    set({
-      waypoints: state.waypoints.map((point) => {
-        if (point.id !== id) return point;
-        const { night: _before, ...rest } = point;
-        return night ? { ...rest, night } : rest;
+    set(
+      kept(state, {
+        waypoints: state.waypoints.map((point) => {
+          if (point.id !== id) return point;
+          const { night: _before, ...rest } = point;
+          return night ? { ...rest, night } : rest;
+        }),
       }),
-      past: [...state.past, snapshot(state)].slice(-MAX_HISTORY),
-      future: [],
-    });
+    );
   },
 
   reorderWaypoint: (from, to) => {
@@ -231,20 +270,49 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
 
   clear: () => {
     const state = get();
-    if (state.waypoints.length === 0) return;
-    set(changed(state, { waypoints: [] }));
+    if (state.waypoints.length === 0 && state.camps.length === 0) return;
+    set(changed(state, { waypoints: [], camps: [] }));
   },
 
-  setProfile: (profile) => {
+  setActivity: (activity) => {
     const state = get();
-    if (state.profile === profile) return;
-    set(changed(state, { profile }));
+    if (state.activity === activity) return;
+    const profile = profileOf(activity);
+    // The same way on the map (hiking and via ferrata): a loaded line, such as a GPX file, stays.
+    set(
+      profile === state.profile
+        ? { ...kept(state, { activity }), ...stale(state) }
+        : changed(state, { activity, profile }),
+    );
   },
 
-  setOption: (option, value) => {
+  setTrip: (changes) => set((state) => ({ trip: { ...state.trip, ...changes } })),
+  setPlacing: (placing) => set({ placing }),
+
+  addCamp: ({ lon, lat, kind }) => {
     const state = get();
-    if (state.options[option] === value) return;
-    set(changed(state, { options: { ...state.options, [option]: value } }));
+    if (state.camps.length >= MAX_CAMPS) {
+      set({ placing: null });
+      return;
+    }
+    const camp: Camp = { id: newWaypointId(), lon, lat, kind };
+    set({ ...kept(state, { camps: [...state.camps, camp] }), placing: null });
+  },
+
+  setCampKind: (id, kind) => {
+    const state = get();
+    if (!state.camps.some((camp) => camp.id === id && camp.kind !== kind)) return;
+    set(
+      kept(state, {
+        camps: state.camps.map((camp) => (camp.id === id ? { ...camp, kind } : camp)),
+      }),
+    );
+  },
+
+  removeCamp: (id) => {
+    const state = get();
+    if (!state.camps.some((camp) => camp.id === id)) return;
+    set(kept(state, { camps: state.camps.filter((camp) => camp.id !== id) }));
   },
 
   undo: () => {
@@ -269,11 +337,15 @@ export const usePlannerStore = create<PlannerState>()((set, get) => ({
     });
   },
 
-  loadPlan: ({ name, waypoints, geometry, profile }) => {
+  loadPlan: ({ name, waypoints, geometry, profile, activity, trip, camps }) => {
     const state = get();
     set({
       ...initialPlannerData(),
-      options: state.options,
+      trip: trip ?? state.trip,
+      camps: camps
+        ? camps.slice(0, MAX_CAMPS).map((camp) => ({ ...camp, id: newWaypointId() }))
+        : state.camps,
+      activity: activity ?? (state.profile === profile ? state.activity : profile),
       revision: state.revision + 1,
       waypoints: waypoints
         .slice(0, MAX_WAYPOINTS)

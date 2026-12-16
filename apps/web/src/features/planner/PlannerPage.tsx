@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { MapView } from '@/features/map';
 import { LayerChoicesProvider, MapLayers } from '@/features/map-layers';
 import { TerrainToggle } from '@/features/map-terrain';
+import { PlannerCamps } from '@/features/planner-camps/PlannerCamps';
 import { PlannerDaylight } from '@/features/planner-daylight/PlannerDaylight';
 import { PlannerGpx } from '@/features/planner-gpx/PlannerGpx';
 import { PlannerLoop } from '@/features/planner-loop/PlannerLoop';
@@ -15,12 +16,12 @@ import { PlannerSave } from '@/features/planner-save/PlannerSave';
 import { PlannerStages } from '@/features/planner-stages/PlannerStages';
 import { PlannerStats } from '@/features/planner-stats/PlannerStats';
 import { PlannerStatsMarker } from '@/features/planner-stats/PlannerStatsMarker';
+import { PlannerTrip } from '@/features/planner-trip/PlannerTrip';
 
 import { ActionBar } from './ActionBar';
-import { CoordinateForm } from './CoordinateForm';
+import { ActivityPicker } from './ActivityPicker';
 import { PlannerGuide } from './PlannerGuide';
 import { PlannerMap } from './PlannerMap';
-import { ProfileOptions } from './ProfileOptions';
 import { RouteStatus } from './RouteStatus';
 import { startRouting } from './scheduler';
 import { usePlannerStore } from './store';
@@ -93,12 +94,13 @@ export function PlannerPage({ fromTrail = null }: { fromTrail?: string | null })
           <ActionBar />
         </div>
         <section aria-label={t('panelLabel')} className="space-y-4">
-          <ProfileOptions />
+          <ActivityPicker />
           <RouteStatus />
-          <CoordinateForm />
           <WaypointList />
           <PlannerStats />
           <PlannerStages />
+          <PlannerCamps />
+          <PlannerTrip />
           <PlannerSave />
           <MyPlansPanel />
           <PlannerGpx />

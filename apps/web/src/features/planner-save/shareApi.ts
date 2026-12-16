@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { PROFILES } from '@/features/planner/types';
+import { ACTIVITIES, PROFILES } from '@/features/planner/types';
 import { apiFetch } from '@/lib/api';
 
 import { planSummarySchema } from './api';
@@ -42,6 +42,7 @@ const publicPlanSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   profile: z.enum(PROFILES),
+  activity: z.enum(ACTIVITIES).nullish(),
   stats: planSummarySchema.shape.stats,
   waypoints: z.array(z.object({ lon: z.number(), lat: z.number() })),
   geometry: z.object({ type: z.literal('LineString'), coordinates: z.array(z.array(z.number())) }),

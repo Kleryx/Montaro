@@ -23,6 +23,7 @@ from montaro_api.core.errors import AppError
 from montaro_api.core.pagination import Cursor, PageParams, encode_cursor
 from montaro_api.modules.plans.schema import PLAN_SHARES, PLANS
 from montaro_api.modules.plans.schemas import (
+    UNTIMED_ACTIVITIES,
     Plan,
     PlanCreate,
     PlanPage,
@@ -87,6 +88,13 @@ def compute_stats(coordinates: list[list[float]], profile: str) -> PlanStats:
     )
 
 
+def _timed(stats: PlanStats, activity: str | None) -> PlanStats:
+    """Without the duration when the walking-time model does not describe the activity."""
+    if activity in UNTIMED_ACTIVITIES:
+        return stats.model_copy(update={"duration_s": None})
+    return stats
+
+
 async def _routed(
     db: Database, waypoints: Sequence[Waypoint], profile: Any
 ) -> tuple[dict[str, Any], PlanStats]:
@@ -106,6 +114,7 @@ def _summary_fields(doc: Document) -> dict[str, Any]:
         "name": doc["name"],
         "description": doc["description"],
         "profile": doc["profile"],
+        "activity": doc.get("activity"),
         "stats": PlanStats(**doc["stats"]),
         "visibility": doc["visibility"],
         "share_url": share_url(doc["_id"]) if link else None,
@@ -122,15 +131,18 @@ def _positions(waypoints: list[dict[str, Any]]) -> list[tuple[float, float]]:
     return [(w["lon"], w["lat"]) for w in waypoints]
 
 
-def to_plan(doc: Document, *, nights: bool = True) -> Plan:
-    """`nights=False` leaves out where the owner sleeps, for a reader who only has the link."""
+def to_plan(doc: Document, *, personal: bool = True) -> Plan:
+    """`personal=False` is for a reader who only has the link: without where the owner sleeps or
+    camps, when they are away, their notes and their gear."""
     return Plan(
         **_summary_fields(doc),
         waypoints=[
-            PlanWaypoint(**w) if nights else PlanWaypoint(lon=w["lon"], lat=w["lat"])
+            PlanWaypoint(**w) if personal else PlanWaypoint(lon=w["lon"], lat=w["lat"])
             for w in doc["waypoints"]
         ],
         geometry=LineStringGeometry(coordinates=doc["geometry"]["coordinates"]),
+        trip=doc.get("trip") if personal else None,
+        camps=doc.get("camps", []) if personal else [],
     )
 
 
@@ -156,8 +168,11 @@ async def create(db: Database, user_id: uuid.UUID, payload: PlanCreate) -> Plan:
         "profile": payload.profile,
         "waypoints": waypoint_dicts(payload.waypoints),
         "geometry": geometry,
-        "stats": stats.model_dump(),
+        "stats": _timed(stats, payload.activity).model_dump(),
         "visibility": payload.visibility,
+        "activity": payload.activity,
+        "trip": payload.trip.model_dump() if payload.trip else None,
+        "camps": [c.model_dump() for c in payload.camps],
         "created_at": stamp,
         "updated_at": stamp,
     }
@@ -180,7 +195,7 @@ async def get(db: Database, plan_id: uuid.UUID, user_id: uuid.UUID | None) -> Pl
     )
     if not shared and doc["visibility"] != "link":
         raise _not_found()
-    return to_plan(doc, nights=shared)
+    return to_plan(doc, personal=shared)
 
 
 async def update(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID, patch: PlanPatch) -> Plan:
@@ -189,9 +204,14 @@ async def update(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID, patch: Pl
         raise _not_found()
     sent = patch.model_fields_set
     changes: dict[str, Any] = {}
-    for field in ("name", "description", "visibility"):
+    for field in ("name", "description", "visibility", "activity"):
         if field in sent:
             changes[field] = getattr(patch, field)
+    if "trip" in sent:
+        changes["trip"] = patch.trip.model_dump() if patch.trip else None
+    if patch.camps is not None:
+        changes["camps"] = [c.model_dump() for c in patch.camps]
+    activity = changes["activity"] if "activity" in changes else doc.get("activity")
     profile = patch.profile if "profile" in sent and patch.profile else doc["profile"]
     waypoints = waypoint_dicts(patch.waypoints) if "waypoints" in sent and patch.waypoints else None
     if profile != doc["profile"]:
@@ -201,7 +221,8 @@ async def update(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID, patch: Pl
 
     if patch.geometry is not None:
         changes["geometry"] = patch.geometry.model_dump()
-        changes["stats"] = compute_stats(patch.geometry.coordinates, profile).model_dump()
+        stats = compute_stats(patch.geometry.coordinates, profile)
+        changes["stats"] = _timed(stats, activity).model_dump()
     elif (
         "geometry" in sent
         or "profile" in changes
@@ -216,7 +237,11 @@ async def update(db: Database, user_id: uuid.UUID, plan_id: uuid.UUID, patch: Pl
         ]
         geometry, stats = await _routed(db, points, profile)
         changes["geometry"] = geometry
-        changes["stats"] = stats.model_dump()
+        changes["stats"] = _timed(stats, activity).model_dump()
+    elif activity != doc.get("activity"):
+        # The same route, but the walking time may become known or unknown.
+        stats = compute_stats(doc["geometry"]["coordinates"], profile)
+        changes["stats"] = _timed(stats, activity).model_dump()
 
     if changes:
         changes = {**m.touch(changes), "updated_at": _now()}

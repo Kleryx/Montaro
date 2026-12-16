@@ -1,17 +1,19 @@
 {
   "title": "Planificator",
   "panelLabel": "Planificatorul de trasee",
-  "profile": {
-    "label": "Profil",
+  "activity": {
+    "label": "Ce faci",
     "hiking": "Drumeție",
+    "via_ferrata": "Via ferrata",
     "mtb": "MTB",
+    "running": "Alergare",
+    "trekking": "Trekking pe mai multe zile",
+    "ski_touring": "Schi de tură",
+    "snowshoe": "Rachete de zăpadă",
+    "nordic_walking": "Nordic walking",
     "bicycle": "Bicicletă",
-    "running": "Alergare"
-  },
-  "options": {
-    "label": "Opțiuni de rutare",
-    "preferMarked": "Preferă traseele marcate",
-    "avoidRoads": "Evită drumurile"
+    "photography": "Foto și natură",
+    "untimed": "Ruta urmează potecile de mers pe jos. Pentru activitatea asta nu estimăm timpul, deci apare „necunoscut”. Verifică separat condițiile și echipamentul de care ai nevoie."
   },
   "actions": {
     "label": "Acțiuni asupra planului",
@@ -22,7 +24,7 @@
   },
   "points": {
     "heading": "Punctele rutei",
-    "empty": "Atinge harta sau adaugă coordonate ca să începi.",
+    "empty": "Atinge harta ca să începi.",
     "item": "Punctul {n}",
     "marker": "Marcaj {label}",
     "up": "Mută mai sus",
@@ -36,13 +38,6 @@
     "dragHint": "Poți reordona punctele și trăgându-le cu mouse-ul sau degetul, sau cu butoanele „Mută mai sus” și „Mută mai jos”.",
     "dragFor": "Trage ca să muți punctul {n}",
     "moved": "Punctul {from} a fost mutat pe poziția {to} din {total}."
-  },
-  "coordinates": {
-    "label": "Adaugă punct după coordonate",
-    "hint": "Latitudine, longitudine. Exemplu: 45.4012, 25.4563",
-    "submit": "Adaugă punct",
-    "invalid": "Coordonate nevalide. Folosește formatul 45.4012, 25.4563.",
-    "outOfRange": "Latitudinea trebuie să fie între -90 și 90, iar longitudinea între -180 și 180."
   },
   "selected": {
     "title": "Punctul {n}",
@@ -81,15 +76,15 @@
     "steps": {
       "1": {
         "title": "Pune punctele pe hartă",
-        "body": "Atinge sau dă clic pe hartă ca să adaugi puncte; ruta se calculează pe poteci între ele. Poți adăuga și un punct după coordonate (latitudine, longitudine), din formularul din dreapta. Un plan poate avea un număr limitat de puncte."
+        "body": "Atinge sau dă clic pe hartă ca să adaugi puncte; ruta se calculează pe poteci între ele. Un plan poate avea un număr limitat de puncte."
       },
       "2": {
         "title": "Ajustează ruta",
         "body": "Trage un marcaj ca să-l muți sau atinge-l ca să-l ștergi. Dacă tragi de linia rutei, adaugi un punct nou acolo. Lista „Punctele rutei” te lasă să muți punctele Sus și Jos fără hartă. Mai ai Anulează, Refă, Inversează și Șterge tot sub hartă."
       },
       "3": {
-        "title": "Alege profilul",
-        "body": "Alege Drumeție, MTB, Bicicletă sau Alergare, apoi, dacă vrei, bifează „Preferă traseele marcate” sau „Evită drumurile”. Ruta se recalculează după alegere."
+        "title": "Alege activitatea",
+        "body": "Alege ce faci: drumeție, via ferrata, MTB, alergare și altele. Ruta se recalculează după alegere. Mai jos poți pune pe hartă locurile unde campezi, orele de plecare și de întoarcere, notițe și echipamentul."
       },
       "4": {
         "title": "Citește statisticile",

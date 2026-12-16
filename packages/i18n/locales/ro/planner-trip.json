@@ -1,0 +1,40 @@
+{
+  "title": "Detaliile turei",
+  "departure": "Plecare",
+  "return": "Întoarcere",
+  "returnError": "Întoarcerea trebuie să fie după plecare.",
+  "notes": "Notițe",
+  "notesPlaceholder": "De exemplu: unde las mașina, cine vine",
+  "remove": "Șterge",
+  "private": "Orele, notițele, echipamentul și locurile de campare le vezi doar tu și cei cu care partajezi planul direct. Nu apar la link.",
+  "gear": {
+    "title": "Echipament",
+    "empty": "Alege ce iei cu tine. Bifezi fiecare lucru când l-ai pus în rucsac.",
+    "progress": "{packed} din {total} în rucsac",
+    "checklist": "Lista de echipament",
+    "removeFor": "Scoate din listă: {name}",
+    "own": "Adaugă altceva",
+    "add": "Adaugă",
+    "choose": "Alege din catalog",
+    "done": "Gata",
+    "full": "Lista poate avea cel mult {max} de lucruri."
+  },
+  "camps": {
+    "title": "Unde campezi",
+    "hint": "Alege tipul, apoi atinge harta în locul unde campezi.",
+    "choose": "Tipul locului de campare",
+    "kind": {
+      "tent": "Cort",
+      "refuge": "Refugiu",
+      "hut": "Cabană"
+    },
+    "placing": "{kind}: atinge harta în locul dorit. Apasă din nou tipul ca să renunți.",
+    "full": "Poți pune cel mult {max} de locuri de campare.",
+    "list": "Locurile de campare",
+    "kindOf": "Tipul locului {n}",
+    "removeFor": "Șterge locul de campare {n}",
+    "rules": "Verifică înainte dacă ai voie să campezi acolo, mai ales în parcuri și rezervații, și dacă refugiul sau cabana e deschisă.",
+    "onMap": "{kind}: atinge harta",
+    "cancel": "Renunță"
+  }
+}

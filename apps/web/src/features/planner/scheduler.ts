@@ -2,7 +2,7 @@ import { ApiError } from '@/lib/api';
 
 import { fetchRoute, type RouteRequest, type RouteResponse } from './api';
 import { usePlannerStore } from './store';
-import type { PlannerError } from './types';
+import { type Activity, type PlannerError, UNTIMED_ACTIVITIES } from './types';
 
 /** Wait after the last change before asking for a route. */
 export const ROUTE_DELAY_MS = 300;
@@ -12,6 +12,16 @@ export type RouteFetcher = (request: RouteRequest, signal: AbortSignal) => Promi
 export interface SchedulerOptions {
   fetcher?: RouteFetcher;
   delayMs?: number;
+}
+
+/** Without the times when the walking-time model does not describe the activity (#1424). */
+export function knownTimes(route: RouteResponse, activity: Activity): RouteResponse {
+  if (!UNTIMED_ACTIVITIES.has(activity)) return route;
+  return {
+    ...route,
+    stats: { ...route.stats, duration_s: null },
+    legs: route.legs.map((leg) => ({ ...leg, duration_s: null })),
+  };
 }
 
 /** The point a `validation_error` is about: the API names the field, `waypoints.<n>.lat`. */
@@ -66,13 +76,13 @@ export function startRouting(options: SchedulerOptions = {}): () => void {
 
   const run = async (revision: number) => {
     timer = null;
-    const { waypoints, profile, options: routeOptions } = store.getState();
+    const { waypoints, profile, activity } = store.getState();
     const own = new AbortController();
     controller = own;
     try {
-      const route = await fetcher({ waypoints, profile, options: routeOptions }, own.signal);
+      const answer = await fetcher({ waypoints, profile }, own.signal);
       if (own.signal.aborted || store.getState().revision !== revision) return;
-      store.getState().setRouting({ status: 'ready', route });
+      store.getState().setRouting({ status: 'ready', route: knownTimes(answer, activity) });
     } catch (error) {
       if (own.signal.aborted || store.getState().revision !== revision) return;
       // No straight line is drawn between the points: the route stays empty and the error shows.

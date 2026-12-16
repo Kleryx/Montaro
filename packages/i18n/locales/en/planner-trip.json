@@ -1,0 +1,40 @@
+{
+  "title": "Trip details",
+  "departure": "Departure",
+  "return": "Return",
+  "returnError": "The return must be after the departure.",
+  "notes": "Notes",
+  "notesPlaceholder": "For example: where I leave the car, who is coming",
+  "remove": "Remove",
+  "private": "Only you and the people you share the plan with directly see the times, the notes, the gear and the places to camp. They are not shown with the link.",
+  "gear": {
+    "title": "Gear",
+    "empty": "Choose what you take with you. Tick each item once it is in your backpack.",
+    "progress": "{packed} of {total} packed",
+    "checklist": "Gear checklist",
+    "removeFor": "Remove from the list: {name}",
+    "own": "Add something else",
+    "add": "Add",
+    "choose": "Choose from the catalogue",
+    "done": "Done",
+    "full": "The list can have at most {max} items."
+  },
+  "camps": {
+    "title": "Where you camp",
+    "hint": "Choose the kind, then tap the map where you camp.",
+    "choose": "Kind of place to camp",
+    "kind": {
+      "tent": "Tent",
+      "refuge": "Refuge",
+      "hut": "Hut"
+    },
+    "placing": "{kind}: tap the map where you want it. Press the kind again to cancel.",
+    "full": "You can put at most {max} places to camp.",
+    "list": "Places to camp",
+    "kindOf": "Kind of place {n}",
+    "removeFor": "Remove place to camp {n}",
+    "rules": "Check first whether camping is allowed there, especially in parks and reserves, and whether the refuge or hut is open.",
+    "onMap": "{kind}: tap the map",
+    "cancel": "Cancel"
+  }
+}
