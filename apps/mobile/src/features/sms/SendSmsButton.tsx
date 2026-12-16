@@ -2,7 +2,8 @@ import { TOUCH_TARGET } from '@montaro/tokens';
 import * as Clipboard from 'expo-clipboard';
 import * as SMS from 'expo-sms';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';

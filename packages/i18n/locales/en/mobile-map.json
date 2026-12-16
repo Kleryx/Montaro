@@ -47,7 +47,14 @@
       "trails": "Marked trails",
       "trail_labels": "Trail names",
       "trailheads": "Trailheads",
-      "pois": "Points of interest"
+      "pois": "Points of interest",
+      "poi_wayside_cross": "Wayside crosses and shrines",
+      "poi_ruins": "Ruins and castles",
+      "poi_via_ferrata": "Via ferrata",
+      "poi_weather_station": "Weather stations",
+      "poi_landforms": "Landforms (couloirs, sinkholes, gorges)",
+      "poi_mast": "Antenna masts",
+      "poi_barrier": "Barriers"
     }
   },
   "trail": {
@@ -80,9 +87,11 @@
       "red": "red",
       "blue": "blue",
       "yellow": "yellow"
-    }
+    },
+    "duration": "Time"
   },
   "terrain": {
-    "unavailable": "3D relief isn't available right now: the map is only tilted."
+    "unavailable": "3D relief isn't available right now: the map is only tilted.",
+    "openFailed": "The 3D map could not be opened. Check your internet connection."
   }
 }

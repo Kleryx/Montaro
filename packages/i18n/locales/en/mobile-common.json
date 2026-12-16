@@ -4,7 +4,9 @@
     "explore": "Explore",
     "record": "Record",
     "saved": "Saved",
-    "profile": "Profile"
+    "profile": "Profile",
+    "activity": "Activity",
+    "safety": "Safety"
   },
   "sos": {
     "label": "SOS",
@@ -43,5 +45,24 @@
       "ro": "Română",
       "en": "English"
     }
+  },
+  "hub": {
+    "activityTitle": "My activity",
+    "record": "Record a hike",
+    "activities": "My activities",
+    "activitiesHint": "Recorded hikes, with route and stats",
+    "saved": "Saved",
+    "savedHint": "Trails and places kept for later",
+    "offline": "Offline maps",
+    "offlineHint": "Areas downloaded for when there is no signal",
+    "safetyTitle": "Safety",
+    "emergency": "Emergency and medical card",
+    "emergencyHint": "Emergency numbers, your location, the card for rescuers",
+    "liveShare": "Share live location",
+    "liveShareHint": "Someone at home sees where you are during the hike",
+    "groups": "Hiking groups",
+    "groupsHint": "Roll call for the people you hike with",
+    "signal": "SOS signal",
+    "signalHint": "The torch and screen signal SOS"
   }
 }

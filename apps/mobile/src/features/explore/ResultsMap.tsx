@@ -1,6 +1,7 @@
 import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { MontaroMapView } from '@/features/map/MontaroMapView';

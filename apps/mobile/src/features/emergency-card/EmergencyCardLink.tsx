@@ -1,6 +1,7 @@
 import { TOUCH_TARGET } from '@montaro/tokens';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { Modal, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';

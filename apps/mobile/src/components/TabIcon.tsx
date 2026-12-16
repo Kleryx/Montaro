@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-export type TabIconName = 'map' | 'explore' | 'record' | 'saved' | 'profile';
+export type TabIconName = 'map' | 'explore' | 'activity' | 'safety' | 'profile';
 
 /**
  * The tab icons, drawn like the web's (`apps/web/src/components/nav-items.tsx`): 24 px line icons,
@@ -17,13 +17,9 @@ const SHAPES: Record<TabIconName, ReactNode> = {
     </>
   ),
   explore: <Path d="M3 20 9 8l4 7 3-5 5 10z" />,
-  record: (
-    <>
-      <Circle cx="12" cy="12" r="8.5" />
-      <Circle cx="12" cy="12" r="3.5" />
-    </>
-  ),
-  saved: <Path d="M6 3h12v18l-6-4-6 4z" />,
+  // The web's "Activitatea mea" (a pulse line) and "Siguranță" (a shield).
+  activity: <Path d="M3 12h4l3-8 4 16 3-8h4" />,
+  safety: <Path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" />,
   profile: (
     <>
       <Circle cx="12" cy="8" r="4" />

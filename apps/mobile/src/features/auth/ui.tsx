@@ -1,6 +1,7 @@
 import { radii } from '@montaro/tokens';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 import { usePreferences } from '@/providers/preferences';
 
@@ -18,15 +19,14 @@ export function Button({
   hint?: string;
 }): ReactNode {
   const { palette } = usePreferences();
-  const filled = variant === 'primary';
+  // As on the web (packages/ui Button): primary is lime with dark text, secondary an outline in
+  // the brand colour, danger a solid red.
   const color =
     variant === 'primary'
-      ? palette['on-brand']
+      ? palette['on-accent']
       : variant === 'danger'
-        ? palette['critical-text']
-        : variant === 'link'
-          ? palette.brand
-          : palette.text;
+        ? palette['on-critical-strong']
+        : palette.brand;
   return (
     <Pressable
       accessibilityRole={variant === 'link' ? 'link' : 'button'}
@@ -39,14 +39,18 @@ export function Button({
         variant === 'link'
           ? styles.link
           : {
-              backgroundColor: filled ? palette.brand : palette.surface,
-              // As on the web: the filled button has no visible border; the others a thin one.
+              backgroundColor:
+                variant === 'primary'
+                  ? palette.accent
+                  : variant === 'danger'
+                    ? palette['critical-strong']
+                    : 'transparent',
               borderColor:
-                variant === 'danger'
-                  ? palette['critical-text']
-                  : filled
-                    ? palette.brand
-                    : palette['border-strong'],
+                variant === 'primary'
+                  ? palette.accent
+                  : variant === 'danger'
+                    ? palette['critical-strong']
+                    : palette.brand,
             },
         disabled && styles.disabled,
       ]}
@@ -121,17 +125,17 @@ export function Notice({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: 44,
     minWidth: 44,
     paddingHorizontal: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    // The web's controls (#640): 12 px corners (`radii.control`), 1 px border.
+    // The web's controls (#640): 12 px corners (`radii.control`), 1.5 px outline.
     borderRadius: radii.control,
-    borderWidth: 1,
+    borderWidth: 1.5,
   },
   link: { borderWidth: 0, alignItems: 'flex-start', paddingHorizontal: 0, minHeight: 44 },
-  disabled: { opacity: 0.6 },
+  disabled: { opacity: 0.5 },
   label: { fontSize: 16, fontWeight: '600' },
   field: { gap: 4 },
   fieldLabel: { fontSize: 15, fontWeight: '600' },

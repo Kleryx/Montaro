@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { useIsOffline } from '@/lib/network';

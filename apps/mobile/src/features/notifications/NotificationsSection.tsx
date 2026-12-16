@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AppState, StyleSheet, Switch, Text, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
+import { Switch } from '@/components/ui/Switch';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { Button, Notice, useMe } from '@/features/auth';

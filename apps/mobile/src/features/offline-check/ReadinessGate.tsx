@@ -1,6 +1,7 @@
 import { TOUCH_TARGET } from '@montaro/tokens';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { openLocationSettings } from '../location';

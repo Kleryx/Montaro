@@ -1,7 +1,8 @@
 import { TOUCH_TARGET } from '@montaro/tokens';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';

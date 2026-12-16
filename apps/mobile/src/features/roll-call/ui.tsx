@@ -1,7 +1,8 @@
 import { TOUCH_TARGET } from '@montaro/tokens';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 import { usePreferences } from '@/providers/preferences';
 

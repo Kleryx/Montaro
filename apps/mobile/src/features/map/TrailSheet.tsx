@@ -1,7 +1,11 @@
+import { radii } from '@montaro/tokens';
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
+import { fetchTrail, trailKey } from '@/features/trail/api';
 import { usePreferences } from '@/providers/preferences';
 
 import { MarkingBadge } from './MarkingBadge';
@@ -34,6 +38,14 @@ function formatLength(t: Translate, meters: number | null, locale: string): stri
   return t('trail.m', { value: Math.round(meters).toLocaleString(locale) });
 }
 
+function formatDuration(t: Translate, seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined) return t('trail.unknown');
+  const total = Math.round(seconds / 60 / 5) * 5;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h > 0 ? (m > 0 ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
+}
+
 function Fact({ label, value }: { label: string; value: string }): ReactNode {
   const { palette } = usePreferences();
   return (
@@ -57,55 +69,85 @@ export function TrailSheet({
   const t = useTranslations('mobile-map');
   const { palette, locale } = usePreferences();
   const marking = markingText(t, trail.markingShape, trail.markingColor);
+  // The details the tile doesn't carry (photo, area, time), as the web's map card (#1069).
+  const detail = useQuery({
+    queryKey: trailKey(trail.slug),
+    queryFn: ({ signal }) => fetchTrail(trail.slug, signal),
+    staleTime: 5 * 60_000,
+  });
+  const cover = detail.data?.cover ?? null;
+  const area = detail.data?.areas.find((a) => a.name)?.name ?? null;
   return (
     <View
       accessibilityViewIsModal={false}
       accessibilityLabel={t('trail.sheetLabel')}
       style={[styles.sheet, { backgroundColor: palette.surface, borderColor: palette.border }]}
     >
-      <View style={styles.header}>
-        <Text
-          accessibilityRole="header"
-          style={[styles.title, { color: palette.text }]}
-          numberOfLines={2}
-        >
-          {trail.name ?? t('trail.unnamed')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('trail.close')}
-          onPress={onClose}
-          hitSlop={4}
-          style={styles.close}
-        >
-          <Text style={[styles.closeGlyph, { color: palette.text }]}>✕</Text>
-        </Pressable>
+      <View style={styles.row}>
+        <View style={[styles.photo, { backgroundColor: palette['surface-muted'] }]}>
+          {cover ? (
+            <Image
+              source={{ uri: cover.urls.medium_1024 }}
+              accessibilityIgnoresInvertColors
+              accessibilityLabel={cover.alt_text ?? undefined}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+            />
+          ) : null}
+        </View>
+        <View style={styles.body}>
+          <View style={styles.header}>
+            <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+              {trail.name ?? t('trail.unnamed')}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('trail.close')}
+              onPress={onClose}
+              hitSlop={4}
+              style={styles.close}
+            >
+              <Text style={[styles.closeGlyph, { color: palette.text }]}>✕</Text>
+            </Pressable>
+          </View>
+          <MarkingBadge
+            shape={trail.markingShape}
+            color={trail.markingColor}
+            label={marking}
+            textColor={palette.text}
+          />
+          {area ? (
+            <Text style={[styles.area, { color: palette['text-muted'] }]} numberOfLines={1}>
+              {area}
+            </Text>
+          ) : null}
+          <View style={styles.facts}>
+            <Fact label={t('trail.length')} value={formatLength(t, trail.lengthM, locale)} />
+            <Fact
+              label={t('trail.ascent')}
+              value={
+                trail.ascentM === null
+                  ? t('trail.unknown')
+                  : t('trail.m', { value: Math.round(trail.ascentM).toLocaleString(locale) })
+              }
+            />
+            <Fact
+              label={t('trail.duration')}
+              value={detail.isPending ? '…' : formatDuration(t, detail.data?.duration_s)}
+            />
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('trail.open')}
+            onPress={() => onOpen(trail.slug)}
+            style={[styles.open, { backgroundColor: palette.accent }]}
+          >
+            <Text style={[styles.openLabel, { color: palette['on-accent'] }]}>
+              {t('trail.open')}
+            </Text>
+          </Pressable>
+        </View>
       </View>
-      <MarkingBadge
-        shape={trail.markingShape}
-        color={trail.markingColor}
-        label={marking}
-        textColor={palette.text}
-      />
-      <View style={styles.facts}>
-        <Fact label={t('trail.length')} value={formatLength(t, trail.lengthM, locale)} />
-        <Fact
-          label={t('trail.ascent')}
-          value={
-            trail.ascentM === null
-              ? t('trail.unknown')
-              : t('trail.m', { value: Math.round(trail.ascentM).toLocaleString(locale) })
-          }
-        />
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('trail.open')}
-        onPress={() => onOpen(trail.slug)}
-        style={[styles.open, { backgroundColor: palette.brand }]}
-      >
-        <Text style={[styles.openLabel, { color: palette['on-brand'] }]}>{t('trail.open')}</Text>
-      </Pressable>
     </View>
   );
 }
@@ -113,12 +155,15 @@ export function TrailSheet({
 const styles = StyleSheet.create({
   sheet: {
     borderWidth: 1,
-    borderRadius: 20,
-    padding: 16,
-    gap: 12,
+    borderRadius: radii.card,
+    padding: 10,
   },
+  row: { flexDirection: 'row', gap: 12 },
+  photo: { width: '38%', minHeight: 170, borderRadius: radii.sm, overflow: 'hidden' },
+  body: { flex: 1, gap: 8 },
+  area: { fontSize: 13 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  title: { flex: 1, fontSize: 20, fontWeight: '700' },
+  title: { flex: 1, fontSize: 16, fontWeight: '700', lineHeight: 21 },
   close: {
     width: TOUCH_MIN,
     height: TOUCH_MIN,
@@ -128,13 +173,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeGlyph: { fontSize: 18 },
-  facts: { flexDirection: 'row', gap: 24 },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 },
   fact: { gap: 2 },
-  factLabel: { fontSize: 14 },
-  factValue: { fontSize: 18, fontWeight: '600' },
+  factLabel: { fontSize: 12 },
+  factValue: { fontSize: 15, fontWeight: '700' },
   open: {
-    minHeight: TOUCH_MIN,
-    borderRadius: 24,
+    minHeight: 44,
+    borderRadius: radii.control,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

@@ -9,7 +9,8 @@ import {
 } from '@maplibre/maplibre-react-native';
 import type { MapTheme } from '@montaro/map-style';
 import type { ReactNode, Ref } from 'react';
-import { type NativeSyntheticEvent, StyleSheet, Text, View } from 'react-native';
+import { type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 

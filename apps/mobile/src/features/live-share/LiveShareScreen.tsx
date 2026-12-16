@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Alert, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Switch } from '@/components/ui/Switch';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { ApiError } from '@/lib/api';

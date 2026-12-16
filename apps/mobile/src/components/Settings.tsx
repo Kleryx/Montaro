@@ -1,6 +1,7 @@
 import { themeNames, type ThemePreference } from '@montaro/tokens';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
 import { locales, type LanguagePreference } from '@/lib/i18n';
