@@ -94,8 +94,8 @@ async def send_message(
     conversation_id: uuid.UUID, body: MessageCreate, db: Db, user: User
 ) -> MessageOut:
     """Sends a message with text and/or one attachment (trail, own plan, own photo). With
-    `join: true` and a plan it asks "vin cu mine?". Answers `403 rules_not_accepted` before the
-    community rules are accepted and `429 rate_limited` when the person writes too fast."""
+    `join: true` and a plan it asks "vin cu mine?". Answers `429 rate_limited` when the person
+    writes too fast."""
     return await messages.send_message(db, user.id, conversation_id, body, user.locale)
 
 

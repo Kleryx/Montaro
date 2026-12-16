@@ -1,4 +1,4 @@
-"""Community safety: rules, blocks and mutes. Mounted under `/api/v1/community` by `router.py`."""
+"""Community safety: blocks and mutes. Mounted under `/api/v1/community` by `router.py`."""
 
 import uuid
 from typing import Annotated
@@ -15,8 +15,6 @@ from montaro_api.modules.community.safety_schemas import (
     MuteOut,
     MutePage,
     MuteScope,
-    RulesAccept,
-    RulesState,
 )
 
 router = APIRouter()
@@ -24,19 +22,6 @@ router = APIRouter()
 Db = Annotated[Database, Depends(get_db)]
 User = Annotated[CurrentUser, Depends(get_current_user)]
 Page = Annotated[PageParams, Depends(page_params)]
-
-
-@router.get("/rules", response_model=RulesState)
-async def rules(db: Db, user: User) -> RulesState:
-    """The current version of the rules and whether the caller accepted it."""
-    return RulesState(**await safety.get_acceptance(db, user.id))
-
-
-@router.put("/rules", response_model=RulesState)
-async def accept_rules(body: RulesAccept, db: Db, user: User) -> RulesState:
-    """Accepting the rules of this version, with the minimum age confirmed. Posting and
-    commenting answer `403 rules_not_accepted` until then."""
-    return RulesState(**await safety.accept_rules(db, user.id, body.version, body.age_confirmed))
 
 
 @router.get("/blocks", response_model=BlockedPage)

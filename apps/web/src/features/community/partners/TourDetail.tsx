@@ -5,8 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
-import { RulesGate } from '../safety/RulesGate';
-
 import {
   deleteTour,
   errorKey,
@@ -27,7 +25,10 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
   const id = useId();
   const [message, setMessage] = useState('');
   const [understood, setUnderstood] = useState(false);
-  const join = useMutation({ mutationFn: () => requestJoin(tour.id, message.trim()), onSuccess: onChanged });
+  const join = useMutation({
+    mutationFn: () => requestJoin(tour.id, message.trim()),
+    onSuccess: onChanged,
+  });
   const leave = useMutation({ mutationFn: () => withdrawRequest(tour.id), onSuccess: onChanged });
   const status = tour.my_request?.status;
   const active = status === 'pending' || status === 'accepted';
@@ -56,51 +57,55 @@ function JoinBox({ tour, onChanged }: { tour: Tour; onChanged: (tour: Tour) => v
   if (tour.closed_to_requests) return <p className="text-sm text-text-muted">{t('mine.closed')}</p>;
 
   return (
-    <RulesGate>
-      {(request) => (
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (understood && !join.isPending) request(() => join.mutate());
-          }}
-        >
-          <Callout variant="info" title={t('warning.title')}>
-            {t('warning.text')}
-          </Callout>
-          <label htmlFor={`${id}-msg`} className="text-sm font-medium">
-            {t('join.message')}
-          </label>
-          <textarea
-            id={`${id}-msg`}
-            rows={3}
-            maxLength={MAX_REQUEST_MESSAGE}
-            value={message}
-            disabled={join.isPending}
-            onChange={(event) => setMessage(event.target.value)}
-            placeholder={t('join.messagePlaceholder')}
-            className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
-          />
-          <Checkbox
-            label={t('join.understood')}
-            checked={understood}
-            onCheckedChange={(value) => setUnderstood(value === true)}
-          />
-          {join.isError ? (
-            <Callout variant="critical" title={t('join.failed')}>
-              {t(`errors.${errorKey(join.error)}`)}
-            </Callout>
-          ) : null}
-          <Button type="submit" className="self-start" disabled={!understood || join.isPending}>
-            {join.isPending ? t('join.sending') : t('join.submit')}
-          </Button>
-        </form>
-      )}
-    </RulesGate>
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (understood && !join.isPending) join.mutate();
+      }}
+    >
+      <Callout variant="info" title={t('warning.title')}>
+        {t('warning.text')}
+      </Callout>
+      <label htmlFor={`${id}-msg`} className="text-sm font-medium">
+        {t('join.message')}
+      </label>
+      <textarea
+        id={`${id}-msg`}
+        rows={3}
+        maxLength={MAX_REQUEST_MESSAGE}
+        value={message}
+        disabled={join.isPending}
+        onChange={(event) => setMessage(event.target.value)}
+        placeholder={t('join.messagePlaceholder')}
+        className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+      />
+      <Checkbox
+        label={t('join.understood')}
+        checked={understood}
+        onCheckedChange={(value) => setUnderstood(value === true)}
+      />
+      {join.isError ? (
+        <Callout variant="critical" title={t('join.failed')}>
+          {t(`errors.${errorKey(join.error)}`)}
+        </Callout>
+      ) : null}
+      <Button type="submit" className="self-start" disabled={!understood || join.isPending}>
+        {join.isPending ? t('join.sending') : t('join.submit')}
+      </Button>
+    </form>
   );
 }
 
-function AuthorBox({ tour, onChanged, onDeleted }: { tour: Tour; onChanged: (t: Tour) => void; onDeleted: () => void }) {
+function AuthorBox({
+  tour,
+  onChanged,
+  onDeleted,
+}: {
+  tour: Tour;
+  onChanged: (t: Tour) => void;
+  onDeleted: () => void;
+}) {
   const t = useTranslations('community-partners');
   const patch = useMutation({
     mutationFn: (body: Parameters<typeof patchTour>[1]) => patchTour(tour.id, body),
@@ -120,17 +125,29 @@ function AuthorBox({ tour, onChanged, onDeleted }: { tour: Tour; onChanged: (t: 
       <p className="text-xs text-text-muted">{t('author.journalHint')}</p>
       <div className="flex flex-wrap gap-2">
         {tour.status === 'open' ? (
-          <Button variant="secondary" disabled={patch.isPending} onClick={() => patch.mutate({ status: 'closed' })}>
+          <Button
+            variant="secondary"
+            disabled={patch.isPending}
+            onClick={() => patch.mutate({ status: 'closed' })}
+          >
             {t('author.close')}
           </Button>
         ) : null}
         {tour.status === 'closed' ? (
-          <Button variant="secondary" disabled={patch.isPending} onClick={() => patch.mutate({ status: 'open' })}>
+          <Button
+            variant="secondary"
+            disabled={patch.isPending}
+            onClick={() => patch.mutate({ status: 'open' })}
+          >
             {t('author.reopen')}
           </Button>
         ) : null}
         {tour.status !== 'cancelled' ? (
-          <Button variant="secondary" disabled={patch.isPending} onClick={() => patch.mutate({ status: 'cancelled' })}>
+          <Button
+            variant="secondary"
+            disabled={patch.isPending}
+            onClick={() => patch.mutate({ status: 'cancelled' })}
+          >
             {t('author.cancel')}
           </Button>
         ) : null}
@@ -174,11 +191,15 @@ export function TourDetail({ id, onDeleted }: { id: string; onDeleted: () => voi
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
           <Badge>{t(`level.${tour.level}`)}</Badge>
-          <Badge tone={tour.status === 'open' ? 'brand' : 'neutral'}>{t(`status.${tour.status}`)}</Badge>
+          <Badge tone={tour.status === 'open' ? 'brand' : 'neutral'}>
+            {t(`status.${tour.status}`)}
+          </Badge>
         </div>
         <h2 className="text-xl font-bold">{tour.trail.name ?? t('unknown')}</h2>
         <p>
-          <time dateTime={tour.day}>{format.dateTime(day, { dateStyle: 'full', timeZone: 'UTC' })}</time>
+          <time dateTime={tour.day}>
+            {format.dateTime(day, { dateStyle: 'full', timeZone: 'UTC' })}
+          </time>
           {' · '}
           {t('spotsLeft', { left: tour.spots_left, total: tour.spots })}
         </p>

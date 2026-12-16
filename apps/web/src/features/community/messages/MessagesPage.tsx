@@ -6,7 +6,6 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { type CSSProperties, useState } from 'react';
 
-import { RulesGate } from '@/features/community/safety/RulesGate';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
@@ -16,7 +15,15 @@ import { ChatView, conversationName } from './ChatView';
 import { NewChatDialog } from './NewChatDialog';
 import { POLL_MS, useChatStream } from './useChatStream';
 
-function Row({ conversation, active, index }: { conversation: Conversation; active: boolean; index: number }) {
+function Row({
+  conversation,
+  active,
+  index,
+}: {
+  conversation: Conversation;
+  active: boolean;
+  index: number;
+}) {
   const t = useTranslations('community-messages');
   const format = useFormatter();
   const last = conversation.last_message;
@@ -26,7 +33,10 @@ function Row({ conversation, active, index }: { conversation: Conversation; acti
     ? last.text || (last.has_attachment ? t('attachmentPreview') : '')
     : t('noMessagesYet');
   return (
-    <li className="community-rise" style={{ '--community-delay': `${Math.min(index, 8) * 30}ms` } as CSSProperties}>
+    <li
+      className="community-rise"
+      style={{ '--community-delay': `${Math.min(index, 8) * 30}ms` } as CSSProperties}
+    >
       <Link
         href={`/community/messages/${conversation.id}`}
         aria-current={active ? 'page' : undefined}
@@ -37,7 +47,9 @@ function Row({ conversation, active, index }: { conversation: Conversation; acti
         <ChatAvatar author={other ?? { display_name: name, avatar: null }} size={44} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-baseline gap-2">
-            <span className={`min-w-0 flex-1 truncate ${conversation.unread ? 'font-bold' : 'font-semibold'}`}>
+            <span
+              className={`min-w-0 flex-1 truncate ${conversation.unread ? 'font-bold' : 'font-semibold'}`}
+            >
               {name}
             </span>
             {last ? (
@@ -68,7 +80,15 @@ function Row({ conversation, active, index }: { conversation: Conversation; acti
 
 function PlusMark() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    >
       <path d="M12 5v14M5 12h14" />
     </svg>
   );
@@ -83,21 +103,17 @@ function StartFromProfile({ userId }: { userId: string }) {
   });
   const notAllowed = open.error instanceof ApiError && open.error.code === 'message_not_allowed';
   return (
-    <RulesGate>
-      {(request) => (
-        <div className="flex flex-col gap-2 border-b border-border p-3">
-          <p>{t('fromProfile')}</p>
-          <Button type="button" disabled={open.isPending} onClick={() => request(() => open.mutate())}>
-            {t('new.start')}
-          </Button>
-          {open.isError ? (
-            <p role="alert" className="font-semibold text-critical-text">
-              {notAllowed ? t('new.notAllowed') : t('new.failed')}
-            </p>
-          ) : null}
-        </div>
-      )}
-    </RulesGate>
+    <div className="flex flex-col gap-2 border-b border-border p-3">
+      <p>{t('fromProfile')}</p>
+      <Button type="button" disabled={open.isPending} onClick={() => open.mutate()}>
+        {t('new.start')}
+      </Button>
+      {open.isError ? (
+        <p role="alert" className="font-semibold text-critical-text">
+          {notAllowed ? t('new.notAllowed') : t('new.failed')}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -130,7 +146,10 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
     return (
       <div className="mx-auto max-w-2xl p-6">
         <Callout variant="info" title={t('loginRequired')}>
-          <Link href={`/login?next=${encodeURIComponent('/community/messages')}`} className="underline">
+          <Link
+            href={`/login?next=${encodeURIComponent('/community/messages')}`}
+            className="underline"
+          >
             {t('login')}
           </Link>
         </Callout>
@@ -153,7 +172,15 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
       {empty ? (
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 rounded-card border border-border bg-surface p-8 text-center shadow-card">
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, like EmptyState */}
-          <img src="/illustrations/groups.svg" alt="" aria-hidden="true" loading="lazy" width={240} height={150} className="h-auto w-full max-w-56" />
+          <img
+            src="/illustrations/groups.svg"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            width={240}
+            height={150}
+            className="h-auto w-full max-w-56"
+          />
           <h2 className="text-xl font-bold">{t('emptyList.title')}</h2>
           <p className="max-w-md text-text-muted">{t('emptyList.text')}</p>
           <Button type="button" icon={<PlusMark />} onClick={() => setCreating(true)}>
@@ -161,57 +188,77 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
           </Button>
         </div>
       ) : (
-      <div className="grid min-h-[70vh] overflow-hidden rounded-card border border-border bg-surface shadow-card md:grid-cols-[21rem_1fr]">
-        <nav aria-label={t('listLabel')} className={conversationId ? 'hidden md:block md:border-r md:border-border' : 'md:border-r md:border-border'}>
-          {to ? <StartFromProfile userId={to} /> : null}
-          {list.data && list.data.items.length > 0 ? (
-            <div className="border-b border-border p-3">
-              <Input
-                type="search"
-                variant="search"
-                label={t('search.label')}
-                placeholder={t('search.label')}
-                value={search}
-                maxLength={80}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </div>
-          ) : null}
-          {list.isPending ? <Skeleton className="m-3 h-24" label={t('loading')} /> : null}
-          {list.isError ? (
-            <div className="p-3">
-              <Callout variant="critical" title={t('loadError')} />
-              <Button type="button" variant="secondary" className="mt-2" onClick={() => void client.invalidateQueries({ queryKey: conversationsKey })}>
-                {t('retry')}
-              </Button>
-            </div>
-          ) : null}
-          <ul>
-            {shown.map((conversation, index) => (
-              <Row
-                key={conversation.id}
-                conversation={conversation}
-                active={conversation.id === conversationId}
-                index={index}
-              />
-            ))}
-          </ul>
-          {list.data && list.data.items.length > 0 && shown.length === 0 ? (
-            <p className="p-4 text-sm text-text-muted">{t('search.none')}</p>
-          ) : null}
-        </nav>
-        <div className={conversationId ? '' : 'hidden md:block'}>
-          {conversationId ? (
-            <ChatView id={conversationId} live={live} />
-          ) : (
-            <div className="flex h-full min-h-[40vh] flex-col items-center justify-center gap-3 p-6 text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, like EmptyState */}
-              <img src="/illustrations/groups.svg" alt="" aria-hidden="true" loading="lazy" width={240} height={150} className="h-auto w-full max-w-48" />
-              <p className="text-text-muted">{t('pickOne')}</p>
-            </div>
-          )}
+        <div className="grid min-h-[70vh] overflow-hidden rounded-card border border-border bg-surface shadow-card md:grid-cols-[21rem_1fr]">
+          <nav
+            aria-label={t('listLabel')}
+            className={
+              conversationId
+                ? 'hidden md:block md:border-r md:border-border'
+                : 'md:border-r md:border-border'
+            }
+          >
+            {to ? <StartFromProfile userId={to} /> : null}
+            {list.data && list.data.items.length > 0 ? (
+              <div className="border-b border-border p-3">
+                <Input
+                  type="search"
+                  variant="search"
+                  label={t('search.label')}
+                  placeholder={t('search.label')}
+                  value={search}
+                  maxLength={80}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </div>
+            ) : null}
+            {list.isPending ? <Skeleton className="m-3 h-24" label={t('loading')} /> : null}
+            {list.isError ? (
+              <div className="p-3">
+                <Callout variant="critical" title={t('loadError')} />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="mt-2"
+                  onClick={() => void client.invalidateQueries({ queryKey: conversationsKey })}
+                >
+                  {t('retry')}
+                </Button>
+              </div>
+            ) : null}
+            <ul>
+              {shown.map((conversation, index) => (
+                <Row
+                  key={conversation.id}
+                  conversation={conversation}
+                  active={conversation.id === conversationId}
+                  index={index}
+                />
+              ))}
+            </ul>
+            {list.data && list.data.items.length > 0 && shown.length === 0 ? (
+              <p className="p-4 text-sm text-text-muted">{t('search.none')}</p>
+            ) : null}
+          </nav>
+          <div className={conversationId ? '' : 'hidden md:block'}>
+            {conversationId ? (
+              <ChatView id={conversationId} live={live} />
+            ) : (
+              <div className="flex h-full min-h-[40vh] flex-col items-center justify-center gap-3 p-6 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, like EmptyState */}
+                <img
+                  src="/illustrations/groups.svg"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  width={240}
+                  height={150}
+                  className="h-auto w-full max-w-48"
+                />
+                <p className="text-text-muted">{t('pickOne')}</p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
       )}
       <p className="text-sm text-text-muted">{t('whoCanWrite')}</p>
       <NewChatDialog open={creating} onOpenChange={setCreating} />

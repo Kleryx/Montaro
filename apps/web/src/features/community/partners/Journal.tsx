@@ -10,7 +10,6 @@ import { checkFile } from '@/features/photo-upload/validate';
 
 import { requestPhotoUpload } from '../client';
 import { PhotoPicker, type PickedPhoto } from '../PhotoPicker';
-import { RulesGate } from '../safety/RulesGate';
 
 import { addJournalEntry, deleteJournalEntry, errorKey, fetchJournal, toursKey } from './api';
 import { MAX_ENTRY_PHOTOS, MAX_NOTE_TEXT, type Tour } from './schemas';
@@ -70,10 +69,10 @@ function EntryForm({ tourId }: { tourId: string }) {
   const empty = text.trim() === '' && photos.length === 0;
   const blocked = empty || (photos.length > 0 && !own);
 
-  async function submit(event: FormEvent, request: (run: () => void) => void) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (blocked || busy) return;
-    request(() => void send());
+    void send();
   }
 
   async function send() {
@@ -119,67 +118,59 @@ function EntryForm({ tourId }: { tourId: string }) {
   }
 
   return (
-    <RulesGate>
-      {(request) => (
-        <form
-          onSubmit={(event) => void submit(event, request)}
-          className="flex flex-col gap-3"
-          noValidate
-        >
-          <label htmlFor={`${id}-note`} className="text-sm font-medium">
-            {t('journal.note')}
-          </label>
-          <textarea
-            id={`${id}-note`}
-            value={text}
-            rows={3}
-            maxLength={MAX_NOTE_TEXT}
-            disabled={busy}
-            onChange={(event) => setText(event.target.value)}
-            className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
-          />
-          <PhotoPicker
-            photos={photos}
-            disabled={busy}
-            problems={problems}
-            onAdd={addFiles}
-            onChange={(key, patch) => patchPhoto(key, patch)}
-            onRemove={(key) => {
-              const gone = photos.find((p) => p.key === key);
-              if (gone) URL.revokeObjectURL(gone.previewUrl);
-              setPhotos((old) => old.filter((p) => p.key !== key));
-            }}
-            onMove={(key, by) =>
-              setPhotos((old) => {
-                const from = old.findIndex((p) => p.key === key);
-                const to = from + by;
-                if (from === -1 || to < 0 || to >= old.length) return old;
-                const next = [...old];
-                const [item] = next.splice(from, 1);
-                if (item) next.splice(to, 0, item);
-                return next;
-              })
-            }
-          />
-          {photos.length > 0 ? (
-            <Checkbox
-              label={t('journal.ownContent')}
-              checked={own}
-              disabled={busy}
-              onCheckedChange={(value) => setOwn(value === true)}
-            />
-          ) : null}
-          {error ? (
-            <Callout variant="critical" title={t('journal.failed')}>
-              {t(`errors.${errorKey(error)}`)}
-            </Callout>
-          ) : null}
-          <Button type="submit" className="self-end" disabled={blocked || busy}>
-            {busy ? t('journal.adding') : t('journal.add')}
-          </Button>
-        </form>
-      )}
-    </RulesGate>
+    <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3" noValidate>
+      <label htmlFor={`${id}-note`} className="text-sm font-medium">
+        {t('journal.note')}
+      </label>
+      <textarea
+        id={`${id}-note`}
+        value={text}
+        rows={3}
+        maxLength={MAX_NOTE_TEXT}
+        disabled={busy}
+        onChange={(event) => setText(event.target.value)}
+        className="mt-ease w-full rounded-xl border-[1.5px] border-border-strong bg-surface p-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-focus"
+      />
+      <PhotoPicker
+        photos={photos}
+        disabled={busy}
+        problems={problems}
+        onAdd={addFiles}
+        onChange={(key, patch) => patchPhoto(key, patch)}
+        onRemove={(key) => {
+          const gone = photos.find((p) => p.key === key);
+          if (gone) URL.revokeObjectURL(gone.previewUrl);
+          setPhotos((old) => old.filter((p) => p.key !== key));
+        }}
+        onMove={(key, by) =>
+          setPhotos((old) => {
+            const from = old.findIndex((p) => p.key === key);
+            const to = from + by;
+            if (from === -1 || to < 0 || to >= old.length) return old;
+            const next = [...old];
+            const [item] = next.splice(from, 1);
+            if (item) next.splice(to, 0, item);
+            return next;
+          })
+        }
+      />
+      {photos.length > 0 ? (
+        <Checkbox
+          label={t('journal.ownContent')}
+          checked={own}
+          disabled={busy}
+          onCheckedChange={(value) => setOwn(value === true)}
+        />
+      ) : null}
+      {error ? (
+        <Callout variant="critical" title={t('journal.failed')}>
+          {t(`errors.${errorKey(error)}`)}
+        </Callout>
+      ) : null}
+      <Button type="submit" className="self-end" disabled={blocked || busy}>
+        {busy ? t('journal.adding') : t('journal.add')}
+      </Button>
+    </form>
   );
 }
 
@@ -228,13 +219,19 @@ export function Journal({ tour }: { tour: Tour }) {
       ) : null}
       <ul className="flex flex-col gap-3">
         {query.data?.items.map((entry) => (
-          <li key={entry.id} className="community-rise flex flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-card list-none">
+          <li
+            key={entry.id}
+            className="community-rise flex flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-card list-none"
+          >
             <p className="text-sm font-semibold">{entry.author.display_name || t('unknown')}</p>
             {entry.text ? <p className="whitespace-pre-line">{entry.text}</p> : null}
             {entry.photos.length > 0 ? (
               <ul className="grid grid-cols-2 gap-2">
                 {entry.photos.map((photo) => (
-                  <li key={photo.id} className="list-none overflow-hidden rounded-xl bg-surface-muted">
+                  <li
+                    key={photo.id}
+                    className="list-none overflow-hidden rounded-xl bg-surface-muted"
+                  >
                     {photo.urls ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

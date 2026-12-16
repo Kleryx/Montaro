@@ -39,7 +39,6 @@ from montaro_api.modules.community.schema import COMMENTS, FOLLOWS, POSTS
 from montaro_api.modules.groups.schema import GROUPS
 
 # Raise this when the rules text changes in a way people must accept again.
-RULES_VERSION = 1
 
 POSTS_PER_HOUR = 10
 POSTS_PER_DAY = 30
@@ -75,41 +74,6 @@ def _invalid(field: str, issue: str) -> AppError:
 # --- rules ------------------------------------------------------------------------------------
 
 
-async def get_acceptance(db: Database, user_id: uuid.UUID) -> dict[str, Any]:
-    doc = await db[RULE_ACCEPTANCES].find_one({"_id": user_id})
-    accepted = doc is not None and doc["version"] >= RULES_VERSION
-    return {
-        "version": RULES_VERSION,
-        "accepted": accepted,
-        "accepted_version": doc["version"] if doc else None,
-        "accepted_at": doc["accepted_at"] if doc else None,
-    }
-
-
-async def accept_rules(
-    db: Database, user_id: uuid.UUID, version: int, age_confirmed: bool
-) -> dict[str, Any]:
-    if version != RULES_VERSION:
-        raise _invalid("version", "outdated")
-    if not age_confirmed:
-        raise _invalid("age_confirmed", "required")
-    await db[RULE_ACCEPTANCES].update_one(
-        {"_id": user_id},
-        {"$set": {"version": version, "age_confirmed": True, "accepted_at": _now()}},
-        upsert=True,
-    )
-    return await get_acceptance(db, user_id)
-
-
-async def require_rules_accepted(db: Database, user_id: uuid.UUID) -> None:
-    state = await get_acceptance(db, user_id)
-    if not state["accepted"]:
-        raise AppError(
-            "rules_not_accepted", 403, "Accept the community rules first.",
-            {"version": RULES_VERSION},
-        )  # fmt: skip
-
-
 async def require_not_suspended(db: Database, user_id: uuid.UUID) -> None:
     """A suspended person (a moderator's decision) cannot post, comment, react or follow until
     the suspension ends, even with a session that was opened earlier."""
@@ -119,9 +83,9 @@ async def require_not_suspended(db: Database, user_id: uuid.UUID) -> None:
 
 
 async def require_may_post(db: Database, user_id: uuid.UUID) -> None:
-    """To post or comment: not suspended, and the community rules accepted."""
+    """To post or comment: not suspended. There is no rules acceptance any more (owner,
+    16.12.2026)."""
     await require_not_suspended(db, user_id)
-    await require_rules_accepted(db, user_id)
 
 
 # --- spam filter and rate limits ---------------------------------------------------------------
@@ -207,7 +171,7 @@ async def check_new_message(db: Database, user_id: uuid.UUID, text: str) -> None
 
 
 async def check_new_friend_request(db: Database, user_id: uuid.UUID) -> None:
-    """A friend request (#1374): the rules accepted, not suspended, a limit per hour and per day
+    """A friend request (#1374): not suspended, a limit per hour and per day
     on the requests that exist, and a cap on the requests waiting for an answer."""
     await require_may_post(db, user_id)
     await _check_rate(
@@ -234,7 +198,7 @@ def check_text_shape(text: str) -> None:
 
 
 async def check_new_tour(db: Database, user_id: uuid.UUID, text: str) -> None:
-    """To announce a tour (#1340): the rules accepted, not suspended, a daily limit."""
+    """To announce a tour (#1340): not suspended, a daily limit."""
     await require_may_post(db, user_id)
     await _check_rate(db, TOUR_POSTS, user_id, timedelta(days=1), TOURS_PER_DAY)
     check_text_shape(text)
