@@ -28,7 +28,18 @@
     "title": "No conversations yet",
     "text": "Start a conversation with someone you follow who follows you back, or with your club."
   },
+  "bell": {
+    "open": "Messages",
+    "openUnread": "Messages, {count} unread",
+    "newMessage": "New message",
+    "noNews": "Conversation",
+    "newMessageAction": "New message",
+    "empty": "No conversations yet. Start one with a friend.",
+    "seeAll": "See all"
+  },
   "new": {
+    "friendsFailed": "Could not load the friends list.",
+    "friendTag": " · friend",
     "action": "New conversation",
     "title": "New conversation",
     "description": "Pick who to talk to. Only people who follow each other or share a club can write to each other.",
