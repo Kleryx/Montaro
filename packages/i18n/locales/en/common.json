@@ -78,9 +78,7 @@
   "theme": {
     "label": "Theme",
     "light": "Light",
-    "dark": "Dark",
-    "sun": "Sun",
-    "system": "System"
+    "dark": "Dark"
   },
   "backToTop": "Back to top",
   "unknown": "unknown",

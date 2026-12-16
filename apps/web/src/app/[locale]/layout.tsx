@@ -19,7 +19,7 @@ import { Providers } from '@/components/Providers';
 import { TitleTooltips } from '@/components/TitleTooltips';
 import { FeedbackButton } from '@/features/feedback-notes/FeedbackButton';
 import { routing } from '@/i18n/routing';
-import { parseTheme } from '@/components/theme';
+import { parseTheme, THEME_BOOT_SCRIPT } from '@/components/theme';
 
 // Quicksand (SIL Open Font License 1.1), served from our own domain by next/font; variable in weight.
 // latin-ext has the Romanian ș and ț.
@@ -46,10 +46,15 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const messages = await getMessages();
-  // The theme is applied on the server from the cookie, so the first paint already has it.
+  // The theme is applied on the server from the cookie, so the first paint already has it. Without
+  // a saved light/dark choice the page renders `system` (CSS follows the device) and the script
+  // in `<head>` saves the device's theme before paint (#1290).
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} data-theme={theme} className={quicksand.variable}>
+    <html lang={locale} data-theme={theme} className={quicksand.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       {/* A column at least as tall as the screen: `main` takes the free space, so on short pages
           the footer stays at the bottom; long pages grow as before (#721). */}
       <body className="flex min-h-dvh flex-col">

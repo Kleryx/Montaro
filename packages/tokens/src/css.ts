@@ -46,7 +46,6 @@ export function buildTokensCss(): string {
     '/* Generated from src/tokens.ts by `pnpm --filter @montaro/tokens build:css`. Do not edit. */',
     `:root,\n[data-theme='light'] {\n  color-scheme: light;\n${vars(colors.light)}\n${z}\n}`,
     `[data-theme='dark'] {\n  color-scheme: dark;\n${vars(colors.dark)}\n}`,
-    `[data-theme='sun'] {\n  color-scheme: light;\n${vars(colors.sun)}\n}`,
     `@media (prefers-color-scheme: dark) {\n  [data-theme='system'] {\n    color-scheme: dark;\n${vars(colors.dark, '    ')}\n  }\n}`,
     buildGlassVarsCss(),
     `@theme inline {\n${theme}\n}`,

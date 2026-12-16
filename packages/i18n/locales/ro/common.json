@@ -78,9 +78,7 @@
   "theme": {
     "label": "Temă",
     "light": "Luminoasă",
-    "dark": "Întunecată",
-    "sun": "Soare",
-    "system": "Sistem"
+    "dark": "Întunecată"
   },
   "backToTop": "Înapoi sus",
   "unknown": "necunoscut",
