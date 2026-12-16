@@ -180,6 +180,8 @@ export function patchPost(client: QueryClient, id: string, change: (post: Post) 
 /** The message key under `errors.*` for a failed request; never a made-up success. */
 export function errorKey(error: unknown): string {
   if (error instanceof ApiError) {
+    // A failed upload to the storage URL must not read as "not found" (its status can be 404).
+    if (error.code === 'upload_failed' || error.code === 'network_error') return error.code;
     if (error.status === 401) return 'unauthorized';
     if (error.status === 429) return 'rate_limited';
     if (error.status === 413) return 'file_too_large';
