@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from montaro_api.core.pagination import Page
 
-TargetType = Literal["review", "photo", "report", "hazard", "question", "answer", "marking_report"]
+TargetType = Literal["review", "photo", "report", "hazard", "question", "answer", "marking_report", "post", "comment"]
 # Photos are checked before they are shown and are not flagged any more (#1025); they stay a queue
 # type for the photos that wait for pre-moderation.
 NOT_FLAGGABLE: frozenset[str] = frozenset({"photo"})
