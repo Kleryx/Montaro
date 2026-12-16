@@ -77,7 +77,9 @@ export function buildStyle(options: BuildStyleOptions): StyleSpecification {
   const available = (id: string | undefined): boolean =>
     id === undefined || id === MASK_SOURCE || id === MASK_FADE_SOURCE || typeof config.sources[id] === 'string';
 
+  const outsideRelief = options.outsideRelief ?? true;
   const layers = orderedLayers({ locale, palette: paletteFor(options.theme) }).filter((layer) => {
+    if (!outsideRelief && 'source' in layer && layer.source === MASK_FADE_SOURCE) return false;
     const group = groupOf(layer);
     if (group !== undefined && !enabled.has(group)) return false;
     if ('source' in layer && !available(layer.source)) return false;

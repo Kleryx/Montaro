@@ -10,6 +10,7 @@ const KNOWN = new Set([
   'oauth_token_invalid',
   'provider_not_configured',
   'oauth_email_missing',
+  'oauth_provider_error',
 ]);
 
 /** Key in the `mobile-auth` namespace of the message shown for a failed request. */

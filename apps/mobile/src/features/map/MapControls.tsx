@@ -59,6 +59,8 @@ export function MapControls({
   onCompass,
   onLayers,
   layersOpen,
+  terrain3d,
+  onTerrain,
 }: {
   mode: TrackingMode;
   bearing: number;
@@ -66,6 +68,8 @@ export function MapControls({
   onCompass(): void;
   onLayers(): void;
   layersOpen: boolean;
+  terrain3d: boolean;
+  onTerrain(): void;
 }): ReactNode {
   const t = useTranslations('mobile-map');
   const labelFor: Record<TrackingMode, string> = {
@@ -77,6 +81,12 @@ export function MapControls({
   return (
     <View style={styles.column} accessibilityLabel={t('controls.label')}>
       <MapButton glyph="☰" label={t('controls.layers')} onPress={onLayers} active={layersOpen} />
+      <MapButton
+        glyph="3D"
+        label={terrain3d ? t('controls.terrainOff') : t('controls.terrainOn')}
+        onPress={onTerrain}
+        active={terrain3d}
+      />
       {northUp ? null : (
         <View style={{ transform: [{ rotate: `${-bearing}deg` }] }}>
           <MapButton glyph="⬆" label={t('controls.compass')} onPress={onCompass} />

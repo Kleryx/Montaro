@@ -23,6 +23,7 @@
     "oauth_token_invalid": "The provider didn't confirm your identity. Please try again.",
     "provider_not_configured": "Signing in with this provider isn't available right now.",
     "oauth_email_missing": "The provider didn't give us an email address. Use your email and password.",
+    "oauth_provider_error": "Google refused the sign-in from this app. Use your email and password until it's fixed.",
     "open_link_failed": "We couldn't open the page. Please try again."
   },
   "login": {

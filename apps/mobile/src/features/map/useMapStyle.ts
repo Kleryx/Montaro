@@ -13,6 +13,7 @@ export function useMapStyle(
   theme: MapTheme,
   locale: MapLocale,
   enabledGroups: readonly string[] | undefined,
+  terrain3d = false,
 ): { state: MapStyleState; reload(): void } {
   const [state, setState] = useState<MapStyleState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -22,7 +23,7 @@ export function useMapStyle(
     let cancelled = false;
     // Keep the old map on screen while a layer toggle rebuilds the file.
     setState((current) => (current.status === 'ready' ? current : { status: 'loading' }));
-    resolveMapStyle({ theme, locale, ...(enabledGroups ? { enabledGroups } : {}) })
+    resolveMapStyle({ theme, locale, terrain3d, ...(enabledGroups ? { enabledGroups } : {}) })
       .then((style) => {
         if (!cancelled) setState({ status: 'ready', style });
       })
@@ -36,7 +37,7 @@ export function useMapStyle(
     };
     // `enabledGroups` is compared by content through `groupsKey`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, locale, groupsKey, attempt]);
+  }, [theme, locale, groupsKey, terrain3d, attempt]);
 
   const reload = useCallback(() => {
     setState({ status: 'loading' });

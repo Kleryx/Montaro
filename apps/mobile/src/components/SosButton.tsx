@@ -9,7 +9,11 @@ import { usePreferences } from '@/providers/preferences';
 export const SOS_SIZE = 64;
 export const TAB_BAR_HEIGHT = 56;
 
-/** Round SOS button, bottom-left above the tab bar; opens the emergency screen. */
+/**
+ * The SOS button of the Safety section in Profile: it opens the emergency screen, two taps from
+ * anywhere (the Profile tab, then this). It used to float over every screen, where it was pressed
+ * by mistake (#1315); the emergency screen itself calls nobody until a button there is pressed.
+ */
 export function SosButton(): ReactNode {
   const t = useTranslations('mobile-common');
   const router = useRouter();
@@ -31,10 +35,7 @@ export function SosButton(): ReactNode {
 
 const styles = StyleSheet.create({
   button: {
-    position: 'absolute',
-    left: 16,
-    bottom: TAB_BAR_HEIGHT + 16,
-    width: SOS_SIZE,
+    alignSelf: 'stretch',
     height: SOS_SIZE,
     minWidth: TOUCH_TARGET,
     minHeight: TOUCH_TARGET,

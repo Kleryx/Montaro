@@ -12,13 +12,9 @@ import { usePreferences } from '@/providers/preferences';
 import { enabledGroupsFrom, LayersPanel, toggleGroup } from './LayersPanel';
 import { MapControls } from './MapControls';
 import { MontaroMapView } from './MontaroMapView';
-import { loadDisabledGroups, saveDisabledGroups } from './styleCache';
+import { loadDisabledGroups, saveDisabledGroups, TERRAIN_PITCH } from './styleCache';
 import { TrailSheet } from './TrailSheet';
-import {
-  afterCompass,
-  nextTrackingMode,
-  type TrackingMode,
-} from './tracking';
+import { afterCompass, nextTrackingMode, type TrackingMode } from './tracking';
 import { firstTrail, HIT_SLOP_PX, TRAIL_LINE_LAYERS, type TappedTrail } from './trailFeature';
 
 type Permission = 'unknown' | 'granted' | 'denied';
@@ -36,6 +32,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
   const [permission, setPermission] = useState<Permission>('unknown');
   const [bearing, setBearing] = useState(0);
   const [layersOpen, setLayersOpen] = useState(false);
+  const [terrain3d, setTerrain3d] = useState(false);
   const [disabled, setDisabled] = useState<string[]>([]);
   const [trail, setTrail] = useState<TappedTrail | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -79,6 +76,15 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
     setMode((current) => afterCompass(current));
   }, []);
 
+  // 3D as on the web: terrain raised in the style, and the camera tilted to 60° (back to 0° in 2D).
+  const onTerrain = useCallback(() => {
+    setTerrain3d((current) => {
+      const next = !current;
+      cameraRef.current?.easeTo({ pitch: next ? TERRAIN_PITCH : 0 });
+      return next;
+    });
+  }, []);
+
   const onToggle = useCallback((group: string) => {
     setDisabled((current) => {
       const next = toggleGroup(current, group);
@@ -117,6 +123,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
         trackingMode={mode}
         onTrackingModeChange={setMode}
         showUserLocation={permission === 'granted'}
+        terrain3d={terrain3d}
         onPress={(event) => void onPress(event)}
         onBearingChange={setBearing}
         mapRef={mapRef}
@@ -157,6 +164,8 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
           onCompass={onCompass}
           onLayers={() => setLayersOpen((open) => !open)}
           layersOpen={layersOpen}
+          terrain3d={terrain3d}
+          onTerrain={onTerrain}
         />
       </View>
     </View>

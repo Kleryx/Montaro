@@ -15,7 +15,9 @@
     "locateHeading": "Follow my location and direction",
     "locateFree": "Stop following my location",
     "compass": "Orient the map to north",
-    "layers": "Map layers"
+    "layers": "Map layers",
+    "terrainOn": "Turn on 3D map",
+    "terrainOff": "Turn off 3D map"
   },
   "tracking": {
     "free": "Free map",
@@ -79,5 +81,8 @@
       "blue": "blue",
       "yellow": "yellow"
     }
+  },
+  "terrain": {
+    "unavailable": "3D relief isn't available right now: the map is only tilted."
   }
 }

@@ -1,0 +1,51 @@
+import type { ReactNode } from 'react';
+import type { ColorValue } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+export type TabIconName = 'map' | 'explore' | 'record' | 'saved' | 'profile';
+
+/**
+ * The tab icons, drawn like the web's (`apps/web/src/components/nav-items.tsx`): 24 px line icons,
+ * 2 px stroke, round ends (#1315). Map and explore are the web's own; the others in the same style
+ * (the web's "saved" bookmark, a record dot, the account figure).
+ */
+const SHAPES: Record<TabIconName, ReactNode> = {
+  map: (
+    <>
+      <Path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+      <Path d="M9 4v13.5M15 6.5V20" />
+    </>
+  ),
+  explore: <Path d="M3 20 9 8l4 7 3-5 5 10z" />,
+  record: (
+    <>
+      <Circle cx="12" cy="12" r="8.5" />
+      <Circle cx="12" cy="12" r="3.5" />
+    </>
+  ),
+  saved: <Path d="M6 3h12v18l-6-4-6 4z" />,
+  profile: (
+    <>
+      <Circle cx="12" cy="8" r="4" />
+      <Path d="M4 21a8 8 0 0 1 16 0" />
+    </>
+  ),
+};
+
+export function TabIcon({ name, color }: { name: TabIconName; color: ColorValue }): ReactNode {
+  return (
+    <Svg
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessible={false}
+    >
+      {SHAPES[name]}
+    </Svg>
+  );
+}

@@ -1,3 +1,4 @@
+import { radii } from '@montaro/tokens';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
@@ -39,7 +40,13 @@ export function Button({
           ? styles.link
           : {
               backgroundColor: filled ? palette.brand : palette.surface,
-              borderColor: variant === 'danger' ? palette['critical-text'] : palette.brand,
+              // As on the web: the filled button has no visible border; the others a thin one.
+              borderColor:
+                variant === 'danger'
+                  ? palette['critical-text']
+                  : filled
+                    ? palette.brand
+                    : palette['border-strong'],
             },
         disabled && styles.disabled,
       ]}
@@ -119,14 +126,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 10,
-    borderWidth: 2,
+    // The web's controls (#640): 12 px corners (`radii.control`), 1 px border.
+    borderRadius: radii.control,
+    borderWidth: 1,
   },
   link: { borderWidth: 0, alignItems: 'flex-start', paddingHorizontal: 0, minHeight: 44 },
   disabled: { opacity: 0.6 },
   label: { fontSize: 16, fontWeight: '600' },
   field: { gap: 4 },
   fieldLabel: { fontSize: 15, fontWeight: '600' },
-  input: { minHeight: 48, borderWidth: 2, borderRadius: 10, paddingHorizontal: 12, fontSize: 16 },
-  notice: { borderWidth: 2, borderRadius: 10, padding: 12 },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: radii.control,
+    paddingHorizontal: 12,
+    fontSize: 16,
+  },
+  notice: { borderWidth: 1, borderRadius: radii.card, padding: 12 },
 });

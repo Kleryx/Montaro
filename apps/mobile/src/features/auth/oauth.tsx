@@ -45,8 +45,13 @@ function ConfiguredGoogleButton(props: OAuthProps): ReactNode {
     try {
       const result = await promptAsync();
       if (result.type !== 'success') {
-        if (result.type === 'error') props.onError(new ApiError('oauth_token_invalid', 401, ''));
-        else props.onCancel();
+        if (result.type === 'error') {
+          // Google answered with an error (wrong client id, redirect or app fingerprint): say so,
+          // and keep its code in the log, instead of a vague "try again" (#1315).
+          const code = result.error?.code ?? result.params.error ?? 'unknown';
+          console.warn(`Google sign-in failed: ${code}`, result.error?.message ?? '');
+          props.onError(new ApiError('oauth_provider_error', 400, `Google: ${code}`));
+        } else props.onCancel();
         return;
       }
       const idToken = result.params.id_token;

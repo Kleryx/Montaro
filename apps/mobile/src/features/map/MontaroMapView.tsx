@@ -36,7 +36,9 @@ export interface MontaroMapViewProps {
   cameraRef?: Ref<CameraRef>;
   /** Extra layers from other features (navigation, alerts…): sources, layers, annotations. */
   children?: ReactNode;
-  /** Gets the area at the bottom-left taken by the SOS button. */
+  /** 3D terrain on (the camera tilt is set by the screen, through `cameraRef`). */
+  terrain3d?: boolean;
+  /** Space on the left of the attribution, in points. */
   attributionInset?: number;
 }
 
@@ -55,12 +57,13 @@ export function MontaroMapView({
   mapRef,
   cameraRef,
   children,
-  attributionInset = 96,
+  attributionInset = 12,
+  terrain3d = false,
 }: MontaroMapViewProps): ReactNode {
   const t = useTranslations('mobile-map');
   const { palette, theme, locale } = usePreferences();
   const insets = useSafeAreaInsets();
-  const { state, reload } = useMapStyle(theme as MapTheme, locale, enabledGroups);
+  const { state, reload } = useMapStyle(theme as MapTheme, locale, enabledGroups, terrain3d);
 
   if (state.status === 'loading') {
     return (
@@ -87,10 +90,7 @@ export function MontaroMapView({
         <Text
           accessibilityRole="button"
           onPress={reload}
-          style={[
-            styles.retry,
-            { backgroundColor: palette.brand, color: palette['on-brand'] },
-          ]}
+          style={[styles.retry, { backgroundColor: palette.brand, color: palette['on-brand'] }]}
         >
           {t('retry')}
         </Text>
@@ -132,13 +132,21 @@ export function MontaroMapView({
         {showUserLocation ? <UserLocation heading accuracy animated /> : null}
         {children}
       </Map>
+      {terrain3d && !config.sources.terrain ? (
+        <View
+          accessibilityRole="alert"
+          style={[styles.notice, { top: insets.top + 104, backgroundColor: palette.warning }]}
+        >
+          <Text style={[styles.noticeText, { color: palette['on-warning'] }]}>
+            {'⚠ '}
+            {t('terrain.unavailable')}
+          </Text>
+        </View>
+      ) : null}
       {source === 'cache' ? (
         <View
           accessibilityRole="alert"
-          style={[
-            styles.notice,
-            { top: insets.top + 56, backgroundColor: palette.warning },
-          ]}
+          style={[styles.notice, { top: insets.top + 56, backgroundColor: palette.warning }]}
         >
           <Text style={[styles.noticeText, { color: palette['on-warning'] }]}>
             {'⚠ '}

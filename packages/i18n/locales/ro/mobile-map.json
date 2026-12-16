@@ -15,7 +15,9 @@
     "locateHeading": "Urmărește locația și direcția",
     "locateFree": "Oprește urmărirea locației",
     "compass": "Orientează harta spre nord",
-    "layers": "Straturi hartă"
+    "layers": "Straturi hartă",
+    "terrainOn": "Pornește harta 3D",
+    "terrainOff": "Oprește harta 3D"
   },
   "tracking": {
     "free": "Hartă liberă",
@@ -79,5 +81,8 @@
       "blue": "albastru",
       "yellow": "galben"
     }
+  },
+  "terrain": {
+    "unavailable": "Relieful 3D nu e disponibil acum: harta e doar înclinată."
   }
 }
