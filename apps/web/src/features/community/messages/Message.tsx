@@ -236,7 +236,7 @@ export function MessageItem({
       <div
         className={`max-w-[78%] min-w-0 rounded-[20px] px-4 py-2.5 ${
           message.mine
-            ? `community-bubble-mine ${startsGroup ? 'rounded-tr-md' : ''}`
+            ? `bg-brand text-on-brand ${startsGroup ? 'rounded-tr-md' : ''}`
             : `bg-surface-muted text-text ${startsGroup ? 'rounded-tl-md' : ''}`
         }`}
       >

@@ -289,6 +289,12 @@ export function Composer({ conversationId }: { conversationId: string }) {
           maxLength={MAX_MESSAGE}
           value={text}
           onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            // Enter trimite; Shift+Enter rând nou; nu în timpul compoziției IME.
+            if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            if (!empty && !send.isPending) send.mutate();
+          }}
           placeholder={t('composer.placeholder')}
           className="field-sizing-content max-h-36 w-full resize-none bg-transparent px-4 pt-3 text-base text-text placeholder:text-text-muted focus-visible:outline-none"
         />
