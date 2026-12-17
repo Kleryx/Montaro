@@ -226,7 +226,7 @@ export function AppHeader({ theme }: { theme: ThemePreference }) {
         >
           {t('app.skipToContent')}
         </a>
-        <div className="mx-auto flex h-full max-w-[1440px] items-center gap-3 px-4 lg:gap-6">
+        <div className="mx-auto flex h-full max-w-content items-center gap-3 px-4 lg:gap-6">
           <Link
             href="/"
             aria-label={t('nav.logo')}

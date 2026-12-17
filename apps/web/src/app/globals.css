@@ -40,6 +40,12 @@
   background-color: color-mix(in srgb, currentColor 20%, transparent);
 }
 
+/* One width for the page content, the header and the footer: as on a 1920x1080 laptop. Wider
+   windows get side margins; the map (`/explore`) and the landing hero stay full width (#1443). */
+@utility max-w-content {
+  max-width: 1536px;
+}
+
 @layer base {
 
   /* Checkboxes and radio buttons in the colours of Muntaro (dark fill, white tick), not the
