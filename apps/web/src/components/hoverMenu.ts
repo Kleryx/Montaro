@@ -12,6 +12,9 @@ const openMenu: { close: (() => void) | null } = { close: null };
 export function useHoverMenu() {
   const [open, setOpen] = useState(false);
   const byHover = useRef(false);
+  // Stays set while the menu closes: if the class changed at that moment, the pop animation would
+  // start again on the closing menu and it would flash before it goes (flicker on click).
+  const instant = useRef(false);
   const closeNow = useRef(() => setOpen(false));
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -22,6 +25,7 @@ export function useHoverMenu() {
     if (openMenu.close && openMenu.close !== closeNow.current) openMenu.close();
     openMenu.close = closeNow.current;
     byHover.current = true;
+    instant.current = true;
     setOpen(true);
   };
   const hoverOut = (event: PointerEvent) => {
@@ -40,6 +44,8 @@ export function useHoverMenu() {
       open,
       onOpenChange: (next: boolean) => {
         byHover.current = false;
+        // Only a press that opens the menu brings the pop animation back, never its closing.
+        if (next) instant.current = false;
         setOpen(next);
       },
     },
@@ -62,7 +68,7 @@ export function useHoverMenu() {
         if (byHover.current) event.preventDefault();
       },
       // Opened by hover it appears at once, with no pop animation.
-      className: byHover.current ? 'animate-none' : undefined,
+      className: instant.current ? 'animate-none' : undefined,
     },
   };
 }
