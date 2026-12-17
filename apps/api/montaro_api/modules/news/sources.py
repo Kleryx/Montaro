@@ -7,6 +7,7 @@ Google News); the items of all its feeds are merged.
 import json
 from dataclasses import dataclass
 from functools import lru_cache
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -14,9 +15,13 @@ SOURCE_TYPES = ("news", "salvamont", "guide", "blog")
 CONFIG_PATH = Path(__file__).with_name("sources.json")
 
 
+#: prefixes of the same site's other editions: m.digi24.ro is digi24.ro
+_EDITION = re.compile(r"^(?:www|m|mobile|amp)\.(?=[^.]+\.[^.]+)")
+
+
 def host_of(url: str) -> str:
-    """The host of a link, lower case, without `www.`: the key of a site."""
-    return (urlparse(url).hostname or "").lower().removeprefix("www.")
+    """The host of a link, lower case, without `www.`/`m.`/`mobile.`/`amp.`: the key of a site."""
+    return _EDITION.sub("", (urlparse(url).hostname or "").lower())
 
 
 @dataclass(frozen=True)

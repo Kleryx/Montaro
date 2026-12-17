@@ -14,6 +14,7 @@ import {
   Skeleton,
   SnowflakeIcon,
   SunriseIcon,
+  WindIcon,
 } from '@montaro/ui';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
@@ -49,6 +50,7 @@ const TYPE_ICONS: Record<SourceType, ReactNode> = {
 /** Colour, text colour on that colour (`ink`) and icon of each topic. */
 const CATEGORY_STYLE: Record<Category, { color: string; ink: string; icon: ReactNode }> = {
   safety: { color: '#C62828', ink: '#FFFFFF', icon: <ShieldIcon size={14} /> },
+  weather: { color: '#546E7A', ink: '#FFFFFF', icon: <WindIcon size={14} /> },
   trails: { color: '#F2B705', ink: '#2B2100', icon: <SignpostIcon size={14} /> },
   gear: { color: '#1565C0', ink: '#FFFFFF', icon: <BackpackIcon size={14} /> },
   nature: { color: '#2E7D32', ink: '#FFFFFF', icon: <SunriseIcon size={14} /> },
@@ -138,10 +140,15 @@ function SourceLogo({
 }
 
 /** The icon of the original site of an aggregated item, when we have it. */
+/** The key of a site: host without `www.`/`m.`/`mobile.`/`amp.` (same as `host_of` in the API). */
+function siteHost(url: string): string {
+  return new URL(url).hostname.toLowerCase().replace(/^(?:www|m|mobile|amp)\.(?=[^.]+\.[^.]+)/, '');
+}
+
 function publisherLogo(url: string | null | undefined): string | undefined {
   if (!url) return undefined;
   try {
-    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    const host = siteHost(url);
     return PUBLISHER_LOGOS.has(host) ? `/blog-sources/publishers/${host}.png` : undefined;
   } catch {
     return undefined;
@@ -276,7 +283,6 @@ export function NewsPage() {
   // Every site the articles come from, A to Z; a configured source with no article yet
   // (or an aggregator, such as Google News) is listed too, so the credit is complete.
   const footerSites = useMemo(() => {
-    const hostOf = (url: string) => new URL(url).hostname.toLowerCase().replace(/^www\./, '');
     const rows = new Map<
       string,
       { host: string; name: string; url: string; count: number; logo: ReactNode }
@@ -300,7 +306,7 @@ export function NewsPage() {
       });
     }
     for (const s of allSources) {
-      const host = hostOf(s.url);
+      const host = siteHost(s.url);
       if (rows.has(host)) continue;
       rows.set(host, {
         host,

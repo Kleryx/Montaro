@@ -60,7 +60,15 @@ export const SOURCE_TYPES = ['news', 'salvamont', 'guide', 'blog'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 /** Topics of the articles, from their title and summary (see `categories.py` in the API). */
-export const CATEGORIES = ['safety', 'trails', 'gear', 'nature', 'winter', 'community'] as const;
+export const CATEGORIES = [
+  'safety',
+  'weather',
+  'trails',
+  'gear',
+  'nature',
+  'winter',
+  'community',
+] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** The filters of the page; `site` is the site that wrote the article (host, without www). */

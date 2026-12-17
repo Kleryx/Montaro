@@ -1,7 +1,8 @@
 """Topic of a Blogs article, from its title and feed summary (keywords, no AI).
 
 The first category whose keywords appear wins, in the order of `CATEGORIES`: safety goes before
-winter (an avalanche article is a safety article), gear and nature before trails. No match: the
+weather and winter (an avalanche article is a safety article; a blizzard warning is weather, not
+winter), gear and nature before trails. No match: the
 category stays null (shown as no category), it is never guessed.
 """
 
@@ -13,7 +14,15 @@ CATEGORIES: dict[str, tuple[str, ...]] = {
     "safety": (
         "accident", "siguranta", "salvamont", "salvar", "salvat", "avalans", "risc", "pericol",
         "urgent", "ranit", "disparut", "blocat", "frig", "hipoterm", "reguli", "just culture",
-        "urs", "protej", "reactiona", "ghid montan",
+        "urs", "protej", "reactiona", "ghid montan", "decedat", "gasit mort", "fara suflare",
+        "recuperat", "ratacit", "epuizat",
+    ),
+    # weather warnings and forecasts for the mountains (ANM codes, wind, blizzard, frost)
+    "weather": (
+        "meteo", "anm", "cod galben", "cod portocaliu", "cod rosu", "viscol", "vant", "rafal",
+        "polei", "gerul", "ger ", "furtun", "precipitat", "ploi ", "ploile", "ploaie",
+        "lapovit", "temperatur", "grade celsius", "racire", "canicul", "vizibilitate",
+        "vreme rea", "vreme severa", "vremea la munte", "vremea se", "vremii",
     ),
     "gear": (
         "echipament", "incaltar", "bocanc", "rucsac", "filtr", "aparat", "smartphone", "geaca",
@@ -21,11 +30,11 @@ CATEGORIES: dict[str, tuple[str, ...]] = {
     ),
     "nature": (
         "zimbr", "animal", "faun", "flor", "apus", "rasarit", "apa", "padur", "natur", "pasari",
-        "descult",
+        "descult", "lup", "capre negre", "capra neagra", "biodiversit",
     ),
     "trails": (
         "traseu", "trasee", "creasta", "varf", "lac", "cascad", "pester", "cabana", "cabane",
-        "drumetii potrivite", "tura", "ture", "obiectiv", "orientare",
+        "drumeti", "tura", "ture", "obiectiv", "orientare",
     ),
     "winter": ("iarna", "zapad", "schi", "snowboard", "partie", "gheata", "inghet", "ninsor"),
     "community": (
