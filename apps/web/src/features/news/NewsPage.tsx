@@ -187,11 +187,11 @@ export function NewsPage() {
         <h1 className="text-3xl font-bold">{t('title')}</h1>
       </header>
 
-      <div className="sticky top-0 z-10 -mx-4 mt-5 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+      <div className="sticky top-0 z-10 mt-4 bg-bg py-3">
         <div
           role="group"
           aria-label={t('typeLabel')}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]"
+          className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]"
         >
           <button
             type="button"
@@ -221,7 +221,7 @@ export function NewsPage() {
         <div
           role="group"
           aria-label={t('categoryLabel')}
-          className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]"
+          className="mt-2 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]"
         >
           {CATEGORIES.map((value) => {
             const active = category === value;
