@@ -42,13 +42,14 @@ export function FloatingTabBar({
   const ink = palette.text;
   const muted = palette['text-muted'];
   const accent = palette.accent;
+  const [tap, setTap] = useState({ key: '', count: 0 });
   const onAccent = palette['on-accent'];
 
   return (
     <View
       style={[
         styles.bar,
-        { bottom, backgroundColor: withAlpha(base, 0.9), borderColor: withAlpha(ink, 0.08) },
+        { bottom, backgroundColor: withAlpha(base, 0.95), borderColor: withAlpha(ink, 0.08) },
       ]}
       accessibilityRole="tablist"
     >
@@ -78,6 +79,10 @@ export function FloatingTabBar({
         const active = menu ? menu === tab.menu : focused;
         const label = typeof options.title === 'string' ? options.title : route.name;
         const onPress = (): void => {
+          // Closing an open menu with its own tab is not a choice: no animation then.
+          if (!(tab.menu && menu === tab.menu)) {
+            setTap((last) => ({ key: route.key, count: last.count + 1 }));
+          }
           const event = emitter.emit({
             type: 'tabPress',
             target: route.key,
@@ -107,7 +112,13 @@ export function FloatingTabBar({
                 ]}
               >
                 <View>
-                  <AnimatedTabIcon name={tab.icon} active={active} accent={onAccent} idle={muted} />
+                  <AnimatedTabIcon
+                    name={tab.icon}
+                    active={active}
+                    pulse={tap.key === route.key ? tap.count : 0}
+                    accent={onAccent}
+                    idle={muted}
+                  />
                   {tab.name === 'safety' ? <LiveShareDot /> : null}
                 </View>
                 <Text
@@ -153,40 +164,38 @@ function useReduceMotion(): boolean {
 }
 
 /**
- * A tab icon that comes alive when its tab is chosen, like the shortcuts on the web's landing
+ * A tab icon that comes alive when its tab is tapped, like the shortcuts on the web's landing
  * page: the line draws itself in lime over the dim icon, the shape fills with a light tint and
  * the icon hops once.
  */
 function AnimatedTabIcon({
   name,
   active,
+  pulse,
   accent,
   idle,
 }: {
   name: TabIconName;
   active: boolean;
+  /** Grows by one on each tap of this tab: only a tap plays the animation. */
+  pulse: number;
   accent: string;
   idle: string;
 }): ReactNode {
   const reduce = useReduceMotion();
   const draw = useRef(new Animated.Value(active ? 1 : 0)).current;
   const hop = useRef(new Animated.Value(0)).current;
-  const first = useRef(true);
+  const playing = useRef(false);
 
+  // A tap draws the icon and makes it hop. Nothing else animates it, so a tab that becomes the
+  // chosen one again (when a menu closes) just shows its colour.
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (!active) {
-      draw.stopAnimation();
-      draw.setValue(0);
-      return;
-    }
+    if (pulse === 0) return;
     if (reduce) {
       draw.setValue(1);
       return;
     }
+    playing.current = true;
     draw.setValue(0);
     hop.setValue(0);
     Animated.timing(draw, {
@@ -194,7 +203,9 @@ function AnimatedTabIcon({
       duration: 650,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
-    }).start();
+    }).start(() => {
+      playing.current = false;
+    });
     Animated.sequence([
       Animated.timing(hop, {
         toValue: 1,
@@ -204,7 +215,16 @@ function AnimatedTabIcon({
       }),
       Animated.spring(hop, { toValue: 0, friction: 4, tension: 120, useNativeDriver: true }),
     ]).start();
-  }, [active, reduce, draw, hop]);
+  }, [pulse, reduce, draw, hop]);
+
+  useEffect(() => {
+    if (active && playing.current) return;
+    draw.stopAnimation();
+    hop.stopAnimation();
+    playing.current = false;
+    hop.setValue(0);
+    draw.setValue(active ? 1 : 0);
+  }, [active, draw, hop]);
 
   const shapes = TAB_SHAPES[name];
   return (

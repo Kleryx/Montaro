@@ -71,7 +71,7 @@ export default function TabsLayout(): ReactNode {
             />
           ))}
         </Tabs>
-        {menu ? <TabMenu tab={menu} bottom={space} onClose={close} /> : null}
+        <TabMenu tab={menu} bottom={space} onClose={close} />
       </View>
     </TabBarSpaceContext.Provider>
   );
