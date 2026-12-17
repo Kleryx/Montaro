@@ -124,9 +124,6 @@ export function MontaroMapView({
   return (
     <View style={styles.fill}>
       <Map
-        // A TextureView draws under the Android navigation bar like the rest of the screen; the
-        // default SurfaceView left a light band there, under the floating menu.
-        androidView="texture"
         style={styles.fill}
         mapStyle={styleUri}
         attribution={false}
