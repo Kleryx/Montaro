@@ -507,12 +507,6 @@ function ArticleCard({
         className="pointer-events-none absolute -top-24 -right-20 -z-10 size-64 rounded-full opacity-[0.14] blur-3xl transition-opacity duration-300 group-hover:opacity-30"
         style={{ backgroundColor: accent }}
       />
-      {/* A thin line in the topic's colour along the top edge. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-[0.18] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
-        style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }}
-      />
       <div className="flex min-w-0 items-center gap-3">
         <SourceLogo id={item.source_id} name={item.source_name} size={40} />
         <div className="min-w-0 text-sm">
