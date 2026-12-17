@@ -43,6 +43,20 @@ export function FloatingTabBar({
   const muted = palette['text-muted'];
   const accent = palette.accent;
   const [tap, setTap] = useState({ key: '', count: 0 });
+  // The tab just tapped is shown as chosen at once, not when its screen is ready: otherwise the
+  // previous tab lights up again for a moment (for example when a menu closes) (#1483).
+  const focusedKey = state.routes[state.index]?.key;
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => {
+    setPending(null);
+  }, [focusedKey]);
+  useEffect(() => {
+    if (!pending) return;
+    // If the screen never opens, the bar goes back to the real one.
+    const timer = setTimeout(() => setPending(null), 1500);
+    return () => clearTimeout(timer);
+  }, [pending]);
+  const chosenKey = pending ?? focusedKey;
   const onAccent = palette['on-accent'];
 
   return (
@@ -76,7 +90,7 @@ export function FloatingTabBar({
         const { options } = descriptors[route.key] ?? { options: {} };
         const focused = state.index === index;
         // While a tab's menu is open, that tab is the chosen one.
-        const active = menu ? menu === tab.menu : focused;
+        const active = menu ? menu === tab.menu : route.key === chosenKey;
         const label = typeof options.title === 'string' ? options.title : route.name;
         const onPress = (): void => {
           // Closing an open menu with its own tab is not a choice: no animation then.
@@ -88,7 +102,11 @@ export function FloatingTabBar({
             target: route.key,
             canPreventDefault: true,
           });
-          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+          if (event.defaultPrevented) return;
+          if (!focused) {
+            setPending(route.key);
+            navigateToTab(route.key);
+          }
         };
         return (
           <Pressable
