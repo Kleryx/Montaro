@@ -12,7 +12,6 @@ import {
   ShieldIcon,
   SignpostIcon,
   Skeleton,
-  Select,
   SnowflakeIcon,
   SunriseIcon,
 } from '@montaro/ui';
@@ -34,6 +33,7 @@ import {
 } from './api';
 import { type NewsKey, newsText } from './messages';
 import { PUBLISHER_LOGOS } from './publisher-logos';
+import { SourcePicker } from './SourcePicker';
 
 const TYPE_ICONS: Record<SourceType, ReactNode> = {
   news: <NoteIcon size={16} />,
@@ -352,22 +352,23 @@ export function NewsPage() {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
           {sites.length > 1 || site ? (
-            <Select
-              compact
-              hideLabel
+            <SourcePicker
+              className="w-full sm:w-80"
               label={t('filterLabel')}
-              className="sm:w-80"
-              value={site ?? ''}
-              onValueChange={(value) => write({ site: value || null })}
+              allLabel={t('allSources')}
+              searchLabel={t('searchSources')}
+              noMatch={t('noSourceMatch')}
+              value={site}
+              onChange={(value) => write({ site: value })}
               options={[
-                { value: '', label: t('allSources'), icon: <ListIcon size={18} /> },
                 // The chosen site stays in the list even when the other filters leave it empty.
                 ...(site && !chosenSite
-                  ? [{ value: site, label: `${site} (0)`, icon: <ListIcon size={18} /> }]
+                  ? [{ value: site, label: site, count: 0, icon: <ListIcon size={18} /> }]
                   : []),
                 ...sites.map((s) => ({
                   value: s.host,
-                  label: `${s.name} (${s.count})`,
+                  label: s.name,
+                  count: s.count,
                   icon: siteLogo(s),
                 })),
               ]}
