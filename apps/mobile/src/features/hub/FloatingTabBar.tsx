@@ -47,10 +47,7 @@ export function FloatingTabBar({
 
   return (
     <View
-      style={[
-        styles.bar,
-        { bottom, backgroundColor: base, borderColor: withAlpha(accent, 0.18) },
-      ]}
+      style={[styles.bar, { bottom, backgroundColor: base, borderColor: withAlpha(accent, 0.18) }]}
       accessibilityRole="tablist"
     >
       <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -77,7 +74,6 @@ export function FloatingTabBar({
         const focused = state.index === index;
         // While a tab's menu is open, that tab is the chosen one.
         const active = menu ? menu === tab.menu : focused;
-        const color = active ? accent : withAlpha(ink, 0.7);
         const label = typeof options.title === 'string' ? options.title : route.name;
         const onPress = (): void => {
           const event = emitter.emit({
@@ -112,19 +108,17 @@ export function FloatingTabBar({
                 ]}
               >
                 <View>
-                  <AnimatedTabIcon
-                    name={tab.icon}
-                    active={active}
-                    accent={accent}
-                    idle={withAlpha(ink, 0.7)}
-                  />
+                  <AnimatedTabIcon name={tab.icon} active={active} accent={accent} idle={ink} />
                   {tab.name === 'safety' ? <LiveShareDot /> : null}
                 </View>
                 <Text
                   numberOfLines={1}
                   style={[
                     styles.label,
-                    { color, fontFamily: active ? 'Quicksand_700Bold' : 'Quicksand_600SemiBold' },
+                    {
+                      color: ink,
+                      fontFamily: active ? 'Quicksand_700Bold' : 'Quicksand_600SemiBold',
+                    },
                   ]}
                 >
                   {label}
