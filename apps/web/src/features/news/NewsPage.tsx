@@ -567,25 +567,60 @@ export function NewsPage() {
           <p className="mt-1 text-text-muted">
             {t('sourcesNote')} {t('sourcesCount', { count: String(footerSites.length) })}
           </p>
-          <ul className="mt-4 flex flex-wrap gap-1.5">
-            {footerSites.map((s) => (
-              <li key={s.host}>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={s.host}
-                  className="mt-press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border py-1 pl-1 pr-2.5 text-xs hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+          {/* Endless vertical scroll: the list twice, one under the other, moved up by one copy
+              and started again; about three rows show, faded at the top and bottom. It stops
+              on hover or focus, and does not move for people who asked for reduced motion. */}
+          <div
+            className="news-marquee group/marquee relative mt-4 h-[132px] overflow-hidden motion-reduce:h-auto motion-reduce:overflow-visible"
+            style={
+              {
+                '--marquee-duration': `${Math.max(12, footerSites.length * 0.2)}s`,
+                maskImage:
+                  'linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent)',
+                WebkitMaskImage:
+                  'linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent)',
+              } as CSSProperties
+            }
+          >
+            <div className="news-marquee-track">
+              {[0, 1].map((copy) => (
+                <ul
+                  key={copy}
+                  aria-hidden={copy === 1 ? true : undefined}
+                  className={`flex flex-wrap gap-1.5 pb-1.5 ${copy === 1 ? 'motion-reduce:hidden' : ''}`}
                 >
-                  {s.logo}
-                  <span className="font-medium">{s.name}</span>
-                  {s.count > 0 ? (
-                    <span className="tabular-nums text-text-muted">{s.count}</span>
-                  ) : null}
-                </a>
-              </li>
-            ))}
-          </ul>
+                  {footerSites.map((s) => (
+                    <li key={s.host}>
+                      <a
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={s.host}
+                        tabIndex={copy === 1 ? -1 : undefined}
+                        className="mt-press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-bg py-1 pl-1 pr-2.5 text-xs hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        {s.logo}
+                        <span className="font-medium">{s.name}</span>
+                        {s.count > 0 ? (
+                          <span className="tabular-nums text-text-muted">{s.count}</span>
+                        ) : null}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+            <style>{`
+              @keyframes news-marquee-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+              .news-marquee-track { animation: news-marquee-up var(--marquee-duration) linear infinite; }
+              .news-marquee:hover .news-marquee-track,
+              .news-marquee:focus-within .news-marquee-track { animation-play-state: paused; }
+              @media (prefers-reduced-motion: reduce) {
+                .news-marquee-track { animation: none; }
+                .news-marquee { mask-image: none !important; -webkit-mask-image: none !important; }
+              }
+            `}</style>
+          </div>
         </footer>
       ) : null}
     </section>
