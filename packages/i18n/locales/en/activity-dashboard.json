@@ -7,6 +7,11 @@
   "retry": "Try again",
   "redirecting": "Sending you to sign in…",
   "empty": "You have no activities in this period.",
+  "emptyHint": "The charts fill in after you record or import an activity.",
+  "showYears": "See the last 5 years",
+  "addActivity": "Add an activity",
+  "detailsFailed": "The types and your longest outings could not be loaded.",
+  "detailsTruncated": "You have too many activities in this period to show the types and the longest outings. Choose a year.",
   "unknown": "unknown",
   "filters": {
     "period": "Group by",
@@ -26,14 +31,28 @@
     "distance": "Distance",
     "movingTime": "Moving time",
     "ascent": "Ascent",
-    "ascentNote": "Activities without a known ascent do not count towards ascent."
+    "partial": "Some activities do not have every value. Unknown values are not added to the total."
   },
   "chart": {
     "title": "Charts",
     "distance": "Distance",
     "ascent": "Ascent",
     "table": "Show the data as a table",
-    "period": "Period"
+    "period": "Period",
+    "count": "Activities",
+    "movingTime": "Moving time",
+    "none": "Nothing to show in this period",
+    "hours": "h"
+  },
+  "byType": {
+    "title": "By activity type"
+  },
+  "highlights": {
+    "title": "Your longest outings",
+    "distance": "Longest distance",
+    "movingTime": "Longest moving time",
+    "ascent": "Most ascent",
+    "altitude": "Highest altitude"
   },
   "map": {
     "title": "My tracks",

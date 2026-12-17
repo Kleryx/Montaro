@@ -7,6 +7,11 @@
   "retry": "Încearcă din nou",
   "redirecting": "Te trimitem la autentificare…",
   "empty": "Nu ai activități în această perioadă.",
+  "emptyHint": "Graficele se umplu după ce înregistrezi sau imporți o activitate.",
+  "showYears": "Vezi ultimii 5 ani",
+  "addActivity": "Adaugă o activitate",
+  "detailsFailed": "Tipurile și turele cele mai lungi nu s-au putut încărca.",
+  "detailsTruncated": "Ai prea multe activități în perioada asta ca să arătăm tipurile și turele cele mai lungi. Alege un an.",
   "unknown": "necunoscut",
   "filters": {
     "period": "Grupare",
@@ -26,14 +31,28 @@
     "distance": "Distanță",
     "movingTime": "Timp în mișcare",
     "ascent": "Urcare",
-    "ascentNote": "Activitățile fără urcare cunoscută nu se adună la urcare."
+    "partial": "Unele activități nu au toate valorile. Ce e necunoscut nu se adună la total."
   },
   "chart": {
     "title": "Grafice",
     "distance": "Distanță",
     "ascent": "Urcare",
     "table": "Vezi datele ca tabel",
-    "period": "Perioadă"
+    "period": "Perioadă",
+    "count": "Activități",
+    "movingTime": "Timp în mișcare",
+    "none": "Nimic de arătat în perioada asta",
+    "hours": "h"
+  },
+  "byType": {
+    "title": "Pe tipuri de activitate"
+  },
+  "highlights": {
+    "title": "Cele mai lungi ture ale tale",
+    "distance": "Cea mai mare distanță",
+    "movingTime": "Cel mai mult timp în mișcare",
+    "ascent": "Cea mai mare urcare",
+    "altitude": "Altitudinea maximă"
   },
   "map": {
     "title": "Traseele mele",
