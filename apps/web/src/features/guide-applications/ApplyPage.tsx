@@ -135,6 +135,7 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
       </h2>
       {alert ? <Callout variant="critical" title={alert} /> : null}
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
         <Input
           label={f.name}
           value={name}
@@ -143,6 +144,16 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
           error={errors.name ? v.name : undefined}
           autoComplete="name"
         />
+        <Input
+          type="number"
+          label={f.years}
+          value={years}
+          min={0}
+          max={60}
+          onChange={(e) => setYears(e.target.value)}
+          error={errors.years ? v.years : undefined}
+        />
+        </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-bio`} className="font-semibold">
             {f.bio}
@@ -151,7 +162,7 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
             id={`${id}-bio`}
             value={bio}
             maxLength={2000}
-            rows={4}
+            rows={3}
             onChange={(e) => setBio(e.target.value)}
             className="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-base text-text"
           />
@@ -191,15 +202,7 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
             </label>
           ))}
         </fieldset>
-        <Input
-          type="number"
-          label={f.years}
-          value={years}
-          min={0}
-          max={60}
-          onChange={(e) => setYears(e.target.value)}
-          error={errors.years ? v.years : undefined}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
         <Input
           label={f.certification}
           hint={f.certificationHint}
@@ -217,6 +220,8 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
           onChange={(e) => setContact(e.target.value)}
           error={errors.contact ? v.contact : undefined}
         />
+        </div>
+        <div className="flex flex-wrap gap-x-6">
         <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
@@ -235,6 +240,7 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
           />
           {f.published}
         </label>
+        </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-file`} className="font-semibold">
             {f.file}
