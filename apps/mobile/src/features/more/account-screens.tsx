@@ -274,7 +274,15 @@ export function GearListScreen({ id }: { id: string }): ReactNode {
 /** The heart of a trail or a place: filled when it is a favourite. One tap adds or removes it. */
 export function useFavorite(kind: 'trail' | 'place', id: string | null | undefined) {
   const client = useQueryClient();
-  const ids = useQuery({ queryKey: favoriteIdsKey, queryFn: ({ signal }) => fetchFavoriteIds(signal), retry: false });
+  // Every trail card reads this list: a failed read (signed out) is not tried again by each card
+  // that appears while scrolling, or the hearts would come and go and the list would flicker.
+  const ids = useQuery({
+    queryKey: favoriteIdsKey,
+    queryFn: ({ signal }) => fetchFavoriteIds(signal),
+    retry: false,
+    retryOnMount: false,
+    staleTime: 60_000,
+  });
   const on = Boolean(id && (kind === 'trail' ? ids.data?.trails : ids.data?.places)?.includes(id));
   const mutation = useMutation({
     mutationFn: (next: boolean) => setFavorite(kind, id ?? '', next),
@@ -286,7 +294,8 @@ export function useFavorite(kind: 'trail' | 'place', id: string | null | undefin
   });
   return {
     on,
-    signedOut: ids.isError,
+    // No heart until the list is known, so a card does not change size when it arrives.
+    signedOut: ids.data === undefined,
     busy: mutation.isPending,
     failed: mutation.isError,
     toggle: () => {
