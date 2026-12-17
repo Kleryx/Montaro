@@ -114,6 +114,11 @@
     "close": "Închide lista"
   },
   "trailsPage": {
+    "view": {
+      "label": "Mod de afișare",
+      "grid": "Grilă",
+      "list": "Listă"
+    },
     "title": "Trasee",
     "intro": "Toate traseele active, cu filtre și sortare. Datele lipsă apar ca „necunoscut”.",
     "searchLabel": "Caută un traseu după nume sau marcaj",

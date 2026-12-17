@@ -114,6 +114,11 @@
     "close": "Close the list"
   },
   "trailsPage": {
+    "view": {
+      "label": "View",
+      "grid": "Grid",
+      "list": "List"
+    },
     "title": "Trails",
     "intro": "All active trails, with filters and sorting. Missing data is shown as “unknown”.",
     "searchLabel": "Search a trail by name or marking",
