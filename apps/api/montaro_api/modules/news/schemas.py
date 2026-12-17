@@ -14,6 +14,7 @@ class NewsItemOut(BaseModel):
     title: str
     url: str
     summary: str | None
+    category: str | None  # safety, gear, nature, trails, winter, community; null: none
     published_at: datetime | None  # null means unknown
 
 

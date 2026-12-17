@@ -1,10 +1,12 @@
 'use client';
 
 import {
-  Badge,
+  BackpackIcon,
   Button,
   Callout,
+  ChatIcon,
   EmptyState,
+  InfoIcon,
   ListIcon,
   MountainIcon,
   NoteIcon,
@@ -12,6 +14,8 @@ import {
   ShieldIcon,
   SignpostIcon,
   Skeleton,
+  SnowflakeIcon,
+  SunriseIcon,
 } from '@montaro/ui';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
@@ -20,7 +24,15 @@ import { type ReactNode, useCallback, useMemo } from 'react';
 
 import { usePathname, useRouter } from '@/i18n/navigation';
 
-import { SOURCE_TYPES, type NewsItem, type SourceType, fetchNews, newsKey } from './api';
+import {
+  CATEGORIES,
+  type Category,
+  type NewsItem,
+  SOURCE_TYPES,
+  type SourceType,
+  fetchNews,
+  newsKey,
+} from './api';
 import { type NewsKey, newsText } from './messages';
 
 const TYPE_ICONS: Record<SourceType, ReactNode> = {
@@ -29,6 +41,37 @@ const TYPE_ICONS: Record<SourceType, ReactNode> = {
   guide: <SignpostIcon size={16} />,
   blog: <MountainIcon size={16} />,
 };
+
+/**
+ * Colour and icon of each topic. The label always says the topic; the colour only helps to scan.
+ * The colours are dark enough for white icons on them, in the light and the dark theme.
+ */
+const CATEGORY_STYLE: Record<Category, { color: string; icon: ReactNode }> = {
+  safety: { color: '#C62828', icon: <ShieldIcon size={14} /> },
+  trails: { color: '#2E7D32', icon: <SignpostIcon size={14} /> },
+  gear: { color: '#1565C0', icon: <BackpackIcon size={14} /> },
+  winter: { color: '#0277BD', icon: <SnowflakeIcon size={14} /> },
+  nature: { color: '#8D6E00', icon: <SunriseIcon size={14} /> },
+  community: { color: '#6A1B9A', icon: <ChatIcon size={14} /> },
+};
+
+function isCategory(value: string | null | undefined): value is Category {
+  return value != null && (CATEGORIES as readonly string[]).includes(value);
+}
+
+/** A round colour dot with the white icon of the topic. */
+function CategoryDot({ category, size = 24 }: { category: Category; size?: number }) {
+  const style = CATEGORY_STYLE[category];
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex shrink-0 items-center justify-center rounded-full text-white"
+      style={{ backgroundColor: style.color, width: size, height: size }}
+    >
+      {style.icon}
+    </span>
+  );
+}
 
 function isSourceType(value: string | null): value is SourceType {
   return value !== null && (SOURCE_TYPES as readonly string[]).includes(value);
@@ -41,7 +84,7 @@ function formatDate(iso: string, locale: string): string {
   }).format(new Date(iso));
 }
 
-/** The type and source chosen on the page, kept in the URL (`?type=…&source=…`) so a link keeps them. */
+/** Type, source and topic chosen on the page, kept in the URL (`?type=…&source=…&category=…`). */
 function useNewsFilters() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -49,11 +92,13 @@ function useNewsFilters() {
   const rawType = searchParams.get('type');
   const type = isSourceType(rawType) ? rawType : null;
   const source = searchParams.get('source') || null;
+  const rawCategory = searchParams.get('category');
+  const category = isCategory(rawCategory) ? rawCategory : null;
 
   const write = useCallback(
-    (next: { type: SourceType | null; source: string | null }) => {
+    (next: { type?: SourceType | null; source?: string | null; category?: Category | null }) => {
       const params = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(next)) {
+      for (const [key, value] of Object.entries(next) as [string, string | null][]) {
         if (value) params.set(key, value);
         else params.delete(key);
       }
@@ -63,16 +108,17 @@ function useNewsFilters() {
     [pathname, router, searchParams],
   );
 
-  return { type, source, write };
+  return { type, source, category, write };
 }
 
 export function NewsPage() {
   const locale = useLocale();
   const t = (key: NewsKey, values?: Record<string, string>) => newsText(locale, key, values);
-  const { type, source, write } = useNewsFilters();
+  const { type, source, category, write } = useNewsFilters();
+  const clearAll = () => write({ type: null, source: null, category: null });
   const query = useInfiniteQuery({
-    queryKey: newsKey(source, type),
-    queryFn: ({ pageParam, signal }) => fetchNews(source, type, pageParam, signal),
+    queryKey: newsKey(source, type, category),
+    queryFn: ({ pageParam, signal }) => fetchNews(source, type, pageParam, signal, category),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
     // The tabs and the list stay while the next filter loads, so the bar does not jump.
@@ -84,6 +130,7 @@ export function NewsPage() {
   const items = pages.flatMap((page) => page.items);
   const allSources = useMemo(() => pages[0]?.sources ?? [], [pages]);
   const typeName = (value: string) => t(`type_${value}` as NewsKey);
+  const categoryName = (value: Category) => t(`category_${value}` as NewsKey);
 
   // Only the types that have at least one source: an empty tab would only lead to an empty list.
   const sourceCount = useMemo(() => {
@@ -96,7 +143,7 @@ export function NewsPage() {
     : SOURCE_TYPES;
   const sources = type ? allSources.filter((s) => s.type === type) : allSources;
   const chosenSource = allSources.find((s) => s.id === source);
-  const filtered = type !== null || source !== null;
+  const filtered = type !== null || source !== null || category !== null;
 
   const tab = (active: boolean) =>
     `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -143,6 +190,33 @@ export function NewsPage() {
             </button>
           ))}
         </div>
+        <div
+          role="group"
+          aria-label={t('categoryLabel')}
+          className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]"
+        >
+          {CATEGORIES.map((value) => {
+            const active = category === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => write({ category: active ? null : value })}
+                className={`mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border py-1 pl-1.5 pr-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  active
+                    ? 'border-transparent font-semibold text-white'
+                    : 'border-border bg-surface text-text hover:bg-surface-muted'
+                }`}
+                style={active ? { backgroundColor: CATEGORY_STYLE[value].color } : undefined}
+              >
+                <CategoryDot category={value} size={28} />
+                {categoryName(value)}
+                {active ? <span aria-hidden="true">✕</span> : null}
+              </button>
+            );
+          })}
+        </div>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           {sources.length > 1 ? (
             <Select
@@ -168,25 +242,21 @@ export function NewsPage() {
                   ? null
                   : chosenSource
                     ? t('showingSource', { name: chosenSource.name })
-                    : t('showingType', {
-                        type: type ? typeName(type) : '',
-                        count: String(sources.length),
-                      })}
+                    : type
+                      ? t('showingType', { type: typeName(type), count: String(sources.length) })
+                      : null}
+                {category ? ` ${t('showingCategory', { category: categoryName(category) })}` : null}
               </span>
               <button
                 type="button"
                 className="min-h-11 font-medium text-text underline underline-offset-2"
-                onClick={() => write({ type: null, source: null })}
+                onClick={clearAll}
               >
                 {t('clearFilters')}
               </button>
             </p>
           ) : null}
         </div>
-      </div>
-
-      <div className="mt-4">
-        <Callout variant="warning" title={t('disclaimer')} />
       </div>
 
       {query.isPending ? (
@@ -214,7 +284,7 @@ export function NewsPage() {
           title={filtered ? t('emptyFiltered') : t('empty')}
           action={
             filtered ? (
-              <Button variant="secondary" onClick={() => write({ type: null, source: null })}>
+              <Button variant="secondary" onClick={clearAll}>
                 {t('clearFilters')}
               </Button>
             ) : undefined
@@ -223,7 +293,13 @@ export function NewsPage() {
       ) : (
         <ul className="mt-6 flex flex-col gap-4">
           {items.map((item) => (
-            <ArticleCard key={item.id} item={item} locale={locale} t={t} typeName={typeName} />
+            <ArticleCard
+              key={item.id}
+              item={item}
+              locale={locale}
+              t={t}
+              categoryName={categoryName}
+            />
           ))}
         </ul>
       )}
@@ -239,6 +315,12 @@ export function NewsPage() {
           </Button>
         </div>
       ) : null}
+
+      {/* Public sources are not guaranteed (product rule): a quiet note under the list. */}
+      <p className="mt-10 flex gap-2 border-t border-border pt-4 text-xs text-text-muted">
+        <InfoIcon />
+        <span>{t('disclaimer')}</span>
+      </p>
     </section>
   );
 }
@@ -247,22 +329,36 @@ function ArticleCard({
   item,
   locale,
   t,
-  typeName,
+  categoryName,
 }: {
   item: NewsItem;
   locale: string;
   t: (key: NewsKey, values?: Record<string, string>) => string;
-  typeName: (value: string) => string;
+  categoryName: (value: Category) => string;
 }) {
-  const icon = isSourceType(item.source_type) ? TYPE_ICONS[item.source_type] : null;
+  const typeIcon = isSourceType(item.source_type) ? TYPE_ICONS[item.source_type] : null;
+  const category = isCategory(item.category) ? item.category : null;
   return (
-    <li className="group relative rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
+    <li className="group relative overflow-hidden rounded-xl border border-border bg-surface p-5 pl-6 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
+      {category ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-1.5"
+          style={{ backgroundColor: CATEGORY_STYLE[category].color }}
+        />
+      ) : null}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
-        <Badge className="inline-flex items-center gap-1.5">
-          {icon}
-          {typeName(item.source_type)}
-        </Badge>
-        <span className="font-medium text-text">{item.source_name}</span>
+        {category ? (
+          <span className="inline-flex items-center gap-1.5 font-semibold text-text">
+            <CategoryDot category={category} size={22} />
+            {categoryName(category)}
+          </span>
+        ) : null}
+        {category ? <span aria-hidden="true">·</span> : null}
+        <span className="inline-flex items-center gap-1.5">
+          {typeIcon}
+          {item.source_name}
+        </span>
         <span aria-hidden="true">·</span>
         <span>
           {item.published_at ? formatDate(item.published_at, locale) : t('dateUnknownShort')}

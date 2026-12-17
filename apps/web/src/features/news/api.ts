@@ -12,19 +12,22 @@ export const newsItemSchema = z.object({
   title: z.string(),
   url: z.string(),
   summary: z.string().nullable(),
+  category: z.string().nullable().optional(),
   published_at: z.string().nullable(),
 });
 
 export const newsListSchema = z.object({
   items: z.array(newsItemSchema),
   next_cursor: z.string().nullable(),
-  sources: z.array(z.object({
+  sources: z.array(
+    z.object({
       id: z.string(),
       name: z.string(),
       url: z.string(),
       type: z.string(),
       verified_at: z.string().nullable(),
-    }),),
+    }),
+  ),
 });
 
 export type NewsItem = z.infer<typeof newsItemSchema>;
@@ -36,8 +39,16 @@ export const NEWS_PAGE_SIZE = 20;
 export const SOURCE_TYPES = ['news', 'salvamont', 'guide', 'blog'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
-export function newsKey(source: string | null, type: SourceType | null) {
-  return ['news', source, type] as const;
+/** Topics of the articles, from their title and summary (see `categories.py` in the API). */
+export const CATEGORIES = ['safety', 'trails', 'gear', 'winter', 'nature', 'community'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export function newsKey(
+  source: string | null,
+  type: SourceType | null,
+  category: Category | null = null,
+) {
+  return ['news', source, type, category] as const;
 }
 
 export function fetchNews(
@@ -45,10 +56,12 @@ export function fetchNews(
   type: SourceType | null,
   cursor: string | null,
   signal?: AbortSignal,
+  category: Category | null = null,
 ): Promise<NewsList> {
   const params = new URLSearchParams({ limit: String(NEWS_PAGE_SIZE) });
   if (source) params.set('source', source);
   if (type) params.set('type', type);
+  if (category) params.set('category', category);
   if (cursor) params.set('cursor', cursor);
   return apiFetch(`/api/v1/news?${params.toString()}`, { schema: newsListSchema, signal });
 }

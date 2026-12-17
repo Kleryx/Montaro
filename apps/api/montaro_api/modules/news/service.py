@@ -26,12 +26,15 @@ async def list_items(
     cursor: str | None,
     source_id: str | None,
     source_ids: list[str] | None = None,
+    category: str | None = None,
 ) -> tuple[list[Document], str | None]:
     query: Document = {}
     if source_id and (source_ids is None or source_id in source_ids):
         query["source_id"] = source_id
     elif source_ids is not None:  # filtered by type: only the sources of that type
         query["source_id"] = {"$in": [] if source_id else source_ids}
+    if category:
+        query["category"] = category
     if cursor:
         when, ident = decode_cursor(cursor)
         query["$or"] = [{"sort_at": {"$lt": when}}, {"sort_at": when, "_id": {"$lt": ident}}]

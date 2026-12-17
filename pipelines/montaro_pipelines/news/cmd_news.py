@@ -6,6 +6,7 @@ from typing import Annotated, Any
 
 import httpx
 import typer
+from montaro_api.modules.news.categories import categorize
 from montaro_api.modules.news.feed import FeedItem, mentions_mountains, parse_feed
 from montaro_api.modules.news.schema import NEWS_ITEMS
 from montaro_api.modules.news.sources import NewsSource, load_config
@@ -38,6 +39,7 @@ def store_items(db: Database[dict[str, Any]], source: NewsSource, items: list[Fe
             "source_id": source.id,
             "title": item.title,
             "summary": item.summary,
+            "category": categorize(item.title, item.summary),
             "published_at": item.published_at,
             "fetched_at": now,
         }

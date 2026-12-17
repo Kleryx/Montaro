@@ -19,6 +19,7 @@ VALIDATORS = {
                 "title": {"bsonType": "string"},
                 "url": {"bsonType": "string"},
                 "summary": {"bsonType": ["string", "null"]},
+                "category": {"bsonType": ["string", "null"]},
                 "published_at": {"bsonType": ["date", "null"]},
                 "sort_at": {"bsonType": "date"},
                 "fetched_at": {"bsonType": "date"},

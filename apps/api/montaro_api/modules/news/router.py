@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
 from montaro_api.modules.news import service
+from montaro_api.modules.news.categories import CATEGORY_IDS
 from montaro_api.modules.news.schemas import NewsItemOut, NewsList, NewsSourceOut
 from montaro_api.modules.news.sources import SOURCE_TYPES, load_config
 
@@ -20,14 +21,17 @@ async def list_news(
     cursor: str | None = None,
     source: Annotated[str | None, Query(max_length=40)] = None,
     type: Annotated[str | None, Query(max_length=20)] = None,
+    category: Annotated[str | None, Query(max_length=20)] = None,
 ) -> NewsList:
     """Newest first. Each item links to the original article; the text is never copied."""
     config = load_config()
     by_id = {s.id: s for s in config.sources}
     if type is not None and type not in SOURCE_TYPES:
         raise AppError("invalid_type", 422, "The source type is not valid.")
+    if category is not None and category not in CATEGORY_IDS:
+        raise AppError("invalid_category", 422, "The category is not valid.")
     source_ids = [s.id for s in config.sources if s.type == type] if type else None
-    docs, next_cursor = await service.list_items(db, limit, cursor, source, source_ids)
+    docs, next_cursor = await service.list_items(db, limit, cursor, source, source_ids, category)
     items = []
     for doc in docs:
         src = by_id.get(doc["source_id"])
@@ -43,6 +47,7 @@ async def list_news(
                 title=doc["title"],
                 url=doc["url"],
                 summary=doc.get("summary"),
+                category=doc.get("category"),
                 published_at=doc.get("published_at"),
             )
         )
