@@ -1,6 +1,13 @@
 'use client';
 
-import { Skeleton } from '@montaro/ui';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  MoreIcon,
+  Skeleton,
+} from '@montaro/ui';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Fragment, useEffect, useRef, useState } from 'react';
@@ -24,7 +31,7 @@ import { ChatAvatar } from './ChatAvatar';
 import { Composer } from './Composer';
 import { MessageItem } from './Message';
 import { POLL_MS } from './useChatStream';
-import { Button, ConfirmDialog, Detail, Icon, LoadError } from '../ui';
+import { Button, ConfirmDialog, Detail, Icon, LoadError, RoundButton } from '../ui';
 
 export function conversationName(c: Conversation, fallback: string): string {
   if (c.kind === 'club') return c.club?.name || fallback;
@@ -89,18 +96,23 @@ function Header({ conversation }: { conversation: Conversation }) {
         </Button>
       ) : null}
       {other ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          icon={<Icon name="block" className="size-4" />}
-          onClick={() => {
-            block.reset();
-            setConfirming('block');
-          }}
-        >
-          <span className="max-sm:sr-only">{t('block')}</span>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <RoundButton type="button" label={t('menu')} icon={<MoreIcon />} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem
+              className="text-critical-text"
+              onSelect={() => {
+                block.reset();
+                setConfirming('block');
+              }}
+            >
+              <Icon name="block" className="size-4" />
+              {t('block')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
       <ConfirmDialog
         open={confirming === 'leave'}

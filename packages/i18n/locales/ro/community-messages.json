@@ -21,6 +21,7 @@
   "back": "Înapoi la conversații",
   "members": "{count, plural, one {# membru} few {# membri} other {# de membri}}",
   "leave": "Părăsește grupul",
+  "menu": "Opțiunile conversației",
   "block": "Blochează",
   "actionFailed": "Nu am putut face asta. Încearcă din nou.",
   "cannotWrite": "Nu mai poți scrie în această conversație: trebuie să fiți prieteni, să vă urmăriți reciproc sau să fiți în același club. Mesajele de până acum rămân.",
