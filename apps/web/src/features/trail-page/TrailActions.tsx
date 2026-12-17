@@ -12,6 +12,8 @@ import {
 } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 
+import './trail-actions.css';
+
 import { API_URL } from '@/lib/api';
 import { FlyoverButton } from '@/features/map-flyover/FlyoverButton';
 import { FavoriteButton } from '@/features/favorites/FavoriteButton';

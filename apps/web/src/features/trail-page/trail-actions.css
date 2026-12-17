@@ -1,0 +1,71 @@
+/* The buttons of the trail page (#1459): the same hover as the shortcuts of the first section of
+   the landing page (landing.css): the icon grows to 1.2x, tilts a little, lifts 2px and takes its
+   colour over 300ms; a press shrinks the button. It also runs on keyboard focus. The `.mt-ico`
+   rules in globals.css stay as the base; these selectors are more specific and replace the move. */
+.mt-ico :is(a, button) {
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+.mt-ico :is(a, button):active {
+  transform: scale(0.95);
+}
+.mt-ico :is(a, button) svg {
+  overflow: visible;
+  transition: transform 300ms ease-out, color 300ms ease-out;
+}
+.mt-ico.mt-ico-route :is(a, button):is(:hover, :focus-visible) svg {
+  animation: none;
+  transform: translate(2px, -2px) rotate(-8deg) scale(1.2);
+  color: #d7263d;
+}
+.mt-ico.mt-ico-swap :is(a, button):is(:hover, :focus-visible) svg {
+  transform: translateY(-2px) rotate(180deg) scale(1.2);
+  color: #1e5bb8;
+}
+.mt-ico.mt-ico-down :is(a, button):is(:hover, :focus-visible) svg {
+  animation: none;
+  transform: translateY(2px) scale(1.2);
+  color: #2e9e5b;
+}
+.mt-ico.mt-ico-3d :is(a, button):is(:hover, :focus-visible) svg {
+  transform: translateY(-2px) rotate(-8deg) scale(1.2);
+  color: #2e9e5b;
+}
+.mt-ico.mt-ico-plus :is(a, button):is(:hover, :focus-visible) svg {
+  transform: rotate(90deg) scale(1.2);
+  color: #c98a0a;
+}
+.mt-ico.mt-ico-heart :is(a, button):not([aria-pressed='true']):is(:hover, :focus-visible) svg {
+  animation: none;
+  transform: translateY(-2px) scale(1.2);
+  color: #e0485a;
+}
+.mt-ico.mt-ico-share :is(a, button):is(:hover, :focus-visible) svg {
+  transform: translateY(-2px) scale(1.2);
+  color: #1e5bb8;
+}
+.mt-ico.mt-ico-flag :is(a, button):is(:hover, :focus-visible) svg {
+  animation: none;
+  transform: translateY(-2px) rotate(-8deg) scale(1.2);
+  color: #e0703a;
+}
+.mt-ico.mt-ico-watch :is(a, button):is(:hover, :focus-visible) svg {
+  animation: none;
+  transform: translateY(-2px) rotate(6deg) scale(1.2);
+  color: #1e5bb8;
+}
+.mt-ico.mt-ico-print :is(a, button):is(:hover, :focus-visible) svg {
+  animation: none;
+  transform: translateY(-2px) scale(1.2);
+  color: #8a6fd6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-ico :is(a, button),
+  .mt-ico :is(a, button) svg {
+    transition: none;
+  }
+  .mt-ico :is(a, button):active,
+  .mt-ico.mt-ico :is(a, button):is(:hover, :focus-visible) svg,
+  .mt-ico.mt-ico-heart :is(a, button):not([aria-pressed='true']):is(:hover, :focus-visible) svg {
+    transform: none;
+  }
+}
