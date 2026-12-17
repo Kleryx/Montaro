@@ -103,6 +103,8 @@ export const PUBLISHER_LOGOS: ReadonlySet<string> = new Set([
   'tribuna.ro',
   'turdanews.net',
   'tvmneamt.ro',
+  'tvrinfo.ro',
+  'u-bt.ro',
   'universulargesean.ro',
   'weradio.ro',
   'zch.ro',
