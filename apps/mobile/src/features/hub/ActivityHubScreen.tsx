@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { Text } from '@/components/ui/Text';
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import { ActivityLinks } from './links';
 
@@ -11,8 +12,9 @@ import { ActivityLinks } from './links';
 export function ActivityHubScreen(): ReactNode {
   const t = useTranslations('mobile-common');
   const { palette } = usePreferences();
+  const space = useTabBarSpace();
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={[styles.container, { paddingBottom: 16 + space }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
         {t('hub.activityTitle')}
       </Text>

@@ -8,6 +8,7 @@ import { StatusIcon } from '@/components/ui/StatusIcon';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import { MIN_QUERY_LENGTH, type Suggestion, type TrailSummary } from './api';
 import { Chip, FiltersSheet } from './FiltersSheet';
@@ -28,6 +29,7 @@ const MAX_QUERY_LENGTH = 100;
 
 /** The Explore tab: search with suggestions, filters, sorting, list or map of trails. */
 export function ExploreScreen(): ReactNode {
+  const space = useTabBarSpace();
   const t = useTranslations('mobile-explore');
   const { palette } = usePreferences();
   const router = useRouter();
@@ -275,7 +277,7 @@ export function ExploreScreen(): ReactNode {
           data={items}
           keyExtractor={(trail) => trail.id}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, { paddingBottom: 24 + space }]}
           accessibilityLabel={t('results.label')}
           renderItem={({ item }) => (
             <TrailCard trail={item} badge={savedBadge} onOpen={onOpenTrail} />

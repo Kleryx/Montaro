@@ -28,6 +28,7 @@ import { Text } from '@/components/ui/Text';
 import { useMe } from '@/features/auth';
 import { peakIcon } from '@/features/hub/icons';
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import {
   fetchMyTours,
@@ -47,6 +48,7 @@ import { formatDateTime, formatDuration, formatKm, formatMeters, formatMoney } f
 
 /** The peaks, highest first as the server lists them, with a search by name. */
 export function PeaksList({ header }: { header?: ReactNode }): ReactNode {
+  const space = useTabBarSpace();
   const t = useTranslations('mobile-more');
   const { palette, locale } = usePreferences();
   const router = useRouter();
@@ -83,7 +85,7 @@ export function PeaksList({ header }: { header?: ReactNode }): ReactNode {
       data={items}
       keyExtractor={(peak) => peak.id}
       ListHeaderComponent={top}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: 40 + space }]}
       style={{ backgroundColor: palette.bg }}
       onEndReachedThreshold={0.4}
       onEndReached={() => {
@@ -179,6 +181,7 @@ function TourCard({ tour }: { tour: Tour }): ReactNode {
 }
 
 function ToursFeed({ header }: { header?: ReactNode }): ReactNode {
+  const space = useTabBarSpace();
   const t = useTranslations('mobile-more');
   const { palette } = usePreferences();
   const [free, setFree] = useState(false);
@@ -194,7 +197,7 @@ function ToursFeed({ header }: { header?: ReactNode }): ReactNode {
       data={items}
       keyExtractor={(tour) => tour.id}
       style={{ backgroundColor: palette.bg }}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: 40 + space }]}
       ListHeaderComponent={
         <View style={styles.listHead}>
           {header}

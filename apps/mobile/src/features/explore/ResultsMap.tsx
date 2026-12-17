@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { MontaroMapView } from '@/features/map/MontaroMapView';
 import { TrailHighlight, TrailPickCard, useTrailPick } from '@/features/map/TrailPick';
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import type { TrailSummary } from './api';
 
@@ -34,6 +35,7 @@ export function startBounds(
  * over the see-through others; a tap opens the card of a trail (or the list, on a shared stretch).
  */
 export function ResultsMap({ trails }: { trails: readonly TrailSummary[] }): ReactNode {
+  const space = useTabBarSpace();
   const t = useTranslations('mobile-explore');
   const { palette } = usePreferences();
   const router = useRouter();
@@ -94,7 +96,7 @@ export function ResultsMap({ trails }: { trails: readonly TrailSummary[] }): Rea
         onOpen={(slug) => router.push({ pathname: '/trail/[slug]', params: { slug } })}
       />
       {ids.length === 0 ? (
-        <View style={[styles.note, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+        <View style={[styles.note, { bottom: 12 + space, backgroundColor: palette.surface, borderColor: palette.border }]}>
           <Text style={[styles.noteText, { color: palette.text }]}>{t('map.noPositions')}</Text>
         </View>
       ) : null}

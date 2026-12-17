@@ -11,6 +11,7 @@ import { useTranslations } from 'use-intl';
 
 import { webUrl } from '@/features/auth/config';
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import {
   availableToggles,
@@ -36,6 +37,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
   const { palette, locale } = usePreferences();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const space = useTabBarSpace();
   const mapRef = useRef<MapRef>(null);
   const cameraRef = useRef<CameraRef>(null);
 
@@ -182,7 +184,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
         </View>
       ) : null}
       {layersOpen ? (
-        <View style={styles.panel}>
+        <View style={[styles.panel, { bottom: 88 + space }]}>
           <LayersPanel
             choices={choices}
             toggles={availableToggles(sources)}
@@ -194,7 +196,7 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
         </View>
       ) : null}
       <TrailPickCard pick={pick} onOpen={openTrail} />
-      <View style={styles.controls} pointerEvents="box-none">
+      <View style={[styles.controls, { bottom: 16 + space }]} pointerEvents="box-none">
         <MapControls
           mode={mode}
           bearing={bearing}

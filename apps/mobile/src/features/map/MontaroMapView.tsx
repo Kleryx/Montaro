@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import { MapAttribution } from './MapAttribution';
 import { fromCameraTracking, toCameraTracking, type TrackingMode } from './tracking';
@@ -72,6 +73,7 @@ export function MontaroMapView({
   const t = useTranslations('mobile-map');
   const { palette, theme, locale } = usePreferences();
   const insets = useSafeAreaInsets();
+  const space = useTabBarSpace();
   const { state, reload } = useMapStyle(
     theme as MapTheme,
     locale,
@@ -173,7 +175,7 @@ export function MontaroMapView({
       ) : null}
       <View
         pointerEvents="box-none"
-        style={[styles.attribution, { left: attributionInset, bottom: 8 }]}
+        style={[styles.attribution, { left: attributionInset, bottom: 8 + space }]}
       >
         <MapAttribution texts={config.attribution} />
       </View>

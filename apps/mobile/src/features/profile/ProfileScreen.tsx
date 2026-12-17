@@ -13,6 +13,7 @@ import { AppleHealthSection } from '@/features/health-apple';
 import { HealthConnectSection } from '@/features/health-android';
 import { MoreLinks } from '@/features/hub/MoreLinks';
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import { useLocalAccountStore } from './localStore';
 
@@ -83,6 +84,7 @@ function BatterySaver(): ReactNode {
 export function ProfileScreen(): ReactNode {
   const t = useTranslations('mobile-auth');
   const { palette, locale } = usePreferences();
+  const space = useTabBarSpace();
   const router = useRouter();
   const me = useMe();
   const setMe = useSetMe();
@@ -167,7 +169,7 @@ export function ProfileScreen(): ReactNode {
   const signedIn = Boolean(me.data);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={[styles.container, { paddingBottom: 24 + space }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
         {t('profile.title')}
       </Text>
