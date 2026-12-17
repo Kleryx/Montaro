@@ -10,7 +10,8 @@ import { LEVEL_ICONS, TourCard } from './TourCard';
 import { TourDetail } from './TourDetail';
 import { TourForm } from './TourForm';
 import { TOUR_LEVELS, type TourLevel } from './schemas';
-import { Button, Choices, EmptyState, Icon, LoadError, Tabs, Tile } from '../ui';
+import { MenuOptions } from '../CommunityShell';
+import { Button, EmptyState, Icon, LoadError, Tile } from '../ui';
 
 function TourList({
   scope,
@@ -57,7 +58,7 @@ function TourList({
   }
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-4">
+      <ul className="grid gap-4 xl:grid-cols-2">
         {items.map((tour) => (
           <TourCard key={tour.id} tour={tour} onOpen={onOpen} />
         ))}
@@ -77,61 +78,92 @@ function TourList({
   );
 }
 
-/** The "Tour partners" tab of `/community`: announce a tour, ask to join, accept, and keep a shared journal. */
-export function ToursPanel({ initialTourId }: { initialTourId: string | null }) {
+/** Which tours are shown. */
+export interface ToursFilter {
+  list: 'open' | 'mine';
+  level: TourLevel | null;
+}
+
+/** The controls of the "Tour partners" feed, in the left menu of `/community`. */
+export function ToursControls({
+  value,
+  onChange,
+  onCreate,
+}: {
+  value: ToursFilter;
+  onChange: (value: ToursFilter) => void;
+  onCreate: () => void;
+}) {
+  const t = useTranslations('community-partners');
+  return (
+    <>
+      <Button
+        variant="secondary"
+        icon={<Icon name="plus" />}
+        className="w-full px-3"
+        onClick={onCreate}
+      >
+        {t('create')}
+      </Button>
+      <MenuOptions
+        label={t('tabs.label')}
+        value={value.list}
+        onChange={(list) => onChange({ ...value, list })}
+        options={[
+          { value: 'open', label: t('tabs.open'), icon: 'compass' },
+          { value: 'mine', label: t('tabs.mine'), icon: 'user' },
+        ]}
+      />
+      <MenuOptions<TourLevel | 'all'>
+        label={t('filter.level')}
+        value={value.level ?? 'all'}
+        onChange={(level) => onChange({ ...value, level: level === 'all' ? null : level })}
+        options={[
+          { value: 'all', label: t('filter.all'), icon: 'route' },
+          ...TOUR_LEVELS.map((level) => ({
+            value: level,
+            label: t(`level.${level}`),
+            icon: LEVEL_ICONS[level],
+          })),
+        ]}
+      />
+    </>
+  );
+}
+
+/** The "Tour partners" feed of `/community`: announce a tour, ask to join, accept, and keep a shared journal. */
+export function ToursPanel({
+  initialTourId,
+  filter,
+  creating,
+  onCreatingChange,
+}: {
+  initialTourId: string | null;
+  filter: ToursFilter;
+  creating: boolean;
+  onCreatingChange: (creating: boolean) => void;
+}) {
   const t = useTranslations('community-partners');
   const client = useQueryClient();
-  const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(initialTourId);
-  const [level, setLevel] = useState<TourLevel | null>(null);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="community-card flex flex-col gap-4 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <Tile icon="backpack" tone="tour" />
-          <p className="min-w-0 flex-1 basis-48 text-sm text-text-muted">{t('intro')}</p>
-          <Button
-            icon={<Icon name="plus" />}
-            className="max-sm:w-full"
-            onClick={() => setCreating(true)}
-          >
-            {t('create')}
-          </Button>
-        </div>
-        <Choices<TourLevel | 'all'>
-          label={t('filter.level')}
-          value={level ?? 'all'}
-          onValueChange={(value) => setLevel(value === 'all' ? null : value)}
-          options={[
-            { value: 'all', label: t('filter.all'), icon: 'route' },
-            ...TOUR_LEVELS.map((value) => ({
-              value,
-              label: t(`level.${value}`),
-              icon: LEVEL_ICONS[value],
-            })),
-          ]}
-        />
+      <div className="community-card flex items-center gap-3 p-4">
+        <Tile icon="backpack" tone="tour" />
+        <p className="min-w-0 flex-1 text-sm text-text-muted">{t('intro')}</p>
       </div>
-      <Tabs
-        label={t('tabs.label')}
-        items={(['open', 'mine'] as const).map((scope) => ({
-          value: scope,
-          label: t(`tabs.${scope}`),
-          icon: <Icon name={scope === 'open' ? 'compass' : 'user'} className="size-[18px]" />,
-          content: <TourList scope={scope} level={level} onOpen={setOpenId} />,
-        }))}
-      />
+      <TourList scope={filter.list} level={filter.level} onOpen={setOpenId} />
       <Dialog
         open={creating}
-        onOpenChange={setCreating}
+        onOpenChange={onCreatingChange}
         title={t('form.title')}
         closeLabel={t('close')}
         size="lg"
       >
         <TourForm
           onCreated={(tour) => {
-            setCreating(false);
+            onCreatingChange(false);
             setOpenId(tour.id);
             void client.invalidateQueries({ queryKey: toursKey });
           }}

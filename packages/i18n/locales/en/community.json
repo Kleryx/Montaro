@@ -2,6 +2,7 @@
   "title": "Community",
   "intro": "Photos, stories and questions from people who go to the mountains. Everyone decides what to show: your exact location and activity stay private unless you share them.",
   "menuLabel": "Community menu",
+  "controlsLabel": "What you see and can do here",
   "unknown": "unknown",
   "login": {
     "required": "Sign in to see the community and post.",
@@ -34,6 +35,7 @@
     }
   },
   "nearby": {
+    "pick": "Pick a county first to see the posts from your area.",
     "showing": "Posts from",
     "change": "Change county",
     "hint": "Pick a county to see posts about its trails. We do not use your phone's position.",

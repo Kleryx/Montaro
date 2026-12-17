@@ -2,13 +2,29 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type CSSProperties, useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { errorKey, fetchFeed, feedKey } from './client';
 import { PostCard } from './PostCard';
 import { PostCardSkeleton } from './PostCardSkeleton';
 import type { FeedScope } from './schemas';
 import { Button, Detail, EmptyState, Icon, LoadError, Tile } from './ui';
+
+const WIDE = '(min-width: 80rem)';
+function onWide(changed: () => void) {
+  const media = window.matchMedia(WIDE);
+  media.addEventListener('change', changed);
+  return () => media.removeEventListener('change', changed);
+}
+
+/** Two columns of posts on a wide screen. Each post keeps its column when the next page comes. */
+function useColumns(): number {
+  return useSyncExternalStore(
+    onWide,
+    () => (window.matchMedia(WIDE).matches ? 2 : 1),
+    () => 1,
+  );
+}
 
 /** One tab of the feed: posts one page at a time, the next page loads as the end comes into view. */
 export function PostFeed({
@@ -22,6 +38,7 @@ export function PostFeed({
   empty: { title: string; description: string };
 }) {
   const t = useTranslations('community');
+  const columns = useColumns();
   const query = useInfiniteQuery({
     queryKey: feedKey(scope, countyId),
     queryFn: ({ pageParam, signal }) => fetchFeed(scope, countyId, pageParam, signal),
@@ -49,7 +66,7 @@ export function PostFeed({
 
   if (query.isPending) {
     return (
-      <div className="flex flex-col gap-4" role="status">
+      <div className="grid gap-5 xl:grid-cols-2" role="status">
         <span className="sr-only">{t('feed.loading')}</span>
         <PostCardSkeleton />
         <PostCardSkeleton />
@@ -107,18 +124,24 @@ export function PostFeed({
           <Detail icon="info">{t('feed.notPersonalized')}</Detail>
         </p>
       ) : null}
-      <ul className="flex flex-col gap-5">
-        {posts.map((post, index) => (
-          // The first cards come in one after the other; later pages appear at once.
-          <li
-            key={post.id}
-            className="community-rise"
-            style={{ '--community-delay': `${Math.min(index, 4) * 60}ms` } as CSSProperties}
-          >
-            <PostCard post={post} />
-          </li>
+      <div className="flex items-start gap-5">
+        {Array.from({ length: columns }, (_, column) => (
+          <ul key={column} className="flex min-w-0 flex-1 flex-col gap-5">
+            {posts.map((post, index) =>
+              index % columns === column ? (
+                // The first cards come in one after the other; later pages appear at once.
+                <li
+                  key={post.id}
+                  className="community-rise"
+                  style={{ '--community-delay': `${Math.min(index, 4) * 60}ms` } as CSSProperties}
+                >
+                  <PostCard post={post} />
+                </li>
+              ) : null,
+            )}
+          </ul>
         ))}
-      </ul>
+      </div>
       <div ref={end} />
       {isFetchNextPageError ? (
         <LoadError title={t('feed.moreFailed')} text={t(`errors.${errorKey(error)}`)} />
