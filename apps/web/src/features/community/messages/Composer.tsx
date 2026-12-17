@@ -131,30 +131,35 @@ function TrailPicker({ onPick }: { onPick: (item: Picked) => void }) {
     queryFn: ({ signal }) => searchTrails(query, signal),
     enabled: query.length >= 2,
   });
+  const search = () => {
+    if (text.trim().length >= 2) setQuery(text.trim());
+  };
   return (
     <div className="flex flex-col gap-2">
-      <form
-        className="flex items-end gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setQuery(text.trim());
-        }}
-      >
+      {/* Not a <form>: the picker lives inside the composer's form, and a nested form would send the message. */}
+      <div className="flex items-end gap-2">
         <Input
           label={t('picker.trailSearch')}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              search();
+            }
+          }}
           className="flex-1"
         />
         <Button
-          type="submit"
+          type="button"
           variant="secondary"
           disabled={text.trim().length < 2}
           icon={<Icon name="search" className="size-[18px]" />}
+          onClick={search}
         >
           {t('picker.search')}
         </Button>
-      </form>
+      </div>
       {results.isError ? (
         <p role="alert" className="text-sm font-semibold text-critical-text">
           {t('picker.failed')}
