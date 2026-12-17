@@ -128,7 +128,7 @@ export function SourcePicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`mt-ease inline-flex h-9 w-full items-center justify-between gap-2 rounded-control border-[1.5px] bg-surface px-3 text-sm text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:outline-none focus-visible:border-brand ${
+        className={`mt-ease inline-flex h-11 w-full items-center justify-between gap-2 rounded-control border-[1.5px] bg-surface px-3.5 text-sm text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:outline-none focus-visible:border-brand ${
           open ? 'border-brand' : 'border-border'
         }`}
       >
