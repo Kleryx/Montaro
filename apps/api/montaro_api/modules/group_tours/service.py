@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from pydantic import BaseModel
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
+from shapely.geometry import shape
 
 from montaro_api.core import models as m
 from montaro_api.core.db import Database, Document
@@ -28,6 +29,7 @@ from montaro_api.modules.group_tours.schema import (
     GROUP_TOURS,
     LEVELS,
 )
+from montaro_api.modules.photos.covers import covers_for
 from montaro_api.modules.guide_applications.schema import GUIDE_APPLICATIONS
 from montaro_api.modules.plans.schema import PLANS
 from montaro_api.modules.group_tours.schemas import (
@@ -115,11 +117,30 @@ async def _names(db: Database, user_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]
     }
 
 
+# ~30 m at the latitude of Romania: enough for a route drawn on an overview map.
+_SIMPLIFY_DEG = 0.0003
+
+
+def _simple_line(geom: Document | None) -> list[list[list[float]]] | None:
+    """The trail's line simplified for an overview map, as lon/lat pairs per part."""
+    if not geom:
+        return None
+    simple = shape(geom).simplify(_SIMPLIFY_DEG, preserve_topology=False)
+    parts = getattr(simple, "geoms", [simple])
+    return [[[round(x, 5), round(y, 5)] for x, y, *_ in part.coords] for part in parts if not part.is_empty]
+
+
 async def _build(db: Database, tours: list[Document], user_id: uuid.UUID, locale: str) -> list[Tour]:
     if not tours:
         return []
     tour_ids = [t["_id"] for t in tours]
     names = await _names(db, {t["organizer_id"] for t in tours})
+    avatars = {
+        u["_id"]: u.get("avatar")
+        async for u in db[m.USERS].find(
+            {"_id": {"$in": list({t["organizer_id"] for t in tours})}}, {"avatar": 1}
+        )
+    }
     guides = await verified_since(db, {t["organizer_id"] for t in tours})
     plan_ids = [t["plan_id"] for t in tours if t.get("plan_id")]
     plans = {
@@ -130,6 +151,7 @@ async def _build(db: Database, tours: list[Document], user_id: uuid.UUID, locale
     trails = {
         t["_id"]: t async for t in db[m.TRAILS].find({"_id": {"$in": trail_ids}}) if trail_ids
     }
+    covers = await covers_for(db, list(trails))
     mine = {
         p["tour_id"]: p
         async for p in db[GROUP_TOUR_PARTICIPANTS].find(
@@ -158,9 +180,22 @@ async def _build(db: Database, tours: list[Document], user_id: uuid.UUID, locale
             Tour(
                 id=t["_id"],
                 title=t["title"],
-                organizer=Person(id=t["organizer_id"], display_name=names.get(t["organizer_id"], "")),
+                organizer=Person(
+                    id=t["organizer_id"],
+                    display_name=names.get(t["organizer_id"], ""),
+                    avatar=avatars.get(t["organizer_id"]),
+                ),
                 guide_verified_at=guides.get(t["organizer_id"]),
-                trail=TrailRef(id=trail["_id"], name=trail_display_name(trail, locale))
+                trail=TrailRef(
+                    id=trail["_id"],
+                    name=trail_display_name(trail, locale),
+                    slug=trail.get("slug"),
+                    length_m=trail.get("length_m"),
+                    ascent_m=trail.get("ascent_m"),
+                    duration_s=trail.get("duration_s"),
+                    line=_simple_line(trail.get("geom")),
+                    cover=covers.get(trail["_id"]),
+                )
                 if trail
                 else None,
                 plan=PlanRef(id=plan_id, name=plans[plan_id]) if plan_id in plans else None,

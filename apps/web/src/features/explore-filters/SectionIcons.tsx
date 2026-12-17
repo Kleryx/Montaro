@@ -36,11 +36,11 @@ const PATHS: Record<SectionIconName, ReactNode> = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
-  // a mountain with an upward arrow
+  // the zig-zag arrow going up, as for ascent everywhere in the app
   ascent: (
     <>
-      <path d="M3 20l6-10 4 6 2-3 6 7z" />
-      <path d="M17 4v5M14.8 6.2L17 4l2.2 2.2" />
+      <path d="M3 18 9 12l4 4 8-8" />
+      <path d="M15 8h6v6" />
     </>
   ),
   // a trail marker post with a stripe

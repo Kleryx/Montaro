@@ -1,6 +1,6 @@
 'use client';
 
-import { Callout, Dialog } from '@montaro/ui';
+import { Callout, Dialog, Tooltip } from '@montaro/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -22,7 +22,14 @@ type Mode = 'post' | 'chat';
  * it in the community, or send it to a chat. Nothing is posted or sent unless the person presses
  * the final button. The form needs an account; signed-out visitors are offered log-in.
  */
-export function ShareOnward({ place }: { place: PickedPlace }) {
+export function ShareOnward({
+  place,
+  iconOnly = false,
+}: {
+  place: PickedPlace;
+  /** A square icon button with the name in a tooltip, for rows of many actions. */
+  iconOnly?: boolean;
+}) {
   const t = useTranslations('community');
   const client = useQueryClient();
   const pathname = usePathname();
@@ -37,17 +44,33 @@ export function ShareOnward({ place }: { place: PickedPlace }) {
 
   return (
     <>
-      <Button
-        icon={<Icon name="share" className="size-5" />}
-        type="button"
-        variant="secondary"
-        onClick={() => {
-          setPosted(null);
-          setOpen(true);
-        }}
-      >
-        {t('share.button')}
-      </Button>
+      {iconOnly ? (
+        <Tooltip content={t('share.button')}>
+          <button
+            type="button"
+            aria-label={t('share.button')}
+            onClick={() => {
+              setPosted(null);
+              setOpen(true);
+            }}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <Icon name="share" className="size-5" />
+          </button>
+        </Tooltip>
+      ) : (
+        <Button
+          icon={<Icon name="share" className="size-5" />}
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            setPosted(null);
+            setOpen(true);
+          }}
+        >
+          {t('share.button')}
+        </Button>
+      )}
       <Dialog
         open={open}
         onOpenChange={setOpen}

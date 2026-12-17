@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { coverSchema } from '@/features/explore/api';
+
 export const DIFFICULTIES = ['easy', 'moderate', 'demanding'] as const;
 export const LEVELS = ['beginner', 'intermediate', 'experienced'] as const;
 export const SEAT_STATUSES = ['pending', 'confirmed', 'declined'] as const;
@@ -15,7 +17,11 @@ export const MIN_SEATS = 2;
 export const MAX_SEATS = 50;
 export const MAX_MESSAGE = 1000;
 
-const personSchema = z.object({ id: z.string(), display_name: z.string() });
+const personSchema = z.object({
+  id: z.string(),
+  display_name: z.string(),
+  avatar: z.string().nullable().optional(),
+});
 const placeSchema = z.object({
   lon: z.number(),
   lat: z.number(),
@@ -27,7 +33,19 @@ export const tourSchema = z.object({
   title: z.string(),
   organizer: personSchema,
   guide_verified_at: z.string().nullable().optional(),
-  trail: z.object({ id: z.string(), name: z.string() }).nullable(),
+  trail: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      slug: z.string().nullable().optional(),
+      length_m: z.number().nullable().optional(),
+      ascent_m: z.number().nullable().optional(),
+      duration_s: z.number().nullable().optional(),
+      // The trail simplified for an overview map: lon/lat pairs per part.
+      line: z.array(z.array(z.tuple([z.number(), z.number()]))).nullable().optional(),
+      cover: coverSchema.nullable().optional(),
+    })
+    .nullable(),
   plan: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
   start_at: z.string(),
   meeting_point: placeSchema,

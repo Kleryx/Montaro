@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from montaro_api.core.pagination import Page
+from montaro_api.modules.photos.schemas import Cover
 from montaro_api.modules.group_tours.schema import MAX_INCLUDED, MAX_MESSAGE, MAX_SEATS, MIN_SEATS
 
 Difficulty = Literal["easy", "moderate", "demanding"]
@@ -101,11 +102,21 @@ class ReportIn(BaseModel):
 class Person(BaseModel):
     id: uuid.UUID
     display_name: str
+    # The picture the person chose (one of Muntaro's avatars); none shows the first letter.
+    avatar: str | None = None
 
 
 class TrailRef(BaseModel):
     id: uuid.UUID
     name: str
+    # For the card and the map of the tours list: what the trail page shows first, and its line
+    # simplified to ~30 m (lon, lat pairs per part), so the list draws every route in one request.
+    slug: str | None = None
+    length_m: int | None = None
+    ascent_m: float | None = None
+    duration_s: int | None = None
+    line: list[list[list[float]]] | None = None
+    cover: Cover | None = None
 
 
 class PlanRef(BaseModel):

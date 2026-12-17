@@ -13,6 +13,7 @@ export * from './components/GlassSurface';
 export * from './components/IconButton';
 export * from './components/icons';
 export * from './components/Input';
+export * from './components/RadioGroup';
 export * from './components/SegmentedControl';
 export * from './components/Select';
 export * from './components/Sheet';

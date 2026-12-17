@@ -40,7 +40,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   if (me.isPending) return <Skeleton className="m-6 h-40" label={t('access.loading')} />;
   if (me.isError) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
+      <div className="mx-auto max-w-page-narrow p-6">
         <Callout variant="critical" title={t('access.error')}>
           {t('errors.generic')}
         </Callout>
@@ -50,7 +50,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   if (me.data === null) return <p className="p-6">{t('access.redirecting')}</p>;
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:flex-row md:p-6">
+    <div className="mx-auto flex max-w-page-wide flex-col gap-6 p-4 md:flex-row md:p-6">
       <aside className="md:w-64 md:shrink-0">
         <AccountNav />
       </aside>

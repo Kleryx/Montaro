@@ -28,7 +28,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
   if (me.isError) {
     const detail = me.error instanceof ApiError ? me.error.message : undefined;
     return (
-      <div className="mx-auto max-w-2xl p-6">
+      <div className="mx-auto max-w-page-narrow p-6">
         <Callout variant="critical" title={t('access.error')}>
           {detail}
         </Callout>
@@ -40,7 +40,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const roles = me.data.roles.map((entry) => entry.role);
   if (!hasAdminAccess(roles)) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
+      <div className="mx-auto max-w-page-narrow p-6">
         <Callout variant="warning" title={t('access.forbiddenTitle')}>
           {t('access.forbiddenBody')}
         </Callout>
@@ -50,7 +50,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   return (
     <AdminAccessContext.Provider value={{ userId: me.data.id, roles }}>
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:flex-row md:p-6">
+      <div className="mx-auto flex max-w-page-wide flex-col gap-6 p-4 md:flex-row md:p-6">
         <aside className="md:w-64 md:shrink-0 md:self-start">
           <AdminNav roles={roles} />
         </aside>

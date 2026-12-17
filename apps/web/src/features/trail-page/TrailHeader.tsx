@@ -1,7 +1,7 @@
 'use client';
 
 import { markingLabel, type MarkingLocale } from '@montaro/geo';
-import { Button, MarkingBadge, SwapIcon } from '@montaro/ui';
+import { MarkingBadge } from '@montaro/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import { DifficultTrailGuideLink } from '@/features/guide-applications/GuideLinks';
@@ -41,6 +41,13 @@ function routeParts(trail: TrailDetail): { from: string | null; via: string | nu
  * white, the destination and the distance at the tip. Under it: where it starts, the marking and
  * the areas.
  */
+/** A reference like „yellow cross” only repeats the marking shown on the signpost above. */
+const MARKING_WORDS =
+  /\b(cross|triangle|stripe|band|dot|point|circle|red|yellow|blue|green|white|cruce|triunghi|band[ăa]|punct|ro[șs]u|galben|albastr|verde|alb)/i;
+function describesMarking(ref: string): boolean {
+  return MARKING_WORDS.test(ref);
+}
+
 export function TrailHeader({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
@@ -76,8 +83,9 @@ export function TrailHeader({ trail }: { trail: TrailDetail }) {
       </div>
       {origin ? <p className="text-text-muted">{origin}</p> : null}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <MarkingBadge marking={trail.marking} label={label} size="sm" />
-        {trail.ref ? <span className="text-sm text-text-muted">{trail.ref}</span> : null}
+        {trail.ref && !describesMarking(trail.ref) ? (
+          <span className="text-sm text-text-muted">{trail.ref}</span>
+        ) : null}
         <VerificationBadge trail={trail} />
       </div>
       <p className="text-sm text-text-muted">
@@ -91,7 +99,7 @@ export function TrailHeader({ trail }: { trail: TrailDetail }) {
 export function TrailStats({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('trail-page');
   const format = useFormatter();
-  const { direction, setDirection } = useTrailPage();
+  const { direction } = useTrailPage();
   const reversed = direction === 'reverse';
   const number = (value: number, options?: Intl.NumberFormatOptions) =>
     format.number(value, options);
@@ -124,7 +132,8 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
     },
   ];
   const known = items.filter((item) => item.value !== null);
-  const missing = items.filter((item) => item.value === null);
+  // An unknown technical grade is left out: most trails don't have one in OpenStreetMap.
+  const missing = items.filter((item) => item.value === null && item.key !== 'sac');
   const missingText = format.list(missing.map((item) => t(`stats.fields.${item.key}`)));
 
   return (
@@ -160,19 +169,6 @@ export function TrailStats({ trail }: { trail: TrailDetail }) {
       ) : null}
       {sac ? <p className="text-sm text-text-muted">{t(`sac.${sac}.help`)}</p> : null}
       {sac && SAC_SCALES.indexOf(sac) >= 2 ? <DifficultTrailGuideLink /> : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="secondary"
-          aria-pressed={reversed}
-          onClick={() => setDirection(reversed ? 'forward' : 'reverse')}
-        >
-          <SwapIcon />
-          {t('direction.reverse')}
-        </Button>
-        <span role="status" className="text-sm text-text-muted">
-          {reversed ? t('direction.isReversed') : t('direction.isForward')}
-        </span>
-      </div>
     </section>
   );
 }

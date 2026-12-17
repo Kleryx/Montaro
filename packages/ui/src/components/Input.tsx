@@ -16,6 +16,8 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'id'> {
   tone?: GlassTone;
   /** For the `search` variant: a control at the end of the field, e.g. a clear button. */
   endAdornment?: ReactNode;
+  /** A smaller control (36 px), for toolbars and filter bars. */
+  compact?: boolean;
 }
 
 export function Input({
@@ -27,6 +29,7 @@ export function Input({
   variant = 'default',
   tone = 'onLight',
   endAdornment,
+  compact = false,
   ...props
 }: InputProps) {
   const generated = useId();
@@ -64,6 +67,7 @@ export function Input({
         {...control}
         className={cn(
           `mt-ease h-11 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:border-brand focus:outline-none focus-visible:outline-none text-base text-text placeholder:text-text-muted aria-invalid:border-critical`,
+          compact && 'h-9 px-3 text-sm',
           className,
         )}
         {...props}

@@ -1,42 +1,43 @@
 {
   "button": {
-    "save": "Save",
-    "saved": "Saved",
-    "error": "We could not update the saved trail. Try again.",
-    "limitReached": "You reached the limit of 2000 saved trails. Remove some to save others.",
+    "save": "Add to favourites",
+    "saved": "In favourites",
+    "error": "We could not update your favourites. Try again.",
+    "limitReached": "You reached the limit of 2000 favourites. Remove some to add others.",
     "notFound": "This trail no longer exists and cannot be saved.",
-    "unavailable": "We could not load whether this trail is saved."
+    "unavailable": "We could not load your favourites.",
+    "remove": "Remove from favourites"
   },
   "page": {
-    "title": "Saved",
+    "title": "Favourites",
     "loading": "Loading…",
     "loginRequired": "Sign in to save trails.",
     "login": "Sign in",
-    "loadFailed": "We could not load the Saved page."
+    "loadFailed": "We could not load the Favourites page."
   },
   "tabs": {
-    "label": "What you saved",
+    "label": "Your favourites",
     "trails": "Trails",
     "plans": "Plans",
-    "collections": "Collections",
+    "collections": "Lists",
     "trips": "Trips"
   },
   "trails": {
     "loading": "Loading…",
     "loadFailed": "We could not load your saved trails.",
     "retry": "Try again",
-    "empty": "You have not saved any trail yet.",
+    "empty": "You have no favourite trails yet.",
     "explore": "Explore trails",
-    "listLabel": "Saved trails",
+    "listLabel": "Favourite trails",
     "retired": "retired",
     "length": "Length",
     "ascent": "Ascent",
     "lengthKm": "{value} km",
     "ascentM": "{value} m",
     "unknown": "unknown",
-    "savedOn": "Saved on {date}",
+    "savedOn": "Added on {date}",
     "remove": "Remove",
-    "removeLabel": "Remove from saved: {name}",
+    "removeLabel": "Remove from favourites: {name}",
     "removeFailed": "We could not remove the trail. Try again.",
     "loadMore": "Show more"
   },
@@ -49,5 +50,17 @@
   },
   "slot": {
     "soon": "Coming soon."
+  },
+  "sections": {
+    "trails": "Trails",
+    "places": "Places",
+    "lists": "Lists",
+    "listsIntro": "Group your favourites into named lists you can send to someone with a link."
+  },
+  "places": {
+    "loading": "Loading…",
+    "loadFailed": "We could not load your favourite places.",
+    "empty": "You have no favourite places yet. Tap the heart on a peak, hut or other place.",
+    "listLabel": "Favourite places"
   }
 }

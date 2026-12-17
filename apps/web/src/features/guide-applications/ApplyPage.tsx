@@ -336,7 +336,7 @@ export function ApplyPage() {
   const open = items.some((i) => i.status === 'pending' || i.status === 'approved');
   const loggedOut = mine.error instanceof ApiError && mine.error.status === 401;
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
+    <div className="mx-auto flex max-w-page-narrow flex-col gap-6 p-4">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold">{c.apply.title}</h1>
         <p>{c.apply.intro}</p>

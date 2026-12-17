@@ -32,8 +32,8 @@
     "pages": {
       "explore": "Explore",
       "search": "Search",
-      "saved": "Saved",
-      "collections": "Collections",
+      "saved": "Favourites",
+      "collections": "Lists",
       "compare": "Compare",
       "map": "Map",
       "plan": "Plan",

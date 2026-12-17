@@ -28,7 +28,7 @@ export function ActivitySelector({
         role="radiogroup"
         aria-label={t('selectorLabel')}
         aria-describedby={showNote ? noteId : undefined}
-        className="grid grid-cols-2 gap-1.5"
+        className="flex flex-wrap gap-1.5"
       >
         {ACTIVITY_TYPES.map((type) => {
           const selected = type === value;
@@ -40,15 +40,14 @@ export function ActivitySelector({
               aria-checked={selected}
               data-activity={type}
               onClick={() => onChange(type)}
-              className={`inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg border px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+              className={`inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                 selected
                   ? 'border-brand bg-brand font-semibold text-on-brand'
                   : 'border-border-strong bg-surface text-text hover:bg-surface-muted'
               }`}
             >
-              <ActivityIcon type={type} />
-              <span className="min-w-0 flex-1 leading-tight">{t(type)}</span>
-              {selected ? <span aria-hidden="true">✓</span> : null}
+              <ActivityIcon type={type} size={16} />
+              <span className="leading-tight whitespace-nowrap">{t(type)}</span>
             </button>
           );
         })}

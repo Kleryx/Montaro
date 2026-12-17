@@ -55,7 +55,7 @@ export function GuidesList() {
   const areas = all.data ? areasOf(all.data.items) : [];
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto flex max-w-page flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">{t('list.title')}</h1>
       <p>{t('list.intro')}</p>
       <GuidesDisclaimer />

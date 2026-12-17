@@ -47,7 +47,10 @@
     "marks_required": "Mark at least one person as present or absent."
   },
   "map": {
-    "legend": "On the map: the blue line is the trail or plan, the large orange circle is the meeting point, the small blue circles are checkpoints. The same information is in the lists below."
+    "legendIntro": "On the map",
+    "legendLine": "the blue line is the trail",
+    "legendMeeting": "the large orange circle is the meeting point",
+    "legendCheckpoints": "the small blue circles are checkpoints"
   },
   "detail": {
     "back": "Back to tours",

@@ -121,10 +121,20 @@ function SortIcon() {
  * `distance` only shows when the URL has a position. `bordered`: an outlined button, for a page
  * where the buttons next to it are outlined too.
  */
-export function SortSelect({ bordered = false }: { bordered?: boolean } = {}) {
+export function SortSelect({
+  bordered = false,
+  distance,
+}: {
+  bordered?: boolean;
+  /**
+   * Lets the list offer "distance from me" even before the position is known: picking it asks
+   * for the position (`locate`); leaving it drops the position from the URL (`clear`).
+   */
+  distance?: { locate: () => void; clear: () => void; locating: boolean; locatingLabel: string };
+} = {}) {
   const t = useTranslations('explore-filters');
   const { filters, setFilters, canSortByDistance } = useTrailFilters();
-  const sorts = SORTS.filter((s) => s !== 'distance' || canSortByDistance);
+  const sorts = SORTS.filter((s) => s !== 'distance' || canSortByDistance || distance);
   const changed = filters.sort !== DEFAULT_SORT;
   const label = changed ? `${t('sort.label')}: ${t(`sort.${filters.sort}`)}` : t('sort.label');
   return (
@@ -155,11 +165,27 @@ export function SortSelect({ bordered = false }: { bordered?: boolean } = {}) {
           <DropdownMenuLabel>{t('sort.label')}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={filters.sort}
-            onValueChange={(value) => setFilters({ sort: value as Sort })}
+            onValueChange={(value) => {
+              if (distance && value === 'distance' && !canSortByDistance) {
+                distance.locate();
+                return;
+              }
+              if (distance && value !== 'distance' && canSortByDistance) {
+                distance.clear();
+                if (value === DEFAULT_SORT) return;
+              }
+              setFilters({ sort: value as Sort });
+            }}
           >
             {sorts.map((value) => (
-              <DropdownMenuRadioItem key={value} value={value}>
-                {t(`sort.${value}`)}
+              <DropdownMenuRadioItem
+                key={value}
+                value={value}
+                disabled={value === 'distance' && distance?.locating}
+              >
+                {value === 'distance' && distance?.locating
+                  ? distance.locatingLabel
+                  : t(`sort.${value}`)}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

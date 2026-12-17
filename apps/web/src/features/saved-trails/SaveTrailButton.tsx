@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@montaro/ui';
+import { Tooltip, buttonVariants } from '@montaro/ui';
 import { useTranslations } from 'next-intl';
 
 import type { TrailDetail } from '@/features/trail-page/api';
@@ -9,7 +9,7 @@ import { ApiError } from '@/lib/api';
 
 import { useSavedIds, useToggleSaved } from './hooks';
 
-function BookmarkIcon({ filled }: { filled: boolean }) {
+function HeartIcon({ filled }: { filled: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -21,12 +21,12 @@ function BookmarkIcon({ filled }: { filled: boolean }) {
       strokeWidth="2"
       strokeLinejoin="round"
     >
-      <path d="M6 3h12v18l-6-4-6 4z" />
+      <path d="M12 20.5s-7.5-4.6-9.3-9.1C1.5 8.3 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.5 3.8 4.3 6.9-1.8 4.5-9.3 9.1-9.3 9.1z" />
     </svg>
   );
 }
 
-/** "Save" on the trail page: optimistic, reverted with a message when the API refuses. */
+/** The heart on the trail page: adds to favourites, optimistic, reverted with a message when the API refuses. */
 export function SaveTrailButton({ trail }: { trail: TrailDetail }) {
   const t = useTranslations('saved');
   const router = useRouter();
@@ -59,16 +59,18 @@ export function SaveTrailButton({ trail }: { trail: TrailDetail }) {
 
   return (
     <>
-      <Button
-        type="button"
-        variant="secondary"
-        aria-pressed={saved}
-        disabled={query.isPending || unavailable}
-        onClick={onClick}
-      >
-        <BookmarkIcon filled={saved} />
-        {saved ? t('button.saved') : t('button.save')}
-      </Button>
+      <Tooltip content={saved ? t('button.saved') : t('button.save')}>
+        <button
+          type="button"
+          aria-label={t('button.save')}
+          aria-pressed={saved}
+          disabled={query.isPending || unavailable}
+          onClick={onClick}
+          className={`${buttonVariants({ variant: 'secondary' })} w-11 !px-0 ${saved ? 'text-[#E5484D]' : ''}`}
+        >
+          <HeartIcon filled={saved} />
+        </button>
+      </Tooltip>
       {message ? (
         <p role="alert" className="w-full text-sm font-medium text-critical md:w-auto">
           {message}

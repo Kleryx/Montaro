@@ -23,7 +23,7 @@ import { useOnlineStatus } from '@/lib/online';
 import { withDataVersion } from './config';
 import { MapAttribution } from './MapAttribution';
 import { MapContext, type MapContextValue } from './MapContext';
-import { MapControls } from './MapControls';
+import { MapControls, type MapOverview } from './MapControls';
 import { useMapStyleTheme, useReducedMotion } from './preferences';
 import { ScaleBar } from './ScaleBar';
 import { formatMapHash, parseMapHash } from './url';
@@ -66,6 +66,8 @@ export interface MapViewProps {
   glass?: boolean;
   controlsClassName?: string;
   infoClassName?: string;
+  /** The four-corners button fits this instead of the whole country. */
+  overview?: MapOverview;
 }
 
 function toLocale(locale: string): MapLocale {
@@ -81,6 +83,7 @@ export function MapView({
   glass = false,
   controlsClassName = 'absolute top-2 right-2',
   infoClassName = 'absolute bottom-2 left-2',
+  overview,
 }: MapViewProps) {
   const t = useTranslations('map');
   const locale = toLocale(useLocale());
@@ -347,10 +350,10 @@ export function MapView({
             <div className={`flex flex-col gap-2 ${controlsClassName}`}>
               {controls ? <GlassSurface className="flex flex-col items-center gap-1 p-1">{controls}</GlassSurface> : null}
               <GlassSurface className="flex flex-col items-center gap-1 p-1">
-                <MapControls glass part="zoom" />
+                <MapControls glass part="zoom" overview={overview} />
               </GlassSurface>
               <GlassSurface className="flex flex-col items-center gap-1 p-1">
-                <MapControls glass part="rest" />
+                <MapControls glass part="rest" overview={overview} />
               </GlassSurface>
             </div>
             <div className={`flex flex-col items-start gap-2 ${infoClassName}`}>
@@ -365,7 +368,7 @@ export function MapView({
               <div className="absolute top-2 right-2 flex flex-col items-end gap-2">{controls}</div>
             ) : null}
             <div className="absolute right-2 bottom-2 flex flex-col items-end gap-2">
-              <MapControls />
+              <MapControls overview={overview} />
               {config.data ? <MapAttribution texts={config.data.attribution} /> : null}
             </div>
             <div className="absolute bottom-2 left-2">

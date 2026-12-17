@@ -19,7 +19,7 @@
     "notFound": "The trip doesn't exist or isn't yours.",
     "loginRequired": "Sign in to build trips.",
     "login": "Sign in",
-    "back": "Back to Saved",
+    "back": "Back to Favourites",
     "name": "Trip name",
     "startDate": "Start date (optional)",
     "days": "Trip days",

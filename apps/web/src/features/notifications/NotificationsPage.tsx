@@ -157,7 +157,7 @@ export function NotificationsPage() {
 
   if (list.isError && list.error instanceof ApiError && list.error.status === 401) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
+      <div className="mx-auto max-w-page-narrow p-6">
         <Callout variant="info" title={t('loginRequired')}>
           <Link href={`/login?next=${encodeURIComponent('/notifications')}`} className="underline">
             {t('login')}
@@ -169,7 +169,7 @@ export function NotificationsPage() {
 
   const actionFailed = read.isError || remove.isError || readAll.isError;
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4 md:p-6">
+    <div className="mx-auto flex max-w-page-narrow flex-col gap-4 p-4 md:p-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-3xl font-bold">{t('title')}</h1>
         <Button type="button" variant="secondary" disabled={readAll.isPending} onClick={() => readAll.mutate()}>

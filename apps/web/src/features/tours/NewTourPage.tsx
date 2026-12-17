@@ -165,7 +165,7 @@ function Form() {
       : null;
 
   return (
-    <form onSubmit={submit} noValidate className="mx-auto flex max-w-2xl flex-col gap-4">
+    <form onSubmit={submit} noValidate className="mx-auto flex max-w-page-narrow flex-col gap-4">
       <h1 className="text-3xl font-bold">{c.form.title}</h1>
       <Callout variant="info" title={c.detail.safetyTitle}>
         {c.form.safety}
@@ -353,7 +353,7 @@ function GuideOnly() {
   if (status.isError) return <Callout variant="critical" title={c.guideCheckFailed} />;
   if (!status.data.verified) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col gap-3">
+      <div className="mx-auto flex max-w-page-narrow flex-col gap-3">
         <Callout variant="warning" title={c.guideOnly} />
         <Link href="/guides/apply" className="underline">
           {c.becomeGuide}

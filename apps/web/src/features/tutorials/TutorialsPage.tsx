@@ -111,7 +111,7 @@ export function TutorialsPage() {
   const copy = COPY[locale === 'en' ? 'en' : 'ro'];
   return (
     <section
-      className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 print:hidden"
+      className="mx-auto flex w-full max-w-page flex-col gap-4 p-4 print:hidden"
       aria-labelledby="video-tutorials-title"
     >
       <h1 id="video-tutorials-title" className="text-3xl font-semibold">

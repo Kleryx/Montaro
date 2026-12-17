@@ -2,6 +2,7 @@ export { MAP_CONFIG_KEY, mapConfigSchema, withDataVersion } from './config';
 export type { MapConfigResponse } from './config';
 export { useMap } from './MapContext';
 export type { MapContextValue } from './MapContext';
+export type { MapOverview } from './MapControls';
 export { MapView } from './MapView';
 export type { MapViewProps } from './MapView';
 export { useMapConfig } from './useMapConfig';

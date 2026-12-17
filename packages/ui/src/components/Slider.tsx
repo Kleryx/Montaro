@@ -15,25 +15,30 @@ export interface SliderProps {
   /** Text read by screen readers and shown next to the label, e.g. "12 km". */
   formatValue?: (value: number) => string;
   disabled?: boolean;
+  /** A smaller control (36 px), for toolbars and filter bars. */
+  compact?: boolean;
   className?: string;
 }
 
-export function Slider({ label, formatValue, className, ...props }: SliderProps) {
+export function Slider({ label, formatValue, compact = false, className, ...props }: SliderProps) {
   const id = useId();
   const current = props.value ?? props.defaultValue ?? [props.min ?? 0];
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
-      <div className="flex justify-between text-sm">
-        <span id={id} className="font-medium text-text">
+    <div className={cn('flex flex-col', compact ? 'gap-0' : 'gap-2', className)}>
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span id={id} className="min-w-0 truncate font-medium text-text">
           {label}
         </span>
         {formatValue ? (
-          <output className="tabular-nums text-text-muted">
+          <output className="shrink-0 whitespace-nowrap tabular-nums text-text-muted">
             {current.map(formatValue).join(' – ')}
           </output>
         ) : null}
       </div>
-      <RadixSlider.Root className="relative flex h-11 touch-none items-center" {...props}>
+      <RadixSlider.Root
+        className={cn('relative flex touch-none items-center', compact ? 'h-9' : 'h-11')}
+        {...props}
+      >
         <RadixSlider.Track className="relative h-1.5 grow rounded-full bg-border">
           <RadixSlider.Range className="absolute h-full rounded-full bg-brand" />
         </RadixSlider.Track>
@@ -43,7 +48,7 @@ export function Slider({ label, formatValue, className, ...props }: SliderProps)
             key={index}
             aria-labelledby={id}
             aria-valuetext={formatValue ? formatValue(value) : undefined}
-            className={`block size-6 rounded-full border-2 border-brand bg-surface ${focusRing}`}
+            className={`block ${compact ? 'size-5' : 'size-6'} rounded-full border-2 border-brand bg-surface ${focusRing}`}
           />
         ))}
       </RadixSlider.Root>

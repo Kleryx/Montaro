@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Params }) {
   if (loaded.kind === 'missing') notFound();
   if (loaded.kind === 'unavailable') {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-page px-4 py-6">
         <p role="alert">{PAGE_MESSAGES[locale].massifUnavailable}</p>
       </main>
     );

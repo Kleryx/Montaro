@@ -10,7 +10,7 @@ import { CompareBar } from '@/features/trail-compare/CompareBar';
 import { useUserLocation } from '@/features/trail-compare/useUserLocation';
 
 import { FiltersPanel, SortSelect } from '../explore-filters/FiltersPanel';
-import { applyFilters, hasNear } from '../explore-filters/filters';
+import { applyFilters } from '../explore-filters/filters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 
 import { MAX_QUERY, MIN_QUERY } from './api';
@@ -27,11 +27,12 @@ const roundCoord = (value: number) => (Math.round(value * 100) / 100).toString()
  */
 export function TrailsPage() {
   const tp = useTranslations('explore.trailsPage');
+  const tf = useTranslations('explore-filters');
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
   const fieldId = useId();
-  const { filters, reset, activeCount, canSortByDistance } = useTrailFilters();
+  const { filters, reset, activeCount } = useTrailFilters();
   const trails = useTrails();
   const { state: location, locate } = useUserLocation();
 
@@ -93,16 +94,15 @@ export function TrailsPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [filtersOpen]);
 
-  const usingLocation = hasNear(new URLSearchParams(searchParams.toString())) && canSortByDistance;
-
   return (
-    <div className="mx-auto max-w-3xl space-y-4 py-2">
+    <div className="mx-auto max-w-page space-y-4 py-2">
       <header className="space-y-1">
         <h1 className="text-3xl font-semibold text-balance">{tp('title')}</h1>
         <p className="text-text-muted">{tp('intro')}</p>
       </header>
 
-      <form onSubmit={submit} role="search" className="space-y-1">
+      <div className="relative flex items-center gap-2">
+      <form onSubmit={submit} role="search" className="min-w-0 flex-1">
         <div className="flex items-center gap-2 rounded-full border border-border bg-surface p-1.5 ps-5">
           <label htmlFor={fieldId} className="sr-only">
             {tp('searchLabel')}
@@ -150,14 +150,7 @@ export function TrailsPage() {
             <SearchIcon />
           </button>
         </div>
-        {tooShort ? (
-          <p role="status" className="text-sm text-text-muted">
-            {tp('searchTooShort', { min: MIN_QUERY })}
-          </p>
-        ) : null}
       </form>
-
-      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="secondary"
           type="button"
@@ -166,33 +159,57 @@ export function TrailsPage() {
         >
           {activeCount > 0 ? tp('filtersWithCount', { count: activeCount }) : tp('filters')}
         </Button>
-        <SortSelect bordered />
-        {usingLocation ? (
-          <Button variant="secondary" type="button" onClick={stopLocation}>
-            {tp('clearLocation')}
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            type="button"
-            disabled={location.kind === 'locating'}
-            onClick={locate}
-          >
-            {location.kind === 'locating' ? tp('locating') : tp('locate')}
-          </Button>
-        )}
+        {filtersOpen ? (
+          <>
+            {/* A click outside closes it; on a phone it also dims the page behind. */}
+            <div
+              aria-hidden="true"
+              onClick={() => setFiltersOpen(false)}
+              className="fixed inset-0 z-[60] bg-black/40 md:bg-transparent"
+            />
+            <div
+              role="dialog"
+              aria-label={tp('filters')}
+              className="fixed inset-0 z-[61] flex flex-col overflow-y-auto bg-surface px-4 pt-3 md:absolute md:inset-auto md:top-full md:right-0 md:mt-2 md:max-h-[min(75vh,44rem)] md:w-[26rem] md:rounded-xl md:border md:border-border md:px-3 md:pt-2 md:shadow-raised"
+            >
+              <div className="flex items-center justify-between pb-1 md:hidden">
+                <h2 className="text-lg font-bold">{tp('filters')}</h2>
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen(false)}
+                  aria-label={tf('close')}
+                  className="flex size-11 items-center justify-center rounded-full hover:bg-surface-muted"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+              <FiltersPanel onClose={() => setFiltersOpen(false)} />
+            </div>
+          </>
+        ) : null}
+        <SortSelect
+          bordered
+          distance={{
+            locate,
+            clear: stopLocation,
+            locating: location.kind === 'locating',
+            locatingLabel: tp('locating'),
+          }}
+        />
       </div>
+      {tooShort ? (
+        <p role="status" className="text-sm text-text-muted">
+          {tp('searchTooShort', { min: MIN_QUERY })}
+        </p>
+      ) : null}
       {location.kind === 'denied' ? (
         <p role="alert" className="text-sm text-critical-text">
           {tp('locationDenied')}
         </p>
       ) : null}
 
-      {filtersOpen ? (
-        <div className="rounded-md border border-border bg-surface p-3">
-          <FiltersPanel onClose={() => setFiltersOpen(false)} />
-        </div>
-      ) : (
         <TrailList
           trails={trails}
           highlightedId={highlightedId}
@@ -204,7 +221,6 @@ export function TrailsPage() {
             setText('');
           }}
         />
-      )}
       {/* The same floating "Compare (n)" bar as on Explore and the trail page (#1442). */}
       <CompareBar />
     </div>
