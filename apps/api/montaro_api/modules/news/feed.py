@@ -27,6 +27,7 @@ class FeedItem:
     published_at: datetime | None = None
     summary: str | None = None
     publisher: str | None = None  # the original site, when an aggregator names it (RSS <source>)
+    publisher_url: str | None = None  # its homepage (the `url` of RSS <source>)
 
 
 def _local(tag: str) -> str:
@@ -101,19 +102,28 @@ def parse_feed(xml: bytes, now: datetime | None = None) -> list[FeedItem]:
             date = parse_date(_text(element, "pubDate", "date"), now)
             summary = short_summary(_text(element, "description"))
             publisher = plain_text(_text(element, "source"))
+            source_tag = _child(element, "source")
+            publisher_url = safe_url(source_tag.get("url")) if source_tag is not None else None
         elif name == "entry":
             title = plain_text(_text(element, "title"))
             url = safe_url(_atom_link(element))
             date = parse_date(_text(element, "published", "updated"), now)
             summary = short_summary(_text(element, "summary"))
-            publisher = None
+            publisher = publisher_url = None
         else:
             continue
         if title and url:
             if publisher:
                 title, summary = _without_publisher(title, summary, publisher)
             items.append(
-                FeedItem(title=title, url=url, published_at=date, summary=summary, publisher=publisher)
+                FeedItem(
+                    title=title,
+                    url=url,
+                    published_at=date,
+                    summary=summary,
+                    publisher=publisher,
+                    publisher_url=publisher_url if publisher else None,
+                )
             )
     return items
 

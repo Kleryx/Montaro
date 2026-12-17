@@ -12,6 +12,7 @@ class NewsItemOut(BaseModel):
     source_url: str
     source_type: str  # news, salvamont, guide or blog
     publisher: str | None  # the original site when the source is an aggregator
+    publisher_url: str | None  # its homepage
     title: str
     url: str
     summary: str | None

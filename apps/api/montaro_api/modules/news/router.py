@@ -56,6 +56,7 @@ async def list_news(
                 source_url=src.homepage,
                 source_type=src.type,
                 publisher=doc.get("publisher"),
+                publisher_url=doc.get("publisher_url"),
                 title=doc["title"],
                 url=doc["url"],
                 summary=doc.get("summary"),

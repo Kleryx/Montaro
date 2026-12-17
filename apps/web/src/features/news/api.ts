@@ -12,6 +12,7 @@ export const newsItemSchema = z.object({
   title: z.string(),
   url: z.string(),
   summary: z.string().nullable(),
+  publisher_url: z.string().nullable().optional(),
   publisher: z.string().nullable().optional(),
   category: z.string().nullable().optional(),
   published_at: z.string().nullable(),

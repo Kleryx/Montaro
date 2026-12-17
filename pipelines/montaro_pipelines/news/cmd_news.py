@@ -15,8 +15,10 @@ from pymongo.database import Database
 
 from montaro_pipelines.common.db import connect, database_of
 from montaro_pipelines.common.http import make_client, with_retries
+from montaro_pipelines.news.logos import logos_command
 
 app = typer.Typer()
+app.command("logos")(logos_command)
 
 KEEP_DAYS = 90  # older news items are deleted; articles of the other types stay (see below)
 MAX_ITEMS_PER_FEED = 100
@@ -85,6 +87,7 @@ def store_items(db: Database[dict[str, Any]], source: NewsSource, items: list[Fe
             "title": item.title,
             "summary": item.summary,
             "publisher": item.publisher,
+            "publisher_url": item.publisher_url,
             "category": categorize(item.title, item.summary),
             "published_at": item.published_at,
             "fetched_at": now,

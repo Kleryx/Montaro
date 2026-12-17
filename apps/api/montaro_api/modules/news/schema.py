@@ -23,6 +23,7 @@ VALIDATORS = {
                 "summary": {"bsonType": ["string", "null"]},
                 "category": {"bsonType": ["string", "null"]},
                 "publisher": {"bsonType": ["string", "null"]},
+                "publisher_url": {"bsonType": ["string", "null"]},
                 "duplicate_of": {"bsonType": ["binData", "null"]},
                 "published_at": {"bsonType": ["date", "null"]},
                 "sort_at": {"bsonType": "date"},

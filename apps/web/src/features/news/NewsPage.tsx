@@ -33,6 +33,7 @@ import {
   newsKey,
 } from './api';
 import { type NewsKey, newsText } from './messages';
+import { PUBLISHER_LOGOS } from './publisher-logos';
 
 const TYPE_ICONS: Record<SourceType, ReactNode> = {
   news: <NoteIcon size={16} />,
@@ -95,7 +96,19 @@ const SOURCE_LOGOS = new Set([
  * Without a logo: the first letters of the name. Decorative: the name is always next to it or in
  * the button's label.
  */
-function SourceLogo({ id, name, size }: { id: string; name: string; size: number }) {
+function SourceLogo({
+  id,
+  name,
+  size,
+  src,
+}: {
+  id: string;
+  name: string;
+  size: number;
+  /** Another picture than the source's own (the original site of a Google News item). */
+  src?: string;
+}) {
+  const picture = src ?? (SOURCE_LOGOS.has(id) ? `/blog-sources/${id}.png` : null);
   const initials = name
     .split(/\s+/)
     .filter((word) => /^[A-ZĂÂÎȘȚ0-9]/u.test(word))
@@ -108,10 +121,10 @@ function SourceLogo({ id, name, size }: { id: string; name: string; size: number
       className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-white font-bold text-neutral-700 ring-1 ring-black/10"
       style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
     >
-      {SOURCE_LOGOS.has(id) ? (
+      {picture ? (
         // eslint-disable-next-line @next/next/no-img-element -- a tiny local icon, no optimisation needed
         <img
-          src={`/blog-sources/${id}.png`}
+          src={picture}
           alt=""
           width={size}
           height={size}
@@ -122,6 +135,17 @@ function SourceLogo({ id, name, size }: { id: string; name: string; size: number
       )}
     </span>
   );
+}
+
+/** The icon of the original site of an aggregated item, when we have it. */
+function publisherLogo(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    return PUBLISHER_LOGOS.has(host) ? `/blog-sources/publishers/${host}.png` : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** A label that keeps the width of its bold version, so choosing a filter never moves the row. */
@@ -529,7 +553,12 @@ function ArticleCard({
         style={{ backgroundColor: accent }}
       />
       <div className="flex min-w-0 items-center gap-3">
-        <SourceLogo id={item.source_id} name={item.source_name} size={32} />
+        <SourceLogo
+          id={item.source_id}
+          name={item.publisher ?? item.source_name}
+          size={32}
+          src={publisherLogo(item.publisher_url)}
+        />
         <div className="min-w-0 text-xs leading-snug">
           <p className="truncate text-sm font-semibold">{item.publisher ?? item.source_name}</p>
           <p className="truncate text-text-muted">
