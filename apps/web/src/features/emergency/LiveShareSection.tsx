@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Callout } from '@montaro/ui';
+import { Button, Callout, Dialog } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -48,6 +48,7 @@ export function LiveShareSection({ lastPosition }: { lastPosition: Position | nu
   const [lastSent, setLastSent] = useState<Date | null>(null);
   const [latest, setLatest] = useState<LivePosition | null>(null);
   const [message, setMessage] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const buffer = useRef<LivePosition[]>([]);
   const queryClient = useQueryClient();
   // The fixed link (#1289), shown even while nothing is shared. Signed out (401): not shown.
@@ -294,11 +295,37 @@ export function LiveShareSection({ lastPosition }: { lastPosition: Position | nu
           <Button
             variant="secondary"
             className="h-auto min-h-16 w-full py-4 text-xl font-bold leading-tight border-2 border-critical-strong"
-            onClick={() => void start()}
+            onClick={() => setConfirming(true)}
             disabled={state.kind === 'starting'}
           >
             {state.kind === 'starting' ? t('starting') : t('start')}
           </Button>
+          <Dialog
+            open={confirming}
+            onOpenChange={setConfirming}
+            title={t('confirm.title')}
+            description={t('confirm.body')}
+            closeLabel={t('confirm.close')}
+          >
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              <li>{t('confirm.sent')}</li>
+              <li>{t('confirm.stops')}</li>
+              <li>{t('confirm.private')}</li>
+            </ul>
+            <div className="mt-4 flex flex-wrap justify-end gap-3">
+              <Button variant="secondary" onClick={() => setConfirming(false)}>
+                {t('confirm.cancel')}
+              </Button>
+              <Button
+                onClick={() => {
+                  setConfirming(false);
+                  void start();
+                }}
+              >
+                {t('confirm.start')}
+              </Button>
+            </div>
+          </Dialog>
         </>
       )}
 

@@ -51,6 +51,16 @@
     "altitude": "Altitudine {value} m."
   },
   "live": {
+    "confirm": {
+      "title": "Pornești locația în timp real?",
+      "body": "Locația ta începe să fie trimisă cât timp partajarea e pornită.",
+      "sent": "Poziția ta se trimite, la câteva secunde, doar celor cărora le dai linkul.",
+      "stops": "Se oprește când o oprești tu sau după 4 ore.",
+      "private": "Până acum locația ta e privată; nu pornește fără confirmarea ta.",
+      "start": "Pornește",
+      "cancel": "Anulează",
+      "close": "Închide"
+    },
     "title": "Locația în timp real",
     "intro": "Când suni la 112 sau după, poți porni urmărirea locației și trimite linkul cuiva (dispecerului, dacă ți-l cere, sau unei persoane de încredere). Cine deschide linkul vede pe hartă unde ești, actualizat la câteva secunde.",
     "start": "Pornește locația în timp real",
