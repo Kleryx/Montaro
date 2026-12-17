@@ -1,0 +1,470 @@
+{
+  "state": {
+    "loading": "Loading",
+    "error": "We couldn't load the data.",
+    "network": "No connection to the server. Check your internet.",
+    "unauthorized": "Your session has expired. Log in again.",
+    "forbidden": "Your account can't open this page.",
+    "retry": "Try again",
+    "unknown": "unknown",
+    "loadMore": "More",
+    "actionFailed": "The action didn't work. Try again."
+  },
+  "login": {
+    "title": "Log in",
+    "body": "This page needs your Muntaro account.",
+    "action": "Log in"
+  },
+  "screens": {
+    "signal": "Signal",
+    "peaks": "Peaks",
+    "tours": "Group tours",
+    "tour": "Tour",
+    "myTours": "My tours",
+    "favorites": "Favourites",
+    "dashboard": "My activity",
+    "news": "Mountain news",
+    "community": "Community",
+    "conversation": "Conversation",
+    "notifications": "Notifications",
+    "alerts": "Official alerts",
+    "events": "Events",
+    "guides": "Verified guides",
+    "gear": "Gear",
+    "gearList": "Gear list",
+    "learn": "Learn",
+    "guide": "Guide",
+    "tutorials": "Video tutorials",
+    "help": "Help",
+    "start": "Getting started",
+    "planner": "Planner",
+    "admin": "Administration",
+    "more": "Me"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Like the phone",
+    "hint": "The same colours as the website."
+  },
+  "nav": {
+    "dashboard": "My activity",
+    "dashboardHint": "Kilometres, hours and ascent by week, month and year",
+    "favorites": "Favourites",
+    "favoritesHint": "The trails and places you hearted",
+    "myTours": "My tours",
+    "myToursHint": "Group tours you join or organise",
+    "planner": "Planner",
+    "plannerHint": "Draw a tour on the map and save it",
+    "alerts": "Official alerts",
+    "alertsHint": "Warnings from the authorities, with their source",
+    "news": "Mountain news",
+    "newsHint": "Articles from the press, Salvamont and blogs",
+    "community": "Community",
+    "communityHint": "Posts, friends and messages",
+    "learn": "Learn",
+    "learnHint": "Guides for beginners and hikers",
+    "tutorials": "Video tutorials",
+    "tutorialsHint": "Crampons, boots, layers and more",
+    "guides": "Verified guides",
+    "guidesHint": "Mountain guides with a checked licence",
+    "help": "Help",
+    "helpHint": "How to use the app",
+    "start": "Getting started",
+    "startHint": "What to do before your first tour",
+    "events": "Events",
+    "eventsHint": "Marches, tours and meetups",
+    "gear": "Gear",
+    "gearHint": "Your packing lists",
+    "notifications": "Notifications",
+    "notificationsHint": "What happened in your account",
+    "admin": "Administration",
+    "adminHint": "Moderation, marking reports, notes and events",
+    "sectionDiscover": "Discover",
+    "sectionLearn": "Learn and prepare",
+    "sectionAccount": "Your account",
+    "tours": "Group tours",
+    "toursHint": "Tours organised by hikers and guides"
+  },
+  "explore": {
+    "trails": "Trails",
+    "peaks": "Peaks",
+    "tours": "Tours"
+  },
+  "peaks": {
+    "search": "Search for a peak",
+    "ele": "{ele} m",
+    "count": "{count} peaks",
+    "empty": "No peaks found",
+    "emptyBody": "Try another name.",
+    "openMap": "Show on the map",
+    "attribution": "Data © OpenStreetMap contributors"
+  },
+  "tours": {
+    "intro": "Tours organised by other hikers and by guides. The organiser is responsible for the tour; check the weather and whether you are ready for the trail.",
+    "all": "All",
+    "free": "Free",
+    "seats": "{count, plural, =0 {no seats left} one {# seat left} other {# seats left}}",
+    "costFree": "Free",
+    "organizer": "Organiser",
+    "verifiedGuide": "Verified guide",
+    "start": "Start",
+    "meeting": "Meeting point",
+    "difficulty": "Difficulty",
+    "level": "Required level",
+    "language": "Language",
+    "cost": "Cost",
+    "participants": "Participants",
+    "included": "Included",
+    "gear": "Required gear",
+    "description": "Description",
+    "trail": "Trail",
+    "difficultyValue": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "demanding": "Demanding"
+    },
+    "levelValue": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "experienced": "Experienced"
+    },
+    "statusValue": {
+      "draft": "Draft",
+      "published": "Published",
+      "cancelled": "Cancelled",
+      "completed": "Finished",
+      "pending": "Request pending",
+      "confirmed": "Confirmed",
+      "declined": "Declined"
+    },
+    "join": "Join",
+    "joinPick": "What's your level?",
+    "leave": "Leave the tour",
+    "joined": "You're joining this tour.",
+    "pending": "Your request is waiting for the organiser.",
+    "organizing": "You organise this tour. Edit it on the website.",
+    "full": "No seats left.",
+    "empty": "No tours announced",
+    "emptyBody": "Come back later or organise one on the website.",
+    "mineEmpty": "You're not on any tour",
+    "mineEmptyBody": "Pick a tour from the group tours.",
+    "seeAll": "See all tours"
+  },
+  "favorites": {
+    "trails": "Trails",
+    "places": "Places",
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "emptyTrails": "No favourite trails",
+    "emptyTrailsBody": "Tap the heart on a trail to keep it here.",
+    "emptyPlaces": "No favourite places",
+    "emptyPlacesBody": "Places you heart on the website show up here.",
+    "savedOn": "Added {date}",
+    "category": {
+      "peak": "Peak",
+      "hut": "Hut",
+      "shelter": "Shelter",
+      "spring": "Spring",
+      "viewpoint": "Viewpoint",
+      "lake": "Lake",
+      "waterfall": "Waterfall",
+      "cave": "Cave",
+      "other": "Place"
+    }
+  },
+  "dashboard": {
+    "period": {
+      "week": "Weeks",
+      "month": "Months",
+      "year": "Years"
+    },
+    "count": "Tours",
+    "distance": "Distance",
+    "time": "Moving time",
+    "ascent": "Ascent",
+    "empty": "No activity in this period",
+    "emptyBody": "Record a tour and it shows up here.",
+    "record": "Record a tour",
+    "chart": "Distance by {period}",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "km": "{value} km",
+    "hours": "{h} h {m} min",
+    "meters": "{value} m"
+  },
+  "news": {
+    "intro": "Mountain articles from the press, Salvamont and blogs. You read them on the source's website.",
+    "search": "Search articles",
+    "all": "All",
+    "category": {
+      "safety": "Safety",
+      "weather": "Weather",
+      "trails": "Trails",
+      "gear": "Gear",
+      "nature": "Nature",
+      "winter": "Winter",
+      "community": "Community"
+    },
+    "empty": "No articles found",
+    "emptyBody": "Change the filter or the search.",
+    "open": "Open the article on {source}",
+    "disclaimer": "The articles belong to the publications that wrote them. Muntaro doesn't check them."
+  },
+  "community": {
+    "feed": "Posts",
+    "friends": "Friends",
+    "messages": "Messages",
+    "scope": {
+      "following": "Following",
+      "for_you": "For you",
+      "nearby": "Nearby"
+    },
+    "feedEmpty": "No posts here",
+    "feedEmptyBody": "Follow hikers or pick “For you”.",
+    "nearbyNoLocation": "“Nearby” needs your location. It isn't saved.",
+    "friendsEmpty": "No friends yet",
+    "friendsEmptyBody": "Send friend requests from the website.",
+    "since": "Friends since {date}",
+    "messagesEmpty": "No conversations",
+    "messagesEmptyBody": "Start new conversations from a hiker's profile.",
+    "comments": "{count, plural, =0 {no comments} one {# comment} other {# comments}}",
+    "reactions": "{count, plural, one {# reaction} other {# reactions}}",
+    "unread": "unread",
+    "messagePlaceholder": "Write a message",
+    "send": "Send",
+    "sendFailed": "The message wasn't sent.",
+    "noMessages": "No messages yet.",
+    "group": "Group"
+  },
+  "notifications": {
+    "readAll": "Mark all as read",
+    "empty": "No notifications",
+    "emptyBody": "Replies, requests and alerts for your account show up here.",
+    "unread": "Unread"
+  },
+  "alerts": {
+    "intro": "Warnings published by the authorities and Salvamont, with their source. No alert doesn't mean a trail is safe.",
+    "empty": "No active alerts right now",
+    "emptyBody": "Still check the weather and the trail condition before you go.",
+    "source": "Source: {name}",
+    "validUntil": "Valid until {date}",
+    "activeNow": "Active now",
+    "severity": {
+      "info": "Information",
+      "minor": "Caution",
+      "moderate": "Caution",
+      "warning": "Warning",
+      "severe": "Danger",
+      "critical": "Danger"
+    }
+  },
+  "events": {
+    "intro": "Marches, tours and meetups announced by their organisers. The details are on their website.",
+    "empty": "No events announced",
+    "emptyBody": "Come back later.",
+    "kind": {
+      "march": "March",
+      "tour": "Tour",
+      "meetup": "Meetup",
+      "cleanup": "Clean-up",
+      "other": "Event"
+    },
+    "organizer": "Organiser: {name}",
+    "official": "Official page",
+    "disclaimer": "The information comes from the organisers and isn't guaranteed."
+  },
+  "guides": {
+    "intro": "Mountain guides whose licence the Muntaro team has checked.",
+    "empty": "No verified guides yet",
+    "emptyBody": "The list fills in once licences are checked.",
+    "languages": "Languages: {list}",
+    "areas": "Areas: {list}"
+  },
+  "gear": {
+    "intro": "The packing lists you made on the website. Tick what's in your backpack.",
+    "empty": "No gear lists",
+    "emptyBody": "Make a list on the website, from a trail or a plan page.",
+    "items": "{packed} of {total} packed",
+    "weight": "Weight: {value}",
+    "unknownWeight": "{count, plural, one {# item without a weight} other {# items without a weight}}",
+    "saveFailed": "The tick wasn't saved."
+  },
+  "learn": {
+    "intro": "Guides and tips for beginners and hikers.",
+    "search": "Search the guides",
+    "all": "All",
+    "category": {
+      "basics": "First steps",
+      "planning": "Planning",
+      "gear": "Gear",
+      "safety": "Safety",
+      "nature": "Nature"
+    },
+    "draft": "Guide under review",
+    "draftText": "Nobody on the team has checked this content yet. It doesn't replace local information and doesn't make any trail safe.",
+    "reviewed": "Checked by {by} on {date}",
+    "sources": "Sources",
+    "empty": "No guides found",
+    "marking": "{color} {shape} marking"
+  },
+  "tutorials": {
+    "intro": "Short clips about gear and basic technique, picked by the team.",
+    "category": {
+      "crampons": "Crampons",
+      "boots": "Boots",
+      "layers": "Clothing layers",
+      "backpack": "Backpack",
+      "poles": "Poles",
+      "headlamp": "Headlamp"
+    },
+    "pending": "Under review",
+    "pendingBody": "Clips show up once someone on the team has checked them."
+  },
+  "help": {
+    "intro": "A short guide to the app. Each section leads to its screen.",
+    "note": "No trail is guaranteed safe. Check the weather, the trail condition and the authorities' guidance. In an emergency, call 112.",
+    "open": "Open",
+    "sections": {
+      "map": {
+        "title": "The map",
+        "body": "The first tab is the map with the marked trails. The layers button picks the base map and what is shown; tap a trail to open it."
+      },
+      "explore": {
+        "title": "Explore",
+        "body": "Search trails by name or area and filter by length, duration and marking. Peaks and group tours are here too."
+      },
+      "trail": {
+        "title": "The trail page",
+        "body": "See the marking, length, ascent, weather and points of interest. Start navigation, save the trail offline or add it to your favourites."
+      },
+      "planner": {
+        "title": "The planner",
+        "body": "Tap the map to add points; the route follows the paths. Save it as a plan and find it on the website too."
+      },
+      "activity": {
+        "title": "Activity",
+        "body": "From the Activity tab you record tours and see your activities, stats, favourites and offline maps."
+      },
+      "safety": {
+        "title": "Safety",
+        "body": "The Safety tab has SOS, the emergency card, location sharing, groups and official alerts. While you share your location, a green dot pulses on the tab."
+      },
+      "offline": {
+        "title": "No signal",
+        "body": "Download the area's map and trails before you go. Navigation and the emergency card work without internet."
+      }
+    }
+  },
+  "start": {
+    "intro": "A few steps before your first tour with Muntaro.",
+    "steps": {
+      "find": {
+        "title": "Pick a suitable trail",
+        "body": "Start from the duration and the ascent, not only the view.",
+        "action": "Explore trails"
+      },
+      "learn": {
+        "title": "Read the first-trail guide",
+        "body": "What to check, what to take and when to turn back.",
+        "action": "Open the guide"
+      },
+      "offline": {
+        "title": "Download the offline map",
+        "body": "There's often no signal in the mountains.",
+        "action": "Offline maps"
+      },
+      "card": {
+        "title": "Fill in the emergency card",
+        "body": "Mountain rescue quickly learns what it needs about you.",
+        "action": "Emergency card"
+      },
+      "share": {
+        "title": "Tell someone where you're going",
+        "body": "Share your live location with someone close. It stays off until you start it.",
+        "action": "Share location"
+      },
+      "record": {
+        "title": "Record the tour",
+        "body": "Your track stays private until you choose otherwise.",
+        "action": "Record"
+      }
+    }
+  },
+  "planner": {
+    "intro": "Tap the map to add points. The route follows the paths and roads in OpenStreetMap.",
+    "profile": {
+      "hiking": "Hiking",
+      "mtb": "MTB",
+      "bicycle": "Bicycle",
+      "running": "Running"
+    },
+    "points": "{count, plural, =0 {no points} one {# point} other {# points}}",
+    "needTwo": "Add at least two points.",
+    "undo": "Remove the last point",
+    "clear": "Clear",
+    "save": "Save the plan",
+    "name": "Plan name",
+    "defaultName": "My tour",
+    "saved": "The plan is saved. You'll find it on the website too.",
+    "saveFailed": "The plan wasn't saved.",
+    "routeFailed": "We found no route between the points.",
+    "routing": "Working out the route",
+    "length": "Length",
+    "ascent": "Ascent",
+    "duration": "Estimated duration",
+    "trails": "Trails used",
+    "myPlans": "My plans",
+    "noPlans": "No saved plans",
+    "estimate": "The duration is an estimate. Allow for the weather and your own pace.",
+    "loginToSave": "Log in to save the plan."
+  },
+  "admin": {
+    "intro": "Quick actions for the team. The rest of the administration is on the website.",
+    "moderation": "Moderation",
+    "markingReports": "Marking reports",
+    "feedback": "Feedback notes",
+    "events": "Proposed events",
+    "empty": "Nothing to handle",
+    "flags": "{count, plural, one {# flag} other {# flags}}",
+    "approve": "Approve",
+    "hide": "Hide",
+    "delete": "Delete",
+    "warn": "Warn",
+    "forwarded": "Forwarded",
+    "fixed": "Fixed",
+    "rejected": "Rejected",
+    "taken": "Taken",
+    "done": "Done",
+    "reject": "Reject",
+    "approveEvent": "Publish",
+    "rejectEvent": "Reject",
+    "openWeb": "Open the administration on the website",
+    "noAccess": "Your account has no administration role.",
+    "author": "by {name}",
+    "observed": "Seen on {date}",
+    "kind": {
+      "missing": "Missing marking",
+      "damaged": "Damaged marking",
+      "confusing": "Confusing marking",
+      "painted_over": "Painted-over marking",
+      "other": "Other problem"
+    },
+    "noteType": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "other": "Other"
+    }
+  },
+  "liveShare": {
+    "active": "You're sharing your live location",
+    "starting": "Location sharing is starting"
+  },
+  "trail": {
+    "favorite": "Add to favourites",
+    "unfavorite": "Remove from favourites",
+    "favoriteFailed": "We couldn't change your favourites.",
+    "favoriteLogin": "Log in to add favourites."
+  }
+}
