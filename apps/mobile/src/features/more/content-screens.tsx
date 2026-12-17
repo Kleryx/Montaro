@@ -81,7 +81,7 @@ export function NewsScreen(): ReactNode {
           <Chip
             key={key}
             label={t(`news.category.${key}`)}
-            count={counts?.[key] ?? null}
+            count={counts?.categories[key] ?? null}
             selected={category === key}
             onPress={() => setCategory(category === key ? null : key)}
           />
