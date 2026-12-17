@@ -165,8 +165,7 @@ function useReduceMotion(): boolean {
 
 /**
  * A tab icon that comes alive when its tab is tapped, like the shortcuts on the web's landing
- * page: the line draws itself in lime over the dim icon, the shape fills with a light tint and
- * the icon hops once.
+ * page: the line draws itself in the chosen colour over the dim icon and the icon hops once.
  */
 function AnimatedTabIcon({
   name,
@@ -257,12 +256,7 @@ function AnimatedTabIcon({
             stroke={accent}
             strokeDasharray={[DASH, DASH]}
             strokeDashoffset={draw.interpolate({ inputRange: [0, 1], outputRange: [DASH, 0] })}
-            fill={shape.closed ? accent : 'none'}
-            fillOpacity={
-              shape.closed
-                ? draw.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 0.25] })
-                : 0
-            }
+            fill="none"
           />
         ))}
       </Svg>
