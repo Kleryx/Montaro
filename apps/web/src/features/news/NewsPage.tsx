@@ -72,6 +72,18 @@ function CategoryDot({ category, size = 24 }: { category: Category; size?: numbe
   );
 }
 
+/** A label that keeps the width of its bold version, so choosing a filter never moves the row. */
+function StableLabel({ children }: { children: string }) {
+  return (
+    <span className="inline-grid">
+      <span className="[grid-area:1/1]">{children}</span>
+      <span aria-hidden="true" className="invisible font-semibold [grid-area:1/1]">
+        {children}
+      </span>
+    </span>
+  );
+}
+
 /** Four squares: the grid view (the UI library has no grid icon). */
 function GridIcon() {
   return (
@@ -200,7 +212,7 @@ export function NewsPage() {
             onClick={() => write({ type: null, source: null })}
           >
             <ListIcon size={16} />
-            {t('allTypes')}
+            <StableLabel>{t('allTypes')}</StableLabel>
           </button>
           {types.map((value) => (
             <button
@@ -211,7 +223,7 @@ export function NewsPage() {
               onClick={() => write({ type: value, source: null })}
             >
               {TYPE_ICONS[value]}
-              {typeName(value)}
+              <StableLabel>{typeName(value)}</StableLabel>
               {loaded ? (
                 <span className="tabular-nums opacity-70">{sourceCount.get(value) ?? 0}</span>
               ) : null}
@@ -239,7 +251,7 @@ export function NewsPage() {
                 style={active ? { backgroundColor: CATEGORY_STYLE[value].color } : undefined}
               >
                 <CategoryDot category={value} size={28} />
-                {categoryName(value)}
+                <StableLabel>{categoryName(value)}</StableLabel>
               </button>
             );
           })}
