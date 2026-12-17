@@ -217,7 +217,7 @@ const TILE_SIZES = {
   lg: ['size-[52px] rounded-[16px]', 'size-[26px]'],
 } as const;
 
-/** A white icon on a coloured rounded square, like the cards of the home page. Decorative. */
+/** An icon on a coloured rounded square, like the cards of the home page. Decorative. */
 export function Tile({
   icon,
   tone,
@@ -234,7 +234,13 @@ export function Tile({
     <span
       aria-hidden="true"
       data-tone={tone}
-      className={cn('community-tile inline-flex shrink-0 items-center justify-center', box, className)}
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center',
+        // Messages wear the colours of the theme (#1469): the app has no blue.
+        tone === 'chat' ? 'bg-brand text-on-brand' : 'community-tile',
+        box,
+        className,
+      )}
     >
       <Icon name={icon} className={drawing} />
     </span>
