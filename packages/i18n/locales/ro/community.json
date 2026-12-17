@@ -2,6 +2,7 @@
   "title": "Comunitate",
   "intro": "Poze, povești și întrebări de la oameni care merg la munte. Fiecare decide ce arată: locul exact și activitatea ta rămân private, dacă nu le împarți tu.",
   "menuLabel": "Meniul comunității",
+  "controlsLabel": "Ce vezi și ce poți face aici",
   "unknown": "necunoscut",
   "login": {
     "required": "Intră în cont ca să vezi comunitatea și să postezi.",
@@ -34,6 +35,7 @@
     }
   },
   "nearby": {
+    "pick": "Alege mai întâi un județ ca să vezi postările din zona ta.",
     "showing": "Postări din județul",
     "change": "Schimbă județul",
     "hint": "Alege un județ ca să vezi postările legate de traseele lui. Nu folosim poziția telefonului tău.",
