@@ -12,9 +12,10 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, SvgXml } from 'react-native-svg';
 import { useTranslations } from 'use-intl';
 
+import { AVATAR_SVG } from '@/components/avatars';
 import { SearchIcon } from '@/components/ui/icons';
 import { Text, TextInput } from '@/components/ui/Text';
 import { useMe } from '@/features/auth/session';
@@ -437,11 +438,18 @@ export function SecondaryButton({
   );
 }
 
-/** A round picture of a person, or their initial when there is none. */
+/**
+ * A round picture of a person: one of Muntaro's drawings (the API sends its id, e.g. `04-capra`),
+ * a picture from a link, or their initial when there is none.
+ */
 export function Avatar({ name, uri, size = 36 }: { name: string; uri?: string | null; size?: number }): ReactNode {
   const { palette } = usePreferences();
   const style = { width: size, height: size, borderRadius: size / 2 };
-  if (uri) return <Image source={{ uri }} style={style} accessibilityIgnoresInvertColors />;
+  const drawing = uri ? AVATAR_SVG[uri] : undefined;
+  if (drawing) return <SvgXml xml={drawing} width={size} height={size} accessibilityLabel={name} />;
+  if (uri && /^https?:\/\//.test(uri)) {
+    return <Image source={{ uri }} style={style} accessibilityIgnoresInvertColors />;
+  }
   return (
     <View style={[style, styles.avatar, { backgroundColor: palette['surface-muted'] }]}>
       <Text style={{ color: palette.text, fontWeight: '700', fontSize: size * 0.42 }}>
