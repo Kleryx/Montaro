@@ -414,22 +414,18 @@ export function EmptyState({ className, ...props }: EmptyStateProps) {
 
 /**
  * The title of a page with its main action. The main page of the community has the night sky and
- * the ridge of the home page (`hero`); the other pages have a coloured tile next to the title.
+ * the ridge of the home page (`hero`); the other pages have only the title (#1470).
  */
 export function PageHeader({
   title,
   intro,
   action,
-  icon,
-  tone,
   hero = false,
   className,
 }: {
   title: string;
   intro?: string;
   action?: ReactNode;
-  icon: IconName;
-  tone: Tone;
   hero?: boolean;
   className?: string;
 }) {
@@ -453,12 +449,9 @@ export function PageHeader({
   }
   return (
     <header className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-1', className)}>
-      <div className="flex min-w-0 flex-1 basis-64 items-center gap-3.5">
-        <Tile icon={icon} tone={tone} size="lg" />
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-          {intro ? <p className="max-w-prose text-sm text-text-muted sm:text-base">{intro}</p> : null}
-        </div>
+      <div className="min-w-0 flex-1 basis-64">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+        {intro ? <p className="max-w-prose text-sm text-text-muted sm:text-base">{intro}</p> : null}
       </div>
       {action}
     </header>

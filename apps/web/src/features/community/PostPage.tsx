@@ -9,6 +9,7 @@ import { ApiError } from '@/lib/api';
 import { errorKey, fetchPost, postKey } from './client';
 import { Comments } from './Comments';
 import { CommunityGate } from './CommunityPage';
+import { CommunityShell } from './CommunityShell';
 import { PostCard } from './PostCard';
 import { PostCardSkeleton } from './PostCardSkeleton';
 import { Button, Icon, LoadError, pageClass } from './ui';
@@ -54,13 +55,15 @@ function Body({ id, userId }: { id: string; userId: string }) {
 /** `/community/posts/[id]`: one post with its comments and replies. */
 export function PostPage({ id }: { id: string }) {
   return (
-    <CommunityGate next={`/community/posts/${id}`}>
-      {(userId) => (
-        <div className={`${pageClass} max-w-2xl`}>
-          <Back />
-          <Body id={id} userId={userId} />
-        </div>
-      )}
-    </CommunityGate>
+    <CommunityShell>
+      <CommunityGate next={`/community/posts/${id}`}>
+        {(userId) => (
+          <div className={`${pageClass} max-w-2xl`}>
+            <Back />
+            <Body id={id} userId={userId} />
+          </div>
+        )}
+      </CommunityGate>
+    </CommunityShell>
   );
 }

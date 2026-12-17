@@ -29,6 +29,7 @@ import {
   sentKey,
   suggestionsKey,
 } from './api';
+import { CommunityShell } from '../CommunityShell';
 import { Avatar } from '../shared';
 import {
   Button,
@@ -523,6 +524,14 @@ function FindTab() {
 
 /** `/community/friends`: friends, requests received and sent, and finding people (#1375). */
 export function FriendsPage() {
+  return (
+    <CommunityShell>
+      <Friends />
+    </CommunityShell>
+  );
+}
+
+function Friends() {
   const t = useTranslations('community-friends');
   // The received requests tell who is signed in and give the count of the tab.
   const received = useQuery({
@@ -540,8 +549,8 @@ export function FriendsPage() {
   }
 
   return (
-    <div className={`${pageClass} max-w-3xl`}>
-      <PageHeader icon="people" tone="people" title={t('title')} intro={t('intro')} />
+    <div className={`${pageClass} max-w-3xl md:mx-0`}>
+      <PageHeader title={t('title')} intro={t('intro')} />
       <Tabs
         label={t('tabsLabel')}
         items={[
