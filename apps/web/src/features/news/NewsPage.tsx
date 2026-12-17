@@ -6,7 +6,6 @@ import {
   Callout,
   ChatIcon,
   EmptyState,
-  InfoIcon,
   ListIcon,
   MountainIcon,
   NoteIcon,
@@ -73,6 +72,30 @@ function CategoryDot({ category, size = 24 }: { category: Category; size?: numbe
   );
 }
 
+/** Four squares: the grid view (the UI library has no grid icon). */
+function GridIcon() {
+  return (
+    <svg
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </svg>
+  );
+}
+
+/** Articles as cards side by side (grid, the default) or one under the other (list). */
+type View = 'grid' | 'list';
+
 function isSourceType(value: string | null): value is SourceType {
   return value !== null && (SOURCE_TYPES as readonly string[]).includes(value);
 }
@@ -94,9 +117,15 @@ function useNewsFilters() {
   const source = searchParams.get('source') || null;
   const rawCategory = searchParams.get('category');
   const category = isCategory(rawCategory) ? rawCategory : null;
+  const view: View = searchParams.get('view') === 'list' ? 'list' : 'grid';
 
   const write = useCallback(
-    (next: { type?: SourceType | null; source?: string | null; category?: Category | null }) => {
+    (next: {
+      type?: SourceType | null;
+      source?: string | null;
+      category?: Category | null;
+      view?: View | null;
+    }) => {
       const params = new URLSearchParams(searchParams.toString());
       for (const [key, value] of Object.entries(next) as [string, string | null][]) {
         if (value) params.set(key, value);
@@ -108,13 +137,13 @@ function useNewsFilters() {
     [pathname, router, searchParams],
   );
 
-  return { type, source, category, write };
+  return { type, source, category, view, write };
 }
 
 export function NewsPage() {
   const locale = useLocale();
   const t = (key: NewsKey, values?: Record<string, string>) => newsText(locale, key, values);
-  const { type, source, category, write } = useNewsFilters();
+  const { type, source, category, view, write } = useNewsFilters();
   const clearAll = () => write({ type: null, source: null, category: null });
   const query = useInfiniteQuery({
     queryKey: newsKey(source, type, category),
@@ -153,7 +182,7 @@ export function NewsPage() {
     }`;
 
   return (
-    <section className="mx-auto max-w-page-narrow py-6">
+    <section className="mx-auto max-w-page py-6">
       <header>
         <h1 className="text-3xl font-bold">{t('title')}</h1>
         <p className="mt-2 max-w-prose text-text-muted">{t('intro')}</p>
@@ -217,7 +246,7 @@ export function NewsPage() {
             );
           })}
         </div>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
           {sources.length > 1 ? (
             <Select
               compact
@@ -232,6 +261,29 @@ export function NewsPage() {
               ]}
             />
           ) : null}
+          <div
+            role="group"
+            aria-label={t('viewLabel')}
+            className="order-last inline-flex gap-0.5 rounded-full bg-surface-muted p-1 sm:ml-auto"
+          >
+            {(['grid', 'list'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={view === value}
+                aria-label={t(value === 'grid' ? 'viewGrid' : 'viewList')}
+                title={t(value === 'grid' ? 'viewGrid' : 'viewList')}
+                onClick={() => write({ view: value === 'list' ? 'list' : null })}
+                className={`inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  view === value
+                    ? 'bg-surface text-text shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                    : 'text-text-muted hover:text-text'
+                }`}
+              >
+                {value === 'grid' ? <GridIcon /> : <ListIcon size={20} />}
+              </button>
+            ))}
+          </div>
           {filtered ? (
             <p
               className="flex flex-wrap items-center gap-x-2 text-sm text-text-muted"
@@ -260,7 +312,14 @@ export function NewsPage() {
       </div>
 
       {query.isPending ? (
-        <ul className="mt-6 flex flex-col gap-4" aria-busy="true">
+        <ul
+          className={
+            view === 'grid'
+              ? 'mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+              : 'mt-6 flex flex-col gap-4'
+          }
+          aria-busy="true"
+        >
           {[0, 1, 2].map((index) => (
             <li key={index} className="rounded-xl border border-border p-5">
               <Skeleton className="h-4 w-40" label={index === 0 ? t('loading') : undefined} />
@@ -291,7 +350,13 @@ export function NewsPage() {
           }
         />
       ) : (
-        <ul className="mt-6 flex flex-col gap-4">
+        <ul
+          className={
+            view === 'grid'
+              ? 'mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+              : 'mt-6 flex flex-col gap-4'
+          }
+        >
           {items.map((item) => (
             <ArticleCard
               key={item.id}
@@ -299,6 +364,7 @@ export function NewsPage() {
               locale={locale}
               t={t}
               categoryName={categoryName}
+              view={view}
             />
           ))}
         </ul>
@@ -316,11 +382,33 @@ export function NewsPage() {
         </div>
       ) : null}
 
-      {/* Public sources are not guaranteed (product rule): a quiet note under the list. */}
-      <p className="mt-10 flex gap-2 border-t border-border pt-4 text-xs text-text-muted">
-        <InfoIcon />
-        <span>{t('disclaimer')}</span>
-      </p>
+      {/* Where the articles come from: every configured site, with a link to it. */}
+      {allSources.length > 0 ? (
+        <footer className="mt-10 border-t border-border pt-5 text-sm">
+          <h2 className="font-semibold">{t('sourcesTitle')}</h2>
+          <p className="mt-1 text-text-muted">{t('sourcesNote')}</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {[...allSources]
+              .sort((a, b) => a.name.localeCompare(b.name, locale))
+              .map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {isSourceType(s.type) ? TYPE_ICONS[s.type] : null}
+                    <span>{s.name}</span>
+                    <span className="text-text-muted">
+                      {new URL(s.url).hostname.replace(/^www\./, '')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </footer>
+      ) : null}
     </section>
   );
 }
@@ -330,7 +418,9 @@ function ArticleCard({
   locale,
   t,
   categoryName,
+  view,
 }: {
+  view: View;
   item: NewsItem;
   locale: string;
   t: (key: NewsKey, values?: Record<string, string>) => string;
@@ -339,29 +429,25 @@ function ArticleCard({
   const typeIcon = isSourceType(item.source_type) ? TYPE_ICONS[item.source_type] : null;
   const category = isCategory(item.category) ? item.category : null;
   return (
-    <li className="group relative overflow-hidden rounded-xl border border-border bg-surface p-5 pl-6 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
-      {category ? (
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-1.5"
-          style={{ backgroundColor: CATEGORY_STYLE[category].color }}
-        />
-      ) : null}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
+    <li className="group relative flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
+      <div
+        className={`flex gap-x-3 gap-y-1.5 text-sm text-text-muted ${
+          view === 'grid' ? 'flex-col' : 'flex-wrap items-center'
+        }`}
+      >
         {category ? (
           <span className="inline-flex items-center gap-1.5 font-semibold text-text">
             <CategoryDot category={category} size={22} />
             {categoryName(category)}
           </span>
         ) : null}
-        {category ? <span aria-hidden="true">·</span> : null}
-        <span className="inline-flex items-center gap-1.5">
+        <span className="flex min-w-0 items-center gap-1.5">
           {typeIcon}
-          {item.source_name}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {item.published_at ? formatDate(item.published_at, locale) : t('dateUnknownShort')}
+          <span className="truncate">{item.source_name}</span>
+          <span aria-hidden="true">·</span>
+          <span className="shrink-0">
+            {item.published_at ? formatDate(item.published_at, locale) : t('dateUnknownShort')}
+          </span>
         </span>
       </div>
       <h2 className="mt-2 text-lg font-semibold leading-snug">
@@ -375,9 +461,13 @@ function ArticleCard({
         </a>
       </h2>
       {item.summary ? (
-        <p className="mt-2 line-clamp-3 text-sm text-text-muted">{item.summary}</p>
+        <p
+          className={`mt-2 text-sm text-text-muted ${view === 'grid' ? 'line-clamp-4' : 'line-clamp-2'}`}
+        >
+          {item.summary}
+        </p>
       ) : null}
-      <p className="mt-3 text-sm font-medium text-brand">
+      <p className="mt-auto pt-3 text-sm font-medium text-brand">
         {t('read')} <span aria-hidden="true">↗</span>
       </p>
     </li>

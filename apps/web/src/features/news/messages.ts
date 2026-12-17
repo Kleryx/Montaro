@@ -40,6 +40,11 @@ export const NEWS_MESSAGES = {
     category_nature: 'Natură',
     category_community: 'Comunitate',
     showingCategory: 'Subiect: {category}.',
+    viewLabel: 'Cum afișăm articolele',
+    sourcesTitle: 'De unde vin articolele',
+    sourcesNote: 'Articolele sunt ale acestor site-uri; Muntaro nu le scrie și nu le verifică.',
+    viewGrid: 'Grilă',
+    viewList: 'Listă',
   },
   en: {
     title: 'Blogs',
@@ -81,6 +86,11 @@ export const NEWS_MESSAGES = {
     category_nature: 'Nature',
     category_community: 'Community',
     showingCategory: 'Topic: {category}.',
+    viewLabel: 'How to show the articles',
+    sourcesTitle: 'Where the articles come from',
+    sourcesNote: 'The articles belong to these sites; Muntaro does not write or check them.',
+    viewGrid: 'Grid',
+    viewList: 'List',
   },
 } as const;
 
