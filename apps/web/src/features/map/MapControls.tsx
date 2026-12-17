@@ -307,11 +307,15 @@ const subscribeFullscreen = (onChange: () => void) => {
   return () => document.removeEventListener('fullscreenchange', onChange);
 };
 const isFullscreen = () => document.fullscreenElement !== null;
+/** True while any element is on the full screen (the map of a page, via `FullscreenButton`). */
+export function useIsFullscreen(): boolean {
+  return useSyncExternalStore(subscribeFullscreen, isFullscreen, () => false);
+}
 const supportsFullscreen = () => document.fullscreenEnabled === true;
 
 /**
- * „Ecran complet”: puts the whole page on the screen, like F11 (Fullscreen API on the document
- * element). Hidden where the browser has no Fullscreen API (e.g. Safari on iPhone). The map is
+ * „Ecran complet”: puts the map itself (the element that holds it and its overlays, not the page
+ * header) on the screen, like the trail map (#1458); Esc or the same button leaves. Hidden where the browser has no Fullscreen API (e.g. Safari on iPhone). The map is
  * resized on every `fullscreenchange`; an error of the API is shown, not swallowed.
  */
 export function FullscreenButton() {
@@ -319,7 +323,8 @@ export function FullscreenButton() {
   const { map } = useMap();
   const [error, setError] = useState<string | null>(null);
   const supported = useSyncExternalStore(() => () => {}, supportsFullscreen, () => false);
-  const active = useSyncExternalStore(subscribeFullscreen, isFullscreen, () => false);
+  const active = useIsFullscreen();
+  const mapElement = map?.getContainer().parentElement ?? null;
 
   useEffect(() => {
     if (!map) return;
@@ -333,13 +338,13 @@ export function FullscreenButton() {
     return () => document.removeEventListener('fullscreenchange', resize);
   }, [map]);
 
-  if (!supported) return null;
+  if (!supported || !mapElement) return null;
 
   const toggle = () => {
     setError(null);
     const request = document.fullscreenElement
       ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen();
+      : mapElement.requestFullscreen();
     request.catch((reason: unknown) => {
       const detail = reason instanceof Error && reason.message ? reason.message : null;
       setError(detail ? `${t('fullscreen.error')} (${detail})` : t('fullscreen.error'));

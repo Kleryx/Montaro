@@ -12,7 +12,7 @@ import { FiltersPanel, SortSelect } from '../explore-filters/FiltersPanel';
 import { applyFilters, EMPTY_FILTERS } from '../explore-filters/filters';
 import { useTrailFilters } from '../explore-filters/useTrailFilters';
 import { MapView } from '../map';
-import { FullscreenButton } from '../map/MapControls';
+import { FullscreenButton, useIsFullscreen } from '../map/MapControls';
 import { LayerChoicesProvider, MapLayers } from '../map-layers';
 import { TerrainToggle } from '../map-terrain';
 import { CompareBar } from '../trail-compare/CompareBar';
@@ -274,6 +274,8 @@ export function ExplorePage() {
     setSheetOpen((open) => !open);
   };
   const listShown = sheetOpen;
+  // On the full screen the map has no toolbar, like the trail map (#1458).
+  const fullscreen = useIsFullscreen();
 
   return (
     <div className="fixed inset-x-0 top-0 bottom-0 z-0 overflow-hidden md:top-14">
@@ -291,23 +293,25 @@ export function ExplorePage() {
         controlsClassName="absolute top-[76px] right-3 md:top-3"
         infoClassName="absolute top-[72px] left-3 md:top-auto md:right-4 md:bottom-4 md:left-auto md:items-end"
       >
-        <div
-          role="toolbar"
-          aria-label={t('toolbar')}
-          className="absolute top-3 left-3 z-10 flex items-center rounded-control bg-surface text-text shadow-raised"
-        >
-          <button
-            type="button"
-            aria-pressed={listShown}
-            aria-label={t('list.title')}
-            title={t('sheet.show')}
-            onClick={toggleList}
-            className={`mt-press inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${listShown ? 'bg-brand text-on-brand' : 'hover:bg-surface-muted'}`}
+        {fullscreen ? null : (
+          <div
+            role="toolbar"
+            aria-label={t('toolbar')}
+            className="absolute top-3 left-3 z-10 flex items-center rounded-control bg-surface text-text shadow-raised"
           >
-            <ListIcon />
-            <span className="hidden min-[400px]:inline">{t('list.title')}</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              aria-pressed={listShown}
+              aria-label={t('list.title')}
+              title={t('sheet.show')}
+              onClick={toggleList}
+              className={`mt-press inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${listShown ? 'bg-brand text-on-brand' : 'hover:bg-surface-muted'}`}
+            >
+              <ListIcon />
+              <span className="hidden min-[400px]:inline">{t('list.title')}</span>
+            </button>
+          </div>
+        )}
         <ExploreMap
           trails={trails.items}
           highlightedId={highlightedId}
