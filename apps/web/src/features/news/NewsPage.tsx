@@ -240,7 +240,6 @@ export function NewsPage() {
               >
                 <CategoryDot category={value} size={28} />
                 {categoryName(value)}
-                {active ? <span aria-hidden="true">✕</span> : null}
               </button>
             );
           })}
