@@ -185,7 +185,6 @@ export function NewsPage() {
     <section className="mx-auto max-w-page py-6">
       <header>
         <h1 className="text-3xl font-bold">{t('title')}</h1>
-        <p className="mt-2 max-w-prose text-text-muted">{t('intro')}</p>
       </header>
 
       <div className="sticky top-0 z-10 -mx-4 mt-5 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
