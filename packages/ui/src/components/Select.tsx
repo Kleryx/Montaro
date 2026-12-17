@@ -1,5 +1,5 @@
 import { Select as RadixSelect } from 'radix-ui';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import { cn } from '../lib/cn';
 import { describedBy, Field } from './Field';
@@ -7,6 +7,8 @@ import { describedBy, Field } from './Field';
 export interface SelectOption {
   value: string;
   label: string;
+  /** Optional small picture before the label (e.g. a logo), in the list and on the trigger. */
+  icon?: ReactNode;
 }
 
 export interface SelectProps {
@@ -130,7 +132,16 @@ export function Select({
                   value={option.value === '' ? EMPTY : option.value}
                   className="mt-ease relative flex min-h-11 cursor-pointer items-center rounded-lg pr-8 pl-2.5 text-base outline-none select-none data-[highlighted]:bg-surface-muted data-[disabled]:opacity-50"
                 >
-                  <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+                  <RadixSelect.ItemText>
+                    {option.icon ? (
+                      <span className="inline-flex min-w-0 items-center gap-2 align-middle">
+                        {option.icon}
+                        <span className="truncate">{option.label}</span>
+                      </span>
+                    ) : (
+                      option.label
+                    )}
+                  </RadixSelect.ItemText>
                   <RadixSelect.ItemIndicator className="absolute right-2.5 flex" aria-hidden="true">
                     <svg
                       width="14"

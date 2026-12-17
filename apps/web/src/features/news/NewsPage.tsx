@@ -12,6 +12,7 @@ import {
   ShieldIcon,
   SignpostIcon,
   Skeleton,
+  Select,
   SnowflakeIcon,
   SunriseIcon,
 } from '@montaro/ui';
@@ -304,34 +305,22 @@ export function NewsPage() {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
           {sources.length > 1 ? (
-            <div
-              role="group"
-              aria-label={t('filterLabel')}
-              className="flex min-w-0 gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none]"
-            >
-              {sources.map((s) => {
-                const active = source === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-pressed={active}
-                    aria-label={s.name}
-                    title={s.name}
-                    onClick={() => write({ type, source: active ? null : s.id })}
-                    className={`mt-press shrink-0 rounded-xl p-0.5 transition-[box-shadow,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                      active
-                        ? 'shadow-[0_0_0_2px_var(--color-brand)]'
-                        : source
-                          ? 'opacity-50 hover:opacity-100'
-                          : 'hover:shadow-[0_0_0_2px_var(--color-border-strong)]'
-                    }`}
-                  >
-                    <SourceLogo id={s.id} name={s.name} size={40} />
-                  </button>
-                );
-              })}
-            </div>
+            <Select
+              compact
+              hideLabel
+              label={t('filterLabel')}
+              className="sm:w-72"
+              value={source ?? ''}
+              onValueChange={(value) => write({ type, source: value || null })}
+              options={[
+                { value: '', label: t('allSources'), icon: <ListIcon size={18} /> },
+                ...sources.map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                  icon: <SourceLogo id={s.id} name={s.name} size={22} />,
+                })),
+              ]}
+            />
           ) : null}
           <div
             role="group"
