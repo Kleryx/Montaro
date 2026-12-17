@@ -1,9 +1,9 @@
 import type { Tabs } from 'expo-router';
-import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { TabIcon, type TabIconName } from '@/components/TabIcon';
+import { TAB_SHAPES, type TabIconName } from '@/components/TabIcon';
 import { Text } from '@/components/ui/Text';
 import { LiveShareDot } from '@/features/live-share';
 import { FLOATING_BAR_HEIGHT, withAlpha } from '@/lib/tab-bar-space';
@@ -24,9 +24,9 @@ const PAD = 6;
 const OVAL = FLOATING_BAR_HEIGHT - PAD * 2;
 
 /**
- * The bottom menu (#1483): a dark rounded capsule that floats over the screen, with a soft light
- * gradient on top. The chosen tab sits in a full oval tinted with the lime accent. It stays dark in
- * both themes, like the web's dark bar (`chrome`).
+ * The bottom menu (#1483): a dark green rounded capsule that floats over the screen, the colour of
+ * the web's top bar (`chrome`) in both themes, with a soft lime sheen on top. The chosen tab sits
+ * in a full oval tinted with the lime accent.
  */
 export function FloatingTabBar({
   state,
@@ -47,16 +47,16 @@ export function FloatingTabBar({
     <View
       style={[
         styles.bar,
-        { bottom, backgroundColor: withAlpha(base, 0.94), borderColor: withAlpha(ink, 0.14) },
+        { bottom, backgroundColor: base, borderColor: withAlpha(accent, 0.18) },
       ]}
       accessibilityRole="tablist"
     >
       <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <LinearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={ink} stopOpacity={0.16} />
-            <Stop offset="0.55" stopColor={ink} stopOpacity={0.04} />
-            <Stop offset="1" stopColor={ink} stopOpacity={0} />
+            <Stop offset="0" stopColor={accent} stopOpacity={0.14} />
+            <Stop offset="0.55" stopColor={accent} stopOpacity={0.04} />
+            <Stop offset="1" stopColor={accent} stopOpacity={0} />
           </LinearGradient>
         </Defs>
         <Rect
@@ -110,7 +110,12 @@ export function FloatingTabBar({
                 ]}
               >
                 <View>
-                  <TabIcon name={tab.icon} color={color} />
+                  <AnimatedTabIcon
+                    name={tab.icon}
+                    active={active}
+                    accent={accent}
+                    idle={withAlpha(ink, 0.7)}
+                  />
                   {tab.name === 'safety' ? <LiveShareDot /> : null}
                 </View>
                 <Text
@@ -128,6 +133,125 @@ export function FloatingTabBar({
         );
       })}
     </View>
+  );
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+// Longer than any of the icons' paths, so one dash covers a whole path and the gap hides it.
+const DASH = 72;
+
+/** True while the phone asks for less motion: the icon then changes colour without moving. */
+function useReduceMotion(): boolean {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
+      if (alive) setReduce(value);
+    });
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    return () => {
+      alive = false;
+      subscription.remove();
+    };
+  }, []);
+  return reduce;
+}
+
+/**
+ * A tab icon that comes alive when its tab is chosen, like the shortcuts on the web's landing
+ * page: the line draws itself in lime over the dim icon, the shape fills with a light tint and
+ * the icon hops once.
+ */
+function AnimatedTabIcon({
+  name,
+  active,
+  accent,
+  idle,
+}: {
+  name: TabIconName;
+  active: boolean;
+  accent: string;
+  idle: string;
+}): ReactNode {
+  const reduce = useReduceMotion();
+  const draw = useRef(new Animated.Value(active ? 1 : 0)).current;
+  const hop = useRef(new Animated.Value(0)).current;
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (!active) {
+      draw.stopAnimation();
+      draw.setValue(0);
+      return;
+    }
+    if (reduce) {
+      draw.setValue(1);
+      return;
+    }
+    draw.setValue(0);
+    hop.setValue(0);
+    Animated.timing(draw, {
+      toValue: 1,
+      duration: 650,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+    Animated.sequence([
+      Animated.timing(hop, {
+        toValue: 1,
+        duration: 170,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.spring(hop, { toValue: 0, friction: 4, tension: 120, useNativeDriver: true }),
+    ]).start();
+  }, [active, reduce, draw, hop]);
+
+  const shapes = TAB_SHAPES[name];
+  return (
+    <Animated.View
+      style={{
+        transform: [
+          { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) },
+          { scale: hop.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] }) },
+          { rotate: hop.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-6deg'] }) },
+        ],
+      }}
+    >
+      <Svg
+        width={24}
+        height={24}
+        viewBox="0 0 24 24"
+        fill="none"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        accessible={false}
+      >
+        {shapes.map((shape) => (
+          <Path key={`base-${shape.d}`} d={shape.d} stroke={idle} />
+        ))}
+        {shapes.map((shape) => (
+          <AnimatedPath
+            key={`draw-${shape.d}`}
+            d={shape.d}
+            stroke={accent}
+            strokeDasharray={[DASH, DASH]}
+            strokeDashoffset={draw.interpolate({ inputRange: [0, 1], outputRange: [DASH, 0] })}
+            fill={shape.closed ? accent : 'none'}
+            fillOpacity={
+              shape.closed
+                ? draw.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 0.25] })
+                : 0
+            }
+          />
+        ))}
+      </Svg>
+    </Animated.View>
   );
 }
 
