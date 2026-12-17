@@ -80,6 +80,7 @@ const SOURCE_LOGOS = new Set([
   'exploregis',
   'hotnews',
   'mediafax',
+  'salvamont',
   'salvamont-brasov',
   'sglm',
   'zile-si-nopti',
@@ -100,8 +101,8 @@ function SourceLogo({ id, name, size }: { id: string; name: string; size: number
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-white text-[10px] font-bold text-neutral-700 ring-1 ring-black/10"
-      style={{ width: size, height: size }}
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-white font-bold text-neutral-700 ring-1 ring-black/10"
+      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
     >
       {SOURCE_LOGOS.has(id) ? (
         // eslint-disable-next-line @next/next/no-img-element -- a tiny local icon, no optimisation needed
@@ -448,7 +449,7 @@ export function NewsPage() {
         <footer className="mt-10 border-t border-border pt-5 text-sm">
           <h2 className="font-semibold">{t('sourcesTitle')}</h2>
           <p className="mt-1 text-text-muted">{t('sourcesNote')}</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {[...allSources]
               .sort((a, b) => a.name.localeCompare(b.name, locale))
               .map((s) => (
@@ -457,11 +458,11 @@ export function NewsPage() {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="mt-press flex h-full flex-col items-center gap-2 rounded-xl border border-border p-4 text-center hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
-                    <SourceLogo id={s.id} name={s.name} size={24} />
-                    <span>{s.name}</span>
-                    <span className="text-text-muted">
+                    <SourceLogo id={s.id} name={s.name} size={72} />
+                    <span className="font-medium leading-snug">{s.name}</span>
+                    <span className="text-xs text-text-muted">
                       {new URL(s.url).hostname.replace(/^www\./, '')}
                     </span>
                   </a>
@@ -490,27 +491,16 @@ function ArticleCard({
   const category = isCategory(item.category) ? item.category : null;
   return (
     <li className="group relative flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
-      <div
-        className={`flex gap-x-3 gap-y-1.5 text-sm text-text-muted ${
-          view === 'grid' ? 'flex-col' : 'flex-wrap items-center'
-        }`}
-      >
-        {category ? (
-          <span className="inline-flex items-center gap-1.5 font-semibold text-text">
-            <CategoryDot category={category} size={22} />
-            {categoryName(category)}
-          </span>
-        ) : null}
-        <span className="flex min-w-0 items-center gap-1.5">
-          <SourceLogo id={item.source_id} name={item.source_name} size={20} />
-          <span className="truncate">{item.source_name}</span>
-          <span aria-hidden="true">·</span>
-          <span className="shrink-0">
+      <div className="flex min-w-0 items-center gap-3">
+        <SourceLogo id={item.source_id} name={item.source_name} size={36} />
+        <div className="min-w-0 text-sm">
+          <p className="truncate font-semibold">{item.source_name}</p>
+          <p className="text-text-muted">
             {item.published_at ? formatDate(item.published_at, locale) : t('dateUnknownShort')}
-          </span>
-        </span>
+          </p>
+        </div>
       </div>
-      <h2 className="mt-2 text-lg font-semibold leading-snug">
+      <h2 className="mt-3 text-lg font-semibold leading-snug">
         <a
           href={item.url}
           target="_blank"
@@ -527,9 +517,24 @@ function ArticleCard({
           {item.summary}
         </p>
       ) : null}
-      <p className="mt-auto pt-3 text-sm font-medium text-brand">
-        {t('read')} <span aria-hidden="true">↗</span>
-      </p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+        {category ? (
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-xs font-semibold text-white"
+            style={{ backgroundColor: CATEGORY_STYLE[category].color }}
+          >
+            <span aria-hidden="true" className="inline-flex size-4 items-center justify-center [&_svg]:size-3.5">
+              {CATEGORY_STYLE[category].icon}
+            </span>
+            {categoryName(category)}
+          </span>
+        ) : (
+          <span />
+        )}
+        <span className="text-sm font-medium text-brand">
+          {t('read')} <span aria-hidden="true">↗</span>
+        </span>
+      </div>
     </li>
   );
 }
