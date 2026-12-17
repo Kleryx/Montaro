@@ -9,7 +9,6 @@ import {
   ListIcon,
   MountainIcon,
   NoteIcon,
-  Select,
   ShieldIcon,
   SignpostIcon,
   Skeleton,
@@ -68,6 +67,53 @@ function CategoryDot({ category, size = 24 }: { category: Category; size?: numbe
       style={{ backgroundColor: style.color, width: size, height: size }}
     >
       {style.icon}
+    </span>
+  );
+}
+
+/** Sources with a logo in `public/blog-sources/<id>.png` (the site's own icon, 128 px). */
+const SOURCE_LOGOS = new Set([
+  'alpinet',
+  'clubul-alpin-roman',
+  'digi24',
+  'exploregis',
+  'hotnews',
+  'mediafax',
+  'salvamont-brasov',
+  'sglm',
+  'zile-si-nopti',
+]);
+
+/**
+ * The logo of a source on a white rounded tile, so dark or transparent logos read on both themes.
+ * Without a logo: the first letters of the name. Decorative: the name is always next to it or in
+ * the button's label.
+ */
+function SourceLogo({ id, name, size }: { id: string; name: string; size: number }) {
+  const initials = name
+    .split(/\s+/)
+    .filter((word) => /^[A-ZĂÂÎȘȚ0-9]/u.test(word))
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('');
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-white text-[10px] font-bold text-neutral-700 ring-1 ring-black/10"
+      style={{ width: size, height: size }}
+    >
+      {SOURCE_LOGOS.has(id) ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a tiny local icon, no optimisation needed
+        <img
+          src={`/blog-sources/${id}.png`}
+          alt=""
+          width={size}
+          height={size}
+          className="size-full object-contain p-[8%]"
+        />
+      ) : (
+        initials
+      )}
     </span>
   );
 }
@@ -258,18 +304,34 @@ export function NewsPage() {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
           {sources.length > 1 ? (
-            <Select
-              compact
-              hideLabel
-              label={t('filterLabel')}
-              className="sm:w-64"
-              value={source ?? ''}
-              onValueChange={(value) => write({ type, source: value || null })}
-              options={[
-                { value: '', label: t('allSources') },
-                ...sources.map((s) => ({ value: s.id, label: s.name })),
-              ]}
-            />
+            <div
+              role="group"
+              aria-label={t('filterLabel')}
+              className="flex min-w-0 gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none]"
+            >
+              {sources.map((s) => {
+                const active = source === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={s.name}
+                    title={s.name}
+                    onClick={() => write({ type, source: active ? null : s.id })}
+                    className={`mt-press shrink-0 rounded-xl p-0.5 transition-[box-shadow,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      active
+                        ? 'shadow-[0_0_0_2px_var(--color-brand)]'
+                        : source
+                          ? 'opacity-50 hover:opacity-100'
+                          : 'hover:shadow-[0_0_0_2px_var(--color-border-strong)]'
+                    }`}
+                  >
+                    <SourceLogo id={s.id} name={s.name} size={40} />
+                  </button>
+                );
+              })}
+            </div>
           ) : null}
           <div
             role="group"
@@ -408,7 +470,7 @@ export function NewsPage() {
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
-                    {isSourceType(s.type) ? TYPE_ICONS[s.type] : null}
+                    <SourceLogo id={s.id} name={s.name} size={24} />
                     <span>{s.name}</span>
                     <span className="text-text-muted">
                       {new URL(s.url).hostname.replace(/^www\./, '')}
@@ -436,7 +498,6 @@ function ArticleCard({
   t: (key: NewsKey, values?: Record<string, string>) => string;
   categoryName: (value: Category) => string;
 }) {
-  const typeIcon = isSourceType(item.source_type) ? TYPE_ICONS[item.source_type] : null;
   const category = isCategory(item.category) ? item.category : null;
   return (
     <li className="group relative flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
@@ -452,7 +513,7 @@ function ArticleCard({
           </span>
         ) : null}
         <span className="flex min-w-0 items-center gap-1.5">
-          {typeIcon}
+          <SourceLogo id={item.source_id} name={item.source_name} size={20} />
           <span className="truncate">{item.source_name}</span>
           <span aria-hidden="true">·</span>
           <span className="shrink-0">
