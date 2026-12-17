@@ -26,6 +26,7 @@ class FeedItem:
     url: str
     published_at: datetime | None = None
     summary: str | None = None
+    publisher: str | None = None  # the original site, when an aggregator names it (RSS <source>)
 
 
 def _local(tag: str) -> str:
@@ -99,16 +100,32 @@ def parse_feed(xml: bytes, now: datetime | None = None) -> list[FeedItem]:
             url = safe_url(_text(element, "link") or _text(element, "guid"))
             date = parse_date(_text(element, "pubDate", "date"), now)
             summary = short_summary(_text(element, "description"))
+            publisher = plain_text(_text(element, "source"))
         elif name == "entry":
             title = plain_text(_text(element, "title"))
             url = safe_url(_atom_link(element))
             date = parse_date(_text(element, "published", "updated"), now)
             summary = short_summary(_text(element, "summary"))
+            publisher = None
         else:
             continue
         if title and url:
-            items.append(FeedItem(title=title, url=url, published_at=date, summary=summary))
+            if publisher:
+                title, summary = _without_publisher(title, summary, publisher)
+            items.append(
+                FeedItem(title=title, url=url, published_at=date, summary=summary, publisher=publisher)
+            )
     return items
+
+
+def _without_publisher(title: str, summary: str | None, publisher: str) -> tuple[str, str | None]:
+    """Aggregators (Google News) end the title with " - Publisher" and repeat it as summary."""
+    suffix = f" - {publisher}"
+    if title.endswith(suffix) and len(title) > len(suffix):
+        title = title[: -len(suffix)].rstrip()
+    if summary and (normalize(summary) or "").startswith(normalize(title) or "\0"):
+        summary = None
+    return title, summary
 
 
 def mentions_mountains(item: FeedItem, keywords: frozenset[str]) -> bool:

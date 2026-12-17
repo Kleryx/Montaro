@@ -2,7 +2,9 @@
 
 Only title, source, date, link and the summary offered by the feed are stored; the article
 text is never copied. `sort_at` is the publication date, or the first fetch time when the feed
-gives none (then `published_at` stays null, shown as unknown).
+gives none (then `published_at` stays null, shown as unknown). `publisher` is the original site
+when the source is an aggregator. `duplicate_of` is set on an item that tells the same story as
+an earlier kept one (see `duplicates.py`); the list hides those.
 """
 
 from pymongo import ASCENDING, DESCENDING, IndexModel
@@ -20,6 +22,8 @@ VALIDATORS = {
                 "url": {"bsonType": "string"},
                 "summary": {"bsonType": ["string", "null"]},
                 "category": {"bsonType": ["string", "null"]},
+                "publisher": {"bsonType": ["string", "null"]},
+                "duplicate_of": {"bsonType": ["binData", "null"]},
                 "published_at": {"bsonType": ["date", "null"]},
                 "sort_at": {"bsonType": "date"},
                 "fetched_at": {"bsonType": "date"},

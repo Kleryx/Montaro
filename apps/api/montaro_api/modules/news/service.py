@@ -20,21 +20,34 @@ def decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
         raise AppError("invalid_cursor", 422, "The cursor is not valid.") from error
 
 
-async def list_items(
-    db: Database,
-    limit: int,
-    cursor: str | None,
+def filter_query(
     source_id: str | None,
-    source_ids: list[str] | None = None,
-    category: str | None = None,
-) -> tuple[list[Document], str | None]:
-    query: Document = {}
+    source_ids: list[str] | None,
+    category: str | None,
+    known_ids: list[str],
+) -> Document:
+    """Items of the configured sources, without duplicates, narrowed by the filters."""
+    query: Document = {"duplicate_of": None, "source_id": {"$in": known_ids}}
     if source_id and (source_ids is None or source_id in source_ids):
-        query["source_id"] = source_id
+        query["source_id"] = source_id if source_id in known_ids else {"$in": []}
     elif source_ids is not None:  # filtered by type: only the sources of that type
         query["source_id"] = {"$in": [] if source_id else source_ids}
     if category:
         query["category"] = category
+    return query
+
+
+async def count_items(db: Database, query: Document) -> int:
+    return await db[NEWS_ITEMS].count_documents(query)
+
+
+async def list_items(
+    db: Database,
+    limit: int,
+    cursor: str | None,
+    query: Document,
+) -> tuple[list[Document], str | None]:
+    query = dict(query)
     if cursor:
         when, ident = decode_cursor(cursor)
         query["$or"] = [{"sort_at": {"$lt": when}}, {"sort_at": when, "_id": {"$lt": ident}}]

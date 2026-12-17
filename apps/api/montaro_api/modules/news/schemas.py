@@ -11,6 +11,7 @@ class NewsItemOut(BaseModel):
     source_name: str
     source_url: str
     source_type: str  # news, salvamont, guide or blog
+    publisher: str | None  # the original site when the source is an aggregator
     title: str
     url: str
     summary: str | None
@@ -29,4 +30,6 @@ class NewsSourceOut(BaseModel):
 class NewsList(BaseModel):
     items: list[NewsItemOut]
     next_cursor: str | None
+    total: int | None = None  # items matching the filters (first page only)
+    total_all: int | None = None  # all items, without filters (first page only)
     sources: list[NewsSourceOut]

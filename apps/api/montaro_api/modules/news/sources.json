@@ -143,8 +143,23 @@
       "verified_at": "2026-12-17",
       "name": "Google News",
       "homepage": "https://news.google.com/?hl=ro&gl=RO&ceid=RO:ro",
-      "feed_url": "https://news.google.com/rss/search?q=salvamont%20OR%20%22pe%20munte%22%20OR%20%22traseu%20montan%22%20OR%20drumetie%20OR%20%22turisti%20pe%20munte%22&hl=ro&gl=RO&ceid=RO:ro",
-      "filter": false
+      "filter": true,
+      "feed_urls": [
+        "https://news.google.com/rss/search?q=salvamont%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22accident%20montan%22%20OR%20%22accidentat%20pe%20munte%22%20OR%20%22a%20c%C4%83zut%20pe%20munte%22%20OR%20%22r%C4%83t%C4%83cit%20pe%20munte%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=turi%C8%99ti%20bloca%C8%9Bi%20munte%20OR%20%22salva%C8%9Bi%20de%20pe%20munte%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22risc%20de%20avalan%C8%99%C4%83%22%20OR%20avalan%C8%99%C4%83%20munte%20OR%20avalan%C8%99%C4%83%20salvamont%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=drume%C8%9Bie%20OR%20drume%C8%9Bii%20munte%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22traseu%20montan%22%20OR%20%22trasee%20montane%22%20OR%20%22trasee%20%C3%AEnchise%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=caban%C4%83%20montan%C4%83%20OR%20%22cabana%22%20munte%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22Mun%C8%9Bii%20F%C4%83g%C4%83ra%C8%99%22%20OR%20Bucegi%20OR%20%22Piatra%20Craiului%22%20OR%20Retezat%20OR%20Ceahl%C4%83u%20OR%20Par%C3%A2ng%20OR%20%22Mun%C8%9Bii%20Rodnei%22%20OR%20Apuseni%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=urs%20turi%C8%99ti%20munte%20OR%20%22urs%20pe%20traseu%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22vremea%20la%20munte%22%20OR%20%22ninsoare%20la%20munte%22%20OR%20%22viscol%20la%20munte%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22parc%20na%C8%9Bional%22%20munte%20OR%20%22parcul%20natural%22%20munte%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=alpinism%20OR%20alpinist%20OR%20c%C4%83%C8%9B%C4%83rare%20OR%20%22via%20ferrata%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=Transf%C4%83g%C4%83r%C4%83%C8%99an%20OR%20Transalpina%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22schi%20de%20tur%C4%83%22%20OR%20%22salvamont%20p%C3%A2rtie%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro"
+      ]
     },
     {
       "id": "wwf-romania",

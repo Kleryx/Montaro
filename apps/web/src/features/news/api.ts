@@ -12,6 +12,7 @@ export const newsItemSchema = z.object({
   title: z.string(),
   url: z.string(),
   summary: z.string().nullable(),
+  publisher: z.string().nullable().optional(),
   category: z.string().nullable().optional(),
   published_at: z.string().nullable(),
 });
@@ -19,6 +20,8 @@ export const newsItemSchema = z.object({
 export const newsListSchema = z.object({
   items: z.array(newsItemSchema),
   next_cursor: z.string().nullable(),
+  total: z.number().int().nullable().optional(),
+  total_all: z.number().int().nullable().optional(),
   sources: z.array(
     z.object({
       id: z.string(),

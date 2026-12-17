@@ -222,6 +222,8 @@ export function NewsPage() {
   const pages = query.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
   const allSources = useMemo(() => pages[0]?.sources ?? [], [pages]);
+  const total = pages[0]?.total ?? null;
+  const totalAll = pages[0]?.total_all ?? null;
   const typeName = (value: string) => t(`type_${value}` as NewsKey);
   const categoryName = (value: Category) => t(`category_${value}` as NewsKey);
 
@@ -354,13 +356,24 @@ export function NewsPage() {
               </button>
             ))}
           </div>
-          {filtered ? (
+          {loaded || filtered ? (
             <p
               className="flex flex-wrap items-center gap-x-2 text-sm text-text-muted"
               role="status"
             >
+              {total != null ? (
+                <span className="font-medium text-text tabular-nums">
+                  {t('counter', { shown: String(items.length), total: String(total) })}
+                  {filtered && totalAll != null && totalAll !== total ? (
+                    <span className="font-normal text-text-muted">
+                      {' · '}
+                      {t('counterAll', { all: String(totalAll) })}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null}
               <span>
-                {!loaded
+                {!loaded || !filtered
                   ? null
                   : chosenSource
                     ? t('showingSource', { name: chosenSource.name })
@@ -369,13 +382,15 @@ export function NewsPage() {
                       : null}
                 {category ? ` ${t('showingCategory', { category: categoryName(category) })}` : null}
               </span>
-              <button
-                type="button"
-                className="min-h-11 font-medium text-text underline underline-offset-2"
-                onClick={clearAll}
-              >
-                {t('clearFilters')}
-              </button>
+              {filtered ? (
+                <button
+                  type="button"
+                  className="min-h-11 font-medium text-text underline underline-offset-2"
+                  onClick={clearAll}
+                >
+                  {t('clearFilters')}
+                </button>
+              ) : null}
             </p>
           ) : null}
         </div>
@@ -513,9 +528,10 @@ function ArticleCard({
       <div className="flex min-w-0 items-center gap-3">
         <SourceLogo id={item.source_id} name={item.source_name} size={40} />
         <div className="min-w-0 text-sm">
-          <p className="truncate font-semibold">{item.source_name}</p>
-          <p className="text-text-muted">
+          <p className="truncate font-semibold">{item.publisher ?? item.source_name}</p>
+          <p className="truncate text-text-muted">
             {item.published_at ? formatDate(item.published_at, locale) : t('dateUnknownShort')}
+            {item.publisher ? ` · ${t('via', { name: item.source_name })}` : null}
           </p>
         </div>
       </div>

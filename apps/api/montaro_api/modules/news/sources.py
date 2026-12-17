@@ -1,4 +1,8 @@
-"""The configured news sources (`sources.json`): name, homepage link and RSS/Atom feed URL."""
+"""The configured news sources (`sources.json`): name, homepage link and RSS/Atom feed URLs.
+
+A source has `feed_url`, or `feed_urls` when it is read through several feeds (the searches of
+Google News); the items of all its feeds are merged.
+"""
 
 import json
 from dataclasses import dataclass
@@ -14,7 +18,7 @@ class NewsSource:
     id: str
     name: str
     homepage: str
-    feed_url: str
+    feed_urls: tuple[str, ...]
     filter: bool  # general feed: keep only items that mention the mountains
     type: str = "news"  # one of SOURCE_TYPES
     verified_at: str | None = None  # ISO date of the manual check of the feed; None: unverified
@@ -41,7 +45,7 @@ def load_config() -> NewsConfig:
             id=s["id"],
             name=s["name"],
             homepage=s["homepage"],
-            feed_url=s["feed_url"],
+            feed_urls=tuple(s["feed_urls"]) if "feed_urls" in s else (s["feed_url"],),
             filter=bool(s.get("filter", False)),
             type=_source_type(s),
             verified_at=s.get("verified_at"),

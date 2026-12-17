@@ -31,7 +31,18 @@ async def list_news(
     if category is not None and category not in CATEGORY_IDS:
         raise AppError("invalid_category", 422, "The category is not valid.")
     source_ids = [s.id for s in config.sources if s.type == type] if type else None
-    docs, next_cursor = await service.list_items(db, limit, cursor, source, source_ids, category)
+    known_ids = [s.id for s in config.sources]
+    query = service.filter_query(source, source_ids, category, known_ids)
+    docs, next_cursor = await service.list_items(db, limit, cursor, query)
+    total = total_all = None
+    if cursor is None:  # the counts come with the first page only
+        total = await service.count_items(db, query)
+        filtered = bool(source or type or category)
+        total_all = (
+            await service.count_items(db, service.filter_query(None, None, None, known_ids))
+            if filtered
+            else total
+        )
     items = []
     for doc in docs:
         src = by_id.get(doc["source_id"])
@@ -44,6 +55,7 @@ async def list_news(
                 source_name=src.name,
                 source_url=src.homepage,
                 source_type=src.type,
+                publisher=doc.get("publisher"),
                 title=doc["title"],
                 url=doc["url"],
                 summary=doc.get("summary"),
@@ -54,6 +66,8 @@ async def list_news(
     return NewsList(
         items=items,
         next_cursor=next_cursor,
+        total=total,
+        total_all=total_all,
         sources=[NewsSourceOut(
                 id=s.id, name=s.name, url=s.homepage, type=s.type, verified_at=s.verified_at
             ) for s in config.sources],
