@@ -260,6 +260,20 @@ export const SunIcon = ({ size }: IconProps) =>
     </>,
     size,
   );
+export const WindIcon = ({ size }: IconProps) =>
+  icon('wind', <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8" />, size);
+export const BoltIcon = ({ size }: IconProps) =>
+  icon('bolt', <path d="M13 2 5 13h6l-1 9 8-11h-6z" />, size);
+export const SunriseIcon = ({ size }: IconProps) =>
+  icon(
+    'sunrise',
+    <>
+      <path d="M7 17a5 5 0 0 1 10 0M3 17h18M12 4v4M5.6 10.6 7 12M18.4 10.6 17 12M9 6l3-2 3 2" />
+    </>,
+    size,
+  );
+export const ThermometerIcon = ({ size }: IconProps) =>
+  icon('thermometer', <path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v7" />, size);
 export const SnowflakeIcon = ({ size }: IconProps) =>
   icon('snowflake', <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17" />, size);
 export const ExitIcon = ({ size }: IconProps) =>

@@ -17,7 +17,7 @@ export function TripPlansPage({
 }) {
   const t = useTranslations('trip-plans');
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-8">
+    <div className="mx-auto flex max-w-page-narrow flex-col gap-8">
       <h1 className="text-3xl font-bold">{t('title')}</h1>
       <TripForm planId={planId ?? null} trailId={trailId ?? null} trailName={trailName ?? null} />
       <section aria-labelledby="my-plans" className="flex flex-col gap-4">

@@ -6,10 +6,9 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { Dashboard } from '@/features/activity-dashboard/Dashboard';
-import { CollectionsTab } from '@/features/collections/CollectionsTab';
+import { FavoritesTab } from '@/features/favorites/FavoritesTab';
 import { Achievements } from '@/features/peaks/Achievements';
 import { Peaks } from '@/features/peaks/Peaks';
-import { SavedTrailsTab } from '@/features/saved/SavedTrailsTab';
 import { useSavedIds } from '@/features/saved-trails/hooks';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 
@@ -21,11 +20,12 @@ export const PANEL_TABS = [
   'peaks',
   'achievements',
   'favorites',
-  'collections',
 ] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 
 function tabOf(value: string | null): PanelTab {
+  // The lists moved into Favourites: old links to their tab land there.
+  if (value === 'collections') return 'favorites';
   return PANEL_TABS.find((tab) => tab === value) ?? 'summary';
 }
 
@@ -90,15 +90,14 @@ export function ActivityPanel() {
           { value: 'journal', label: t('tabs.journal'), content: <ActivitiesList /> },
           { value: 'peaks', label: t('tabs.peaks'), content: <Peaks /> },
           { value: 'achievements', label: t('tabs.achievements'), content: <Achievements /> },
-          { value: 'favorites', label: t('tabs.favorites'), content: <SavedTrailsTab /> },
-          { value: 'collections', label: t('tabs.collections'), content: <CollectionsTab /> },
+          { value: 'favorites', label: t('tabs.favorites'), content: <FavoritesTab /> },
         ]}
       />
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4 p-4 md:p-6">
+    <div className="mx-auto flex max-w-page-wide flex-col gap-4 p-4 md:p-6">
       <h1 className="text-3xl font-bold">{t('title')}</h1>
       <p className="text-text-muted">{t('intro')}</p>
       <div ref={tabsRef} className="min-w-0">

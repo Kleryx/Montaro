@@ -77,7 +77,7 @@ export function NearestWater({ placeId, lon, lat }: { placeId: string; lon: numb
         href={`/places/${water.id}`}
         className="flex items-center gap-4 rounded-card border border-border px-4 py-3 transition-colors hover:border-text"
       >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--mt-brand)] text-[var(--mt-accent)]">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,#3B8FD9_16%,transparent)] text-[#3B8FD9]">
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"

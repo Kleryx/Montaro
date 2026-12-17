@@ -45,7 +45,7 @@ export function SavedPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4">
+    <div className="mx-auto flex max-w-page flex-col gap-6 p-4">
       <h1 className="text-3xl font-bold">{t('page.title')}</h1>
       {body}
     </div>

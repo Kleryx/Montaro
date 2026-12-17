@@ -86,7 +86,7 @@ export function PublicPlanPage({ token }: { token: string }) {
   );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-page space-y-4">
       <h1 className="text-2xl font-semibold">{plan.name}</h1>
       {plan.description ? <p className="whitespace-pre-line">{plan.description}</p> : null}
       <div className="h-[50vh] min-h-80 overflow-hidden rounded-lg border border-border">

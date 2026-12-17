@@ -126,7 +126,7 @@ export function OnboardingPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 p-4">
+    <div className="mx-auto flex max-w-page-narrow flex-col gap-6 p-4">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold">{t('title')}</h1>
         <p className="text-text-muted">{t('intro')}</p>

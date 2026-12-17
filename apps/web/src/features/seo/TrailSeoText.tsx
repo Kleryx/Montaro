@@ -25,7 +25,7 @@ export function TrailSeoText({ trail, locale }: { trail: TrailDetail; locale: Lo
       <JsonLd data={trailEntity(trail, locale)} />
       <JsonLd data={breadcrumbList(trailCrumbs(trail, locale))} />
       <JsonLd data={faqPage(faq)} />
-      <section className="mx-auto mt-8 flex max-w-3xl flex-col gap-4 px-4 pb-8">
+      <section className="mx-auto mt-8 flex max-w-page-narrow flex-col gap-4 px-4 pb-8">
         {intro || massifs.length > 0 ? (
           <div className="flex flex-col gap-2">
             <h2 className="text-xl font-bold">{messages.trailSeoHeading}</h2>

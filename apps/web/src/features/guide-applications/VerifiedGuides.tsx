@@ -58,7 +58,7 @@ export function VerifiedGuides() {
     queryFn: ({ signal }) => fetchVerified(areaId, signal),
   });
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto flex max-w-page flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">{c.list.title}</h1>
       <p>{c.list.intro}</p>
       <Callout variant="info" title={c.disclaimer} />

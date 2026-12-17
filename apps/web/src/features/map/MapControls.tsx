@@ -37,11 +37,21 @@ const buttonClass = 'bg-surface shadow-sm';
  * Zoom, location and compass, stacked in the bottom-right corner (44×44 px targets). `glass`: the
  * 48×48 buttons of the full-screen map, without their own surface (MapView groups them).
  */
+/** What the four-corners button shows instead of the whole country: e.g. every tour on the map. */
+export interface MapOverview {
+  bounds: [[number, number], [number, number]];
+  label: string;
+  padding?: number;
+  maxZoom?: number;
+}
+
 export function MapControls({
   glass = false,
   part = 'all',
+  overview,
 }: {
   glass?: boolean;
+  overview?: MapOverview;
   /** In the glass column, zoom (+, − and the whole country) sits in its own group: `zoom` or `rest`. */
   part?: 'all' | 'zoom' | 'rest';
 }) {
@@ -144,6 +154,15 @@ export function MapControls({
 
   // Back to the same view the map opens on. `maxBounds` holds the configured bounds plus a margin.
   const showCountry = () => {
+    if (overview) {
+      map.fitBounds(overview.bounds, {
+        padding: overview.padding ?? 56,
+        maxZoom: overview.maxZoom ?? 12,
+        bearing: 0,
+        animate,
+      });
+      return;
+    }
     const bounds = map.getMaxBounds();
     if (!bounds) return;
     const box: [number, number, number, number] = [
@@ -174,7 +193,7 @@ export function MapControls({
     const zoomButtons = [
       { label: t('controls.zoomIn'), icon: <PlusIcon />, onClick: () => map.zoomIn({ animate }) },
       { label: t('controls.zoomOut'), icon: <MinusIcon />, onClick: () => map.zoomOut({ animate }) },
-      { label: t('controls.wholeCountry'), icon: <WholeCountryIcon />, onClick: showCountry },
+      { label: (overview?.label ?? t('controls.wholeCountry')), icon: <WholeCountryIcon />, onClick: showCountry },
     ];
     const otherButtons = [
       {
@@ -237,7 +256,7 @@ export function MapControls({
           onClick={() => map.zoomOut({ animate })}
         />
         <IconButton
-          label={t('controls.wholeCountry')}
+          label={(overview?.label ?? t('controls.wholeCountry'))}
           icon={<WholeCountryIcon />}
           className={buttonClass}
           onClick={showCountry}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, WatchIcon } from '@montaro/ui';
+import { Button, Tooltip, WatchIcon } from '@montaro/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
@@ -16,16 +16,51 @@ export function SendToGarmin({
   source,
   name,
   label,
+  iconOnly = false,
 }: {
   source: CourseSource;
   name: string;
   /** Accessible name that tells which route the button is for (lists have many). */
   label?: string;
+  /**
+   * A round icon button with the name in a tooltip (needs a `TooltipProvider` above). The result
+   * is said in the tooltip and to screen readers, and the icon turns green or red.
+   */
+  iconOnly?: boolean;
 }) {
   const t = useTranslations('device-send');
   const ready = useGarminReady();
   const send = useMutation({ mutationFn: () => sendGarminCourse(source, name) });
   if (!ready) return null;
+  if (iconOnly) {
+    const result = send.isPending
+      ? t('sending')
+      : send.isSuccess
+        ? t('success')
+        : send.isError
+          ? t(`errors.${sendErrorKey(send.error)}`)
+          : null;
+    return (
+      <>
+        <Tooltip content={result ?? label ?? t('button')}>
+          <button
+            type="button"
+            aria-label={label ?? t('button')}
+            disabled={send.isPending}
+            onClick={() => send.mutate()}
+            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50 ${
+              send.isSuccess ? 'text-[#2e9e5b]' : send.isError ? 'text-critical-text' : 'text-text'
+            }`}
+          >
+            <WatchIcon />
+          </button>
+        </Tooltip>
+        <span role="status" aria-live="polite" className="sr-only">
+          {send.isPending ? '' : (result ?? '')}
+        </span>
+      </>
+    );
+  }
   return (
     <div className="flex flex-col gap-1">
       <Button

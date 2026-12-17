@@ -157,7 +157,7 @@ export function PeaksIndex() {
   }
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-page flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <p className="text-sm text-text-muted">{t('intro')}</p>
       <div className="grid gap-3 sm:grid-cols-2">

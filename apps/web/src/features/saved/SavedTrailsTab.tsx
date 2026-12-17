@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { fetchSavedPage, savedListKey, type SavedItem } from '@/features/saved-trails/api';
 import { useToggleSaved } from '@/features/saved-trails/hooks';
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
+import { AddToCollectionButton } from '@/features/collections/AddToCollectionButton';
 import { Link } from '@/i18n/navigation';
 
 /** The "Trails" tab: saved trails, newest first, with removal after a confirmation. */
@@ -194,15 +195,18 @@ function SavedTrailCard({ item, onRemove }: { item: SavedItem; onRemove: () => v
             </div>
           </dl>
           <p className="text-sm text-text-muted">{t('trails.savedOn', { date: savedAt })}</p>
-          <Button
-            type="button"
-            variant="secondary"
-            className="self-start"
-            aria-label={t('trails.removeLabel', { name: trail.name })}
-            onClick={onRemove}
-          >
-            {t('trails.remove')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              className="self-start"
+              aria-label={t('trails.removeLabel', { name: trail.name })}
+              onClick={onRemove}
+            >
+              {t('trails.remove')}
+            </Button>
+            <AddToCollectionButton trail={{ id: trail.id, name: trail.name }} />
+          </div>
         </div>
       </article>
     </li>

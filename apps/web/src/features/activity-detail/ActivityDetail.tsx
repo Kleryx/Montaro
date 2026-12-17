@@ -296,7 +296,7 @@ export function ActivityDetail({ activity }: { activity: Activity }) {
   });
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 p-4 md:p-6">
+    <div className="mx-auto flex max-w-page flex-col gap-8 p-4 md:p-6">
       <div className="flex flex-col gap-1">
         <Link href="/activities" className="self-start underline">
           {t('detail.back')}
@@ -394,5 +394,5 @@ export function ActivityDetailPage({ id }: { id: string }) {
       </Callout>
     );
   }
-  return <div className="mx-auto max-w-6xl p-4 md:p-6">{body}</div>;
+  return <div className="mx-auto max-w-page p-4 md:p-6">{body}</div>;
 }

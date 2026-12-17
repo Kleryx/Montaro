@@ -1,42 +1,43 @@
 {
   "button": {
-    "save": "Salvează",
-    "saved": "Salvat",
-    "error": "Nu am putut actualiza traseul salvat. Încearcă din nou.",
-    "limitReached": "Ai atins limita de 2000 de trasee salvate. Elimină unele ca să salvezi altele.",
+    "save": "Adaugă la favorite",
+    "saved": "În favorite",
+    "error": "Nu am putut actualiza favoritele. Încearcă din nou.",
+    "limitReached": "Ai atins limita de 2000 de favorite. Scoate unele ca să adaugi altele.",
     "notFound": "Traseul nu mai există și nu poate fi salvat.",
-    "unavailable": "Nu am putut încărca starea traseului salvat."
+    "unavailable": "Nu am putut încărca favoritele.",
+    "remove": "Scoate din favorite"
   },
   "page": {
-    "title": "Salvate",
+    "title": "Favorite",
     "loading": "Se încarcă…",
     "loginRequired": "Intră în cont ca să salvezi trasee.",
     "login": "Intră în cont",
-    "loadFailed": "Nu am putut încărca paginea Salvate."
+    "loadFailed": "Nu am putut încărca pagina Favorite."
   },
   "tabs": {
-    "label": "Ce ai salvat",
+    "label": "Favoritele tale",
     "trails": "Trasee",
     "plans": "Planuri",
-    "collections": "Colecții",
+    "collections": "Liste",
     "trips": "Ture"
   },
   "trails": {
     "loading": "Se încarcă…",
     "loadFailed": "Nu am putut încărca traseele salvate.",
     "retry": "Reîncearcă",
-    "empty": "Nu ai salvat încă niciun traseu.",
+    "empty": "Nu ai încă niciun traseu la favorite.",
     "explore": "Explorează trasee",
-    "listLabel": "Trasee salvate",
+    "listLabel": "Trasee favorite",
     "retired": "retras",
     "length": "Lungime",
     "ascent": "Urcare",
     "lengthKm": "{value} km",
     "ascentM": "{value} m",
     "unknown": "necunoscut",
-    "savedOn": "Salvat la {date}",
+    "savedOn": "Adăugat la {date}",
     "remove": "Elimină",
-    "removeLabel": "Elimină din salvate: {name}",
+    "removeLabel": "Scoate din favorite: {name}",
     "removeFailed": "Nu am putut elimina traseul. Încearcă din nou.",
     "loadMore": "Arată mai multe"
   },
@@ -49,5 +50,17 @@
   },
   "slot": {
     "soon": "În curând."
+  },
+  "sections": {
+    "trails": "Trasee",
+    "places": "Locuri",
+    "lists": "Liste",
+    "listsIntro": "Grupează favoritele în liste cu nume, pe care le poți trimite cuiva printr-un link."
+  },
+  "places": {
+    "loading": "Se încarcă…",
+    "loadFailed": "Nu am putut încărca locurile favorite.",
+    "empty": "Nu ai încă niciun loc la favorite. Apasă inima pe pagina unui vârf, a unei cabane sau a altui loc.",
+    "listLabel": "Locuri favorite"
   }
 }

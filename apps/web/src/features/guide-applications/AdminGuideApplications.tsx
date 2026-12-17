@@ -199,7 +199,7 @@ export function AdminGuideApplications() {
     })),
   ];
   return (
-    <section aria-labelledby="guide-queue-title" className="mx-auto flex max-w-5xl flex-col gap-3 p-4">
+    <section aria-labelledby="guide-queue-title" className="mx-auto flex max-w-page-wide flex-col gap-3 p-4">
       <h2 id="guide-queue-title" className="text-xl font-semibold">
         {a.title}
       </h2>

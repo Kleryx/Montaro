@@ -13,8 +13,20 @@ import { useTrailPage } from './context';
 const EFFORT_COLORS = ['#5BC46A', '#E5C23A', '#F08A3C', '#EF5A3C'] as const;
 /** SAC T1–T6: the Swiss hiking scale colours, from easy paths to alpine terrain. */
 const SAC_COLORS = ['#E9C13C', '#E2A23A', '#D9792F', '#6E9BE0', '#4F7CCB', '#3B5EA8'] as const;
-/** The lime of the brand, on the dark panel. */
-const ACCENT = 'var(--mt-chrome-accent)';
+/** The spruce of the brand, on the light panel. */
+
+/** The figures share one colour, the green of the profile's valleys. */
+const TONE = '#2E9E5B';
+
+/** The profile is tinted by height, like a relief map: green valleys, warm summits. */
+const HEIGHT_STOPS = [
+  { offset: '0%', color: '#E0703A' },
+  { offset: '45%', color: '#D9AE2F' },
+  { offset: '100%', color: '#2E9E5B' },
+] as const;
+
+const tint = (color: string, amount: number) =>
+  `color-mix(in srgb, ${color} ${amount}%, transparent)`;
 
 /** "15,5 km" → a large "15,5" and a small "km"; every number large, every word small. */
 function Figure({ text }: { text: string }) {
@@ -24,7 +36,7 @@ function Figure({ text }: { text: string }) {
     return (
       <span className="flex flex-wrap items-baseline gap-x-1">
         <span className="whitespace-nowrap">
-          <FigureParts text={ends[0] ?? ''} small /> <span className="text-sm text-white/60">–</span>
+          <FigureParts text={ends[0] ?? ''} small /> <span className="text-sm text-text-muted">–</span>
         </span>
         <span className="whitespace-nowrap">
           <FigureParts text={ends[1] ?? ''} small />
@@ -48,7 +60,7 @@ function FigureParts({ text, small = false }: { text: string; small?: boolean })
             {part}
           </span>
         ) : (
-          <span key={i} className="text-sm font-medium text-white/60">
+          <span key={i} className="text-sm font-medium text-text-muted">
             {part}
           </span>
         ),
@@ -59,19 +71,26 @@ function FigureParts({ text, small = false }: { text: string; small?: boolean })
 
 function Metric({
   icon,
+  tone,
   label,
   value,
   info,
 }: {
   icon: ReactNode;
+  tone: string;
   label: string;
   value: string;
   info?: ReactNode;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5 px-4 py-3">
-      <dt className="flex items-center gap-1.5 text-xs font-medium text-white/60">
-        <span style={{ color: ACCENT }}>{icon}</span>
+      <dt className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+        <span
+          className="inline-flex size-7 items-center justify-center rounded-full"
+          style={{ color: tone, backgroundColor: tint(tone, 16) }}
+        >
+          {icon}
+        </span>
         {label}
         {info}
       </dt>
@@ -100,7 +119,7 @@ function Silhouette({ min, max }: { min: number | null; max: number | null }) {
     return (
       <div
         aria-hidden="true"
-        className="flex gap-4 border-t border-white/10 px-4 py-3 text-sm tabular-nums"
+        className="flex gap-4 border-t border-border px-4 py-3 text-sm tabular-nums"
       >
         {min !== null ? <span>▼ {min}</span> : null}
         {max !== null ? <span>▲ {max}</span> : null}
@@ -141,12 +160,18 @@ function Silhouette({ min, max }: { min: number | null; max: number | null }) {
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
-        className="block h-20 w-full sm:h-24"
+        className="mt-profile-reveal block h-20 w-full sm:h-24"
       >
         <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={ACCENT} stopOpacity="0.45" />
-            <stop offset="100%" stopColor={ACCENT} stopOpacity="0" />
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2={H} gradientUnits="userSpaceOnUse">
+            {HEIGHT_STOPS.map((stop) => (
+              <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} stopOpacity="0.4" />
+            ))}
+          </linearGradient>
+          <linearGradient id={`${gradientId}l`} x1="0" y1="0" x2="0" y2={H} gradientUnits="userSpaceOnUse">
+            {HEIGHT_STOPS.map((stop) => (
+              <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />
+            ))}
           </linearGradient>
         </defs>
         {pieces.map((piece, i) => (
@@ -157,19 +182,25 @@ function Silhouette({ min, max }: { min: number | null; max: number | null }) {
             key={`l${i}`}
             d={piece.line}
             fill="none"
-            stroke={ACCENT}
-            strokeWidth="2"
+            stroke={`url(#${gradientId}l)`}
+            strokeWidth="2.5"
             vectorEffect="non-scaling-stroke"
           />
         ))}
       </svg>
       {max !== null ? (
-        <span className="absolute top-1 right-4 rounded-full bg-black/40 px-2 py-0.5 text-xs font-semibold tabular-nums backdrop-blur">
+        <span
+          className="mt-profile-tag absolute top-1 right-4 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums text-white"
+          style={{ backgroundColor: HEIGHT_STOPS[0].color, animationDelay: '0.9s' }}
+        >
           ▲ {max}
         </span>
       ) : null}
       {min !== null ? (
-        <span className="absolute bottom-1 left-4 rounded-full bg-black/40 px-2 py-0.5 text-xs font-semibold tabular-nums backdrop-blur">
+        <span
+          className="mt-profile-tag absolute bottom-1 left-4 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums text-white"
+          style={{ backgroundColor: HEIGHT_STOPS[2].color, animationDelay: '0.15s' }}
+        >
           ▼ {min}
         </span>
       ) : null}
@@ -191,7 +222,7 @@ export interface StatValues {
 }
 
 /**
- * The trail's numbers on one dark panel, in the colours of the signpost above it: large figures
+ * The trail's numbers on one light panel, in the spruce of the signpost above it: large figures
  * with small units, effort as four bars that fill and warm up with the level, the SAC grade on its
  * six steps and the trail's own shape at the bottom, with its lowest and highest points. Colour is
  * never the only carrier: every value is also written out.
@@ -215,12 +246,13 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
         tLevels(`effort.${effort}`).slice(1);
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-chrome text-on-chrome shadow-[0_12px_32px_-16px_rgba(22,31,19,0.6)]">
-      <dl className="m-0 grid grid-cols-2 divide-white/10 sm:grid-cols-4 sm:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-white/10 sm:[&>*:nth-child(n+3)]:border-t-0">
+    <div className="overflow-hidden rounded-card border border-border bg-surface text-text shadow-card">
+      <dl className="m-0 grid grid-cols-2 divide-border sm:grid-cols-4 sm:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-border sm:[&>*:nth-child(n+3)]:border-t-0">
         {metrics.map((m) => (
           <Metric
             key={m.key}
             icon={m.icon}
+            tone={TONE}
             label={t(`stats.${m.key}`)}
             value={m.value}
             info={
@@ -231,7 +263,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
                   aria-controls={durationInfoId}
                   aria-label={t('stats.durationInfo.toggle')}
                   onClick={() => setDurationInfoOpen((open) => !open)}
-                  className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/40 text-[11px] leading-none font-bold text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-border-strong text-[11px] leading-none font-bold text-text-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   i
                 </button>
@@ -243,7 +275,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
       {durationInfoOpen ? (
         <div
           id={durationInfoId}
-          className="flex flex-col gap-1.5 border-t border-white/10 px-4 py-3 text-sm text-white/80"
+          className="flex flex-col gap-1.5 border-t border-border px-4 py-3 text-sm text-text"
         >
           <p className="m-0">{t('stats.durationInfo.formula')}</p>
           <p className="m-0">{t('stats.durationInfo.combine')}</p>
@@ -252,10 +284,10 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
         </div>
       ) : null}
       {effort !== null || sac ? (
-        <dl className="m-0 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 px-4 py-3">
+        <dl className="m-0 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border px-4 py-3">
           {effort !== null ? (
             <div className="flex items-center gap-3">
-              <dt className="text-xs font-medium text-white/60">{t('stats.effort')}</dt>
+              <dt className="text-xs font-medium text-text-muted">{t('stats.effort')}</dt>
               <dd className="m-0 flex items-center gap-2.5">
                 <span aria-hidden="true" className="flex items-end gap-1">
                   {[1, 2, 3, 4].map((step) => (
@@ -265,13 +297,13 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
                       style={{
                         height: `${8 + step * 4}px`,
                         backgroundColor:
-                          step <= effort ? EFFORT_COLORS[effort - 1] : 'rgba(255,255,255,0.15)',
+                          step <= effort ? EFFORT_COLORS[effort - 1] : 'var(--mt-border)',
                       }}
                     />
                   ))}
                 </span>
                 <span className="font-semibold">{effortName}</span>
-                <span className="text-xs text-white/50">
+                <span className="text-xs text-text-muted">
                   {t('stats.effortValue', { value: effort })}
                 </span>
               </dd>
@@ -279,7 +311,7 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
           ) : null}
           {sac ? (
             <div className="flex items-center gap-3">
-              <dt className="text-xs font-medium text-white/60">{t('stats.sac')}</dt>
+              <dt className="text-xs font-medium text-text-muted">{t('stats.sac')}</dt>
               <dd className="m-0 flex items-center gap-2">
                 <span aria-hidden="true" className="flex gap-0.5">
                   {SAC_COLORS.map((color, i) => (
@@ -287,8 +319,8 @@ export function TrailStatTiles({ values }: { values: StatValues }) {
                       key={color}
                       className="flex h-5 w-6 items-center justify-center rounded text-[10px] font-bold"
                       style={{
-                        backgroundColor: i + 1 === sac.scale ? color : 'rgba(255,255,255,0.1)',
-                        color: i + 1 === sac.scale ? 'var(--mt-chrome)' : 'rgba(255,255,255,0.5)',
+                        backgroundColor: i + 1 === sac.scale ? color : 'var(--mt-surface-muted)',
+                        color: i + 1 === sac.scale ? '#0F172A' : 'var(--mt-text-muted)',
                       }}
                     >
                       T{i + 1}

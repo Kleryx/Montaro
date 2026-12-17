@@ -47,7 +47,10 @@
     "marks_required": "Marchează cel puțin o persoană ca prezentă sau absentă."
   },
   "map": {
-    "legend": "Pe hartă: linia albastră e traseul sau planul, cercul mare portocaliu e punctul de întâlnire, cercurile mici albastre sunt punctele de control. Aceleași informații sunt și în listele de mai jos."
+    "legendIntro": "Pe hartă",
+    "legendLine": "linia albastră e traseul",
+    "legendMeeting": "cercul mare portocaliu e punctul de întâlnire",
+    "legendCheckpoints": "cercurile mici albastre sunt punctele de control"
   },
   "detail": {
     "back": "Înapoi la ture",

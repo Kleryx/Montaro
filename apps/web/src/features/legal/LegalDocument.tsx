@@ -10,7 +10,7 @@ export function LegalDocument({ slug, document }: { slug: LegalDocSlug; document
   const t = useTranslations('legal');
   const { meta, body } = document;
   return (
-    <article className="mx-auto max-w-3xl py-6">
+    <article className="mx-auto max-w-page-narrow py-6">
       <h1 className="text-3xl font-bold">{meta.title}</h1>
       <p className="mt-2 text-sm text-text-muted">
         {t('meta', {

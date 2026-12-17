@@ -1,10 +1,11 @@
 'use client';
 
-import { Button, Callout, Select } from '@montaro/ui';
+import { Button, Callout, RadioGroup } from '@montaro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter } from 'next-intl';
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 
+import { Avatar } from '@/features/community/shared';
 import { Link } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
@@ -19,18 +20,18 @@ import {
   leaveTour,
   listMessages,
   messagesKey,
-  pointWeather,
   publishTour,
-  reportMessage,
-  reportTour,
   sendMessage,
   tourKey,
   toursKey,
   unpublishTour,
 } from './client';
 import { type Copy } from './copy';
-import { LEVELS, type Level, MAX_MESSAGE, REASONS, type Reason, type Tour } from './schemas';
+import { LEVELS, type Level, MAX_MESSAGE, type Tour } from './schemas';
+import { DifficultyBars, SeatsMeter, StatusBadge, useDaysUntil } from './TourBits';
 import { priceText, useLanguageName, useTourCopy } from './ToursPage';
+import { AscentIcon, RouteIcon } from '@/features/explore/TrailCard';
+import { TourWeather } from './TourWeather';
 
 const FIELD = 'rounded-md border border-border-strong bg-surface p-3';
 
@@ -47,81 +48,11 @@ function errorText(c: Copy, error: unknown, fallback: string): string {
 }
 
 /** The calendar day in Romania, `YYYY-MM-DD`. */
-export function romaniaDay(iso: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date(iso));
-}
-
-function Weather({ tour }: { tour: Tour }) {
-  const c = useTourCopy();
-  const query = useQuery({
-    queryKey: ['group-tours', tour.id, 'weather'],
-    queryFn: ({ signal }) => pointWeather(tour.meeting_point.lat, tour.meeting_point.lon, signal),
-    retry: false,
-  });
-  const day = romaniaDay(tour.start_at);
-  const found = query.data?.days.find((d) => d.date === day);
-  const min = found?.temperature_min_c;
-  const max = found?.temperature_max_c;
-  return (
-    <section aria-labelledby="tour-weather" className="flex flex-col gap-1">
-      <h2 id="tour-weather" className="text-xl font-semibold">
-        {c.detail.weather}
-      </h2>
-      {query.isPending ? (
-        <p role="status">{c.detail.weatherLoading}</p>
-      ) : min == null || max == null ? (
-        <p>{c.detail.weatherUnknown}</p>
-      ) : (
-        <p>{c.detail.weatherRange(String(Math.round(min)), String(Math.round(max)))}</p>
-      )}
-    </section>
-  );
-}
-
-function ReportForm({ onSend, onDone }: { onSend: (reason: Reason) => Promise<unknown>; onDone?: () => void }) {
-  const c = useTourCopy();
-  const [reason, setReason] = useState<Reason>('other');
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
-  const [error, setError] = useState<unknown>(null);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setState('sending');
-    try {
-      await onSend(reason);
-      setState('sent');
-      onDone?.();
-    } catch (e) {
-      setError(e);
-      setState('failed');
-    }
-  }
-  if (state === 'sent') return <p role="status">{c.detail.reportSent}</p>;
-  return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-      <div className="flex min-w-56 flex-col gap-1">
-        <Select
-          label={c.detail.reportReason}
-          value={reason}
-          onValueChange={(next) => setReason(next as Reason)}
-          options={REASONS.map((r) => ({ value: r, label: c.detail.reasons[r] }))}
-        />
-      </div>
-      <Button type="submit" variant="secondary" disabled={state === 'sending'}>
-        {c.detail.reportSend}
-      </Button>
-      {state === 'failed' ? (
-        <p role="alert">{errorText(c, error, c.errors.reportFailed)}</p>
-      ) : null}
-    </form>
-  );
-}
-
 function Chat({ tour }: { tour: Tour }) {
   const c = useTourCopy();
   const format = useFormatter();
   const queryClient = useQueryClient();
   const [text, setText] = useState('');
-  const [reporting, setReporting] = useState<string | null>(null);
   const allowed = tour.joined || tour.is_organizer;
   const query = useQuery({
     queryKey: messagesKey(tour.id),
@@ -163,16 +94,6 @@ function Chat({ tour }: { tour: Tour }) {
                   })}
                 </p>
                 <p className="whitespace-pre-wrap break-words">{message.text}</p>
-                {message.mine ? null : reporting === message.id ? (
-                  <ReportForm
-                    onSend={(reason) => reportMessage(tour.id, message.id, reason)}
-                    onDone={() => undefined}
-                  />
-                ) : (
-                  <Button variant="ghost" onClick={() => setReporting(message.id)}>
-                    {c.chat.report}
-                  </Button>
-                )}
               </li>
             ))}
           </ul>
@@ -209,12 +130,18 @@ function Chat({ tour }: { tour: Tour }) {
   );
 }
 
+/** The longest part of the trail, for the map of the tour. */
+function trailLine(tour: Tour): number[][] | null {
+  const parts = tour.trail?.line ?? [];
+  if (!parts.length) return null;
+  return parts.reduce((a, b) => (b.length > a.length ? b : a));
+}
+
 function Detail({ tour }: { tour: Tour }) {
   const c = useTourCopy();
   const format = useFormatter();
   const queryClient = useQueryClient();
   const [level, setLevel] = useState<Level>('beginner');
-  const [reporting, setReporting] = useState(false);
 
   const refresh = async (updated: Tour) => {
     queryClient.setQueryData(tourKey(tour.id), updated);
@@ -234,38 +161,86 @@ function Detail({ tour }: { tour: Tour }) {
   const failed = [join, leave, publish, unpublish, cancel, decide].find((m) => m.error)?.error;
 
   const cost = priceText(c, tour.cost);
+  const daysUntil = useDaysUntil();
   const open = tour.status === 'published' && tour.seats_left > 0;
 
   return (
-    <article className="mx-auto flex max-w-3xl flex-col gap-5">
+    <article className="mx-auto flex max-w-page flex-col gap-5">
       <Link href="/tours" className="underline">
         {c.title}
       </Link>
-      <h1 className="text-3xl font-bold">{tour.title}</h1>
-      <p className="text-sm text-text-muted">{c.status[tour.status]}</p>
+      <header className="relative flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
+        <StatusBadge c={c} tour={tour} className="absolute top-4 right-4" />
+        <h1 className="pr-36 text-3xl font-bold">{tour.title}</h1>
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">
+            {format.dateTime(new Date(tour.start_at), { dateStyle: 'full', timeStyle: 'short' })}
+          </span>
+          <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-sm font-semibold text-brand">
+            {daysUntil(tour.start_at)}
+          </span>
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <DifficultyBars c={c} difficulty={tour.difficulty} />
+          <span className="rounded-full bg-text px-3 py-1 text-base font-bold text-surface tabular-nums">
+            {cost}
+            {tour.cost && tour.cost.amount > 0 ? (
+              <span className="ml-1 text-xs font-medium opacity-80">{c.perPerson}</span>
+            ) : null}
+          </span>
+        </div>
+        <p className="-mt-2 text-sm text-text-muted">{c.detail.priceNote}</p>
+        <SeatsMeter c={c} tour={tour} />
+        {open && !tour.is_organizer && !tour.my_status ? (
+          <div className="flex flex-col items-start gap-3 border-t border-border pt-4">
+            <RadioGroup
+              label={c.detail.yourLevel}
+              value={level}
+              onValueChange={(next) => setLevel(next as Level)}
+              options={LEVELS.map((l) => ({ value: l, label: c.levels[l] }))}
+            />
+            <Button size="lg" onClick={() => join.mutate()} disabled={join.isPending}>
+              {join.isPending ? c.detail.joining : c.detail.join}
+            </Button>
+          </div>
+        ) : !tour.is_organizer && tour.my_status ? (
+          <div className="flex flex-col items-start gap-3 border-t border-border pt-4">
+            <p role="status">
+              {tour.my_status === 'confirmed'
+                ? c.detail.joined(tour.my_level ? c.levels[tour.my_level] : '')
+                : tour.my_status === 'pending'
+                  ? c.detail.pending(tour.my_level ? c.levels[tour.my_level] : '')
+                  : c.detail.declined}
+            </p>
+            <Button variant="secondary" onClick={() => leave.mutate()} disabled={leave.isPending}>
+              {tour.my_status === 'confirmed' ? c.detail.giveUp : c.detail.leave}
+            </Button>
+          </div>
+        ) : null}
+      </header>
+      <section
+        aria-label={c.detail.organizer}
+        className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-surface p-5"
+      >
+        <Avatar author={tour.organizer} size={56} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg font-semibold">{tour.organizer.display_name}</p>
+          <p className="text-sm text-text-muted">
+            {tour.guide_verified_at
+              ? `✓ ${c.detail.verified(
+                  format.dateTime(new Date(tour.guide_verified_at), { dateStyle: 'medium' }),
+                )}`
+              : c.detail.notVerified}
+          </p>
+        </div>
+        {tour.guide_verified_at ? (
+          <Button asChild variant="secondary" className="shrink-0">
+            <Link href={`/guides/${tour.organizer.id}`}>{c.detail.guideProfile}</Link>
+          </Button>
+        ) : null}
+      </section>
+
       <dl className="grid gap-2 sm:grid-cols-[max-content_1fr] sm:gap-x-4">
-        <dt className="font-medium">{c.detail.organizer}</dt>
-        <dd>
-          {tour.organizer.display_name}
-          {tour.guide_verified_at ? (
-            <>
-              {' · '}
-              {c.detail.verified(
-                format.dateTime(new Date(tour.guide_verified_at), { dateStyle: 'medium' }),
-              )}
-              {' · '}
-              <Link href={`/guides/${tour.organizer.id}`} className="underline">
-                {c.detail.guideProfile}
-              </Link>
-            </>
-          ) : (
-            ` · ${c.detail.notVerified}`
-          )}
-        </dd>
-        <dt className="font-medium">{c.detail.when}</dt>
-        <dd>
-          {format.dateTime(new Date(tour.start_at), { dateStyle: 'full', timeStyle: 'short' })}
-        </dd>
         <dt className="font-medium">{c.detail.trail}</dt>
         <dd>
           {tour.trail
@@ -274,39 +249,43 @@ function Detail({ tour }: { tour: Tour }) {
               ? `${c.detail.plan}: ${tour.plan.name}`
               : c.detail.trailUnknown}
         </dd>
+        {tour.trail?.length_m != null ? (
+          <>
+            <dt className="font-medium">{c.detail.distance}</dt>
+            <dd className="inline-flex items-center gap-1.5 tabular-nums [&_svg]:size-4">
+              <RouteIcon />
+              {format.number(tour.trail.length_m / 1000, { maximumFractionDigits: 1 })} km
+            </dd>
+          </>
+        ) : null}
+        {tour.trail?.ascent_m != null ? (
+          <>
+            <dt className="font-medium">{c.detail.ascent}</dt>
+            <dd className="inline-flex items-center gap-1.5 tabular-nums [&_svg]:size-4">
+              <AscentIcon />
+              {format.number(Math.round(tour.trail.ascent_m))} m
+            </dd>
+          </>
+        ) : null}
         <dt className="font-medium">{c.detail.where}</dt>
         <dd>{tour.meeting_point.label || `${tour.meeting_point.lat}, ${tour.meeting_point.lon}`}</dd>
-        <dt className="font-medium">{c.difficultyNote}</dt>
-        <dd>{c.difficulty[tour.difficulty]}</dd>
         <dt className="font-medium">{c.detail.requiredLevel}</dt>
         <dd>{tour.required_level ? c.levels[tour.required_level] : c.detail.levelUnknown}</dd>
         <dt className="font-medium">{c.detail.language}</dt>
         <dd>{tour.language ? languageName(tour.language) : c.detail.levelUnknown}</dd>
-        <dt className="font-medium">{c.detail.price}</dt>
-        <dd>
-          {cost}
-          <span className="block text-sm text-text-muted">{c.detail.priceNote}</span>
-        </dd>
         <dt className="font-medium">{c.detail.included}</dt>
         <dd className="whitespace-pre-wrap">{tour.included || c.detail.includedUnknown}</dd>
         <dt className="font-medium">{c.detail.gear}</dt>
         <dd className="whitespace-pre-wrap">{tour.gear || c.detail.gearUnknown}</dd>
-        <dt className="font-medium">{c.title}</dt>
-        <dd>
-          {c.detail.seats(tour.participant_count, tour.capacity)} · {c.detail.free(tour.seats_left)}
-        </dd>
       </dl>
       {tour.description ? <p className="whitespace-pre-wrap">{tour.description}</p> : null}
 
       <GroupMap
-        data={{ line: null, meetingPoint: tour.meeting_point, checkpoints: [] }}
-        className="h-64"
+        data={{ line: trailLine(tour), meetingPoint: tour.meeting_point, checkpoints: [] }}
+        terrain
+        className="h-[28rem]"
       />
-      <Weather tour={tour} />
-
-      <Callout variant="info" title={c.detail.safetyTitle}>
-        {c.detail.safety} {c.noPayment} {c.detail.privacy}
-      </Callout>
+      <TourWeather tour={tour} />
 
       {failed ? (
         <Callout variant="critical" title={errorText(c, failed, c.errors.actionFailed)} />
@@ -372,51 +351,12 @@ function Detail({ tour }: { tour: Tour }) {
             <p>{c.detail.noRequests}</p>
           )}
         </section>
-      ) : tour.my_status ? (
-        <section className="flex flex-col gap-2">
-          <p role="status">
-            {tour.my_status === 'confirmed'
-              ? c.detail.joined(tour.my_level ? c.levels[tour.my_level] : '')
-              : tour.my_status === 'pending'
-                ? c.detail.pending(tour.my_level ? c.levels[tour.my_level] : '')
-                : c.detail.declined}
-          </p>
-          <div>
-            <Button variant="secondary" onClick={() => leave.mutate()} disabled={leave.isPending}>
-              {tour.my_status === 'confirmed' ? c.detail.giveUp : c.detail.leave}
-            </Button>
-          </div>
-        </section>
-      ) : open ? (
-        <section className="flex flex-col gap-2">
-          <Select
-            id="tour-level"
-            label={c.detail.yourLevel}
-            value={level}
-            onValueChange={(next) => setLevel(next as Level)}
-            options={LEVELS.map((l) => ({ value: l, label: c.levels[l] }))}
-          />
-          <div>
-            <Button onClick={() => join.mutate()} disabled={join.isPending}>
-              {join.isPending ? c.detail.joining : c.detail.join}
-            </Button>
-          </div>
-        </section>
-      ) : tour.status === 'published' ? (
+      ) : tour.status === 'published' && !open && !tour.my_status ? (
         <p role="status">{c.full}</p>
       ) : null}
 
       <Chat tour={tour} />
 
-      {tour.is_organizer ? null : reporting ? (
-        <ReportForm onSend={(reason) => reportTour(tour.id, reason)} />
-      ) : (
-        <div>
-          <Button variant="ghost" onClick={() => setReporting(true)}>
-            {c.detail.report}
-          </Button>
-        </div>
-      )}
     </article>
   );
 }
@@ -436,7 +376,7 @@ function Loaded({ id }: { id: string }) {
   return <Detail tour={query.data} />;
 }
 
-/** `/tours/[id]`: a guided tour with its seats, requests, weather, chat and reports. */
+/** `/tours/[id]`: a guided tour with its seats, requests, weather and chat. */
 export function TourDetail({ id }: { id: string }) {
   return <GroupsGate next={`/tours/${id}`}>{() => <Loaded id={id} />}</GroupsGate>;
 }

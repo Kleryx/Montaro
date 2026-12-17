@@ -1,18 +1,18 @@
 {
   "list": {
     "loading": "Se încarcă…",
-    "loadFailed": "Nu am putut încărca colecțiile.",
+    "loadFailed": "Nu am putut încărca listele.",
     "retry": "Reîncearcă",
-    "empty": "Nu ai încă nicio colecție.",
-    "label": "Colecțiile tale",
-    "new": "Colecție nouă",
+    "empty": "Nu ai încă nicio listă.",
+    "label": "Listele tale",
+    "new": "Listă nouă",
     "itemCount": "{count, plural, =0 {Niciun element} one {# element} few {# elemente} other {# de elemente}}",
     "modifiedOn": "Modificată la {date}",
     "copyLink": "Copiază linkul",
     "copied": "Copiat"
   },
   "new": {
-    "title": "Colecție nouă",
+    "title": "Listă nouă",
     "close": "Închide",
     "name": "Nume",
     "nameError": "Numele trebuie să aibă între 1 și {max} de caractere.",
@@ -24,26 +24,26 @@
     "private": "Privată",
     "link": "Cu link",
     "public": "Publică",
-    "privateExplanation": "Doar tu poți vedea colecția.",
-    "linkExplanation": "Oricine primește linkul poate vedea colecția.",
-    "publicExplanation": "Colecția poate fi văzută de oricine. Planurile private din ea rămân vizibile doar pentru tine."
+    "privateExplanation": "Doar tu poți vedea lista.",
+    "linkExplanation": "Oricine primește linkul poate vedea lista.",
+    "publicExplanation": "Lista poate fi văzută de oricine. Planurile private din ea rămân vizibile doar pentru tine."
   },
   "errors": {
-    "limit": "Ai atins limita de 100 de colecții. Șterge unele ca să creezi altele.",
-    "notFound": "Elementul sau colecția nu există.",
+    "limit": "Ai atins limita de 100 de liste. Șterge unele ca să creezi altele.",
+    "notFound": "Elementul sau lista nu există.",
     "offline": "Nu am putut contacta serverul. Verifică conexiunea și încearcă din nou.",
     "failed": "Nu am putut salva modificarea. Încearcă din nou.",
     "copyFailed": "Nu am putut copia linkul."
   },
   "page": {
-    "loading": "Se încarcă colecția…",
-    "notFound": "Colecția nu există sau nu ai acces la ea",
-    "loadFailed": "Nu am putut încărca colecția.",
+    "loading": "Se încarcă lista…",
+    "notFound": "Lista nu există sau nu ai acces la ea",
+    "loadFailed": "Nu am putut încărca lista.",
     "by": "de {name}",
     "copyLink": "Copiază linkul",
     "copied": "Link copiat",
-    "empty": "Colecția nu are încă niciun element.",
-    "itemsLabel": "Elementele colecției"
+    "empty": "Lista nu are încă niciun element.",
+    "itemsLabel": "Elementele listei"
   },
   "item": {
     "unknown": "necunoscut",
@@ -56,19 +56,19 @@
     "remove": "Elimină",
     "upLabel": "Mută mai sus: {name}",
     "downLabel": "Mută mai jos: {name}",
-    "removeLabel": "Elimină din colecție: {name}"
+    "removeLabel": "Elimină din listă: {name}"
   },
   "add": {
-    "button": "Adaugă în colecție",
-    "title": "Adaugă în colecție",
+    "button": "Adaugă în listă",
+    "title": "Adaugă în listă",
     "close": "Închide",
-    "none": "Nu ai încă nicio colecție. Creează una.",
-    "loginRequired": "Intră în cont ca să folosești colecții.",
+    "none": "Nu ai încă nicio listă. Creează una.",
+    "loginRequired": "Intră în cont ca să folosești liste.",
     "login": "Intră în cont"
   },
   "share": {
-    "title": "Colecția a fost creată",
-    "text": "Oricine primește linkul poate vedea colecția.",
+    "title": "Lista a fost creată",
+    "text": "Oricine primește linkul poate vedea lista.",
     "link": "Link",
     "close": "Închide",
     "selectManually": "Selectează linkul de mai sus și copiază-l manual."

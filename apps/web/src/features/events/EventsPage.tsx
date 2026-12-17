@@ -91,7 +91,7 @@ export function EventsPage() {
   const items = useMemo(() => events.data?.items ?? [], [events.data]);
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4">
+    <div className="mx-auto flex max-w-page flex-col gap-6 p-4">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold">{text.title}</h1>
         <p className="text-text-muted">{text.lead}</p>

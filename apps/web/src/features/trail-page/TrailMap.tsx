@@ -40,6 +40,8 @@ function useDomMarkers(
     text: string;
     label: string;
     variant: string;
+    /** For a flag: drawn pointing left, so a loop's finish does not hide its start. */
+    mirrored?: boolean;
   }[],
 ) {
   const { map, styleVersion } = useMap();
@@ -88,12 +90,33 @@ function useDomMarkers(
         }
         element.dataset.testid = `trail-marker-${item.id}`;
         element.className = `trail-marker trail-marker-${item.variant}`;
+        if (item.variant === 'start' || item.variant === 'finish') {
+          // A flag on a pole, its foot (a small dot) on the exact point.
+          badge.innerHTML = flagSvg(item.variant);
+          badge.style.cssText = `width:32px;height:36px;filter:drop-shadow(0 1px 2px rgba(23,37,30,.45));${
+            item.mirrored ? 'transform:scaleX(-1);' : ''
+          }`;
+          created.push(
+            new MapMarker({
+              element,
+              anchor: item.mirrored ? 'bottom-right' : 'bottom-left',
+              offset: [item.mirrored ? 6 : -6, 4],
+              // With 3D relief MapLibre fades a marker behind a hill; the flags stay readable.
+              opacityWhenCovered: '1',
+            })
+              .setLngLat(item.position)
+              .addTo(map),
+          );
+          continue;
+        }
         badge.textContent = item.text;
         badge.style.cssText =
           'display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;' +
           'padding:0 6px;border-radius:14px;border:2px solid #fff;font:600 13px sans-serif;' +
           `color:#fff;background:${SPRUCE};box-shadow:0 1px 4px rgba(23,37,30,.35);`;
-        created.push(new MapMarker({ element }).setLngLat(item.position).addTo(map));
+        created.push(
+          new MapMarker({ element, opacityWhenCovered: '1' }).setLngLat(item.position).addTo(map),
+        );
       }
     });
     return () => {
@@ -115,6 +138,32 @@ function useDomMarkers(
       if (marker) marker.style.zIndex = active ? '2' : '';
     }
   }, [activePoiId, markers, map, styleVersion]);
+}
+
+/** A flag, 32 × 36: green for the start, chequered for the finish. Its foot is at (6, 32). */
+function flagSvg(kind: 'start' | 'finish'): string {
+  const cells: string[] = [];
+  if (kind === 'finish') {
+    for (let row = 0; row < 3; row += 1) {
+      for (let col = 0; col < 5; col += 1) {
+        if ((row + col) % 2 === 0) {
+          cells.push(`<rect x="${7 + col * 4.6}" y="${3 + row * 4.6}" width="4.6" height="4.6" fill="#111"/>`);
+        }
+      }
+    }
+  }
+  const cloth =
+    kind === 'start'
+      ? `<rect x="7" y="3" width="23" height="13.8" rx="1.5" fill="#2E9E5B" stroke="#fff" stroke-width="1.5"/>`
+      : `<rect x="7" y="3" width="23" height="13.8" rx="1.5" fill="#fff"/>${cells.join('')}<rect x="7" y="3" width="23" height="13.8" rx="1.5" fill="none" stroke="#111" stroke-width="1.2"/>`;
+  return (
+    `<svg viewBox="0 0 32 36" width="32" height="36" aria-hidden="true">` +
+    `<path d="M6 32V2.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M6 32V2.5" stroke="#17251E" stroke-width="2" stroke-linecap="round"/>` +
+    cloth +
+    `<circle cx="6" cy="32" r="3.2" fill="#fff" stroke="#17251E" stroke-width="1.6"/>` +
+    `</svg>`
+  );
 }
 
 function TrailLayers({ trail }: { trail: TrailDetail }) {
@@ -218,22 +267,29 @@ function TrailLayers({ trail }: { trail: TrailDetail }) {
   const markers = useMemo(() => {
     const { start, end } = startAndEnd(trail);
     const items: Parameters<typeof useDomMarkers>[0] = [];
-    if (start) {
-      items.push({
-        id: 'start',
-        position: start,
-        text: t('map.startShort'),
-        label: t('map.start'),
-        variant: 'end',
-      });
-    }
+    // On a loop both flags stand on the same spot: the finish then points the other way.
+    const loop =
+      start !== null &&
+      end !== null &&
+      Math.abs(start[0] - end[0]) < 2e-4 &&
+      Math.abs(start[1] - end[1]) < 2e-4;
     if (end) {
       items.push({
         id: 'end',
         position: end,
         text: t('map.endShort'),
         label: t('map.end'),
-        variant: 'end',
+        variant: 'finish',
+        mirrored: loop,
+      });
+    }
+    if (start) {
+      items.push({
+        id: 'start',
+        position: start,
+        text: t('map.startShort'),
+        label: t('map.start'),
+        variant: 'start',
       });
     }
     trail.pois.forEach((poi, index) => {

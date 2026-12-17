@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 
 import { MapView, useMap, useMapLayer } from '@/features/map';
+import { TerrainToggle } from '@/features/map-terrain/TerrainToggle';
 
 import type { Checkpoint, MeetingPoint } from './schemas';
 
@@ -183,18 +184,38 @@ export function GroupMap({
   data,
   onPick,
   className,
+  terrain = false,
 }: {
   data: GroupMapData;
   onPick?: (lon: number, lat: number) => void;
   className?: string;
+  /** Adds the „3D” button (relief and tilt), as on the trail page. */
+  terrain?: boolean;
 }) {
   const t = useTranslations('groups');
+  // Only what is drawn: a tour has no checkpoints, a new group may have no line yet.
+  const legend = [
+    data.line?.length ? t('map.legendLine') : null,
+    data.meetingPoint ? t('map.legendMeeting') : null,
+    data.checkpoints.length ? t('map.legendCheckpoints') : null,
+  ].filter((part): part is string => part !== null);
   return (
-    <div className={className ?? 'h-80'}>
-      <MapView>
-        <GroupLayers data={data} onPick={onPick} />
-      </MapView>
-      <p className="mt-1 text-sm text-text-muted">{t('map.legend')}</p>
+    // The legend sits under the map, outside its fixed height, so nothing below covers it.
+    <div className="flex flex-col gap-1">
+      <div className={`overflow-hidden rounded-lg ${className ?? 'h-80'}`}>
+        <MapView
+          glass={terrain}
+          controls={terrain ? <TerrainToggle glass /> : undefined}
+          className="h-full"
+        >
+          <GroupLayers data={data} onPick={onPick} />
+        </MapView>
+      </div>
+      {legend.length ? (
+        <p className="text-sm text-text-muted">
+          {t('map.legendIntro')}: {legend.join(', ')}.
+        </p>
+      ) : null}
     </div>
   );
 }

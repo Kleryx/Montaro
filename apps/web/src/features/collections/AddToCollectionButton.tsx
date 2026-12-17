@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import type { TrailDetail } from '@/features/trail-page/api';
 import { routing } from '@/i18n/routing';
 import { ApiError } from '@/lib/api';
 import { navigate } from '@/features/planner-save/pending';
@@ -23,7 +22,7 @@ import { errorKey } from './errors';
 import { NewCollectionForm } from './NewCollectionForm';
 
 /** "Add to collection" on the trail page: a dialog with the user's collections and a new one. */
-export function AddToCollectionButton({ trail }: { trail: TrailDetail }) {
+export function AddToCollectionButton({ trail }: { trail: { id: string; name: string } }) {
   const t = useTranslations('collections');
   const locale = useLocale();
   const queryClient = useQueryClient();

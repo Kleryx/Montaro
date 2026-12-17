@@ -78,7 +78,7 @@ export function MassifPage({
     <>
       <JsonLd data={breadcrumbList(crumbs)} />
       <JsonLd data={faqPage(faq)} />
-      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-page flex-col gap-6 px-4 py-6">
         <nav aria-label="breadcrumb">
           <Link href="/explore" className="text-sm font-bold underline">
             {messages.backToTrails}

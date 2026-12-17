@@ -9,7 +9,7 @@ import { Link } from '@/i18n/navigation';
 export function SupporterResult({ kind }: { kind: 'success' | 'cancel' }) {
   const t = useTranslations('billing');
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-start gap-4">
+    <div className="mx-auto flex max-w-page-narrow flex-col items-start gap-4">
       <EmptyState
         title={t(`result.${kind}.title`)}
         description={t(`result.${kind}.description`)}

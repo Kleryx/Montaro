@@ -11,7 +11,7 @@ export function MyToursPage() {
   return (
     <GroupsGate next="/tours/mine">
       {() => (
-        <div className="mx-auto flex max-w-4xl flex-col gap-6">
+        <div className="mx-auto flex max-w-page flex-col gap-6">
           <Link href="/tours" className="underline">
             {c.title}
           </Link>

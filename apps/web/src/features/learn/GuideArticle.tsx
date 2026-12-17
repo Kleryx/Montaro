@@ -7,7 +7,7 @@ import { renderGuide } from './markdown';
 export function GuideArticle({ guide }: { guide: Guide }) {
   const t = useTranslations('learn');
   return (
-    <article className="mx-auto max-w-3xl py-6">
+    <article className="mx-auto max-w-page-narrow py-6">
       <h1 className="text-3xl font-bold">{guide.title}</h1>
       {guide.reviewedBy ? (
         <p className="mt-2 text-sm text-text-muted">

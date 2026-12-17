@@ -25,8 +25,8 @@ const ICON = {
 
 const ICONS = {
   moving: <path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />,
-  ascent: <path d="M4 18 11 8l4 5 5-7M15.5 6H20v4.5" />,
-  descent: <path d="m4 6 7 10 4-5 5 7M15.5 18H20v-4.5" />,
+  ascent: <path d="M3 18 9 12l4 4 8-8M15 8h6v6" />,
+  descent: <path d="M3 6l6 6 4-4 8 8M15 16h6v-6" />,
   sleep: <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" />,
 } as const;
 

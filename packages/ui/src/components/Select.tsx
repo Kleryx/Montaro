@@ -24,6 +24,8 @@ export interface SelectProps {
   id?: string;
   /** Keep the label for screen readers only. */
   hideLabel?: boolean;
+  /** A smaller control (36 px), for toolbars and filter bars. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -62,6 +64,7 @@ export function Select({
   error,
   id,
   hideLabel,
+  compact = false,
   className,
   ...props
 }: SelectProps) {
@@ -101,6 +104,7 @@ export function Select({
           aria-invalid={error ? true : undefined}
           className={cn(
             `mt-ease inline-flex h-11 items-center justify-between gap-2 rounded-control border-[1.5px] border-border bg-surface px-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-border-strong focus:border-brand focus:outline-none data-[state=open]:border-brand text-base text-text data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50`,
+            compact && 'h-9 px-3 text-sm',
           )}
         >
           <span className="min-w-0 truncate text-left">

@@ -1,10 +1,11 @@
 'use client';
 
-import { Button, Callout, UnknownValue } from '@montaro/ui';
+import { Button, Callout, TooltipProvider, UnknownValue } from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { FavoriteButton } from '@/features/favorites/FavoriteButton';
 import { HutStatusSection } from '@/features/hut-status/HutStatusSection';
 import { VisiblePeaksSection } from '@/features/visible-peaks/VisiblePeaksSection';
 import { ApiError } from '@/lib/api';
@@ -42,7 +43,12 @@ function Header({ place }: { place: Place }) {
         </svg>
         <span>{category}</span>
       </p>
-      <h1 className="text-3xl font-bold">{place.name ?? t('unnamed')}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="text-3xl font-bold">{place.name ?? t('unnamed')}</h1>
+        <TooltipProvider>
+          <FavoriteButton kind="place" id={place.id} />
+        </TooltipProvider>
+      </div>
       <p>
         <span className="font-medium">{t('elevation.label')}: </span>
         {place.ele_m === null ? (
@@ -61,7 +67,7 @@ function Loaded({ place }: { place: Place }) {
   const [lon, lat] = place.geometry.coordinates;
   const name = place.name ?? t('unnamed');
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="mx-auto flex max-w-page flex-col gap-6">
       <Header place={place} />
       <PlaceMap lon={lon} lat={lat} name={name} />
       <VisiblePeaksSection placeId={place.id} />

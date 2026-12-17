@@ -96,7 +96,7 @@ export function GroupForm({ planId }: { planId?: string | null }) {
       : null;
 
   return (
-    <form onSubmit={submit} noValidate className="mx-auto flex max-w-2xl flex-col gap-4">
+    <form onSubmit={submit} noValidate className="mx-auto flex max-w-page-narrow flex-col gap-4">
       <h1 className="text-3xl font-bold">{t('new.title')}</h1>
       <NoTrackingNotice />
       {create.error ? (

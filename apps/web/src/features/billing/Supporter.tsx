@@ -87,7 +87,7 @@ export function Supporter() {
   const unavailable = plans.isError && billingErrorKey(plans.error) === 'provider_not_configured';
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+    <div className="mx-auto flex max-w-page-narrow flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p>{t('intro')}</p>

@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { formatDurationRange } from '@/features/trail-page/format';
 
 import { TrailMapCover } from '@/features/trail-card/TrailMapCover';
+import { FavoriteButton } from '@/features/favorites/FavoriteButton';
 import { Link } from '@/i18n/navigation';
 
 import { CompareToggle } from '../trail-compare/CompareToggle';
@@ -16,7 +17,7 @@ import type { TrailSummary } from './api';
 import { useMediaQuery } from './useMediaQuery';
 
 /** Height of a card in px; the list uses it to render only the cards that are on screen. */
-export const CARD_HEIGHT = 112;
+export const CARD_HEIGHT = 94;
 
 type TitleSource = Pick<TrailSummary, 'name'> &
   Partial<Pick<TrailSummary, 'from_name' | 'to_name'>> & { marking?: Marking | null };
@@ -169,14 +170,15 @@ export function TrailCard({
           animationDelay: position ? `${(position.index % 8) * 30}ms` : undefined,
           animationFillMode: 'backwards',
         }}
-        className={`mt-pop mt-ease relative flex h-full flex-col justify-start gap-1 overflow-hidden rounded-md border bg-surface p-2.5 text-text hover:bg-surface-muted hover:shadow-raised motion-safe:hover:-translate-y-px ${
+        className={`mt-pop mt-ease relative flex h-full gap-2.5 overflow-hidden rounded-md border bg-surface p-2.5 text-text hover:bg-surface-muted hover:shadow-raised motion-safe:hover:-translate-y-px ${
           highlighted
             ? 'border-brand ring-2 ring-brand'
             : 'border-border hover:border-border-strong'
         }`}
       >
+        <TrailThumb trail={trail} />
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
         <div className="flex items-start gap-2.5">
-          <TrailThumb trail={trail} />
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-sm leading-snug font-bold">
               <Link
@@ -206,7 +208,7 @@ export function TrailCard({
             />
           </div>
         </div>
-        <div className={`flex min-w-0 items-center gap-2 ${compare ? 'pr-28' : ''}`}>
+        <div className={`flex min-w-0 items-center gap-2 ${compare ? 'pr-40' : 'pr-10'}`}>
           <div className="min-w-0 flex-1">
             {known.length ? (
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
@@ -230,14 +232,14 @@ export function TrailCard({
             ) : null}
           </div>
         </div>
+        </div>
         {/* Pinned to the bottom right corner, inside the card's padding (#1273), whatever the
             height of the title; the row above keeps room for it (`pr-28`). The touch target stays
             44 px tall (`compact`). */}
-        {compare ? (
-          <div className="absolute right-2.5 bottom-2.5">
-            <CompareToggle slug={trail.slug} name={title} compact />
-          </div>
-        ) : null}
+        <div className="absolute right-2.5 bottom-2.5 flex items-center gap-1">
+          <FavoriteButton kind="trail" id={trail.id} size="sm" />
+          {compare ? <CompareToggle slug={trail.slug} name={title} compact /> : null}
+        </div>
       </article>
       {anchor
         ? createPortal(
@@ -264,7 +266,7 @@ export function TrailCard({
 function TrailThumb({ trail }: { trail: TrailSummary }) {
   const cover = trail.cover ?? null;
   return (
-    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
+    <div className="flex aspect-square h-full shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
       {cover ? (
         // eslint-disable-next-line @next/next/no-img-element -- a photo from our own media storage
         <img
@@ -399,10 +401,12 @@ export function RouteIcon() {
   );
 }
 
+/** Ascent: the zig-zag arrow going up, the same one everywhere in the app (TrendUpIcon). */
 export function AscentIcon() {
   return (
     <svg {...iconProps} aria-hidden="true">
-      <path d="M3 20l6-11 4 7 3-5 5 9z" />
+      <path d="M3 18 9 12l4 4 8-8" />
+      <path d="M15 8h6v6" />
     </svg>
   );
 }
