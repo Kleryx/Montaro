@@ -1,6 +1,6 @@
 'use client';
 
-import { Dialog, NoteIcon, RouteIcon } from '@montaro/ui';
+import { Dialog, NoteIcon } from '@montaro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -19,6 +19,7 @@ import {
   reportMessage,
 } from './api';
 import { ChatAvatar } from './ChatAvatar';
+import { PhotoShareCard, PlaceShareCard, splitPlaceLink, TrailShareCard } from './SharedCards';
 import { Button, ConfirmDialog, Icon, type IconName, RoundButton } from '../ui';
 
 const ANSWER_ICONS: Record<(typeof ANSWERS)[number], IconName> = {
@@ -41,21 +42,15 @@ function AttachmentCard({ attachment }: { attachment: Attachment }) {
       </p>
     );
   }
-  if (attachment.kind === 'photo') {
-    return attachment.thumb_url ? (
-      // eslint-disable-next-line @next/next/no-img-element -- a small thumbnail from the media bucket
-      <img src={attachment.thumb_url} alt={kind} loading="lazy" className="max-h-48 rounded-xl object-cover" />
-    ) : null;
-  }
-  const href =
-    attachment.kind === 'trail' ? `/trails/${attachment.slug ?? ''}` : `/plan?plan=${attachment.id}`;
+  if (attachment.kind === 'photo') return <PhotoShareCard attachment={attachment} />;
+  if (attachment.kind === 'trail') return <TrailShareCard attachment={attachment} />;
   const body = (
     <>
       <span
         aria-hidden="true"
         className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-brand"
       >
-        {attachment.kind === 'trail' ? <RouteIcon size={20} /> : <NoteIcon size={20} />}
+        <NoteIcon size={20} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs uppercase tracking-wide text-text-muted">{kind}</span>
@@ -63,16 +58,13 @@ function AttachmentCard({ attachment }: { attachment: Attachment }) {
       </span>
     </>
   );
-  const linkable = attachment.kind === 'plan' || attachment.slug;
-  return linkable ? (
+  return (
     <Link
-      href={href}
+      href={`/plan?plan=${attachment.id}`}
       className="mt-ease flex min-h-11 items-center gap-3 rounded-xl border border-border bg-surface p-2 shadow-card hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       {body}
     </Link>
-  ) : (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-2">{body}</div>
   );
 }
 
@@ -216,6 +208,7 @@ export function MessageItem({
   const t = useTranslations('community-messages');
   const format = useFormatter();
   const client = useQueryClient();
+  const { text: bodyText, placeId } = splitPlaceLink(message.text);
   const [confirming, setConfirming] = useState(false);
   const [reporting, setReporting] = useState(false);
   const remove = useMutation({
@@ -243,10 +236,15 @@ export function MessageItem({
         {showAuthor && !message.mine && startsGroup ? (
           <p className="text-sm font-bold">{message.author.display_name || t('unknown')}</p>
         ) : null}
-        {message.text ? (
+        {bodyText ? (
           <p className="text-[0.9375rem] leading-relaxed break-words whitespace-pre-line">
-            {message.text}
+            {bodyText}
           </p>
+        ) : null}
+        {placeId ? (
+          <div className={bodyText ? 'mt-2' : ''}>
+            <PlaceShareCard id={placeId} />
+          </div>
         ) : null}
         {message.attachment ? (
           <div className={message.text ? 'mt-2' : ''}>
