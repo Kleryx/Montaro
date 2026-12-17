@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { CompareBar } from '@/features/trail-compare/CompareBar';
 import { useUserLocation } from '@/features/trail-compare/useUserLocation';
 
 import { FiltersPanel, SortSelect } from '../explore-filters/FiltersPanel';
@@ -204,6 +205,8 @@ export function TrailsPage() {
           }}
         />
       )}
+      {/* The same floating "Compare (n)" bar as on Explore and the trail page (#1442). */}
+      <CompareBar />
     </div>
   );
 }
