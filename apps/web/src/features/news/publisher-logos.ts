@@ -97,6 +97,7 @@ export const PUBLISHER_LOGOS: ReadonlySet<string> = new Set([
   'stiriletransilvaniei.eu',
   'substantial.ro',
   'svnews.ro',
+  'telegrafonline.ro',
   'telegrama.ro',
   'transilvania365.ro',
   'tribuna.ro',
