@@ -15,7 +15,7 @@ import {
   SnowflakeIcon,
   SunriseIcon,
 } from '@montaro/ui';
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { type CSSProperties, type ReactNode, useCallback, useMemo } from 'react';
@@ -242,6 +242,12 @@ export function NewsPage() {
     placeholderData: keepPreviousData,
   });
   const loaded = query.data !== undefined;
+  // All the sites, whatever the filters: the list at the bottom of the page.
+  const everything = useQuery({
+    queryKey: [...newsKey({ type: null, site: null, category: null }), 'sites'],
+    queryFn: ({ signal }) => fetchNews({ type: null, site: null, category: null }, null, signal),
+    staleTime: 5 * 60_000,
+  });
 
   const pages = query.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
@@ -266,6 +272,46 @@ export function NewsPage() {
       <SourceLogo id={s.host} name={s.name} size={22} src={publisherLogo(`https://${s.host}/`)} />
     );
   const filtered = type !== null || site !== null || category !== null;
+
+  // Every site the articles come from, A to Z; a configured source with no article yet
+  // (or an aggregator, such as Google News) is listed too, so the credit is complete.
+  const footerSites = useMemo(() => {
+    const hostOf = (url: string) => new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    const rows = new Map<
+      string,
+      { host: string; name: string; url: string; count: number; logo: ReactNode }
+    >();
+    for (const s of everything.data?.counts?.sites ?? []) {
+      rows.set(s.host, {
+        host: s.host,
+        name: s.name,
+        url: `https://${s.host}/`,
+        count: s.count,
+        logo: s.source_id ? (
+          <SourceLogo id={s.source_id} name={s.name} size={20} />
+        ) : (
+          <SourceLogo
+            id={s.host}
+            name={s.name}
+            size={20}
+            src={publisherLogo(`https://${s.host}/`)}
+          />
+        ),
+      });
+    }
+    for (const s of allSources) {
+      const host = hostOf(s.url);
+      if (rows.has(host)) continue;
+      rows.set(host, {
+        host,
+        name: s.name,
+        url: s.url,
+        count: 0,
+        logo: <SourceLogo id={s.id} name={s.name} size={20} />,
+      });
+    }
+    return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name, locale));
+  }, [everything.data, allSources, locale]);
 
   const tab = (active: boolean) =>
     `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -509,29 +555,30 @@ export function NewsPage() {
       ) : null}
 
       {/* Where the articles come from: every configured site, with a link to it. */}
-      {allSources.length > 0 ? (
+      {footerSites.length > 0 ? (
         <footer className="mt-10 border-t border-border pt-5 text-sm">
           <h2 className="font-semibold">{t('sourcesTitle')}</h2>
-          <p className="mt-1 text-text-muted">{t('sourcesNote')}</p>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {[...allSources]
-              .sort((a, b) => a.name.localeCompare(b.name, locale))
-              .map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-press flex h-full flex-col items-center gap-2 rounded-xl border border-border p-4 text-center hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
-                  >
-                    <SourceLogo id={s.id} name={s.name} size={72} />
-                    <span className="font-medium leading-snug">{s.name}</span>
-                    <span className="text-xs text-text-muted">
-                      {new URL(s.url).hostname.replace(/^www\./, '')}
-                    </span>
-                  </a>
-                </li>
-              ))}
+          <p className="mt-1 text-text-muted">
+            {t('sourcesNote')} {t('sourcesCount', { count: String(footerSites.length) })}
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {footerSites.map((s) => (
+              <li key={s.host}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={s.host}
+                  className="mt-press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border py-1 pl-1 pr-2.5 text-xs hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  {s.logo}
+                  <span className="font-medium">{s.name}</span>
+                  {s.count > 0 ? (
+                    <span className="tabular-nums text-text-muted">{s.count}</span>
+                  ) : null}
+                </a>
+              </li>
+            ))}
           </ul>
         </footer>
       ) : null}
