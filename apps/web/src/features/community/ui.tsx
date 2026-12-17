@@ -37,6 +37,24 @@ const SIZES = {
   lg: 'h-12 px-6 text-base',
 } as const;
 
+/** The variants of `@montaro/ui`, the same as on the landing page and the rest of the site. */
+const BASE_VARIANT = {
+  primary: 'primary',
+  secondary: 'secondary',
+  ghost: 'ghost',
+  danger: 'danger',
+  dangerSoft: 'ghost',
+} as const;
+
+const EXTRA: Record<ButtonVariant, string> = {
+  primary: '',
+  secondary: '',
+  // A pressed or open toggle takes the surface colour of the theme.
+  ghost: 'aria-pressed:bg-surface-muted aria-expanded:bg-surface-muted',
+  danger: '',
+  dangerSoft: 'text-critical-text',
+};
+
 export interface ButtonProps extends Omit<BaseButtonProps, 'variant' | 'size' | 'tone'> {
   variant?: ButtonVariant;
   size?: keyof typeof SIZES;
@@ -71,12 +89,11 @@ export function Button({
 }: ButtonProps) {
   return (
     <BaseButton
-      variant="ghost"
-      data-look={variant}
+      variant={BASE_VARIANT[variant]}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       icon={loading ? <Spinner /> : icon}
-      className={cn('community-btn', SIZES[size], className)}
+      className={cn(SIZES[size], EXTRA[variant], className)}
       {...props}
     />
   );
