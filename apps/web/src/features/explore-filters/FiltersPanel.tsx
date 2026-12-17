@@ -203,7 +203,14 @@ export function SortSelect({
  * a click outside a dropdown only closes the dropdown. The page closes it with the filters button,
  * "Show trails" and Escape.
  */
-export function FiltersPanel({ onClose }: { onClose: () => void }) {
+export function FiltersPanel({
+  onClose,
+  columns = 1,
+}: {
+  onClose: () => void;
+  /** 2: the filters sit on two columns from the `md` width up (the wide dropdown of `/trails`). */
+  columns?: 1 | 2;
+}) {
   const t = useTranslations('explore-filters');
   const format = useFormatter();
   const { filters, setFilters, reset, activeCount } = useTrailFilters();
@@ -221,8 +228,17 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <TooltipProvider>
-      <div className="flex flex-col gap-3 pt-1">
-        <p role="status" className="text-sm font-medium text-text-muted">
+      <div
+        className={
+          columns === 2
+            ? 'grid grid-cols-1 gap-3 pt-1 md:grid-cols-2 md:gap-x-5'
+            : 'flex flex-col gap-3 pt-1'
+        }
+      >
+        <p
+          role="status"
+          className={`text-sm font-medium text-text-muted ${columns === 2 ? 'md:col-span-2' : ''}`}
+        >
           {activeCount === 0 ? t('noneActive') : t('activeCount', { count: activeCount })}
         </p>
 
@@ -383,7 +399,9 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
           <FamilyDogFilters />
         </div>
 
-        <div className="sticky bottom-0 flex gap-2 border-t border-border bg-surface py-2">
+        <div
+          className={`sticky bottom-0 flex gap-2 border-t border-border bg-surface py-2 ${columns === 2 ? 'md:col-span-2' : ''}`}
+        >
           <Button variant="secondary" type="button" onClick={reset} disabled={activeCount === 0}>
             {t('reset')}
           </Button>
