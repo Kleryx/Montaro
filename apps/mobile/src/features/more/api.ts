@@ -41,7 +41,14 @@ const newsPageSchema = z.object({
   items: z.array(newsItemSchema),
   next_cursor: z.string().nullable().optional(),
   total: z.number().nullable().optional(),
-  counts: z.record(z.string(), z.number()).nullable().optional(),
+  // Doar pe prima pagină: numărul de articole pe tip și pe subiect, cu celelalte filtre aplicate.
+  counts: z
+    .object({
+      types: z.record(z.string(), z.number()),
+      categories: z.record(z.string(), z.number()),
+    })
+    .nullable()
+    .optional(),
 });
 export type NewsPage = z.infer<typeof newsPageSchema>;
 
