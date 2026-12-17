@@ -44,8 +44,9 @@ export default function TabsLayout(): ReactNode {
     // A rounded capsule with margins all round, slightly see-through, over the screen's content.
     tabBarStyle: {
       position: 'absolute',
-      left: 28,
-      right: 28,
+      // start/end, not left/right: the tab bar's own style sets start/end 0, and those win.
+      start: 28,
+      end: 28,
       bottom: barBottom,
       height: FLOATING_BAR_HEIGHT,
       paddingTop: 8,
