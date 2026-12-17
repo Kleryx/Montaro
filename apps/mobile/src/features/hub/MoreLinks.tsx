@@ -10,7 +10,6 @@ import {
   adminIcon,
   bellIcon,
   communityIcon,
-  eventsIcon,
   gearIcon,
   guideIcon,
   helpIcon,
@@ -24,6 +23,7 @@ import {
 /**
  * The pages the web keeps in its header and menus, on the Profile tab (#1483): what to read and
  * discover, how to prepare, and the account's own pages. Administration only for the team's roles.
+ * No events: the web took them out of its menus too.
  */
 export function MoreLinks(): ReactNode {
   const t = useTranslations('mobile-more');
@@ -38,7 +38,6 @@ export function MoreLinks(): ReactNode {
         <LinkRow icon={newsIcon} label={t('nav.news')} hint={t('nav.newsHint')} onPress={() => go('/news')} />
         <LinkRow icon={communityIcon} label={t('nav.community')} hint={t('nav.communityHint')} onPress={() => go('/community')} />
         <LinkRow icon={toursIcon} label={t('nav.tours')} hint={t('nav.toursHint')} onPress={() => go('/tours')} />
-        <LinkRow icon={eventsIcon} label={t('nav.events')} hint={t('nav.eventsHint')} onPress={() => go('/events')} />
         <LinkRow icon={guideIcon} label={t('nav.guides')} hint={t('nav.guidesHint')} onPress={() => go('/guides')} />
       </LinkGroup>
       <LinkGroup title={t('nav.sectionLearn')}>
