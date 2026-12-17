@@ -64,7 +64,8 @@
     transition: none;
   }
   .mt-ico :is(a, button):active,
-  .mt-ico.mt-ico :is(a, button):is(:hover, :focus-visible) svg {
+  .mt-ico.mt-ico :is(a, button):is(:hover, :focus-visible) svg,
+  .mt-ico.mt-ico-heart :is(a, button):not([aria-pressed='true']):is(:hover, :focus-visible) svg {
     transform: none;
   }
 }
