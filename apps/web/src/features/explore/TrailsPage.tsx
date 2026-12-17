@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, SearchIcon } from '@montaro/ui';
+import { SearchIcon } from '@montaro/ui';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
@@ -151,26 +151,55 @@ export function TrailsPage() {
           </button>
         </div>
       </form>
-        <Button
-          variant="secondary"
+        <button
           type="button"
           aria-expanded={filtersOpen}
+          aria-label={activeCount > 0 ? tp('filtersWithCount', { count: activeCount }) : tp('filters')}
+          title={tp('filters')}
           onClick={() => setFiltersOpen((open) => !open)}
+          className={`mt-press relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+            activeCount > 0
+              ? 'bg-brand text-on-brand hover:brightness-95'
+              : 'text-brand hover:bg-surface-muted'
+          } ${filtersOpen && activeCount === 0 ? 'bg-surface-muted' : ''}`}
         >
-          {activeCount > 0 ? tp('filtersWithCount', { count: activeCount }) : tp('filters')}
-        </Button>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="8" cy="17" r="2" />
+          </svg>
+          {activeCount > 0 ? (
+            <span
+              aria-hidden="true"
+              className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-on-accent ring-2 ring-surface"
+            >
+              {activeCount}
+            </span>
+          ) : null}
+        </button>
         {filtersOpen ? (
           <>
-            {/* A click outside closes it; on a phone it also dims the page behind. */}
+            {/* A click outside closes it; on a phone it also dims the page behind. The z-index stays under
+                the one of the sub-dropdowns and tooltips (z-50), so they open on top of it. */}
             <div
               aria-hidden="true"
               onClick={() => setFiltersOpen(false)}
-              className="fixed inset-0 z-[60] bg-black/40 md:bg-transparent"
+              className="fixed inset-0 z-[44] bg-black/40 md:bg-transparent"
             />
             <div
               role="dialog"
               aria-label={tp('filters')}
-              className="fixed inset-0 z-[61] flex flex-col overflow-y-auto bg-surface px-4 pt-3 md:absolute md:inset-auto md:top-full md:right-0 md:mt-2 md:max-h-[min(75vh,44rem)] md:w-[26rem] md:rounded-xl md:border md:border-border md:px-3 md:pt-2 md:shadow-raised"
+              className="fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-surface px-4 pt-3 md:absolute md:inset-auto md:top-full md:right-0 md:mt-2 md:max-h-[min(calc(100dvh-10rem),44rem)] md:w-[min(44rem,calc(100vw-3rem))] md:rounded-xl md:border md:border-border md:px-3 md:pt-2 md:shadow-raised"
             >
               <div className="flex items-center justify-between pb-1 md:hidden">
                 <h2 className="text-lg font-bold">{tp('filters')}</h2>
@@ -185,7 +214,7 @@ export function TrailsPage() {
                   </svg>
                 </button>
               </div>
-              <FiltersPanel onClose={() => setFiltersOpen(false)} />
+              <FiltersPanel columns={2} onClose={() => setFiltersOpen(false)} />
             </div>
           </>
         ) : null}
