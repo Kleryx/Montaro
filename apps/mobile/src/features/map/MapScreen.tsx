@@ -1,7 +1,7 @@
 import type { CameraRef, MapRef, PressEvent } from '@maplibre/maplibre-react-native';
 import * as Location from 'expo-location';
 import * as WebBrowser from 'expo-web-browser';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
@@ -81,6 +81,20 @@ export function MapScreen({ children }: { children?: ReactNode }): ReactNode {
     }
     setMode((current) => nextTrackingMode(current));
   }, [permission, t]);
+
+  // A peak (or another page) can open the map at a place: `/?lon=…&lat=…&zoom=…` (#1483).
+  const params = useLocalSearchParams<{ lon?: string; lat?: string; zoom?: string }>();
+  useEffect(() => {
+    const lon = Number(params.lon);
+    const lat = Number(params.lat);
+    if (!params.lon || !params.lat || !Number.isFinite(lon) || !Number.isFinite(lat)) return;
+    const zoom = Number(params.zoom);
+    setMode('free');
+    const timer = setTimeout(() => {
+      cameraRef.current?.flyTo({ center: [lon, lat], zoom: Number.isFinite(zoom) ? zoom : 13 });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [params.lon, params.lat, params.zoom]);
 
   const onCompass = useCallback(() => {
     cameraRef.current?.easeTo({ bearing: 0 });
