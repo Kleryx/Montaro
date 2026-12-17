@@ -55,6 +55,7 @@ export const NEWS_MESSAGES = {
     sourcesNote: 'Articolele sunt ale acestor site-uri; Muntaro nu le scrie și nu le verifică.',
     viewGrid: 'Grilă',
     viewList: 'Listă',
+    backToTop: 'Înapoi sus',
   },
   en: {
     title: 'Mountain news',
@@ -111,6 +112,7 @@ export const NEWS_MESSAGES = {
     sourcesNote: 'The articles belong to these sites; Muntaro does not write or check them.',
     viewGrid: 'Grid',
     viewList: 'List',
+    backToTop: 'Back to top',
   },
 } as const;
 
