@@ -1,13 +1,27 @@
 'use client';
 
-import { Button, Callout, Select, Skeleton, StatTile } from '@montaro/ui';
+import {
+  Button,
+  buttonVariants,
+  Callout,
+  EmptyState,
+  Select,
+  Skeleton,
+  StatTile,
+} from '@montaro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
-import { ACTIVITY_TYPES, type ActivityType } from '@/features/activities/api';
+import {
+  activitiesKey,
+  ACTIVITY_TYPES,
+  type ActivitySummary,
+  type ActivityType,
+  fetchActivities,
+} from '@/features/activities/api';
 import { joined, useDistance, useDuration, useElevation } from '@/features/activities/format';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api';
 
 import {
@@ -18,10 +32,13 @@ import {
   type Stats,
   fetchStats,
   fetchTracks,
+  interval,
   statsKey,
   tracksKey,
 } from './api';
 import { type Bar, BarChart } from './BarChart';
+import { Highlights, TypeBreakdown } from './Breakdown';
+import { type Measure, MEASURES, unknownBuckets, within } from './measures';
 import { TracksMap } from './TracksMap';
 
 const YEARS_BACK = 10;
@@ -41,63 +58,109 @@ function useBucketLabel(period: Period): (bucket: Bucket) => string {
   };
 }
 
-function Totals({ stats, title }: { stats: Stats; title: string }) {
+/** Nothing known about the missing values yet, or not all activities could be read. */
+const NO_ITEMS: ActivitySummary[] = [];
+
+/** The sum of a measure, or `null` when there are activities but none has it. */
+function known(stats: Stats, items: ActivitySummary[], measure: Measure): number | null {
+  const unknown = items.length > 0 && items.every((item) => item[measure] === null);
+  return unknown ? null : stats.totals[measure];
+}
+
+function Totals({
+  stats,
+  items,
+  title,
+}: {
+  stats: Stats;
+  items: ActivitySummary[];
+  title: string;
+}) {
   const t = useTranslations('activity-dashboard');
-  const distance = useDistance()(stats.totals.distance_m);
-  const ascent = useElevation()(stats.totals.ascent_m);
-  const duration = useDuration();
+  const toDistance = useDistance();
+  const toElevation = useElevation();
+  const toDuration = useDuration();
   const unknown = t('unknown');
+  const meters = known(stats, items, 'distance_m');
+  const climbed = known(stats, items, 'ascent_m');
+  const seconds = known(stats, items, 'moving_time_s');
+  const distance = meters === null ? null : toDistance(meters);
+  const ascent = climbed === null ? null : toElevation(climbed);
+  const partial = items.some((item) => MEASURES.some((measure) => item[measure] === null));
   return (
     <section aria-labelledby="dashboard-totals" className="flex flex-col gap-2">
-      <h2 id="dashboard-totals" className="text-lg font-semibold">
+      <h3 id="dashboard-totals" className="text-lg font-semibold">
         {title}
-      </h2>
+      </h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile label={t('totals.count')} value={stats.totals.count} unknownLabel={unknown} />
         <StatTile
           label={t('totals.distance')}
-          value={distance.value}
-          unit={distance.unit}
+          value={distance?.value ?? null}
+          unit={distance?.unit}
           unknownLabel={unknown}
         />
         <StatTile
           label={t('totals.movingTime')}
-          value={duration(stats.totals.moving_time_s)}
+          value={seconds === null ? null : toDuration(seconds)}
           unknownLabel={unknown}
         />
         <StatTile
           label={t('totals.ascent')}
-          value={ascent.value}
-          unit={ascent.unit}
+          value={ascent?.value ?? null}
+          unit={ascent?.unit}
           unknownLabel={unknown}
         />
       </div>
-      <p className="text-sm text-text-muted">{t('totals.ascentNote')}</p>
+      {partial ? <p className="text-sm text-text-muted">{t('totals.partial')}</p> : null}
     </section>
   );
 }
 
-function Charts({ stats }: { stats: Stats }) {
+function Charts({ stats, items }: { stats: Stats; items: ActivitySummary[] }) {
   const t = useTranslations('activity-dashboard');
+  const tActivities = useTranslations('activities');
+  const format = useFormatter();
   const label = useBucketLabel(stats.period);
   const distance = useDistance();
   const elevation = useElevation();
-  const distanceBars: Bar[] = stats.buckets.map((b) => ({
-    key: b.start,
-    label: label(b),
-    value: b.distance_m,
-    text: joined(distance(b.distance_m)),
-  }));
-  const ascentBars: Bar[] = stats.buckets.map((b) => ({
-    key: b.start,
-    label: label(b),
-    value: b.ascent_m,
-    text: joined(elevation(b.ascent_m)),
+  const duration = useDuration();
+  const barsOf = (measure: Measure, text: (value: number) => string): Bar[] => {
+    const unknown = unknownBuckets(items, stats.buckets, measure);
+    return stats.buckets.map((bucket) => {
+      const value = unknown.has(bucket.start) ? null : bucket[measure];
+      return {
+        key: bucket.start,
+        label: label(bucket),
+        value,
+        text: value === null ? t('unknown') : text(value),
+      };
+    });
+  };
+  const counts: Bar[] = stats.buckets.map((bucket) => ({
+    key: bucket.start,
+    label: label(bucket),
+    value: bucket.count,
+    text: format.number(bucket.count),
   }));
   return (
-    <section aria-label={t('chart.title')} className="grid gap-6 md:grid-cols-2">
-      <BarChart title={t('chart.distance')} bars={distanceBars} color="var(--mt-text)" />
-      <BarChart title={t('chart.ascent')} bars={ascentBars} color="var(--mt-text-muted)" />
+    <section aria-label={t('chart.title')} className="grid gap-4 md:grid-cols-2">
+      <BarChart title={t('chart.count')} bars={counts} axis={{ size: 1, unit: '' }} />
+      <BarChart
+        title={t('chart.distance')}
+        bars={barsOf('distance_m', (value) => joined(distance(value)))}
+        axis={{ size: 1000, unit: tActivities('units.km') }}
+      />
+      <BarChart
+        title={t('chart.movingTime')}
+        bars={barsOf('moving_time_s', duration)}
+        axis={{ size: 3600, unit: t('chart.hours') }}
+      />
+      <BarChart
+        title={t('chart.ascent')}
+        bars={barsOf('ascent_m', (value) => joined(elevation(value)))}
+        axis={{ size: 1, unit: tActivities('units.m') }}
+      />
     </section>
   );
 }
@@ -141,6 +204,20 @@ export function Dashboard() {
     queryKey: statsKey(filters),
     queryFn: ({ signal }) => fetchStats(filters, signal),
   });
+  // The activities themselves: the split by type, the longest ones and which values are missing.
+  const listFilters = {
+    year: filters.period === 'year' ? null : filters.year,
+    type: filters.type,
+  };
+  const list = useQuery({
+    queryKey: activitiesKey(listFilters),
+    queryFn: ({ signal }) => fetchActivities(listFilters, signal),
+  });
+  const items = useMemo(() => {
+    if (!list.data || list.data.truncated) return NO_ITEMS;
+    const { from, to } = interval(filters);
+    return within(list.data.items, from, to);
+  }, [list.data, filters]);
   const anonymous = query.error instanceof ApiError && query.error.status === 401;
   useEffect(() => {
     if (anonymous) router.replace('/login?next=/activities');
@@ -165,16 +242,56 @@ export function Dashboard() {
       filters.period === 'year'
         ? t('totals.years', { from: filters.year - 4, to: filters.year })
         : t('totals.year', { year: filters.year });
-    body =
-      stats.totals.count === 0 ? (
-        <p>{t('empty')}</p>
-      ) : (
-        <>
-          <Totals stats={stats} title={title} />
-          <Charts stats={stats} />
-          <TracksSection filters={filters} />
-        </>
-      );
+    const none = stats.totals.count === 0;
+    body = (
+      <>
+        {none ? (
+          <EmptyState
+            title={t('empty')}
+            description={t('emptyHint')}
+            headingLevel={3}
+            illustration="/illustrations/activities.svg"
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                {filters.period === 'year' ? null : (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setFilters({ ...filters, period: 'year' })}
+                  >
+                    {t('showYears')}
+                  </Button>
+                )}
+                <Link
+                  href="/activities?tab=journal"
+                  className={buttonVariants({ variant: 'primary' })}
+                >
+                  {t('addActivity')}
+                </Link>
+              </div>
+            }
+          />
+        ) : null}
+        <Totals stats={stats} items={items} title={title} />
+        <Charts stats={stats} items={items} />
+        {none ? null : list.isPending ? (
+          <Skeleton className="h-48" label={t('loading')} />
+        ) : list.isError ? (
+          <Callout variant="critical" title={t('detailsFailed')}>
+            <Button variant="secondary" onClick={() => void list.refetch()}>
+              {t('retry')}
+            </Button>
+          </Callout>
+        ) : list.data.truncated ? (
+          <p className="text-sm text-text-muted">{t('detailsTruncated')}</p>
+        ) : (
+          <div className="grid items-start gap-4 md:grid-cols-2">
+            {filters.type === null ? <TypeBreakdown items={items} /> : null}
+            <Highlights items={items} />
+          </div>
+        )}
+        {none ? null : <TracksSection filters={filters} />}
+      </>
+    );
   }
 
   return (
