@@ -159,6 +159,9 @@
         "https://news.google.com/rss/search?q=alpinism%20OR%20alpinist%20OR%20c%C4%83%C8%9B%C4%83rare%20OR%20%22via%20ferrata%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
         "https://news.google.com/rss/search?q=Transf%C4%83g%C4%83r%C4%83%C8%99an%20OR%20Transalpina%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
         "https://news.google.com/rss/search?q=%22schi%20de%20tur%C4%83%22%20OR%20%22salvamont%20p%C3%A2rtie%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro"
+      ],
+      "blocked_publishers": [
+        "vietnam.vn"
       ]
     },
     {

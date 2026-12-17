@@ -22,6 +22,8 @@ class NewsSource:
     filter: bool  # general feed: keep only items that mention the mountains
     type: str = "news"  # one of SOURCE_TYPES
     verified_at: str | None = None  # ISO date of the manual check of the feed; None: unverified
+    # sites an aggregator points to that are left out (host without www, e.g. "vietnam.vn")
+    blocked_publishers: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,7 @@ def load_config() -> NewsConfig:
             filter=bool(s.get("filter", False)),
             type=_source_type(s),
             verified_at=s.get("verified_at"),
+            blocked_publishers=frozenset(s.get("blocked_publishers", ())),
         )
         for s in data["sources"]
     )

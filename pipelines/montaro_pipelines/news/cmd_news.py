@@ -15,7 +15,7 @@ from pymongo.database import Database
 
 from montaro_pipelines.common.db import connect, database_of
 from montaro_pipelines.common.http import make_client, with_retries
-from montaro_pipelines.news.logos import logos_command
+from montaro_pipelines.news.logos import host_of, logos_command
 
 app = typer.Typer()
 app.command("logos")(logos_command)
@@ -137,6 +137,12 @@ def update_command(
                 typer.echo(f"{source.id}: eroare, sursa e sărită ({type(exc).__name__}: {exc})", err=True)
                 continue
             total = len(items)
+            if source.blocked_publishers:
+                items = [
+                    i
+                    for i in items
+                    if host_of(i.publisher_url or "") not in source.blocked_publishers
+                ]
             if source.filter:
                 items = [i for i in items if mentions_mountains(i, config.keywords)]
             new = store_items(db, source, items)
