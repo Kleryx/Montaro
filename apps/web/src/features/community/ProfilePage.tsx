@@ -18,6 +18,7 @@ import {
   type RecentTrip,
   setFollow,
 } from './profile-api';
+import { CommunityShell } from './CommunityShell';
 import { ProfileFriendActions } from './friends/ProfileFriendActions';
 import { ThanksProfile } from './partners/ThanksProfile';
 import { Avatar } from './shared';
@@ -281,6 +282,14 @@ function Content({ profile }: { profile: PublicProfile }) {
 
 /** The public profile `/community/u/<handle>` (#1337): only what the person chose to share. */
 export function ProfilePage({ handle }: { handle: string }) {
+  return (
+    <CommunityShell>
+      <Profile handle={handle} />
+    </CommunityShell>
+  );
+}
+
+function Profile({ handle }: { handle: string }) {
   const t = useTranslations('community-profile');
   const query = useQuery({
     queryKey: profileKey(handle),

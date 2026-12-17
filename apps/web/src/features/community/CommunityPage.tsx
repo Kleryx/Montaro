@@ -10,6 +10,7 @@ import { Link } from '@/i18n/navigation';
 import { useSession } from '@/lib/session';
 
 import { communityKey } from './client';
+import { CommunityShell } from './CommunityShell';
 import { Composer } from './Composer';
 import { type County, CountyPicker, readCounty, saveCounty } from './CountyPicker';
 import { ToursPanel } from './partners/ToursPanel';
@@ -125,6 +126,14 @@ function FeedTabs() {
 
 /** `/community`: the three feeds and the "Post" form. */
 export function CommunityPage() {
+  return (
+    <CommunityShell>
+      <Feeds />
+    </CommunityShell>
+  );
+}
+
+function Feeds() {
   const t = useTranslations('community');
   const client = useQueryClient();
   const [composing, setComposing] = useState(false);
@@ -145,8 +154,6 @@ export function CommunityPage() {
         <div className={`${pageClass} max-w-2xl`}>
           <PageHeader
             hero
-            icon="mountain"
-            tone="trail"
             title={t('title')}
             intro={t('intro')}
             action={

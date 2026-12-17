@@ -13,6 +13,7 @@ import { type Conversation, conversationsKey, listConversations, openConversatio
 import { ChatAvatar } from './ChatAvatar';
 import { ChatView, conversationName } from './ChatView';
 import { NewChatDialog } from './NewChatDialog';
+import { CommunityShell } from '../CommunityShell';
 import { POLL_MS, useChatStream } from './useChatStream';
 import {
   Button,
@@ -128,6 +129,15 @@ const onServer = () => false;
  * chat with that person (for a "Message" button on a profile).
  */
 export function MessagesPage({ conversationId }: { conversationId?: string }) {
+  return (
+    // On a phone an open chat takes the whole page, without the menu of the community.
+    <CommunityShell menuClassName={conversationId ? 'max-md:hidden' : undefined}>
+      <Messages {...(conversationId ? { conversationId } : {})} />
+    </CommunityShell>
+  );
+}
+
+function Messages({ conversationId }: { conversationId?: string }) {
   const t = useTranslations('community-messages');
   const { live } = useChatStream();
   const [creating, setCreating] = useState(false);
@@ -161,12 +171,10 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
   const empty = !conversationId && !to && list.data?.items.length === 0;
 
   return (
-    <div className={`${pageClass} max-w-6xl ${conversationId ? 'max-md:gap-0 max-md:py-3' : ''}`}>
+    <div className={`${pageClass} ${conversationId ? 'max-md:gap-0 max-md:py-3' : ''}`}>
       {/* On a phone an open chat takes the whole page; its header has the way back. */}
       <PageHeader
         className={conversationId ? 'max-md:hidden' : undefined}
-        icon="chat"
-        tone="chat"
         title={t('title')}
         action={
           <Button type="button" size="lg" icon={<Icon name="plus" />} onClick={() => setCreating(true)}>

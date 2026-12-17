@@ -1,6 +1,7 @@
 {
   "title": "Comunitate",
   "intro": "Poze, povești și întrebări de la oameni care merg la munte. Fiecare decide ce arată: locul exact și activitatea ta rămân private, dacă nu le împarți tu.",
+  "menuLabel": "Meniul comunității",
   "unknown": "necunoscut",
   "login": {
     "required": "Intră în cont ca să vezi comunitatea și să postezi.",
