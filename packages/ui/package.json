@@ -18,7 +18,7 @@
   "devDependencies": {
     "@montaro/config": "workspace:*",
     "@storybook/addon-a11y": "^9.1.21",
-    "@storybook/react-vite": "^9.1.21",
+    "@storybook/react-vite": "^11.0.5",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
