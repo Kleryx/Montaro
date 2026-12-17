@@ -43,7 +43,7 @@ jobs:
             port: 3000
             health_url: http://127.0.0.1:3000/
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
       - name: Construiește imaginea
         uses: docker/build-push-action@v6
