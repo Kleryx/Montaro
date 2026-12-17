@@ -51,6 +51,16 @@
     "altitude": "Altitude {value} m."
   },
   "live": {
+    "confirm": {
+      "title": "Start live location?",
+      "body": "Your location starts being sent while sharing is on.",
+      "sent": "Your position is sent every few seconds, only to people you give the link to.",
+      "stops": "It stops when you stop it, or after 4 hours.",
+      "private": "Your location is private until now; it does not start without your confirmation.",
+      "start": "Start",
+      "cancel": "Cancel",
+      "close": "Close"
+    },
     "title": "Live location",
     "intro": "When you call 112, or after, you can start live location sharing and send the link to someone (the dispatcher, if they ask for it, or a person you trust). Whoever opens the link sees on a map where you are, updated every few seconds.",
     "start": "Start live location",
