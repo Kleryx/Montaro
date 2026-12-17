@@ -21,14 +21,11 @@ type ExtraProps = { emitter: TabEmitter; navigateToTab(key: string): void };
 export type FloatingTab = { name: string; icon: TabIconName; menu?: string };
 
 const PAD = 5;
-// A forest green, lighter than the web's near-black bar, so the menu reads as green (#1483).
-const FOREST = '#2B4727';
 const OVAL = FLOATING_BAR_HEIGHT - PAD * 2;
 
 /**
- * The bottom menu (#1483): a forest green rounded capsule that floats over the screen in both
- * themes, with a soft lime sheen on top. The chosen tab sits
- * in a full oval tinted with the lime accent.
+ * The bottom menu (#1483): a light rounded capsule (the theme's surface, a little see-through, with
+ * a soft gradient) that floats over the screen. The chosen tab sits in a lime oval.
  */
 export function FloatingTabBar({
   state,
@@ -41,21 +38,26 @@ export function FloatingTabBar({
 }: Omit<BarProps, 'navigation'> &
   ExtraProps & { tabs: readonly FloatingTab[]; menu: string | null; bottom: number }): ReactNode {
   const { palette } = usePreferences();
-  const base = FOREST;
-  const ink = palette['on-chrome'] ?? '#FFFFFF';
-  const accent = palette['chrome-accent'];
+  const base = palette.surface;
+  const ink = palette.text;
+  const muted = palette['text-muted'];
+  const accent = palette.accent;
+  const onAccent = palette['on-accent'];
 
   return (
     <View
-      style={[styles.bar, { bottom, backgroundColor: base, borderColor: withAlpha(accent, 0.18) }]}
+      style={[
+        styles.bar,
+        { bottom, backgroundColor: withAlpha(base, 0.9), borderColor: withAlpha(ink, 0.08) },
+      ]}
       accessibilityRole="tablist"
     >
       <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <LinearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={accent} stopOpacity={0.14} />
-            <Stop offset="0.55" stopColor={accent} stopOpacity={0.04} />
-            <Stop offset="1" stopColor={accent} stopOpacity={0} />
+            <Stop offset="0" stopColor={base} stopOpacity={0.9} />
+            <Stop offset="0.6" stopColor={base} stopOpacity={0.2} />
+            <Stop offset="1" stopColor={palette['surface-muted']} stopOpacity={0.6} />
           </LinearGradient>
         </Defs>
         <Rect
@@ -98,17 +100,14 @@ export function FloatingTabBar({
                 style={[
                   styles.oval,
                   active
-                    ? {
-                        backgroundColor: withAlpha(accent, 0.16),
-                        borderColor: withAlpha(accent, 0.35),
-                      }
+                    ? { backgroundColor: accent, borderColor: withAlpha(onAccent, 0.1) }
                     : pressed
                       ? { backgroundColor: withAlpha(ink, 0.08), borderColor: 'transparent' }
                       : null,
                 ]}
               >
                 <View>
-                  <AnimatedTabIcon name={tab.icon} active={active} accent={accent} idle={ink} />
+                  <AnimatedTabIcon name={tab.icon} active={active} accent={onAccent} idle={muted} />
                   {tab.name === 'safety' ? <LiveShareDot /> : null}
                 </View>
                 <Text
@@ -116,7 +115,7 @@ export function FloatingTabBar({
                   style={[
                     styles.label,
                     {
-                      color: ink,
+                      color: active ? onAccent : muted,
                       fontFamily: active ? 'Quicksand_700Bold' : 'Quicksand_600SemiBold',
                     },
                   ]}
@@ -261,9 +260,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: FLOATING_BAR_HEIGHT / 2,
     borderWidth: 1,
-    elevation: 14,
+    elevation: 10,
     shadowColor: '#000',
-    shadowOpacity: 0.28,
+    shadowOpacity: 0.16,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 8 },
   },
