@@ -198,9 +198,6 @@ export function SavedScreen(): ReactNode {
       style={{ backgroundColor: palette.bg }}
       contentContainerStyle={styles.content}
     >
-      <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-        {t('title')}
-      </Text>
       {offline ? <Notice glyph="ℹ">{t('offlineMode')}</Notice> : null}
       {!signedIn && !me.isLoading ? (
         <>

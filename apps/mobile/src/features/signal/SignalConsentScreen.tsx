@@ -27,9 +27,6 @@ export function SignalConsentScreen(): ReactNode {
   if (!ANDROID) {
     return (
       <ScrollView style={{ backgroundColor: palette.bg }} contentContainerStyle={styles.content}>
-        <Text accessibilityRole="header" style={[styles.title, textColor]}>
-          {t('title')}
-        </Text>
         <Text accessibilityRole="alert" style={[styles.body, textColor]}>
           {t('androidOnly')}
         </Text>
@@ -39,9 +36,6 @@ export function SignalConsentScreen(): ReactNode {
 
   return (
     <ScrollView style={{ backgroundColor: palette.bg }} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, textColor]}>
-        {t('title')}
-      </Text>
       <Text style={[styles.body, mutedColor]}>{t('intro')}</Text>
 
       <Text accessibilityRole="header" style={[styles.heading, textColor]}>

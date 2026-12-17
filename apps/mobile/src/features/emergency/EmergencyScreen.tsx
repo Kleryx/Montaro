@@ -44,9 +44,6 @@ export function EmergencyScreen(): ReactNode {
       contentContainerStyle={styles.content}
       accessibilityLabel={t('title')}
     >
-      <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-        {t('title')}
-      </Text>
 
       <View style={styles.group}>
         {CONTACTS.map((contact) => (

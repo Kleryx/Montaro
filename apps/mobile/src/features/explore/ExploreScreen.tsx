@@ -5,7 +5,6 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Text, TextInput } from '@/components/ui/Text';
 import { StatusIcon } from '@/components/ui/StatusIcon';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -32,7 +31,6 @@ export function ExploreScreen(): ReactNode {
   const t = useTranslations('mobile-explore');
   const { palette } = usePreferences();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
@@ -119,7 +117,7 @@ export function ExploreScreen(): ReactNode {
       : t('results.countEstimate', { count: search.total });
 
   return (
-    <View style={[styles.screen, { backgroundColor: palette.bg, paddingTop: insets.top + 8 }]}>
+    <View style={[styles.screen, { backgroundColor: palette.bg, paddingTop: 8 }]}>
       <View style={styles.top}>
         <View style={[styles.field, { backgroundColor: palette.surface, borderColor: focused ? palette.brand : palette.border }]}>
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={palette['text-muted']} strokeWidth={2} strokeLinecap="round">

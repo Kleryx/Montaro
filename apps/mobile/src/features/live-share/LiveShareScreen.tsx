@@ -143,9 +143,6 @@ export function LiveShareScreen(): ReactNode {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <Text accessibilityRole="header" style={[styles.title, textColor]}>
-        {t('title')}
-      </Text>
       <Text style={[styles.body, mutedColor]}>{t('intro')}</Text>
       <FixedLink />
       <Text style={[styles.label, textColor]}>{t('form.duration')}</Text>
