@@ -16,7 +16,7 @@ from montaro_pipelines.common.http import make_client, with_retries
 
 app = typer.Typer()
 
-KEEP_DAYS = 90  # older items are deleted
+KEEP_DAYS = 90  # older news items are deleted; articles of the other types stay (see below)
 MAX_ITEMS_PER_SOURCE = 100
 
 
@@ -64,7 +64,8 @@ def update_command(
     Păstrează doar titlul, linkul, data și rezumatul oferit de flux; nu copiază textul
     articolelor. Fluxurile generale (`filter: true`) păstrează doar elementele care pomenesc
     munții. O sursă care nu răspunde e raportată și sărită; dacă nicio sursă nu răspunde,
-    comanda iese cu cod 1. Șterge știrile mai vechi de 90 de zile. Cadență: la 30 de minute.
+    comanda iese cu cod 1. Șterge știrile (tipul `news`) mai vechi de 90 de zile; articolele
+    de blog, Salvamont și ghizi nu se învechesc și rămân. Cadență: la 30 de minute.
     """
     config = load_config()
     sources = [s for s in config.sources if source_id in (None, s.id)]
@@ -89,8 +90,12 @@ def update_command(
             items = items[:MAX_ITEMS_PER_SOURCE]
             new = store_items(db, source, items)
             typer.echo(f"{source.id}: {total} în flux, {len(items)} păstrate, {new} noi")
+        news_ids = [s.id for s in config.sources if s.type == "news"]
         deleted = db[NEWS_ITEMS].delete_many(
-            {"sort_at": {"$lt": datetime.now(UTC) - timedelta(days=KEEP_DAYS)}}
+            {
+                "source_id": {"$in": news_ids},
+                "sort_at": {"$lt": datetime.now(UTC) - timedelta(days=KEEP_DAYS)},
+            }
         )
         typer.echo(f"{deleted.deleted_count} știri vechi șterse")
     finally:

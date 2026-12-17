@@ -26,6 +26,11 @@ export const NEWS_MESSAGES = {
     empty: 'Nu avem încă niciun articol din sursele configurate. Revino mai târziu.',
     error: 'Nu am putut încărca articolele.',
     retry: 'Încearcă din nou',
+    showingSource: 'Doar articolele de la {name}.',
+    showingType: '{type}: articole din {count} surse.',
+    clearFilters: 'Șterge filtrele',
+    emptyFiltered: 'Nu avem articole pentru filtrele alese.',
+    dateUnknownShort: 'dată necunoscută',
   },
   en: {
     title: 'Blogs',
@@ -53,6 +58,11 @@ export const NEWS_MESSAGES = {
     empty: 'There are no articles yet from the configured sources. Check back later.',
     error: 'We could not load the articles.',
     retry: 'Try again',
+    showingSource: 'Only the articles from {name}.',
+    showingType: '{type}: articles from {count} sources.',
+    clearFilters: 'Clear filters',
+    emptyFiltered: 'There are no articles for the chosen filters.',
+    dateUnknownShort: 'date unknown',
   },
 } as const;
 

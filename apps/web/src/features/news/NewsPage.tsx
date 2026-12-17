@@ -1,176 +1,289 @@
 'use client';
 
-import { Callout } from '@montaro/ui';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import {
+  Badge,
+  Button,
+  Callout,
+  EmptyState,
+  ListIcon,
+  MountainIcon,
+  NoteIcon,
+  Select,
+  ShieldIcon,
+  SignpostIcon,
+  Skeleton,
+} from '@montaro/ui';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { type ReactNode, useCallback, useMemo } from 'react';
 
-import { SOURCE_TYPES, type SourceType, fetchNews, newsKey } from './api';
+import { usePathname, useRouter } from '@/i18n/navigation';
+
+import { SOURCE_TYPES, type NewsItem, type SourceType, fetchNews, newsKey } from './api';
 import { type NewsKey, newsText } from './messages';
+
+const TYPE_ICONS: Record<SourceType, ReactNode> = {
+  news: <NoteIcon size={16} />,
+  salvamont: <ShieldIcon size={16} />,
+  guide: <SignpostIcon size={16} />,
+  blog: <MountainIcon size={16} />,
+};
+
+function isSourceType(value: string | null): value is SourceType {
+  return value !== null && (SOURCE_TYPES as readonly string[]).includes(value);
+}
 
 function formatDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ro-RO', {
     dateStyle: 'medium',
-    timeStyle: 'short',
     timeZone: 'Europe/Bucharest',
   }).format(new Date(iso));
+}
+
+/** The type and source chosen on the page, kept in the URL (`?type=…&source=…`) so a link keeps them. */
+function useNewsFilters() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const rawType = searchParams.get('type');
+  const type = isSourceType(rawType) ? rawType : null;
+  const source = searchParams.get('source') || null;
+
+  const write = useCallback(
+    (next: { type: SourceType | null; source: string | null }) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(next)) {
+        if (value) params.set(key, value);
+        else params.delete(key);
+      }
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
+  return { type, source, write };
 }
 
 export function NewsPage() {
   const locale = useLocale();
   const t = (key: NewsKey, values?: Record<string, string>) => newsText(locale, key, values);
-  const [source, setSource] = useState<string | null>(null);
-  const [type, setType] = useState<SourceType | null>(null);
+  const { type, source, write } = useNewsFilters();
   const query = useInfiniteQuery({
     queryKey: newsKey(source, type),
     queryFn: ({ pageParam, signal }) => fetchNews(source, type, pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
+    // The tabs and the list stay while the next filter loads, so the bar does not jump.
+    placeholderData: keepPreviousData,
   });
+  const loaded = query.data !== undefined;
 
   const pages = query.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
-  const allSources = pages[0]?.sources ?? [];
-  const sources = type ? allSources.filter((s) => s.type === type) : allSources;
+  const allSources = useMemo(() => pages[0]?.sources ?? [], [pages]);
   const typeName = (value: string) => t(`type_${value}` as NewsKey);
-  const chip = (active: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${
-      active ? 'border-text bg-surface-muted font-semibold' : 'border-border hover:bg-surface-muted'
+
+  // Only the types that have at least one source: an empty tab would only lead to an empty list.
+  const sourceCount = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of allSources) counts.set(item.type, (counts.get(item.type) ?? 0) + 1);
+    return counts;
+  }, [allSources]);
+  const types = loaded
+    ? SOURCE_TYPES.filter((value) => (sourceCount.get(value) ?? 0) > 0 || value === type)
+    : SOURCE_TYPES;
+  const sources = type ? allSources.filter((s) => s.type === type) : allSources;
+  const chosenSource = allSources.find((s) => s.id === source);
+  const filtered = type !== null || source !== null;
+
+  const tab = (active: boolean) =>
+    `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+      active
+        ? 'bg-brand font-semibold text-on-brand'
+        : 'border border-border-strong bg-surface text-text hover:bg-surface-muted'
     }`;
 
   return (
     <section className="mx-auto max-w-page-narrow py-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="mt-2 text-text-muted">{t('intro')}</p>
+      <header>
+        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <p className="mt-2 max-w-prose text-text-muted">{t('intro')}</p>
+      </header>
+
+      <div className="sticky top-0 z-10 -mx-4 mt-5 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+        <div
+          role="group"
+          aria-label={t('typeLabel')}
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]"
+        >
+          <button
+            type="button"
+            aria-pressed={type === null}
+            className={tab(type === null)}
+            onClick={() => write({ type: null, source: null })}
+          >
+            <ListIcon size={16} />
+            {t('allTypes')}
+          </button>
+          {types.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={type === value}
+              className={tab(type === value)}
+              onClick={() => write({ type: value, source: null })}
+            >
+              {TYPE_ICONS[value]}
+              {typeName(value)}
+              {loaded ? (
+                <span className="tabular-nums opacity-70">{sourceCount.get(value) ?? 0}</span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          {sources.length > 1 ? (
+            <Select
+              compact
+              hideLabel
+              label={t('filterLabel')}
+              className="sm:w-64"
+              value={source ?? ''}
+              onValueChange={(value) => write({ type, source: value || null })}
+              options={[
+                { value: '', label: t('allSources') },
+                ...sources.map((s) => ({ value: s.id, label: s.name })),
+              ]}
+            />
+          ) : null}
+          {filtered ? (
+            <p
+              className="flex flex-wrap items-center gap-x-2 text-sm text-text-muted"
+              role="status"
+            >
+              <span>
+                {!loaded
+                  ? null
+                  : chosenSource
+                    ? t('showingSource', { name: chosenSource.name })
+                    : t('showingType', {
+                        type: type ? typeName(type) : '',
+                        count: String(sources.length),
+                      })}
+              </span>
+              <button
+                type="button"
+                className="min-h-11 font-medium text-text underline underline-offset-2"
+                onClick={() => write({ type: null, source: null })}
+              >
+                {t('clearFilters')}
+              </button>
+            </p>
+          ) : null}
+        </div>
+      </div>
+
       <div className="mt-4">
         <Callout variant="warning" title={t('disclaimer')} />
       </div>
 
-      <div role="group" aria-label={t('typeLabel')} className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          aria-pressed={type === null}
-          className={chip(type === null)}
-          onClick={() => {
-            setType(null);
-            setSource(null);
-          }}
-        >
-          {t('allTypes')}
-        </button>
-        {SOURCE_TYPES.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={type === value}
-            className={chip(type === value)}
-            onClick={() => {
-              setType(value);
-              setSource(null);
-            }}
-          >
-            {typeName(value)}
-          </button>
-        ))}
-      </div>
-
-      {sources.length > 0 ? (
-        <div role="group" aria-label={t('filterLabel')} className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-pressed={source === null}
-            className={chip(source === null)}
-            onClick={() => setSource(null)}
-          >
-            {t('allSources')}
-          </button>
-          {sources.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={source === item.id}
-              className={chip(source === item.id)}
-              onClick={() => setSource(item.id)}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
       {query.isPending ? (
-        <p role="status" className="mt-6 text-text-muted">
-          {t('loading')}
-        </p>
+        <ul className="mt-6 flex flex-col gap-4" aria-busy="true">
+          {[0, 1, 2].map((index) => (
+            <li key={index} className="rounded-xl border border-border p-5">
+              <Skeleton className="h-4 w-40" label={index === 0 ? t('loading') : undefined} />
+              <Skeleton className="mt-3 h-6 w-3/4" />
+              <Skeleton className="mt-3 h-4 w-full" />
+              <Skeleton className="mt-2 h-4 w-2/3" />
+            </li>
+          ))}
+        </ul>
       ) : query.isError ? (
         <div className="mt-6" role="alert">
           <Callout variant="warning" title={t('error')} />
-          <button
-            type="button"
-            className={`${chip(false)} mt-3`}
-            onClick={() => void query.refetch()}
-          >
+          <Button variant="secondary" className="mt-3" onClick={() => void query.refetch()}>
             {t('retry')}
-          </button>
+          </Button>
         </div>
       ) : items.length === 0 ? (
-        <p role="status" className="mt-6 text-text-muted">
-          {t('empty')}
-        </p>
+        <EmptyState
+          className="mt-6"
+          headingLevel={2}
+          title={filtered ? t('emptyFiltered') : t('empty')}
+          action={
+            filtered ? (
+              <Button variant="secondary" onClick={() => write({ type: null, source: null })}>
+                {t('clearFilters')}
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <ul className="mt-6 flex flex-col gap-4">
           {items.map((item) => (
-            <li key={item.id} className="rounded-lg border border-border p-4">
-              <h2 className="text-lg font-semibold">
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  {item.title}
-                </a>
-              </h2>
-              <p className="mt-1 text-sm text-text-muted">
-                <a
-                  href={item.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline"
-                >
-                  {t('source', { name: item.source_name })}
-                </a>
-                {' · '}
-                {t('typeTag', { type: typeName(item.source_type) })}
-                {' · '}
-                {item.published_at
-                  ? t('date', { date: formatDate(item.published_at, locale) })
-                  : t('dateUnknown')}
-              </p>
-              {item.summary ? <p className="mt-2 text-sm">{item.summary}</p> : null}
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="mt-2 inline-block text-sm font-medium underline"
-              >
-                {t('read')}
-              </a>
-            </li>
+            <ArticleCard key={item.id} item={item} locale={locale} t={t} typeName={typeName} />
           ))}
         </ul>
       )}
 
       {query.hasNextPage ? (
-        <button
-          type="button"
-          className={`${chip(false)} mt-6`}
-          disabled={query.isFetchingNextPage}
-          onClick={() => void query.fetchNextPage()}
-        >
-          {query.isFetchingNextPage ? t('loadingMore') : t('loadMore')}
-        </button>
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="secondary"
+            disabled={query.isFetchingNextPage}
+            onClick={() => void query.fetchNextPage()}
+          >
+            {query.isFetchingNextPage ? t('loadingMore') : t('loadMore')}
+          </Button>
+        </div>
       ) : null}
     </section>
+  );
+}
+
+function ArticleCard({
+  item,
+  locale,
+  t,
+  typeName,
+}: {
+  item: NewsItem;
+  locale: string;
+  t: (key: NewsKey, values?: Record<string, string>) => string;
+  typeName: (value: string) => string;
+}) {
+  const icon = isSourceType(item.source_type) ? TYPE_ICONS[item.source_type] : null;
+  return (
+    <li className="group relative rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
+        <Badge className="inline-flex items-center gap-1.5">
+          {icon}
+          {typeName(item.source_type)}
+        </Badge>
+        <span className="font-medium text-text">{item.source_name}</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          {item.published_at ? formatDate(item.published_at, locale) : t('dateUnknownShort')}
+        </span>
+      </div>
+      <h2 className="mt-2 text-lg font-semibold leading-snug">
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="after:absolute after:inset-0 after:rounded-xl group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {item.title}
+        </a>
+      </h2>
+      {item.summary ? (
+        <p className="mt-2 line-clamp-3 text-sm text-text-muted">{item.summary}</p>
+      ) : null}
+      <p className="mt-3 text-sm font-medium text-brand">
+        {t('read')} <span aria-hidden="true">↗</span>
+      </p>
+    </li>
   );
 }
