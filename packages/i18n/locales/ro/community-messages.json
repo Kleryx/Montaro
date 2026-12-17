@@ -92,7 +92,19 @@
     "trail": "Traseu",
     "plan": "Plan",
     "photo": "Poză",
-    "unavailable": "{kind}: nu mai e disponibil"
+    "unavailable": "{kind}: nu mai e disponibil",
+    "place": "Loc",
+    "loadFailed": "Nu am putut încărca detaliile.",
+    "details": {
+      "length": "Lungime",
+      "ascent": "Urcare",
+      "duration": "Durată",
+      "elevation": "Altitudine",
+      "category": "Tip",
+      "ascentValue": "{value} m",
+      "elevationValue": "{value} m",
+      "open": "Deschide"
+    }
   },
   "join": {
     "question": "Vii cu mine?",

@@ -92,7 +92,19 @@
     "trail": "Trail",
     "plan": "Plan",
     "photo": "Photo",
-    "unavailable": "{kind}: no longer available"
+    "unavailable": "{kind}: no longer available",
+    "place": "Place",
+    "loadFailed": "Could not load the details.",
+    "details": {
+      "length": "Length",
+      "ascent": "Ascent",
+      "duration": "Duration",
+      "elevation": "Elevation",
+      "category": "Type",
+      "ascentValue": "{value} m",
+      "elevationValue": "{value} m",
+      "open": "Open"
+    }
   },
   "join": {
     "question": "Coming along?",
