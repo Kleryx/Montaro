@@ -76,14 +76,17 @@ function CategoryDot({ category, size = 24 }: { category: Category; size?: numbe
 /** Sources with a logo in `public/blog-sources/<id>.png` (the site's own icon, 128 px). */
 const SOURCE_LOGOS = new Set([
   'alpinet',
+  'carpathia',
   'clubul-alpin-roman',
   'digi24',
   'exploregis',
+  'google-news',
   'hotnews',
   'mediafax',
   'salvamont',
   'salvamont-brasov',
   'sglm',
+  'wwf-romania',
   'zile-si-nopti',
 ]);
 

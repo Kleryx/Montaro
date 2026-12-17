@@ -136,6 +136,33 @@
       "homepage": "https://www.zilesinopti.ro/",
       "feed_url": "https://www.zilesinopti.ro/feed/",
       "filter": true
+    },
+    {
+      "id": "google-news",
+      "type": "news",
+      "verified_at": "2026-12-17",
+      "name": "Google News",
+      "homepage": "https://news.google.com/?hl=ro&gl=RO&ceid=RO:ro",
+      "feed_url": "https://news.google.com/rss/search?q=salvamont%20OR%20%22pe%20munte%22%20OR%20%22traseu%20montan%22%20OR%20drumetie%20OR%20%22turisti%20pe%20munte%22&hl=ro&gl=RO&ceid=RO:ro",
+      "filter": false
+    },
+    {
+      "id": "wwf-romania",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "WWF România",
+      "homepage": "https://wwf.ro/",
+      "feed_url": "https://wwf.ro/feed/",
+      "filter": true
+    },
+    {
+      "id": "carpathia",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "Fundația Conservation Carpathia",
+      "homepage": "https://www.carpathia.org/",
+      "feed_url": "https://www.carpathia.org/feed/",
+      "filter": true
     }
   ]
 }
