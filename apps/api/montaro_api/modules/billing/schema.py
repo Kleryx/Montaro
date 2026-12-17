@@ -1,5 +1,8 @@
 """Collection of subscriptions (the SQL migration `billing_0001` of issue #100).
 
+`store_subscription` (issue #746) holds the App Store / Google Play purchase, read from
+RevenueCat, in the same document: one user, one Plus, whichever side it was bought on.
+
 One document per user: the SQL primary key `user_id` becomes a unique index. The Stripe ids are
 looked up by the webhook, so they are indexed too (sparse: a subscription may not have one yet).
 """
@@ -27,6 +30,21 @@ VALIDATORS = {
                 "updated_at": {"bsonType": "date"},
                 # Time of the newest Stripe event applied; older events are ignored.
                 "last_event_at": {"bsonType": ["date", "null"]},
+                # The App Store / Google Play purchase, read from RevenueCat (issue #746).
+                "store_subscription": {
+                    "bsonType": ["object", "null"],
+                    "properties": {
+                        "store": {"bsonType": "string"},
+                        "product_id": _STR_OR_NULL,
+                        "plan_id": _STR_OR_NULL,
+                        "status": {"enum": ["active", "trialing", "expired"]},
+                        "expires_at": {"bsonType": ["date", "null"]},
+                        "will_renew": {"bsonType": "bool"},
+                        "billing_issue": {"bsonType": "bool"},
+                        "sandbox": {"bsonType": "bool"},
+                        "synced_at": {"bsonType": "date"},
+                    },
+                },
             },
         }
     }

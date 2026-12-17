@@ -60,6 +60,7 @@ async def entitlements_of(db: Database, user_id: uuid.UUID | None) -> Entitlemen
         limits=plans.limits_of(plan),
         valid_until=sub.get("current_period_end"),
         badge=_badge(plan),
+        source=sub.get("source"),
     )
 
 

@@ -1,0 +1,44 @@
+{
+  "title": "Montaro Plus",
+  "safetyFree": "Safety and navigation stay free, with or without a subscription.",
+  "status": {
+    "loading": "Loading your plan…",
+    "loadFailed": "We couldn't load your plan.",
+    "retry": "Try again",
+    "plus": "You have Montaro Plus.",
+    "plusUntil": "You have Montaro Plus until {date}."
+  },
+  "manage": {
+    "web": "The subscription was bought on the website. Manage or cancel it from your account on the web.",
+    "openWeb": "Open your account on the web",
+    "appStore": "The subscription is in the App Store. Manage or cancel it from your Apple account settings.",
+    "playStore": "The subscription is in Google Play. Manage or cancel it from Google Play.",
+    "openStore": "Manage subscription",
+    "deleteNote": "Deleting your Montaro account does not cancel the store subscription: cancel it there first."
+  },
+  "store": {
+    "notConfigured": "The in-app subscription is not set up yet. You can buy it on the website.",
+    "loading": "Loading store offers…",
+    "loadFailed": "We couldn't load the store offers.",
+    "empty": "The store has no Montaro Plus offers available yet.",
+    "intro": "Montaro Plus unlocks the extra features. You pay through your phone's store.",
+    "monthly": "Plus monthly – {price}",
+    "yearly": "Plus yearly – {price}",
+    "terms": "The subscription renews automatically until you cancel it in the store. Plus is the same on your phone and on the web."
+  },
+  "purchase": {
+    "done": "Done, you have Montaro Plus.",
+    "pending": "The payment was sent, but the store hasn't confirmed it yet. Check again in a few minutes.",
+    "failed": "The purchase didn't go through. Your subscription was not activated."
+  },
+  "restore": {
+    "button": "Restore purchases",
+    "running": "Restoring…",
+    "done": "Purchases restored: you have Montaro Plus.",
+    "nothing": "We found no active store subscription for this account.",
+    "failed": "Restoring didn't work. Try again."
+  },
+  "errors": {
+    "openLink": "We couldn't open the link."
+  }
+}

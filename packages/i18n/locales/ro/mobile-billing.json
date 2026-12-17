@@ -1,0 +1,44 @@
+{
+  "title": "Montaro Plus",
+  "safetyFree": "Siguranța și navigarea rămân gratuite, cu sau fără abonament.",
+  "status": {
+    "loading": "Se încarcă planul tău…",
+    "loadFailed": "Nu am putut încărca planul tău.",
+    "retry": "Încearcă din nou",
+    "plus": "Ai Montaro Plus.",
+    "plusUntil": "Ai Montaro Plus până pe {date}."
+  },
+  "manage": {
+    "web": "Abonamentul a fost cumpărat pe site. Îl gestionezi sau îl anulezi din contul tău de pe web.",
+    "openWeb": "Deschide contul pe web",
+    "appStore": "Abonamentul e în App Store. Îl gestionezi sau îl anulezi din setările contului Apple.",
+    "playStore": "Abonamentul e în Google Play. Îl gestionezi sau îl anulezi din Google Play.",
+    "openStore": "Gestionează abonamentul",
+    "deleteNote": "Ștergerea contului Montaro nu anulează abonamentul din magazin: anulează-l mai întâi acolo."
+  },
+  "store": {
+    "notConfigured": "Abonamentul din aplicație nu este configurat încă. Îl poți cumpăra de pe site.",
+    "loading": "Se încarcă ofertele din magazin…",
+    "loadFailed": "Nu am putut încărca ofertele din magazin.",
+    "empty": "Magazinul nu are încă oferte Montaro Plus disponibile.",
+    "intro": "Montaro Plus deblochează funcțiile extra. Plata se face prin magazinul telefonului.",
+    "monthly": "Plus lunar – {price}",
+    "yearly": "Plus anual – {price}",
+    "terms": "Abonamentul se reînnoiește automat până îl anulezi din magazin. Plus e același pe telefon și pe web."
+  },
+  "purchase": {
+    "done": "Gata, ai Montaro Plus.",
+    "pending": "Plata a fost trimisă, dar magazinul nu a confirmat-o încă. Verifică din nou peste câteva minute.",
+    "failed": "Cumpărarea nu a reușit. Nu ți s-a activat abonamentul."
+  },
+  "restore": {
+    "button": "Restaurează achizițiile",
+    "running": "Se restaurează…",
+    "done": "Achizițiile au fost restaurate: ai Montaro Plus.",
+    "nothing": "Nu am găsit niciun abonament activ în magazin pentru acest cont.",
+    "failed": "Restaurarea nu a reușit. Încearcă din nou."
+  },
+  "errors": {
+    "openLink": "Nu am putut deschide linkul."
+  }
+}
