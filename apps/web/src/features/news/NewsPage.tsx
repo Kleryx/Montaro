@@ -19,7 +19,7 @@ import {
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { type ReactNode, useCallback, useMemo } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useMemo } from 'react';
 
 import { usePathname, useRouter } from '@/i18n/navigation';
 
@@ -45,13 +45,14 @@ const TYPE_ICONS: Record<SourceType, ReactNode> = {
  * Colour and icon of each topic. The label always says the topic; the colour only helps to scan.
  * The colours are dark enough for white icons on them, in the light and the dark theme.
  */
-const CATEGORY_STYLE: Record<Category, { color: string; icon: ReactNode }> = {
-  safety: { color: '#C62828', icon: <ShieldIcon size={14} /> },
-  trails: { color: '#2E7D32', icon: <SignpostIcon size={14} /> },
-  gear: { color: '#1565C0', icon: <BackpackIcon size={14} /> },
-  winter: { color: '#0277BD', icon: <SnowflakeIcon size={14} /> },
-  nature: { color: '#8D6E00', icon: <SunriseIcon size={14} /> },
-  community: { color: '#6A1B9A', icon: <ChatIcon size={14} /> },
+/** Colour, text colour on that colour (`ink`) and icon of each topic. */
+const CATEGORY_STYLE: Record<Category, { color: string; ink: string; icon: ReactNode }> = {
+  safety: { color: '#C62828', ink: '#FFFFFF', icon: <ShieldIcon size={14} /> },
+  trails: { color: '#F2B705', ink: '#2B2100', icon: <SignpostIcon size={14} /> },
+  gear: { color: '#1565C0', ink: '#FFFFFF', icon: <BackpackIcon size={14} /> },
+  nature: { color: '#2E7D32', ink: '#FFFFFF', icon: <SunriseIcon size={14} /> },
+  winter: { color: '#0288D1', ink: '#FFFFFF', icon: <SnowflakeIcon size={14} /> },
+  community: { color: '#6A1B9A', ink: '#FFFFFF', icon: <ChatIcon size={14} /> },
 };
 
 function isCategory(value: string | null | undefined): value is Category {
@@ -64,8 +65,8 @@ function CategoryDot({ category, size = 24 }: { category: Category; size?: numbe
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full text-white"
-      style={{ backgroundColor: style.color, width: size, height: size }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full"
+      style={{ backgroundColor: style.color, color: style.ink, width: size, height: size }}
     >
       {style.icon}
     </span>
@@ -293,10 +294,14 @@ export function NewsPage() {
                 onClick={() => write({ category: active ? null : value })}
                 className={`mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border py-1 pl-1.5 pr-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   active
-                    ? 'border-transparent font-semibold text-white'
+                    ? 'border-transparent font-semibold'
                     : 'border-border bg-surface text-text hover:bg-surface-muted'
                 }`}
-                style={active ? { backgroundColor: CATEGORY_STYLE[value].color } : undefined}
+                style={
+                  active
+                    ? { backgroundColor: CATEGORY_STYLE[value].color, color: CATEGORY_STYLE[value].ink }
+                    : undefined
+                }
               >
                 <CategoryDot category={value} size={28} />
                 <StableLabel>{categoryName(value)}</StableLabel>
@@ -489,10 +494,27 @@ function ArticleCard({
   categoryName: (value: Category) => string;
 }) {
   const category = isCategory(item.category) ? item.category : null;
+  const style = category ? CATEGORY_STYLE[category] : null;
+  const accent = style?.color ?? 'var(--color-brand)';
   return (
-    <li className="group relative flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong hover:bg-surface-muted/40">
+    <li
+      className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      style={{ '--accent': accent } as CSSProperties}
+    >
+      {/* A soft glow in the topic's colour, stronger on hover. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-20 -z-10 size-64 rounded-full opacity-[0.14] blur-3xl transition-opacity duration-300 group-hover:opacity-30"
+        style={{ backgroundColor: accent }}
+      />
+      {/* A thin line in the topic's colour along the top edge. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-[0.18] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
+        style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }}
+      />
       <div className="flex min-w-0 items-center gap-3">
-        <SourceLogo id={item.source_id} name={item.source_name} size={36} />
+        <SourceLogo id={item.source_id} name={item.source_name} size={40} />
         <div className="min-w-0 text-sm">
           <p className="truncate font-semibold">{item.source_name}</p>
           <p className="text-text-muted">
@@ -500,39 +522,50 @@ function ArticleCard({
           </p>
         </div>
       </div>
-      <h2 className="mt-3 text-lg font-semibold leading-snug">
+      <h2
+        className={`mt-4 font-bold leading-snug tracking-tight ${view === 'grid' ? 'text-xl' : 'text-lg'}`}
+      >
         <a
           href={item.url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="after:absolute after:inset-0 after:rounded-xl group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {item.title}
         </a>
       </h2>
       {item.summary ? (
         <p
-          className={`mt-2 text-sm text-text-muted ${view === 'grid' ? 'line-clamp-4' : 'line-clamp-2'}`}
+          className={`mt-2 text-sm leading-relaxed text-text-muted ${view === 'grid' ? 'line-clamp-3' : 'line-clamp-2'}`}
         >
           {item.summary}
         </p>
       ) : null}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-        {category ? (
+      <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+        {category && style ? (
           <span
-            className="inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-xs font-semibold text-white"
-            style={{ backgroundColor: CATEGORY_STYLE[category].color }}
+            className="inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-xs font-semibold"
+            style={{ backgroundColor: style.color, color: style.ink }}
           >
-            <span aria-hidden="true" className="inline-flex size-4 items-center justify-center [&_svg]:size-3.5">
-              {CATEGORY_STYLE[category].icon}
+            <span
+              aria-hidden="true"
+              className="inline-flex size-4 items-center justify-center [&_svg]:size-3.5"
+            >
+              {style.icon}
             </span>
             {categoryName(category)}
           </span>
         ) : (
           <span />
         )}
-        <span className="text-sm font-medium text-brand">
-          {t('read')} <span aria-hidden="true">↗</span>
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-text-muted transition-colors group-hover:text-text">
+          {t('read')}
+          <span
+            aria-hidden="true"
+            className="inline-flex size-8 items-center justify-center rounded-full border border-border transition-[transform,background-color,color,border-color] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-transparent group-hover:bg-[var(--accent)] group-hover:text-white"
+          >
+            ↗
+          </span>
         </span>
       </div>
     </li>

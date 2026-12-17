@@ -33,14 +33,14 @@ export const newsListSchema = z.object({
 export type NewsItem = z.infer<typeof newsItemSchema>;
 export type NewsList = z.infer<typeof newsListSchema>;
 
-export const NEWS_PAGE_SIZE = 20;
+export const NEWS_PAGE_SIZE = 18;
 
 /** Types of sources, in the order of the filter. */
 export const SOURCE_TYPES = ['news', 'salvamont', 'guide', 'blog'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 /** Topics of the articles, from their title and summary (see `categories.py` in the API). */
-export const CATEGORIES = ['safety', 'trails', 'gear', 'winter', 'nature', 'community'] as const;
+export const CATEGORIES = ['safety', 'trails', 'gear', 'nature', 'winter', 'community'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export function newsKey(
