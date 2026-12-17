@@ -13,4 +13,8 @@ config.resolver.nodeModulesPaths = [
 ];
 config.resolver.unstable_enablePackageExports = true;
 
+// The guides of „Învață” are markdown files shared with the web (#1483).
+config.resolver.sourceExts = [...config.resolver.sourceExts, 'md'];
+config.transformer.babelTransformerPath = require.resolve('./md-transformer.js');
+
 module.exports = config;

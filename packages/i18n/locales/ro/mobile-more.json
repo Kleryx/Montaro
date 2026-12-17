@@ -1,0 +1,470 @@
+{
+  "state": {
+    "loading": "Se încarcă",
+    "error": "Nu am putut încărca datele.",
+    "network": "Nu există conexiune la server. Verifică internetul.",
+    "unauthorized": "Sesiunea a expirat. Intră din nou în cont.",
+    "forbidden": "Contul tău nu are acces la această pagină.",
+    "retry": "Încearcă din nou",
+    "unknown": "necunoscut",
+    "loadMore": "Mai multe",
+    "actionFailed": "Acțiunea nu a reușit. Încearcă din nou."
+  },
+  "login": {
+    "title": "Intră în cont",
+    "body": "Pagina aceasta are nevoie de contul tău Muntaro.",
+    "action": "Intră în cont"
+  },
+  "screens": {
+    "signal": "Semnal",
+    "peaks": "Vârfuri",
+    "tours": "Ture de grup",
+    "tour": "Tură",
+    "myTours": "Turele mele",
+    "favorites": "Favorite",
+    "dashboard": "Activitatea mea",
+    "news": "Știri de la munte",
+    "community": "Comunitate",
+    "conversation": "Conversație",
+    "notifications": "Notificări",
+    "alerts": "Alerte oficiale",
+    "events": "Evenimente",
+    "guides": "Ghizi verificați",
+    "gear": "Echipament",
+    "gearList": "Listă de echipament",
+    "learn": "Învață",
+    "guide": "Ghid",
+    "tutorials": "Tutoriale video",
+    "help": "Ajutor",
+    "start": "Primii pași",
+    "planner": "Planificator",
+    "admin": "Administrare",
+    "more": "Eu"
+  },
+  "theme": {
+    "label": "Temă",
+    "light": "Luminoasă",
+    "dark": "Întunecată",
+    "system": "Ca telefonul",
+    "hint": "Aceleași culori ca pe site."
+  },
+  "nav": {
+    "dashboard": "Activitatea mea",
+    "dashboardHint": "Kilometri, ore și urcare, pe săptămâni, luni și ani",
+    "favorites": "Favorite",
+    "favoritesHint": "Traseele și locurile cu inimă",
+    "myTours": "Turele mele",
+    "myToursHint": "Turele de grup la care participi sau pe care le organizezi",
+    "planner": "Planificator",
+    "plannerHint": "Desenează o tură pe hartă și salveaz-o",
+    "alerts": "Alerte oficiale",
+    "alertsHint": "Avertizări de la autorități, cu sursa lor",
+    "news": "Știri de la munte",
+    "newsHint": "Articole din presă, Salvamont și bloguri",
+    "community": "Comunitate",
+    "communityHint": "Postări, prieteni și mesaje",
+    "learn": "Învață",
+    "learnHint": "Ghiduri pentru începători și turiști",
+    "tutorials": "Tutoriale video",
+    "tutorialsHint": "Colțari, bocanci, straturi și altele",
+    "guides": "Ghizi verificați",
+    "guidesHint": "Ghizi montani cu atestat verificat",
+    "help": "Ajutor",
+    "helpHint": "Cum folosești aplicația",
+    "start": "Primii pași",
+    "startHint": "Ce faci înainte de prima tură",
+    "events": "Evenimente",
+    "eventsHint": "Marșuri, ture și întâlniri anunțate",
+    "gear": "Echipament",
+    "gearHint": "Listele tale de bagaj",
+    "notifications": "Notificări",
+    "notificationsHint": "Ce s-a întâmplat în contul tău",
+    "admin": "Administrare",
+    "adminHint": "Moderare, rapoarte de marcaj, note și evenimente",
+    "sectionDiscover": "Descoperă",
+    "sectionLearn": "Învață și pregătește-te",
+    "sectionAccount": "Contul tău",
+    "tours": "Ture de grup",
+    "toursHint": "Ture organizate de drumeți și ghizi"
+  },
+  "explore": {
+    "trails": "Trasee",
+    "peaks": "Vârfuri",
+    "tours": "Ture"
+  },
+  "peaks": {
+    "search": "Caută un vârf",
+    "ele": "{ele} m",
+    "count": "{count} vârfuri",
+    "empty": "Niciun vârf găsit",
+    "emptyBody": "Încearcă alt nume.",
+    "openMap": "Arată pe hartă",
+    "attribution": "Date © colaboratorii OpenStreetMap"
+  },
+  "tours": {
+    "intro": "Ture organizate de alți drumeți și de ghizi. Organizatorul răspunde de tură; verifică vremea și dacă ești pregătit pentru traseu.",
+    "all": "Toate",
+    "free": "Gratuite",
+    "seats": "{count, plural, =0 {niciun loc liber} one {# loc liber} few {# locuri libere} other {# de locuri libere}}",
+    "costFree": "Gratuit",
+    "organizer": "Organizator",
+    "verifiedGuide": "Ghid verificat",
+    "start": "Pornire",
+    "meeting": "Întâlnire",
+    "difficulty": "Dificultate",
+    "level": "Nivel cerut",
+    "language": "Limbă",
+    "cost": "Cost",
+    "participants": "Participanți",
+    "included": "Inclus",
+    "gear": "Echipament cerut",
+    "description": "Descriere",
+    "trail": "Traseu",
+    "difficultyValue": {
+      "easy": "Ușoară",
+      "moderate": "Medie",
+      "demanding": "Solicitantă"
+    },
+    "levelValue": {
+      "beginner": "Începător",
+      "intermediate": "Mediu",
+      "experienced": "Experimentat"
+    },
+    "statusValue": {
+      "draft": "Ciornă",
+      "published": "Publicată",
+      "cancelled": "Anulată",
+      "completed": "Încheiată",
+      "pending": "Cerere în așteptare",
+      "confirmed": "Confirmat",
+      "declined": "Refuzat"
+    },
+    "join": "Mă alătur",
+    "joinPick": "Ce nivel ai?",
+    "leave": "Renunț la tură",
+    "joined": "Participi la tura aceasta.",
+    "pending": "Cererea ta așteaptă confirmarea organizatorului.",
+    "organizing": "Tu organizezi tura aceasta. O modifici pe site.",
+    "full": "Nu mai sunt locuri.",
+    "empty": "Nicio tură anunțată",
+    "emptyBody": "Revino mai târziu sau organizează una pe site.",
+    "mineEmpty": "Nu participi la nicio tură",
+    "mineEmptyBody": "Alege o tură din lista de ture de grup.",
+    "seeAll": "Vezi toate turele"
+  },
+  "favorites": {
+    "trails": "Trasee",
+    "places": "Locuri",
+    "add": "Adaugă la favorite",
+    "remove": "Scoate din favorite",
+    "emptyTrails": "Niciun traseu favorit",
+    "emptyTrailsBody": "Apasă inima de pe un traseu ca să-l păstrezi aici.",
+    "emptyPlaces": "Niciun loc favorit",
+    "emptyPlacesBody": "Locurile cu inimă de pe site apar aici.",
+    "savedOn": "Adăugat {date}",
+    "category": {
+      "peak": "Vârf",
+      "hut": "Cabană",
+      "shelter": "Refugiu",
+      "spring": "Izvor",
+      "viewpoint": "Punct de belvedere",
+      "lake": "Lac",
+      "waterfall": "Cascadă",
+      "cave": "Peșteră",
+      "other": "Loc"
+    }
+  },
+  "dashboard": {
+    "period": {
+      "week": "Săptămâni",
+      "month": "Luni",
+      "year": "Ani"
+    },
+    "count": "Ture",
+    "distance": "Distanță",
+    "time": "Timp în mișcare",
+    "ascent": "Urcare",
+    "empty": "Nicio activitate în această perioadă",
+    "emptyBody": "Înregistrează o tură și o vezi aici.",
+    "record": "Înregistrează o tură",
+    "chart": "Distanța pe {period}",
+    "prevYear": "Anul anterior",
+    "nextYear": "Anul următor",
+    "km": "{value} km",
+    "hours": "{h} h {m} min",
+    "meters": "{value} m"
+  },
+  "news": {
+    "intro": "Articole despre munte din presă, de la Salvamont și de pe bloguri. Le citești pe site-ul sursei.",
+    "search": "Caută în articole",
+    "all": "Toate",
+    "category": {
+      "safety": "Siguranță",
+      "weather": "Vreme",
+      "trails": "Trasee",
+      "gear": "Echipament",
+      "nature": "Natură",
+      "winter": "Iarnă",
+      "community": "Comunitate"
+    },
+    "empty": "Niciun articol găsit",
+    "emptyBody": "Schimbă filtrul sau căutarea.",
+    "open": "Deschide articolul pe {source}",
+    "disclaimer": "Articolele sunt ale publicațiilor care le-au scris. Muntaro nu le verifică."
+  },
+  "community": {
+    "feed": "Postări",
+    "friends": "Prieteni",
+    "messages": "Mesaje",
+    "scope": {
+      "following": "Urmăriți",
+      "for_you": "Pentru tine",
+      "nearby": "În apropiere"
+    },
+    "feedEmpty": "Nicio postare aici",
+    "feedEmptyBody": "Urmărește drumeți sau alege „Pentru tine”.",
+    "nearbyNoLocation": "Pentru „În apropiere” e nevoie de locația ta. Ea nu se salvează.",
+    "friendsEmpty": "Nu ai încă prieteni",
+    "friendsEmptyBody": "Trimite cereri de prietenie de pe site.",
+    "since": "Prieteni din {date}",
+    "messagesEmpty": "Nicio conversație",
+    "messagesEmptyBody": "Conversațiile noi le începi de pe profilul unui drumeț.",
+    "comments": "{count, plural, =0 {fără comentarii} one {# comentariu} few {# comentarii} other {# de comentarii}}",
+    "reactions": "{count, plural, one {# reacție} few {# reacții} other {# de reacții}}",
+    "unread": "necitit",
+    "messagePlaceholder": "Scrie un mesaj",
+    "send": "Trimite",
+    "sendFailed": "Mesajul nu a fost trimis.",
+    "noMessages": "Niciun mesaj încă.",
+    "group": "Grup"
+  },
+  "notifications": {
+    "readAll": "Marchează tot ca citit",
+    "empty": "Nicio notificare",
+    "emptyBody": "Aici apar răspunsurile, cererile și alertele pentru contul tău.",
+    "unread": "Necitită"
+  },
+  "alerts": {
+    "intro": "Avertizări publicate de autorități și de Salvamont, cu sursa lor. Lipsa unei alerte nu înseamnă că un traseu e sigur.",
+    "empty": "Nicio alertă activă acum",
+    "emptyBody": "Verifică totuși vremea și starea traseului înainte de plecare.",
+    "source": "Sursa: {name}",
+    "validUntil": "Valabilă până la {date}",
+    "activeNow": "Activă acum",
+    "severity": {
+      "info": "Informare",
+      "minor": "Atenție",
+      "moderate": "Atenție",
+      "warning": "Avertizare",
+      "severe": "Pericol",
+      "critical": "Pericol"
+    }
+  },
+  "events": {
+    "intro": "Marșuri, ture și întâlniri anunțate de organizatori. Detaliile sunt pe site-ul lor.",
+    "empty": "Niciun eveniment anunțat",
+    "emptyBody": "Revino mai târziu.",
+    "kind": {
+      "march": "Marș",
+      "tour": "Tură",
+      "meetup": "Întâlnire",
+      "cleanup": "Ecologizare",
+      "other": "Eveniment"
+    },
+    "organizer": "Organizator: {name}",
+    "official": "Pagina oficială",
+    "disclaimer": "Informațiile sunt de la organizatori și nu sunt garantate."
+  },
+  "guides": {
+    "intro": "Ghizi montani al căror atestat a fost verificat de echipa Muntaro.",
+    "empty": "Niciun ghid verificat încă",
+    "emptyBody": "Lista se completează după verificarea atestatelor.",
+    "languages": "Limbi: {list}",
+    "areas": "Zone: {list}"
+  },
+  "gear": {
+    "intro": "Listele de bagaj făcute pe site. Bifează ce ai pus în rucsac.",
+    "empty": "Nicio listă de echipament",
+    "emptyBody": "Fă o listă pe site, de la pagina unui traseu sau a unui plan.",
+    "items": "{packed} din {total} în rucsac",
+    "weight": "Greutate: {value}",
+    "unknownWeight": "{count, plural, one {# obiect fără greutate} few {# obiecte fără greutate} other {# de obiecte fără greutate}}",
+    "saveFailed": "Bifa nu s-a salvat."
+  },
+  "learn": {
+    "intro": "Ghiduri și sfaturi pentru începători și turiști.",
+    "search": "Caută în ghiduri",
+    "all": "Toate",
+    "category": {
+      "basics": "Primii pași",
+      "planning": "Pregătire",
+      "gear": "Echipament",
+      "safety": "Siguranță",
+      "nature": "Natură"
+    },
+    "draft": "Ghid în curs de verificare",
+    "draftText": "Conținutul nu a fost încă verificat de un om din echipă. Nu înlocuiește informațiile locale și nu face niciun traseu sigur.",
+    "reviewed": "Verificat de {by} la {date}",
+    "sources": "Surse",
+    "empty": "Niciun ghid găsit",
+    "marking": "Marcaj {color} {shape}"
+  },
+  "tutorials": {
+    "intro": "Clipuri scurte despre echipament și tehnică de bază, alese de echipă.",
+    "category": {
+      "crampons": "Colțari",
+      "boots": "Bocanci",
+      "layers": "Straturi de haine",
+      "backpack": "Rucsac",
+      "poles": "Bețe",
+      "headlamp": "Lanternă frontală"
+    },
+    "pending": "În curs de verificare",
+    "pendingBody": "Clipurile apar după ce un om din echipă le verifică."
+  },
+  "help": {
+    "intro": "Un ghid scurt al aplicației. Fiecare secțiune duce la ecranul respectiv.",
+    "note": "Niciun traseu nu e garantat sigur. Verifică vremea, starea traseului și indicațiile autorităților. În caz de urgență, sună la 112.",
+    "open": "Deschide",
+    "sections": {
+      "map": {
+        "title": "Harta",
+        "body": "Prima filă e harta cu traseele marcate. Din butonul de straturi alegi harta de bază și ce se afișează; atinge un traseu ca să-l deschizi."
+      },
+      "explore": {
+        "title": "Explorează",
+        "body": "Caută trasee după nume sau zonă și filtrează după lungime, durată și marcaj. Tot aici găsești vârfurile și turele de grup."
+      },
+      "trail": {
+        "title": "Pagina traseului",
+        "body": "Vezi marcajul, lungimea, urcarea, vremea și punctele de interes. De aici pornești navigarea, salvezi traseul offline sau îl pui la favorite."
+      },
+      "planner": {
+        "title": "Planificatorul",
+        "body": "Atinge harta ca să pui puncte; ruta urmează potecile. O salvezi ca plan și o găsești și pe site."
+      },
+      "activity": {
+        "title": "Activitate",
+        "body": "Din fila Activitate înregistrezi ture, vezi activitățile, statisticile, favoritele și hărțile offline."
+      },
+      "safety": {
+        "title": "Siguranță",
+        "body": "Fila Siguranță are SOS, cardul de urgență, partajarea locației, grupurile și alertele oficiale. Când partajezi locația, un punct verde pulsează pe filă."
+      },
+      "offline": {
+        "title": "Fără semnal",
+        "body": "Descarcă harta zonei și traseele înainte de plecare. Navigarea și cardul de urgență merg și fără internet."
+      }
+    }
+  },
+  "start": {
+    "intro": "Câțiva pași înainte de prima tură cu Muntaro.",
+    "steps": {
+      "find": {
+        "title": "Alege un traseu potrivit",
+        "body": "Pornește de la durată și urcare, nu doar de la priveliște.",
+        "action": "Explorează trasee"
+      },
+      "learn": {
+        "title": "Citește ghidul pentru primul traseu",
+        "body": "Ce verifici, ce iei cu tine și când te întorci.",
+        "action": "Deschide ghidul"
+      },
+      "offline": {
+        "title": "Descarcă harta offline",
+        "body": "Pe munte semnalul lipsește des.",
+        "action": "Hărți offline"
+      },
+      "card": {
+        "title": "Completează cardul de urgență",
+        "body": "Salvamontul află repede ce trebuie despre tine.",
+        "action": "Cardul de urgență"
+      },
+      "share": {
+        "title": "Spune cuiva unde mergi",
+        "body": "Partajează locația live cu un apropiat. E oprită până o pornești tu.",
+        "action": "Partajează locația"
+      },
+      "record": {
+        "title": "Înregistrează tura",
+        "body": "Traseul tău rămâne privat până alegi altfel.",
+        "action": "Înregistrează"
+      }
+    }
+  },
+  "planner": {
+    "intro": "Atinge harta ca să adaugi puncte. Ruta urmează potecile și drumurile din OpenStreetMap.",
+    "profile": {
+      "hiking": "Drumeție",
+      "mtb": "MTB",
+      "bicycle": "Bicicletă",
+      "running": "Alergare"
+    },
+    "points": "{count, plural, =0 {niciun punct} one {# punct} few {# puncte} other {# de puncte}}",
+    "needTwo": "Pune cel puțin două puncte.",
+    "undo": "Șterge ultimul punct",
+    "clear": "Golește",
+    "save": "Salvează planul",
+    "name": "Numele planului",
+    "defaultName": "Tura mea",
+    "saved": "Planul a fost salvat. Îl găsești și pe site.",
+    "saveFailed": "Planul nu a fost salvat.",
+    "routeFailed": "Nu am găsit o rută între puncte.",
+    "routing": "Se calculează ruta",
+    "length": "Lungime",
+    "ascent": "Urcare",
+    "duration": "Durată estimată",
+    "trails": "Trasee folosite",
+    "myPlans": "Planurile mele",
+    "noPlans": "Niciun plan salvat",
+    "estimate": "Durata e o estimare. Ține cont de vreme și de ritmul tău.",
+    "loginToSave": "Intră în cont ca să salvezi planul."
+  },
+  "admin": {
+    "intro": "Acțiunile rapide pentru echipă. Restul administrării e pe site.",
+    "moderation": "Moderare",
+    "markingReports": "Rapoarte de marcaj",
+    "feedback": "Note de feedback",
+    "events": "Evenimente propuse",
+    "empty": "Nimic de rezolvat",
+    "flags": "{count, plural, one {# semnalare} few {# semnalări} other {# de semnalări}}",
+    "approve": "Aprobă",
+    "hide": "Ascunde",
+    "delete": "Șterge",
+    "warn": "Avertizează",
+    "forwarded": "Trimis mai departe",
+    "fixed": "Rezolvat",
+    "rejected": "Respins",
+    "taken": "Preluat",
+    "done": "Rezolvat",
+    "reject": "Respinge",
+    "approveEvent": "Publică",
+    "rejectEvent": "Respinge",
+    "openWeb": "Deschide administrarea pe site",
+    "noAccess": "Contul tău nu are rol de administrare.",
+    "author": "de {name}",
+    "observed": "Observat {date}",
+    "kind": {
+      "missing": "Marcaj lipsă",
+      "damaged": "Marcaj deteriorat",
+      "confusing": "Marcaj confuz",
+      "painted_over": "Marcaj acoperit",
+      "other": "Altă problemă"
+    },
+    "noteType": {
+      "bug": "Problemă",
+      "idea": "Idee",
+      "other": "Altceva"
+    }
+  },
+  "liveShare": {
+    "active": "Partajezi locația live",
+    "starting": "Partajarea locației pornește"
+  },
+  "trail": {
+    "favorite": "Adaugă la favorite",
+    "unfavorite": "Scoate din favorite",
+    "favoriteFailed": "Nu am putut schimba favoritele.",
+    "favoriteLogin": "Intră în cont ca să adaugi la favorite."
+  }
+}

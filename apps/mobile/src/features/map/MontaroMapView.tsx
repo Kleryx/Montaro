@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
+import { useTabBarSpace } from '@/lib/tab-bar-space';
 
 import { MapAttribution } from './MapAttribution';
 import { fromCameraTracking, toCameraTracking, type TrackingMode } from './tracking';
@@ -24,7 +25,9 @@ import { useMapStyle } from './useMapStyle';
 
 /** Center of Romania, shown until the user's position or another camera is set. */
 const ROMANIA_CENTER: [number, number] = [24.9, 45.9];
-const ROMANIA_ZOOM = 6;
+// A little closer than the whole country: the map runs under the floating menu, and at 6 its
+// bottom showed the area south of the Danube, where the map has no data.
+const ROMANIA_ZOOM = 6.3;
 
 export interface MontaroMapViewProps {
   /** Layer groups shown; every group when omitted. */
@@ -72,6 +75,7 @@ export function MontaroMapView({
   const t = useTranslations('mobile-map');
   const { palette, theme, locale } = usePreferences();
   const insets = useSafeAreaInsets();
+  const space = useTabBarSpace();
   const { state, reload } = useMapStyle(
     theme as MapTheme,
     locale,
@@ -173,7 +177,7 @@ export function MontaroMapView({
       ) : null}
       <View
         pointerEvents="box-none"
-        style={[styles.attribution, { left: attributionInset, bottom: 8 }]}
+        style={[styles.attribution, { left: attributionInset, bottom: 8 + space }]}
       >
         <MapAttribution texts={config.attribution} />
       </View>

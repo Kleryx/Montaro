@@ -5,11 +5,49 @@ import { IconText } from '@/components/ui/StatusIcon';
 import { Text } from '@/components/ui/Text';
 import { useTranslations } from 'use-intl';
 
+import { moonIcon, sunIcon } from '@/features/hub/icons';
 import { locales, type LanguagePreference } from '@/lib/i18n';
 import { usePreferences } from '@/providers/preferences';
 
-/** Only light and dark (#1354); the sun theme and following the phone are not offered. */
+/** Only light and dark, as on the web (#1354); the sun theme and following the phone are not offered. */
 const THEME_OPTIONS: readonly ThemePreference[] = ['light', 'dark'];
+/** The web's theme icons (`THEME_ICONS`): a sun and a moon (#1483). */
+const THEME_ICONS: Partial<Record<ThemePreference, (color: string) => ReactNode>> = {
+  light: sunIcon,
+  dark: moonIcon,
+};
+
+/** The theme as a two-part switch with the web's icons; the chosen part is lime. */
+export function ThemeSwitch(): ReactNode {
+  const t = useTranslations('mobile-common');
+  const { preferences, update, palette } = usePreferences();
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={t('settings.theme')}
+      style={[styles.switch, { backgroundColor: palette['surface-muted'], borderColor: palette.border }]}
+    >
+      {THEME_OPTIONS.map((option) => {
+        const selected = preferences.theme === option;
+        const color = selected ? palette['on-accent'] : palette.text;
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            onPress={() => update({ theme: option })}
+            style={[styles.segment, selected && { backgroundColor: palette.accent }]}
+          >
+            {THEME_ICONS[option]?.(color)}
+            <Text style={{ color, fontWeight: selected ? '700' : '600', fontSize: 15 }}>
+              {t(`settings.themeOptions.${option}`)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 const LANGUAGE_OPTIONS: readonly LanguagePreference[] = ['system', ...locales];
 
 function Choice({
@@ -55,16 +93,7 @@ export function Settings(): ReactNode {
       <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
         {t('settings.theme')}
       </Text>
-      <View accessibilityRole="radiogroup" style={styles.row}>
-        {THEME_OPTIONS.map((option) => (
-          <Choice
-            key={option}
-            label={t(`settings.themeOptions.${option}`)}
-            selected={preferences.theme === option}
-            onPress={() => update({ theme: option })}
-          />
-        ))}
-      </View>
+      <ThemeSwitch />
       <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
         {t('settings.language')}
       </Text>
@@ -86,6 +115,15 @@ const styles = StyleSheet.create({
   container: { gap: 8, marginTop: 16 },
   heading: { fontSize: 18, fontWeight: '600' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  switch: { flexDirection: 'row', borderWidth: 1, borderRadius: 24, padding: 4, gap: 4, alignSelf: 'flex-start' },
+  segment: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+  },
   choice: {
     minHeight: 44,
     minWidth: 44,

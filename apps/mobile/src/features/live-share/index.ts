@@ -8,3 +8,4 @@ export {
   SEND_INTERVAL_BATTERY_SAVER_MS,
   sendIntervalMs,
 } from './sender';
+export { LiveShareDot, useLiveShareOn } from './LiveShareDot';

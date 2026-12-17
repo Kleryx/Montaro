@@ -2,10 +2,11 @@ import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDeviceInsets } from '@/lib/insets';
 import { useTranslations } from 'use-intl';
 
 import { useMe } from '@/features/auth/session';
+import { flagIcon } from '@/features/hub/icons';
 import { ActionButton, Notice, Section } from '@/features/trail/ui';
 import { usePreferences } from '@/providers/preferences';
 
@@ -23,7 +24,7 @@ export function ContributeButton({ slug, trailId }: { slug: string; trailId: str
   const tTrail = useTranslations('mobile-trail');
   const { palette } = usePreferences();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const insets = useDeviceInsets();
   const me = useMe();
   const tasks = usePendingTasks();
   const [open, setOpen] = useState(false);
@@ -52,6 +53,7 @@ export function ContributeButton({ slug, trailId }: { slug: string; trailId: str
     <>
       <ActionButton
         label={tTrail('actions.contribute')}
+        icon={flagIcon}
         onPress={() => {
           setDone(null);
           setOpen(true);

@@ -260,9 +260,6 @@ export function RecordScreen(): ReactNode {
   // --- idle ----------------------------------------------------------------
   return (
     <ScrollView style={{ backgroundColor: palette.bg }} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, textColor]}>
-        {t('title')}
-      </Text>
       {savedNotice ? (
         <IconText glyph="✓" accessibilityRole="alert" style={[styles.body, textColor]}>
           {t('finished.saved')}
