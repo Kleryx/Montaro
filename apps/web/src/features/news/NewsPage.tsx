@@ -189,7 +189,7 @@ export function NewsPage() {
   const tab = (active: boolean) =>
     `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
       active
-        ? 'bg-brand font-semibold text-on-brand'
+        ? 'border border-transparent bg-brand font-semibold text-on-brand'
         : 'border border-border-strong bg-surface text-text hover:bg-surface-muted'
     }`;
 
