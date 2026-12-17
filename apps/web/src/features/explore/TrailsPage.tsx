@@ -28,6 +28,7 @@ const roundCoord = (value: number) => (Math.round(value * 100) / 100).toString()
 export function TrailsPage() {
   const tp = useTranslations('explore.trailsPage');
   const tf = useTranslations('explore-filters');
+  const te = useTranslations('explore');
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -187,6 +188,28 @@ export function TrailsPage() {
             </span>
           ) : null}
         </button>
+        {activeCount > 0 ? (
+          <button
+            type="button"
+            onClick={reset}
+            aria-label={te('empty.reset')}
+            title={te('empty.reset')}
+            className="mt-press inline-flex size-11 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-brand text-brand hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        ) : null}
         {filtersOpen ? (
           <>
             {/* A click outside closes it; on a phone it also dims the page behind. The z-index stays under

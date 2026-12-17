@@ -204,7 +204,7 @@ export function ExplorePage() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const { filters, activeCount } = useTrailFilters();
+  const { filters, activeCount, reset: resetFilters } = useTrailFilters();
   const trails = useTrails();
   const desktop = useMediaQuery('(min-width: 768px)', true);
 
@@ -361,6 +361,22 @@ export function ExplorePage() {
               >
                 <FiltersIcon />
               </MapButton>
+              {activeCount > 0 ? (
+                <MapButton label={t('empty.reset')} onClick={resetFilters}>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </MapButton>
+              ) : null}
             </div>
           </div>
           {filtersOpen ? (
