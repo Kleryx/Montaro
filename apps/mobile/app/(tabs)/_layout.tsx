@@ -7,6 +7,7 @@ import { useTranslations } from 'use-intl';
 import { TAB_BAR_HEIGHT } from '@/components/SosButton';
 import { TabIcon, type TabIconName } from '@/components/TabIcon';
 import { type MenuTab, TabMenu } from '@/features/hub/TabMenu';
+import { LiveShareDot, useLiveShareOn } from '@/features/live-share';
 import { usePreferences } from '@/providers/preferences';
 
 type TabName = 'index' | 'explore' | 'activity' | 'safety' | 'profile';
@@ -21,7 +22,9 @@ const TABS: readonly { name: TabName; key: string; icon: TabIconName; menu?: Men
 
 export default function TabsLayout(): ReactNode {
   const t = useTranslations('mobile-common');
+  const more = useTranslations('mobile-more');
   const { palette } = usePreferences();
+  const sharing = useLiveShareOn();
   const insets = useSafeAreaInsets();
   const [menu, setMenu] = useState<MenuTab | null>(null);
   const close = useCallback(() => setMenu(null), []);
@@ -62,7 +65,11 @@ export default function TabsLayout(): ReactNode {
             }}
             options={{
               title: t(`tabs.${tab.key}`),
-              tabBarAccessibilityLabel: t(`tabs.${tab.key}`),
+              // While the location is shared the Safety tab says so (the dot is only seen).
+              tabBarAccessibilityLabel:
+                tab.name === 'safety' && sharing
+                  ? `${t(`tabs.${tab.key}`)}. ${more(`liveShare.${sharing}`)}`
+                  : t(`tabs.${tab.key}`),
               tabBarLabelStyle: {
                 fontSize: 12,
                 fontFamily:
@@ -71,14 +78,18 @@ export default function TabsLayout(): ReactNode {
               tabBarIcon: ({ focused }) => {
                 const active = menu ? menu === tab.menu : focused;
                 // The active tab: the icon on a lime pill, as clear in light as in dark (#1354).
+                // Safety carries a pulsing dot while the live location is shared (#1483).
                 return (
-                  <View
-                    style={[styles.pill, active && { backgroundColor: palette.accent }]}
-                  >
-                    <TabIcon
-                      name={tab.icon}
-                      color={active ? palette['on-accent'] : palette['text-muted']}
-                    />
+                  <View>
+                    <View
+                      style={[styles.pill, active && { backgroundColor: palette.accent }]}
+                    >
+                      <TabIcon
+                        name={tab.icon}
+                        color={active ? palette['on-accent'] : palette['text-muted']}
+                      />
+                    </View>
+                    {tab.name === 'safety' ? <LiveShareDot /> : null}
                   </View>
                 );
               },
