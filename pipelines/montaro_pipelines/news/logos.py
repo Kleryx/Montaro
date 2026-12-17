@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 import typer
 from montaro_api.modules.news.schema import NEWS_ITEMS
+from montaro_api.modules.news.sources import host_of
 from PIL import Image
 
 from montaro_pipelines.common.db import connect, database_of
@@ -25,11 +26,6 @@ MIN_SOURCE = 32  # smaller icons look blurred once enlarged; the next candidate 
 _LINK = re.compile(r"<link\b[^>]*>", re.IGNORECASE)
 _ATTR = re.compile(r'([a-zA-Z-]+)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)')
 USER_AGENT = "Mozilla/5.0 (compatible; MontaroBot/1.0; +https://montaro.ro)"
-
-
-def host_of(url: str) -> str:
-    host = (urlparse(url).hostname or "").lower()
-    return host.removeprefix("www.")
 
 
 def icon_candidates(page: str, base: str) -> list[str]:

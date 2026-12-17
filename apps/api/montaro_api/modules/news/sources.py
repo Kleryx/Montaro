@@ -8,9 +8,15 @@ import json
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlparse
 
 SOURCE_TYPES = ("news", "salvamont", "guide", "blog")
 CONFIG_PATH = Path(__file__).with_name("sources.json")
+
+
+def host_of(url: str) -> str:
+    """The host of a link, lower case, without `www.`: the key of a site."""
+    return (urlparse(url).hostname or "").lower().removeprefix("www.")
 
 
 @dataclass(frozen=True)

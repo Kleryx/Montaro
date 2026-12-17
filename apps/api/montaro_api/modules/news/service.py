@@ -21,17 +21,24 @@ def decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
 
 
 def filter_query(
-    source_id: str | None,
-    source_ids: list[str] | None,
-    category: str | None,
     known_ids: list[str],
+    type_ids: list[str] | None = None,
+    source_id: str | None = None,
+    site: str | None = None,
+    category: str | None = None,
 ) -> Document:
-    """Items of the configured sources, without duplicates, narrowed by the filters."""
-    query: Document = {"duplicate_of": None, "source_id": {"$in": known_ids}}
-    if source_id and (source_ids is None or source_id in source_ids):
-        query["source_id"] = source_id if source_id in known_ids else {"$in": []}
-    elif source_ids is not None:  # filtered by type: only the sources of that type
-        query["source_id"] = {"$in": [] if source_id else source_ids}
+    """Items of the configured sources, without duplicates, narrowed by the filters.
+
+    `type_ids`: the sources of the chosen type; `site`: the site that wrote the item (host).
+    """
+    ids = set(known_ids)
+    if type_ids is not None:
+        ids &= set(type_ids)
+    if source_id:
+        ids &= {source_id}
+    query: Document = {"duplicate_of": None, "source_id": {"$in": sorted(ids)}}
+    if site:
+        query["site"] = site
     if category:
         query["category"] = category
     return query
@@ -39,6 +46,35 @@ def filter_query(
 
 async def count_items(db: Database, query: Document) -> int:
     return await db[NEWS_ITEMS].count_documents(query)
+
+
+async def count_by(db: Database, query: Document, field: str) -> dict[object, int]:
+    rows = await (
+        await db[NEWS_ITEMS].aggregate(
+            [{"$match": query}, {"$group": {"_id": f"${field}", "n": {"$sum": 1}}}]
+        )
+    ).to_list(None)
+    return {row["_id"]: row["n"] for row in rows}
+
+
+async def sites(db: Database, query: Document) -> list[Document]:
+    """The sites of the matching items, most articles first: host, a name and the count."""
+    cursor = await db[NEWS_ITEMS].aggregate(
+        [
+            {"$match": {**query, "site": {"$ne": None}}},
+            {"$sort": {"sort_at": -1}},
+            {
+                "$group": {
+                    "_id": "$site",
+                    "n": {"$sum": 1},
+                    "publisher": {"$first": "$publisher"},
+                    "source_id": {"$first": "$source_id"},
+                }
+            },
+            {"$sort": {"n": -1, "_id": 1}},
+        ]
+    )
+    return await cursor.to_list(None)
 
 
 async def list_items(

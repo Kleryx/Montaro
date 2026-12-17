@@ -10,12 +10,12 @@ from montaro_api.modules.news.categories import categorize
 from montaro_api.modules.news.duplicates import Candidate, find_duplicates
 from montaro_api.modules.news.feed import FeedItem, mentions_mountains, parse_feed
 from montaro_api.modules.news.schema import NEWS_ITEMS
-from montaro_api.modules.news.sources import NewsSource, load_config
+from montaro_api.modules.news.sources import NewsSource, host_of, load_config
 from pymongo.database import Database
 
 from montaro_pipelines.common.db import connect, database_of
 from montaro_pipelines.common.http import make_client, with_retries
-from montaro_pipelines.news.logos import host_of, logos_command
+from montaro_pipelines.news.logos import logos_command
 
 app = typer.Typer()
 app.command("logos")(logos_command)
@@ -88,6 +88,12 @@ def store_items(db: Database[dict[str, Any]], source: NewsSource, items: list[Fe
             "summary": item.summary,
             "publisher": item.publisher,
             "publisher_url": item.publisher_url,
+            # the site that wrote it: the original one for an aggregator, else the source's own
+            "site": (
+                (host_of(item.publisher_url) if item.publisher_url else None)
+                if item.publisher
+                else host_of(source.homepage)
+            ),
             "category": categorize(item.title, item.summary),
             "published_at": item.published_at,
             "fetched_at": now,

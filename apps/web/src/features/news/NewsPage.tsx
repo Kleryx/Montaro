@@ -195,14 +195,14 @@ function formatDate(iso: string, locale: string): string {
   }).format(new Date(iso));
 }
 
-/** Type, source and topic chosen on the page, kept in the URL (`?type=…&source=…&category=…`). */
+/** Type, site and topic chosen on the page, kept in the URL (`?type=…&site=…&category=…`). */
 function useNewsFilters() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
   const rawType = searchParams.get('type');
   const type = isSourceType(rawType) ? rawType : null;
-  const source = searchParams.get('source') || null;
+  const site = searchParams.get('site')?.toLowerCase() || null;
   const rawCategory = searchParams.get('category');
   const category = isCategory(rawCategory) ? rawCategory : null;
   const view: View = searchParams.get('view') === 'list' ? 'list' : 'grid';
@@ -210,7 +210,7 @@ function useNewsFilters() {
   const write = useCallback(
     (next: {
       type?: SourceType | null;
-      source?: string | null;
+      site?: string | null;
       category?: Category | null;
       view?: View | null;
     }) => {
@@ -225,17 +225,17 @@ function useNewsFilters() {
     [pathname, router, searchParams],
   );
 
-  return { type, source, category, view, write };
+  return { type, site, category, view, write };
 }
 
 export function NewsPage() {
   const locale = useLocale();
   const t = (key: NewsKey, values?: Record<string, string>) => newsText(locale, key, values);
-  const { type, source, category, view, write } = useNewsFilters();
-  const clearAll = () => write({ type: null, source: null, category: null });
+  const { type, site, category, view, write } = useNewsFilters();
+  const clearAll = () => write({ type: null, site: null, category: null });
   const query = useInfiniteQuery({
-    queryKey: newsKey(source, type, category),
-    queryFn: ({ pageParam, signal }) => fetchNews(source, type, pageParam, signal, category),
+    queryKey: newsKey({ type, site, category }),
+    queryFn: ({ pageParam, signal }) => fetchNews({ type, site, category }, pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
     // The tabs and the list stay while the next filter loads, so the bar does not jump.
@@ -251,18 +251,21 @@ export function NewsPage() {
   const typeName = (value: string) => t(`type_${value}` as NewsKey);
   const categoryName = (value: Category) => t(`category_${value}` as NewsKey);
 
-  // Only the types that have at least one source: an empty tab would only lead to an empty list.
-  const sourceCount = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const item of allSources) counts.set(item.type, (counts.get(item.type) ?? 0) + 1);
-    return counts;
-  }, [allSources]);
-  const types = loaded
-    ? SOURCE_TYPES.filter((value) => (sourceCount.get(value) ?? 0) > 0 || value === type)
+  // The counts of the first page, each computed with the other filters applied.
+  const counts = pages[0]?.counts ?? null;
+  // A type without articles is hidden: its tab would only lead to an empty list.
+  const types = counts
+    ? SOURCE_TYPES.filter((value) => (counts.types[value] ?? 0) > 0 || value === type)
     : SOURCE_TYPES;
-  const sources = type ? allSources.filter((s) => s.type === type) : allSources;
-  const chosenSource = allSources.find((s) => s.id === source);
-  const filtered = type !== null || source !== null || category !== null;
+  const sites = counts?.sites ?? [];
+  const chosenSite = sites.find((s) => s.host === site);
+  const siteLogo = (s: { host: string; source_id: string | null; name: string }) =>
+    s.source_id ? (
+      <SourceLogo id={s.source_id} name={s.name} size={22} />
+    ) : (
+      <SourceLogo id={s.host} name={s.name} size={22} src={publisherLogo(`https://${s.host}/`)} />
+    );
+  const filtered = type !== null || site !== null || category !== null;
 
   const tab = (active: boolean) =>
     `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -287,7 +290,7 @@ export function NewsPage() {
             type="button"
             aria-pressed={type === null}
             className={tab(type === null)}
-            onClick={() => write({ type: null, source: null })}
+            onClick={() => write({ type: null })}
           >
             <ListIcon size={16} />
             <StableLabel>{t('allTypes')}</StableLabel>
@@ -298,12 +301,12 @@ export function NewsPage() {
               type="button"
               aria-pressed={type === value}
               className={tab(type === value)}
-              onClick={() => write({ type: value, source: null })}
+              onClick={() => write({ type: value })}
             >
               {TYPE_ICONS[value]}
               <StableLabel>{typeName(value)}</StableLabel>
-              {loaded ? (
-                <span className="tabular-nums opacity-70">{sourceCount.get(value) ?? 0}</span>
+              {counts ? (
+                <span className="tabular-nums opacity-70">{counts.types[value] ?? 0}</span>
               ) : null}
             </button>
           ))}
@@ -315,16 +318,19 @@ export function NewsPage() {
         >
           {CATEGORIES.map((value) => {
             const active = category === value;
+            const count = counts?.categories[value];
+            const empty = count === 0 && !active;
             return (
               <button
                 key={value}
                 type="button"
                 aria-pressed={active}
+                disabled={empty}
                 onClick={() => write({ category: active ? null : value })}
-                className={`mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border py-1 pl-1.5 pr-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border py-1 pl-1.5 pr-3.5 text-sm transition-[background-color,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${
                   active
                     ? 'border-transparent font-semibold'
-                    : 'border-border bg-surface text-text hover:bg-surface-muted'
+                    : 'border-border bg-surface text-text enabled:hover:bg-surface-muted'
                 }`}
                 style={
                   active
@@ -337,25 +343,32 @@ export function NewsPage() {
               >
                 <CategoryDot category={value} size={28} />
                 <StableLabel>{categoryName(value)}</StableLabel>
+                {count !== undefined ? (
+                  <span className="tabular-nums opacity-70">{count}</span>
+                ) : null}
               </button>
             );
           })}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
-          {sources.length > 1 ? (
+          {sites.length > 1 || site ? (
             <Select
               compact
               hideLabel
               label={t('filterLabel')}
-              className="sm:w-72"
-              value={source ?? ''}
-              onValueChange={(value) => write({ type, source: value || null })}
+              className="sm:w-80"
+              value={site ?? ''}
+              onValueChange={(value) => write({ site: value || null })}
               options={[
                 { value: '', label: t('allSources'), icon: <ListIcon size={18} /> },
-                ...sources.map((s) => ({
-                  value: s.id,
-                  label: s.name,
-                  icon: <SourceLogo id={s.id} name={s.name} size={22} />,
+                // The chosen site stays in the list even when the other filters leave it empty.
+                ...(site && !chosenSite
+                  ? [{ value: site, label: `${site} (0)`, icon: <ListIcon size={18} /> }]
+                  : []),
+                ...sites.map((s) => ({
+                  value: s.host,
+                  label: `${s.name} (${s.count})`,
+                  icon: siteLogo(s),
                 })),
               ]}
             />
@@ -402,10 +415,10 @@ export function NewsPage() {
               <span>
                 {!loaded || !filtered
                   ? null
-                  : chosenSource
-                    ? t('showingSource', { name: chosenSource.name })
+                  : site
+                    ? t('showingSource', { name: chosenSite?.name ?? site })
                     : type
-                      ? t('showingType', { type: typeName(type), count: String(sources.length) })
+                      ? t('showingTypeOnly', { type: typeName(type) })
                       : null}
                 {category ? ` ${t('showingCategory', { category: categoryName(category) })}` : null}
               </span>

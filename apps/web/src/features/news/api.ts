@@ -23,6 +23,22 @@ export const newsListSchema = z.object({
   next_cursor: z.string().nullable(),
   total: z.number().int().nullable().optional(),
   total_all: z.number().int().nullable().optional(),
+  /** Articles per filter value, each with the other filters applied (first page only). */
+  counts: z
+    .object({
+      types: z.record(z.string(), z.number().int()),
+      categories: z.record(z.string(), z.number().int()),
+      sites: z.array(
+        z.object({
+          host: z.string(),
+          name: z.string(),
+          count: z.number().int(),
+          source_id: z.string().nullable(),
+        }),
+      ),
+    })
+    .nullable()
+    .optional(),
   sources: z.array(
     z.object({
       id: z.string(),
@@ -47,23 +63,24 @@ export type SourceType = (typeof SOURCE_TYPES)[number];
 export const CATEGORIES = ['safety', 'trails', 'gear', 'nature', 'winter', 'community'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export function newsKey(
-  source: string | null,
-  type: SourceType | null,
-  category: Category | null = null,
-) {
-  return ['news', source, type, category] as const;
+/** The filters of the page; `site` is the site that wrote the article (host, without www). */
+export interface NewsFilters {
+  type: SourceType | null;
+  site: string | null;
+  category: Category | null;
+}
+
+export function newsKey({ type, site, category }: NewsFilters) {
+  return ['news', type, site, category] as const;
 }
 
 export function fetchNews(
-  source: string | null,
-  type: SourceType | null,
+  { type, site, category }: NewsFilters,
   cursor: string | null,
   signal?: AbortSignal,
-  category: Category | null = null,
 ): Promise<NewsList> {
   const params = new URLSearchParams({ limit: String(NEWS_PAGE_SIZE) });
-  if (source) params.set('source', source);
+  if (site) params.set('site', site);
   if (type) params.set('type', type);
   if (category) params.set('category', category);
   if (cursor) params.set('cursor', cursor);

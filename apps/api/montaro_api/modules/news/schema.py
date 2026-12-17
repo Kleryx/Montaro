@@ -24,6 +24,7 @@ VALIDATORS = {
                 "category": {"bsonType": ["string", "null"]},
                 "publisher": {"bsonType": ["string", "null"]},
                 "publisher_url": {"bsonType": ["string", "null"]},
+                "site": {"bsonType": ["string", "null"]},
                 "duplicate_of": {"bsonType": ["binData", "null"]},
                 "published_at": {"bsonType": ["date", "null"]},
                 "sort_at": {"bsonType": "date"},
@@ -40,5 +41,6 @@ INDEXES = {
         IndexModel(
             [("source_id", ASCENDING), ("sort_at", DESCENDING)], name="ix_news_items_source"
         ),
+        IndexModel([("site", ASCENDING), ("sort_at", DESCENDING)], name="ix_news_items_site"),
     ]
 }
