@@ -1,7 +1,7 @@
-/** Texts of the Blogs page (#1240, from the news page of #1032), in both languages. */
+/** Texts of the Mountain news page (named Blogs before) (#1240, from the news page of #1032), in both languages. */
 export const NEWS_MESSAGES = {
   ro: {
-    title: 'Bloguri',
+    title: 'Știri de la munte',
     intro:
       'Articole despre munții din România scrise de alții: ghizi, Salvamont, bloguri de munte și știri, adunate din surse publice.',
     disclaimer:
@@ -50,7 +50,7 @@ export const NEWS_MESSAGES = {
     viewList: 'Listă',
   },
   en: {
-    title: 'Blogs',
+    title: 'Mountain news',
     intro:
       'Articles about the mountains of Romania written by others: guides, Salvamont, mountain blogs and news, gathered from public sources.',
     disclaimer:
