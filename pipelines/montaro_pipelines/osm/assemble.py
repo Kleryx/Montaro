@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
 from pyproj import Geod
+from shapely.geometry import LineString, Point
+from shapely.ops import unary_union
 
 from montaro_pipelines.osm.model import RouteRelation, Way
 
@@ -21,6 +23,11 @@ PRIMARY_ROLES = frozenset({"", "main", "forward", "backward", "route"})
 SECONDARY_ROLES = frozenset({"alternative", "excursion", "approach", "connection"})
 
 _GEOD = Geod(ellps="WGS84")
+#: Cât de aproape de traseu (în grade, ~5 m) trebuie să fie capetele unei variante scurte.
+_BRANCH_TOLERANCE_DEG = 0.00005
+#: Cea mai lungă bucată care se mai socotește variantă scurtă (pornește și revine pe traseu).
+_BRANCH_MAX_M = 500
+
 #: Câte porțiuni se încearcă drept prima când se caută ordinea cu golurile cele mai mici.
 _MAX_STARTS = 40
 
@@ -217,6 +224,45 @@ def _order_by_proximity(parts: list[_Part]) -> list[_Part]:
     return best
 
 
+def _split_side_branches(
+    parts: list[_Part], warnings: list[AssemblyWarning]
+) -> tuple[list[_Part], list[list[Coord]]]:
+    """Separă bucățile scurte care pornesc și se întorc pe traseu: variante, nu continuări.
+
+    Când relația OSM are ambele laturi ale unei bifurcații mici (sau o potecă trecută de două ori),
+    a doua latură ar ajunge ca bucată separată la coada traseului, după final, cu salt înapoi pe
+    hartă și în profil. Bucata se păstrează ca variantă (`alternatives`), nu se șterge și nu se
+    inventează nimic.
+    """
+    if len(parts) < 2:
+        return parts, []
+    order = sorted(range(len(parts)), key=lambda i: -_line_length_m(parts[i].coords))
+    kept: list[int] = []
+    side: list[int] = []
+    for i in order:
+        if not kept:
+            kept.append(i)
+            continue
+        main = unary_union([LineString(parts[j].coords) for j in kept])
+        coords = parts[i].coords
+        ends_on_route = all(
+            main.distance(Point(c)) <= _BRANCH_TOLERANCE_DEG for c in (coords[0], coords[-1])
+        )
+        length = _line_length_m(coords)
+        main_length = sum(_line_length_m(parts[j].coords) for j in kept)
+        if ends_on_route and length <= min(_BRANCH_MAX_M, 0.1 * main_length):
+            warnings.append(
+                AssemblyWarning(
+                    "side_branch",
+                    {"way_ids": [u.way_id for u in parts[i].uses], "length_m": round(length)},
+                )
+            )
+            side.append(i)
+            continue
+        kept.append(i)
+    return [parts[i] for i in sorted(kept)], [parts[i].coords for i in sorted(side)]
+
+
 def assemble(relation: RouteRelation, ways: Mapping[int, Way]) -> AssembledRoute:
     """Asamblează `relation` din `ways`; `AssembleError("empty_geometry")` dacă nu rămâne nimic."""
     warnings: list[AssemblyWarning] = []
@@ -288,7 +334,10 @@ def assemble(relation: RouteRelation, ways: Mapping[int, Way]) -> AssembledRoute
         built.append(current)
         _append(current, nxt, reverse)
 
-    kept = _order_by_proximity(_merge_touching([p for p in built if len(p.coords) >= 2]))
+    merged = _merge_touching([p for p in built if len(p.coords) >= 2])
+    main_parts, side_branches = _split_side_branches(merged, warnings)
+    alternatives.extend(side_branches)
+    kept = _order_by_proximity(main_parts)
     parts = [p.coords for p in kept]
     sequence = [use for p in kept for use in p.uses]
     if not parts:

@@ -1,13 +1,50 @@
 {
   "_comment": "Public RSS/Atom sources of the news page (#1032). `keywords` (normalised, whole words, no diacritics) keeps only the items of general feeds whose title or feed summary mentions the mountains; `null` keeps every item. Only title, link, date and the summary offered by the feed are stored. Feed URLs must be checked in a browser (see the Human-todo of #1032). Since #1240 each source has a `type` (news, salvamont, guide, blog) and `verified_at` (ISO date a person checked the feed in a browser; null means not verified yet). Sources of type `guide` are added only for guides with an approved verification (#1041); new sources only after the feed is checked (Human-todo of #1240).",
   "keywords": [
-    "salvamont", "salvamontul", "salvamontisti", "salvamontistii", "salvamontistilor",
-    "munte", "muntele", "muntelui", "munti", "muntii", "muntilor",
-    "montan", "montana", "montane", "montani",
-    "drumetie", "drumetii", "drumet", "drumeti", "drumetul", "drumetii",
-    "avalansa", "avalanse", "alpin", "alpinist", "alpinisti", "cabana", "cabane",
-    "bucegi", "fagaras", "retezat", "apuseni", "rodnei", "ceahlau", "parang", "piatra craiului",
-    "postavarul", "calimani", "hasmas", "vladeasa", "semenic", "ciucas", "cozia", "padina"
+    "salvamont",
+    "salvamontul",
+    "salvamontisti",
+    "salvamontistii",
+    "salvamontistilor",
+    "munte",
+    "muntele",
+    "muntelui",
+    "munti",
+    "muntii",
+    "muntilor",
+    "montan",
+    "montana",
+    "montane",
+    "montani",
+    "drumetie",
+    "drumetii",
+    "drumet",
+    "drumeti",
+    "drumetul",
+    "drumetii",
+    "avalansa",
+    "avalanse",
+    "alpin",
+    "alpinist",
+    "alpinisti",
+    "cabana",
+    "cabane",
+    "bucegi",
+    "fagaras",
+    "retezat",
+    "apuseni",
+    "rodnei",
+    "ceahlau",
+    "parang",
+    "piatra craiului",
+    "postavarul",
+    "calimani",
+    "hasmas",
+    "vladeasa",
+    "semenic",
+    "ciucas",
+    "cozia",
+    "padina"
   ],
   "sources": [
     {
@@ -15,14 +52,14 @@
       "type": "salvamont",
       "verified_at": null,
       "name": "Salvamont România",
-      "homepage": "https://www.salvamont.org.ro/",
+      "homepage": "https://www.salvamontromania.ro/",
       "feed_url": "https://www.salvamont.org.ro/feed/",
       "filter": false
     },
     {
       "id": "digi24",
       "type": "news",
-      "verified_at": null,
+      "verified_at": "2026-12-17",
       "name": "Digi24",
       "homepage": "https://www.digi24.ro/",
       "feed_url": "https://www.digi24.ro/rss",
@@ -31,7 +68,7 @@
     {
       "id": "mediafax",
       "type": "news",
-      "verified_at": null,
+      "verified_at": "2026-12-17",
       "name": "Mediafax",
       "homepage": "https://www.mediafax.ro/",
       "feed_url": "https://www.mediafax.ro/rss/",
@@ -40,10 +77,111 @@
     {
       "id": "hotnews",
       "type": "news",
-      "verified_at": null,
+      "verified_at": "2026-12-17",
       "name": "HotNews",
       "homepage": "https://www.hotnews.ro/",
       "feed_url": "https://www.hotnews.ro/rss",
+      "filter": true
+    },
+    {
+      "id": "salvamont-brasov",
+      "type": "salvamont",
+      "verified_at": "2026-12-17",
+      "name": "Salvamont Brașov",
+      "homepage": "https://salvamontbrasov.ro/",
+      "feed_url": "https://salvamontbrasov.ro/feed/",
+      "filter": false
+    },
+    {
+      "id": "alpinet",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "Alpinet",
+      "homepage": "https://alpinet.ro/",
+      "feed_url": "https://alpinet.ro/feed/",
+      "filter": false
+    },
+    {
+      "id": "exploregis",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "Explore&GIS",
+      "homepage": "https://www.exploregis.ro/",
+      "feed_url": "https://www.exploregis.ro/feed/",
+      "filter": false
+    },
+    {
+      "id": "sglm",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "Societatea Ghizilor și Liderilor Montani",
+      "homepage": "https://ghizimontani.org/",
+      "feed_url": "https://ghizimontani.org/feed/",
+      "filter": false
+    },
+    {
+      "id": "clubul-alpin-roman",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "Clubul Alpin Român",
+      "homepage": "https://clubulalpinroman.ro/",
+      "feed_url": "https://clubulalpinroman.ro/feed/",
+      "filter": true
+    },
+    {
+      "id": "zile-si-nopti",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "Zile și Nopți",
+      "homepage": "https://www.zilesinopti.ro/",
+      "feed_url": "https://www.zilesinopti.ro/feed/",
+      "filter": true
+    },
+    {
+      "id": "google-news",
+      "type": "news",
+      "verified_at": "2026-12-17",
+      "name": "Google News",
+      "homepage": "https://news.google.com/?hl=ro&gl=RO&ceid=RO:ro",
+      "filter": true,
+      "feed_urls": [
+        "https://news.google.com/rss/search?q=salvamont%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22accident%20montan%22%20OR%20%22accidentat%20pe%20munte%22%20OR%20%22a%20c%C4%83zut%20pe%20munte%22%20OR%20%22r%C4%83t%C4%83cit%20pe%20munte%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=turi%C8%99ti%20bloca%C8%9Bi%20munte%20OR%20%22salva%C8%9Bi%20de%20pe%20munte%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22risc%20de%20avalan%C8%99%C4%83%22%20OR%20avalan%C8%99%C4%83%20munte%20OR%20avalan%C8%99%C4%83%20salvamont%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=drume%C8%9Bie%20OR%20drume%C8%9Bii%20munte%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22traseu%20montan%22%20OR%20%22trasee%20montane%22%20OR%20%22trasee%20%C3%AEnchise%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=caban%C4%83%20montan%C4%83%20OR%20%22cabana%22%20munte%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22Mun%C8%9Bii%20F%C4%83g%C4%83ra%C8%99%22%20OR%20Bucegi%20OR%20%22Piatra%20Craiului%22%20OR%20Retezat%20OR%20Ceahl%C4%83u%20OR%20Par%C3%A2ng%20OR%20%22Mun%C8%9Bii%20Rodnei%22%20OR%20Apuseni%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=urs%20turi%C8%99ti%20munte%20OR%20%22urs%20pe%20traseu%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22vremea%20la%20munte%22%20OR%20%22ninsoare%20la%20munte%22%20OR%20%22viscol%20la%20munte%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22parc%20na%C8%9Bional%22%20munte%20OR%20%22parcul%20natural%22%20munte%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=alpinism%20OR%20alpinist%20OR%20c%C4%83%C8%9B%C4%83rare%20OR%20%22via%20ferrata%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=Transf%C4%83g%C4%83r%C4%83%C8%99an%20OR%20Transalpina%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro",
+        "https://news.google.com/rss/search?q=%22schi%20de%20tur%C4%83%22%20OR%20%22salvamont%20p%C3%A2rtie%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro"
+      ],
+      "blocked_publishers": [
+        "fanatik.ro",
+        "vietnam.vn",
+        "xbets.ro"
+      ]
+    },
+    {
+      "id": "wwf-romania",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "WWF România",
+      "homepage": "https://wwf.ro/",
+      "feed_url": "https://wwf.ro/feed/",
+      "filter": true
+    },
+    {
+      "id": "carpathia",
+      "type": "blog",
+      "verified_at": "2026-12-17",
+      "name": "Fundația Conservation Carpathia",
+      "homepage": "https://www.carpathia.org/",
+      "feed_url": "https://www.carpathia.org/feed/",
       "filter": true
     }
   ]
