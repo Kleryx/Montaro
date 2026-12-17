@@ -42,6 +42,7 @@ import {
 } from './api';
 import { type NewsKey, newsText } from './messages';
 import { PUBLISHER_LOGOS } from './publisher-logos';
+import { BlogToTop } from './BlogToTop';
 import { SourcePicker } from './SourcePicker';
 
 const TYPE_ICONS: Record<SourceType, ReactNode> = {
@@ -348,6 +349,7 @@ export function NewsPage() {
 
   return (
     <section className="mx-auto max-w-page py-6">
+      <BlogToTop />
       <header>
         <h1 className="text-3xl font-bold">{t('title')}</h1>
       </header>
