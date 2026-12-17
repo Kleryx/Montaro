@@ -10,6 +10,13 @@ import { FLOATING_BAR_HEIGHT, withAlpha } from '@/lib/tab-bar-space';
 import { usePreferences } from '@/providers/preferences';
 
 type BarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+// expo-router's tab view hands the bar an event emitter and a navigate function, not `navigation`.
+type TabEmitter = {
+  emit(event: { type: string; target: string; canPreventDefault?: boolean }): {
+    defaultPrevented?: boolean;
+  };
+};
+type ExtraProps = { emitter: TabEmitter; navigateToTab(key: string): void };
 
 export type FloatingTab = { name: string; icon: TabIconName; menu?: string };
 
@@ -24,11 +31,13 @@ const OVAL = FLOATING_BAR_HEIGHT - PAD * 2;
 export function FloatingTabBar({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
   tabs,
   menu,
   bottom,
-}: BarProps & { tabs: readonly FloatingTab[]; menu: string | null; bottom: number }): ReactNode {
+}: Omit<BarProps, 'navigation'> &
+  ExtraProps & { tabs: readonly FloatingTab[]; menu: string | null; bottom: number }): ReactNode {
   const { palette } = usePreferences();
   const base = palette.chrome;
   const ink = palette['on-chrome'] ?? '#FFFFFF';
@@ -69,12 +78,12 @@ export function FloatingTabBar({
         const color = active ? accent : withAlpha(ink, 0.7);
         const label = typeof options.title === 'string' ? options.title : route.name;
         const onPress = (): void => {
-          const event = navigation.emit({
+          const event = emitter.emit({
             type: 'tabPress',
             target: route.key,
             canPreventDefault: true,
           });
-          if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
         };
         return (
           <Pressable
@@ -83,7 +92,7 @@ export function FloatingTabBar({
             accessibilityState={{ selected: active }}
             accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
             onPress={onPress}
-            onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+            onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
             style={styles.item}
           >
             {({ pressed }) => (

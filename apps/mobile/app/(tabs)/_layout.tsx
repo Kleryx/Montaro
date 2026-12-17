@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ComponentProps, type ReactNode, useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
@@ -37,7 +37,12 @@ export default function TabsLayout(): ReactNode {
         <Tabs
           screenOptions={{ headerShown: false }}
           tabBar={(props) => (
-            <FloatingTabBar {...props} tabs={TABS} menu={menu} bottom={barBottom} />
+            <FloatingTabBar
+              {...(props as unknown as ComponentProps<typeof FloatingTabBar>)}
+              tabs={TABS}
+              menu={menu}
+              bottom={barBottom}
+            />
           )}
         >
           {TABS.map((tab) => (
