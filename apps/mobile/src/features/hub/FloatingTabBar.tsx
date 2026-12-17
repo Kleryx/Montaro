@@ -20,12 +20,14 @@ type ExtraProps = { emitter: TabEmitter; navigateToTab(key: string): void };
 
 export type FloatingTab = { name: string; icon: TabIconName; menu?: string };
 
-const PAD = 6;
+const PAD = 5;
+// A forest green, lighter than the web's near-black bar, so the menu reads as green (#1483).
+const FOREST = '#2B4727';
 const OVAL = FLOATING_BAR_HEIGHT - PAD * 2;
 
 /**
- * The bottom menu (#1483): a dark green rounded capsule that floats over the screen, the colour of
- * the web's top bar (`chrome`) in both themes, with a soft lime sheen on top. The chosen tab sits
+ * The bottom menu (#1483): a forest green rounded capsule that floats over the screen in both
+ * themes, with a soft lime sheen on top. The chosen tab sits
  * in a full oval tinted with the lime accent.
  */
 export function FloatingTabBar({
@@ -39,7 +41,7 @@ export function FloatingTabBar({
 }: Omit<BarProps, 'navigation'> &
   ExtraProps & { tabs: readonly FloatingTab[]; menu: string | null; bottom: number }): ReactNode {
   const { palette } = usePreferences();
-  const base = palette.chrome;
+  const base = FOREST;
   const ink = palette['on-chrome'] ?? '#FFFFFF';
   const accent = palette['chrome-accent'];
 
@@ -280,7 +282,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 2,
   },
   label: { fontSize: 11 },
 });

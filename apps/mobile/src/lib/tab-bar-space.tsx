@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
 /** The floating menu's height and its gap above the screen's bottom edge (safe area added). */
-export const FLOATING_BAR_HEIGHT = 72;
+export const FLOATING_BAR_HEIGHT = 64;
 export const FLOATING_BAR_GAP = 10;
 
 /**
