@@ -4,3 +4,6 @@ CRON_TZ=Europe/Bucharest
 # Zăpada din satelit (Copernicus HR-S&I, #714): zilnic la 06:30. Are nevoie de CDSE_CLIENT_ID,
 # CDSE_CLIENT_SECRET și MONTARO_SNOW_COLLECTION; fără ele comanda iese cu eroare (cod 4).
 30 6 * * * montaro-pipelines snow update
+# Știrile și articolele de pe /blog (fluxuri RSS publice, news/sources.json): la 30 de minute.
+# Nu are nevoie de chei; o sursă care nu răspunde e sărită, iar comanda iese cu eroare doar dacă nu răspunde niciuna.
+*/30 * * * * montaro-pipelines news update
