@@ -21,6 +21,7 @@
   "back": "Back to conversations",
   "members": "{count, plural, one {# member} other {# members}}",
   "leave": "Leave group",
+  "menu": "Chat options",
   "block": "Block",
   "actionFailed": "We could not do that. Try again.",
   "cannotWrite": "You can no longer write in this conversation: you must be friends, follow each other or be in the same club. Earlier messages stay.",
