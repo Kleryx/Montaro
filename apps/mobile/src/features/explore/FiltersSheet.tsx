@@ -6,7 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { IconText } from '@/components/ui/StatusIcon';
 import { Switch } from '@/components/ui/Switch';
 import { MarkingPlate } from '@/features/map/MarkingBadge';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDeviceInsets } from '@/lib/insets';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/providers/preferences';
@@ -27,7 +27,7 @@ import {
   type Sort,
 } from './filters';
 import { RangeSlider } from './RangeSlider';
-import { TOUCH_MIN } from './TrailCard';
+import { EFFORT_COLORS, TOUCH_MIN } from './TrailCard';
 
 /** A selectable option; the state is also in the accessibility state, not only in the colour. */
 export function Chip({
@@ -193,14 +193,6 @@ function LineIcon({ children, color, size = 18 }: { children: ReactNode; color: 
   );
 }
 
-/** The web's effort colours: green, ochre, orange, red. */
-const EFFORT_COLORS: Record<number, string> = {
-  1: '#2E7D32',
-  2: '#C99700',
-  3: '#BF4A00',
-  4: '#B3261E',
-};
-
 /** Four rising bars; the ones above the level are faint. */
 function LevelSteps({ level, color }: { level: number; color: string }): ReactNode {
   return (
@@ -301,7 +293,7 @@ export function FiltersSheet({
   const tSort = useTranslations('mobile-explore.sort');
   const t = useTranslations('mobile-explore');
   const { palette } = usePreferences();
-  const insets = useSafeAreaInsets();
+  const insets = useDeviceInsets();
   const set = (patch: Partial<ExploreFilters>): void => onChange({ ...filters, ...patch });
   const count = activeFilterCount(filters);
 

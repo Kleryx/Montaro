@@ -39,6 +39,12 @@ export const trailSummarySchema = z.object({
   ascent_m: z.number().nullable().optional(),
   duration_s: z.number().nullable().optional(),
   effort: z.number().nullable().optional(),
+  /** The trail's cover photo, as on the web's cards (#1483); null when it has none. */
+  cover: z
+    .object({ urls: z.record(z.string(), z.string()).optional(), alt_text: z.string().nullable().optional() })
+    .passthrough()
+    .nullable()
+    .optional(),
   start: z
     .object({ type: z.string(), coordinates: z.array(z.number()) })
     .passthrough()

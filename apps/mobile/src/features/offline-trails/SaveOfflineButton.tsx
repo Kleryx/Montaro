@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { downloadIcon } from '@/features/hub/icons';
 import { ActionButton, Notice } from '@/features/trail/ui';
 import { useIsOffline } from '@/lib/network';
 
@@ -46,6 +47,7 @@ export function SaveOfflineButton({ slug, trailId }: { slug: string; trailId: st
         label={label}
         hint={status === 'ready' ? t('offlineButton.removeHint') : undefined}
         pressed={status === 'ready'}
+        icon={downloadIcon}
         disabled={busy || (offline && status !== 'ready')}
         onPress={() => void press()}
       />

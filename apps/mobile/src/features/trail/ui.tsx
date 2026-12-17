@@ -61,6 +61,7 @@ export function ActionButton({
   disabled = false,
   pressed,
   hint,
+  icon,
 }: {
   label: string;
   onPress(): void;
@@ -68,6 +69,8 @@ export function ActionButton({
   disabled?: boolean;
   pressed?: boolean;
   hint?: string;
+  /** An icon before the label, drawn in the label's colour (#1483). */
+  icon?: (color: string) => ReactNode;
 }): ReactNode {
   const { palette } = usePreferences();
   return (
@@ -88,9 +91,12 @@ export function ActionButton({
         disabled && styles.disabled,
       ]}
     >
-      <Text style={[styles.buttonLabel, { color: primary ? palette['on-brand'] : palette.text }]}>
-        {label}
-      </Text>
+      <View style={styles.buttonInner}>
+        {icon ? icon(primary ? palette['on-brand'] : palette.text) : null}
+        <Text style={[styles.buttonLabel, { color: primary ? palette['on-brand'] : palette.text }]}>
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -124,6 +130,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   buttonLabel: { fontSize: 16, fontWeight: '600' },
   disabled: { opacity: 0.6 },
   link: { minHeight: TOUCH_MIN, justifyContent: 'center', alignSelf: 'flex-start' },
