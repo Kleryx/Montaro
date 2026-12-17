@@ -145,10 +145,12 @@ def update_command(
                 continue
             total = len(items)
             if source.blocked_publishers:
+                # by the site's address, or by the name when Google gives no address ("Fanatik.ro")
                 items = [
                     i
                     for i in items
                     if host_of(i.publisher_url or "") not in source.blocked_publishers
+                    and (i.publisher or "").strip().lower() not in source.blocked_publishers
                 ]
             if source.filter:
                 items = [i for i in items if mentions_mountains(i, config.keywords)]

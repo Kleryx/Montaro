@@ -161,7 +161,9 @@
         "https://news.google.com/rss/search?q=%22schi%20de%20tur%C4%83%22%20OR%20%22salvamont%20p%C3%A2rtie%22%20when%3A30d&hl=ro&gl=RO&ceid=RO:ro"
       ],
       "blocked_publishers": [
-        "vietnam.vn"
+        "fanatik.ro",
+        "vietnam.vn",
+        "xbets.ro"
       ]
     },
     {
