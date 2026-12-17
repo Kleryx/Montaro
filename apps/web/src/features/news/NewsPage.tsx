@@ -304,7 +304,10 @@ export function NewsPage() {
                 }`}
                 style={
                   active
-                    ? { backgroundColor: CATEGORY_STYLE[value].color, color: CATEGORY_STYLE[value].ink }
+                    ? {
+                        backgroundColor: CATEGORY_STYLE[value].color,
+                        color: CATEGORY_STYLE[value].ink,
+                      }
                     : undefined
                 }
               >
@@ -516,7 +519,7 @@ function ArticleCard({
   const accent = style?.color ?? 'var(--color-brand)';
   return (
     <li
-      className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style={{ '--accent': accent } as CSSProperties}
     >
       {/* A soft glow in the topic's colour, stronger on hover. */}
@@ -526,18 +529,16 @@ function ArticleCard({
         style={{ backgroundColor: accent }}
       />
       <div className="flex min-w-0 items-center gap-3">
-        <SourceLogo id={item.source_id} name={item.source_name} size={40} />
-        <div className="min-w-0 text-sm">
-          <p className="truncate font-semibold">{item.publisher ?? item.source_name}</p>
+        <SourceLogo id={item.source_id} name={item.source_name} size={32} />
+        <div className="min-w-0 text-xs leading-snug">
+          <p className="truncate text-sm font-semibold">{item.publisher ?? item.source_name}</p>
           <p className="truncate text-text-muted">
             {item.published_at ? formatDate(item.published_at, locale) : t('dateUnknownShort')}
             {item.publisher ? ` · ${t('via', { name: item.source_name })}` : null}
           </p>
         </div>
       </div>
-      <h2
-        className={`mt-4 font-bold leading-snug tracking-tight ${view === 'grid' ? 'text-xl' : 'text-lg'}`}
-      >
+      <h2 className="mt-3 line-clamp-3 text-base font-bold leading-snug tracking-tight">
         <a
           href={item.url}
           target="_blank"
@@ -548,13 +549,11 @@ function ArticleCard({
         </a>
       </h2>
       {item.summary ? (
-        <p
-          className={`mt-2 text-sm leading-relaxed text-text-muted ${view === 'grid' ? 'line-clamp-3' : 'line-clamp-2'}`}
-        >
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-text-muted">
           {item.summary}
         </p>
       ) : null}
-      <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+      <div className="mt-auto flex items-center justify-between gap-2 pt-3">
         {category && style ? (
           <span
             className="inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-xs font-semibold"
@@ -575,7 +574,7 @@ function ArticleCard({
           {t('read')}
           <span
             aria-hidden="true"
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border transition-[transform,background-color,color,border-color] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-transparent group-hover:bg-[var(--accent)] group-hover:text-white"
+            className="inline-flex size-7 items-center justify-center rounded-full border border-border transition-[transform,background-color,color,border-color] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-transparent group-hover:bg-[var(--accent)] group-hover:text-white"
           >
             ↗
           </span>
