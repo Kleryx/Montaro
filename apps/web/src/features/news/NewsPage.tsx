@@ -7,6 +7,7 @@ import {
   ChatIcon,
   EmptyState,
   ListIcon,
+  SearchIcon,
   MountainIcon,
   NoteIcon,
   ShieldIcon,
@@ -19,7 +20,14 @@ import {
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { type CSSProperties, type ReactNode, useCallback, useMemo } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import { usePathname, useRouter } from '@/i18n/navigation';
 
@@ -39,7 +47,6 @@ import { SourcePicker } from './SourcePicker';
 const TYPE_ICONS: Record<SourceType, ReactNode> = {
   news: <NoteIcon size={16} />,
   salvamont: <ShieldIcon size={16} />,
-  guide: <SignpostIcon size={16} />,
   blog: <MountainIcon size={16} />,
 };
 
@@ -167,6 +174,18 @@ function StableLabel({ children }: { children: string }) {
   );
 }
 
+/** The number of articles on a filter; while it loads, a faint bar of the same size holds its place. */
+function CountSlot({ value }: { value: number | null }) {
+  return value === null ? (
+    <span
+      aria-hidden="true"
+      className="inline-block h-2.5 w-5 rounded-full bg-current opacity-15"
+    />
+  ) : (
+    <span className="tabular-nums opacity-70">{value}</span>
+  );
+}
+
 /** Four squares: the grid view (the UI library has no grid icon). */
 function GridIcon() {
   return (
@@ -210,6 +229,7 @@ function useNewsFilters() {
   const rawType = searchParams.get('type');
   const type = isSourceType(rawType) ? rawType : null;
   const site = searchParams.get('site')?.toLowerCase() || null;
+  const q = searchParams.get('q')?.trim() || null;
   const rawCategory = searchParams.get('category');
   const category = isCategory(rawCategory) ? rawCategory : null;
   const view: View = searchParams.get('view') === 'list' ? 'list' : 'grid';
@@ -218,6 +238,7 @@ function useNewsFilters() {
     (next: {
       type?: SourceType | null;
       site?: string | null;
+      q?: string | null;
       category?: Category | null;
       view?: View | null;
     }) => {
@@ -232,17 +253,17 @@ function useNewsFilters() {
     [pathname, router, searchParams],
   );
 
-  return { type, site, category, view, write };
+  return { type, site, category, q, view, write };
 }
 
 export function NewsPage() {
   const locale = useLocale();
   const t = (key: NewsKey, values?: Record<string, string>) => newsText(locale, key, values);
-  const { type, site, category, view, write } = useNewsFilters();
-  const clearAll = () => write({ type: null, site: null, category: null });
+  const { type, site, category, q, view, write } = useNewsFilters();
+  const clearAll = () => write({ type: null, site: null, category: null, q: null });
   const query = useInfiniteQuery({
-    queryKey: newsKey({ type, site, category }),
-    queryFn: ({ pageParam, signal }) => fetchNews({ type, site, category }, pageParam, signal),
+    queryKey: newsKey({ type, site, category, q }),
+    queryFn: ({ pageParam, signal }) => fetchNews({ type, site, category, q }, pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
     // The tabs and the list stay while the next filter loads, so the bar does not jump.
@@ -267,9 +288,8 @@ export function NewsPage() {
   // The counts of the first page, each computed with the other filters applied.
   const counts = pages[0]?.counts ?? null;
   // A type without articles is hidden: its tab would only lead to an empty list.
-  const types = counts
-    ? SOURCE_TYPES.filter((value) => (counts.types[value] ?? 0) > 0 || value === type)
-    : SOURCE_TYPES;
+  // Every type stays in place (a type without articles is dimmed, not hidden): no jump on load.
+  const types = SOURCE_TYPES;
   const sites = counts?.sites ?? [];
   const chosenSite = sites.find((s) => s.host === site);
   const siteLogo = (s: { host: string; source_id: string | null; name: string }) =>
@@ -278,7 +298,7 @@ export function NewsPage() {
     ) : (
       <SourceLogo id={s.host} name={s.name} size={22} src={publisherLogo(`https://${s.host}/`)} />
     );
-  const filtered = type !== null || site !== null || category !== null;
+  const filtered = type !== null || site !== null || category !== null || q !== null;
 
   // Every site the articles come from, A to Z; a configured source with no article yet
   // (or an aggregator, such as Google News) is listed too, so the credit is complete.
@@ -323,8 +343,8 @@ export function NewsPage() {
     `mt-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
       active
         ? 'border border-transparent bg-brand font-semibold text-on-brand'
-        : 'border border-border-strong bg-surface text-text hover:bg-surface-muted'
-    }`;
+        : 'border border-border-strong bg-surface text-text enabled:hover:bg-surface-muted'
+    } disabled:cursor-not-allowed disabled:opacity-40`;
 
   return (
     <section className="mx-auto max-w-page py-6">
@@ -352,14 +372,13 @@ export function NewsPage() {
               key={value}
               type="button"
               aria-pressed={type === value}
+              disabled={counts !== null && (counts.types[value] ?? 0) === 0 && type !== value}
               className={tab(type === value)}
               onClick={() => write({ type: value })}
             >
               {TYPE_ICONS[value]}
               <StableLabel>{typeName(value)}</StableLabel>
-              {counts ? (
-                <span className="tabular-nums opacity-70">{counts.types[value] ?? 0}</span>
-              ) : null}
+              <CountSlot value={counts ? (counts.types[value] ?? 0) : null} />
             </button>
           ))}
         </div>
@@ -395,15 +414,19 @@ export function NewsPage() {
               >
                 <CategoryDot category={value} size={28} />
                 <StableLabel>{categoryName(value)}</StableLabel>
-                {count !== undefined ? (
-                  <span className="tabular-nums opacity-70">{count}</span>
-                ) : null}
+                <CountSlot value={count ?? null} />
               </button>
             );
           })}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-4">
-          {sites.length > 1 || site ? (
+          <ArticleSearch
+            value={q}
+            onSearch={(value) => write({ q: value })}
+            label={t('searchArticles')}
+            clearLabel={t('clearSearch')}
+          />
+          {!counts || sites.length > 1 || site ? (
             <SourcePicker
               className="w-full sm:w-80"
               label={t('filterLabel')}
@@ -474,6 +497,7 @@ export function NewsPage() {
                       ? t('showingTypeOnly', { type: typeName(type) })
                       : null}
                 {category ? ` ${t('showingCategory', { category: categoryName(category) })}` : null}
+                {q ? ` ${t('showingSearch', { q })}` : null}
               </span>
               {filtered ? (
                 <button
@@ -624,6 +648,78 @@ export function NewsPage() {
         </footer>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * Search in the titles and summaries. The words go to the URL (`?q=`) a moment after typing
+ * stops, so each key does not start a request; Escape or ✕ clears the search.
+ */
+function ArticleSearch({
+  value,
+  onSearch,
+  label,
+  clearLabel,
+}: {
+  value: string | null;
+  onSearch: (value: string | null) => void;
+  label: string;
+  clearLabel: string;
+}) {
+  const [text, setText] = useState(value ?? '');
+  // The URL changed elsewhere (Clear filters, back button): the field follows it.
+  useEffect(() => setText(value ?? ''), [value]);
+  useEffect(() => {
+    const next = text.trim() || null;
+    if (next === value) return;
+    const timer = setTimeout(() => onSearch(next), 350);
+    return () => clearTimeout(timer);
+    // only when the text changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  return (
+    <div className="relative w-full sm:w-72">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3.5 top-1/2 flex -translate-y-1/2 text-text-muted"
+      >
+        <SearchIcon />
+      </span>
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        value={text}
+        maxLength={100}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setText('');
+        }}
+        className="mt-ease h-11 w-full rounded-control border-[1.5px] border-border bg-surface pl-10 pr-10 text-base text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+      />
+      {text ? (
+        <button
+          type="button"
+          aria-label={clearLabel}
+          title={clearLabel}
+          onClick={() => setText('')}
+          className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-2"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      ) : null}
+    </div>
   );
 }
 

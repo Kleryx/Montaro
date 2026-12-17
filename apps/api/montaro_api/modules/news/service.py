@@ -1,5 +1,6 @@
 """Reading the news items, newest first, with a cursor."""
 
+import re
 import uuid
 from datetime import datetime
 
@@ -26,6 +27,7 @@ def filter_query(
     source_id: str | None = None,
     site: str | None = None,
     category: str | None = None,
+    words: list[str] | None = None,
 ) -> Document:
     """Items of the configured sources, without duplicates, narrowed by the filters.
 
@@ -41,6 +43,8 @@ def filter_query(
         query["site"] = site
     if category:
         query["category"] = category
+    if words:  # every word, at the start of a word of the title or summary ("avalan" finds avalanșă)
+        query["$and"] = [{"search": {"$regex": rf"\b{re.escape(w)}"}} for w in words]
     return query
 
 

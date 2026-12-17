@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-SOURCE_TYPES = ("news", "salvamont", "guide", "blog")
+SOURCE_TYPES = ("news", "salvamont", "blog")
 CONFIG_PATH = Path(__file__).with_name("sources.json")
 
 

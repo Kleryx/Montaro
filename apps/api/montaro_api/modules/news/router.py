@@ -1,4 +1,4 @@
-"""GET /api/v1/news: articles from public feeds (news, Salvamont, guides, blogs): title, source, date, link."""
+"""GET /api/v1/news: articles from public feeds (news, Salvamont, blogs): title, source, date, link."""
 
 import asyncio
 from typing import Annotated
@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Query
 from montaro_api.core.db import Database, get_db
 from montaro_api.core.errors import AppError
 from montaro_api.modules.news import service
-from montaro_api.modules.news.categories import CATEGORY_IDS
+from montaro_api.modules.news.categories import CATEGORY_IDS, search_words
 from montaro_api.modules.news.schemas import (
     NewsCounts,
     NewsItemOut,
@@ -30,6 +30,7 @@ async def list_news(
     site: Annotated[str | None, Query(max_length=100)] = None,
     type: Annotated[str | None, Query(max_length=20)] = None,
     category: Annotated[str | None, Query(max_length=20)] = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
 ) -> NewsList:
     """Newest first. Each item links to the original article; the text is never copied.
 
@@ -46,7 +47,8 @@ async def list_news(
     known_ids = [s.id for s in config.sources]
     type_ids = [s.id for s in config.sources if s.type == type] if type else None
     site = site.lower().removeprefix("www.") if site else None
-    query = service.filter_query(known_ids, type_ids, source, site, category)
+    words = search_words(q) if q else []
+    query = service.filter_query(known_ids, type_ids, source, site, category, words)
     docs, next_cursor = await service.list_items(db, limit, cursor, query)
     counts: NewsCounts | None = None
     total = total_all = None
@@ -56,12 +58,18 @@ async def list_news(
             service.count_items(db, query),
             service.count_items(db, service.filter_query(known_ids)),
             service.count_by(
-                db, service.filter_query(known_ids, None, source, site, category), "source_id"
+                db,
+                service.filter_query(known_ids, None, source, site, category, words),
+                "source_id",
             ),
             service.count_by(
-                db, service.filter_query(known_ids, type_ids, source, site, None), "category"
+                db,
+                service.filter_query(known_ids, type_ids, source, site, None, words),
+                "category",
             ),
-            service.sites(db, service.filter_query(known_ids, type_ids, source, None, category)),
+            service.sites(
+                db, service.filter_query(known_ids, type_ids, source, None, category, words)
+            ),
         )
         per_type = dict.fromkeys(SOURCE_TYPES, 0)
         for source_id, n in per_source.items():

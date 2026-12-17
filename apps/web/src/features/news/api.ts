@@ -56,7 +56,7 @@ export type NewsList = z.infer<typeof newsListSchema>;
 export const NEWS_PAGE_SIZE = 18;
 
 /** Types of sources, in the order of the filter. */
-export const SOURCE_TYPES = ['news', 'salvamont', 'guide', 'blog'] as const;
+export const SOURCE_TYPES = ['news', 'salvamont', 'blog'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 /** Topics of the articles, from their title and summary (see `categories.py` in the API). */
@@ -75,20 +75,23 @@ export type Category = (typeof CATEGORIES)[number];
 export interface NewsFilters {
   type: SourceType | null;
   site: string | null;
+  /** Words searched in the title and summary; null: no search. */
+  q?: string | null;
   category: Category | null;
 }
 
-export function newsKey({ type, site, category }: NewsFilters) {
-  return ['news', type, site, category] as const;
+export function newsKey({ type, site, category, q = null }: NewsFilters) {
+  return ['news', type, site, category, q] as const;
 }
 
 export function fetchNews(
-  { type, site, category }: NewsFilters,
+  { type, site, category, q }: NewsFilters,
   cursor: string | null,
   signal?: AbortSignal,
 ): Promise<NewsList> {
   const params = new URLSearchParams({ limit: String(NEWS_PAGE_SIZE) });
   if (site) params.set('site', site);
+  if (q) params.set('q', q);
   if (type) params.set('type', type);
   if (category) params.set('category', category);
   if (cursor) params.set('cursor', cursor);

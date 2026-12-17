@@ -52,6 +52,16 @@ def _plain(text: str) -> str:
     return "".join(c for c in folded if not unicodedata.combining(c))
 
 
+def search_text(title: str, summary: str | None = None) -> str:
+    """Title and summary in lower case without diacritics: what the page search looks in."""
+    return " ".join(_plain(f"{title} {summary or ''}").split())
+
+
+def search_words(query: str) -> list[str]:
+    """The words of a search, folded like `search_text` (at most 8, empty ones dropped)."""
+    return re.findall(r"\w+", _plain(query))[:8]
+
+
 _PATTERNS = {
     category: re.compile(r"\b(?:" + "|".join(re.escape(_plain(s)) for s in stems) + ")")
     for category, stems in CATEGORIES.items()
