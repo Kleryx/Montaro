@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 
 /** Languages a guide may list (the `guides` module, #188). */
-export const GUIDE_LANGUAGES = ['ro', 'en', 'hu', 'de', 'fr', 'it', 'es'] as const;
+export const GUIDE_LANGUAGES = ['ro', 'en', 'hu', 'de', 'fr', 'it', 'es', 'uk', 'ru', 'sr'] as const;
 
 const areaSchema = z.object({ id: z.string(), name: z.string() });
 export type GuideArea = z.infer<typeof areaSchema>;

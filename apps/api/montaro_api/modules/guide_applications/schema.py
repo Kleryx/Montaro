@@ -12,7 +12,7 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 GUIDE_APPLICATIONS = "guide_applications"
 STATUSES = ("uploading", "pending", "approved", "rejected", "revoked")
 OPEN_STATUSES = ("uploading", "pending", "approved")
-LANGUAGES = ("ro", "en", "hu", "de", "fr", "it", "es")
+LANGUAGES = (("ro", "en", "hu", "de", "fr", "it", "es", "uk", "ru", "sr"))
 ATTESTATION_TYPES = ("application/pdf", "image/jpeg", "image/png")
 MAX_ATTESTATION_BYTES = 5 * 1024 * 1024
 MAX_BIO = 2000
