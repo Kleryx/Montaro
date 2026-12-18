@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { ApiError, apiFetch } from '@/lib/api';
 
-export const LANGUAGES = ['ro', 'en', 'hu', 'de', 'fr', 'it', 'es'] as const;
+export const LANGUAGES = ['ro', 'en', 'hu', 'de', 'fr', 'it', 'es', 'uk', 'ru', 'sr'] as const;
 export const ATTESTATION_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 export type AttestationType = (typeof ATTESTATION_TYPES)[number];
 export const MAX_ATTESTATION_BYTES = 5 * 1024 * 1024;

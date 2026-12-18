@@ -35,7 +35,10 @@
     "de": "German",
     "fr": "French",
     "it": "Italian",
-    "es": "Spanish"
+    "es": "Spanish",
+    "uk": "Ukrainian",
+    "ru": "Russian",
+    "sr": "Serbian"
   },
   "errors": {
     "list": "The list of guides could not be loaded.",

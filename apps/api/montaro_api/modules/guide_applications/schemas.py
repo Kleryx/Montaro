@@ -18,7 +18,7 @@ from montaro_api.modules.guide_applications.schema import (
     MAX_YEARS,
 )
 
-Language = Literal["ro", "en", "hu", "de", "fr", "it", "es"]
+Language = Literal["ro", "en", "hu", "de", "fr", "it", "es", "uk", "ru", "sr"]
 Status = Literal["uploading", "pending", "approved", "rejected", "revoked"]
 AttestationType = Literal["application/pdf", "image/jpeg", "image/png"]
 

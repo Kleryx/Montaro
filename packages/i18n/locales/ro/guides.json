@@ -35,7 +35,10 @@
     "de": "germană",
     "fr": "franceză",
     "it": "italiană",
-    "es": "spaniolă"
+    "es": "spaniolă",
+    "uk": "ucraineană",
+    "ru": "rusă",
+    "sr": "sârbă"
   },
   "errors": {
     "list": "Lista ghizilor nu s-a putut încărca.",

@@ -14,7 +14,7 @@ from montaro_api.modules.guides.schema import (
     MAX_URL,
 )
 
-Language = Literal["ro", "en", "hu", "de", "fr", "it", "es"]
+Language = Literal["ro", "en", "hu", "de", "fr", "it", "es", "uk", "ru", "sr"]
 
 
 def _http_url(value: str | None) -> str | None:

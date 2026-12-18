@@ -12,7 +12,7 @@ from pymongo import ASCENDING, IndexModel
 
 GUIDE_PROFILES = "guide_profiles"
 
-LANGUAGES = ("ro", "en", "hu", "de", "fr", "it", "es")
+LANGUAGES = (("ro", "en", "hu", "de", "fr", "it", "es", "uk", "ru", "sr"))
 MAX_BIO = 2000
 MAX_CERTIFICATIONS = 500
 MAX_AREAS = 20
