@@ -15,6 +15,7 @@ import { useTrailFilters } from '../explore-filters/useTrailFilters';
 
 import { MAX_QUERY, MIN_QUERY } from './api';
 import { TrailList } from './TrailList';
+import { readTrailsView, type TrailsView, writeTrailsView } from './viewStorage';
 import { useTrails } from './useTrails';
 
 /** About one kilometre: the position that goes into the link is rounded, never exact. */
@@ -41,6 +42,13 @@ export function TrailsPage() {
   const [text, setText] = useState(q);
   useEffect(() => setText(q), [q]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Read after mount so the server and the first client render match.
+  const [view, setView] = useState<TrailsView>('list');
+  useEffect(() => setView(readTrailsView()), []);
+  const chooseView = (next: TrailsView) => {
+    setView(next);
+    writeTrailsView(next);
+  };
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   const typed = text.trim();
@@ -262,7 +270,24 @@ export function TrailsPage() {
         </p>
       ) : null}
 
+      <div role="group" aria-label={tp('view.label')} className="flex items-center gap-1">
+        {(['list', 'grid'] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={view === option}
+            onClick={() => chooseView(option)}
+            className={`mt-press min-h-11 rounded-lg border-[1.5px] border-brand px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+              view === option ? 'bg-brand text-on-brand' : 'text-brand hover:bg-surface-muted'
+            }`}
+          >
+            {tp(option === 'grid' ? 'view.grid' : 'view.list')}
+          </button>
+        ))}
+      </div>
+
         <TrailList
+          layout={view}
           trails={trails}
           highlightedId={highlightedId}
           onHighlight={setHighlightedId}

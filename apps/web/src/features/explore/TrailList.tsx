@@ -25,6 +25,8 @@ export interface TrailListProps {
   glass?: boolean;
   /** Shows the details popover when the pointer rests on a card (Explore); off on /trails (#1318). */
   popover?: boolean;
+  /** `list` (one column, windowed) or `grid` (several columns, all cards rendered); #1462. */
+  layout?: 'list' | 'grid';
 }
 
 /** The list: loading, empty, error and offline states; infinite scroll; windowing over 50 cards. */
@@ -35,13 +37,15 @@ export function TrailList({
   trails,
   glass = false,
   popover = true,
+  layout = 'list',
 }: TrailListProps) {
   const t = useTranslations('explore');
   const online = useOnlineStatus();
   const listRef = useRef<HTMLUListElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const { items, total, hasNextPage, isFetchingNextPage, fetchNextPage } = trails;
-  const virtual = items.length > VIRTUALIZE_OVER;
+  const grid = layout === 'grid';
+  const virtual = !grid && items.length > VIRTUALIZE_OVER;
   const { start, end } = useWindow(listRef, items.length, ROW, virtual);
 
   // Infinite scroll: the next page loads when the end of the list comes near the viewport.
@@ -119,7 +123,11 @@ export function TrailList({
       <ul
         ref={listRef}
         aria-label={t('list.label')}
-        className="relative m-0 p-0"
+        className={
+          grid
+            ? 'm-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3'
+            : 'relative m-0 p-0'
+        }
         style={virtual ? { height: items.length * ROW } : undefined}
       >
         {visible.map((trail, offset) => {
@@ -137,7 +145,9 @@ export function TrailList({
               style={
                 virtual
                   ? { position: 'absolute', insetInline: 0, top: index * ROW }
-                  : { marginBottom: GAP }
+                  : grid
+                    ? undefined
+                    : { marginBottom: GAP }
               }
             />
           );
